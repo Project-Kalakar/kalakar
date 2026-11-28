@@ -1,0 +1,505 @@
+# Kalakar build checklist
+
+Every development task in the Seed Build Plan v2 (Part B), stage by stage.
+
+- Tick a task by changing `[ ]` to `[x]`.
+- A stage is finished only when its exit test passes in CI and you have seen it demonstrated.
+- *Waits for* names an answer, account or data-model revision the task needs first.
+- Task IDs never change. A new task takes the next free number in its stage.
+- The same list, with clickable tick boxes, is at https://claude.ai/artifact/U8rUmrDE5tV5NquhUE5qR8
+
+## Progress
+
+| Stage | Tasks | Done |
+|---|---:|---:|
+| 0 · Skeleton | 71 | 0 |
+| 1 · Supply and showroom | 72 | 0 |
+| 2 · Fulfilment spine | 49 | 0 |
+| 3 · Consumer checkout | 33 | 0 |
+| 4 · Hardening and launch | 20 | 0 |
+| 5 · Corporate desk | 20 | 0 |
+| After launch | 11 | 0 |
+| **Stages 0–5** | **265** | **0** |
+
+_Claude updates the Done column at the end of each session._
+
+---
+
+## Stage 0 · Skeleton
+
+*2–3 weeks.* Every data model applies and passes its tests in CI, and an event travels end to end.
+
+### Repository and tooling
+
+- [ ] 0.01 · `.gitattributes` for line endings, then `git init`
+- [ ] 0.02 · GitHub remote connected — *waits for: your answer on GitHub*
+- [ ] 0.03 · pnpm workspace with the plan’s folders: apps, services, engines, packages, hosts, infra, docs
+- [ ] 0.04 · Strict TypeScript base config shared by every package
+- [ ] 0.05 · ESLint and Prettier
+- [ ] 0.06 · Folder-boundary rule: a service imports only from `packages/`
+- [ ] 0.07 · Placeholder folders (README, contract stub, schema copy) for the parts built later
+- [ ] 0.08 · Node version pinned for the whole repository — *waits for: your answer: Node 22 or 24*
+
+### Local environment (Docker Compose)
+
+- [ ] 0.09 · PostgreSQL 16, one server for every database
+- [ ] 0.10 · MongoDB, a replica set of one — *waits for: MongoDB version*
+- [ ] 0.11 · MinIO as the local S3
+- [ ] 0.12 · Containers for the seed host and the three apps
+- [ ] 0.13 · `.env.example` written; the real `.env` kept out of git
+
+### Data-model files
+
+- [ ] 0.14 · Each schema copied into its service as migration `0001`
+- [ ] 0.15 · Each test suite copied into its service’s `tests/integration`
+- [ ] 0.16 · `MANIFEST.md` lists the path, version and md5 of every copy
+- [ ] 0.17 · Every md5 still matches after a fresh checkout
+- [ ] 0.18 · `REQUESTS.md` started, with the DM-09 `NOINHERIT` note
+- [ ] 0.19 · `bootstrap-pg.sh`: the 13 service databases created as the suites expect, schemas applied, DM-18 run against `postgres`
+- [ ] 0.20 · `bootstrap-mongo.sh`: DM-10, DM-15 and DM-16 applied, creating four databases
+- [ ] 0.21 · Every login password reset from the secret store after setup, PostgreSQL and MongoDB
+
+### CI on GitHub Actions
+
+- [ ] 0.22 · Lint and typecheck
+- [ ] 0.23 · md5 check against `MANIFEST.md`
+- [ ] 0.24 · Folder-boundary check
+- [ ] 0.25 · Unit tests
+- [ ] 0.26 · Test containers set up the way the suites expect (PostgreSQL on 5433, MongoDB on 27018)
+- [ ] 0.27 · A result reader for each suite’s own output format
+- [ ] 0.28 · Every suite also run with the clock set one year ahead
+
+### Data-model test suites passing in CI
+
+- [ ] 0.29 · DM-01 Privacy Vault — 92 checks
+- [ ] 0.30 · DM-02 Identity & Access — 88 checks
+- [ ] 0.31 · DM-03 Ledger & Payout — 64 checks
+- [ ] 0.32 · DM-04 Payment & Invoicing — 64 checks
+- [ ] 0.33 · DM-05 Artisan — 84 checks
+- [ ] 0.34 · DM-06 Piece & Sibling Sets — 214 checks
+- [ ] 0.35 · DM-07 Provenance — 212 checks
+- [ ] 0.36 · DM-08 Batch & Logistics — 176 checks
+- [ ] 0.37 · DM-09 Hub Operations & Stock — 175 checks
+- [ ] 0.38 · DM-10 Catalogue & Craft Taxonomy (MongoDB) — 179 checks — *waits for: MongoDB version*
+- [ ] 0.39 · DM-11 Availability & Reservation — 202 checks
+- [ ] 0.40 · DM-12 Order — 239 checks
+- [ ] 0.41 · DM-13 Corporate — 385 checks
+- [ ] 0.42 · DM-14 Campaign & Merchandising — 361 checks
+- [ ] 0.43 · DM-15 Media & Search (MongoDB) — 304 checks — *waits for: MongoDB version*
+- [ ] 0.44 · DM-16 Notification & Support (MongoDB) — 575 checks — *waits for: MongoDB version*
+- [ ] 0.45 · DM-17 Audit, PostgreSQL part (record the count it reports) — 307 checks (307 includes the ClickHouse suite, which runs later)
+- [ ] 0.46 · DM-18 Engines, six databases — 488 checks
+- [ ] 0.47 · DM-00 switch primitive, in its own container — 14 checks
+
+### Shared packages
+
+- [ ] 0.48 · `ids`: UUIDv7, display IDs (Crockford base32), prefix registry
+- [ ] 0.49 · `money`: paise only, rounding rules, GST helpers that read rule versions
+- [ ] 0.50 · `events`: the 16-field event envelope and a schema per event
+- [ ] 0.51 · `db`: pool per service, transactions with isolation level, retry on `40001`/`40P01`, locks in key order
+- [ ] 0.52 · `mongo`: client per service; names the validator clause that refused a write
+- [ ] 0.53 · `outbox`: write in the same transaction as the change; relay and archive writer
+- [ ] 0.54 · `rules`: read a rule version by instant; pinning
+- [ ] 0.55 · `audit`: builds `AuditRecorded` for every state change
+- [ ] 0.56 · `flags`: `switch_engaged(key)`, where a missing row reads as engaged
+- [ ] 0.57 · `testing`: Testcontainers helpers and fixture builders that mint correct IDs
+
+### Seed host and gateway
+
+- [ ] 0.58 · Module loader for every built service and engine
+- [ ] 0.59 · Event relay: sweeps outboxes about every second, delivers in-process, retries, parks repeated failures
+- [ ] 0.60 · Event archive: every delivered event saved as daily JSONL per topic, never deleted
+- [ ] 0.61 · Job scheduler
+- [ ] 0.62 · Health endpoint
+- [ ] 0.63 · Gateway: auth check and routing to the BFFs
+- [ ] 0.64 · Monthly partition jobs scheduled, and each run once
+- [ ] 0.65 · Partition-horizon check that alarms from 1 Sept 2027
+- [ ] 0.66 · Decision D-47 (the seed profile) written in `docs/decisions/`
+
+### Exit test
+
+The stage is finished when all of these pass.
+
+- [ ] 0.67 · Every schema applies cleanly
+- [ ] 0.68 · Every suite passes in CI with its expected total
+- [ ] 0.69 · A test event goes outbox → relay → consumer, is archived, and a second delivery is refused
+- [ ] 0.70 · Every suite also passes with the clock one year ahead
+- [ ] 0.71 · Demonstrated to you
+
+---
+
+## Stage 1 · Supply and showroom
+
+*4–6 weeks.* Artisans and pieces are recorded with full provenance, and the public catalogue goes live.
+
+> Video must be live before launch. It waits for DM-15 v1.2, so images are built first.
+
+### Shared packages
+
+- [ ] 1.01 · `contracts`: typed interfaces between services; OpenAPI and AsyncAPI checked in CI
+- [ ] 1.02 · `privacy`: vault client, personal-data field markers, log redactor
+- [ ] 1.03 · `permissions`: permission catalogue, guards, step-up and two-person helpers
+- [ ] 1.04 · `ui`: shared components for the apps
+
+### Privacy vault · DM-01
+
+- [ ] 1.05 · AWS KMS integration: one data key per person and retention class — *waits for: AWS account*
+- [ ] 1.06 · Tokenise and detokenise with a purpose; every detokenisation logged
+- [ ] 1.07 · Consent notices and consent records
+- [ ] 1.08 · Five retention classes seeded; `_pid` mint
+- [ ] 1.09 · Rights requests through a simple admin form
+- [ ] 1.10 · Publishes privacy events; consumes `UserRegistered` and `OrderClosed`
+
+### Identity · DM-02
+
+- [ ] 1.11 · Staff invitation, then email + password + TOTP
+- [ ] 1.12 · Google sign-in for buyers — *waits for: Google OAuth client*
+- [ ] 1.13 · JWT access tokens and rotating refresh tokens
+- [ ] 1.14 · Roles and permissions seeded — *waits for: roles each founder holds*
+- [ ] 1.15 · Step-up for money actions; two-person approval, never approving your own
+- [ ] 1.16 · Sign-in event log with monthly partitions
+- [ ] 1.17 · Publishes identity events; consumes `ArtisanVerified`
+
+### Audit · DM-17
+
+- [ ] 1.18 · Records `AuditRecorded` from every service; a duplicate is refused by its key
+- [ ] 1.19 · Audit trail by entity and by person
+
+### Admin console
+
+- [ ] 1.20 · `bff-admin` and `web-admin` shell with staff sign-in
+- [ ] 1.21 · Staff and roles screens
+- [ ] 1.22 · Approvals inbox
+- [ ] 1.23 · Audit trail screens
+
+### Artisan · DM-05
+
+- [ ] 1.24 · Clusters
+- [ ] 1.25 · Field-verified onboarding: applicant, visit, second-person approval, artisan
+- [ ] 1.26 · Crafts per artisan
+- [ ] 1.27 · Agreements and consent references
+- [ ] 1.28 · Payout rate with the trader benchmark; lowering it needs two people
+- [ ] 1.29 · Reads the `artisan_self_registration` switch
+- [ ] 1.30 · Publishes artisan events; consumers wired as their producers are built
+
+### Media · DM-15
+
+- [ ] 1.31 · Upload sessions to S3 with presigned URLs — *waits for: media.intake v1*
+- [ ] 1.32 · Intake checks from the `media.intake` rule
+- [ ] 1.33 · Staff review and approval
+- [ ] 1.34 · Likeness consent for any person shown
+- [ ] 1.35 · Publishes asset events
+
+### Piece · DM-06
+
+- [ ] 1.36 · Create a piece, with state and location kept as two separate axes
+- [ ] 1.37 · Tags carrying the verification reference
+- [ ] 1.38 · Condition notes and ready reports
+- [ ] 1.39 · Publishes piece events; consumers wired
+
+### Provenance · DM-07
+
+- [ ] 1.40 · Verification references minted (12 characters, checksummed)
+- [ ] 1.41 · Provenance chain: hash-linked appends under `SERIALIZABLE`
+- [ ] 1.42 · GI registrations, and GI claims with two-person approval
+- [ ] 1.43 · Public maker projection, consented fields only
+- [ ] 1.44 · Publishes provenance events; consumers wired
+
+### Catalogue and search · DM-10
+
+- [ ] 1.45 · Crafts and categories
+- [ ] 1.46 · Listings, each written with its outbox entry in one transaction
+- [ ] 1.47 · Collections
+- [ ] 1.48 · Permanent slugs; old slugs redirect
+- [ ] 1.49 · A refused write shows its rule’s name in the admin console
+- [ ] 1.50 · Search: a MongoDB text index behind the search contract
+- [ ] 1.51 · Publishes catalogue events; consumers wired
+
+### Buyer website
+
+- [ ] 1.52 · `bff-buyer` and `web-buyer` (Next.js, Tailwind)
+- [ ] 1.53 · Craft, category and collection pages
+- [ ] 1.54 · Artisan profiles, consented fields only
+- [ ] 1.55 · Product pages with provenance
+- [ ] 1.56 · Scan-a-tag lookup
+- [ ] 1.57 · Corporate gifting page with an enquiry form
+- [ ] 1.58 · Privacy notice draft — *waits for: lawyer’s wording*
+
+### Video · after DM-15 v1.2
+
+- [ ] 1.59 · DM-15 v1.2 request written in `REQUESTS.md` (first task of the stage)
+- [ ] 1.60 · New DM-15 schema and suite swapped in; manifest and expected total updated — *waits for: DM-15 v1.2*
+- [ ] 1.61 · Multipart video upload from the admin console
+- [ ] 1.62 · Processing job: 720p and 480p MP4, poster image, all metadata and location removed
+- [ ] 1.63 · Staff review of videos, with likeness consent — *waits for: video limits*
+- [ ] 1.64 · Playback on artisan profiles, product pages and work-in-progress
+
+### Go live
+
+- [ ] 1.65 · Production server: Docker Compose, reverse proxy, TLS, CDN — *waits for: hosting provider*
+- [ ] 1.66 · Release pipeline: a tagged release builds images, applies migrations, restarts the seed host
+- [ ] 1.67 · Domain pointed at the buyer site — *waits for: domain*
+
+### Exit test
+
+The stage is finished when all of these pass.
+
+- [ ] 1.68 · A verified artisan is onboarded and a piece listed, with roles, audit and tokenisation working end to end
+- [ ] 1.69 · The public catalogue is live
+- [ ] 1.70 · A Playwright journey covers it
+- [ ] 1.71 · A search of every database finds no personal data outside vault tokens
+- [ ] 1.72 · Demonstrated to you
+
+---
+
+## Stage 2 · Fulfilment spine
+
+*3–4 weeks.* A piece travels from the village to the buyer and the artisan is paid, all run from the consoles.
+
+### Logistics · DM-08
+
+- [ ] 2.01 · Couriers, cluster closures and batch departures
+- [ ] 2.02 · Batches with sealed manifests; arrival and reconciliation
+- [ ] 2.03 · Consignments keyed by courier and AWB
+- [ ] 2.04 · Courier webhooks: signature check, replay window, dedup
+- [ ] 2.05 · Tracking events with monthly partitions
+- [ ] 2.06 · Courier rate cards pinned at label time — *waits for: rate cards*
+- [ ] 2.07 · Shipping-aggregator adapter: label, AWB, pickup — *waits for: shipping aggregator*
+- [ ] 2.08 · Publishes batch events and `ConsignmentStatusChanged`; consumers wired
+
+### Hub · DM-09
+
+- [ ] 2.09 · Hubs and bins
+- [ ] 2.10 · Intake scan
+- [ ] 2.11 · QC against the pinned checklist, with coded findings — *waits for: QC checklists*
+- [ ] 2.12 · Packing against the pinned packing spec — *waits for: packing spec*
+- [ ] 2.13 · Story card PDF per piece, with care instructions, printed at packing
+- [ ] 2.14 · Dispatch records
+- [ ] 2.15 · Exception queue
+- [ ] 2.16 · Publishes hub events; consumers wired
+
+### Ops console
+
+- [ ] 2.17 · `bff-ops` and `web-ops` shell
+- [ ] 2.18 · Batch manifest and arrival screens
+- [ ] 2.19 · Intake, QC and bin screens
+- [ ] 2.20 · Packing and dispatch screens
+- [ ] 2.21 · Exception queue screen
+
+### Invoices · DM-04
+
+- [ ] 2.22 · HSN rates read from the `gst.hsn` rule — *waits for: GST answers from the CA*
+- [ ] 2.23 · Gapless invoice numbers from `series_counter`
+- [ ] 2.24 · Invoice register and lines; credit notes
+- [ ] 2.25 · Publishes `InvoiceIssued` and `CreditNoteIssued`
+
+### Ledger · DM-03
+
+- [ ] 2.26 · Chart of accounts seeded
+- [ ] 2.27 · Double-entry postings under `SERIALIZABLE`, driven by events
+- [ ] 2.28 · Artisan accounts
+- [ ] 2.29 · Manual payout rail: the system builds the batch, a founder pays, the bank reference is recorded
+- [ ] 2.30 · Payout reserve movements and balance
+- [ ] 2.31 · Daily trial balance job, with an alert if it is not zero
+- [ ] 2.32 · Publishes payout events; consumers wired
+
+### Notifications · DM-16
+
+- [ ] 2.33 · WhatsApp adapter — *waits for: WhatsApp Business account*
+- [ ] 2.34 · Email adapter (SES)
+- [ ] 2.35 · SMS fallback adapter — *waits for: SMS provider*
+- [ ] 2.36 · Templates and the `notification.delivery` rule — *waits for: notification.delivery v1*
+- [ ] 2.37 · Double-send protection (`dedup_key`, `send_key`)
+- [ ] 2.38 · Consent and suppression checked before every send
+- [ ] 2.39 · In-app inbox
+- [ ] 2.40 · Consumers wired as DM-18 §13 lists them
+
+### Engines
+
+- [ ] 2.41 · `sagas` package over DM-18’s saga tables
+- [ ] 2.42 · Pricing engine: payout to shop price by craft band — *waits for: pricing.bands v2*
+- [ ] 2.43 · Payout engine: a saga per payout, due at delivery + 7 days
+- [ ] 2.44 · Hourly “payouts due in 48 hours” list
+
+### Exit test
+
+The stage is finished when all of these pass.
+
+- [ ] 2.45 · A piece goes village → batch → intake → QC → pack → dispatch → delivered → artisan paid, from the consoles
+- [ ] 2.46 · The invoice is issued
+- [ ] 2.47 · The trial balance balances
+- [ ] 2.48 · The artisan gets a WhatsApp message
+- [ ] 2.49 · Demonstrated to you
+
+---
+
+## Stage 3 · Consumer checkout
+
+*3–5 weeks.* A buyer can pay for a piece online, and every failure path runs as designed.
+
+### Availability · DM-11
+
+- [ ] 3.01 · Reservations under `SERIALIZABLE`: all or nothing, locks in key order
+- [ ] 3.02 · 15-minute hold while browsing; no timer once payment starts
+- [ ] 3.03 · Late payment: re-bind if the piece is still free, otherwise refund automatically
+- [ ] 3.04 · Village staleness rule (60 days), read live
+- [ ] 3.05 · Availability confidence shown to buyers — *waits for: availability.confidence weights*
+- [ ] 3.06 · Publishes availability events; consumers wired
+
+### Order · DM-12
+
+- [ ] 3.07 · Guest cart in the browser, merged at sign-in
+- [ ] 3.08 · Addresses stored as vault tokens
+- [ ] 3.09 · Orders, lines and allocations to specific pieces
+- [ ] 3.10 · The delivery promise shown is stored on the order
+- [ ] 3.11 · Shipments and the order timeline
+- [ ] 3.12 · Return requests
+- [ ] 3.13 · Publishes order events; consumers wired
+
+### Payments · DM-04
+
+- [ ] 3.14 · Razorpay adapter behind the gateway interface — *waits for: Razorpay account*
+- [ ] 3.15 · Webhooks: signature, timestamp window, dedup
+- [ ] 3.16 · Payment intents and refunds
+- [ ] 3.17 · Settlements and reconciliation
+- [ ] 3.18 · Publishes payment events
+
+### Engines
+
+- [ ] 3.19 · Order-fulfilment saga: hub-held, village-held and QC-fail paths, with compensation
+- [ ] 3.20 · Failure injected at every saga step in tests
+- [ ] 3.21 · Delivery-promise engine: 24–48 hours hub-held, 7 days village-held, cluster closures honoured
+
+### Switched on from earlier models
+
+- [ ] 3.22 · Artisan reliability scores (DM-05)
+- [ ] 3.23 · Pincode serviceability, with its nightly sync (DM-08)
+
+### Buyer pages
+
+- [ ] 3.24 · Sign-in
+- [ ] 3.25 · Cart
+- [ ] 3.26 · Pincode check
+- [ ] 3.27 · Prepaid checkout
+- [ ] 3.28 · Order timeline
+- [ ] 3.29 · Return request
+
+### Exit test
+
+The stage is finished when all of these pass.
+
+- [ ] 3.30 · A real paid order of a village-held piece completes, through to a paid artisan
+- [ ] 3.31 · A late-payment drill runs its encoded path
+- [ ] 3.32 · A QC-fail refund runs its encoded path
+- [ ] 3.33 · Demonstrated to you
+
+---
+
+## Stage 4 · Hardening and launch
+
+*1–2 weeks.* Safe to open to strangers: backed up, protected and watched. Consumer checkout opens.
+
+### Backups and recovery
+
+- [ ] 4.01 · Nightly `pg_dump` per database, plus WAL archiving
+- [ ] 4.02 · Nightly `mongodump`
+- [ ] 4.03 · All backups encrypted and copied off the server
+- [ ] 4.04 · One restore tested and recorded
+
+### Security
+
+- [ ] 4.05 · Rate limits at the gateway
+- [ ] 4.06 · Security headers
+- [ ] 4.07 · Lawyer-reviewed privacy notice and consent wording on the site — *waits for: lawyer*
+
+### Nightly checks
+
+- [ ] 4.08 · Audit seal: daily seal and Merkle anchor
+- [ ] 4.09 · Merkle roots confirmed by the second (Python) implementation
+- [ ] 4.10 · Provenance chain verification
+
+### Monitoring
+
+- [ ] 4.11 · `observability` package: redacted logs, metrics, error tracking
+- [ ] 4.12 · Monitoring page: the four business numbers, corporate pipeline, payouts due, stuck sagas
+- [ ] 4.13 · Monitoring page: outbox lag, parked events, failed payments and webhooks
+- [ ] 4.14 · Monitoring page: last backup and restore, trial balance, partition horizon
+
+### Launch
+
+- [ ] 4.15 · Payment gateway in live mode
+- [ ] 4.16 · `artisan_self_registration` and `custom_builds` switches engaged in the admin console
+- [ ] 4.17 · Video live on artisan profiles and product pages — *waits for: DM-15 v1.2*
+
+### Exit test
+
+The stage is finished when all of these pass.
+
+- [ ] 4.18 · Ten orders from strangers, with no manual database fix
+- [ ] 4.19 · Videos playing on artisan profiles
+- [ ] 4.20 · Demonstrated to you
+
+---
+
+## Stage 5 · Corporate desk
+
+*3–5 weeks.* Staff run a corporate order from quote to impact report in the admin console.
+
+> If a signed corporate purchase order arrives before stage 3 is finished, build this stage first.
+
+### Data-model update
+
+- [ ] 5.01 · DM-05 v1.3 (artisan monthly capacity) schema and suite swapped in — *waits for: DM-05 v1.3*
+
+### Corporate · DM-13
+
+- [ ] 5.02 · Accounts and contacts
+- [ ] 5.03 · Sample kits
+- [ ] 5.04 · Hamper definitions and their components
+- [ ] 5.05 · Quotes and versions, each reviewed by ops
+- [ ] 5.06 · Purchase orders
+- [ ] 5.07 · Advance and balance — *waits for: bank-transfer decision*
+- [ ] 5.08 · Production plan
+- [ ] 5.09 · Hamper assembly
+- [ ] 5.10 · Deliveries to each office site
+- [ ] 5.11 · Impact reports
+- [ ] 5.12 · Publishes corporate events; consumers wired
+
+### Switched on from earlier models
+
+- [ ] 5.13 · Sibling sets (DM-06)
+- [ ] 5.14 · Sibling-set confidence (DM-11)
+- [ ] 5.15 · Supply items, lots and stock movements with expiry dates (DM-09)
+- [ ] 5.16 · Artisan advances (DM-03)
+
+### Engines
+
+- [ ] 5.17 · Corporate workflow saga, each step advanced by staff (ENG-02)
+- [ ] 5.18 · Minimal commission path, if chosen (ENG-06) — *waits for: made-to-order decision*
+
+### Exit test
+
+The stage is finished when all of these pass.
+
+- [ ] 5.19 · A corporate order runs quote → PO → advance → plan → assemble → deliver → balance → impact report
+- [ ] 5.20 · Demonstrated to you
+
+---
+
+## After launch
+
+*Built when triggered.* Each track is built when its trigger arrives: write the module, apply its schema, register it in the seed host, replay its events from the archive, switch it on.
+
+### Tracks, in order
+
+- [ ] L.01 · Corporate workflow automation (ENG-02) — *when: after 3–5 corporate orders run by hand*
+- [ ] L.02 · Artisan lite app: OTP sign-in, device tokens, `bff-artisan` — *when: when confirming availability for artisans becomes a bottleneck*
+- [ ] L.03 · Festival themes and banners (DM-14) — *when: before Diwali 2027*
+- [ ] L.04 · Automated data export and erasure (DM-01) — *when: first real request, or volume*
+- [ ] L.05 · API payout rail — *when: above about 30 payouts a month*
+- [ ] L.06 · Corporate portal and self-serve ceiling — *when: repeat accounts ask to reorder*
+- [ ] L.07 · Support desk (DM-16 Support) — *when: a shared inbox stops coping*
+- [ ] L.08 · OpenSearch projection (DM-15 Search) — *when: past a few hundred listings, or Hindi search*
+- [ ] L.09 · ClickHouse analytics (DM-17) — *when: dashboards slow the live databases*
+- [ ] L.10 · Custom commissions, artisan self-registration, coupons — *when: blueprint phases 2–3*
+- [ ] L.11 · Hand-built partitions converted to month functions (data-model revision) — *when: before October 2027*

@@ -1,0 +1,995 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>Kalakar — DM-02 Identity &amp; Access</title>
+<style>
+@page {
+  size: A4;
+  margin: 17mm 15mm 19mm 15mm;
+  @bottom-left { content: "KALAKAR · DM-02 IDENTITY & ACCESS"; font-family: 'DejaVu Sans'; font-size: 6.4pt; color: #8a8177; letter-spacing: 0.06em; }
+  @bottom-right { content: "Page " counter(page) " of " counter(pages); font-family: 'DejaVu Sans'; font-size: 6.4pt; color: #8a8177; }
+}
+@page cover { margin: 0; @bottom-left { content: none; } @bottom-right { content: none; } }
+* { box-sizing: border-box; }
+html, body { margin: 0; padding: 0; }
+body { font-family: 'DejaVu Sans', sans-serif; font-size: 8.6pt; line-height: 1.42; color: #211d18; }
+p { margin: 0 0 5.5pt 0; text-align: justify; }
+strong { font-weight: bold; }
+em { font-style: italic; }
+code, .mono { font-family: 'DejaVu Sans Mono', monospace; font-size: 7.6pt; }
+a { color: inherit; text-decoration: none; }
+
+/* Cover */
+.cover { page: cover; width: 210mm; height: 296mm; background: #201a14; color: #f3ede4; padding: 26mm 22mm; position: relative; }
+.cover .brand { font-size: 30pt; letter-spacing: 0.30em; font-weight: bold; margin-bottom: 3mm; }
+.cover .rule { height: 1.2pt; background: #a6431f; width: 42mm; margin: 6mm 0 10mm 0; }
+.cover h1 { font-size: 34pt; line-height: 1.12; margin: 0 0 8mm 0; font-weight: bold; }
+.cover .sub { font-size: 10.5pt; color: #cfc4b4; max-width: 130mm; line-height: 1.5; }
+.cover .meta { position: absolute; bottom: 24mm; left: 22mm; right: 22mm; }
+.cover .meta table { width: 100%; border-collapse: collapse; }
+.cover .meta td { border-top: 0.5pt solid #4a4036; padding: 3.4mm 2mm 0 0; font-size: 7.4pt; color: #cfc4b4; vertical-align: top; }
+.cover .meta .k { color: #9c9184; font-size: 6.4pt; letter-spacing: 0.14em; }
+.cover .stats { margin-top: 10mm; font-size: 9pt; color: #e8dfd2; letter-spacing: 0.02em; }
+
+/* Sections */
+.sec { page-break-before: always; }
+.snum { display: inline-block; font-size: 8pt; color: #a6431f; font-weight: bold; letter-spacing: 0.22em; margin-bottom: 1.5mm; }
+h1 { font-size: 17pt; margin: 0 0 2.5mm 0; line-height: 1.15; }
+.lede { font-size: 9.6pt; color: #5d564d; margin: 0 0 5mm 0; max-width: 165mm; line-height: 1.45; }
+h2 { font-size: 10.6pt; margin: 6.5mm 0 2.2mm 0; }
+h3 { font-size: 9pt; margin: 4.5mm 0 1.6mm 0; }
+.small { font-size: 7.4pt; color: #6d6558; }
+
+/* Tables */
+table.t { width: 100%; border-collapse: collapse; table-layout: fixed; word-wrap: break-word; margin: 2.5mm 0 4mm 0; page-break-inside: auto; }
+table.t th { background: #efe9df; font-size: 6.6pt; letter-spacing: 0.10em; text-align: left; padding: 1.9mm 2.2mm; border: 0.5pt solid #d5cdc0; text-transform: uppercase; color: #4c4437; }
+table.t td { font-size: 8.1pt; padding: 1.9mm 2.2mm; border: 0.5pt solid #d9d2c6; vertical-align: top; }
+table.t tr { page-break-inside: avoid; }
+table.t td.k { font-family: 'DejaVu Sans Mono', monospace; font-size: 7.3pt; white-space: nowrap; }
+table.t td.c { text-align: center; }
+.tight td { padding: 1.4mm 2mm; font-size: 7.8pt; }
+
+/* Callouts and boxes */
+.box { border: 0.6pt solid #d5cdc0; background: #faf7f1; padding: 3mm 3.5mm; margin: 3mm 0 4mm 0; page-break-inside: avoid; }
+.box .bt { font-size: 7pt; letter-spacing: 0.14em; color: #a6431f; font-weight: bold; text-transform: uppercase; margin-bottom: 1.2mm; }
+.rulebox { border-left: 2.2pt solid #a6431f; background: #f8f2ea; padding: 2.8mm 3.5mm; margin: 3mm 0 4mm 0; page-break-inside: avoid; }
+.rulebox .bt { font-size: 7pt; letter-spacing: 0.14em; color: #a6431f; font-weight: bold; text-transform: uppercase; margin-bottom: 1mm; }
+
+/* Figures */
+.fig { border: 0.6pt solid #d5cdc0; padding: 3mm; margin: 3mm 0 1.5mm 0; page-break-inside: avoid; background: #ffffff; }
+.figcap { font-size: 7pt; color: #6d6558; margin: 0 0 4mm 0; font-style: italic; }
+
+/* Service pages */
+.svc { border: 0.6pt solid #d5cdc0; margin: 0 0 3.5mm 0; page-break-inside: avoid; }
+.svc .hd { background: #efe9df; padding: 2mm 3mm; }
+.svc .hd .id { font-family: 'DejaVu Sans Mono', monospace; font-size: 7.6pt; color: #a6431f; font-weight: bold; }
+.svc .hd .nm { font-size: 10pt; font-weight: bold; margin-left: 2mm; }
+.svc .hd .dom { float: right; font-size: 6.4pt; letter-spacing: 0.14em; color: #6d6558; text-transform: uppercase; padding-top: 1mm; }
+.svc .bd { padding: 2.4mm 3mm; }
+.svc .row { margin-bottom: 1.6mm; }
+.svc .lbl { display: inline-block; width: 22mm; font-size: 6.4pt; letter-spacing: 0.12em; color: #a6431f; font-weight: bold; text-transform: uppercase; vertical-align: top; }
+.svc .val { display: inline-block; width: 150mm; font-size: 8pt; vertical-align: top; }
+
+/* Flow tables */
+table.flow { width: 100%; border-collapse: separate; border-spacing: 1.6mm 1.2mm; margin: 1mm 0 1mm 0; }
+table.flow th { font-size: 6.6pt; letter-spacing: 0.12em; text-transform: uppercase; color: #4c4437; border-bottom: 1pt solid #a6431f; padding: 0 0 1mm 0; text-align: center; width: 25%; }
+table.flow td { vertical-align: top; padding: 0; }
+.step { border: 0.6pt solid #cfc7ba; background: #faf7f1; padding: 1.7mm 2mm; text-align: center; page-break-inside: avoid; }
+.step .st { font-size: 7.7pt; font-weight: bold; line-height: 1.2; }
+.step .sd { font-size: 6.7pt; color: #6d6558; line-height: 1.25; margin-top: 0.6mm; }
+.step.hot { border-color: #a6431f; background: #f6e9df; }
+.flowwrap { page-break-inside: avoid; }
+
+/* State chains */
+.chain { font-family: 'DejaVu Sans Mono', monospace; font-size: 7.4pt; background: #faf7f1; border: 0.6pt solid #d5cdc0; padding: 2.6mm 3mm; margin: 2mm 0 3mm 0; line-height: 1.7; page-break-inside: avoid; }
+.chain b { color: #a6431f; }
+
+ul.ls { margin: 1.5mm 0 4mm 0; padding-left: 4.5mm; }
+ul.ls li { margin-bottom: 1.4mm; text-align: justify; }
+
+/* TOC */
+.toc td { border: none !important; padding: 1.15mm 1mm !important; font-size: 8.6pt; }
+.toc .n { font-family: 'DejaVu Sans Mono', monospace; color: #a6431f; width: 9mm; font-weight: bold; }
+.toc .pg { text-align: right; font-family: 'DejaVu Sans Mono', monospace; color: #6d6558; width: 10mm; }
+.toc .pg a::after { content: target-counter(attr(href), page); }
+.keep { page-break-inside: avoid; }
+
+
+pre.sql { font-family:'DejaVu Sans Mono', monospace; font-size:6.95pt; line-height:1.43;
+  background:#faf7f1; border:0.6pt solid #d5cdc0; padding:2.2mm 3mm 2.4mm 3mm;
+  margin:1.8mm 0 3mm 0; white-space:pre-wrap; color:#211d18; orphans:4; widows:4; }
+pre.sql .kw  { color:#a6431f; }
+pre.sql .cm  { color:#8a8177; font-style:italic; }
+pre.sql .cap { display:block; font-family:'DejaVu Sans'; font-size:6.4pt; letter-spacing:0.13em;
+  text-transform:uppercase; color:#a6431f; font-weight:bold; margin-bottom:1.6mm; }
+h2 { margin: 5.4mm 0 2mm 0; break-after: avoid; page-break-after: avoid; }
+h3 { font-size: 9pt; margin: 4mm 0 1.5mm 0; break-after: avoid; page-break-after: avoid; }
+.figcap { break-before: avoid; page-break-before: avoid; }
+
+</style><div class="cover">
+  <div class="brand">KALAKAR</div>
+  <div style="font-size:7.6pt; letter-spacing:0.30em; color:#b8ac9c;">HANDMADE OBJECTS FROM INDIA'S CRAFT TRADITIONS</div>
+  <div class="rule"></div>
+  <h1>Identity<br>&amp; Access</h1>
+  <div class="sub">SVC-01. Users and the three ways they log in, credentials, MFA and passkeys, sessions and rotating refresh families, the permission catalogue, roles composed at runtime, scoped assignments, invitations, and the ceremonies — step-up, dual control, break-glass — that replace god mode. Every other service asks this one whether an action is permitted, so a stale answer here is a security hole rather than an inconvenience.</div>
+  <div class="stats">17 sections &nbsp;·&nbsp; 21 tables &nbsp;·&nbsp; 6 events published &nbsp;·&nbsp; every DDL block executed against PostgreSQL&nbsp;16 &nbsp;·&nbsp; 88 behavioural assertions, all passing</div>
+  <div style="margin-top:3mm; font-size:7.4pt; color:#b8ac9c; letter-spacing:0.02em;">Revision 1.2 — the auth log keyed and partitioned by its own UUIDv7 (DM-00&nbsp;2.5 §11), its instant held to the ID&rsquo;s millisecond, and its months made to December 2027 by one function the scheduled job also calls: since 1&nbsp;October 2026 no sign-in could be recorded. Revision 1.1&rsquo;s errata stand. Recorded in §17.</div>
+  <div class="meta">
+    <table>
+      <tr>
+        <td style="width:25%"><div class="k">DOCUMENT</div>DM-02 · Identity &amp; Access</td>
+        <td style="width:25%"><div class="k">STATUS</div>Final — locked for build · v1.2</td>
+        <td style="width:25%"><div class="k">DATE</div>August 2026 · rev. 1.2, November 2026</td>
+        <td style="width:25%"><div class="k">CLASSIFICATION</div>Internal — confidential</td>
+      </tr>
+      <tr>
+        <td colspan="4"><div class="k">GOVERNED BY</div>System Blueprint revision 1.1 — the authority. DM-00 Foundations &amp; Conventions revision 2.5 — the conventions, with 1.6's <span class="mono">processed_event</span>, 2.2's outbox audit exception, 2.3's Gate&nbsp;4 and 2.5's §11 register, which takes in the auth log. DM-18 §13 for every consumer list and key. DM-01 Privacy Vault — the tokens this service's user rows hold. Where this document appears to state something they state differently, they govern and the discrepancy is a defect here, to be raised rather than worked around.</td>
+      </tr>
+    </table>
+  </div>
+</div>
+
+<div class="sec" id="toc">
+<div class="snum">0 0</div>
+<h1>Contents</h1>
+<p class="lede">Seventeen sections. Sections 01–02 fix what SVC-01 is and what every other service sees of it; 03–05 specify who a user is and how they prove it; 06–09 specify the access-control model and the two invariants blueprint §13 says are enforced; 10–12 specify invitations, the ceremonies and the auth log; 13–17 close on events, isolation, migration, volume and what remains open.</p>
+<table class="t toc">
+<tr><td class="n">01</td><td>Purpose, position and what SVC-01 is not</td><td class="pg"><a href="#s01"></a></td></tr>
+<tr><td class="n">02</td><td>The identity contract — what the other nineteen see</td><td class="pg"><a href="#s02"></a></td></tr>
+<tr><td class="n">03</td><td>Users, and the three ways in</td><td class="pg"><a href="#s03"></a></td></tr>
+<tr><td class="n">04</td><td>Credentials, MFA and passkeys</td><td class="pg"><a href="#s04"></a></td></tr>
+<tr><td class="n">05</td><td>Sessions, refresh families and device tokens</td><td class="pg"><a href="#s05"></a></td></tr>
+<tr><td class="n">06</td><td>The permission catalogue</td><td class="pg"><a href="#s06"></a></td></tr>
+<tr><td class="n">07</td><td>Roles, and the sensitivity high-water mark</td><td class="pg"><a href="#s07"></a></td></tr>
+<tr><td class="n">08</td><td>Assignments, scope, and the machine guard</td><td class="pg"><a href="#s08"></a></td></tr>
+<tr><td class="n">09</td><td>The SUPER_ADMIN floor</td><td class="pg"><a href="#s09"></a></td></tr>
+<tr><td class="n">10</td><td>Invitations</td><td class="pg"><a href="#s10"></a></td></tr>
+<tr><td class="n">11</td><td>Step-up, dual control and break-glass</td><td class="pg"><a href="#s11"></a></td></tr>
+<tr><td class="n">12</td><td>The auth log</td><td class="pg"><a href="#s12"></a></td></tr>
+<tr><td class="n">13</td><td>Events published, and the outbox</td><td class="pg"><a href="#s13"></a></td></tr>
+<tr><td class="n">14</td><td>Access control, isolation and lock ordering</td><td class="pg"><a href="#s14"></a></td></tr>
+<tr><td class="n">15</td><td>Migration order, seed data and synthetic data</td><td class="pg"><a href="#s15"></a></td></tr>
+<tr><td class="n">16</td><td>Grain, volume and failure modes</td><td class="pg"><a href="#s16"></a></td></tr>
+<tr><td class="n">17</td><td>Open items carried forward</td><td class="pg"><a href="#s17"></a></td></tr>
+</table>
+
+<h2>The table register</h2>
+<p>Twenty-one tables in <span class="mono">kalakar_identity</span>. Two are append-only under DM-00 §11; the rest are mutable by necessity, because an access-control model that cannot be changed is not dynamic.</p>
+<table class="t tight">
+<tr><th style="width:16mm">Ref</th><th style="width:42mm">Table</th><th style="width:28mm">Shape</th><th style="width:12mm">§</th><th>What it is</th></tr>
+<tr><td class="k">T-02.01</td><td class="k">user_account</td><td>Mutable</td><td class="c">03</td><td>One login. Holds vault tokens, never contact data</td></tr>
+<tr><td class="k">T-02.02</td><td class="k">credential</td><td>Mutable · one active</td><td class="c">04</td><td>Argon2id hashes, with the parameters that produced them</td></tr>
+<tr><td class="k">T-02.03</td><td class="k">oauth_identity</td><td>Mutable</td><td class="c">04</td><td>Google links. Buyers only (D-19)</td></tr>
+<tr><td class="k">T-02.04</td><td class="k">mfa_enrolment</td><td>Mutable</td><td class="c">04</td><td>TOTP references and WebAuthn passkeys</td></tr>
+<tr><td class="k">T-02.05</td><td class="k">session</td><td>Mutable · state machine</td><td class="c">05</td><td>Live sessions, and where step-up elevation is held</td></tr>
+<tr><td class="k">T-02.06</td><td class="k">refresh_token</td><td>Mutable · chained</td><td class="c">05</td><td>Rotating families with reuse detection</td></tr>
+<tr><td class="k">T-02.07</td><td class="k">device_token</td><td>Mutable</td><td class="c">05</td><td>Long-lived artisan devices, bounded</td></tr>
+<tr><td class="k">T-02.08</td><td class="k">otp_challenge</td><td>Mutable · short-lived</td><td class="c">05</td><td>Phone OTP, one live challenge per number per purpose</td></tr>
+<tr><td class="k">T-02.09</td><td class="k">permission</td><td>Mirror of code</td><td class="c">06</td><td>The catalogue. Retired, never deleted</td></tr>
+<tr><td class="k">T-02.10</td><td class="k">role</td><td>Mutable</td><td class="c">07</td><td>Composed at runtime; carries the sensitivity high-water mark</td></tr>
+<tr><td class="k">T-02.11</td><td class="k">role_permission</td><td>Mutable</td><td class="c">07</td><td>The role's permission set</td></tr>
+<tr><td class="k">T-02.12</td><td class="k">role_assignment</td><td>Mutable</td><td class="c">08</td><td>User to role, and where the machine guard lives</td></tr>
+<tr><td class="k">T-02.13</td><td class="k">assignment_scope</td><td>Mutable</td><td class="c">08</td><td>Cluster, craft or value ceiling — exactly one per row</td></tr>
+<tr><td class="k">T-02.14</td><td class="k">direct_grant</td><td>Mutable</td><td class="c">08</td><td>One-off exceptions, justified and expiring</td></tr>
+<tr><td class="k">T-02.15</td><td class="k">super_admin_floor</td><td>Singleton counter</td><td class="c">09</td><td>The one row that makes &ldquo;at least one&rdquo; enforceable</td></tr>
+<tr><td class="k">T-02.16</td><td class="k">invitation</td><td>Mutable · state machine</td><td class="c">10</td><td>Named, single-use, 48 hours (D-17)</td></tr>
+<tr><td class="k">T-02.17</td><td class="k">dual_control_request</td><td>Mutable · state machine</td><td class="c">11</td><td>The second pair of eyes, with its own step-up</td></tr>
+<tr><td class="k">T-02.18</td><td class="k">break_glass_session</td><td>Mutable</td><td class="c">11</td><td>Fifteen minutes, a typed reason, an alert</td></tr>
+<tr><td class="k">T-02.19</td><td class="k">auth_event</td><td>Shape B · monthly range on its ID</td><td class="c">12</td><td>Every authentication outcome, successful or not</td></tr>
+<tr><td class="k">T-02.20</td><td class="k">outbox</td><td>Outbox · exempt</td><td class="c">13</td><td>The identity topic, keyed by <span class="mono">user_</span>, and this service's audit event</td></tr>
+<tr><td class="k">T-02.21</td><td class="k">processed_event</td><td>Dedup · monthly range</td><td class="c">13</td><td>Consumer-side idempotency, partitioned by the event's UUIDv7 time</td></tr>
+</table>
+</div>
+
+<!-- ============ 01 ============ -->
+<div class="sec" id="s01">
+<div class="snum">0 1</div>
+<h1>Purpose, position and what SVC-01 is not</h1>
+<p class="lede">Blueprint §10 gives SVC-01 one sentence of justification that determines everything in this document: every service depends on it, it holds credentials, and a stale permission is a security hole. That is why it is <b>STRONG — REFUSE</b>, and why nothing here is eventually consistent.</p>
+
+<h2>What the classification costs, and buys</h2>
+<p>Under a network partition SVC-01 refuses to serve rather than serving a possibly-stale answer. Concretely: if the identity database is unreachable, the admin console does not fall back to a cached permission set and let someone through. It stops.</p>
+<div class="rulebox"><div class="bt">Why the alternative is worse than an outage</div>An eventually-consistent permission cache is a system in which a revoked administrator keeps working for as long as the staleness window lasts. That window is exactly when revocation matters most — the minutes after someone is dismissed, or after a session is found to be compromised. Choosing availability here would mean the security control degrades precisely under the conditions it exists for, and it would do so silently, because a stale <i>allow</i> looks identical to a correct one. An outage is loud, bounded and recoverable; a stale allow is none of those. The cost is real and is accepted: SVC-01 is a hard dependency for every authenticated request in the platform, so its availability target is the highest of any service and its failure is a full outage rather than a degraded one.</div>
+
+<h2>The split with DM-01, and why it is not arbitrary</h2>
+<p>Both services hold things about people, and the line between them is worth stating precisely because it looks blurry and is not.</p>
+<table class="t tight">
+<tr><th style="width:44mm">SVC-20 Privacy Vault</th><th>SVC-01 Identity &amp; Access</th></tr>
+<tr><td>Holds the plaintext of personal data — name, phone, email, address, bank details</td><td>Holds <b>tokens</b> for those, and the credential material that proves someone is who they claim</td></tr>
+<tr><td>Answers &ldquo;what is this person's phone number?&rdquo;</td><td>Answers &ldquo;is this request permitted?&rdquo;</td></tr>
+<tr><td>Consent, erasure, retention</td><td>Authentication, authorisation, sessions</td></tr>
+</table>
+<p>DM-01 §01 says the vault holds no password material, and this is the other half of that statement. A password hash is not personal data in the DPDP sense — it is a secret that authenticates, and its retention is governed by the account's life, not by a consent purpose or a statutory floor. Putting credentials in the vault would place the credential store and the personal-data store in one blast radius, which is the arrangement both designs exist to avoid. So <span class="mono">user_account</span> holds <span class="mono">email_token</span> and <span class="mono">phone_token</span>, and <span class="mono">credential</span> holds an Argon2id hash, and neither service holds both halves of the pair that would let an attacker log in as a named person.</p>
+
+<h2>Four things it is not</h2>
+<table class="t tight">
+<tr><th style="width:44mm">Not</th><th>Because</th></tr>
+<tr><td><b>Not the artisan record</b></td><td>SVC-02 owns profiles, clusters, crafts, payout rates and agreements (DM-03). SVC-01 knows an artisan can log in; it does not know what they make. D-18 makes the separation load-bearing — see §08.</td></tr>
+<tr><td><b>Not the permission catalogue</b></td><td>The catalogue is hardcoded in backend code (D-15), because each permission guards a real code path and a permission that can be invented at runtime guards nothing. This service holds a <i>mirror</i>, and §06 specifies what keeps the two honest.</td></tr>
+<tr><td><b>Not the audit trail</b></td><td>SVC-18 owns the platform audit record. <span class="mono">auth_event</span> here is the authentication log — logins, refreshes, lockouts — which is a different question from &ldquo;who changed this price&rdquo;. Both exist; §12 explains why merging them would be worse.</td></tr>
+<tr><td><b>Not a directory</b></td><td>There is no &ldquo;search users by name&rdquo;. Names live in the vault and a blind index permits equality only. Staff lookup is by exact email or phone, or by the user's own display ID.</td></tr>
+</table>
+</div>
+
+<!-- ============ 02 ============ -->
+<div class="sec" id="s02">
+<div class="snum">0 2</div>
+<h1>The identity contract — what the other nineteen see</h1>
+<p class="lede">Four operations, and one of them is called on every authenticated request in the platform. Every service document after this one cites this section rather than restating it.</p>
+
+<table class="t">
+<tr><th style="width:28mm">Operation</th><th style="width:40mm">Returns</th><th>Contract</th></tr>
+<tr><td><b>authenticate</b></td><td class="k">session + token pair</td><td>One of five methods (§03). Returns an access token carrying <span class="mono">actor</span> and <span class="mono">on_behalf_of</span>, and a refresh token that is single-use.</td></tr>
+<tr><td><b>evaluate</b></td><td class="k">Decision</td><td>&ldquo;May this actor do this, to this?&rdquo; A tagged union, not a boolean — see below. Synchronous gRPC, called on every guarded path.</td></tr>
+<tr><td><b>refresh</b></td><td class="k">new token pair</td><td>Rotates the family. Presenting a consumed token revokes the whole family and raises an alert (§05).</td></tr>
+<tr><td><b>ceremony</b></td><td class="k">elevation | approval</td><td>Step-up, dual control, break-glass. §11.</td></tr>
+</table>
+
+<h2>The evaluation result is a type, not a boolean</h2>
+<p>A boolean cannot distinguish &ldquo;no&rdquo; from &ldquo;not yet&rdquo;, and the difference is the entire user experience of a step-up system. A caller that renders both as &ldquo;access denied&rdquo; makes step-up undiscoverable, and staff learn that the console is broken rather than that they need to re-authenticate.</p>
+<pre class="sql"><span class="cap">packages/access · the return type every guarded path handles</span><span class="kw">export type</span> Decision =
+  | { kind: <span class="cm">'permit'</span> }
+  | { kind: <span class="cm">'step_up_required'</span>;  factor: <span class="cm">'totp'</span> | <span class="cm">'webauthn'</span> }
+  | { kind: <span class="cm">'approval_required'</span>; dcRequestId: <span class="kw">string</span> }
+  | { kind: <span class="cm">'out_of_scope'</span>;      scope: <span class="kw">string</span> }   <span class="cm">// holds it, but not here</span>
+  | { kind: <span class="cm">'deny'</span>;              reason: <span class="kw">string</span> };</pre>
+<table class="t tight">
+<tr><th style="width:34mm">Outcome</th><th style="width:38mm">Occurs when</th><th>Rendered as</th></tr>
+<tr><td class="k">permit</td><td>Holds it, in scope, elevated if required</td><td>The action proceeds.</td></tr>
+<tr><td class="k">step_up_required</td><td>Holds it, but the session is not elevated</td><td>The re-authentication prompt, naming the factor. Not an error.</td></tr>
+<tr><td class="k">approval_required</td><td>Holds it, but the permission is dual control</td><td>A request is created and the second admin is notified. The user sees &ldquo;waiting for approval&rdquo; with a reference.</td></tr>
+<tr><td class="k">out_of_scope</td><td>Holds the permission, but not for this cluster, craft or value</td><td>&ldquo;You can approve QC for Kullu, not for Bhuj.&rdquo; Distinguishing this from a flat denial is what makes scope comprehensible to the person hitting it.</td></tr>
+<tr><td class="k">deny</td><td>Does not hold it at all</td><td>A plain refusal.</td></tr>
+</table>
+<p class="small"><span class="mono">out_of_scope</span> is the one most systems omit, and its absence is why scoped permissions get abandoned six months after launch: a field coordinator who is told &ldquo;access denied&rdquo; for a neighbouring cluster files a bug, and the fastest way to close that bug is to widen the role. Naming the scope in the response turns an apparent malfunction into an understood boundary.</p>
+
+<div class="rulebox"><div class="bt">Two propagation speeds, and blueprint §13 needs qualifying</div>Blueprint §13 says rule edits propagate at token refresh, and for permission changes that is right: an access token is a signed assertion valid for minutes, re-issued from live state, and re-checking every permission on every request would make SVC-01 the latency floor of the whole platform. But the same sentence read literally would mean a <b>suspended user keeps working until their token expires</b>, and suspension is the one case where the delay is the whole problem — it is used when an account is compromised or a person has just been dismissed. So there are two speeds, and they are different mechanisms rather than one mechanism with a tolerance. <b>Permission changes</b> propagate at refresh, from the assignment tables. <b>Session revocation</b> is immediate: the session row is checked on every request, is cheap because it is a primary-key lookup the request already needs, and setting <span class="mono">status = 'revoked'</span> ends access on the next call. Suspending a user revokes their sessions in the same transaction. This was recorded as open item 3 because blueprint §13's wording covered only the first; blueprint revision 1.1 now says both (amendment 5).</div>
+</div>
+<!-- ============ 03 ============ -->
+<div class="sec" id="s03">
+<div class="snum">0 3</div>
+<h1>Users, and the three ways in</h1>
+<p class="lede">Blueprint §10 gives three login paths, and they are not three configurations of one path. A buyer with a laptop, an artisan with a shared phone on a village connection, and a member of staff with money-moving permissions have genuinely different threat models, and the schema carries that rather than flattening it.</p>
+
+<div class="fig">
+<svg viewBox="0 0 660 236" xmlns="http://www.w3.org/2000/svg" font-family="DejaVu Sans, sans-serif">
+  <defs><marker id="a2" markerWidth="8" markerHeight="8" refX="7" refY="3" orient="auto">
+    <path d="M0,0 L7,3 L0,6 z" fill="#8a7f70"/></marker></defs>
+
+  <text x="14" y="20" font-size="9" fill="#a8442a" letter-spacing="0.08em">BUYER</text>
+  <rect x="14" y="28" width="120" height="28" rx="3" fill="#f4f1ea" stroke="#8a7f70" stroke-width="0.8"/>
+  <text x="74" y="46" text-anchor="middle" font-size="9" fill="#3a352e">email + password</text>
+  <text x="146" y="46" font-size="9" fill="#6b6157">or</text>
+  <rect x="170" y="28" width="106" height="28" rx="3" fill="#f4f1ea" stroke="#8a7f70" stroke-width="0.8"/>
+  <text x="223" y="46" text-anchor="middle" font-size="9" fill="#3a352e">Google OAuth</text>
+  <line x1="276" y1="42" x2="330" y2="42" stroke="#8a7f70" stroke-width="0.8" marker-end="url(#a2)"/>
+  <rect x="336" y="28" width="112" height="28" rx="3" fill="#efe6d4" stroke="#8a7f70" stroke-width="0.8"/>
+  <text x="392" y="46" text-anchor="middle" font-size="9" fill="#3a352e">session · 30 days</text>
+
+  <text x="14" y="98" font-size="9" fill="#a8442a" letter-spacing="0.08em">ARTISAN</text>
+  <rect x="14" y="106" width="120" height="28" rx="3" fill="#f4f1ea" stroke="#8a7f70" stroke-width="0.8"/>
+  <text x="74" y="124" text-anchor="middle" font-size="9" fill="#3a352e">phone + OTP</text>
+  <line x1="134" y1="120" x2="164" y2="120" stroke="#8a7f70" stroke-width="0.8" marker-end="url(#a2)"/>
+  <rect x="170" y="106" width="106" height="28" rx="3" fill="#f4f1ea" stroke="#8a7f70" stroke-width="0.8"/>
+  <text x="223" y="124" text-anchor="middle" font-size="9" fill="#3a352e">device token</text>
+  <line x1="276" y1="120" x2="330" y2="120" stroke="#8a7f70" stroke-width="0.8" marker-end="url(#a2)"/>
+  <rect x="336" y="106" width="112" height="28" rx="3" fill="#efe6d4" stroke="#8a7f70" stroke-width="0.8"/>
+  <text x="392" y="124" text-anchor="middle" font-size="9" fill="#3a352e">session · 400 days</text>
+  <text x="458" y="124" font-size="8.2" fill="#6b6157">no password, ever</text>
+
+  <text x="14" y="176" font-size="9" fill="#a8442a" letter-spacing="0.08em">STAFF</text>
+  <rect x="14" y="184" width="120" height="28" rx="3" fill="#f4f1ea" stroke="#8a7f70" stroke-width="0.8"/>
+  <text x="74" y="202" text-anchor="middle" font-size="9" fill="#3a352e">email + password</text>
+  <line x1="134" y1="198" x2="164" y2="198" stroke="#8a7f70" stroke-width="0.8" marker-end="url(#a2)"/>
+  <rect x="170" y="184" width="106" height="28" rx="3" fill="#f4f1ea" stroke="#8a7f70" stroke-width="0.8"/>
+  <text x="223" y="202" text-anchor="middle" font-size="9" fill="#3a352e">TOTP</text>
+  <line x1="276" y1="198" x2="330" y2="198" stroke="#8a7f70" stroke-width="0.8" marker-end="url(#a2)"/>
+  <rect x="336" y="184" width="112" height="28" rx="3" fill="#efe6d4" stroke="#8a7f70" stroke-width="0.8"/>
+  <text x="392" y="202" text-anchor="middle" font-size="9" fill="#3a352e">session · 8 hours</text>
+  <text x="458" y="198" font-size="8.2" fill="#a8442a">passkey for step-up</text>
+  <text x="458" y="209" font-size="8.2" fill="#6b6157">on money actions</text>
+
+  <text x="14" y="230" font-size="8.4" fill="#6b6157">Figure 03.1 &#183; Three paths, three threat models. Google is buyers only (D-19): privileged access never depends on a third party's recovery.</text>
+</svg>
+</div>
+
+<table class="t tight">
+<tr><th style="width:22mm">Who</th><th style="width:38mm">Why this way</th><th>The constraint it produces</th></tr>
+<tr><td><b>Buyer</b></td><td>Low friction matters more than anything; an abandoned checkout costs a sale and a compromised buyer account costs an order.</td><td>Google OAuth permitted, and only here. <span class="mono">oauth_identity.provider</span> is constrained to <span class="mono">google</span>, so adding a second provider is a schema change someone must justify.</td></tr>
+<tr><td><b>Artisan</b></td><td>A password is a barrier for someone who may share a phone, may not read fluently, and logs in rarely. An OTP on every visit is worse — village connectivity makes SMS delivery unreliable, and a failed login is a lost listing.</td><td>Phone + OTP once, then a long-lived device token. <span class="mono">device_token_bounded</span> caps it at 400 days, so &ldquo;long-lived&rdquo; has a horizon rather than being a password that never rotates and cannot be typed.</td></tr>
+<tr><td><b>Staff</b></td><td>These accounts move money and read personal data. D-19: privileged access never depends on a third party's account recovery, because Google's recovery process is not one Kalakar controls or can audit.</td><td>No OAuth path. Password + TOTP to get in, WebAuthn passkey for step-up on money actions, because a passkey is phishing-resistant and a TOTP code is not.</td></tr>
+</table>
+
+<h2>T-02.01 · <span class="mono">user_account</span></h2>
+<pre class="sql"><span class="cap">app.user_account — tokens, never contact data</span><span class="kw">CREATE TABLE</span> app.user_account (
+  user_id              <span class="kw">uuid</span>     <span class="kw">NOT NULL</span>,
+  display_id           <span class="kw">text</span>     <span class="kw">COLLATE</span> <span class="cm">"C"</span> <span class="kw">NOT NULL</span>,
+  user_kind            <span class="kw">text</span>     <span class="kw">COLLATE</span> <span class="cm">"C"</span> <span class="kw">NOT NULL</span>,
+  email_token          <span class="kw">text</span>     <span class="kw">COLLATE</span> <span class="cm">"C"</span> <span class="kw">NULL</span>,      <span class="cm">-- DM-01 tok_…</span>
+  email_bidx_v1        <span class="kw">bytea</span>    <span class="kw">NULL</span>,                      <span class="cm">-- computed by the vault</span>
+  phone_token          <span class="kw">text</span>     <span class="kw">COLLATE</span> <span class="cm">"C"</span> <span class="kw">NULL</span>,
+  phone_bidx_v1        <span class="kw">bytea</span>    <span class="kw">NULL</span>,
+  status               <span class="kw">text</span>     <span class="kw">COLLATE</span> <span class="cm">"C"</span> <span class="kw">NOT NULL DEFAULT</span> <span class="cm">'active'</span>,
+  is_system_principal  <span class="kw">boolean</span>  <span class="kw">NOT NULL DEFAULT</span> <span class="kw">false</span>,
+  &hellip;
+  <span class="kw">CONSTRAINT</span> user_account_system_uq <span class="kw">UNIQUE</span> (user_id, is_system_principal),
+  <span class="cm">-- A system principal is exactly a user of kind 'system'. Two spellings of</span>
+  <span class="cm">-- one fact would drift, and the guard in §08 depends on this one.</span>
+  <span class="kw">CONSTRAINT</span> user_account_system_kind_agrees <span class="kw">CHECK</span> (
+    is_system_principal = (user_kind = <span class="cm">'system'</span>)),
+  <span class="cm">-- Buyers log in by email, artisans by phone. A row that can authenticate by</span>
+  <span class="cm">-- neither is an account nobody can ever reach.</span>
+  <span class="kw">CONSTRAINT</span> user_account_has_a_login_route <span class="kw">CHECK</span> (
+    user_kind = <span class="cm">'system' OR</span> email_token <span class="kw">IS NOT NULL OR</span> phone_token <span class="kw">IS NOT NULL</span>)
+);
+
+<span class="cm">-- Domain uniqueness, enforced here because the vault cannot (DM-01 §05).</span>
+<span class="cm">-- Partial, so a number is reusable after an erasure nulls the index.</span>
+<span class="kw">CREATE UNIQUE INDEX</span> user_account_email_bidx_uq
+  <span class="kw">ON</span> app.user_account (email_bidx_v1) <span class="kw">WHERE</span> email_bidx_v1 <span class="kw">IS NOT NULL</span>;
+<span class="kw">CREATE UNIQUE INDEX</span> user_account_phone_bidx_uq
+  <span class="kw">ON</span> app.user_account (phone_bidx_v1) <span class="kw">WHERE</span> phone_bidx_v1 <span class="kw">IS NOT NULL</span>;</pre>
+
+<div class="rulebox"><div class="bt">This is the other end of DM-01 §05</div>DM-01 found that a unique index on the blind index is impossible inside the vault, because token uniqueness forces the partition key to be the token — and concluded that domain uniqueness was never the vault's constraint to hold. These two partial unique indexes are where it actually lives. They are here because <i>this</i> service is the one that knows the rule: one email is one login, one phone is one login. A different service might hold the opposite rule for the same value — an IP address is shared by definition — and neither could be right in a shared table. The partial predicate matters too: after an erasure nulls the index, the number becomes reusable, so a person who leaves and returns is not permanently locked out by their own erasure.</div>
+
+<p class="small">The table is a <b>login</b>, not a person. DM-01 §03's artisan who also buys a gift has one vault principal per role and — separately — may have one or two logins here depending on whether they use one email or two. The two services key differently on purpose: the vault keys on the legal data subject because that is who exercises rights, and identity keys on the credential because that is what authenticates.</p>
+</div>
+
+<!-- ============ 04 ============ -->
+<div class="sec" id="s04">
+<div class="snum">0 4</div>
+<h1>Credentials, MFA and passkeys</h1>
+
+<h2>T-02.02 · <span class="mono">credential</span></h2>
+<pre class="sql"><span class="cap">app.credential — the parameters travel with the hash</span>  algorithm            <span class="kw">text</span>     <span class="kw">COLLATE</span> <span class="cm">"C"</span> <span class="kw">NOT NULL DEFAULT</span> <span class="cm">'argon2id'</span>,
+  password_hash        <span class="kw">text</span>     <span class="kw">COLLATE</span> <span class="cm">"C"</span> <span class="kw">NOT NULL</span>,
+  memory_kib           <span class="kw">integer</span>  <span class="kw">NOT NULL</span>,
+  iterations           <span class="kw">integer</span>  <span class="kw">NOT NULL</span>,
+  parallelism          <span class="kw">integer</span>  <span class="kw">NOT NULL</span>,
+  &hellip;
+  <span class="cm">-- The OWASP floor for argon2id, encoded. A parameter downgrade becomes a</span>
+  <span class="cm">-- failed insert rather than a quiet weakening nobody reviews.</span>
+  <span class="kw">CONSTRAINT</span> credential_params_not_weakened <span class="kw">CHECK</span> (
+    memory_kib &gt;= 19456 <span class="kw">AND</span> iterations &gt;= 2 <span class="kw">AND</span> parallelism &gt;= 1)
+
+<span class="cm">-- One active password per user. Retired ones persist so reuse is detectable.</span>
+<span class="kw">CREATE UNIQUE INDEX</span> credential_one_active_uq
+  <span class="kw">ON</span> app.credential (user_id) <span class="kw">WHERE</span> status = <span class="cm">'active'</span>;</pre>
+<p>Storing the cost parameters alongside the hash is what makes a future rehash possible: raising the memory cost in 2029 means new hashes use the new parameters and old ones are upgraded transparently on next successful login, which cannot be done if the parameters are a constant in code that has since changed. Constraining them at the floor means the upgrade path only runs one way. Verified: parameters below the floor are refused; at the floor, accepted; a second active password is refused.</p>
+
+<h2>T-02.04 · <span class="mono">mfa_enrolment</span> — one table, two very different factors</h2>
+<pre class="sql"><span class="cap">The shape constraints that stop a confused factor</span>  factor_kind          <span class="kw">text</span>     <span class="kw">COLLATE</span> <span class="cm">"C"</span> <span class="kw">NOT NULL</span>,   <span class="cm">-- totp | webauthn</span>
+  totp_secret_ref      <span class="kw">text</span>     <span class="kw">COLLATE</span> <span class="cm">"C"</span> <span class="kw">NULL</span>,      <span class="cm">-- a reference, not the seed</span>
+  credential_public_key <span class="kw">bytea</span>   <span class="kw">NULL</span>,
+  credential_ref       <span class="kw">bytea</span>    <span class="kw">NULL</span>,
+  sign_count           <span class="kw">bigint</span>   <span class="kw">NULL</span>,
+  &hellip;
+  <span class="kw">CONSTRAINT</span> mfa_enrolment_totp_shape <span class="kw">CHECK</span> (
+    factor_kind &lt;&gt; <span class="cm">'totp' OR</span> (totp_secret_ref <span class="kw">IS NOT NULL</span>
+      <span class="kw">AND</span> credential_public_key <span class="kw">IS NULL AND</span> credential_ref <span class="kw">IS NULL</span>)),
+  <span class="kw">CONSTRAINT</span> mfa_enrolment_webauthn_shape <span class="kw">CHECK</span> (
+    factor_kind &lt;&gt; <span class="cm">'webauthn' OR</span> (credential_public_key <span class="kw">IS NOT NULL</span>
+      <span class="kw">AND</span> credential_ref <span class="kw">IS NOT NULL AND</span> sign_count <span class="kw">IS NOT NULL</span>
+      <span class="kw">AND</span> totp_secret_ref <span class="kw">IS NULL</span>))</pre>
+<div class="rulebox"><div class="bt">A TOTP seed is a shared secret, so it is not in this database</div><span class="mono">totp_secret_ref</span> holds a reference into AWS Secrets Manager, never the seed. The distinction is not fastidiousness: a TOTP seed is symmetric, so anyone holding it can generate valid codes forever, and a database backup containing seeds is a backup that lets its holder pass second-factor for every member of staff. A WebAuthn public key is the opposite — it is public by construction, useless without the hardware, and can sit in the table safely. Two factors, two storage answers, and the constraints above stop one being stored in the other's columns. Verified: a TOTP enrolment with no secret reference is refused, and a passkey carrying a TOTP secret is refused as a confused factor.</div>
+<p class="small"><span class="mono">sign_count</span> is the WebAuthn counter, and it is kept because a counter that goes backwards means the authenticator has been cloned. Nothing in the schema can detect that — it is a comparison at verification time — but the column has to exist for the check to be possible at all, and its absence is how that check quietly never gets built.</p>
+</div>
+
+<!-- ============ 05 ============ -->
+<div class="sec" id="s05">
+<div class="snum">0 5</div>
+<h1>Sessions, refresh families and device tokens</h1>
+
+<h2>T-02.05 · <span class="mono">session</span> — where elevation lives</h2>
+<pre class="sql"><span class="cap">app.session</span>  elevated_until       <span class="kw">timestamptz</span> <span class="kw">NULL</span>,
+  elevation_factor     <span class="kw">text</span>     <span class="kw">COLLATE</span> <span class="cm">"C"</span> <span class="kw">NULL</span>,
+  on_behalf_of         <span class="kw">uuid</span>     <span class="kw">NULL</span>,
+  &hellip;
+  <span class="cm">-- An elevation must name the factor that produced it.</span>
+  <span class="cm">-- "Elevated, somehow" is not an audit trail.</span>
+  <span class="kw">CONSTRAINT</span> session_elevation_paired <span class="kw">CHECK</span> (
+    (elevated_until <span class="kw">IS NULL</span>) = (elevation_factor <span class="kw">IS NULL</span>)),
+  <span class="cm">-- Acting on behalf of yourself is not delegation; it is a bug that would</span>
+  <span class="cm">-- make every audit line ambiguous.</span>
+  <span class="kw">CONSTRAINT</span> session_delegation_differs <span class="kw">CHECK</span> (
+    on_behalf_of <span class="kw">IS NULL OR</span> on_behalf_of &lt;&gt; user_id)</pre>
+<p>Step-up state is a column on the session row rather than an entry in Redis. Blueprint §13 gives step-up a fifteen-minute validity with a prominent banner while active, and both of those are properties a user experiences continuously — an elevation that silently evaporates when a pod restarts produces a banner that says &ldquo;elevated&rdquo; over a session that is not, which is worse than no banner. Putting it on the row the request already reads costs nothing: the session lookup is a primary-key hit the authorisation path performs anyway.</p>
+<p class="small"><span class="mono">on_behalf_of</span> implements blueprint §10's requirement that every token carry both. It is what makes &ldquo;a hub assistant confirmed availability for an artisan&rdquo; distinguishable from &ldquo;the artisan confirmed it&rdquo; in every downstream audit record — the same distinction DM-01 §08 relies on for a coordinator entering paper consent. Verified: a session delegating to itself is refused.</p>
+
+<h2>T-02.06 · <span class="mono">refresh_token</span> — the family, and why reuse is the alarm</h2>
+<pre class="sql"><span class="cap">app.refresh_token — one live token per family, enforced</span>  family_id            <span class="kw">uuid</span>     <span class="kw">NOT NULL</span>,
+  generation           <span class="kw">integer</span>  <span class="kw">NOT NULL</span>,
+  token_hash           <span class="kw">bytea</span>    <span class="kw">NOT NULL</span>,
+  &hellip;
+  <span class="kw">CONSTRAINT</span> refresh_token_generation_uq <span class="kw">UNIQUE</span> (family_id, generation),
+
+<span class="kw">CREATE UNIQUE INDEX</span> refresh_token_one_active_uq
+  <span class="kw">ON</span> app.refresh_token (family_id) <span class="kw">WHERE</span> status = <span class="cm">'active'</span>;</pre>
+<div class="rulebox"><div class="bt">Rotation makes theft detectable; the constraint makes detection unavoidable</div>Every refresh mints a new token and consumes the old one, so a family is a chain of generations with exactly one live link. If an attacker steals a refresh token and uses it, one of two things happens and both are visible. If they use it first, the legitimate client's next refresh presents a consumed token. If the client uses it first, the attacker's does. Either way <b>a consumed token is presented</b>, which cannot happen in normal operation and therefore means the family has leaked — so the whole family is revoked, every session under it ends, and a <span class="mono">refresh_reuse_detected</span> row lands in the auth log with its own partial index. The partial unique index is what makes this structural rather than procedural: two live tokens in one family cannot exist, so an implementation that forgot to consume the old one fails at the insert rather than quietly disabling the entire detection mechanism. Verified: two live tokens are refused; after consuming, generation 2 issues cleanly; a replayed generation number is refused.</div>
+
+<h2>T-02.08 · <span class="mono">otp_challenge</span></h2>
+<pre class="sql"><span class="cap">Short-lived, and one at a time</span>  <span class="kw">CONSTRAINT</span> otp_challenge_short_lived <span class="kw">CHECK</span> (
+    expires_at &gt; issued_at <span class="kw">AND</span> expires_at &lt;= issued_at + <span class="kw">interval</span> <span class="cm">'15 minutes'</span>)
+
+<span class="cm">-- One live challenge per phone per purpose. Without this, a flood of requests</span>
+<span class="cm">-- gives an attacker many simultaneous valid codes against one number.</span>
+<span class="kw">CREATE UNIQUE INDEX</span> otp_challenge_one_live_uq
+  <span class="kw">ON</span> app.otp_challenge (phone_bidx_v1, purpose) <span class="kw">WHERE</span> status = <span class="cm">'issued'</span>;</pre>
+<p>The challenge is keyed by blind index, not by <span class="mono">user_id</span>, and that is deliberate: an OTP may legitimately be requested for a number that has no account yet, during enrolment. Keying on the user would either forbid that or require creating an account before the number is proven, which is how enumeration oracles get built.</p>
+<p class="small">Six digits over fifteen minutes with five attempts is roughly one chance in thirty-three thousand per challenge, and the single-live-challenge rule is what stops that being multiplied by the number of codes an attacker can cause to be sent. Rate limiting on issuance is an application concern and belongs in the gateway; the schema's job is to make the multiplication impossible.</p>
+</div>
+<!-- ============ 06 ============ -->
+<div class="sec" id="s06">
+<div class="snum">0 6</div>
+<h1>The permission catalogue</h1>
+<p class="lede">D-15: permissions are a hardcoded catalogue because each one guards a real code path, and a permission invented at runtime guards nothing. This service holds a mirror. The whole of this section is about what keeps the mirror and the code honest, because a drifted mirror is an access-control system that reports permissions it does not enforce.</p>
+
+<h2>T-02.09 · <span class="mono">permission</span></h2>
+<pre class="sql"><span class="cap">app.permission — the mirror</span>  permission_key       <span class="kw">text</span>     <span class="kw">COLLATE</span> <span class="cm">"C"</span> <span class="kw">NOT NULL</span>,
+  permission_group     <span class="kw">text</span>     <span class="kw">COLLATE</span> <span class="cm">"C"</span> <span class="kw">NOT NULL</span>,
+  sensitivity          <span class="kw">text</span>     <span class="kw">COLLATE</span> <span class="cm">"C"</span> <span class="kw">NOT NULL</span>,
+  machine_eligible     <span class="kw">boolean</span>  <span class="kw">NOT NULL DEFAULT</span> <span class="kw">false</span>,
+  status               <span class="kw">text</span>     <span class="kw">COLLATE</span> <span class="cm">"C"</span> <span class="kw">NOT NULL DEFAULT</span> <span class="cm">'active'</span>,
+  catalogue_version    <span class="kw">integer</span>  <span class="kw">NOT NULL</span>,
+  &hellip;
+  <span class="kw">CONSTRAINT</span> permission_key_form <span class="kw">CHECK</span> (
+    permission_key ~ <span class="cm">'^[a-z][a-z_]*\.[a-z][a-z_.]*$'</span>),
+  <span class="kw">CONSTRAINT</span> permission_group_is_key_prefix <span class="kw">CHECK</span> (
+    permission_key <span class="kw">LIKE</span> permission_group || <span class="cm">'.%'</span>),
+  <span class="kw">CONSTRAINT</span> permission_sensitivity <span class="kw">CHECK</span> (
+    sensitivity <span class="kw">IN</span> (<span class="cm">'standard'</span>,<span class="cm">'step_up'</span>,<span class="cm">'dual_control'</span>)),
+  <span class="cm">-- DM-00 open item 1, resolved at the source. A system principal has no</span>
+  <span class="cm">-- human to re-authenticate, so an elevated permission can never be</span>
+  <span class="cm">-- machine-eligible — not for any actor, not by exception.</span>
+  <span class="kw">CONSTRAINT</span> permission_machine_only_is_standard <span class="kw">CHECK</span> (
+    <span class="kw">NOT</span> machine_eligible <span class="kw">OR</span> sensitivity = <span class="cm">'standard'</span>),
+  <span class="cm">-- The composite key §07 and §08 point at.</span>
+  <span class="kw">CONSTRAINT</span> permission_sensitivity_uq <span class="kw">UNIQUE</span> (permission_key, sensitivity)</pre>
+<p class="small"><span class="mono">permission_group_is_key_prefix</span> stops the group being a free-text label that drifts from the key it is supposed to classify. Blueprint §13's role editor renders the catalogue as a checkbox tree grouped by domain, and a permission filed under the wrong branch is one an administrator will not find when composing a role — so they will grant something broader instead. Verified: a key that does not match its group is refused. <b>Revision 1.1 renamed it.</b> It was <span class="mono">permission_group_matches_key</span>, a name chosen by hand that ends in <span class="mono">_key</span> — one of the suffixes DM-00 §04 reserves for names PostgreSQL generates, so Gate&nbsp;4 reported it as one. The suffix rule binds chosen names too; the refusal now names the new constraint (R13).</p>
+
+<div class="rulebox"><div class="bt">Permissions are retired, never deleted</div>Deleting a permission from the code catalogue is a normal thing to do — a feature is removed and its guard goes with it. If the mirror deleted the row, every role referencing it would either break its foreign key or silently lose an entry, and the second is worse: the role's stored definition would no longer describe what an administrator composed, and an audit six months later could not reconstruct what a role meant at the time it was granted. So the mirror sets <span class="mono">status = 'retired'</span> and keeps the row. A retired permission grants nothing — evaluation ignores it — but the historical role definition stays readable, and the sync job's report of &ldquo;three permissions retired this release&rdquo; is something a reviewer can act on, where a silent deletion is not.</div>
+
+<h2>Keeping the mirror honest</h2>
+<p>The catalogue lives in code and is mirrored here, so there are two copies and they can disagree. Three mechanisms, in order of when they act:</p>
+<table class="t tight">
+<tr><th style="width:26mm">When</th><th style="width:30mm">Mechanism</th><th>What it catches</th></tr>
+<tr><td>Build</td><td>Generated fixture</td><td>The catalogue constant is serialised and hashed at build time. A permission added without a migration fails the build.</td></tr>
+<tr><td>Deploy</td><td>Sync migration</td><td>Upserts active permissions, marks absent ones retired, bumps <span class="mono">catalogue_version</span>. Runs in the same release as the code that defines them.</td></tr>
+<tr><td>Startup</td><td>Assertion</td><td>The service compares its in-memory catalogue against the mirror and <b>refuses to start</b> on a mismatch. A pod running last release's guards against this release's permission set is exactly the drift that produces an unenforced permission, and it fails closed.</td></tr>
+</table>
+<p class="small">The startup assertion is the one that matters, because the first two can be skipped by a rollback. It is also the reason <span class="mono">catalogue_version</span> is a column rather than a comment — the assertion needs something to compare that is cheaper than diffing the whole set on every boot.</p>
+
+<h2>The twelve groups</h2>
+<p>Blueprint §13 lists these as illustrative, with the full catalogue generated from code. Reproduced here as the seed set, because §15's migration must create them before any role can be composed.</p>
+<table class="t tight">
+<tr><th style="width:24mm">Group</th><th style="width:66mm">Permissions</th><th>Highest sensitivity in group</th></tr>
+<tr><td class="k">artisan</td><td class="mono">view · create · verify · reject · bank_details.view · payout_rate.edit · agreement.manage · consent.manage · availability.confirm_on_behalf</td><td><span class="mono">bank_details.view</span> and <span class="mono">payout_rate.edit</span> are step-up; reducing an agreed rate is dual control</td></tr>
+<tr><td class="k">piece</td><td class="mono">view · create · edit · price.set · list · unlist · retire · sibling.manage</td><td><span class="mono">price.set</span> outside the rules is step-up</td></tr>
+<tr><td class="k">hub</td><td class="mono">intake · qc.perform · qc.approve · qc.override · pack · dispatch · damage.record</td><td><span class="mono">qc.override</span> is step-up</td></tr>
+<tr><td class="k">stock</td><td class="mono">receive · issue · adjust · count · reorder.manage</td><td>standard</td></tr>
+<tr><td class="k">batch</td><td class="mono">view · create · seal · dispatch · reconcile · discrepancy.resolve · calendar.edit</td><td>standard</td></tr>
+<tr><td class="k">order</td><td class="mono">view · edit · cancel · refund · return.approve · return.reject</td><td>standard</td></tr>
+<tr><td class="k">payout</td><td class="mono">view · schedule · release · override · reserve.view · reserve.adjust</td><td><span class="mono">release</span> and <span class="mono">override</span> are step-up; bulk above threshold is dual control</td></tr>
+<tr><td class="k">corporate</td><td class="mono">lead.manage · quote.create · quote.approve · order.confirm · impact_report.issue</td><td>standard</td></tr>
+<tr><td class="k">campaign</td><td class="mono">view · create · publish · coupon.create · coupon.publish · discount.rule.edit</td><td>standard</td></tr>
+<tr><td class="k">catalogue</td><td class="mono">view · edit · publish · content.edit · content.publish · translation.edit · craft.manage</td><td>standard</td></tr>
+<tr><td class="k">privacy</td><td class="mono">token.detokenize · export.run · erasure.execute · consent.view · retention.edit</td><td><span class="mono">token.detokenize</span> step-up; <span class="mono">erasure.execute</span> dual control (DM-01 §14)</td></tr>
+<tr><td class="k">system</td><td class="mono">role.view · role.create · role.edit · role.assign · user.invite · user.suspend · audit.view · settings.edit · flags.edit · dr.failover.execute</td><td><span class="mono">role.assign</span>, <span class="mono">user.suspend</span>, <span class="mono">flags.edit</span> step-up; granting SUPER_ADMIN and <span class="mono">dr.failover.execute</span> dual control</td></tr>
+</table>
+
+<h2>The four that are not here</h2>
+<p>Blueprint §13's fourth sensitivity level is <b>impossible</b>, and it is not a row in this table. Editing or deleting an audit record, editing or deleting a provenance record, altering a posted ledger entry, and retroactively changing a QC result have <b>no permission key at all</b>. There is nothing to grant, nothing to check, and nothing a compromised session can present. DM-00 §11's append-only grants and guard triggers are the enforcement; the absence from this catalogue is what makes it structural rather than a check somebody could bypass.</p>
+</div>
+
+<!-- ============ 07 ============ -->
+<div class="sec" id="s07">
+<div class="snum">0 7</div>
+<h1>Roles, and the sensitivity high-water mark</h1>
+<p class="lede">Roles are database records the super admin composes from the frontend (D-15). One column on the role is not composed by anyone — it is derived, and it exists so that the guard in §08 can be a constraint rather than a hope.</p>
+
+<h2>T-02.10 · <span class="mono">role</span></h2>
+<pre class="sql"><span class="cap">app.role</span>  role_name            <span class="kw">text</span>     <span class="kw">COLLATE</span> <span class="cm">"C"</span> <span class="kw">NOT NULL</span>,
+  is_system_role       <span class="kw">boolean</span>  <span class="kw">NOT NULL DEFAULT</span> <span class="kw">false</span>,
+  <span class="cm">-- Derived, never typed. The high-water mark of the role's permissions.</span>
+  max_sensitivity      <span class="kw">text</span>     <span class="kw">COLLATE</span> <span class="cm">"C"</span> <span class="kw">NOT NULL DEFAULT</span> <span class="cm">'standard'</span>,
+  &hellip;
+  <span class="cm">-- Blueprint §13: the five bootstrap roles are undeletable.</span>
+  <span class="kw">CONSTRAINT</span> role_system_never_retired <span class="kw">CHECK</span> (
+    <span class="kw">NOT</span> is_system_role <span class="kw">OR</span> status = <span class="cm">'active'</span>),
+  <span class="cm">-- The composite key §08 points at.</span>
+  <span class="kw">CONSTRAINT</span> role_sensitivity_uq <span class="kw">UNIQUE</span> (role_id, max_sensitivity)</pre>
+<p>Five system roles are seeded and cannot be retired: <span class="mono">SUPER_ADMIN</span>, <span class="mono">ADMIN</span>, <span class="mono">ARTISAN</span>, <span class="mono">BUYER</span>, <span class="mono">CORPORATE_BUYER</span>. Everything else — Ops Manager, Hub Assistant, Field Coordinator, Finance, Support Agent — is composed dynamically and can be retired when the shape of the team changes. Verified: retiring a bootstrap role is refused.</p>
+
+<h2>Why <span class="mono">max_sensitivity</span> is denormalised</h2>
+<pre class="sql"><span class="cap">app.sync_role_max_sensitivity — the trigger that keeps it true</span><span class="kw">CREATE FUNCTION</span> app.sync_role_max_sensitivity() <span class="kw">RETURNS</span> trigger
+<span class="kw">LANGUAGE</span> plpgsql <span class="kw">AS</span> $$
+<span class="kw">DECLARE</span> target <span class="kw">uuid</span>; computed <span class="kw">text</span>;
+<span class="kw">BEGIN</span>
+  target := <span class="kw">COALESCE</span>(NEW.role_id, OLD.role_id);
+  <span class="kw">SELECT COALESCE</span>(<span class="kw">MAX</span>(<span class="kw">CASE</span> p.sensitivity
+                        <span class="kw">WHEN</span> <span class="cm">'dual_control'</span> <span class="kw">THEN</span> 3
+                        <span class="kw">WHEN</span> <span class="cm">'step_up'</span>      <span class="kw">THEN</span> 2
+                        <span class="kw">ELSE</span> 1 <span class="kw">END</span>), 1)
+    <span class="kw">INTO</span> computed
+    <span class="kw">FROM</span> app.role_permission rp
+    <span class="kw">JOIN</span> app.permission p <span class="kw">ON</span> p.permission_key = rp.permission_key
+   <span class="kw">WHERE</span> rp.role_id = target;
+  <span class="kw">UPDATE</span> app.role <span class="kw">SET</span> max_sensitivity = &hellip; <span class="kw">WHERE</span> role_id = target;
+  <span class="kw">RETURN NULL</span>;
+<span class="kw">END</span> $$;
+
+<span class="kw">CREATE TRIGGER</span> role_permission_sync
+  <span class="kw">AFTER INSERT OR UPDATE OR DELETE ON</span> app.role_permission
+  <span class="kw">FOR EACH ROW EXECUTE FUNCTION</span> app.sync_role_max_sensitivity();</pre>
+<div class="rulebox"><div class="bt">Denormalisation as the price of a structural guarantee</div>The rule this whole arrangement exists to enforce — no system principal may hold an elevated permission — spans four tables: user, assignment, role, role_permission, permission. A <span class="mono">CHECK</span> constraint cannot see past its own row, so the honest options are a trigger that walks the graph on every assignment, or bringing the two facts the rule needs into the row where the rule lives. The trigger version is both slower and weaker: it is a procedure that a future migration can disable, it races under concurrent edits, and it has to be reimplemented identically on four tables to cover every path. Carrying <span class="mono">max_sensitivity</span> on the role and <span class="mono">is_system_principal</span> on the user, and pointing composite foreign keys at both, turns the rule into one <span class="mono">CHECK</span> on one row that PostgreSQL enforces on every path into that row without being asked. One trigger still exists — the one above — but its job is only to keep a derived value derived, which is a much smaller thing to get right than an access-control rule.</div>
+
+<h2>T-02.11 · <span class="mono">role_permission</span></h2>
+<pre class="sql"><span class="cap">The composite foreign key that stops a stale sensitivity</span>  <span class="kw">CONSTRAINT</span> role_permission_permission_fk <span class="kw">FOREIGN KEY</span> (permission_key, sensitivity)
+    <span class="kw">REFERENCES</span> app.permission (permission_key, sensitivity) <span class="kw">ON UPDATE CASCADE</span></pre>
+<p>The sensitivity carried on the grant is the catalogue's, not a copy somebody typed. If a permission is promoted from <span class="mono">standard</span> to <span class="mono">step_up</span> in a later release — which is the likely direction of travel as a system matures — the cascade rewrites every grant referencing it, the role trigger recomputes every affected <span class="mono">max_sensitivity</span>, and any assignment that becomes illegal fails at that moment rather than surviving as a stale exemption.</p>
+</div>
+
+<!-- ============ 08 ============ -->
+<div class="sec" id="s08">
+<div class="snum">0 8</div>
+<h1>Assignments, scope, and the machine guard</h1>
+
+<h2>T-02.12 · <span class="mono">role_assignment</span></h2>
+<pre class="sql"><span class="cap">app.role_assignment — DM-00 open item 1, closed</span>  user_id              <span class="kw">uuid</span>     <span class="kw">NOT NULL</span>,
+  role_id              <span class="kw">uuid</span>     <span class="kw">NOT NULL</span>,
+  <span class="cm">-- Both denormalised, both held honest by the composite keys below.</span>
+  is_system_principal  <span class="kw">boolean</span>  <span class="kw">NOT NULL</span>,
+  max_sensitivity      <span class="kw">text</span>     <span class="kw">COLLATE</span> <span class="cm">"C"</span> <span class="kw">NOT NULL</span>,
+  &hellip;
+  <span class="kw">CONSTRAINT</span> role_assignment_user_fk <span class="kw">FOREIGN KEY</span> (user_id, is_system_principal)
+    <span class="kw">REFERENCES</span> app.user_account (user_id, is_system_principal) <span class="kw">ON UPDATE CASCADE</span>,
+  <span class="kw">CONSTRAINT</span> role_assignment_role_fk <span class="kw">FOREIGN KEY</span> (role_id, max_sensitivity)
+    <span class="kw">REFERENCES</span> app.role (role_id, max_sensitivity) <span class="kw">ON UPDATE CASCADE</span>,
+  <span class="cm">-- The rule itself. One CHECK, on one row, on every path into that row.</span>
+  <span class="kw">CONSTRAINT</span> role_assignment_no_machine_elevation <span class="kw">CHECK</span> (
+    <span class="kw">NOT</span> is_system_principal <span class="kw">OR</span> max_sensitivity = <span class="cm">'standard'</span>)</pre>
+
+<div class="rulebox"><div class="bt">Four ways to try it, and why each fails</div>DM-00 open item 1 proposed a <span class="mono">machine_only</span> permission flag. What the rule actually needed was two composite foreign keys, because a flag can be set wrongly and a foreign key cannot. Every route was tried against a live database and refused:<br><br><b>1 · Assign a step-up role to a machine directly.</b> The <span class="mono">CHECK</span> refuses it.<br><b>2 · Claim the role is standard.</b> The role composite key refuses the pair — that role is not standard.<br><b>3 · Claim the machine is human.</b> The user composite key refuses that pair, and <span class="mono">user_account_system_kind_agrees</span> stops the underlying flag being flipped without also changing <span class="mono">user_kind</span>.<br><b>4 · Escalate after the fact</b> — give the machine a harmless role, then add a step-up permission to that role. This is the interesting one, and the one a runtime check misses: the assignment was legal when written. The trigger recomputes <span class="mono">max_sensitivity</span>, the <span class="mono">ON UPDATE CASCADE</span> propagates the new value into every assignment referencing that role, and the <span class="mono">CHECK</span> fires on the machine's row. The permission cannot be added while the machine holds the role.<br><br>The direct-grant path in <span class="mono">direct_grant</span> carries the identical guard, because a one-off exception is precisely the back door that would otherwise make all four of these irrelevant.</div>
+
+<p class="small">The catalogue-level constraint in §06 and this one are not redundant. <span class="mono">permission_machine_only_is_standard</span> says an elevated permission may never be <i>marked</i> machine-eligible; this one says a machine may never <i>hold</i> one, however the permission is marked. The first is about the catalogue's coherence, the second about the assignment graph, and removing either leaves a path open.</p>
+
+<h2>T-02.13 · <span class="mono">assignment_scope</span></h2>
+<p>Blueprint §13: &ldquo;approve QC&rdquo; and &ldquo;approve QC for Kullu pieces under ₹5,000&rdquo; are different powers, and scoping exists from the start because it is very hard to add later.</p>
+<pre class="sql"><span class="cap">Exactly one payload per scope row</span>  <span class="kw">CONSTRAINT</span> assignment_scope_exactly_one_payload <span class="kw">CHECK</span> (
+    (scope_kind = <span class="cm">'cluster'</span>       <span class="kw">AND</span> cluster_ref <span class="kw">IS NOT NULL</span>
+       <span class="kw">AND</span> craft_ref <span class="kw">IS NULL AND</span> value_ceiling_minor <span class="kw">IS NULL</span>)
+    <span class="kw">OR</span> (scope_kind = <span class="cm">'craft'</span>      <span class="kw">AND</span> craft_ref <span class="kw">IS NOT NULL</span>
+       <span class="kw">AND</span> cluster_ref <span class="kw">IS NULL AND</span> value_ceiling_minor <span class="kw">IS NULL</span>)
+    <span class="kw">OR</span> (scope_kind = <span class="cm">'value_ceiling'</span> <span class="kw">AND</span> value_ceiling_minor <span class="kw">IS NOT NULL</span>
+       <span class="kw">AND</span> cluster_ref <span class="kw">IS NULL AND</span> craft_ref <span class="kw">IS NULL</span>)),
+  <span class="cm">-- DM-00 §08: money is minor units plus an explicit currency, never a bare</span>
+  <span class="cm">-- number. A ceiling of "5000" is meaningless without knowing of what.</span>
+  <span class="kw">CONSTRAINT</span> assignment_scope_ceiling_has_currency <span class="kw">CHECK</span> (
+    (value_ceiling_minor <span class="kw">IS NULL</span>) = (currency_code <span class="kw">IS NULL</span>))</pre>
+<p>A scope row carrying two payloads or none is unenforceable at evaluation time and would be read as an unscoped grant, which is the failure that silently widens authority. Scopes on one assignment are conjunctive: cluster Kullu <i>and</i> ceiling ₹5,000 means both must hold. Verified: a ceiling with no currency is refused; two payloads on one row is refused.</p>
+
+<div class="rulebox"><div class="bt">Identity is not authority — D-18, in two tables</div>Self-registration creates an applicant, never an artisan, and nothing can be listed until a physical visit and a second person's approval. That rule needs no <span class="mono">applicant</span> user kind and no separate table. A self-registering artisan gets a <span class="mono">user_account</span> immediately — they can log in, see their application, upload a photograph — and gets no <span class="mono">ARTISAN</span> role until SVC-02 publishes <span class="mono">ArtisanVerified</span>. Identity says who someone is; authority says what they may do; they are different tables and they are granted at different moments by different people. Any design that conflated them would have to invent a half-artisan state and then defend it in every downstream query.</div>
+</div>
+
+<!-- ============ 09 ============ -->
+<div class="sec" id="s09">
+<div class="snum">0 9</div>
+<h1>The SUPER_ADMIN floor</h1>
+<p class="lede">Blueprint §13 says at least one super admin must always exist, and adds the word <b>enforced</b>. That word turned out to be the hardest thing in this document to deliver, and the first two attempts both failed silently.</p>
+
+<h2>Why the obvious approaches do not work</h2>
+<table class="t tight">
+<tr><th style="width:44mm">Approach</th><th>Why it fails</th></tr>
+<tr><td>A <span class="mono">CHECK</span> constraint</td><td>Cannot see other rows. There is nothing to check against.</td></tr>
+<tr><td>A trigger that counts</td><td>Races. Two administrators each revoking a different super admin both count two, both conclude one will remain, and both commit. The system reaches zero with each transaction individually correct. Fixing this needs <span class="mono">SERIALIZABLE</span>, which puts the guarantee in an isolation level that a future developer can lower without knowing what it was protecting.</td></tr>
+<tr><td>A counter row and an <span class="mono">UPDATE</span></td><td>What this document tried first. It failed for a reason that took running it to see — below.</td></tr>
+</table>
+
+<h2>T-02.15 · <span class="mono">super_admin_floor</span></h2>
+<pre class="sql"><span class="cap">app.super_admin_floor — one row, and it is the serialisation point</span><span class="kw">CREATE TABLE</span> app.super_admin_floor (
+  singleton            <span class="kw">boolean</span>  <span class="kw">NOT NULL DEFAULT</span> <span class="kw">true</span>,
+  active_count         <span class="kw">integer</span>  <span class="kw">NOT NULL</span>,
+  updated_at           <span class="kw">timestamptz</span> <span class="kw">NOT NULL DEFAULT</span> clock_timestamp(),
+  <span class="kw">CONSTRAINT</span> super_admin_floor_pk <span class="kw">PRIMARY KEY</span> (singleton),
+  <span class="kw">CONSTRAINT</span> super_admin_floor_singleton <span class="kw">CHECK</span> (singleton),
+  <span class="kw">CONSTRAINT</span> super_admin_floor_never_zero <span class="kw">CHECK</span> (active_count &gt;= 1)
+);</pre>
+<p>The single row solves the race for free. Two concurrent revocations both try to update it, so PostgreSQL serialises them on the row lock; the second sees the first's result and its decrement takes the count to zero, where the <span class="mono">CHECK</span> refuses it. No isolation level is relied on and no procedure can be disabled.</p>
+
+<div class="rulebox"><div class="bt">Two PostgreSQL behaviours that turned this into a silent no-op</div><b>The first draft did not work, and said nothing.</b> The counter cannot be seeded at zero — its own <span class="mono">CHECK</span> forbids it — so the migration's seed insert failed, and the row did not exist. The trigger's <span class="mono">UPDATE &hellip; WHERE singleton</span> then matched <b>zero rows, which PostgreSQL does not treat as an error</b>. Assignments succeeded, revocations succeeded, the floor was never checked, and every test on the happy path passed. An access-control invariant the blueprint calls enforced was completely inert, and nothing anywhere reported it.<br><br><b>The obvious repair hit a second behaviour.</b> Replacing the <span class="mono">UPDATE</span> with an upsert fixes the bootstrap and removes the silent no-op — but <span class="mono">INSERT &hellip; ON CONFLICT DO UPDATE</span> validates the <b>proposed insert tuple</b> against <span class="mono">CHECK</span> constraints before resolving the conflict. An upsert carrying a delta of &minus;1 therefore fails on the row <span class="mono">(true, -1)</span>, a row that would never have existed and was never going to be written. Revocations became impossible.<br><br>Both were found by executing, and neither is visible in review.</div>
+
+<pre class="sql"><span class="cap">The resolution — increments upsert, decrements assert</span>  <span class="kw">IF</span> delta &gt; 0 <span class="kw">THEN</span>
+    <span class="cm">-- Also the bootstrap: the counter cannot be seeded at zero, so the first</span>
+    <span class="cm">-- SUPER_ADMIN assignment is what creates it.</span>
+    <span class="kw">INSERT INTO</span> app.super_admin_floor (singleton, active_count, updated_at)
+    <span class="kw">VALUES</span> (<span class="kw">true</span>, delta, clock_timestamp())
+    <span class="kw">ON CONFLICT</span> (singleton) <span class="kw">DO UPDATE</span>
+      <span class="kw">SET</span> active_count = app.super_admin_floor.active_count + delta,
+          updated_at   = clock_timestamp();
+  <span class="kw">ELSIF</span> delta &lt; 0 <span class="kw">THEN</span>
+    <span class="kw">UPDATE</span> app.super_admin_floor
+       <span class="kw">SET</span> active_count = active_count + delta, updated_at = clock_timestamp()
+     <span class="kw">WHERE</span> singleton;
+    <span class="kw">GET DIAGNOSTICS</span> affected = <span class="kw">ROW_COUNT</span>;
+    <span class="kw">IF</span> affected = 0 <span class="kw">THEN</span>
+      <span class="kw">RAISE EXCEPTION</span> <span class="cm">'KLK.FLOOR_COUNTER_MISSING: super_admin_floor has no row'</span>
+        <span class="kw">USING ERRCODE</span> = <span class="cm">'restrict_violation'</span>;
+    <span class="kw">END IF</span>;
+  <span class="kw">END IF</span>;</pre>
+<p class="small">A decrement can never legitimately bootstrap the counter — nobody revokes a super admin before one is assigned — so requiring the row to exist on the way down is correct, and the <span class="mono">ROW_COUNT</span> assertion converts a missing counter from a silent no-op into a loud refusal. Verified across five assertions: the first assignment creates the counter, the second raises it, revoking the second is allowed, revoking the last is refused, and deleting the assignment row instead of revoking it is refused too — because the trigger fires on <span class="mono">DELETE</span> as well.</p>
+</div>
+<!-- ============ 10 ============ -->
+<div class="sec" id="s10">
+<div class="snum">1 0</div>
+<h1>Invitations</h1>
+<p class="lede">D-17: admins join by invitation, and signup codes are banned. The ban is the interesting half — a signup code that grants admin is a bearer token, and every property of a bearer token is wrong here.</p>
+
+<table class="t tight">
+<tr><th style="width:38mm">A signup code</th><th>An invitation</th></tr>
+<tr><td>Whoever holds it becomes an admin</td><td>Bound to one named address, hashed and single-use</td></tr>
+<tr><td>Cannot be revoked once shared</td><td>Revocable until accepted, and expires in 48 hours regardless</td></tr>
+<tr><td>Cannot say who used it</td><td>Records who invited, who accepted, when, and from what IP</td></tr>
+<tr><td>Grants whatever the code grants</td><td>Carries the role and optional scope chosen at issue</td></tr>
+</table>
+
+<h2>T-02.16 · <span class="mono">invitation</span></h2>
+<pre class="sql"><span class="cap">app.invitation</span>  email_token          <span class="kw">text</span>     <span class="kw">COLLATE</span> <span class="cm">"C"</span> <span class="kw">NOT NULL</span>,   <span class="cm">-- DM-01 tok_…</span>
+  email_bidx_v1        <span class="kw">bytea</span>    <span class="kw">NOT NULL</span>,
+  token_hash           <span class="kw">bytea</span>    <span class="kw">NOT NULL</span>,             <span class="cm">-- the signed token, hashed</span>
+  role_id              <span class="kw">uuid</span>     <span class="kw">NOT NULL</span>,
+  invited_by           <span class="kw">uuid</span>     <span class="kw">NOT NULL</span>,
+  accepted_by          <span class="kw">uuid</span>     <span class="kw">NULL</span>,
+  accepted_ip_token    <span class="kw">text</span>     <span class="kw">COLLATE</span> <span class="cm">"C"</span> <span class="kw">NULL</span>,
+  &hellip;
+  <span class="cm">-- F-06: 48 hours. An invitation that lives for a month is a bearer token</span>
+  <span class="cm">-- with extra steps.</span>
+  <span class="kw">CONSTRAINT</span> invitation_48h <span class="kw">CHECK</span> (
+    expires_at &gt; issued_at <span class="kw">AND</span> expires_at &lt;= issued_at + <span class="kw">interval</span> <span class="cm">'48 hours'</span>)
+
+<span class="cm">-- Single-use: one pending invitation per address at a time.</span>
+<span class="kw">CREATE UNIQUE INDEX</span> invitation_one_pending_uq
+  <span class="kw">ON</span> app.invitation (email_bidx_v1) <span class="kw">WHERE</span> status = <span class="cm">'pending'</span>;</pre>
+<p>The token is stored hashed for the same reason a password is: an invitation table readable by a compromised support account would otherwise be a set of live admin grants. The address is a vault token, so the table is not a list of the platform's administrators' email addresses either. Verified: a 30-day invitation is refused; 48 hours is accepted.</p>
+<p class="small">MFA enrolment is mandatory before the role activates, which is a sequencing rule rather than a constraint: acceptance creates the user and the assignment in one transaction, but the user is created with <span class="mono">status = 'pending_activation'</span> and only moves to <span class="mono">active</span> once an <span class="mono">mfa_enrolment</span> row for them reaches <span class="mono">active</span>. A pending user cannot open a session, so the role exists and grants nothing until the factor does.</p>
+</div>
+
+<!-- ============ 11 ============ -->
+<div class="sec" id="s11">
+<div class="snum">1 1</div>
+<h1>Step-up, dual control and break-glass</h1>
+<p class="lede">D-16 says there is no god mode, and replaces it with four mechanisms. Three of them are tables here; the fourth — the structural exclusions — is the absence of four permissions from §06's catalogue.</p>
+
+<h2>T-02.17 · <span class="mono">dual_control_request</span></h2>
+<pre class="sql"><span class="cap">Two constraints that make the ceremony real</span>  <span class="cm">-- Blueprint §13: "the approver cannot be the requester — enforced, not asked".</span>
+  <span class="kw">CONSTRAINT</span> dual_control_request_approver_differs <span class="kw">CHECK</span> (
+    approved_by <span class="kw">IS NULL OR</span> approved_by &lt;&gt; requested_by),
+  <span class="cm">-- Only a dual-control permission may go through this ceremony. Routing a</span>
+  <span class="cm">-- standard one here would manufacture approval theatre.</span>
+  <span class="kw">CONSTRAINT</span> dual_control_request_is_dual <span class="kw">CHECK</span> (sensitivity = <span class="cm">'dual_control'</span>),
+  <span class="cm">-- An approval must show the approver themselves re-authenticated.</span>
+  <span class="kw">CONSTRAINT</span> dual_control_request_approval_was_elevated <span class="kw">CHECK</span> (
+    state &lt;&gt; <span class="cm">'approved' OR</span> (approved_by <span class="kw">IS NOT NULL</span>
+      <span class="kw">AND</span> approver_step_up_at <span class="kw">IS NOT NULL AND</span> decided_at <span class="kw">IS NOT NULL</span>))</pre>
+<p>The third is the one that is usually missing. A second pair of eyes is worth little if the second person's session was left open on an unlocked laptop, so the approver re-authenticates at the moment of approval and the record proves it. This is the same shape as DM-01 §10's <span class="mono">detokenisation_log_success_was_elevated</span>: the record's structure is what enforces the rule, because the record is written in the same transaction as the act. Verified: self-approval refused; approval without the approver's step-up refused; a distinct step-up-verified approver accepted.</p>
+<p class="small">Six operations are dual control (blueprint §13): bulk payouts above threshold, granting <span class="mono">SUPER_ADMIN</span>, deleting an artisan record, reducing an agreed payout rate, executing erasure, and executing DR failover. DM-01 §09 implements the erasure case with its own state machine and its own <span class="mono">approver_differs</span> constraint rather than routing through this table — the two are deliberately independent, because a privacy request must remain answerable when the identity service is refusing to serve.</p>
+
+<h2>T-02.18 · <span class="mono">break_glass_session</span></h2>
+<pre class="sql"><span class="cap">Fifteen minutes, and a reason somebody actually typed</span>  <span class="kw">CONSTRAINT</span> break_glass_session_fifteen_minutes <span class="kw">CHECK</span> (
+    expires_at &gt; opened_at <span class="kw">AND</span> expires_at &lt;= opened_at + <span class="kw">interval</span> <span class="cm">'15 minutes'</span>),
+  <span class="cm">-- A window opened with "asdf" is not a reason.</span>
+  <span class="kw">CONSTRAINT</span> break_glass_session_reason_typed <span class="kw">CHECK</span> (
+    char_length(typed_reason) <span class="kw">BETWEEN</span> 20 <span class="kw">AND</span> 500)
+
+<span class="cm">-- The alert is the control. An un-alerted window is the failure mode, so it</span>
+<span class="cm">-- has an index of its own rather than being noticed in a monthly review.</span>
+<span class="kw">CREATE INDEX</span> break_glass_session_unalerted_ix
+  <span class="kw">ON</span> app.break_glass_session (opened_at) <span class="kw">WHERE</span> alert_sent_at <span class="kw">IS NULL</span>;</pre>
+<p>A twenty-character minimum will not stop somebody typing twenty characters of nonsense, and it is not meant to. What it stops is the reflexive single keystroke that turns a deliberate ceremony into a dialog people dismiss — and it makes a bad reason visibly bad in the review, where a blank one is merely absent. Verified: a token reason is refused; a four-hour window is refused; a bounded and justified window is accepted.</p>
+<div class="rulebox"><div class="bt">What break-glass is for, and what it is not</div>D-16's list is narrow on purpose: a manual payout override, force-releasing a stuck reservation, editing a published price outside the rules. Each is a real operational need that the ordinary permission model cannot express, because they are the cases where the rules themselves are what is wrong. What break-glass is <b>not</b> is a route to the four impossible operations. There is no break-glass path to editing an audit record, because there is no permission to elevate into — §06's catalogue has no such key, DM-00 §11 revokes the grants, and the guard triggers refuse the statement. Break-glass widens what an administrator may do within the system's rules; it cannot reach outside them, and that boundary is what makes the fifteen-minute window an acceptable risk rather than an unbounded one.</div>
+</div>
+
+<!-- ============ 12 ============ -->
+<div class="sec" id="s12">
+<div class="snum">1 2</div>
+<h1>The auth log</h1>
+<p class="lede">Shape B, monthly range partitions on its own UUIDv7, bounded at IST midnight, append-only with both the parent and every partition guarded. It records every authentication outcome, and the failures are the more useful half.</p>
+
+<pre class="sql"><span class="cap">app.auth_event — revision 1.2, keyed and partitioned by its own UUIDv7</span><span class="kw">CREATE TABLE</span> app.auth_event (
+  recorded_at          <span class="kw">timestamptz</span> <span class="kw">NOT NULL</span>,  <span class="cm">-- the event: the ID's millisecond</span>
+  auth_event_id        <span class="kw">uuid</span>     <span class="kw">NOT NULL</span>,     <span class="cm">-- UUIDv7, minted before the write</span>
+  user_id              <span class="kw">uuid</span>     <span class="kw">NULL</span>,
+  event_type           <span class="kw">text</span>     <span class="kw">COLLATE</span> "C" <span class="kw">NOT NULL</span>,
+  outcome              <span class="kw">text</span>     <span class="kw">COLLATE</span> "C" <span class="kw">NOT NULL</span>,
+  failure_reason_code  <span class="kw">text</span>     <span class="kw">COLLATE</span> "C" <span class="kw">NULL</span>,
+  auth_method          <span class="kw">text</span>     <span class="kw">COLLATE</span> "C" <span class="kw">NULL</span>,
+  session_id           <span class="kw">uuid</span>     <span class="kw">NULL</span>,
+  ip_token             <span class="kw">text</span>     <span class="kw">COLLATE</span> "C" <span class="kw">NULL</span>,
+  user_agent_hash      <span class="kw">bytea</span>    <span class="kw">NULL</span>,
+  is_new_device        <span class="kw">boolean</span>  <span class="kw">NOT NULL DEFAULT</span> <span class="kw">false</span>,
+  correlation_id       <span class="kw">text</span>     <span class="kw">COLLATE</span> "C" <span class="kw">NOT NULL</span>,
+  is_synthetic         <span class="kw">boolean</span>  <span class="kw">NOT NULL DEFAULT</span> <span class="kw">false</span>,
+  <span class="cm">-- Until v1.2 the key was (recorded_at, auth_event_id) with recorded_at read</span>
+  <span class="cm">-- from the clock: a retried write was a second row. The ID alone is the key,</span>
+  <span class="cm">-- and the partition key, so a retry always meets its first copy.</span>
+  <span class="kw">CONSTRAINT</span> auth_event_pk <span class="kw">PRIMARY KEY</span> (auth_event_id),
+  <span class="kw">CONSTRAINT</span> auth_event_id_is_v7
+    <span class="kw">CHECK</span> (substr(auth_event_id::<span class="kw">text</span>, 15, 1) = <span class="cm">'7'</span>),
+  <span class="cm">-- One instant, not two clocks (DM-17's audit_record_id_is_occurrence).</span>
+  <span class="kw">CONSTRAINT</span> auth_event_id_is_occurrence
+    <span class="kw">CHECK</span> (app.uuidv7_ms(auth_event_id)
+           = floor(extract(epoch <span class="kw">FROM</span> recorded_at) * 1000)::<span class="kw">bigint</span>),
+  <span class="kw">CONSTRAINT</span> auth_event_type <span class="kw">CHECK</span> (event_type <span class="kw">IN</span> (
+    <span class="cm">'login'</span>,<span class="cm">'logout'</span>,<span class="cm">'token_refresh'</span>,<span class="cm">'step_up'</span>,<span class="cm">'mfa_enrol'</span>,<span class="cm">'mfa_revoke'</span>,
+    <span class="cm">'password_change'</span>,<span class="cm">'invitation_accept'</span>,<span class="cm">'account_lock'</span>,<span class="cm">'refresh_reuse_detected'</span>)),
+  <span class="kw">CONSTRAINT</span> auth_event_outcome <span class="kw">CHECK</span> (outcome <span class="kw">IN</span> (<span class="cm">'success'</span>,<span class="cm">'failure'</span>)),
+  <span class="cm">-- A failure with no reason is unauditable; a success with one is a</span>
+  <span class="cm">-- contradiction. The same shape as DM-01 §10's detokenisation log.</span>
+  <span class="kw">CONSTRAINT</span> auth_event_failure_pair <span class="kw">CHECK</span> (
+    (outcome = <span class="cm">'failure'</span>) = (failure_reason_code <span class="kw">IS NOT NULL</span>)),
+  <span class="kw">CONSTRAINT</span> auth_event_reason_form <span class="kw">CHECK</span> (
+    failure_reason_code <span class="kw">IS NULL OR</span> failure_reason_code ~ <span class="cm">'^[A-Z]+\.[A-Z_]+$'</span>),
+  <span class="cm">-- A failed login must never record which account it was aimed at by any means</span>
+  <span class="cm">-- other than the token: writing an unresolvable email here would make the</span>
+  <span class="cm">-- auth log a directory of addresses that exist.</span>
+  <span class="kw">CONSTRAINT</span> auth_event_ip_token_form <span class="kw">CHECK</span> (
+    ip_token <span class="kw">IS NULL OR</span> ip_token ~ <span class="cm">'^tok_[0-9A-HJKMNP-TV-Z]{26}$'</span>)
+) <span class="kw">PARTITION BY RANGE</span> (auth_event_id);</pre>
+
+<div class="rulebox"><div class="bt">A failed login must not create a directory of addresses that exist</div><span class="mono">user_id</span> is nullable, and it is null on most failures — because a login attempt against an address with no account has no user to point at. The temptation is to record the attempted address so an investigator can see what was tried, and it must be resisted: a column holding attempted email addresses turns the auth log into an enumeration oracle and, worse, into a store of personal data about people who are not users of the platform and never consented to anything. Where the address does resolve to an account, the log points at the <span class="mono">user_id</span>; where it does not, the log records the attempt, the IP token and the reason code and nothing that identifies the target. An attacker's spray shows up as a rising failure count from one IP token, which is what the alert actually needs.</div>
+
+<h2>Why this is separate from the platform audit trail</h2>
+<p>SVC-18 owns the audit record — who changed this price, who approved this payout. This table answers a different question: who tried to get in, from where, and did it work. They are separated because their volumes differ by an order of magnitude, their retention differs, and their readers differ. Merging them would mean the security team's brute-force query scans a table dominated by business events, and the finance team's approval query scans millions of token refreshes. Both are then slow, and slow security queries do not get run.</p>
+<p class="small">Verified: a failure with no reason code is refused; a reasoned failure with no <span class="mono">user_id</span> is accepted; the log cannot be edited through the parent or through a partition, and the application role holds no <span class="mono">DELETE</span> on it. Revision 1.2: a sign-in today is recorded (S01); a retried event with the same ID is refused by its month&rsquo;s key, <span class="mono">auth_event_2026m11_pk</span> (S02); the same ID stamped seven seconds later is refused by <span class="mono">auth_event_id_is_occurrence</span> (S03); an event with no instant is refused, the clock no longer supplying one (S04); an ID that is not a UUIDv7 is refused (S05).</p>
+
+<h2>The key is the event&rsquo;s own ID</h2>
+<p>Until revision 1.2 the auth log was partitioned by <span class="mono">recorded_at</span>, a <span class="mono">clock_timestamp()</span> default inside the primary key <span class="mono">(recorded_at, auth_event_id)</span>. A write retried after a lost acknowledgement read the clock again, met no conflict, and was a second row; a second failed sign-in inflates the very count a brute-force alert reads. DM-00 2.5 §11 settled it and registered the table: the service mints the event&rsquo;s UUIDv7 before the write and reuses it on every retry; the ID alone is the key and the partition key, so a retry always lands in the month, and on the row, of its first copy; and <span class="mono">recorded_at</span> keeps its name and its place in the row but has no default, and is held to the ID&rsquo;s millisecond by the floor form DM-17 uses for <span class="mono">audit_record_id_is_occurrence</span>. One instant, not two clocks.</p>
+<div class="keep"><pre class="sql"><span class="cap">The two UUIDv7 helpers — defined here, before the auth log, and used by processed_event too</span><span class="kw">CREATE FUNCTION</span> app.uuidv7_floor(ts <span class="kw">timestamptz</span>) <span class="kw">RETURNS</span> <span class="kw">uuid</span>
+<span class="kw">LANGUAGE</span> sql IMMUTABLE STRICT <span class="kw">AS</span> $$
+  SELECT (substr(h, 1, 8) || <span class="cm">'-'</span> || substr(h, 9, 4)
+          || <span class="cm">'-0000-0000-000000000000'</span>)::<span class="kw">uuid</span>
+    <span class="kw">FROM</span> (SELECT lpad(to_hex((extract(epoch <span class="kw">FROM</span> ts) * 1000)::<span class="kw">bigint</span>), 12, <span class="cm">'0'</span>)
+            <span class="kw">AS</span> h) x
+$$;
+
+<span class="kw">CREATE FUNCTION</span> app.uuidv7_ms(u <span class="kw">uuid</span>) <span class="kw">RETURNS</span> <span class="kw">bigint</span>
+<span class="kw">LANGUAGE</span> sql IMMUTABLE STRICT <span class="kw">AS</span> $$
+  SELECT (<span class="cm">'x'</span> || substr(replace(u::<span class="kw">text</span>, <span class="cm">'-'</span>, <span class="cm">''</span>), 1, 12))::bit(48)::<span class="kw">bigint</span>
+$$;</pre></div>
+
+<h2>Months, and partition names a developer can read</h2>
+<p>Revision 1.1&rsquo;s two months were typed by hand and the second ended on 30&nbsp;September 2026; from 1&nbsp;October every sign-in, refresh and step-up raised &ldquo;no partition of relation found for row&rdquo;, and the service could record none of them. Revision 1.2 creates every month with one function, the one DM-00 §24&rsquo;s scheduled job calls for each later month, so a month made by the job cannot differ from one made at build. In the statement that creates it the month is given to the owner (a job running as a superuser would otherwise own it, and an owner cannot guard a table it does not own), its append-only guard is added and enabled <span class="mono">ALWAYS</span>, the application is granted <span class="mono">SELECT</span> and <span class="mono">INSERT</span>, and every copy of a parent index takes the partition&rsquo;s name and the parent&rsquo;s own suffix — so a duplicate names <span class="mono">auth_event_2026m08_pk</span> (R14) and Gate&nbsp;4 finds nothing (R17, S15). Revision 1.1&rsquo;s naming block over the auth log is retired into the function; its rule is unchanged. The function refuses a date that is not the first of a month and is not callable by the application.</p>
+<div class="keep"><pre class="sql"><span class="cap">app.add_auth_event_month — one month, complete, for the schema and the job alike</span><span class="kw">CREATE FUNCTION</span> app.add_auth_event_month(m date) <span class="kw">RETURNS</span> <span class="kw">text</span>
+<span class="kw">LANGUAGE</span> plpgsql <span class="kw">AS</span> $$
+<span class="kw">DECLARE</span> p <span class="kw">text</span> := <span class="cm">'auth_event_'</span> || to_char(m, <span class="cm">'YYYY"m"MM'</span>); r record;
+<span class="kw">BEGIN</span>
+  <span class="kw">IF</span> m &lt;&gt; date_trunc(<span class="cm">'month'</span>, m)::date <span class="kw">THEN</span>
+    <span class="kw">RAISE EXCEPTION</span> <span class="cm">'KLK.PARTITION_NOT_A_MONTH: % is not the first of a month'</span>, m
+      <span class="kw">USING ERRCODE</span> = <span class="cm">'22023'</span>;
+  <span class="kw">END IF</span>;
+  EXECUTE format(<span class="cm">'CREATE TABLE app.%I PARTITION OF app.auth_event '</span>
+    <span class="cm">'FOR VALUES FROM (%L) TO (%L)'</span>, p,
+    app.uuidv7_floor(m::timestamp AT TIME ZONE <span class="cm">'Asia/Kolkata'</span>),
+    app.uuidv7_floor((m + <span class="kw">interval</span> <span class="cm">'1 month'</span>)::timestamp
+                     AT TIME ZONE <span class="cm">'Asia/Kolkata'</span>));
+  <span class="cm">-- Whoever runs the job, the month belongs to the owner (DM-00 §11 Gate 2): a</span>
+  <span class="cm">-- month created by a login role would be a month its owner cannot guard.</span>
+  EXECUTE format(<span class="cm">'ALTER TABLE app.%I OWNER TO kalakar_identity_owner'</span>, p);
+  EXECUTE format(<span class="cm">'CREATE TRIGGER %I BEFORE UPDATE OR DELETE ON app.%I '</span>
+    <span class="cm">'FOR EACH STATEMENT EXECUTE FUNCTION app.deny_mutation()'</span>, p || <span class="cm">'_ao'</span>, p);
+  EXECUTE format(<span class="cm">'ALTER TABLE app.%I ENABLE ALWAYS TRIGGER %I'</span>, p, p || <span class="cm">'_ao'</span>);
+  EXECUTE format(<span class="cm">'GRANT SELECT, INSERT ON app.%I TO kalakar_identity_app'</span>, p);
+  FOR r <span class="kw">IN</span>
+    SELECT ci.relname <span class="kw">AS</span> child_index, cp.relname <span class="kw">AS</span> parent_index
+      <span class="kw">FROM</span> pg_inherits ix
+      <span class="kw">JOIN</span> pg_class ci <span class="kw">ON</span> ci.oid = ix.inhrelid
+      <span class="kw">JOIN</span> pg_class cp <span class="kw">ON</span> cp.oid = ix.inhparent
+      <span class="kw">JOIN</span> pg_index i  <span class="kw">ON</span> i.indexrelid = ci.oid
+     <span class="kw">WHERE</span> i.indrelid = format(<span class="cm">'app.%I'</span>, p)::regclass
+  LOOP
+    EXECUTE format(<span class="cm">'ALTER INDEX app.%I RENAME TO %I'</span>, r.child_index,
+      p || <span class="cm">'_'</span> || regexp_replace(r.parent_index, <span class="cm">'^auth_event_'</span>, <span class="cm">''</span>));
+  <span class="kw">END</span> LOOP;
+  RETURN p;
+<span class="kw">END</span> $$;
+REVOKE EXECUTE <span class="kw">ON</span> FUNCTION app.add_auth_event_month(date) <span class="kw">FROM</span> PUBLIC;</pre></div>
+<pre class="sql"><span class="cap">The factory: August 2026 to December 2027</span>SELECT app.add_auth_event_month(m::date)
+  <span class="kw">FROM</span> generate_series(date <span class="cm">'2026-08-01'</span>, date <span class="cm">'2027-12-01'</span>, <span class="kw">interval</span> <span class="cm">'1 month'</span>) m;</pre>
+<p class="small">Verified: the last millisecond of December 2027 is accepted (S06); January 2028 has no month until the job adds it (S07); the application cannot call the function (S08); the job refuses a day that is not the first (S09) and, as a superuser, adds January 2028 (S10), which the application then writes (S11) and whose owner&rsquo;s <span class="mono">DELETE</span> its guard refuses (S12); all eighteen months are contiguous at IST midnights, owned, guarded and granted (S13); the partition key and the primary key are the ID and <span class="mono">recorded_at</span> has no default (S14); the job&rsquo;s month carries the parent&rsquo;s four indexes under its own name (S16).</p>
+</div>
+
+<!-- ============ 13 ============ -->
+<div class="sec" id="s13">
+<div class="snum">1 3</div>
+<h1>Events published, and the outbox</h1>
+<p class="lede">SVC-01 owns <span class="mono">kalakar.identity.user.v1</span> and publishes six events. The constraint governing all of them is the same one that governed DM-01's five: an identity event may carry tokens and identifiers, and never a credential, a factor, or a contact detail.</p>
+
+<table class="t">
+<tr><th style="width:36mm">Event</th><th style="width:34mm">Consumers</th><th>Payload, and what is deliberately absent</th></tr>
+<tr><td class="k">UserRegistered</td><td>SVC-20 Privacy, SVC-15 Notification</td><td>User ID, kind, tokens. The vault creates a principal against it. <b>No email or phone</b> — the tokens are the reference and consumers detokenise if they have the permission.</td></tr>
+<tr><td class="k">RoleGranted</td><td>Every service caching an evaluation</td><td>User, role, scope, and the <b>before and after permission sets</b> — blueprint §13 requires the audit record to capture both, so that a widened role is visible afterwards rather than only inferable.</td></tr>
+<tr><td class="k">RoleRevoked</td><td>As above</td><td>Same shape. A separate type because consumers must invalidate rather than update.</td></tr>
+<tr><td class="k">MfaEnrolled</td><td>SVC-15 Notification</td><td>User, factor kind, label. <b>No secret reference and no public key</b>: an event archive kept indefinitely is the last place either belongs.</td></tr>
+<tr><td class="k">InvitationAccepted</td><td>None named</td><td>Who invited, who accepted, role, IP token. Closes the loop D-17 opened.</td></tr>
+<tr><td class="k">StepUpPerformed</td><td>None named</td><td>User, factor, session, the permission it was performed for. The audit trail does not need it to answer &ldquo;was this action elevated?&rdquo;: DM-17 §04 records the elevation on the audited action's own row. It is published for a consumer that wants the ceremony itself.</td></tr>
+</table>
+<p class="small"><b>Revision 1.1 — the consumer list DM-18 settled.</b> Revision 1.0 named SVC-18 Audit on all six events. It consumes none of them: every service writes its own <span class="mono">AuditRecorded</span> to the audit topic (DM-17 §03), so an audit record is the producer's statement of what it did, not SVC-18's projection of someone else's domain event. The lists above are DM-18 §13's, where a consumer is named only by the document that declares the need. All six events are keyed by the user's display ID, so one user's events share a partition and arrive in the order they were written.</p>
+
+<div class="keep"><pre class="sql"><span class="cap">app.outbox — revision 1.1, the audit exception and the key</span><span class="kw">CREATE TABLE</span> app.outbox (
+  outbox_id            <span class="kw">bigint</span>   GENERATED ALWAYS <span class="kw">AS</span> IDENTITY,
+  aggregate_type       <span class="kw">text</span>     <span class="kw">COLLATE</span> <span class="cm">"C"</span> <span class="kw">NOT NULL</span>,
+  aggregate_id         <span class="kw">text</span>     <span class="kw">COLLATE</span> <span class="cm">"C"</span> <span class="kw">NOT NULL</span>,
+  event_id             <span class="kw">uuid</span>     <span class="kw">NOT NULL</span>,
+  event_type           <span class="kw">text</span>     <span class="kw">COLLATE</span> <span class="cm">"C"</span> <span class="kw">NOT NULL</span>,
+  topic                <span class="kw">text</span>     <span class="kw">COLLATE</span> <span class="cm">"C"</span> <span class="kw">NOT NULL</span>,
+  envelope             jsonb    <span class="kw">NOT NULL</span>,
+  status               <span class="kw">text</span>     <span class="kw">COLLATE</span> <span class="cm">"C"</span> <span class="kw">NOT NULL DEFAULT</span> <span class="cm">'unsent'</span>,
+  attempt_count        <span class="kw">integer</span>  <span class="kw">NOT NULL DEFAULT</span> 0,
+  last_error           <span class="kw">text</span>     <span class="kw">NULL</span>,
+  created_at           <span class="kw">timestamptz</span> <span class="kw">NOT NULL DEFAULT</span> clock_timestamp(),
+  sent_at              <span class="kw">timestamptz</span> <span class="kw">NULL</span>,
+  <span class="kw">CONSTRAINT</span> outbox_pk <span class="kw">PRIMARY KEY</span> (outbox_id),
+  <span class="kw">CONSTRAINT</span> outbox_event_uq <span class="kw">UNIQUE</span> (event_id),
+  <span class="kw">CONSTRAINT</span> outbox_status <span class="kw">CHECK</span> (status <span class="kw">IN</span> (<span class="cm">'unsent'</span>,<span class="cm">'sent'</span>,<span class="cm">'failed'</span>)),
+  <span class="cm">-- Its own topic, and the audit topic for AuditRecorded alone (DM-00 2.2</span>
+  <span class="cm">-- §15): the closed rule refused the one event every service must write.</span>
+  <span class="kw">CONSTRAINT</span> outbox_topic <span class="kw">CHECK</span> (
+    topic = <span class="cm">'kalakar.identity.user.v1'</span>
+    <span class="kw">OR</span> (topic = <span class="cm">'kalakar.platform.audit.v1'</span>
+        <span class="kw">AND</span> event_type = <span class="cm">'AuditRecorded'</span> <span class="kw">AND</span> aggregate_type = <span class="cm">'audit_record'</span>
+        <span class="kw">AND</span> aggregate_id ~ <span class="cm">'^audit_[0-7][0-9A-HJKMNP-TV-Z]{25}$'</span>)),
+  <span class="kw">CONSTRAINT</span> outbox_event_type <span class="kw">CHECK</span> (
+    topic &lt;&gt; <span class="cm">'kalakar.identity.user.v1'</span> <span class="kw">OR</span> event_type <span class="kw">IN</span> (
+    <span class="cm">'UserRegistered'</span>,<span class="cm">'RoleGranted'</span>,<span class="cm">'RoleRevoked'</span>,<span class="cm">'MfaEnrolled'</span>,
+    <span class="cm">'InvitationAccepted'</span>,<span class="cm">'StepUpPerformed'</span>)),
+  <span class="cm">-- Revision 1.1: the six are keyed by the user's display ID (DM-18 §13), so</span>
+  <span class="cm">-- one user's events are one partition and arrive in the order written.</span>
+  <span class="kw">CONSTRAINT</span> outbox_key_form <span class="kw">CHECK</span> (
+    event_type <span class="kw">NOT</span> <span class="kw">IN</span> (<span class="cm">'UserRegistered'</span>,<span class="cm">'RoleGranted'</span>,<span class="cm">'RoleRevoked'</span>,
+                       <span class="cm">'MfaEnrolled'</span>,<span class="cm">'InvitationAccepted'</span>,<span class="cm">'StepUpPerformed'</span>)
+    <span class="kw">OR</span> (aggregate_type = <span class="cm">'user_account'</span>
+        <span class="kw">AND</span> aggregate_id ~ <span class="cm">'^user_[0-7][0-9A-HJKMNP-TV-Z]{25}$'</span>)),
+  <span class="kw">CONSTRAINT</span> outbox_sent_pair <span class="kw">CHECK</span> ((status = <span class="cm">'sent'</span>) = (sent_at <span class="kw">IS NOT NULL</span>)),
+  <span class="kw">CONSTRAINT</span> outbox_attempts <span class="kw">CHECK</span> (attempt_count &gt;= 0)
+);</pre></div>
+<p class="small">DM-00 §15's single-writer rule makes this checkable: exactly one service may write each topic, so exactly one constraint is correct. A misconfigured service publishing onto someone else's topic fails at the insert, inside the transaction, rather than asynchronously in a relay where it becomes a retry loop nobody reads. <b>Revision 1.1 opens the rule by exactly one event.</b> Blueprint 1.1 §09 and DM-00 2.2 §15 have every service write its own <span class="mono">AuditRecorded</span> to <span class="mono">kalakar.platform.audit.v1</span>, and revision 1.0's closed rule refused it — so a role grant, the act blueprint §13 most wants audited, could not be recorded by the service that made it. The audit topic is admitted for that event alone, on an <span class="mono">audit_</span> key whose first character is 0–7, because twenty-six base-32 characters carry 130 bits and a key starting higher decodes to no UUID (R05, R08). An identity event on the audit topic and an audit event on the identity topic are each refused by the rule whose question it is (R06, R07). <span class="mono">outbox_key_form</span> holds the six to a <span class="mono">user_</span> key on the user's aggregate (R09–R12), and declines every other event, so an audit event is never refused twice.</p>
+
+<h2>Consumed: <span class="mono">ArtisanVerified</span>, exactly once</h2>
+<p>SVC-01 consumes one event. <span class="mono">ArtisanVerified</span> from <span class="mono">kalakar.supply.artisan.v1</span> is what grants an artisan's account the <span class="mono">ARTISAN</span> role (§08; DM-18 §13). Applied twice it would write a second assignment and a second <span class="mono">RoleGranted</span>, and revision 1.0's dedup table could not stop that: it was DM-00 §15's form before revision 1.6, partitioned by <span class="mono">processed_at</span> with that column — a <span class="mono">clock_timestamp()</span> default — inside the primary key. A redelivery carried a new timestamp, never conflicted, and <span class="mono">ON CONFLICT DO NOTHING</span> inserted a second row and reported success.</p>
+<div class="keep"><pre class="sql"><span class="cap">app.processed_event — DM-00 1.6: partitioned by the event, not the clock</span><span class="kw">CREATE TABLE</span> app.processed_event (
+  consumer_group       <span class="kw">text</span>     <span class="kw">COLLATE</span> <span class="cm">"C"</span> <span class="kw">NOT NULL</span>,
+  event_id             <span class="kw">uuid</span>     <span class="kw">NOT NULL</span>,
+  event_type           <span class="kw">text</span>     <span class="kw">COLLATE</span> <span class="cm">"C"</span> <span class="kw">NOT NULL</span>,
+  source_topic         <span class="kw">text</span>     <span class="kw">COLLATE</span> <span class="cm">"C"</span> <span class="kw">NOT NULL</span>,
+  processed_at         <span class="kw">timestamptz</span> <span class="kw">NOT NULL DEFAULT</span> clock_timestamp(),
+  <span class="kw">CONSTRAINT</span> processed_event_pk <span class="kw">PRIMARY KEY</span> (consumer_group, event_id),
+  <span class="kw">CONSTRAINT</span> processed_event_uuidv7 <span class="kw">CHECK</span> (substr(event_id::<span class="kw">text</span>, 15, 1) = <span class="cm">'7'</span>)
+) <span class="kw">PARTITION BY RANGE</span> (event_id);</pre></div>
+<p class="small">The key is now <span class="mono">(consumer_group, event_id)</span> and the table is partitioned by the event's own UUIDv7 time, so a redelivery always lands in the partition holding its first copy and conflicts with it — including one stamped seven seconds later (R01, R02, R16). <span class="mono">processed_event_uuidv7</span> refuses an ID that is not version&nbsp;7, because a version-4 ID carries no time and would land in an arbitrary month (R03). Seventeen monthly partitions, August 2026 to December 2027, are each bounded by the first UUIDv7 of an IST midnight, renamed and guarded by the loop that creates them (R04, R15, R18).</p>
+</div>
+
+<!-- ============ 14 ============ -->
+<div class="sec" id="s14">
+<div class="snum">1 4</div>
+<h1>Access control, isolation and lock ordering</h1>
+
+<pre class="sql"><span class="cap">Bootstrap — DM-00 §10, and the line whose absence breaks everything</span><span class="kw">CREATE ROLE</span> kalakar_identity_owner    <span class="kw">NOLOGIN NOINHERIT</span>;
+<span class="kw">CREATE ROLE</span> kalakar_identity_migrator <span class="kw">LOGIN NOINHERIT IN ROLE</span> kalakar_identity_owner;
+<span class="kw">CREATE ROLE</span> kalakar_identity_app      <span class="kw">LOGIN NOINHERIT</span>;
+<span class="kw">CREATE SCHEMA</span> app <span class="kw">AUTHORIZATION</span> kalakar_identity_owner;
+<span class="kw">SET ROLE</span> kalakar_identity_owner;   <span class="cm">-- without this every table is owned by</span>
+                                   <span class="cm">-- the migrator, which can log in</span></pre>
+
+<p>One grant here is unusual and deliberate: <b>the application role holds <span class="mono">SELECT</span> only on <span class="mono">app.permission</span></b>. The catalogue is written by the sync migration under the owner role and by nothing else. An application that could rewrite the catalogue could downgrade <span class="mono">payout.release</span> to standard and remove step-up from every payout in the platform with one statement. Verified: the app role cannot update the catalogue, cannot delete from the auth log, and can purge the outbox.</p>
+
+<h2>Isolation</h2>
+<table class="t tight">
+<tr><th style="width:40mm">Operation</th><th style="width:26mm">Isolation</th><th>Note</th></tr>
+<tr><td>Authenticate, evaluate</td><td class="k">READ COMMITTED</td><td>Primary-key reads. The hot path, and it must stay cheap.</td></tr>
+<tr><td>Refresh rotation</td><td class="k">READ COMMITTED</td><td>The partial unique index on the family does the work; a concurrent double-refresh loses the race at the index rather than needing a higher level.</td></tr>
+<tr><td>Role edit, assignment</td><td class="k">SERIALIZABLE</td><td>The trigger recomputes a derived value that other rows depend on through a cascade, which is a cross-row invariant.</td></tr>
+<tr><td>Super admin revocation</td><td class="k">READ COMMITTED</td><td>Deliberately not serialisable. The counter row's lock is the serialisation point, so the guarantee does not depend on an isolation level anyone can lower (§09).</td></tr>
+</table>
+<p><b>Lock order:</b> <span class="mono">user_account</span> → <span class="mono">role</span> → <span class="mono">role_permission</span> → <span class="mono">role_assignment</span> → <span class="mono">assignment_scope</span> → <span class="mono">super_admin_floor</span> → <span class="mono">session</span> → <span class="mono">outbox</span>. The floor counter sits late because every transaction touching it also touches assignments, and a transaction that took the counter first would hold the platform's single most contended row across the whole of its work.</p>
+</div>
+
+<!-- ============ 15 ============ -->
+<div class="sec" id="s15">
+<div class="snum">1 5</div>
+<h1>Migration order, seed data and synthetic data</h1>
+<table class="t tight">
+<tr><th style="width:10mm">#</th><th style="width:48mm">Migration</th><th>Depends on</th></tr>
+<tr><td class="c">1</td><td>Roles, schema, <span class="mono">SET ROLE</span>, <span class="mono">btree_gist</span>, <span class="mono">deny_mutation()</span></td><td>Nothing.</td></tr>
+<tr><td class="c">2</td><td><span class="mono">user_account</span> and its partial unique indexes</td><td>Nothing. Everything else references it.</td></tr>
+<tr><td class="c">3</td><td><span class="mono">credential</span>, <span class="mono">oauth_identity</span>, <span class="mono">mfa_enrolment</span></td><td>The user.</td></tr>
+<tr><td class="c">4</td><td><span class="mono">session</span>, <span class="mono">refresh_token</span>, <span class="mono">device_token</span>, <span class="mono">otp_challenge</span></td><td>Refresh tokens reference sessions.</td></tr>
+<tr><td class="c">5</td><td><span class="mono">permission</span>, then the catalogue sync</td><td>Must precede any role.</td></tr>
+<tr><td class="c">6</td><td><span class="mono">role</span>, <span class="mono">role_permission</span>, the sync trigger</td><td>The trigger must exist before the first grant, or the first role's <span class="mono">max_sensitivity</span> is wrong and stays wrong.</td></tr>
+<tr><td class="c">7</td><td><span class="mono">super_admin_floor</span>, then the floor trigger</td><td><b>Before</b> <span class="mono">role_assignment</span> exists, so no assignment can ever have been written without the guard.</td></tr>
+<tr><td class="c">8</td><td><span class="mono">role_assignment</span>, <span class="mono">assignment_scope</span>, <span class="mono">direct_grant</span></td><td>All the composite keys.</td></tr>
+<tr><td class="c">9</td><td><span class="mono">invitation</span>, <span class="mono">dual_control_request</span>, <span class="mono">break_glass_session</span></td><td>Roles, users, sessions.</td></tr>
+<tr><td class="c">10</td><td><span class="mono">uuidv7_floor</span> and <span class="mono">uuidv7_ms</span>, <span class="mono">auth_event</span> with its indexes, guard and month function, then its seventeen months; <span class="mono">outbox</span>; <span class="mono">processed_event</span> with seventeen monthly partitions</td><td>Last. Nothing references them. The month function runs after every index on the parent exists, so each month's copies are named in the statement that creates it (DM-00 §11); each dedup partition's key is renamed and its guard added in the loop that creates it.</td></tr>
+</table>
+
+<h2>Seed, and the bootstrap paradox</h2>
+<p>The first <span class="mono">SUPER_ADMIN</span> cannot be invited, because inviting requires an administrator. So the seed migration creates one user with a <span class="mono">must_change</span> credential, assigns the <span class="mono">SUPER_ADMIN</span> role — which is what creates the floor counter at one (§09) — and marks the account <span class="mono">pending_activation</span> so that it cannot open a session until MFA is enrolled. The first act of the real administrator is therefore enrolling a factor, and the second is inviting the others.</p>
+<p class="small">Everything else seeds normally: five bootstrap roles, the twelve permission groups from §06, and the mapping of bootstrap roles to their permission sets. The seed is idempotent and version-pinned; re-running it against a populated database changes nothing, and in particular does not reset a role an administrator has since edited.</p>
+
+<h2>Synthetic data</h2>
+<p><span class="mono">is_synthetic</span> on <span class="mono">user_account</span>, <span class="mono">session</span>, <span class="mono">role_assignment</span>, <span class="mono">invitation</span> and <span class="mono">auth_event</span>. Staging needs synthetic users of all four human kinds, at least one synthetic system principal so that §08's guard is exercised by something other than production, and one synthetic account in each terminal state — suspended, locked, closed — because those render differently everywhere and are otherwise only seen when they happen to a real person.</p>
+<div class="rulebox"><div class="bt">One rule specific to this service</div>A staging database must never contain a credential hash from production, and the reason is not the hash — Argon2id at these parameters is not the weak point. It is that staging necessarily has weaker access controls and looser network exposure, so a credential store copied there becomes a slow, offline, unmonitored attack on real passwords that people reuse elsewhere. The seeding path generates credentials rather than copying them, which is the same rule DM-01 §15 states for vault plaintext and is carried in the same open item, because both are pipeline controls rather than constraints and both are invisible in a schema review.</div>
+</div>
+
+<!-- ============ 16 ============ -->
+<div class="sec" id="s16">
+<div class="snum">1 6</div>
+<h1>Grain, volume and failure modes</h1>
+
+<table class="t tight">
+<tr><th style="width:38mm">Table</th><th style="width:28mm">Order of magnitude</th><th>Derivation</th></tr>
+<tr><td class="k">user_account</td><td>10<sup>5</sup>–10<sup>6</sup></td><td>5,000 artisans, a few dozen staff, and buyers, which dominate.</td></tr>
+<tr><td class="k">session</td><td>10<sup>6</sup>–10<sup>7</sup> a year</td><td>Rows persist after ending, for the &ldquo;where am I logged in&rdquo; view and for forensics. The sweep expires them; a later revision may need Shape B here.</td></tr>
+<tr><td class="k">refresh_token</td><td>10<sup>7</sup>–10<sup>8</sup> a year</td><td><b>The one that dominates.</b> Every refresh mints a generation and every generation is a row, so an eight-hour staff session at fifteen-minute access tokens is thirty-two rows. Consumed generations are purged at ninety days, which is the only purge in this database and is a partition drop once the table takes Shape B.</td></tr>
+<tr><td class="k">auth_event</td><td>10<sup>7</sup> a year</td><td>Every login, refresh, step-up and failure. Range-partitioned monthly on its ID from the first migration; the scheduled job adds each later month (§12).</td></tr>
+<tr><td class="k">role_assignment</td><td>10<sup>3</sup></td><td>Staff and system principals only; artisans and buyers hold their bootstrap role and nothing else. Small, which is why §08 can afford composite keys and cascades on it.</td></tr>
+<tr><td class="k">permission</td><td>10<sup>2</sup></td><td>Around ninety keys across the twelve groups. Read on every evaluation, cached in process, invalidated by <span class="mono">catalogue_version</span>.</td></tr>
+</table>
+
+<table class="t">
+<tr><th style="width:34mm">Failure</th><th style="width:36mm">Looks like</th><th>Design response</th></tr>
+<tr><td><b>SVC-01 unavailable</b></td><td>Nobody can log in; every authenticated request fails.</td><td>A full outage by design (§01). The alternative — serving stale permissions — degrades the security control exactly when it matters. Read replicas serve evaluation but not authentication, so a primary failure still stops new logins.</td></tr>
+<tr><td><b>Catalogue drift</b></td><td>A permission the console offers that the code does not enforce.</td><td>The startup assertion refuses to boot on a mismatch (§06). Fails closed and loudly.</td></tr>
+<tr><td><b>Refresh family theft</b></td><td>A legitimate user is suddenly logged out.</td><td>Intended. Reuse detection revokes the family and logs <span class="mono">refresh_reuse_detected</span> with its own index. The user re-authenticating is the correct outcome; a silent continuation is not.</td></tr>
+<tr><td><b>Floor breached</b></td><td>Nobody can administer the platform.</td><td>Structurally impossible (§09) — and it was not, in the first two drafts. This is the failure mode with no recovery short of a migration, which is why it took three attempts to make it real.</td></tr>
+<tr><td><b>Machine escalation</b></td><td>A relay worker holding <span class="mono">payout.release</span>.</td><td>Four routes tested, four refused (§08). The fourth — adding a permission to a role a machine already holds — is the one a runtime check misses.</td></tr>
+<tr><td><b>Suspension delay</b></td><td>A dismissed administrator working for another fifteen minutes.</td><td>Session revocation is immediate rather than propagating at refresh (§02). Blueprint revision 1.1 states both speeds (amendment 5).</td></tr>
+</table>
+</div>
+
+<!-- ============ 17 ============ -->
+<div class="sec" id="s17">
+<div class="snum">1 7</div>
+<h1>Open items carried forward</h1>
+<p class="lede">Five items this document raised but does not have the authority to close — two closed by the blueprint's revision 1.1, and one added by this document's revision 1.1 and closed by its revision 1.2. DM-00 open item 1 is <b>not</b> among them — §06 and §08 close it, and DM-00 §26 recorded that in its revision 1.2.</p>
+
+<table class="t tight">
+<tr><th style="width:8mm">#</th><th style="width:40mm">Item</th><th style="width:26mm">Resolved by</th><th>Detail</th></tr>
+<tr><td class="c">1</td><td><b>Nobody escalates beyond their own authority</b></td><td>Application, with an audit compensating control</td><td>Blueprint §13 requires that a role cannot grant a permission its editor does not hold. This is the one rule in this document that could not be made structural: it compares the editor's <i>effective</i> permission set — roles plus direct grants, minus scope — against the role being composed, which is a graph walk no <span class="mono">CHECK</span> can perform and no denormalisation collapses to one row. It is enforced in the evaluation path and compensated by the before-and-after permission sets on <span class="mono">RoleGranted</span> (§13), so an escalation is detectable after the fact even though it is not preventable by the schema. It is listed because it is the largest gap between what the blueprint asks for and what this schema guarantees, and stating it is better than leaving a reader to assume the constraint exists.</td></tr>
+<tr><td class="c">2</td><td><b><span class="mono">machine_eligible</span> is not in blueprint §13</b><br><i>Closed by blueprint 1.1</i></td><td>Blueprint §13 — amendment 2, applied</td><td>§06 adds a fourth property to the permission catalogue alongside group, sensitivity and description. Blueprint §13's table lists the first three. The flag is what DM-00 open item 1 asked for, and it belongs in the blueprint's own description of the catalogue rather than being introduced downstream. Blueprint revision 1.1 lists it in §13's catalogue description.</td></tr>
+<tr><td class="c">3</td><td><b>Two propagation speeds</b><br><i>Closed by blueprint 1.1</i></td><td>Blueprint §13 — amendment 5, applied</td><td>§02 establishes that permission changes propagate at token refresh while session revocation is immediate. Blueprint §13 says only the first, and read literally it would leave a suspended account working until its token expired. The wording needs to carry both, and in blueprint revision 1.1 it does.</td></tr>
+<tr><td class="c">4</td><td><b>No production credentials in staging</b></td><td>DM-00 §24, and the deployment pipeline</td><td>§15 states it. It is the same class of control as DM-01 open item 4 and should be answered in the same place: a restore-to-staging path that scrubs or regenerates rather than copying. Both are invisible in a schema review and both are pipeline concerns.</td></tr>
+<tr><td class="c">5</td><td><b>The auth log's partition key</b><br><i>Added in revision 1.1; closed in revision 1.2</i></td><td>DM-00 2.5 §11 — applied in §12</td><td><span class="mono">auth_event</span> is append-only and absent from DM-00 §11's register, and it is partitioned by <span class="mono">recorded_at</span>, a <span class="mono">clock_timestamp()</span> default inside its primary key — the form DM-00 2.2 removed from Shape&nbsp;B. No fact is lost today: the service writes its own log and nothing redelivers it, so the defect that made <span class="mono">processed_event</span> apply events twice cannot occur. A write retried after a lost acknowledgement would still be a second row, and a second failed login inflates the failure count an alert reads. The repair — partition by the producer's <span class="mono">auth_event_id</span>, hold <span class="mono">recorded_at</span> to its millisecond, and register the table — is the same decision DM-09's <span class="mono">stock_movement</span> held for DM-00, and DM-00 2.5 §11 took it once for both. Revision 1.2 applies it (§12).</td></tr>
+</table>
+
+<h2>What DM-02 has settled</h2>
+<p>The three login paths and why they are three; credential storage with its parameters and the OWASP floor as a constraint; the two MFA factors and why one may live in the database and the other may not; sessions as the home of step-up elevation; rotating refresh families where reuse is structurally detectable; the permission catalogue, its mirror, and the three mechanisms that keep them honest; roles with a derived sensitivity high-water mark; scoped assignments; the machine-elevation guard as two composite foreign keys and one <span class="mono">CHECK</span>, closing DM-00 open item 1; the SUPER_ADMIN floor as a single counter row; invitations that are not bearer tokens; the three ceremonies and the four operations that no ceremony reaches; the auth log that is not an enumeration oracle, keyed by its own ID and never short of a month; and the six events, none of which carries a credential or a factor.</p>
+<p>Every DDL block in this document was executed against PostgreSQL 16.14, and in revisions 1.1 and 1.2 against 16.15, where eighty-eight behavioural assertions prove the constraints refuse what they claim to refuse.</p>
+
+<h2>Amendment record — revision 1.1</h2>
+<p>The errata assigned to this document by DM-00 1.6 and 2.2–2.3, DM-17 and DM-18, carried together so the document is opened once. Revision 1.0's suite was first run unchanged against the revised schema; then one or more assertions per change, each shown failing against 1.0's files and passing against 1.1's.</p>
+<table class="t tight">
+<tr><th style="width:9mm">#</th><th style="width:29mm">Section</th><th>Change</th><th style="width:38mm">Source · proof</th></tr>
+<tr><td class="c">1</td><td class="k">§13 · §15</td><td><span class="mono">processed_event</span> in DM-00 1.6's form, seventeen partitions named and guarded; <span class="mono">ArtisanVerified</span> consumed exactly once.</td><td>DM-00 1.6 §15 · R01–R04, R15, R16, R18</td></tr>
+<tr><td class="c">2</td><td class="k">§13</td><td>The outbox admits <span class="mono">AuditRecorded</span> on the audit topic, and nothing else there.</td><td>DM-00 2.2 §15 · R05–R08</td></tr>
+<tr><td class="c">3</td><td class="k">§13</td><td>Every identity event keyed <span class="mono">user_</span> on the user's aggregate, held by <span class="mono">outbox_key_form</span>.</td><td>DM-18 §13 · R09–R12</td></tr>
+<tr><td class="c">4</td><td class="k">§06 · §12</td><td>The partition-naming block over the auth log; <span class="mono">permission_group_matches_key</span> renamed <span class="mono">permission_group_is_key_prefix</span>; Gate&nbsp;4 widened.</td><td>DM-00 §04, 2.3 §11 · R13, R14, R17</td></tr>
+<tr><td class="c">5</td><td class="k">§13</td><td>Consumers: − SVC-18 on all six; <span class="mono">StepUpPerformed</span> names none, the elevation being on the audited row.</td><td>DM-18 §13; DM-17 §03, §04</td></tr>
+<tr><td class="c">6</td><td class="k">§02 · §16 · §17</td><td>Items 2 and 3 closed by blueprint 1.1; item 5, the auth log's partition key, added.</td><td>Amendments 2, 5; DM-00 2.2 §11</td></tr>
+</table>
+<p class="small"><b>What the old suite showed.</b> Revision 1.0's cover reported seventy-two assertions; its file holds fifty-three — fifty calls and three structural gates — and all fifty-three pass against 1.0's schema and, unchanged, against 1.1's. The seventy-two was never true of the delivered file. Revision 1.1's suite is seventy-one: the fifty-three, unchanged in text, and R01–R18. Its refusals use <span class="mono">must_fail_by</span>, which passes only when the named rule refused, and each was rerun with its constraint dropped to confirm it is the sole cause. Against 1.0's schema fifteen fail; three pass on both — R06 and R07 hold refusals that were already there under the same names, and R10 accepts a row 1.0 also accepts. Gate&nbsp;4 counted fifteen generated names on 1.0's schema — ten partition indexes, four of them also the primary keys they back, and one name chosen by hand — and none on 1.1's.</p>
+<p class="small"><b>Not carried in 1.1.</b> The auth log's partition key (§17 item 5), for the reason given there; revision 1.2 carries it.</p>
+
+<h2>Amendment record — revision 1.2</h2>
+<p>One change, assigned by DM-00 2.5 §11, and an outage it ended. Revision 1.1&rsquo;s suite was first run unchanged against the revised schema; then seventeen assertions, S01–S16 and S02a, each run against 1.1&rsquo;s schema too.</p>
+<table class="t tight">
+<tr><th style="width:9mm">#</th><th style="width:29mm">Section</th><th>Change</th><th style="width:38mm">Source · proof</th></tr>
+<tr><td class="c">1</td><td class="k">§12</td><td><span class="mono">auth_event</span> keyed <span class="mono">(auth_event_id)</span> and partitioned by it; <span class="mono">recorded_at</span> keeps its name and place, loses its clock default, and is held to the ID&rsquo;s millisecond; the ID must be a UUIDv7.</td><td>DM-00 2.5 §11 · S02–S05, S14</td></tr>
+<tr><td class="c">2</td><td class="k">§12</td><td><span class="mono">app.add_auth_event_month</span>: owner, guard <span class="mono">ALWAYS</span>, grant and index names in one statement; months August 2026 to December 2027; the scheduled job calls it. Revision 1.1&rsquo;s last month ended 30 September 2026.</td><td>DM-00 2.5 §11, §24 · S01, S06–S13, S15, S16</td></tr>
+<tr><td class="c">3</td><td class="k">§12 · §16</td><td><span class="mono">uuidv7_floor</span> moved before the auth log and <span class="mono">uuidv7_ms</span> added; revision 1.1&rsquo;s naming block retired into the month function.</td><td>DM-00 §11 · R14, R17</td></tr>
+<tr><td class="c">4</td><td class="k">§17</td><td>Item 5 closed.</td><td>DM-00 2.5 §11</td></tr>
+<tr><td class="c">5</td><td class="k">file</td><td><span class="mono">DM-02_migration_v1_2.sql</span>: restore writes on the v1.1 table, expand into <span class="mono">auth_event_next</span> with a dual-write, precheck, backfill, the instant rules <span class="mono">NOT VALID</span> after it, swap by name in one transaction, contract after a field-for-field check.</td><td>DM-00 §24 · V00–V09</td></tr>
+</table>
+<p class="small"><b>What the old suite showed.</b> Run unchanged on the revised schema, revision 1.1&rsquo;s seventy-one gave sixty-nine and two. Both were one fixture: its ID, <span class="mono">0196cc00-&hellip;-000000000001</span>, is a UUIDv7 of 13 May 2025, so on 1.2 it falls in no month — the reasoned failure was refused and R14 was answered by &ldquo;no partition&rdquo; instead of the key. One departure, applied mechanically: each auth-log fixture ID is re-minted as the UUIDv7 of its own row&rsquo;s instant (the first value of the positional <span class="mono">VALUES</span>), its last twelve digits kept — one ID, <span class="mono">019fdbaa-5100-7000-8000-000000000001</span>, at three sites. With it the seventy-one pass on both schemas, and the ninety-five lines the suite prints are identical between 1.1 and 1.2, every refusal message included. Of the seventeen new assertions, fifteen fail on 1.1, most of them on the outage itself: any instant after 30 September has no month. Two pass on both: S07, because January 2028 has a month in neither, and S15, because 1.1&rsquo;s names already met Gate&nbsp;4.</p>
+<p class="small"><b>Sole causes.</b> Each new refusal was rerun with its rule dropped. Without the key, S02&rsquo;s retry is accepted. Without <span class="mono">auth_event_id_is_occurrence</span>, S03 is still refused — by the key, because the ID is the key and one ID is one row at any instant; with both dropped it is accepted. Without <span class="mono">NOT NULL</span>, S04 is accepted (the instant rule passes on null). Without <span class="mono">auth_event_id_is_v7</span>, S05 is accepted. Four defects were planted in the month function, and each turned a gate red: no <span class="mono">OWNER TO</span> — S12 and S13; no <span class="mono">ENABLE ALWAYS</span> — S13 and Group&nbsp;9&rsquo;s guard gate; no partition grant — S13 alone, because PostgreSQL checks only the parent&rsquo;s grant on a write through the parent, so S11 cannot see it; no index renames — R14, R17, S02, S15 and S16.</p>
+<p class="small"><b>The migration.</b> Run on a v1.1 database holding the suite&rsquo;s rows and two history rows written as 1.1 wrote them (the instant 7&nbsp;ms after the ID), V00–V08 pass, and V09 finds the migrated log&rsquo;s catalogue — constraints, indexes, triggers, bounds, owners, grants, function bodies and columns, 452 rows — equal to a fresh 1.2 build&rsquo;s, the two instant rules being <span class="mono">NOT VALID</span> the one difference. Unlike DM-09&rsquo;s ledger, the auth log has no behavioural trigger to re-point, and the migration begins one step earlier: v1.1&rsquo;s table cannot take a write today, so release N&minus;1 gives it its months, in its own form, before anything else.</p>
+<div class="box"><div class="bt">After this revision</div>DM-02&rsquo;s errata are closed, and so is item 5. What remains waits on others: the escalation rule that no constraint can hold (item 1, compensated by audit) and the staging pipeline (item 4).</div>
+</div>
+</body></html>

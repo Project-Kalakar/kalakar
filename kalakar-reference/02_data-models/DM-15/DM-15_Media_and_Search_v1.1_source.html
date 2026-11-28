@@ -1,0 +1,1581 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>Kalakar — DM-15 Media &amp; Search</title>
+
+<style>
+@page {
+  size: A4;
+  margin: 17mm 15mm 19mm 15mm;
+  @bottom-left { content: "KALAKAR · DM-15 MEDIA & SEARCH"; font-family: 'DejaVu Sans'; font-size: 6.4pt; color: #8a8177; letter-spacing: 0.06em; }
+  @bottom-right { content: "Page " counter(page) " of " counter(pages); font-family: 'DejaVu Sans'; font-size: 6.4pt; color: #8a8177; }
+}
+@page cover { margin: 0; @bottom-left { content: none; } @bottom-right { content: none; } }
+* { box-sizing: border-box; }
+html, body { margin: 0; padding: 0; }
+body { font-family: 'DejaVu Sans', sans-serif; font-size: 8.6pt; line-height: 1.42; color: #211d18; }
+p { margin: 0 0 5.5pt 0; text-align: justify; }
+strong { font-weight: bold; }
+em { font-style: italic; }
+code, .mono { font-family: 'DejaVu Sans Mono', monospace; font-size: 7.6pt; }
+a { color: inherit; text-decoration: none; }
+
+/* Cover */
+.cover { page: cover; width: 210mm; height: 296mm; background: #201a14; color: #f3ede4; padding: 26mm 22mm; position: relative; }
+.cover .brand { font-size: 30pt; letter-spacing: 0.30em; font-weight: bold; margin-bottom: 3mm; }
+.cover .rule { height: 1.2pt; background: #a6431f; width: 42mm; margin: 6mm 0 10mm 0; }
+.cover h1 { font-size: 34pt; line-height: 1.12; margin: 0 0 8mm 0; font-weight: bold; }
+.cover .sub { font-size: 10.5pt; color: #cfc4b4; max-width: 130mm; line-height: 1.5; }
+.cover .meta { position: absolute; bottom: 24mm; left: 22mm; right: 22mm; }
+.cover .meta table { width: 100%; border-collapse: collapse; }
+.cover .meta td { border-top: 0.5pt solid #4a4036; padding: 3.4mm 2mm 0 0; font-size: 7.4pt; color: #cfc4b4; vertical-align: top; }
+.cover .meta .k { color: #9c9184; font-size: 6.4pt; letter-spacing: 0.14em; }
+.cover .stats { margin-top: 10mm; font-size: 9pt; color: #e8dfd2; letter-spacing: 0.02em; }
+
+/* Sections */
+.sec { page-break-before: always; }
+.snum { display: inline-block; font-size: 8pt; color: #a6431f; font-weight: bold; letter-spacing: 0.22em; margin-bottom: 1.5mm; }
+h1 { font-size: 17pt; margin: 0 0 2.5mm 0; line-height: 1.15; }
+.lede { font-size: 9.6pt; color: #5d564d; margin: 0 0 5mm 0; max-width: 165mm; line-height: 1.45; }
+h2 { font-size: 10.6pt; margin: 6.5mm 0 2.2mm 0; }
+h3 { font-size: 9pt; margin: 4.5mm 0 1.6mm 0; }
+.small { font-size: 7.4pt; color: #6d6558; }
+
+/* Tables */
+table.t { width: 100%; border-collapse: collapse; table-layout: fixed; word-wrap: break-word; margin: 2.5mm 0 4mm 0; page-break-inside: auto; }
+table.t th { background: #efe9df; font-size: 6.6pt; letter-spacing: 0.10em; text-align: left; padding: 1.9mm 2.2mm; border: 0.5pt solid #d5cdc0; text-transform: uppercase; color: #4c4437; }
+table.t td { font-size: 8.1pt; padding: 1.9mm 2.2mm; border: 0.5pt solid #d9d2c6; vertical-align: top; }
+table.t tr { page-break-inside: avoid; }
+table.t td.k { font-family: 'DejaVu Sans Mono', monospace; font-size: 7.3pt; white-space: nowrap; }
+table.t td.c { text-align: center; }
+.tight td { padding: 1.4mm 2mm; font-size: 7.8pt; }
+
+/* Callouts and boxes */
+.box { border: 0.6pt solid #d5cdc0; background: #faf7f1; padding: 3mm 3.5mm; margin: 3mm 0 4mm 0; page-break-inside: avoid; }
+.box .bt { font-size: 7pt; letter-spacing: 0.14em; color: #a6431f; font-weight: bold; text-transform: uppercase; margin-bottom: 1.2mm; }
+.rulebox { border-left: 2.2pt solid #a6431f; background: #f8f2ea; padding: 2.8mm 3.5mm; margin: 3mm 0 4mm 0; page-break-inside: avoid; }
+.rulebox .bt { font-size: 7pt; letter-spacing: 0.14em; color: #a6431f; font-weight: bold; text-transform: uppercase; margin-bottom: 1mm; }
+
+/* Figures */
+.fig { border: 0.6pt solid #d5cdc0; padding: 3mm; margin: 3mm 0 1.5mm 0; page-break-inside: avoid; background: #ffffff; }
+.figcap { font-size: 7pt; color: #6d6558; margin: 0 0 4mm 0; font-style: italic; }
+
+/* Service pages */
+.svc { border: 0.6pt solid #d5cdc0; margin: 0 0 3.5mm 0; page-break-inside: avoid; }
+.svc .hd { background: #efe9df; padding: 2mm 3mm; }
+.svc .hd .id { font-family: 'DejaVu Sans Mono', monospace; font-size: 7.6pt; color: #a6431f; font-weight: bold; }
+.svc .hd .nm { font-size: 10pt; font-weight: bold; margin-left: 2mm; }
+.svc .hd .dom { float: right; font-size: 6.4pt; letter-spacing: 0.14em; color: #6d6558; text-transform: uppercase; padding-top: 1mm; }
+.svc .bd { padding: 2.4mm 3mm; }
+.svc .row { margin-bottom: 1.6mm; }
+.svc .lbl { display: inline-block; width: 22mm; font-size: 6.4pt; letter-spacing: 0.12em; color: #a6431f; font-weight: bold; text-transform: uppercase; vertical-align: top; }
+.svc .val { display: inline-block; width: 150mm; font-size: 8pt; vertical-align: top; }
+
+/* Flow tables */
+table.flow { width: 100%; border-collapse: separate; border-spacing: 1.6mm 1.2mm; margin: 1mm 0 1mm 0; }
+table.flow th { font-size: 6.6pt; letter-spacing: 0.12em; text-transform: uppercase; color: #4c4437; border-bottom: 1pt solid #a6431f; padding: 0 0 1mm 0; text-align: center; width: 25%; }
+table.flow td { vertical-align: top; padding: 0; }
+.step { border: 0.6pt solid #cfc7ba; background: #faf7f1; padding: 1.7mm 2mm; text-align: center; page-break-inside: avoid; }
+.step .st { font-size: 7.7pt; font-weight: bold; line-height: 1.2; }
+.step .sd { font-size: 6.7pt; color: #6d6558; line-height: 1.25; margin-top: 0.6mm; }
+.step.hot { border-color: #a6431f; background: #f6e9df; }
+.flowwrap { page-break-inside: avoid; }
+
+/* State chains */
+.chain { font-family: 'DejaVu Sans Mono', monospace; font-size: 7.4pt; background: #faf7f1; border: 0.6pt solid #d5cdc0; padding: 2.6mm 3mm; margin: 2mm 0 3mm 0; line-height: 1.7; page-break-inside: avoid; }
+.chain b { color: #a6431f; }
+
+ul.ls { margin: 1.5mm 0 4mm 0; padding-left: 4.5mm; }
+ul.ls li { margin-bottom: 1.4mm; text-align: justify; }
+
+/* TOC */
+.toc td { border: none !important; padding: 1.15mm 1mm !important; font-size: 8.6pt; }
+.toc .n { font-family: 'DejaVu Sans Mono', monospace; color: #a6431f; width: 9mm; font-weight: bold; }
+.toc .pg { text-align: right; font-family: 'DejaVu Sans Mono', monospace; color: #6d6558; width: 10mm; }
+.toc .pg a::after { content: target-counter(attr(href), page); }
+.keep { page-break-inside: avoid; }
+
+
+pre.sql { font-family:'DejaVu Sans Mono', monospace; font-size:6.95pt; line-height:1.43;
+  background:#faf7f1; border:0.6pt solid #d5cdc0; padding:2.2mm 3mm 2.4mm 3mm;
+  margin:1.8mm 0 3mm 0; white-space:pre-wrap; color:#211d18; orphans:4; widows:4; }
+pre.sql .kw  { color:#a6431f; }
+pre.sql .cm  { color:#8a8177; font-style:italic; }
+pre.sql .cap { display:block; font-family:'DejaVu Sans'; font-size:6.4pt; letter-spacing:0.13em;
+  text-transform:uppercase; color:#a6431f; font-weight:bold; margin-bottom:1.6mm; }
+h2 { margin: 5.4mm 0 2mm 0; break-after: avoid; page-break-after: avoid; }
+h3 { font-size: 9pt; margin: 4mm 0 1.5mm 0; break-after: avoid; page-break-after: avoid; }
+.figcap { break-before: avoid; page-break-before: avoid; }
+
+</style>
+<div class="cover">
+  <div class="brand">KALAKAR</div>
+  <div style="font-size:7.6pt; letter-spacing:0.30em; color:#b8ac9c;">HANDMADE OBJECTS FROM INDIA'S CRAFT TRADITIONS</div>
+  <div class="rule"></div>
+  <h1>Media &amp; Search</h1>
+  <div class="sub">SVC-07 and SVC-06. A photograph that arrives carrying a maker's home coordinates and can never be served until a re-encoded master exists with the evidence that its metadata is gone; quality gates whose verdict must agree with their own numbers, with a specific reason for every refusal and no word for "failed"; a person's picture published only under their pinned consent and, when they leave, purged by version in every region with a record no credential can remove. And a search index that is a projection and nothing else — no count, no price, no coordinate, no buyer — rebuilt from its owners, with every word people author kept in the repository rather than in the index.</div>
+  <div class="stats">15 sections &nbsp;·&nbsp; 8 collections and 6 index templates &nbsp;·&nbsp; 4 events published on 1 topic &nbsp;·&nbsp; every validator, index and role executed against MongoDB&nbsp;3.6.8 &nbsp;·&nbsp; index templates not executed in this series' sandbox &nbsp;·&nbsp; 304 behavioural assertions, all passing</div>
+  <div style="margin-top:3mm; font-size:7.4pt; color:#b8ac9c; letter-spacing:0.02em;">Revision 1.1 — the errata: the outbox writes this service's own <span class="mono">AuditRecorded</span> onto the audit topic, which revision 1.0's closed topic rule refused; every display ID decodes to a UUID; a customer's photograph on a support ticket is a usage; the dedup row names the topic it consumed; help articles have their source; and the consumer lists are DM-18's. Recorded in §15.</div>
+  <div class="meta">
+    <table>
+      <tr>
+        <td style="width:25%"><div class="k">DOCUMENT</div>DM-15 · Media &amp; Search</td>
+        <td style="width:25%"><div class="k">STATUS</div>Final — locked for build · v1.1</td>
+        <td style="width:25%"><div class="k">DATE</div>October 2026 · rev. November 2026</td>
+        <td style="width:25%"><div class="k">CLASSIFICATION</div>Internal — confidential</td>
+      </tr>
+      <tr>
+        <td colspan="4"><div class="k">GOVERNED BY</div>System Blueprint — D-04's per-service store choice, D-05's two homes for quantity, D-37's coexistence of erasure and immutable history, D-38's DPDP programme, §03's sizing to a 100,000-piece catalogue and its recovery classes C and D, §06's store census, §09's topic map and projection-rebuild rule, §10's catalogue entries for SVC-06 and SVC-07, §13's sensitivity levels, §17's privacy table — EXIF stripped from every photograph, exact coordinates never published, likeness published strictly per consent — and its retention schedule, §19's region pair, and §06's and §21's integration testing against real stores in containers. Instantiates DM-01's likeness consent purpose and erasure event, DM-05's consented projection, DM-10's document-store method, and DM-00 Foundations &amp; Conventions <b>revision 2.0</b>, shipped alongside this document. Revision 1.1 is governed by blueprint revision 1.1 and DM-00 revision 2.4, including 2.2's outbox audit exception and its display-ID rule.</td>
+      </tr>
+    </table>
+  </div>
+</div>
+
+<div class="sec" id="toc">
+<div class="snum">0 0</div>
+<h1>Contents</h1>
+<p class="lede">Fifteen sections. Sections 01–03 fix what two services in two stores are, what they refuse to hold, and how a document store keeps a promise here; 04–10 specify Media — the intake rules, the upload session, the asset machine, EXIF stripping as structure, gates and variants, people in pictures, and the cross-document invariants; 11 its events; 12–13 specify Search, which this series could not execute; 14–15 close on operations and what remains open.</p>
+<table class="t toc">
+<tr><td class="n">01</td><td>Purpose: two services, two stores, and what executed</td><td class="pg"><a href="#s01"></a></td></tr>
+<tr><td class="n">02</td><td>What is deliberately not here — and the decisions this document made</td><td class="pg"><a href="#s02"></a></td></tr>
+<tr><td class="n">03</td><td>Collection classes, roles and gates</td><td class="pg"><a href="#s03"></a></td></tr>
+<tr><td class="n">04</td><td>Intake rules: effective-dated configuration in a document store</td><td class="pg"><a href="#s04"></a></td></tr>
+<tr><td class="n">05</td><td>The upload session: presigned, pinned, dead at its expiry</td><td class="pg"><a href="#s05"></a></td></tr>
+<tr><td class="n">06</td><td>The asset and its machine</td><td class="pg"><a href="#s06"></a></td></tr>
+<tr><td class="n">07</td><td>EXIF stripping as structure, not as a step</td><td class="pg"><a href="#s07"></a></td></tr>
+<tr><td class="n">08</td><td>Gates, review and variants: verdicts that agree with their numbers</td><td class="pg"><a href="#s08"></a></td></tr>
+<tr><td class="n">09</td><td>People in pictures: consent, withdrawal and erasure</td><td class="pg"><a href="#s09"></a></td></tr>
+<tr><td class="n">10</td><td>Invariants: the rules no single document can see</td><td class="pg"><a href="#s10"></a></td></tr>
+<tr><td class="n">11</td><td>Events published and consumed, the outbox and dedup</td><td class="pg"><a href="#s11"></a></td></tr>
+<tr><td class="n">12</td><td>Search: indices that are projections and nothing else</td><td class="pg"><a href="#s12"></a></td></tr>
+<tr><td class="n">13</td><td>Search: authored configuration, transliteration and the search log</td><td class="pg"><a href="#s13"></a></td></tr>
+<tr><td class="n">14</td><td>Access, isolation, migration, volume and failure modes</td><td class="pg"><a href="#s14"></a></td></tr>
+<tr><td class="n">15</td><td>Forward references settled, open items, amendments and errata</td><td class="pg"><a href="#s15"></a></td></tr>
+</table>
+
+<h2>The collection and index register</h2>
+<table class="t tight">
+<tr><th style="width:16mm">Ref</th><th style="width:41mm">Collection · template</th><th style="width:38mm">Class</th><th style="width:9mm">§</th><th>What it is</th></tr>
+<tr><td class="k">T-15.01</td><td class="k">intake_rule_version</td><td>Permanent · <span class="mono">media.intake</span></td><td class="c">04</td><td>Gate thresholds, upload limits, variant sizes. Ships with no version</td></tr>
+<tr><td class="k">T-15.02</td><td class="k">upload_session</td><td>Retained · state machine</td><td class="c">05</td><td>One presigned URL, its pinned limits, and the asset ID it minted</td></tr>
+<tr><td class="k">T-15.03</td><td class="k">asset</td><td>Retained · state machine</td><td class="c">06</td><td>Eight states; variants embedded. Display ID <span class="mono">asset_</span></td></tr>
+<tr><td class="k">T-15.04</td><td class="k">likeness_consent</td><td>Retained · projection</td><td class="c">09</td><td>DM-01's likeness purpose, per principal, with its vault sequence</td></tr>
+<tr><td class="k">T-15.05</td><td class="k">purge_record</td><td>Permanent</td><td class="c">09</td><td>Every object version an erasure destroyed, in both regions</td></tr>
+<tr><td class="k">T-15.06</td><td class="k">invariant</td><td>Reference · seeded</td><td class="c">10</td><td>Eleven cross-document rules, as data CI and the night job both run</td></tr>
+<tr><td class="k">T-15.07</td><td class="k">outbox</td><td>DM-00 §23 primitive</td><td class="c">11</td><td>Four events on its own topic, keyed by the asset; its own <span class="mono">AuditRecorded</span> on the audit topic</td></tr>
+<tr><td class="k">T-15.08</td><td class="k">processed_event</td><td>DM-00 §23 primitive</td><td class="c">11</td><td>Keyed by consumer group and event; names the topic consumed; expires at thirty days</td></tr>
+<tr><td class="k">T-15.09</td><td class="k">listing-*</td><td>Projection · not executed</td><td class="c">12</td><td>Published listings, their words and craft names, a qualified confidence</td></tr>
+<tr><td class="k">T-15.10</td><td class="k">craft-*</td><td>Projection · not executed</td><td class="c">12</td><td>Crafts, encyclopedia text, and every name a retired craft had</td></tr>
+<tr><td class="k">T-15.11</td><td class="k">artisan-*</td><td>Projection · not executed</td><td class="c">12</td><td>DM-05's three consented columns and nothing else about a person</td></tr>
+<tr><td class="k">T-15.12</td><td class="k">collection-*</td><td>Projection · not executed</td><td class="c">12</td><td>Published collections and their ordered listings</td></tr>
+<tr><td class="k">T-15.13</td><td class="k">help_article-*</td><td>Projection · not executed</td><td class="c">12</td><td>SVC-17's knowledge base, fed by DM-16's two help-article events</td></tr>
+<tr><td class="k">T-15.14</td><td class="k">search_event-*</td><td>Authored by SVC-06 · not executed</td><td class="c">13</td><td>What was typed, redacted, and never who typed it. Thirty days</td></tr>
+</table>
+<p class="small">The Class column for T-15.01–T-15.08 is DM-00 §23's. T-15.09–T-15.14 are OpenSearch index templates, which DM-00 §17 classifies from revision 2.0; the five projections are rebuildable and the search log is the one index SVC-06 writes as an author.</p>
+</div>
+
+<div class="sec" id="s01">
+<div class="snum">0 1</div>
+<h1>Purpose: two services, two stores, and what executed</h1>
+<p class="lede">The blueprint pairs these two services in one document because both are derived — one stores what was uploaded and the variants made from it, the other projects what other services own — and neither is PostgreSQL. One of the two stores ran in this series' sandbox. The other did not, and this document says exactly where the line falls.</p>
+
+<div class="svc">
+  <div class="hd"><span class="id">SVC-07</span><span class="nm">Media</span><span class="dom">FOUNDATION · MONGODB + S3 · EVENTUAL</span></div>
+  <div class="bd">
+    <div class="row"><span class="lbl">Owns</span><span class="val">Assets, variants, metadata, upload sessions, review queue, CDN references.</span></div>
+    <div class="row"><span class="lbl">Does</span><span class="val">Presigned direct-to-storage upload. Automated quality gates — resolution floor, blur detection, background consistency, colour cast, aspect ratio — with specific rejection reasons, never just "failed". Variant generation including the deliberately tiny artisan variant. AVIF and WebP with fallbacks. EXIF stripping, which matters because artisan photographs carry home GPS coordinates. Watermarking on work-in-progress images. Manual review before publish.</span></div>
+    <div class="row"><span class="lbl">Database</span><span class="val"><span class="mono">kalakar_media</span> (DM-00 §10, §23). Roles <span class="mono">kalakar_media_owner · _migrator · _app</span>. Binaries in S3 and CloudFront, ap-south-1 with ap-south-2 (blueprint §19).</span></div>
+    <div class="row"><span class="lbl">Topic</span><span class="val"><span class="mono">kalakar.platform.media.v1</span> — AssetApproved · AssetRejected · AssetWithdrawn · AssetErased. New: pending amendment 30.</span></div>
+  </div>
+</div>
+<div class="svc">
+  <div class="hd"><span class="id">SVC-06</span><span class="nm">Search &amp; Discovery</span><span class="dom">DEMAND · OPENSEARCH · EVENTUAL BY DESIGN</span></div>
+  <div class="bd">
+    <div class="row"><span class="lbl">Owns</span><span class="val">Indices as projections (never source of truth), synonym dictionaries, transliteration maps, ranking configuration, query analytics, zero-result log.</span></div>
+    <div class="row"><span class="lbl">Does</span><span class="val">Federated search across pieces, crafts, artisans, collections, content and help articles. Hindi transliteration — "rumaal" finds Chamba Rumal. Fuzzy matching for unfamiliar craft names. Query-to-content routing. Zero-result logging as direct catalogue feedback. Rebuilt at any time by bulk export from Catalogue, Piece and Artisan followed by catch-up from the recorded offset, with a documented lag budget.</span></div>
+    <div class="row"><span class="lbl">Store</span><span class="val">OpenSearch, three small nodes at launch (blueprint §07). Appears in neither of DM-00 §10's database lists, because it holds no source of truth. Publishes nothing.</span></div>
+  </div>
+</div>
+
+<h2>Why these posture lines settle the design</h2>
+<p>Both lines were confirmed against blueprint §10 before anything was written, and the store census in §06 agrees: MongoDB for four services, Media among them "(metadata; binaries in S3)", and OpenSearch for one, "projection, never source of truth". Media is EVENTUAL because nothing it holds moves money or reserves an object — a photograph approved a minute late delays a listing, it does not double-sell one. Search is EVENTUAL BY DESIGN, which is a stronger statement: it may be wrong for a while and it must never be the only place anything is true. That second sentence is what forces §13's most important decision. SVC-06 owns synonym dictionaries, transliteration maps and ranking configuration, all of which people author, and an index that can be rebuilt from scratch at any time cannot be the only home of anything authored.</p>
+
+<h2>What executed, and against what</h2>
+<p>Every validator, index, role, user, seed and invariant of <span class="mono">kalakar_media</span> was executed, from an empty server, by the delivered <span class="mono">DM-15_schema.js</span>, against MongoDB 3.6.8 — the newest server reachable from the build environment, held to the 3.6 feature subset as DM-10 was. Every behavioural claim about it is an assertion in <span class="mono">DM-15_behavioural_tests.js</span>, and every refusal among them is audited to the single clause, index or grant it names: two hundred and seventy-one assertions over Media, twenty-two of them added by revision 1.1.</p>
+<p>OpenSearch did not run. The current release carries no binaries on its GitHub release page, only the source archive; the distribution host for the tarballs refuses the sandbox; and building from source needs Maven Central, which the sandbox cannot reach. So the six index templates in §12 are specified as JSON and marked, wherever they appear, <b>not executed in this series' sandbox</b>. What did run is everything about them that can be checked without a server: thirty-three assertions in the same suite walk the template objects in the shell's own JavaScript engine — strict mappings at every level, no count, no price, no coordinate, no buyer, the artisan template holding only DM-05's consented columns, every analyzer resolvable — and each of those gates is shown a planted defect and must name it. The transliteration map's own examples run through a reimplementation of the mapping character filter, and the query redaction runs against its cases. None of that is OpenSearch accepting a mapping, and nothing in this document claims it was. The first execution against a real server is open item 1, closed by running the gates against OpenSearch in a container in CI — which blueprint §06 and §21 call for ("integration against real stores in containers") and §24's own list of integration stores omits, amendment 33.</p>
+<table class="t tight">
+<tr><th style="width:52mm">Part</th><th style="width:44mm">Executed against</th><th>Proved by</th></tr>
+<tr><td>Media validators, indexes, roles, seeds</td><td>MongoDB 3.6.8, from empty</td><td>V, U, H, K, N, L, P, E, G, C, I, R and Z series: 271 assertions</td></tr>
+<tr><td>Search index templates</td><td><b>Nothing</b> — not executed</td><td>X01–X15 and X33: gates over the JSON, each shown a planted defect, and the help-article source</td></tr>
+<tr><td>Transliteration map, query redaction</td><td>The shell's JavaScript engine</td><td>X16–X32: the map's examples and pairs, the closed config shapes, four redactions</td></tr>
+</table>
+<p>Two things the production MongoDB server does were not exercised, exactly as in DM-10. Multi-document transactions arrived in 4.0 and need a replica set; every write here that publishes an event depends on one, and what the suite proves instead is that each document such a transaction writes is individually refused when malformed. And a 5.0 server's detailed validation errors would make the refusal audit easier without changing a verdict. Both stay with DM-10's open item, closed by running this suite against the Atlas major version once the platform names it.</p>
+
+<div class="rulebox"><div class="bt">The rule this document is built around</div>Blueprint §17 says exact coordinates are never published and EXIF is stripped from every photograph. A step in a pipeline can be skipped by the next pipeline someone writes. So in this database the stripping is a shape: no master can exist without evidence that its metadata was removed and verified (N02), nothing leaves <span class="mono">received</span> without the raw upload's purge recorded (N04, N80), no key can point back at the quarantine (N05, N53), and no property anywhere — in Media's validators or in Search's mappings — may be named like a coordinate (G9, X05), each gate shown a planted one and made to name it (G9a, X06).</div>
+</div>
+<div class="sec" id="s02">
+<div class="snum">0 2</div>
+<h1>What is deliberately not here — and the decisions this document made</h1>
+<p class="lede">A photograph sits under almost every page of the platform, so the temptation is to let the media store learn about the things in the pictures. Search sits over every service, so the temptation there is to let the index know a little more than its owners have said. Both are refused.</p>
+<table class="t tight">
+<tr><th style="width:46mm">Not here</th><th style="width:30mm">Where it lives</th><th>Why</th></tr>
+<tr><td>Which photograph is a piece's primary, and when one is required</td><td>DM-06, SVC-03</td><td>DM-06 holds <span class="mono">primary_asset_ref</span> and requires it before listing; DM-12's lesson is that the owner of the requirement decides it. Media knows only the subject an upload was for (§06).</td></tr>
+<tr><td>Whether a damage note, QC failure or provenance record needs a photograph</td><td>DM-06, DM-09, DM-07</td><td>Each owning document makes that a CHECK on its own row. Media guarantees the reference resolves to something sanitised and kept (§06, §07).</td></tr>
+<tr><td>Who the artisan is, their name and village</td><td>DM-05, DM-01</td><td>A portrait names its principal by UUID and nothing else; the consented words are DM-05's (§09). Search projects exactly those three columns (§12).</td></tr>
+<tr><td>A price, a count, "sold"</td><td>DM-06, DM-11</td><td>DM-00 §12. No index field can be named like one (X03, X04); "sold" is composed at render, as DM-10 composes it (§12).</td></tr>
+<tr><td>A coordinate, anywhere</td><td>Nowhere</td><td>Blueprint §17. Not even the one the upload arrived with: only a boolean records that there was one (§07, G9, X05).</td></tr>
+<tr><td>Who searched for what</td><td>Nowhere</td><td>The search log records what was typed, redacted, with no user, session, address or device (X07, X08, §13).</td></tr>
+<tr><td>Synonyms, transliteration maps, ranking</td><td>The repository</td><td>Authored, so never only in a rebuildable index (§13). Derived names — a retired craft's — ride on the craft document (§12).</td></tr>
+<tr><td>Display IDs as stored values</td><td>Derived · DM-00 §06</td><td><span class="mono">asset_…</span> is the Crockford encoding of <span class="mono">_id</span>, computed where it is rendered, as in DM-10.</td></tr>
+</table>
+
+<h2>Decisions made under the house method</h2>
+<p>Every call below was made without asking, in the series' order of preference: the blueprint, then an earlier document's settled shape, then the implementable reading with the discrepancy recorded, then the safe direction with an open item.</p>
+<table class="t tight">
+<tr><th style="width:10mm">#</th><th style="width:46mm">Question</th><th style="width:36mm">Answer</th><th>Settled by</th></tr>
+<tr><td class="c">1</td><td>Is there a media topic?</td><td><span class="mono">kalakar.platform.media.v1</span>, keyed by <span class="mono">asset_</span></td><td>Blueprint §09 has none, so nothing would tell DM-06 a photograph passed review, or DM-07 that one was erased. DM-01's own foundation service publishes on <span class="mono">kalakar.platform.privacy.v1</span>, which settles the domain token. Amendment 30 (§11).</td></tr>
+<tr><td class="c">2</td><td>How is "failed" made unrepresentable?</td><td>A closed reason vocabulary per stage; a gate's failure names that gate's code</td><td>Blueprint §10's "specific rejection reasons". The validator holds the gate-to-code map; no code exists for a generic failure (N19, N20, N26).</td></tr>
+<tr><td class="c">3</td><td>Is the raw upload ever addressable?</td><td>Never</td><td>Blueprint §17. It lives at a quarantine key nothing else may name and is purged once a re-encoded master is verified clean (§07).</td></tr>
+<tr><td class="c">4</td><td>Gate thresholds, upload lifetimes, variant sizes?</td><td>None shipped</td><td>No source gives one. A permanent, two-person <span class="mono">media.intake</span> version carries them; an unconfigured gate routes to review; no upload session opens until a version exists — a launch prerequisite, open item 2 (§04).</td></tr>
+<tr><td class="c">5</td><td>Is effective-dated configuration possible in MongoDB?</td><td>Yes, as permanent documents effective at approval</td><td>DM-00 §19's exclusion constraint has no MongoDB form; a version nobody can edit, which takes effect when approved, needs none. DM-00 revision 2.0, §23 (§04).</td></tr>
+<tr><td class="c">6</td><td>Does internal evidence go through gates and review?</td><td>No — it is filed</td><td>Review is "before publish". A blurred damage photograph may be the only evidence there is, and refusing it loses the claim (§06).</td></tr>
+<tr><td class="c">7</td><td>Does a picture of a person carry a consent reference?</td><td>Yes: principal at upload, consent sequence pinned at approval</td><td>DM-01's <span class="mono">likeness</span> purpose; DM-05's mirrored-sequence pattern. A third party in a picture cannot consent here and is refused at review (§09).</td></tr>
+<tr><td class="c">8</td><td>How does erasure reach a versioned, replicated bucket?</td><td>Version purge in both regions, recorded per version</td><td>A versioned DELETE is a marker, not a deletion. Crypto-shredding was weighed and rejected: CloudFront cannot serve client-encrypted objects, and DM-01 refuses to encrypt media (§09).</td></tr>
+<tr><td class="c">9</td><td>Where do Search's authored rules live?</td><td>In the repository, released as a whole</td><td>§10 gives SVC-06 no other store, and a rebuildable index cannot hold the only copy. Every index document records its config release (§13). Amendment 32.</td></tr>
+<tr><td class="c">10</td><td>Is raw query text stored?</td><td>Redacted, with no identifier, for thirty days</td><td>§17 has no row for search logs; its shortest stated period, application logs at 30–90 days, sets the provisional figure. Open item 5 (§13).</td></tr>
+<tr><td class="c">11</td><td>The lag budget?</td><td>Not set</td><td>"Documented" in §10, with no figure anywhere. Measured from launch and recorded by open item 4; never invented (§12).</td></tr>
+</table>
+</div>
+
+<div class="sec" id="s03">
+<div class="snum">0 3</div>
+<h1>Collection classes, roles and gates</h1>
+<p class="lede">DM-10 was the first document to make a document store keep a promise. This one instantiates the same six classes and three principals, adds two collections to DM-00 §23's permanent register, and adds one gate of its own.</p>
+<table class="t tight">
+<tr><th style="width:31mm">Class</th><th style="width:31mm">Application</th><th style="width:24mm">Owner</th><th>Collections here</th></tr>
+<tr><td>permanent</td><td>find · insert</td><td>none</td><td><span class="mono">intake_rule_version</span>, <span class="mono">purge_record</span>. Written once; no credential in the database can edit or remove either (V18–V20, P11, P12).</td></tr>
+<tr><td>retained</td><td>find · insert · update</td><td>update · remove</td><td><span class="mono">upload_session</span>, <span class="mono">asset</span>, <span class="mono">likeness_consent</span>. Cited by ID elsewhere: change state, never disappear (C01, L11).</td></tr>
+<tr><td>reference</td><td>find</td><td>update · remove</td><td><span class="mono">invariant</span>. The rules the service is judged by; it cannot rewrite them (C02, C03).</td></tr>
+<tr><td>outbox</td><td>find · insert · update</td><td>update · remove</td><td><span class="mono">outbox</span>. Purged by a TTL index, so nobody needs remove (E12, E17).</td></tr>
+<tr><td>processed_event</td><td>find · insert</td><td>update · remove</td><td><span class="mono">processed_event</span>. Expired at thirty days by TTL (C10).</td></tr>
+</table>
+<p>No collection here is <span class="mono">mutable</span>: nothing in Media is content whose removal is meaningful. An asset that should stop being seen is withdrawn, and one that should stop existing is erased, and both are states with reasons. The owner additionally holds createCollection, collMod, createIndex, dropIndex, listCollections, listIndexes, find and insert database-wide, and no role holds bypassDocumentValidation, dropCollection or dropDatabase (G2, C04, C06, C08, C09). The migrator can still do its job: build and drop an index (C11), re-apply a validator (C12) and backfill a retained document (C13).</p>
+<div class="keep"><pre class="sql"><span class="cap">0000_bootstrap · the class decides the application's actions; nothing else does</span><span class="kw">var</span> CLASSES = {
+  intake_rule_version: 'permanent',
+  upload_session:      'retained',
+  asset:               'retained',
+  likeness_consent:    'retained',
+  purge_record:        'permanent',
+  invariant:           'reference',
+  outbox:              'outbox',
+  processed_event:     <span class="kw">'processed_event'</span>
+};
+<span class="kw">var</span> APP_ACTIONS = {
+  mutable:         ['find', 'insert', 'update', 'remove'],
+  retained:        ['find', 'insert', 'update'],
+  permanent:       ['find', 'insert'],
+  reference:       ['find'],
+  outbox:          ['find', 'insert', 'update'],
+  processed_event: ['find', 'insert']
+};
+<span class="kw">var</span> OWNER_ROW_ACTIONS = {
+  mutable: ['update', 'remove'], retained: ['update', 'remove'],
+  reference: ['update', 'remove'], outbox: ['update', 'remove'],
+  processed_event: ['update', 'remove'], permanent: []
+};</pre></div>
+<table class="t tight">
+<tr><th style="width:44mm">Principal</th><th style="width:14mm">Kind</th><th>Holds</th></tr>
+<tr><td class="k">kalakar_media_owner</td><td>Role</td><td>The DDL bundle and the owner's row actions. A MongoDB role cannot authenticate: DM-00 §10's NOLOGIN.</td></tr>
+<tr><td class="k">kalakar_media_migrator</td><td>User</td><td>The owner role. Every migration after <span class="mono">0000</span> authenticates as this user; the schema file opens a second connection to do so.</td></tr>
+<tr><td class="k">kalakar_media_app</td><td>User · role</td><td>Its class actions on eight collections and nothing database-wide (G1). A user and a role share the name, as a LOGIN role would.</td></tr>
+</table>
+
+<h2>Gates, run against the live server</h2>
+<p>G1–G8 instantiate DM-00 §23's M1–M8. G9 is this document's own, and it is DM-08's coordinate gate in a document store.</p>
+<table class="t tight">
+<tr><th style="width:14mm">Gate</th><th style="width:86mm">Asserts</th><th>Catches</th></tr>
+<tr><td class="k">G1</td><td>The application's privileges are exactly its classes' actions, collection by collection, with nothing database-wide.</td><td>A widened grant; a collection added without a class.</td></tr>
+<tr><td class="k">G2</td><td>No media role holds bypassDocumentValidation, a drop, or role or user management.</td><td>The two actions that make every validator advisory.</td></tr>
+<tr><td class="k">G3</td><td>No role holds update or remove on a permanent collection, by name or database-wide.</td><td>An owner quietly gaining the power to edit a threshold an asset was judged by, or un-purge a record.</td></tr>
+<tr><td class="k">G4</td><td>Eight collections, each strict and error.</td><td>A validator left on warn after an incident.</td></tr>
+<tr><td class="k">G5</td><td>Every object in every shape is closed, except <span class="mono">outbox.envelope.payload</span>. Shown a planted open <span class="mono">master.exif</span>, names it (G5a).</td><td>An innocent-looking subdocument that would accept a coordinate.</td></tr>
+<tr><td class="k">G6</td><td>No property is named like a count, an availability or a price; <span class="mono">outbox.attempt_count</span> is declared, being DM-00 §15's own. Shown a planted <span class="mono">master.available_count</span>, names it (G6a).</td><td>DM-00 §12's rule 2 in a store with no column list to scan.</td></tr>
+<tr><td class="k">G7</td><td>Every index is named <span class="mono">&lt;collection&gt;_…</span>, none in the generated <span class="mono">field_1</span> form.</td><td>DM-00 §04's forbidden names, MongoDB's version.</td></tr>
+<tr><td class="k">G8</td><td>Every clause carries a <span class="mono">$comment</span> name, unique in the database, prefixed by its collection. One hundred and fifty clauses.</td><td>A refusal nobody can attribute.</td></tr>
+<tr><td class="k">G9</td><td>No property is named like a coordinate — <span class="mono">lat</span>, <span class="mono">lon</span>, <span class="mono">gps</span>, <span class="mono">geo</span> and their spellings, at word boundaries. Shown a planted <span class="mono">sanitisation.gps_lat</span>, names it (G9a).</td><td>The one field blueprint §17 forbids, added by someone who wanted to "keep it for later".</td></tr>
+</table>
+<p>The suite's own refusal audit is DM-10's: the refused document — or, for an update, its post-image computed in scratch — is evaluated against each live clause alone, and the test passes only if exactly the named clause fails. Every one of the one hundred and fifty clauses is the expected answer of at least one assertion — revision 1.1's one new clause is R15's, and the check was run again after 1.1's first green run and found none unnamed; a coverage check over the test file found twenty-nine that had none after the first green run, and the H series exists because of it. Writing those twenty-nine tests found one defect of the kind DM-07 named: <span class="mono">asset_usage_kind</span> answered every unknown medium alongside <span class="mono">asset_kind_vocabulary</span>, so the vocabulary clause could never be the only refusal. The per-usage clauses now decline a value outside their own vocabulary (H01, H03, H30, H31).</p>
+</div>
+<div class="sec" id="s04">
+<div class="snum">0 4</div>
+<h1>Intake rules: effective-dated configuration in a document store</h1>
+<p class="lede">Every number that decides what happens to an upload — how long its URL lives, how large it may be, the floor, the blur score, the sizes of the variants — is policy, changes over time, and must be answerable for the instant a particular photograph was judged. DM-00 §19 solves that with a primitive MongoDB cannot build. This section builds the form it can.</p>
+
+<h2>T-15.01 · <span class="mono">intake_rule_version</span></h2>
+<p><b>Permanent · <span class="mono">kalakar_media</span> · eventual · written once at approval.</b> One document per approved version of the rule set <span class="mono">media.intake</span>. Its purpose is the purpose of DM-00 §19: a rule a past decision was made under is pinned, so an asset judged in March can be explained in November by the version it cites, whatever the thresholds are now.</p>
+<table class="t tight">
+<tr><th style="width:44mm">Field</th><th style="width:22mm">Type</th><th style="width:17mm">Req.</th><th>Meaning</th></tr>
+<tr><td><span class="mono">_id · rule_set · version</span></td><td>string · int</td><td class="c">yes</td><td>UUIDv7; always <span class="mono">media.intake</span> (V06, DM-00 §19's namespace rule); numbered from one, without gaps (H09, I07).</td></tr>
+<tr><td class="k">effective_from</td><td>date</td><td class="c">yes</td><td>Equal to <span class="mono">approved_at</span> (V05). Read by explicit instant: the newest version effective at or before it (V21).</td></tr>
+<tr><td class="k">upload</td><td>object</td><td class="c">yes</td><td><span class="mono">session_lifetime_seconds</span>, <span class="mono">max_image_bytes</span>, <span class="mono">max_document_bytes</span>, each at least one (V15). Pinned onto every session opened under it (§05).</td></tr>
+<tr><td class="k">gates</td><td>object</td><td class="c">yes</td><td>Up to five subdocuments, each optional: a threshold and the detector version that measures it. Resolution in pixels on the short edge (V11); the other four in basis points, 0–10,000 (V10); aspect also lists its allowed ratios (V16). An absent gate is not configured (V17).</td></tr>
+<tr><td class="k">variant_profiles</td><td>array</td><td class="c">yes</td><td>Profile names from a closed vocabulary (V12), each once (V09), each with a long-edge size (H10). <span class="mono">tiny</span> must be present (V07) and strictly smallest (V08).</td></tr>
+<tr><td><span class="mono">requested_by · approved_by · approved_at</span></td><td>string · date</td><td class="c">yes</td><td>Two people, different (V04), both persons (V14).</td></tr>
+<tr><td class="k">is_synthetic</td><td>bool</td><td class="c">yes</td><td>DM-00 §20.</td></tr>
+</table>
+<pre class="sql"><span class="cap">0001_intake_rule_version · sixteen clauses, and a grant that does the rest</span><span class="cm">// ── 0001_intake_rule_version · the document-store form of DM-00 §19 ────────────</span>
+<span class="cm">// Permanent: a version is written once, at approval, and no credential can edit</span>
+<span class="cm">// or remove it. It takes effect at the instant it is approved — a permanent</span>
+<span class="cm">// document cannot be retracted, so a scheduled future version would be a mistake</span>
+<span class="cm">// nobody could stop. Ships with no version: no source gives a single figure.</span>
+<span class="kw">var</span> GATE_RULE = obj(['threshold', <span class="kw">'detector_version'</span>],
+                    { threshold: S.int, detector_version: S.str });
+<span class="kw">var</span> BP_GATES = ['blur', 'background', <span class="kw">'colour_cast'</span>, 'aspect'];
+<span class="kw">var</span> bpThresholds = {};
+BP_GATES.forEach(<span class="kw">function</span> (g) {
+  bpThresholds[g] = { properties: { threshold: { minimum: 0, maximum: 10000 } } };
+});
+<span class="kw">var</span> PROFILE_EDGES = { $map: { input: ARR(<span class="kw">'variant_profiles'</span>), as: 'p',
+                              in: '$$p.long_edge_px' } };
+<span class="kw">var</span> TINY_EDGE = { $arrayElemAt: [{ $map: { input: { $filter: {
+  input: ARR(<span class="kw">'variant_profiles'</span>), as: 'p', cond: { $eq: ['$$p.profile', 'tiny'] } } },
+  as: 'p', in: '$$p.long_edge_px' } }, 0] };
+create(<span class="kw">'intake_rule_version'</span>, [
+  shape(<span class="kw">'intake_rule_version_shape'</span>,
+    ['_id', <span class="kw">'rule_set'</span>, 'version', <span class="kw">'effective_from'</span>, 'upload', 'gates',
+     <span class="kw">'variant_profiles'</span>, <span class="kw">'requested_by'</span>, <span class="kw">'approved_by'</span>, <span class="kw">'approved_at'</span>,
+     <span class="kw">'is_synthetic'</span>],
+    { rule_set: S.str, version: S.int, effective_from: S.date,
+      upload: obj([<span class="kw">'session_lifetime_seconds'</span>, <span class="kw">'max_image_bytes'</span>,
+                   <span class="kw">'max_document_bytes'</span>],
+                  { session_lifetime_seconds: S.int, max_image_bytes: S.int,
+                    max_document_bytes: S.int }),
+      gates: obj([], { resolution: GATE_RULE, blur: GATE_RULE, background: GATE_RULE,
+        colour_cast: GATE_RULE,
+        aspect: obj(['threshold', <span class="kw">'detector_version'</span>, <span class="kw">'allowed_ratios'</span>],
+          { threshold: S.int, detector_version: S.str,
+            allowed_ratios: { bsonType: 'array', minItems: 1, uniqueItems: <span class="kw">true</span>,
+              items: obj(['w', 'h'], { w: S.int, h: S.int }) } }) }),
+      variant_profiles: { bsonType: 'array', minItems: 1,
+        items: obj(['profile', <span class="kw">'long_edge_px'</span>],
+                   { profile: S.str, long_edge_px: S.int }) },
+      requested_by: S.str, approved_by: S.str, approved_at: S.date,
+      is_synthetic: S.bool }),
+  fmt(<span class="kw">'intake_rule_version_id_format'</span>, ['_id'], UUID7),
+  js(<span class="kw">'intake_rule_version_rule_set_is_own'</span>,
+     { properties: { rule_set: { enum: ['media.intake'] } } }),
+  js(<span class="kw">'intake_rule_version_number_positive'</span>,
+     { properties: { version: { minimum: 1 } } }),
+  ex(<span class="kw">'intake_rule_version_effective_at_approval'</span>,
+     { $eq: ['$effective_from', '$approved_at'] }),
+  <span class="cm">// Every photograph on the platform is judged by these numbers. Two people.</span>
+  ex(<span class="kw">'intake_rule_version_approver_differs'</span>,
+     { $ne: ['$approved_by', '$requested_by'] }),
+  fmt(<span class="kw">'intake_rule_version_actor_format'</span>, [<span class="kw">'requested_by'</span>, <span class="kw">'approved_by'</span>], PERSON),
+  js(<span class="kw">'intake_rule_version_upload_positive'</span>, { properties: { upload: { properties: {
+    session_lifetime_seconds: { minimum: 1 }, max_image_bytes: { minimum: 1 },
+    max_document_bytes: { minimum: 1 } } } } }),
+  js(<span class="kw">'intake_rule_version_resolution_positive'</span>, { properties: { gates: {
+    properties: { resolution: { properties: { threshold: { minimum: 1 } } } } } } }),
+  js(<span class="kw">'intake_rule_version_bp_range'</span>,
+     { properties: { gates: { properties: bpThresholds } } }),
+  js(<span class="kw">'intake_rule_version_ratio_positive'</span>, { properties: { gates: { properties: {
+    aspect: { properties: { allowed_ratios: { items: { properties: {
+      w: { minimum: 1 }, h: { minimum: 1 } } } } } } } } } }),
+  js(<span class="kw">'intake_rule_version_profile_vocabulary'</span>, { properties: { variant_profiles: {
+    items: { properties: { profile: { enum: PROFILES } } } } } }),
+  js(<span class="kw">'intake_rule_version_edge_positive'</span>, { properties: { variant_profiles: {
+    items: { properties: { long_edge_px: { minimum: 1 } } } } } }),
+  ex(<span class="kw">'intake_rule_version_profiles_distinct'</span>, { $eq: [
+    { $size: { $setUnion: [{ $map: { input: ARR(<span class="kw">'variant_profiles'</span>), as: 'p',
+                                     in: '$$p.profile' } }, []] } },
+    { $size: ARR(<span class="kw">'variant_profiles'</span>) }] }),
+  ex(<span class="kw">'intake_rule_version_has_tiny'</span>, { $in: ['tiny', { $map: {
+    input: ARR(<span class="kw">'variant_profiles'</span>), as: 'p', in: '$$p.profile' } }] }),
+  <span class="cm">// "Deliberately tiny" (blueprint §10): strictly smaller than every other profile.</span>
+  <span class="cm">// Silent when there is no tiny profile — has_tiny's question.</span>
+  ex(<span class="kw">'intake_rule_version_tiny_is_smallest'</span>, { $or: [
+    { $not: [{ $in: ['tiny', { $map: { input: ARR(<span class="kw">'variant_profiles'</span>), as: 'p',
+                                       in: '$$p.profile' } }] }] },
+    { $allElementsTrue: [{ $map: { input: ARR(<span class="kw">'variant_profiles'</span>), as: 'p',
+      in: { $or: [{ $eq: ['$$p.profile', 'tiny'] },
+                  { $lt: [TINY_EDGE, '$$p.long_edge_px'] }] } } }] }] })
+]);
+indexes(<span class="kw">'intake_rule_version'</span>, [
+  { key: { rule_set: 1, version: 1 }, name: <span class="kw">'intake_rule_version_one_per_number'</span>,
+    unique: <span class="kw">true</span> },
+  <span class="cm">// Read by explicit instant: effective_from &lt;= t, newest first, limit 1.</span>
+  { key: { rule_set: 1, effective_from: 1 }, name: <span class="kw">'intake_rule_version_by_instant'</span>,
+    unique: <span class="kw">true</span> }
+]);</pre>
+
+<h2>Why a version takes effect at the moment it is approved</h2>
+<p>DM-00 §19's primitive lets a version be scheduled for the future and drafted before that, and relies on an exclusion constraint so that no two active versions overlap. MongoDB has no exclusion constraint, and a validator cannot see a second document. The form here needs neither, because it gives up one capability on purpose. A version is written once, at approval, into a collection no credential can edit (V18–V20), and it takes effect at the instant it is approved (V05). Two versions cannot take effect at one instant (V03), a number is issued once (V02), and the night job checks that each number follows the one before it in time (I07). Overlap is then impossible by construction: the version in force at any instant is the newest one approved before it.</p>
+<p>What is lost is scheduling. A permanent document cannot be retracted, so a version dated next month by mistake would arrive on its date with nobody able to stop it except by approving a later one — after it had already started judging photographs. Taking effect at approval leaves exactly one way for a bad version to start, which is two people approving it, and exactly one way to end it, which is two people approving the next. DM-00 revision 2.0 records this as the document-store form of §19, and registers <span class="mono">media.intake</span> there.</p>
+
+<h2>Ships with no version</h2>
+<p>No source gives a resolution floor, a blur threshold, a background-consistency score, a colour-cast limit, an aspect tolerance, an upload lifetime, a size limit or a variant size. Every one of them would be invented, and an invented threshold is a defect that reads as fact. So the seed holds none, and the consequences are stated rather than discovered.</p>
+<ul class="ls">
+<li><b>Gates degrade to review.</b> A version may omit any gate (V17). An asset judged under it records that gate as <span class="mono">not_configured</span> with no numbers (N16) and goes to a person, who may reject on the same specific reason the gate would have used (N26's vocabulary). Nothing auto-passes, because nothing public is published without review anyway.</li>
+<li><b>Uploads do not start.</b> A session pins its lifetime and size limit from a version (§05), and S3 needs an expiry to presign. With no version there is nothing safe to sign with, so no session opens. This is a launch prerequisite, not a degradation, and open item 2 names it: ops chooses the upload limits and variant sizes, two people approve version 1, and only then can the first photograph arrive.</li>
+</ul>
+<div class="box"><div class="bt">Fixture values are not policy</div>The test suite approves a version with a 900-second lifetime, a 1,600-pixel floor, a 4,000 bp blur threshold and three profiles at 160, 400 and 1,200 pixels. Those numbers exist so that assertions have something to disagree with. None of them is a recommendation, and none is seeded.</div>
+<p><b>Indexes.</b> <span class="mono">intake_rule_version_one_per_number</span>, unique on <span class="mono">(rule_set, version)</span>, answers "which version is this asset pinned to"; <span class="mono">intake_rule_version_by_instant</span>, unique on <span class="mono">(rule_set, effective_from)</span>, answers "which version applies now". <b>State machine:</b> none — a version has no lifecycle; its successor ends it. <b>Privacy:</b> two principal display IDs, pseudonymous (DM-00 §14). <b>Retention:</b> retain, for the life of every asset that cites it. <b>Events:</b> none; the console reads the collection directly. <b>Worked example:</b> version 1 approved at 10:00 IST omits <span class="mono">background</span>; every catalogue photograph judged under it carries <span class="mono">background: not_configured</span> and a reviewer looks at the background. Version 2, approved at 16:00 with a background threshold, judges every asset whose session opened after 16:00 — and none before, because each asset cites the version its session pinned (I05, I08).</p>
+</div>
+
+<div class="sec" id="s05">
+<div class="snum">0 5</div>
+<h1>The upload session: presigned, pinned, dead at its expiry</h1>
+<p class="lede">An artisan on a village connection uploads straight to storage, never through a service. What the platform controls is the URL it signs, so the session is the record of exactly what was signed for: which asset, what kind of file, how large, for how long, under which rules.</p>
+
+<h2>T-15.02 · <span class="mono">upload_session</span></h2>
+<p><b>Retained · state machine.</b> Opened when a client asks to upload; received when S3 reports the object; expired by a sweeper otherwise. The asset ID is minted here, at open, because the quarantine key <span class="mono">quarantine/&lt;asset _id&gt;</span> is signed into the URL — so one asset per session is a unique index, not a convention (U19, N77).</p>
+<table class="t tight">
+<tr><th style="width:52mm">Field</th><th style="width:22mm">Type</th><th style="width:17mm">Req.</th><th>Meaning</th></tr>
+<tr><td><span class="mono">_id · asset_id</span></td><td>string</td><td class="c">yes</td><td>UUIDv7 each. The asset ID is the quarantine key and the future asset's <span class="mono">_id</span>.</td></tr>
+<tr><td><span class="mono">usage · media_kind</span></td><td>string</td><td class="c">yes</td><td>Eleven usages and two kinds (§06), consistent with each other (U05, H02, H03).</td></tr>
+<tr><td><span class="mono">subject_kind · subject_id</span></td><td>string</td><td class="c">yes</td><td>What the upload is for: the usage fixes the kind (U06, H30); the ID is a cross-service ref to SVC-03, SVC-14, SVC-19, SVC-02, SVC-01 or SVC-17 by kind, no FK (DM-00 §09).</td></tr>
+<tr><td><span class="mono">depicts_person · likeness_principal_id</span></td><td>bool · string</td><td class="c">yes · cond.</td><td>Declared at upload. A portrait always does (U07); a person is named by principal UUID, and a picture of no one names no one (U08, U09).</td></tr>
+<tr><td class="k">uploaded_by</td><td>string</td><td class="c">yes</td><td>A principal (U17) — the artisan, a coordinator, ops, or a system principal for a rendered report.</td></tr>
+<tr><td><span class="mono">declared_content_type · declared_bytes</span></td><td>string · int</td><td class="c">yes</td><td>JPEG, PNG, HEIC or WebP for an image; PDF for a document (U04). Signed into the URL's conditions.</td></tr>
+<tr><td><span class="mono">rule_version · max_bytes · lifetime_seconds</span></td><td>int</td><td class="c">yes</td><td>Pinned from the version in force at open (I06). The declaration must fit the pinned maximum (U02); the expiry must be exactly the pinned lifetime after opening (U03).</td></tr>
+<tr><td><span class="mono">state · opened_at · expires_at</span></td><td>string · date</td><td class="c">yes</td><td><span class="mono">open · received · expired</span> (U16).</td></tr>
+<tr><td><span class="mono">received_at · expired_at · reason_code</span></td><td>date · string</td><td class="c">cond.</td><td>Received records when, never after the expiry (U10, U13); expired records when, never before it, with <span class="mono">MEDIA.SESSION_EXPIRED</span> (U11, U15); neither carries the other's fields (U12, U14, U18).</td></tr>
+<tr><td><span class="mono">version · is_synthetic</span></td><td>int · bool</td><td class="c">yes</td><td>The edge guard's version (H07), and DM-00 §20.</td></tr>
+</table>
+<pre class="sql"><span class="cap">0002_upload_session · the pinned limit beside the value it limits</span><span class="cm">// ── 0002_upload_session · presigned, pinned, and dead at its expiry ────────────</span>
+<span class="kw">var</span> SESSION_STATES = ['open', 'received', 'expired'];
+create(<span class="kw">'upload_session'</span>, [
+  shape(<span class="kw">'upload_session_shape'</span>,
+    ['_id', <span class="kw">'asset_id'</span>, 'usage', <span class="kw">'media_kind'</span>, <span class="kw">'subject_kind'</span>, <span class="kw">'subject_id'</span>,
+     <span class="kw">'depicts_person'</span>, <span class="kw">'uploaded_by'</span>, <span class="kw">'declared_content_type'</span>, <span class="kw">'declared_bytes'</span>,
+     <span class="kw">'rule_version'</span>, <span class="kw">'max_bytes'</span>, <span class="kw">'lifetime_seconds'</span>, 'state', <span class="kw">'opened_at'</span>,
+     <span class="kw">'expires_at'</span>, 'version', <span class="kw">'is_synthetic'</span>],
+    { asset_id: S.str, usage: S.str, media_kind: S.str, subject_kind: S.str,
+      subject_id: S.str, depicts_person: S.bool, likeness_principal_id: S.str,
+      uploaded_by: S.str, declared_content_type: S.str, declared_bytes: S.int,
+      rule_version: S.int, max_bytes: S.int, lifetime_seconds: S.int,
+      state: S.str, opened_at: S.date, expires_at: S.date, received_at: S.date,
+      expired_at: S.date, reason_code: S.str, version: S.int,
+      is_synthetic: S.bool }),
+  fmt(<span class="kw">'upload_session_id_format'</span>,
+      ['_id', <span class="kw">'asset_id'</span>, <span class="kw">'subject_id'</span>, <span class="kw">'likeness_principal_id'</span>], UUID7),
+  js(<span class="kw">'upload_session_usage_vocabulary'</span>,
+     { properties: { usage: { enum: USAGE_NAMES } } }),
+  js(<span class="kw">'upload_session_kind_vocabulary'</span>,
+     { properties: { media_kind: { enum: KINDS } } }),
+  js(<span class="kw">'upload_session_state_vocabulary'</span>,
+     { properties: { state: { enum: SESSION_STATES } } }),
+  js(<span class="kw">'upload_session_subject_vocabulary'</span>,
+     { properties: { subject_kind: { enum: SUBJECTS } } }),
+  usageSubject(<span class="kw">'upload_session_usage_subject'</span>),
+  usageKind(<span class="kw">'upload_session_usage_kind'</span>),
+  js(<span class="kw">'upload_session_content_type_fits_kind'</span>, { anyOf: [
+    { not: { required: [<span class="kw">'media_kind'</span>],
+             properties: { media_kind: { enum: KINDS } } } },
+    { properties: { media_kind: { enum: ['image'] },
+                    declared_content_type: { enum: CONTENT_TYPES.image } } },
+    { properties: { media_kind: { enum: ['document'] },
+                    declared_content_type: { enum: CONTENT_TYPES.document } } }] }),
+  implies(<span class="kw">'upload_session_portrait_depicts_person'</span>, is('usage', [<span class="kw">'artisan_portrait'</span>]),
+          { properties: { depicts_person: { enum: [<span class="kw">true</span>] } } }),
+  implies(<span class="kw">'upload_session_person_names_principal'</span>, is(<span class="kw">'depicts_person'</span>, [<span class="kw">true</span>]),
+          present([<span class="kw">'likeness_principal_id'</span>])),
+  implies(<span class="kw">'upload_session_no_person_no_principal'</span>, is(<span class="kw">'depicts_person'</span>, [<span class="kw">false</span>]),
+          absent([<span class="kw">'likeness_principal_id'</span>])),
+  js(<span class="kw">'upload_session_sizes_positive'</span>, { properties: {
+    declared_bytes: { minimum: 1 }, max_bytes: { minimum: 1 },
+    lifetime_seconds: { minimum: 1 }, rule_version: { minimum: 1 } } }),
+  <span class="cm">// The pinned limit beside the value it limits (DM-08's pattern): the check the</span>
+  <span class="cm">// application made at presign becomes one a validator can repeat.</span>
+  ex(<span class="kw">'upload_session_within_pinned_max'</span>,
+     { $lte: ['$declared_bytes', '$max_bytes'] }),
+  ex(<span class="kw">'upload_session_expiry_is_pinned_lifetime'</span>, { $eq: [
+     { $subtract: ['$expires_at', '$opened_at'] },
+     { $multiply: ['$lifetime_seconds', 1000] }] }),
+  implies(<span class="kw">'upload_session_received_recorded'</span>, is('state', ['received']),
+          present([<span class="kw">'received_at'</span>])),
+  implies(<span class="kw">'upload_session_open_is_bare'</span>, is('state', ['open']),
+          absent([<span class="kw">'received_at'</span>, <span class="kw">'expired_at'</span>, <span class="kw">'reason_code'</span>])),
+  implies(<span class="kw">'upload_session_expired_recorded'</span>, is('state', ['expired']),
+          { required: [<span class="kw">'expired_at'</span>, <span class="kw">'reason_code'</span>],
+            properties: { reason_code: { enum: ['MEDIA.SESSION_EXPIRED'] } } }),
+  implies(<span class="kw">'upload_session_expired_never_received'</span>, is('state', ['expired']),
+          absent([<span class="kw">'received_at'</span>])),
+  implies(<span class="kw">'upload_session_received_not_expired'</span>, is('state', ['received']),
+          absent([<span class="kw">'expired_at'</span>, <span class="kw">'reason_code'</span>])),
+  <span class="cm">// S3 refuses a presigned PUT after its expiry; the record must agree.</span>
+  ex(<span class="kw">'upload_session_received_in_time'</span>, { $or: [MISSING(<span class="kw">'received_at'</span>),
+     { $lte: ['$received_at', '$expires_at'] }] }),
+  ex(<span class="kw">'upload_session_expired_after_expiry'</span>, { $or: [MISSING(<span class="kw">'expired_at'</span>),
+     { $gte: ['$expired_at', '$expires_at'] }] }),
+  fmt(<span class="kw">'upload_session_actor_format'</span>, [<span class="kw">'uploaded_by'</span>], PRINCIPAL),
+  js(<span class="kw">'upload_session_version_positive'</span>, { properties: { version: { minimum: 1 } } })
+]);</pre>
+<p>The two pinned-value clauses are DM-08's pattern. The application checks the declared size against the version's limit when it presigns; a validator cannot read the version, so the session carries the limit it was checked against and the check becomes one the database can repeat (U02, U03). The night job closes the remaining gap — that the pinned values are the version's — with <span class="mono">inv_session_pins_its_rule</span> (I06). And S3 itself enforces the expiry on the PUT; <span class="mono">upload_session_received_in_time</span> makes the record agree with what the storage layer already refused (U13).</p>
+<div class="chain"><b>open</b> ──(S3 ObjectCreated, before expiry)──▶ <b>received</b> &nbsp;·&nbsp; <b>open</b> ──(sweeper, at or after expiry)──▶ <b>expired</b>  [MEDIA.SESSION_EXPIRED]</div>
+<table class="t tight">
+<tr><th style="width:18mm">From state</th><th style="width:30mm">Event</th><th style="width:40mm">Guard</th><th style="width:18mm">To state</th><th style="width:28mm">Emits</th><th>Reason</th></tr>
+<tr><td>— (insert)</td><td>RequestUpload (cmd)</td><td>a <span class="mono">media.intake</span> version exists</td><td>open</td><td>— (none on the topic)</td><td>—</td></tr>
+<tr><td>open</td><td>ObjectCreated (S3)</td><td>filter on state, version; before expiry</td><td>received</td><td>— (none on the topic)</td><td>—</td></tr>
+<tr><td>open</td><td>Sweep (job)</td><td>now ≥ <span class="mono">expires_at</span></td><td>expired</td><td>— (none on the topic)</td><td>MEDIA.SESSION_EXPIRED</td></tr>
+</table>
+<p>Each edge is a conditional update naming the from-state and the version the writer read: a stale writer matches nothing and changes nothing (U20), the right one matches once (U21), and the sweeper's expiry is the same shape (U22). <b>Indexes:</b> <span class="mono">upload_session_one_per_asset</span> (unique); <span class="mono">upload_session_expiry_sweep</span>, partial on <span class="mono">open</span>, the sweeper's only query; <span class="mono">upload_session_by_uploader</span>, for a client resuming. <b>Privacy:</b> the uploader's display ID and, for a person, a principal UUID — pseudonymous; the file name is deliberately not kept, because a phone's file name can carry a date and a place (H04). <b>Retention:</b> retain, as the provenance of every asset. <b>Events:</b> none; a client polls through its BFF. <b>Worked example:</b> a coordinator opens a session for a portrait of Devi at 10:00 under version 1; the URL dies at the pinned expiry; S3 reports the object at 10:01 and the session is received; the asset is born <span class="mono">received</span> with the same usage, subject, person, uploader and rule version, which <span class="mono">inv_asset_agrees_with_session</span> holds it to (I05).</p>
+</div>
+<div class="sec" id="s06">
+<div class="snum">0 6</div>
+<h1>The asset and its machine</h1>
+<p class="lede">One document per file anyone ever uploaded, carrying everything that was done to it: where it lived, what was stripped, how it was judged and by whom, what was generated from it, where it is published, and — if it was a picture of someone who left — the evidence that it is gone.</p>
+
+<h2>Eleven usages, and what each one fixes</h2>
+<p>A usage is decided at upload and never changes. It fixes the subject the file is for, whether anyone outside the platform will see it, which media it may be, and which gates judge it — DM-07's pattern of a vocabulary that carries its rules, held in the validator rather than in a reference collection because a validator cannot read one.</p>
+<table class="t tight">
+<tr><th style="width:34mm">Usage</th><th style="width:32mm">Subject</th><th style="width:20mm">Audience</th><th style="width:27mm">Gates</th><th>Cited by</th></tr>
+<tr><td class="k">piece_primary</td><td>piece</td><td>public</td><td>all five</td><td>DM-06 <span class="mono">piece.primary_asset_ref</span>, required before listing</td></tr>
+<tr><td class="k">work_in_progress</td><td>piece</td><td>public</td><td>resolution, blur</td><td>DM-07 <span class="mono">provenance_event.asset_ref</span> (<span class="mono">MakingRecorded</span>). Watermarked</td></tr>
+<tr><td class="k">banner</td><td>banner</td><td>public</td><td>resolution, blur, aspect</td><td>DM-14 <span class="mono">banner.image_asset_id</span></td></tr>
+<tr><td class="k">artisan_portrait</td><td>artisan</td><td>public</td><td>resolution, blur</td><td>DM-01's <span class="mono">likeness_ref</span> token class. Always a person</td></tr>
+<tr><td class="k">condition_note</td><td>piece</td><td>internal</td><td>none</td><td>DM-06 <span class="mono">piece_condition_note.asset_ref</span>, required on damage</td></tr>
+<tr><td class="k">qc_finding</td><td>piece</td><td>internal</td><td>none</td><td>DM-09 <span class="mono">qc_attempt.photo_asset_ref</span>, required on a major failure</td></tr>
+<tr><td class="k">delivery_receipt</td><td>corporate_order</td><td>internal</td><td>none</td><td>DM-13 <span class="mono">corporate_delivery.receipt_asset_id</span>. Image or document</td></tr>
+<tr><td class="k">impact_report</td><td>corporate_order</td><td>internal</td><td>none</td><td>DM-13 <span class="mono">impact_report.document_asset_id</span>. A rendered PDF</td></tr>
+<tr><td class="k">corporate_logo</td><td>hamper_definition</td><td>internal</td><td>none</td><td>DM-13 §04's hamper definition, "a logo asset"</td></tr>
+<tr><td class="k">applicant_work</td><td>applicant</td><td>internal</td><td>none</td><td>DM-05 §02: an applicant can "upload a photograph" before verification</td></tr>
+<tr><td class="k">support_attachment</td><td>ticket</td><td>internal</td><td>none</td><td>DM-16 <span class="mono">ticket_message.attachment_asset_id</span>: a customer's photograph of a damaged parcel. Revision 1.1</td></tr>
+</table>
+<div class="keep"><pre class="sql"><span class="cap">the eleven usages · revision 1.1 adds the customer's photograph on a ticket</span><span class="cm">// Eleven usages. A usage fixes what the asset is of, who may see it, whether a</span>
+<span class="cm">// person reviews it, and which automated gates apply. It is the document-store</span>
+<span class="cm">// form of DM-07's provenance_event_type: the rules travel with the vocabulary.</span>
+<span class="kw">var</span> USAGES = {
+  piece_primary:    { subject: 'piece', audience: 'public', kinds: ['image'],
+                      gates: ['resolution', 'blur', 'background', <span class="kw">'colour_cast'</span>,
+                              'aspect'] },
+  work_in_progress: { subject: 'piece', audience: 'public', kinds: ['image'],
+                      gates: ['resolution', 'blur'] },
+  banner:           { subject: 'banner', audience: 'public', kinds: ['image'],
+                      gates: ['resolution', 'blur', 'aspect'] },
+  artisan_portrait: { subject: 'artisan', audience: 'public', kinds: ['image'],
+                      gates: ['resolution', 'blur'] },
+  condition_note:   { subject: 'piece', audience: 'internal', kinds: ['image'] },
+  qc_finding:       { subject: 'piece', audience: 'internal', kinds: ['image'] },
+  delivery_receipt: { subject: <span class="kw">'corporate_order'</span>, audience: 'internal',
+                      kinds: ['image', 'document'] },
+  impact_report:    { subject: <span class="kw">'corporate_order'</span>, audience: 'internal',
+                      kinds: ['document'] },
+  corporate_logo:   { subject: <span class="kw">'hamper_definition'</span>, audience: 'internal',
+                      kinds: ['image'] },
+  applicant_work:   { subject: 'applicant', audience: 'internal', kinds: ['image'] },
+  <span class="cm">// Revision 1.1: a customer's photograph on a support ticket (DM-16 §10).</span>
+  support_attachment: { subject: 'ticket', audience: 'internal', kinds: ['image'] }
+};
+<span class="kw">var</span> USAGE_NAMES = Object.keys(USAGES);
+<span class="kw">var</span> PUBLIC = USAGE_NAMES.filter(<span class="kw">function</span> (u) {
+  <span class="kw">return</span> USAGES[u].audience === 'public';
+});
+<span class="kw">var</span> INTERNAL = USAGE_NAMES.filter(<span class="kw">function</span> (u) {
+  <span class="kw">return</span> USAGES[u].audience === 'internal';
+});
+<span class="kw">var</span> SUBJECTS = ['piece', 'banner', 'artisan', <span class="kw">'corporate_order'</span>, <span class="kw">'hamper_definition'</span>,
+                'applicant', 'ticket'];</pre></div>
+<p>Internal usages are evidence or working material: they are never gated, never reviewed and never published (N12, N35), and a public usage is never merely filed (N36). The reason is the one blueprint §10 gives for review — it happens "before publish" — and a stronger one for gates: a blurred photograph of a chip in a pot may be the only evidence a courier claim has, and an automated refusal would destroy the claim to protect an aesthetic. Gates judge what a buyer will see. Evidence is kept as it was taken, sanitised and nothing else.</p>
+<p>Revision 1.1 adds the eleventh. DM-16 lets a customer attach a photograph to a ticket message and names it an SVC-07 asset, so a usage was owed: internal, filed, an image, its subject a <span class="mono">ticket</span>, uploaded by the customer as principal. It lands, is sanitised and is filed like any evidence (R09–R11); it is about a ticket and nothing else (R12), never waits for review (R13), and is a photograph, not a document (R14). A customer who photographs themselves declares a person, and the rules of §09 apply unchanged.</p>
+
+<h2>T-15.03 · <span class="mono">asset</span></h2>
+<p><b>Retained · state machine · display ID <span class="mono">asset_</span> (DM-00 §06).</b> Seventy-four clauses — the largest validator in the series — because every state's shape is a clause and this machine has eight states, two audiences, two media and a person who may or may not be in the picture.</p>
+<table class="t tight">
+<tr><th style="width:50mm">Field</th><th style="width:20mm">Type</th><th style="width:17mm">Req.</th><th>Meaning</th></tr>
+<tr><td><span class="mono">_id · upload_session_id</span></td><td>string</td><td class="c">yes</td><td>The UUIDv7 minted at session open, and that session (N77, I03, I04).</td></tr>
+<tr><td><span class="mono">usage · media_kind · subject_kind · subject_id</span></td><td>string</td><td class="c">yes</td><td>As declared at upload and held to the session (I05). Vocabularies N66, H01, H31; consistency N68, N69.</td></tr>
+<tr><td><span class="mono">depicts_person · likeness_principal_id</span></td><td>bool · string</td><td class="c">yes · cond.</td><td>§09. The principal is removed at erasure and only then.</td></tr>
+<tr><td class="k">likeness_consent</td><td>object</td><td class="c">cond.</td><td>The vault consent sequence and notice version checked at approval (§09).</td></tr>
+<tr><td><span class="mono">uploaded_by · rule_version</span></td><td>string · int</td><td class="c">yes</td><td>A principal (N75); the <span class="mono">media.intake</span> version the session pinned.</td></tr>
+<tr><td><span class="mono">state · received_at · quarantine_purged_at</span></td><td>string · date</td><td class="c">yes · cond.</td><td>Eight states (N67). The raw purge, recorded on leaving <span class="mono">received</span> (§07).</td></tr>
+<tr><td><span class="mono">master · sanitisation</span></td><td>object</td><td class="c">cond.</td><td>The re-encoded master and the evidence that made it one (§07).</td></tr>
+<tr><td><span class="mono">gate_results · variants</span></td><td>array</td><td class="c">cond.</td><td>One result per applicable gate; three formats per profile (§08). Bounded by vocabulary, as DM-00 §23 requires of every array.</td></tr>
+<tr><td><span class="mono">review · cdn_prefix · published_at</span></td><td>object · string · date</td><td class="c">cond.</td><td>The second person who approved, and where the public copies live (§08).</td></tr>
+<tr><td><span class="mono">rejection · withdrawal · erasure</span></td><td>object</td><td class="c">cond.</td><td>Each present in exactly its own state, with its reason codes (N30, N31, N44, N45, N63, N64).</td></tr>
+<tr><td><span class="mono">version · is_synthetic · created_at · updated_at</span></td><td>int · bool · date</td><td class="c">yes</td><td>The edge guard's version, an int and never a double (N71, N76); time order (N72).</td></tr>
+</table>
+<pre class="sql"><span class="cap">asset — the shape: every subdocument closed, every field named</span><span class="cm">// ── 0003_asset · eight states, and a raw upload that is never addressable ──────</span>
+<span class="kw">var</span> GATE_RESULT = obj(['gate', 'outcome', <span class="kw">'detector_version'</span>],
+  { gate: S.str, outcome: S.str, measured: S.int, threshold: S.int,
+    detector_version: S.str, reason_code: S.str });
+<span class="kw">var</span> VARIANT = obj(['profile', 'format', 'key', <span class="kw">'width_px'</span>, <span class="kw">'height_px'</span>, 'bytes',
+                   <span class="kw">'is_watermarked'</span>],
+  { profile: S.str, format: S.str, key: S.str, width_px: S.int, height_px: S.int,
+    bytes: S.int, is_watermarked: S.bool });
+<span class="kw">var</span> FAILED = { $filter: { input: ARR(<span class="kw">'gate_results'</span>), as: 'g',
+                          cond: { $eq: ['$$g.outcome', 'failed'] } } };
+<span class="kw">var</span> NOT_RECEIVED = { not: is('state', ['received']) };
+<span class="kw">function</span> inStates(states) { <span class="kw">return</span> is('state', states); }
+<span class="kw">function</span> gateItems(name, rule) {
+  <span class="kw">return</span> js(name, { properties: { gate_results: { items: rule } } });
+}
+create('asset', [
+  shape(<span class="kw">'asset_shape'</span>,
+    ['_id', <span class="kw">'upload_session_id'</span>, 'usage', <span class="kw">'media_kind'</span>, <span class="kw">'subject_kind'</span>, <span class="kw">'subject_id'</span>,
+     <span class="kw">'depicts_person'</span>, <span class="kw">'uploaded_by'</span>, <span class="kw">'rule_version'</span>, 'state', <span class="kw">'received_at'</span>,
+     'version', <span class="kw">'is_synthetic'</span>, <span class="kw">'created_at'</span>, <span class="kw">'updated_at'</span>],
+    { upload_session_id: S.str, usage: S.str, media_kind: S.str,
+      subject_kind: S.str, subject_id: S.str, depicts_person: S.bool,
+      likeness_principal_id: S.str,
+      likeness_consent: obj([<span class="kw">'vault_consent_seq'</span>, <span class="kw">'notice_version'</span>, <span class="kw">'checked_at'</span>],
+        { vault_consent_seq: S.int, notice_version: S.int, checked_at: S.date }),
+      uploaded_by: S.str, rule_version: S.int, state: S.str, received_at: S.date,
+      quarantine_purged_at: S.date,
+      master: obj(['key', 'sha256', 'bytes', <span class="kw">'content_type'</span>],
+        { key: S.str, sha256: S.str, bytes: S.int, content_type: S.str,
+          width_px: S.int, height_px: S.int }),
+      sanitisation: obj([<span class="kw">'stripper_version'</span>, <span class="kw">'arrived_with_location'</span>, <span class="kw">'verified_at'</span>],
+        { stripper_version: S.str, arrived_with_location: S.bool,
+          verified_at: S.date }),
+      gate_results: { bsonType: 'array', minItems: 1, items: GATE_RESULT },
+      variants: { bsonType: 'array', minItems: 3, items: VARIANT },
+      cdn_prefix: S.str, published_at: S.date,
+      review: obj([<span class="kw">'decided_by'</span>, <span class="kw">'decided_at'</span>],
+                  { decided_by: S.str, decided_at: S.date }),
+      rejection: obj(['stage', <span class="kw">'reason_codes'</span>, <span class="kw">'decided_by'</span>, <span class="kw">'decided_at'</span>],
+        { stage: S.str, reason_codes: { bsonType: 'array', minItems: 1,
+            uniqueItems: <span class="kw">true</span>, items: S.str }, decided_by: S.str,
+          decided_at: S.date }),
+      withdrawal: obj([<span class="kw">'reason_code'</span>, <span class="kw">'withdrawn_by'</span>, <span class="kw">'withdrawn_at'</span>,
+                       <span class="kw">'cdn_invalidation_id'</span>],
+        { reason_code: S.str, withdrawn_by: S.str, withdrawn_at: S.date,
+          cdn_invalidation_id: S.str }),
+      erasure: obj([<span class="kw">'reason_code'</span>, <span class="kw">'purge_record_id'</span>, <span class="kw">'trigger_event_id'</span>,
+                    <span class="kw">'erased_at'</span>],
+        { reason_code: S.str, purge_record_id: S.str, trigger_event_id: S.str,
+          erased_at: S.date }),
+      version: S.int, is_synthetic: S.bool, created_at: S.date,
+      updated_at: S.date }),
+  js(<span class="kw">'asset_id_format'</span>, { properties: {
+    _id: { pattern: UUID7 }, upload_session_id: { pattern: UUID7 },
+    subject_id: { pattern: UUID7 }, likeness_principal_id: { pattern: UUID7 },
+    erasure: { properties: { purge_record_id: { pattern: UUID7 },
+                             trigger_event_id: { pattern: UUID7 } } } } }),
+  js(<span class="kw">'asset_usage_vocabulary'</span>, { properties: { usage: { enum: USAGE_NAMES } } }),
+  js(<span class="kw">'asset_kind_vocabulary'</span>, { properties: { media_kind: { enum: KINDS } } }),
+  js(<span class="kw">'asset_state_vocabulary'</span>, { properties: { state: { enum: STATES } } }),
+  js(<span class="kw">'asset_subject_vocabulary'</span>,
+     { properties: { subject_kind: { enum: SUBJECTS } } }),
+  usageSubject(<span class="kw">'asset_usage_subject'</span>),
+  usageKind(<span class="kw">'asset_usage_kind'</span>),</pre>
+
+<h2>The machine</h2>
+<div class="fig">
+<svg viewBox="0 0 680 262" width="100%" xmlns="http://www.w3.org/2000/svg" font-family="DejaVu Sans Mono" font-size="9.5">
+<defs><marker id="ar" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 z" fill="#4c4437"/></marker>
+<marker id="art" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 z" fill="#a6431f"/></marker></defs>
+<g fill="#faf7f1" stroke="#4c4437" stroke-width="0.9">
+<rect x="8" y="36" width="96" height="30" rx="3"/><rect x="136" y="36" width="96" height="30" rx="3"/>
+<rect x="264" y="36" width="118" height="30" rx="3"/><rect x="414" y="36" width="96" height="30" rx="3"/>
+<rect x="542" y="36" width="96" height="30" rx="3"/>
+<rect x="60" y="168" width="96" height="30" rx="3"/>
+<rect x="250" y="168" width="96" height="30" rx="3"/>
+</g>
+<rect x="478" y="168" width="96" height="30" rx="3" fill="#f6e9df" stroke="#a6431f" stroke-width="0.9"/>
+<g text-anchor="middle" fill="#211d18">
+<text x="56" y="55">received</text><text x="184" y="55">sanitised</text><text x="323" y="55">awaiting_review</text>
+<text x="462" y="55">approved</text><text x="590" y="55">withdrawn</text>
+<text x="108" y="187">filed</text><text x="298" y="187">rejected</text><text x="526" y="187" fill="#a6431f">erased</text>
+</g>
+<g stroke="#4c4437" stroke-width="1" fill="none" marker-end="url(#ar)">
+<line x1="104" y1="51" x2="134" y2="51"/><line x1="232" y1="51" x2="262" y2="51"/>
+<line x1="382" y1="51" x2="412" y2="51"/><line x1="510" y1="51" x2="540" y2="51"/>
+<line x1="170" y1="66" x2="120" y2="166"/>
+<line x1="70" y1="66" x2="262" y2="166"/><line x1="200" y1="66" x2="282" y2="166"/>
+<line x1="318" y1="66" x2="306" y2="166"/>
+</g>
+<g stroke="#a6431f" stroke-width="1" fill="none" stroke-dasharray="4,3" marker-end="url(#art)">
+<line x1="462" y1="66" x2="514" y2="166"/><line x1="590" y1="66" x2="540" y2="166"/>
+</g>
+<g font-family="DejaVu Sans" font-size="8" fill="#6d6558">
+<text x="8" y="22">public usages: across the top · internal evidence: sanitised → filed</text>
+<text x="155" y="86" text-anchor="end">internal</text>
+<text x="97" y="86" text-anchor="end">intake</text><text x="246" y="112">gate</text><text x="318" y="112">review</text>
+<text x="350" y="214" text-anchor="middle">terminal · one stage, specific reasons, never "failed"</text>
+<text x="526" y="214" text-anchor="middle">terminal · from any state,</text>
+<text x="526" y="225" text-anchor="middle">pictures of people only</text>
+<text x="108" y="214" text-anchor="middle">evidence, kept as taken</text>
+<text x="8" y="252">Solid: the pipeline, the gate or a reviewer. Dashed terracotta: DM-01's ErasureCompleted, through the likeness consumer.</text>
+</g>
+</svg>
+</div>
+<p class="figcap">Figure 06.1 — The asset machine. Left to right on the public happy path; evidence and the two terminal states below.</p>
+<table class="t tight">
+<tr><th style="width:29mm">From state</th><th style="width:25mm">Event</th><th style="width:36mm">Guard</th><th style="width:29mm">To state</th><th style="width:28mm">Emits</th><th>Reason</th></tr>
+<tr><td>— (insert)</td><td>Upload lands (S3)</td><td>session received for this ID</td><td>received</td><td>— (none on the topic)</td><td>—</td></tr>
+<tr><td>received</td><td>Sanitise (pipeline)</td><td>master re-encoded and verified clean; raw purged</td><td>sanitised</td><td>— (none on the topic)</td><td>—</td></tr>
+<tr><td>received</td><td>Sanitise (pipeline)</td><td>unreadable, wrong type, too large, or metadata survives</td><td>rejected</td><td>AssetRejected</td><td>an intake code</td></tr>
+<tr><td>sanitised</td><td>Judge (gate)</td><td>public; no applicable gate failed</td><td>awaiting_review</td><td>— (none on the topic)</td><td>—</td></tr>
+<tr><td>sanitised</td><td>Judge (gate)</td><td>public; one or more gates failed</td><td>rejected</td><td>AssetRejected</td><td>each failed gate's code</td></tr>
+<tr><td>sanitised</td><td>File (pipeline)</td><td>internal usage</td><td>filed</td><td>— (none on the topic)</td><td>—</td></tr>
+<tr><td>awaiting_review</td><td>Approve (cmd)</td><td>reviewer ≠ uploader; a person consents (§09)</td><td>approved</td><td>AssetApproved</td><td>—</td></tr>
+<tr><td>awaiting_review</td><td>Reject (cmd)</td><td>reviewer ≠ uploader</td><td>rejected</td><td>AssetRejected</td><td>review or gate codes</td></tr>
+<tr><td>approved</td><td>Withdraw (cmd, consumer)</td><td>—</td><td>withdrawn</td><td>AssetWithdrawn</td><td>a withdrawal code</td></tr>
+<tr><td>any but erased</td><td>Erasure (DM-01 event)</td><td>depicts a person; purge recorded first</td><td>erased</td><td>AssetErased</td><td>PRINCIPAL_&#8203;ERASED</td></tr>
+</table>
+<p>Every reason in the matrix is in the <span class="mono">MEDIA.</span> namespace, and the codes are a closed vocabulary per stage: intake — <span class="mono">UNSUPPORTED_FORMAT</span>, <span class="mono">CORRUPT_FILE</span>, <span class="mono">CONTENT_TYPE_MISMATCH</span>, <span class="mono">SIZE_EXCEEDED</span>, <span class="mono">METADATA_NOT_REMOVABLE</span>; gate — one per gate, <span class="mono">RESOLUTION_BELOW_FLOOR</span>, <span class="mono">BLURRED</span>, <span class="mono">BACKGROUND_INCONSISTENT</span>, <span class="mono">COLOUR_CAST</span>, <span class="mono">ASPECT_RATIO_OUT_OF_RANGE</span>; review — <span class="mono">WRONG_SUBJECT</span>, <span class="mono">UNCONSENTED_PERSON</span>, <span class="mono">LOCATION_VISIBLE</span>, <span class="mono">MISREPRESENTS_OBJECT</span>, plus any gate code, since a reviewer judges the gates a version did not configure; withdrawal — <span class="mono">REPLACED</span>, <span class="mono">TAKEDOWN</span>, <span class="mono">CONSENT_WITHDRAWN</span>; erasure — <span class="mono">PRINCIPAL_ERASED</span>. <span class="mono">LOCATION_VISIBLE</span> exists because stripping EXIF removes the coordinates a camera wrote and none of those a photograph shows: a house number, a shop sign, a village name painted on a wall.</p>
+<pre class="sql"><span class="cap">asset — one terminal rejection, three stages, and the codes each may use</span>  <span class="cm">// ── Rejection: one terminal state, three stages, specific reasons only ──</span>
+  implies(<span class="kw">'asset_rejected_recorded'</span>, inStates(['rejected']), present(['rejection'])),
+  implies(<span class="kw">'asset_rejection_only_when_rejected'</span>, present(['rejection']),
+          inStates(['rejected'])),
+  js(<span class="kw">'asset_rejection_stage_vocabulary'</span>, { properties: { rejection: { properties: {
+    stage: { enum: ['intake', 'gate', 'review'] } } } } }),
+  js(<span class="kw">'asset_rejection_codes_fit_stage'</span>, { properties: { rejection: { anyOf: [
+    { not: { required: ['stage'],
+             properties: { stage: { enum: ['intake', 'gate', 'review'] } } } },
+    { properties: { stage: { enum: ['intake'] },
+                    reason_codes: { items: { enum: INTAKE_CODES } } } },
+    { properties: { stage: { enum: ['gate'] },
+                    reason_codes: { items: { enum: GATE_CODES } } } },
+    { properties: { stage: { enum: ['review'] },
+                    reason_codes: { items: {
+                      enum: REVIEW_CODES.concat(GATE_CODES) } } } }
+  ] } } }),
+  implies(<span class="kw">'asset_intake_rejection_has_no_master'</span>,
+          { required: ['rejection'],
+            properties: { rejection: is('stage', ['intake']) } },
+          absent(['master', 'sanitisation', <span class="kw">'gate_results'</span>, 'variants'])),
+  implies(<span class="kw">'asset_later_rejection_has_master'</span>,
+          { required: ['rejection'],
+            properties: { rejection: is('stage', ['gate', 'review']) } },
+          present(['master', <span class="kw">'gate_results'</span>])),
+  implies(<span class="kw">'asset_gate_rejection_has_no_variants'</span>,
+          { required: ['rejection'],
+            properties: { rejection: is('stage', ['gate']) } },
+          absent(['variants'])),
+  <span class="cm">// The verdict checked against its own evidence (DM-09): a gate rejection's codes</span>
+  <span class="cm">// are exactly its failed gates' codes. Silent where another clause owns the defect.</span>
+  ex(<span class="kw">'asset_gate_rejection_agrees'</span>, { $or: [
+     { $ne: ['$rejection.stage', 'gate'] }, { $not: [{ $isArray: '$gate_results' }] },
+     { $not: [{ $setIsSubset: [ARR('rejection.reason_codes'), GATE_CODES] }] },
+     { $not: [{ $allElementsTrue: [{ $map: { input: FAILED, as: 'g',
+       in: { $ne: [{ $type: '$$g.reason_code' }, 'missing'] } } }] }] },
+     { $setEquals: [ARR('rejection.reason_codes'),
+                    { $map: { input: FAILED, as: 'g',
+                              in: '$$g.reason_code' } }] }] }),
+  js(<span class="kw">'asset_rejector_fits_stage'</span>, { properties: { rejection: { anyOf: [
+    { not: { required: ['stage'],
+             properties: { stage: { enum: ['intake', 'gate', 'review'] } } } },
+    { properties: { stage: { enum: ['intake', 'gate'] },
+                    decided_by: { pattern: SYSTEM_MEDIA } } },
+    { properties: { stage: { enum: ['review'] }, decided_by: { pattern: PERSON } } }
+  ] } } }),
+  ex(<span class="kw">'asset_review_rejector_differs'</span>, { $or: [
+     { $ne: ['$rejection.stage', 'review'] },
+     { $ne: ['$rejection.decided_by', '$uploaded_by'] }] }),</pre>
+<p>Each edge is a replacement filtered on the from-state and the version the writer read. The pipeline walks a piece photograph from <span class="mono">received</span> to <span class="mono">approved</span> in four such writes (K01–K05), a second writer holding a stale version matches nothing (K04), and a write naming the wrong from-state changes nothing (K15). Every other path in the figure is walked once: the watermarked work in progress approved and then withdrawn (K07, K08), damage evidence and a rendered report filed (K09, K10, K14), and rejection at each of the three stages (K11–K13). The review queue is a query over one partial index, and the suite reads it after the walk rather than trusting it (K06, K16) — DM-09's lesson that a derived value is proved by an acceptance, not a refusal.</p>
+<p>Rejection refuses everything that would make its record dishonest. An intake rejection has no master, because none was ever made safe (N32); a later one got as far as the gates (N33); a gate rejection never generated variants (N34). The gate is a system principal and a reviewer is a person who is not the uploader (N28, N29). A stage outside the vocabulary, a gate code at intake and <span class="mono">MEDIA.FAILED</span> anywhere are each refused by the one clause that owns them (N25–N27). Tracing these fixtures before the first run found two clauses that could never fire alone: <span class="mono">asset_sanitised_onward_has_master</span> also demanded the sanitisation evidence that <span class="mono">asset_master_has_sanitisation</span> exists to demand, and an "internal assets are rejected only at intake" clause was implied by two others. The first now asks only for the master; the second was removed. One constraint, one job.</p>
+<p><b>Indexes.</b> <span class="mono">asset_one_per_session</span>, unique; <span class="mono">asset_review_queue</span>, partial on <span class="mono">awaiting_review</span>, the reviewer's queue in arrival order; <span class="mono">asset_pipeline_backlog</span>, partial on <span class="mono">received</span>, which feeds blueprint §07's capacity trigger — media pipeline delay over fifteen minutes at p95 — and leads with <span class="mono">state</span> because MongoDB 3.6 refused a second index on <span class="mono">received_at</span> alone with a different partial filter (§15 records it); <span class="mono">asset_by_subject</span>, for "the photographs of this piece"; <span class="mono">asset_by_likeness_principal</span>, partial, the consent and erasure consumers' only query (L10).</p>
+</div>
+<div class="sec" id="s07">
+<div class="snum">0 7</div>
+<h1>EXIF stripping as structure, not as a step</h1>
+<p class="lede">Blueprint §10 says why this service strips metadata: "artisan photographs carry home GPS coordinates." A phone photographing a shawl on a loom in a courtyard writes the courtyard's latitude and longitude into the file. If that file is ever served, the platform has published a maker's home to the resolution of a few metres — exactly what §17 says it never does.</p>
+
+<h2>Four places a photograph lives, and only one of them is public</h2>
+<div class="chain"><b>quarantine/&lt;id&gt;</b>  raw upload · own bucket · unversioned · not replicated · no CDN origin · purged on sanitise<br>
+&nbsp;&nbsp;│ re-encode from pixels, verify no metadata segment survives<br>
+&nbsp;&nbsp;▼<br>
+<b>master/&lt;id&gt;</b>  sanitised master · versioned · replicated to ap-south-2 · private<br>
+&nbsp;&nbsp;│ variants generated after the gates pass<br>
+&nbsp;&nbsp;▼<br>
+<b>variant/&lt;id&gt;/&lt;profile&gt;.&lt;format&gt;</b>  versioned · replicated · private · signed URLs for ops and the artisan client<br>
+&nbsp;&nbsp;│ copied on approval, deleted on withdrawal<br>
+&nbsp;&nbsp;▼<br>
+<b>pub/&lt;id&gt;/</b>  the only CloudFront origin path · exists exactly while the asset is approved</div>
+<p>Each key is derived from the asset's own <span class="mono">_id</span>, and the validator recomputes it rather than trusting it: a master must be <span class="mono">master/&lt;_id&gt;</span> (N05), every variant <span class="mono">variant/&lt;_id&gt;/&lt;profile&gt;.&lt;format&gt;</span> (N53), and a CDN prefix <span class="mono">pub/&lt;_id&gt;/</span> (N43). So no document can point a public path at the quarantine, at another asset's files, or at a private variant. The quarantine is a separate bucket with no versioning and no replication — its objects are meant to die, and a versioned bucket would keep a "deleted" original with its coordinates as a non-current version indefinitely. Blueprint §03 puts media originals in recovery class D, RPO zero; the original in that sense is the sanitised master, not the raw upload, and this document reads it that way.</p>
+
+<h2>Three clauses that make the order of operations a shape</h2>
+<div class="keep"><pre class="sql"><span class="cap">asset — EXIF stripping: a master needs evidence, and the raw upload must be gone</span>  <span class="cm">// ── EXIF stripping as structure, not as a step ──</span>
+  implies(<span class="kw">'asset_master_has_sanitisation'</span>, present(['master']),
+          present(['sanitisation'])),
+  <span class="cm">// The sanitisation requirement is master_has_sanitisation's alone: if this</span>
+  <span class="cm">// clause also demanded it, one of the two messages could never be reached.</span>
+  implies(<span class="kw">'asset_sanitised_onward_has_master'</span>, inStates(HAS_MASTER),
+          present(['master'])),
+  implies(<span class="kw">'asset_received_is_raw'</span>, inStates(['received']),
+          absent(['master', 'sanitisation', <span class="kw">'gate_results'</span>, 'variants', 'review',
+                  'rejection', 'withdrawal', 'erasure', <span class="kw">'cdn_prefix'</span>, <span class="kw">'published_at'</span>,
+                  <span class="kw">'quarantine_purged_at'</span>, <span class="kw">'likeness_consent'</span>])),
+  implies(<span class="kw">'asset_raw_purged_after_intake'</span>, NOT_RECEIVED,
+          present([<span class="kw">'quarantine_purged_at'</span>])),
+  ex(<span class="kw">'asset_master_key_is_own'</span>, { $or: [MISSING('master'),
+     { $eq: ['$master.key', { $concat: ['master/', '$_id'] }] }] }),
+  js('asset_master_sha256', { properties: { master: { properties: {
+    sha256: { pattern: SHA256 }, bytes: { minimum: 1 },
+    width_px: { minimum: 1 }, height_px: { minimum: 1 } } } } }),
+  js(<span class="kw">'asset_master_type_fits_kind'</span>, { anyOf: [
+    { not: { required: [<span class="kw">'media_kind'</span>, 'master'],
+             properties: { media_kind: { enum: KINDS } } } },
+    { properties: { media_kind: { enum: ['image'] }, master: { properties: {
+        content_type: { enum: MASTER_TYPES.image } } } } },
+    { properties: { media_kind: { enum: ['document'] }, master: { properties: {
+        content_type: { enum: MASTER_TYPES.document } } } } }] }),
+  implies(<span class="kw">'asset_image_master_has_size'</span>, is(<span class="kw">'media_kind'</span>, ['image']),
+          { properties: { master: { required: [<span class="kw">'width_px'</span>, <span class="kw">'height_px'</span>] } } }),
+  implies(<span class="kw">'asset_document_master_has_no_size'</span>, is(<span class="kw">'media_kind'</span>, ['document']),
+          { properties: { master: absent([<span class="kw">'width_px'</span>, <span class="kw">'height_px'</span>]) } }),
+  implies(<span class="kw">'asset_sanitised_has_no_verdict'</span>, inStates(['sanitised']),
+          absent([<span class="kw">'gate_results'</span>, 'review', 'rejection', 'withdrawal', 'erasure',
+                  <span class="kw">'cdn_prefix'</span>, <span class="kw">'published_at'</span>, <span class="kw">'likeness_consent'</span>])),</pre></div>
+<p>A <span class="mono">received</span> asset is raw and nothing else: it may not carry a master, sanitisation evidence, a verdict, a variant, a review, a CDN prefix — or a purge time, because the raw file is still there (N01). The moment it leaves <span class="mono">received</span>, by any edge including rejection and erasure, the purge of the raw upload must be recorded (N04), never before the upload arrived (N73), and a later write cannot quietly remove it (N80). A master may not exist without sanitisation evidence (N02), and every state from <span class="mono">sanitised</span> on must have a master (N03). An intake rejection — including <span class="mono">MEDIA.METADATA_NOT_REMOVABLE</span>, the case where verification found a metadata segment in the re-encoded output — has no master at all (N32): the file is refused rather than published "mostly stripped".</p>
+<p>The sanitisation subdocument holds the stripper's version, the time verification ran, and one boolean: <span class="mono">arrived_with_location</span>. It records that the upload carried coordinates, which ops needs as a rate — a cluster whose coordinators' phones all geotag is a training conversation — and it records nothing else about them. There is no field for the coordinates, by construction: the subdocument is closed (N10), and G9 scans every property name in the database for a coordinate and names a planted one (G9, G9a). Re-encoding from decoded pixels, rather than deleting known tags, is the method because it removes what nobody thought to list — XMP, IPTC, maker notes, an embedded thumbnail with its own EXIF — and verification is a second, independent read of the output, because a stripper that silently stopped working looks exactly like one that found nothing.</p>
+<p>Documents are sanitised too. A rendered PDF or a scanned delivery receipt carries an information dictionary and XMP that can name an author, a device and a time; the master is rewritten without them, and a document master is refused dimensions it does not have (N09).</p>
+</div>
+
+<div class="sec" id="s08">
+<div class="snum">0 8</div>
+<h1>Gates, review and variants: verdicts that agree with their numbers</h1>
+<p class="lede">An automated gate is useful exactly to the extent that its refusal can be explained to an artisan: which test, what was measured, against what. The series' oldest pattern — DM-03's trial balance, DM-09's QC verdict — applies directly: a verdict must agree with its own evidence, in the row, where a CHECK can see both.</p>
+
+<h2>One result per gate, and the numbers behind it</h2>
+<pre class="sql"><span class="cap">asset — gates: the set is the usage's, and a pass is a measurement that passed</span>  <span class="cm">// ── Gates: the verdict must agree with its own numbers ──</span>
+  implies(<span class="kw">'asset_gates_only_when_public'</span>, present([<span class="kw">'gate_results'</span>]),
+          is('usage', PUBLIC)),
+  ex(<span class="kw">'asset_gate_set_is_usages'</span>, { $or: [
+     { $not: [{ $isArray: '$gate_results' }] },
+     { $not: [{ $in: ['$usage', PUBLIC] }] },
+     { $not: [{ $setIsSubset: [{ $map: { input: '$gate_results', as: 'g',
+                                         in: '$$g.gate' } }, GATE_NAMES] }] },
+     { $and: [
+       { $setEquals: [{ $map: { input: '$gate_results', as: 'g', in: '$$g.gate' } },
+         { $switch: { branches: PUBLIC.map(<span class="kw">function</span> (u) {
+             <span class="kw">return</span> { case: { $eq: ['$usage', u] }, then: USAGES[u].gates }; }),
+           default: [] } }] },
+       { $eq: [{ $size: '$gate_results' }, { $switch: { branches: PUBLIC.map(
+           <span class="kw">function</span> (u) { <span class="kw">return</span> { case: { $eq: ['$usage', u] },
+                                   then: USAGES[u].gates.length }; }),
+           default: 0 } }] }] }] }),
+  gateItems(<span class="kw">'asset_gate_vocabulary'</span>, { properties: {
+    gate: { enum: GATE_NAMES },
+    outcome: { enum: ['passed', 'failed', <span class="kw">'not_configured'</span>] } } }),
+  gateItems(<span class="kw">'asset_gate_judged_has_numbers'</span>, { anyOf: [
+    { not: { required: ['outcome'],
+             properties: { outcome: { enum: ['passed', 'failed'] } } } },
+    { required: ['measured', 'threshold'] }] }),
+  gateItems(<span class="kw">'asset_gate_unjudged_is_bare'</span>, { anyOf: [
+    { not: { required: ['outcome'],
+             properties: { outcome: { enum: [<span class="kw">'not_configured'</span>] } } } },
+    absent(['measured', 'threshold', <span class="kw">'reason_code'</span>])] }),
+  ex(<span class="kw">'asset_gate_verdict_agrees'</span>, { $allElementsTrue: [{ $map: {
+    input: ARR(<span class="kw">'gate_results'</span>), as: 'g', in: { $or: [
+      { $not: [{ $in: ['$$g.gate', GATE_NAMES] }] },
+      { $not: [{ $in: ['$$g.outcome', ['passed', 'failed']] }] },
+      { $eq: [{ $type: '$$g.measured' }, 'missing'] },
+      { $eq: [{ $type: '$$g.threshold' }, 'missing'] },
+      { $eq: [{ $eq: ['$$g.outcome', 'passed'] },
+              { $cond: [{ $in: ['$$g.gate', MAX_GATES] },
+                        { $lte: ['$$g.measured', '$$g.threshold'] },
+                        { $gte: ['$$g.measured', '$$g.threshold'] }] }] }] } } }] }),
+  <span class="cm">// A failure names its own gate's reason, never a generic one: "failed" has no code.</span>
+  gateItems(<span class="kw">'asset_gate_failure_names_its_reason'</span>, { allOf: GATE_NAMES.map(
+    <span class="kw">function</span> (g) { <span class="kw">return</span> { anyOf: [
+      { not: { required: ['gate', 'outcome'], properties: {
+        gate: { enum: [g] }, outcome: { enum: ['failed'] } } } },
+      { required: [<span class="kw">'reason_code'</span>],
+        properties: { reason_code: { enum: [GATES[g].code] } } }] }; }) }),
+  gateItems(<span class="kw">'asset_gate_pass_has_no_reason'</span>, { anyOf: [
+    { not: { required: ['outcome'], properties: { outcome: { enum: ['passed'] } } } },
+    absent([<span class="kw">'reason_code'</span>])] }),
+  implies(<span class="kw">'asset_review_follows_gates'</span>,
+          { allOf: [is('usage', PUBLIC),
+                    inStates([<span class="kw">'awaiting_review'</span>, 'approved', 'withdrawn'])] },
+          present([<span class="kw">'gate_results'</span>])),
+  ex(<span class="kw">'asset_no_failed_gate_unless_rejected'</span>, { $or: [
+     { $eq: ['$state', 'rejected'] }, { $eq: [{ $size: FAILED }, 0] }] }),</pre>
+<p>A public asset is judged by exactly its usage's gates — a piece photograph by all five, a banner by three, a portrait by two (N13) — and only public assets are gated at all (N12). A judged gate carries its measurement and threshold (N15); an unconfigured one carries neither (N16). The outcome must agree with the numbers in the gate's own direction: <span class="mono">passed</span> below a minimum is refused (N17), and so is <span class="mono">passed</span> above a maximum, which is the half a careless clause gets wrong (N18). A failure names its own gate's reason and only that one (N19), a failure with no reason is the unrepresentable "failed" (N20), and a pass carries no reason (N21). The queue holds no failed gate (N23), a public asset reaches review only through the gates (N22), and a gate rejection's reasons are exactly its failed gates' codes — no more, no fewer (N24). A gate the platform does not have is refused by the vocabulary, and the set clause declines to answer the same question twice (N14).</p>
+<p>The validator cannot see the version an asset cites, so whether a threshold is the version's threshold is the night job's question: <span class="mono">inv_gate_results_cite_their_rule</span> checks every judged result's threshold and detector against the pinned version, and that a gate the version does not configure was not judged (I08).</p>
+
+<h2>Review: a second person, and a published path</h2>
+<div class="keep"><pre class="sql"><span class="cap">asset — review, publication, and the audience a usage fixes</span>  <span class="cm">// ── Audience: internal evidence is filed, never reviewed or published ──</span>
+  implies(<span class="kw">'asset_internal_never_reviewed'</span>, is('usage', INTERNAL),
+          { not: inStates([<span class="kw">'awaiting_review'</span>, 'approved', 'withdrawn']) }),
+  implies(<span class="kw">'asset_public_never_filed'</span>, is('usage', PUBLIC),
+          { not: inStates(['filed']) }),
+
+  <span class="cm">// ── Review and publication ──</span>
+  implies(<span class="kw">'asset_approved_reviewed'</span>, inStates(['approved', 'withdrawn']),
+          present(['review'])),
+  <span class="cm">// An erased asset keeps the record of who approved it; only the person goes.</span>
+  implies(<span class="kw">'asset_review_only_when_approved'</span>, present(['review']),
+          inStates(['approved', 'withdrawn', 'erased'])),
+  js(<span class="kw">'asset_reviewer_is_person'</span>, { properties: { review: { properties: {
+    decided_by: { pattern: PERSON } } } } }),
+  ex(<span class="kw">'asset_reviewer_differs'</span>, { $or: [MISSING('review'),
+     { $ne: ['$review.decided_by', '$uploaded_by'] }] }),
+  implies(<span class="kw">'asset_approved_published'</span>, inStates(['approved']),
+          present([<span class="kw">'cdn_prefix'</span>, <span class="kw">'published_at'</span>])),
+  implies(<span class="kw">'asset_cdn_only_when_approved'</span>, present([<span class="kw">'cdn_prefix'</span>]),
+          inStates(['approved'])),
+  ex(<span class="kw">'asset_cdn_prefix_is_own'</span>, { $or: [MISSING(<span class="kw">'cdn_prefix'</span>),
+     { $eq: ['$cdn_prefix', { $concat: ['pub/', '$_id', '/'] }] }] }),
+  implies(<span class="kw">'asset_withdrawn_recorded'</span>, inStates(['withdrawn']),
+          present(['withdrawal'])),
+  implies(<span class="kw">'asset_withdrawal_only_when_withdrawn'</span>, present(['withdrawal']),
+          inStates(['withdrawn'])),</pre></div>
+<p>An approved asset records its reviewer (N37), the reviewer is a person (N40) and is not the uploader (N39) — requester ≠ approver on the row, the series' pattern since DM-01, here because an artisan approving their own listing photograph is not review. A review exists only on approved, withdrawn or erased assets (N38). Approval publishes: an approved asset has a CDN prefix and a publication time (N41), and only an approved asset has one (N42). Withdrawal removes the prefix, records an invalidation, and keeps the binary private — a withdrawn photograph is still the evidence of what was once shown (K08, N44–N46). The update path is guarded exactly as the insert is: an edit that sets <span class="mono">approved</span> without a review is refused (N78), and so is a <span class="mono">$set</span> that adds a count to a published asset (N79).</p>
+
+<h2>Variants: bounded, complete, and deliberately tiny</h2>
+<div class="keep"><pre class="sql"><span class="cap">asset — variants: every profile in three formats, keyed to the asset</span>  <span class="cm">// ── Variants: bounded by vocabulary, complete per profile, keyed to the asset ──</span>
+  implies(<span class="kw">'asset_image_variants_when_usable'</span>,
+          { allOf: [is(<span class="kw">'media_kind'</span>, ['image']), inStates(USABLE)] },
+          present(['variants'])),
+  implies(<span class="kw">'asset_no_variants_before_gates'</span>, inStates(['received', 'sanitised']),
+          absent(['variants'])),
+  implies(<span class="kw">'asset_document_has_no_variants'</span>, is(<span class="kw">'media_kind'</span>, ['document']),
+          absent(['variants'])),
+  js(<span class="kw">'asset_variant_vocabulary'</span>, { properties: { variants: { items: { properties: {
+    profile: { enum: PROFILES }, format: { enum: FORMATS },
+    width_px: { minimum: 1 }, height_px: { minimum: 1 },
+    bytes: { minimum: 1 } } } } } }),
+  ex(<span class="kw">'asset_variants_complete'</span>, { $allElementsTrue: [{ $map: {
+    input: ARR('variants'), as: 'v', in: { $eq: [{ $size: { $setUnion: [{ $map: {
+      input: { $filter: { input: ARR('variants'), as: 'w',
+                          cond: { $eq: ['$$w.profile', '$$v.profile'] } } },
+      as: 'w', in: '$$w.format' } }, []] } }, FORMATS.length] } } }] }),
+  ex(<span class="kw">'asset_variant_pairs_unique'</span>, { $eq: [{ $size: ARR('variants') },
+    { $size: { $setUnion: [{ $map: { input: ARR('variants'), as: 'v',
+      in: { $concat: ['$$v.profile', '.', '$$v.format'] } } }, []] } }] }),
+  ex(<span class="kw">'asset_variants_include_tiny'</span>, { $or: [{ $not: [{ $isArray: '$variants' }] },
+     { $in: ['tiny', { $map: { input: '$variants', as: 'v',
+                               in: '$$v.profile' } }] }] }),
+  <span class="cm">// A variant's key is derived from its asset, profile and format, so no variant</span>
+  <span class="cm">// can be pointed at the quarantine, at another asset, or at the public prefix.</span>
+  ex(<span class="kw">'asset_variant_keys_are_own'</span>, { $allElementsTrue: [{ $map: {
+    input: ARR('variants'), as: 'v', in: { $eq: ['$$v.key', { $concat: [
+      'variant/', '$_id', '/', '$$v.profile', '.', '$$v.format'] }] } } }] }),
+  implies(<span class="kw">'asset_wip_is_watermarked'</span>, is('usage', [<span class="kw">'work_in_progress'</span>]),
+          { properties: { variants: { items: { properties: {
+            is_watermarked: { enum: [<span class="kw">true</span>] } } } } } }),
+  implies(<span class="kw">'asset_only_wip_is_watermarked'</span>,
+          is('usage', USAGE_NAMES.filter(<span class="kw">function</span> (u) {
+            <span class="kw">return</span> u !== <span class="kw">'work_in_progress'</span>; })),
+          { properties: { variants: { items: { properties: {
+            is_watermarked: { enum: [<span class="kw">false</span>] } } } } } }),</pre></div>
+<p>"AVIF and WebP with fallbacks" becomes: every profile present in all three formats (N51), each profile and format once (N50), from closed vocabularies (N54). Embedding variants in the asset rather than a collection of their own is what makes this enforceable — the validator sees all of them at once — and DM-00 §23's rule against unbounded arrays is satisfied because the array is bounded by two vocabularies: six profiles, three formats, eighteen entries at most. An approved or filed image has variants (N47); nothing is generated before the gates (N48); a document has none (N49). The <span class="mono">tiny</span> profile is always present (N52) and, in the rule version, strictly the smallest (V08): blueprint §10 says the artisan client's speed "depends almost entirely" on this service producing small variants correctly, and a rule set that let <span class="mono">tiny</span> drift larger than <span class="mono">thumb</span> would slow every artisan on a 2G connection without failing anything. Work in progress is watermarked in every variant (N55) and nothing else is (N56). Whether each variant has the version's profiles at the version's sizes — never upscaled past the master — is the night job's (I09).</p>
+<p><b>Privacy.</b> A piece photograph is not personal data, but a photograph of a workshop can show a person who never agreed to be in it; review's <span class="mono">MEDIA.UNCONSENTED_PERSON</span> is the defence. <b>Retention.</b> Retain: no source gives a disposal period for media, and every reference in six other databases assumes the asset resolves for as long as the record citing it exists. Binaries are deleted only by erasure (§09). <b>Events.</b> Approval, rejection, withdrawal and erasure each publish (§11). <b>Worked example.</b> A Kangra miniature photographed in a workshop arrives at 10:01 with GPS in its EXIF; it is re-encoded, verified, and the raw purged at 10:02 with <span class="mono">arrived_with_location: true</span>; under version 1 it passes resolution, blur, colour cast and aspect, and background is <span class="mono">not_configured</span>; nine variants are generated; at 11:30 a reviewer notices the artisan's house number painted on the wall behind and rejects with <span class="mono">MEDIA.LOCATION_VISIBLE</span>; <span class="mono">AssetRejected</span> reaches the artisan's app with that code, and they re-shoot against the cloth.</p>
+</div>
+<div class="sec" id="s09">
+<div class="snum">0 9</div>
+<h1>People in pictures: consent, withdrawal and erasure</h1>
+<p class="lede">Blueprint §17 lists "likeness, story, workspace media" among an artisan's personal data, published "strictly per consent flags", and DM-01 gives likeness its own consent purpose: "photographs and video of the person, as opposed to of the work." This section is where those words acquire fields, and where erasure meets a storage system that was built never to lose anything.</p>
+
+<h2>Who is in the picture</h2>
+<div class="keep"><pre class="sql"><span class="cap">asset — a person, named by principal, consented at approval</span>  <span class="cm">// ── Who is in the picture ──</span>
+  implies(<span class="kw">'asset_portrait_depicts_person'</span>, is('usage', [<span class="kw">'artisan_portrait'</span>]),
+          { properties: { depicts_person: { enum: [<span class="kw">true</span>] } } }),
+  implies(<span class="kw">'asset_person_names_principal'</span>,
+          { allOf: [is(<span class="kw">'depicts_person'</span>, [<span class="kw">true</span>]), { not: inStates(['erased']) }] },
+          present([<span class="kw">'likeness_principal_id'</span>])),
+  implies(<span class="kw">'asset_no_person_no_likeness'</span>, is(<span class="kw">'depicts_person'</span>, [<span class="kw">false</span>]),
+          absent([<span class="kw">'likeness_principal_id'</span>, <span class="kw">'likeness_consent'</span>])),
+  implies(<span class="kw">'asset_approved_person_consented'</span>,
+          { allOf: [is(<span class="kw">'depicts_person'</span>, [<span class="kw">true</span>]), inStates(['approved'])] },
+          present([<span class="kw">'likeness_consent'</span>])),
+  implies(<span class="kw">'asset_consent_only_at_approval'</span>, present([<span class="kw">'likeness_consent'</span>]),
+          inStates(['approved', 'withdrawn'])),</pre></div>
+<p>Whether a file depicts a person is declared at upload, and a portrait always does (N57). A picture of a person names whose likeness it is, by principal UUID (N58), and a picture of no one names no one (N59). Approval of a person's picture pins the likeness consent the reviewer checked — the vault's consent sequence and notice version — onto the asset (N60), and nothing earlier may carry one, because consent is checked at the decision and not assumed from the upload (N61). A person who is not a platform principal cannot consent here at all, so a picture of a passer-by, a child or a visiting relative is refused at review with <span class="mono">MEDIA.UNCONSENTED_PERSON</span>. That is a narrower rule than a newspaper's, and deliberately so: the platform publishes makers, and every face it shows should belong to someone who can withdraw it.</p>
+
+<h2>T-15.04 · <span class="mono">likeness_consent</span></h2>
+<p><b>Retained · projection of SVC-20.</b> One document per principal, keyed by the principal's UUID — DM-00 §23 asks a natural key for an argument, and this one is that there is exactly one likeness decision per person and the consumer needs it by person. It is DM-05's <span class="mono">consent_reference</span>, narrowed to the single purpose this service acts on.</p>
+<table class="t tight">
+<tr><th style="width:44mm">Field</th><th style="width:20mm">Type</th><th>Meaning</th></tr>
+<tr><td class="k">_id</td><td>string</td><td>The principal's UUIDv7 (H12). Cross-service ref → SVC-20, no FK.</td></tr>
+<tr><td class="k">decision</td><td>string</td><td><span class="mono">granted · withdrawn</span> (L03).</td></tr>
+<tr><td><span class="mono">vault_consent_seq · notice_version</span></td><td>int</td><td>The vault's sequence for this principal's consent history, and the notice the decision was made against (H13). The mirror's high-water mark.</td></tr>
+<tr><td><span class="mono">source_event_id · updated_at</span></td><td>string · date</td><td>The <span class="mono">ConsentRecorded</span> or <span class="mono">ConsentWithdrawn</span> that wrote it.</td></tr>
+</table>
+<div class="keep"><pre class="sql"><span class="cap">likeness_consent — four clauses; the order of events is the filter's</span><span class="cm">// ── 0004_likeness_consent · a mirror of one purpose, with its high-water mark ──</span>
+<span class="cm">// DM-05's consent_reference, for one purpose (DM-01 §08 likeness). Keyed by the</span>
+<span class="cm">// principal: one document each, and the key is the argument (DM-00 §23).</span>
+create(<span class="kw">'likeness_consent'</span>, [
+  shape(<span class="kw">'likeness_consent_shape'</span>,
+    ['_id', 'decision', <span class="kw">'vault_consent_seq'</span>, <span class="kw">'notice_version'</span>, <span class="kw">'source_event_id'</span>,
+     <span class="kw">'updated_at'</span>],
+    { decision: S.str, vault_consent_seq: S.int, notice_version: S.int,
+      source_event_id: S.str, updated_at: S.date }),
+  fmt(<span class="kw">'likeness_consent_id_format'</span>, ['_id', <span class="kw">'source_event_id'</span>], UUID7),
+  js(<span class="kw">'likeness_consent_decision_vocabulary'</span>,
+     { properties: { decision: { enum: ['granted', 'withdrawn'] } } }),
+  js(<span class="kw">'likeness_consent_numbers_positive'</span>, { properties: {
+    vault_consent_seq: { minimum: 1 }, notice_version: { minimum: 1 } } })
+]);</pre></div>
+<p>The consumer writes with one upsert filtered on <span class="mono">vault_consent_seq &lt; n</span>. A newer event matches and replaces. An older event arriving late matches nothing, so the upsert tries to insert a document whose <span class="mono">_id</span> already exists and is refused by the primary key (L02) — the out-of-order delivery DM-11 worried about, refused by the store with no code path to forget. Consent is consumed from <span class="mono">kalakar.platform.privacy.v1</span>, the vault's own topic, rather than from DM-05's mirror of it, because a projection of a projection inherits two lags.</p>
+
+<h2>Withdrawal: the mirror moves first, and the night job sees the gap</h2>
+<p>When a <span class="mono">ConsentWithdrawn</span> for likeness arrives, the consumer mirrors it, then finds every approved asset naming that principal by its partial index (L10) and withdraws each with <span class="mono">MEDIA.CONSENT_WITHDRAWN</span>, as <span class="mono">system:media.likeness_consumer</span>, invalidating the CDN path and publishing <span class="mono">AssetWithdrawn</span>. The suite runs exactly that order and reads <span class="mono">inv_published_person_still_consents</span> in between: empty while consent holds (L05), naming the portrait after the mirror moved and before the asset did (L07), empty again once it is withdrawn (L08, L09). The gap is real in production too — the two writes are one transaction on a replica set, but a consumer that crashed between events, or a missed event, would leave it open, and this is the rule that finds it. Withdrawal unpublishes; it does not delete. The binary stays private, because a withdrawn consent to display is not an erasure, and DM-01 keeps those two apart for the same reason.</p>
+
+<h2>Erasure in a bucket built never to lose anything</h2>
+<p>Blueprint §03 and §19 give media originals RPO zero through S3 versioning and cross-region replication. Both features exist to make deletion recoverable: in a versioned bucket a DELETE writes a delete marker and the object becomes a non-current version, still stored and still restorable; replication copies the marker to the other region and leaves its non-current versions there too. "Delete the photograph" therefore deletes nothing. Erasure here is the explicit destruction of every version of every key the asset ever had — master, variants and public copies — in ap-south-1 and in ap-south-2, by version ID, by a system principal whose IAM policy is the only one in the platform holding <span class="mono">s3:DeleteObjectVersion</span> on the media buckets. The service's running role has no delete permission on them at all, which is the S3 form of the permanent class: nothing but the erasure executor can remove a binary.</p>
+<p>The alternative was crypto-shredding, the platform's answer everywhere else (D-37): encrypt each person's pictures under a key the vault can destroy. It was weighed and rejected for three reasons. CloudFront serves bytes, and cannot serve an object the client encrypted; decrypting at the edge would put a key in the edge. DM-01 §01 states that the vault "does not encrypt documents, media or backups". And a key per picture in KMS is DM-01's own rejected design — six figures of key objects and their quotas. The cost of choosing purge is that erasure is a job that can partly fail, so it records what it did.</p>
+
+<h2>T-15.05 · <span class="mono">purge_record</span></h2>
+<p><b>Permanent.</b> One per erased asset (P04), inserted by <span class="mono">system:media.erasure_executor</span> (P09) after every version is gone and before the asset changes state, so an erased asset always has its evidence (I11) and evidence always names an erased asset (I12).</p>
+<div class="keep"><table class="t tight">
+<tr><th style="width:44mm">Field</th><th style="width:20mm">Type</th><th>Meaning</th></tr>
+<tr><td><span class="mono">_id · asset_id · trigger_event_id</span></td><td>string</td><td>UUIDv7s (H15). The trigger is the <span class="mono">ErasureCompleted</span> event that ordered it.</td></tr>
+<tr><td class="k">reason_code</td><td>string</td><td><span class="mono">MEDIA.PRINCIPAL_ERASED</span> (H16).</td></tr>
+<tr><td class="k">objects</td><td>array</td><td>Each destroyed version: region, key, S3 version ID (P10). Every key in both regions (P05), every key the asset's own (P06), the master always included (P07), regions only the platform's two (P08).</td></tr>
+<tr><td><span class="mono">cdn_invalidation_id · executed_by · executed_at</span></td><td>string · date</td><td>The CloudFront invalidation, and the executor.</td></tr>
+</table>
+<div class="keep"><pre class="sql"><span class="cap">purge_record — every key purged in one region was purged in every region</span><span class="cm">// ── 0005_purge_record · the evidence that an erasure reached every copy ────────</span>
+<span class="cm">// Permanent. One per erased asset; every key it names was purged, by version, in</span>
+<span class="cm">// both regions — a versioned bucket's DELETE is only a delete marker.</span>
+<span class="kw">var</span> PURGE_KEY_OK = <span class="kw">function</span> (k) { <span class="kw">return</span> { $or: [
+  { $eq: [k, { $concat: ['master/', '$asset_id'] }] },
+  { $eq: [{ $substrCP: [k, 0, 45] }, { $concat: ['variant/', '$asset_id', '/'] }] },
+  { $eq: [{ $substrCP: [k, 0, 41] }, { $concat: ['pub/', '$asset_id', '/'] }] }] }; };
+create(<span class="kw">'purge_record'</span>, [
+  shape(<span class="kw">'purge_record_shape'</span>,
+    ['_id', <span class="kw">'asset_id'</span>, <span class="kw">'trigger_event_id'</span>, <span class="kw">'reason_code'</span>, 'objects',
+     <span class="kw">'cdn_invalidation_id'</span>, <span class="kw">'executed_by'</span>, <span class="kw">'executed_at'</span>],
+    { asset_id: S.str, trigger_event_id: S.str, reason_code: S.str,
+      objects: { bsonType: 'array', minItems: 2, uniqueItems: <span class="kw">true</span>,
+        items: obj(['region', 'key', <span class="kw">'version_id'</span>],
+                   { region: S.str, key: S.str, version_id: S.str }) },
+      cdn_invalidation_id: S.str, executed_by: S.str, executed_at: S.date }),
+  fmt(<span class="kw">'purge_record_id_format'</span>, ['_id', <span class="kw">'asset_id'</span>, <span class="kw">'trigger_event_id'</span>], UUID7),
+  js(<span class="kw">'purge_record_region_vocabulary'</span>, { properties: { objects: { items: {
+    properties: { region: { enum: REGIONS } } } } } }),
+  js(<span class="kw">'purge_record_reason_vocabulary'</span>,
+     { properties: { reason_code: { enum: ERASE_CODES } } }),
+  <span class="cm">// Every key purged in one region was purged in every region.</span>
+  ex(<span class="kw">'purge_record_every_key_every_region'</span>, { $allElementsTrue: [{ $map: {
+    input: ARR('objects'), as: 'o', in: { $setIsSubset: [REGIONS, { $map: {
+      input: { $filter: { input: ARR('objects'), as: 'p',
+                          cond: { $eq: ['$$p.key', '$$o.key'] } } },
+      as: 'p', in: '$$p.region' } }] } } }] }),
+  ex(<span class="kw">'purge_record_keys_are_the_assets'</span>, { $allElementsTrue: [{ $map: {
+    input: ARR('objects'), as: 'o', in: PURGE_KEY_OK('$$o.key') } }] }),
+  ex(<span class="kw">'purge_record_master_included'</span>, { $in: [{ $concat: ['master/', '$asset_id'] },
+    { $map: { input: ARR('objects'), as: 'o', in: '$$o.key' } }] }),
+  js(<span class="kw">'purge_record_version_not_blank'</span>, { properties: { objects: { items: {
+    properties: { version_id: { pattern: '\\S' } } } } } }),
+  fmt(<span class="kw">'purge_record_executor_format'</span>, [<span class="kw">'executed_by'</span>], SYSTEM_MEDIA)
+]);
+indexes(<span class="kw">'purge_record'</span>, [
+  { key: { asset_id: 1 }, name: <span class="kw">'purge_record_one_per_asset'</span>, unique: <span class="kw">true</span> },
+  { key: { trigger_event_id: 1 }, name: <span class="kw">'purge_record_by_trigger'</span> }
+]);</pre></div>
+<div class="keep"><pre class="sql"><span class="cap">asset — erasure: the binary goes, the record of a decision stays</span>  <span class="cm">// ── Erasure: the binary goes, the record of a decision stays ──</span>
+  implies(<span class="kw">'asset_erased_recorded'</span>, inStates(['erased']), present(['erasure'])),
+  implies(<span class="kw">'asset_erasure_only_when_erased'</span>, present(['erasure']),
+          inStates(['erased'])),
+  implies(<span class="kw">'asset_erased_was_a_person'</span>, inStates(['erased']),
+          { properties: { depicts_person: { enum: [<span class="kw">true</span>] } } }),
+  implies(<span class="kw">'asset_erased_is_bare'</span>, inStates(['erased']),
+          absent(['master', 'sanitisation', 'variants', <span class="kw">'cdn_prefix'</span>,
+                  <span class="kw">'likeness_principal_id'</span>, <span class="kw">'likeness_consent'</span>])),</pre></div>
+<p>An erased asset is bare: no master, sanitisation, variants, CDN prefix, principal or consent (N62), its erasure recorded (N63) and only on erased assets (N64), and only ever a picture of a person (N65). It keeps its usage, subject, gate results and the record of who reviewed it — none of which is personal — so DM-07's provenance page can render "image withheld" for a <span class="mono">MakingRecorded</span> event whose picture showed the maker, exactly as DM-01 renders "maker identity withheld at the artisan's request". The history stays; the person becomes unrecoverable. The suite walks the whole path for one portrait: consent granted, approved with sequence 3 pinned, consent withdrawn, withdrawn by the consumer, purged in both regions, erased (L01–L09, P01–P03). Neither a purge record nor a version can be edited or removed by any credential in the database (P11, P12).</p>
+<p>Two limits are stated rather than hidden. The purge record cannot prove its object list was complete, because the erased asset no longer lists its variants; the executor builds the list from the asset as it stood before erasure, and that read and the purge are the same job. And a printed provenance card already in a buyer's home is outside any bucket — DM-01's confirmation names that limitation, and this service adds nothing to it.</p>
+<p><b>Retention.</b> Retain, both collections: the purge record is the answer to a Data Protection Board asking whether an erasure reached every copy. <b>Privacy.</b> The purge record names an asset and keys, never a person; the consent mirror holds a principal UUID and a decision. <b>Events.</b> Withdrawal and erasure each publish (§11).</p>
+</div>
+
+<div class="sec" id="s10">
+<div class="snum">1 0</div>
+<h1>Invariants: the rules no single document can see</h1>
+<p class="lede">A validator sees one document. Eleven rules here need two — a session and its asset, an asset and its rule version, an erased asset and its purge — so they are held as data, as DM-10 holds its fourteen: aggregation pipelines in a reference collection the application can read and cannot write (C02, C03, C14), run by CI and by the night job from the same text.</p>
+<table class="t tight">
+<tr><th style="width:62mm">Invariant</th><th style="width:35mm">Over</th><th>Meaning · planted defect that proves it can fail</th></tr>
+<tr><td class="k">inv_received_session_has_asset</td><td>upload_session</td><td>A received session's asset exists and names it back · a received session with no asset (I02)</td></tr>
+<tr><td class="k">inv_expired_session_has_no_asset</td><td>upload_session</td><td>A dead URL produced nothing · an asset behind an expired session (I03)</td></tr>
+<tr><td class="k">inv_asset_has_received_session</td><td>asset</td><td>Every asset arrived through a received session · an asset with none (I04)</td></tr>
+<tr><td class="k">inv_asset_agrees_with_session</td><td>asset</td><td>Usage, kind, subject, person, uploader and rule version are what was presigned · a different usage (I05)</td></tr>
+<tr><td class="k">inv_session_pins_its_rule</td><td>upload_session</td><td>Pinned lifetime and size limit are the version's · a 600 s lifetime under a 900 s version (I06)</td></tr>
+<tr><td class="k">inv_rule_versions_in_order</td><td>intake_rule_version</td><td>Version n follows n − 1 in number and time · version 5 with no version 4 (I07)</td></tr>
+<tr><td class="k">inv_gate_results_cite_their_rule</td><td>asset</td><td>Thresholds and detectors are the pinned version's · a 3,900 bp blur threshold the version never had (I08)</td></tr>
+<tr><td class="k">inv_variants_follow_their_rule</td><td>asset</td><td>Exactly the version's profiles, at its sizes, never upscaled · a 200-pixel tiny (I09)</td></tr>
+<tr><td class="k">inv_published_person_still_consents</td><td>asset</td><td>No approved picture of someone whose likeness consent is not granted · a portrait with no consent on record (I10, L07)</td></tr>
+<tr><td class="k">inv_erased_asset_has_purge</td><td>asset</td><td>An erased asset cites its purge · one citing a purge that does not exist (I11)</td></tr>
+<tr><td class="k">inv_purge_names_erased_asset</td><td>purge_record</td><td>A purge exists only for an erased asset that cites it · a purge of an approved asset (I12)</td></tr>
+</table>
+<div class="keep"><pre class="sql"><span class="cap">two of the eleven · pinned evidence checked against the version it cites</span>  [<span class="kw">'inv_gate_results_cite_their_rule'</span>, 'asset',
+   'Each judged gate used its version\'s threshold and detector; a gate the\n' +
+   'version does not configure was not judged.',
+   [{ $match: { gate_results: { $exists: <span class="kw">true</span> } } }, RULE('r'), UNWIND_R,
+    { $project: { bad: { $filter: { input: '$gate_results', as: 'g', cond: {
+      $let: { vars: { rg: { $arrayElemAt: [{ $filter: {
+        input: { $objectToArray: { $ifNull: ['$r.gates', {}] } }, as: 'kv',
+        cond: { $eq: ['$$kv.k', '$$g.gate'] } } }, 0] } },
+      in: { $cond: [{ $eq: [{ $type: '$$rg' }, 'missing'] },
+        { $ne: ['$$g.outcome', <span class="kw">'not_configured'</span>] },
+        { $or: [{ $eq: ['$$g.outcome', <span class="kw">'not_configured'</span>] },
+                { $ne: ['$$g.threshold', '$$rg.v.threshold'] },
+                { $ne: ['$$g.detector_version', '$$rg.v.detector_version'] }] }] }
+    } } } } } },
+    { $match: { bad: { $ne: [] } } }, ID_ONLY]],
+  [<span class="kw">'inv_variants_follow_their_rule'</span>, 'asset',
+   'An image has exactly its version\'s profiles, each no larger than the\n' +
+   'profile and never upscaled past the master.',
+   [{ $match: { variants: { $exists: <span class="kw">true</span> } } }, RULE('r'), UNWIND_R,
+    { $project: {
+      profiles_ok: { $setEquals: [
+        { $map: { input: '$variants', as: 'v', in: '$$v.profile' } },
+        { $map: { input: { $ifNull: ['$r.variant_profiles', []] }, as: 'p',
+                  in: '$$p.profile' } }] },
+      edges_ok: { $allElementsTrue: [{ $map: { input: '$variants', as: 'v', in: {
+        $let: { vars: { pe: { $arrayElemAt: [{ $map: { input: { $filter: {
+          input: { $ifNull: ['$r.variant_profiles', []] }, as: 'p',
+          cond: { $eq: ['$$p.profile', '$$v.profile'] } } }, as: 'p',
+          in: '$$p.long_edge_px' } }, 0] } },
+        in: { $eq: [{ $max: ['$$v.width_px', '$$v.height_px'] },
+          { $min: ['$$pe', { $max: ['$master.width_px', '$master.height_px'] }] }] }
+      } } } }] } } },
+    { $match: { $or: [{ profiles_ok: <span class="kw">false</span> }, { edges_ok: <span class="kw">false</span> }] } }, ID_ONLY]],</pre></div>
+<p>All eleven are empty on the state the suite builds by walking every path in §06 and §09 (I01). Each is then shown a write every validator accepts and its rule refuses, and must name exactly the planted document — or, for the expired-session rule, the session the plant violates (I02–I12) — and all eleven are empty again once the plants are removed (I13). An invariant detects and cannot prevent; what it buys is that a violation is a counter in the morning rather than a buyer's discovery. None of the eleven can break a buyer's page: an asset whose evidence is wrong is still a sanitised, reviewed photograph.</p>
+</div>
+<div class="sec" id="s11">
+<div class="snum">1 1</div>
+<h1>Events published and consumed, the outbox and dedup</h1>
+<p class="lede">Blueprint §09 has no media topic. That was invisible until this document listed who needs to hear from Media, by name, the way DM-12 found that nobody published a courier's delivery.</p>
+
+<h2>Published on <span class="mono">kalakar.platform.media.v1</span></h2>
+<p>Four events, keyed by the <span class="mono">asset_</span> display ID, so every event about one file is ordered on one partition. The domain token follows DM-01, the other foundation service with a topic of its own (<span class="mono">kalakar.platform.privacy.v1</span>). Amendment 30 added the topic to §09's map in blueprint revision 1.1. Each consumer below is named with its reason; the list is DM-18 §13's. DM-06, DM-07 and DM-14 declared their consumptions at their revisions 1.1; DM-13's revision 1.1 declined <span class="mono">AssetErased</span>, because its references are kept as evidence and no write follows; DM-05 has no column that names a portrait yet (its open item 4).</p>
+<table class="t tight">
+<tr><th style="width:28mm">Event</th><th style="width:44mm">Consumers</th><th>Payload · and why</th></tr>
+<tr><td>AssetApproved</td><td>SVC-03; SVC-19, SVC-04, SVC-02 by usage</td><td>Usage, subject kind and ID, CDN prefix, the profiles published. DM-06 requires a primary photograph before listing; without this event it has no way to know the one it holds has passed review.</td></tr>
+<tr><td>AssetRejected</td><td>BFF (artisan, ops)</td><td>Stage and the specific reason codes. The uploader learns why — the point of "never just failed". SVC-15 declined it (DM-16): the uploader is holding the client that already says so.</td></tr>
+<tr><td>AssetWithdrawn</td><td>SVC-03, SVC-04, SVC-19, SVC-06</td><td>Reason code. A listing whose primary photograph was withdrawn needs a new one; a banner stops rendering its image; search drops a thumbnail it may hold in a later version.</td></tr>
+<tr><td>AssetErased</td><td>SVC-03, SVC-04, SVC-02, SVC-19</td><td>Asset ID and usage only. Each holder of a reference renders its withheld state; nothing is to be deleted downstream, because nothing downstream holds the picture.</td></tr>
+</table>
+<div class="keep"><pre class="sql"><span class="cap">the display-ID pattern · revision 1.1: twenty-six symbols, the first 0–7</span><span class="cm">// 26 symbols carry 130 bits and a UUID 128, so the first is 0-7 (DM-00 2.2 §06).</span>
+<span class="kw">var</span> CROCK = '[0-7][0-9A-HJKMNP-TV-Z]{25}';
+<span class="kw">var</span> PRINCIPAL = '^(user_' + CROCK + '|system:[a-z_]+\\.[a-z_]+)$';
+<span class="kw">var</span> PERSON = '^user_' + CROCK + '$';</pre></div>
+<pre class="sql"><span class="cap">0007_outbox · the topic, the events, the envelope and the shape</span><span class="cm">// ── 0007_outbox · one topic, four events, all keyed by the asset ──────────────</span>
+<span class="kw">var</span> TOPIC = 'kalakar.platform.media.v1';
+<span class="kw">var</span> EVENTS = { AssetApproved: 'asset', AssetRejected: 'asset',
+               AssetWithdrawn: 'asset', AssetErased: 'asset' };
+<span class="kw">var</span> PREFIX = { asset: 'asset_' };
+<span class="cm">// Revision 1.1. Every service writes its own AuditRecorded onto the audit topic</span>
+<span class="cm">// (blueprint §09, DM-17 §03): the one other topic this outbox may carry, for that</span>
+<span class="cm">// one event, aggregate type and key (DM-00 2.2 §15).</span>
+<span class="kw">var</span> AUDIT_TOPIC = 'kalakar.platform.audit.v1';
+<span class="kw">var</span> ENVELOPE = obj([<span class="kw">'event_id'</span>, <span class="kw">'event_type'</span>, <span class="kw">'event_version'</span>, <span class="kw">'aggregate_type'</span>,
+  <span class="kw">'aggregate_id'</span>, <span class="kw">'occurred_at'</span>, <span class="kw">'recorded_at'</span>, <span class="kw">'client_occurred_at'</span>,
+  <span class="kw">'observation_confidence'</span>, <span class="kw">'correlation_id'</span>, <span class="kw">'causation_id'</span>, 'actor',
+  <span class="kw">'on_behalf_of'</span>, <span class="kw">'is_synthetic'</span>, <span class="kw">'schema_version'</span>, 'payload'],
+  { event_id: S.str, event_type: S.str, event_version: S.int,
+    aggregate_type: S.str, aggregate_id: S.str, occurred_at: S.date,
+    recorded_at: S.date, client_occurred_at: { bsonType: ['date', 'null'] },
+    observation_confidence: S.str, correlation_id: S.str,
+    causation_id: { bsonType: ['string', 'null'] }, actor: S.str,
+    on_behalf_of: { bsonType: ['string', 'null'] }, is_synthetic: S.bool,
+    schema_version: S.int,
+    payload: { bsonType: 'object' } });   <span class="cm">// the one open object (DM-00 §16)</span>
+create('outbox', [
+  shape(<span class="kw">'outbox_shape'</span>,
+    ['_id', <span class="kw">'aggregate_type'</span>, <span class="kw">'aggregate_id'</span>, <span class="kw">'aggregate_version'</span>, <span class="kw">'event_type'</span>,
+     <span class="kw">'event_version'</span>, 'topic', 'envelope', 'status', <span class="kw">'attempt_count'</span>, <span class="kw">'created_at'</span>],
+    { aggregate_type: S.str, aggregate_id: S.str, aggregate_version: S.int,
+      event_type: S.str, event_version: S.int, topic: S.str, envelope: ENVELOPE,
+      status: S.str, attempt_count: S.int, last_error: S.str, created_at: S.date,
+      sent_at: S.date }),
+  fmt(<span class="kw">'outbox_id_format'</span>, ['_id'], UUID7),</pre>
+<pre class="sql"><span class="cap">0007_outbox · fifteen clauses; the audit row admitted; a picture never names its person</span>  <span class="cm">// Its own topic, or the audit topic for AuditRecorded about an audit record.</span>
+  js(<span class="kw">'outbox_topic_is_own'</span>, { anyOf: [
+    { properties: { topic: { enum: [TOPIC] } } },
+    { required: ['topic', <span class="kw">'event_type'</span>, <span class="kw">'aggregate_type'</span>, <span class="kw">'aggregate_id'</span>],
+      properties: { topic: { enum: [AUDIT_TOPIC] },
+        event_type: { enum: ['AuditRecorded'] },
+        aggregate_type: { enum: [<span class="kw">'audit_record'</span>] },
+        aggregate_id: { pattern: '^audit_' + CROCK + '$' } } }] }),
+  <span class="cm">// The four events, on this service's own topic; the audit topic is the topic</span>
+  <span class="cm">// clause's question, so this one declines it.</span>
+  js(<span class="kw">'outbox_event_vocabulary'</span>, { anyOf: [
+    { properties: { topic: { not: { enum: [TOPIC] } } } },
+    { properties: { event_type: { enum: Object.keys(EVENTS) } } }] }),
+  <span class="cm">// An audit record is the topic clause's question too.</span>
+  js(<span class="kw">'outbox_aggregate_vocabulary'</span>, { anyOf: [
+    { required: [<span class="kw">'event_type'</span>],
+      properties: { event_type: { enum: ['AuditRecorded'] } } },
+    { properties: { aggregate_type: { enum: Object.keys(PREFIX) } } }] }),
+  js(<span class="kw">'outbox_aggregate_prefix'</span>, { anyOf: [
+    { properties: { aggregate_type: { not: { enum: Object.keys(PREFIX) } } } }
+  ].concat(Object.keys(PREFIX).map(<span class="kw">function</span> (a) {
+    <span class="kw">return</span> { properties: { aggregate_type: { enum: [a] },
+      aggregate_id: { pattern: '^' + PREFIX[a] + CROCK + '$' } } };
+  })) }),
+  js(<span class="kw">'outbox_status_vocabulary'</span>,
+     { properties: { status: { enum: ['unsent', 'sent', 'parked'] } } }),
+  implies(<span class="kw">'outbox_sent_recorded'</span>, is('status', ['sent']), present([<span class="kw">'sent_at'</span>])),
+  implies(<span class="kw">'outbox_unsent_is_bare'</span>, is('status', ['unsent', 'parked']),
+          absent([<span class="kw">'sent_at'</span>])),
+  js(<span class="kw">'outbox_attempts_non_negative'</span>,
+     { properties: { attempt_count: { minimum: 0 } } }),
+  js(<span class="kw">'outbox_version_positive'</span>, { properties: { aggregate_version: { minimum: 1 },
+     event_version: { minimum: 1 } } }),
+  ex(<span class="kw">'outbox_envelope_agrees'</span>, { $and: [
+    { $eq: ['$envelope.event_id', '$_id'] },
+    { $eq: ['$envelope.event_type', '$event_type'] },
+    { $eq: ['$envelope.event_version', '$event_version'] },
+    { $eq: ['$envelope.aggregate_type', '$aggregate_type'] },
+    { $eq: ['$envelope.aggregate_id', '$aggregate_id'] },
+    { $eq: ['$envelope.payload.aggregate_version', '$aggregate_version'] }] }),
+  <span class="cm">// DM-00 §07: no field-observed event here; every envelope is server-observed.</span>
+  js(<span class="kw">'outbox_confirmed_only'</span>, { properties: { envelope: { properties: {
+    observation_confidence: { enum: ['confirmed'] },
+    client_occurred_at: { bsonType: 'null' } } } } }),
+  <span class="cm">// An event about a person's picture never names the person (DM-01 §13's rule,</span>
+  <span class="cm">// applied to the one identifier this database holds about someone).</span>
+  js(<span class="kw">'outbox_payload_names_no_person'</span>, { properties: { envelope: { properties: {
+    payload: absent([<span class="kw">'likeness_principal_id'</span>, <span class="kw">'uploaded_by'</span>]) } } } }),
+  js(<span class="kw">'outbox_actor_format'</span>, { properties: { envelope: { properties: {
+    actor: { pattern: PRINCIPAL } } } } })
+]);</pre>
+<p>DM-00 §23's outbox, instantiated with DM-10's clauses: the topic and event vocabulary are this service's own (E03, E04, H18), an asset event is keyed by <span class="mono">asset_</span> and a 26-character Crockford ID (E05), the envelope repeats the row's five routing values and its version and must agree with them (E06), every event is server-observed (E08), and the envelope is closed at its top level (E10). One clause is new: <span class="mono">outbox_payload_names_no_person</span> refuses a payload carrying the likeness principal or the uploader (E07). DM-01 §13's rule is that a privacy event may carry tokens and never values; the media topic is archived indefinitely like every other (blueprint §09), and the one identifier this database holds about a person must not ride on it. One event per aggregate version (E02), sent rows marked by the relay (E11) and purged by TTL at seven days, so the application cannot delete one (E12, E17); the remaining clauses are proved in H17–H23.</p>
+<p><b>Revision 1.1.</b> Every service writes its own <span class="mono">AuditRecorded</span> onto <span class="mono">kalakar.platform.audit.v1</span> (blueprint §09, DM-17 §03), and revision 1.0's topic clause, closed to the media topic, refused it. The topic clause now admits one other shape — that event, about an <span class="mono">audit_record</span>, keyed <span class="mono">audit_</span> and a key that decodes to a UUID — DM-00 2.2 §15's exception in §23's document form (R01, R04, R05). Admitting it made two other clauses refuse it, DM-10 1.1's finding: the event vocabulary now judges only rows on the media topic and the aggregate vocabulary declines <span class="mono">AuditRecorded</span>, so a bad audit row is refused by exactly one clause (R02, R03, R07). And a 26-symbol key carries 130 bits where a UUID has 128, so its first symbol is 0–7 (DM-00 2.2 §06): <span class="mono">CROCK</span> says so once, and the asset key, the audit key and every principal's display ID inherit it (R04, R06, R08).</p>
+
+<h2>Consumed</h2>
+<table class="t tight">
+<tr><th style="width:46mm">Topic · event</th><th style="width:32mm">Consumer group</th><th>What it does</th></tr>
+<tr><td><span class="mono">privacy.v1</span> · ConsentRecorded</td><td class="k">media.likeness</td><td>Mirrors a likeness decision, newest sequence wins (L01, L02).</td></tr>
+<tr><td><span class="mono">privacy.v1</span> · ConsentWithdrawn</td><td class="k">media.likeness</td><td>Mirrors, then withdraws every approved picture of that principal (L06–L09).</td></tr>
+<tr><td><span class="mono">privacy.v1</span> · ErasureCompleted</td><td class="k">media.erasure</td><td>Where the identity class was shredded: purges and erases every picture of that principal, in any state (P01, P02).</td></tr>
+</table>
+<p>DM-01 §13 lists the consumers of <span class="mono">ErasureCompleted</span> as "all services holding tokens", and Media holds none — so by that definition it would never hear of an erasure, and a person's portrait would outlive their vault key. Its consumer lists for the two consent events name SVC-02, SVC-15 and SVC-18 only. Both were errata on DM-01, carried by its revision 1.1, which names SVC-07 on all three. Every write a consumer makes is bound to a <span class="mono">processed_event</span> row in the same transaction, keyed by group and event: the same event twice is one row (E14), another group may handle it independently (E15), and another service's group name is refused (E16). Revision 1.1 adds DM-07 1.1's rule: the dedup row names a topic Media consumes, so a subscription to a topic nobody writes is refused at its first event (R15, R16); a malformed name is the format clause's question, and the new clause declines it (H26).</p>
+<div class="keep"><pre class="sql"><span class="cap">0008_processed_event · DM-00 §23's form, and the topics consumed</span><span class="cm">// ── 0008_processed_event · keyed by consumer group and event ──────────────────</span>
+create(<span class="kw">'processed_event'</span>, [
+  shape(<span class="kw">'processed_event_shape'</span>,
+    ['_id', <span class="kw">'consumer_group'</span>, <span class="kw">'event_id'</span>, 'topic', <span class="kw">'processed_at'</span>],
+    { consumer_group: S.str, event_id: S.str, topic: S.str, processed_at: S.date }),
+  fmt(<span class="kw">'processed_event_id_format'</span>, ['_id', <span class="kw">'event_id'</span>], UUID7),
+  fmt(<span class="kw">'processed_event_group_is_own'</span>, [<span class="kw">'consumer_group'</span>], '^media\\.[a-z_]+$'),
+  fmt(<span class="kw">'processed_event_topic_format'</span>, ['topic'],
+      '^kalakar\\.[a-z]+\\.[a-z_]+\\.v[0-9]+$'),
+  <span class="cm">// Revision 1.1: the topics Media consumes, so a subscription to a topic nobody</span>
+  <span class="cm">// writes is refused at its first event (DM-07 1.1). A malformed name is the</span>
+  <span class="cm">// format clause's question, so this one declines it.</span>
+  js(<span class="kw">'processed_event_topic_consumed'</span>, { anyOf: [
+    { properties: { topic: { not: {
+        pattern: '^kalakar\\.[a-z]+\\.[a-z_]+\\.v[0-9]+$' } } } },
+    { properties: { topic: { enum: ['kalakar.platform.privacy.v1'] } } }] })
+]);</pre></div>
+</div>
+
+<div class="sec" id="s12">
+<div class="snum">1 2</div>
+<h1>Search: indices that are projections and nothing else</h1>
+<p class="lede">Every byte in OpenSearch is a copy of something another service owns, laid out so that three groups of people can find it along different axes. The design job is to make the copy honest — no fact the owner did not author, no person who did not consent — and rebuildable from its owners at any time.</p>
+<div class="rulebox"><div class="bt">Not executed in this series' sandbox</div>Every listing in this section and the next is a specification. No OpenSearch server ran (§01). What ran is the X series: gates over the template objects, each shown a planted defect, in the shell's JavaScript engine. "Refused" below means refused by those gates, never by OpenSearch.</div>
+
+<h2>Six templates</h2>
+<p>Each is a composable index template over a versioned index (<span class="mono">listing-000004</span> behind an alias), so a rebuild writes a new index and swaps the alias when it has caught up — the buyer never searches a half-built index. Five are projections; the sixth is the search log (§13).</p>
+<table class="t tight">
+<tr><th style="width:24mm">Template</th><th style="width:30mm">Sources</th><th style="width:55mm">Maintained by</th><th>Holds</th></tr>
+<tr><td class="k">listing</td><td>SVC-05, SVC-08</td><td><span class="mono">Listing*</span>, <span class="mono">CraftUpdated</span>, <span class="mono">CraftMerged</span>, <span class="mono">CraftSplit</span>, <span class="mono">ConfidenceChanged</span></td><td>Published listings only; title and description per locale; every name of its craft; DM-11's confidence</td></tr>
+<tr><td class="k">craft</td><td>SVC-05</td><td><span class="mono">CraftUpdated</span>, <span class="mono">CraftMerged</span>, <span class="mono">CraftSplit</span></td><td>Names, encyclopedia text, former names from DM-10's aliases</td></tr>
+<tr><td class="k">artisan</td><td>SVC-02</td><td><span class="mono">PublicProfileChanged</span></td><td>DM-05's three consented columns; a document only while a name is public</td></tr>
+<tr><td class="k">collection</td><td>SVC-05</td><td><span class="mono">CollectionChanged</span></td><td>Published collections, ordered listing IDs</td></tr>
+<tr><td class="k">help_article</td><td>SVC-17</td><td><span class="mono">HelpArticlePublished</span>, <span class="mono">HelpArticleWithdrawn</span></td><td>The knowledge base, per locale and version (DM-16 §11, amendment 34)</td></tr>
+<tr><td class="k">search_event</td><td>SVC-06 itself</td><td>The query path</td><td>Redacted queries; thirty days (§13)</td></tr>
+</table>
+<pre class="sql"><span class="cap">the listing template · strict at every level, a confidence and never a count</span><span class="kw">var</span> SEARCH = (<span class="kw">function</span> () {
+  <span class="kw">var</span> K = { type: 'keyword' };
+  <span class="kw">var</span> BOOL = { type: 'boolean' };
+  <span class="kw">var</span> DATE = { type: 'date' };
+  <span class="kw">var</span> LONG = { type: 'long' };
+  <span class="cm">// A name buyers type in two scripts and many spellings: the words as written,</span>
+  <span class="cm">// a Latin phonetic key, and a Devanagari-aware field.</span>
+  <span class="kw">function</span> name() {
+    <span class="kw">return</span> { type: 'text', analyzer: <span class="kw">'kalakar_text'</span>, fields: {
+      key: { type: 'text', analyzer: <span class="kw">'kalakar_latin_key'</span> },
+      deva: { type: 'text', analyzer: <span class="kw">'kalakar_devanagari'</span> },
+      exact: { type: 'keyword' } } };
+  }
+  <span class="kw">function</span> text() { <span class="kw">return</span> { type: 'text', analyzer: <span class="kw">'kalakar_text'</span> }; }
+  <span class="cm">// DM-10's two launch locales. A third is an additive mapping change: an</span>
+  <span class="cm">// analyzer is chosen per field, so here a language is a field, not a row.</span>
+  <span class="kw">function</span> perLocale(fields) {
+    <span class="kw">var</span> locales = {};
+    ['en_IN', 'hi_IN'].forEach(<span class="kw">function</span> (l) {
+      <span class="kw">var</span> p = {};
+      Object.keys(fields).forEach(<span class="kw">function</span> (f) { p[f] = fields[f](); });
+      locales[l] = { type: 'object', dynamic: 'strict', properties: p };
+    });
+    <span class="kw">return</span> { type: 'object', dynamic: 'strict', properties: locales };
+  }
+  <span class="kw">var</span> ANALYSIS = {
+    char_filter: {
+      <span class="cm">// Generated from the repository's transliteration map (DM-15 §12), pinned</span>
+      <span class="cm">// by config release: rumaal, roomaal and rumal share one key.</span>
+      kalakar_translit: { type: 'mapping',
+        mappings_path: 'analysis/kalakar/${config_release}/translit.txt' } },
+    filter: {
+      kalakar_synonyms: { type: <span class="kw">'synonym_graph'</span>, updateable: <span class="kw">true</span>,
+        synonyms_path: 'analysis/kalakar/${config_release}/synonyms.txt' },
+      kalakar_to_latin: { type: <span class="kw">'icu_transform'</span>, id: 'Any-Latin; Latin-ASCII' } },
+    analyzer: {
+      kalakar_text: { type: 'custom', tokenizer: <span class="kw">'icu_tokenizer'</span>,
+                      filter: [<span class="kw">'icu_folding'</span>] },
+      kalakar_latin_key: { type: 'custom', char_filter: [<span class="kw">'kalakar_translit'</span>],
+                           tokenizer: 'standard',
+                           filter: ['lowercase', <span class="kw">'icu_folding'</span>] },
+      kalakar_devanagari: { type: 'custom', tokenizer: <span class="kw">'icu_tokenizer'</span>,
+                            filter: [<span class="kw">'kalakar_to_latin'</span>, 'lowercase'] },
+      kalakar_query: { type: 'custom', char_filter: [<span class="kw">'kalakar_translit'</span>],
+                       tokenizer: 'standard',
+                       filter: ['lowercase', <span class="kw">'icu_folding'</span>, <span class="kw">'kalakar_synonyms'</span>] } } };
+  <span class="kw">function</span> template(index, meta, props, extraSettings) {
+    <span class="kw">var</span> settings = { analysis: ANALYSIS };
+    Object.keys(extraSettings || {}).forEach(<span class="kw">function</span> (k) {
+      settings[k] = extraSettings[k]; });
+    <span class="kw">return</span> { index_patterns: [index + '-*'], priority: 100, version: 1,
+      _meta: meta,
+      template: { settings: settings,
+        mappings: { dynamic: 'strict', _source: { enabled: <span class="kw">true</span> },
+                    properties: props } } };
+  }
+  <span class="kw">var</span> REBUILD = <span class="kw">'bulk_export_then_catch_up'</span>;
+  <span class="kw">var</span> T = {};
+  T.listing = template('listing', { owner: 'SVC-06', rebuild: REBUILD,
+      projection_of: ['SVC-05', 'SVC-08'],
+      consumed_topics: ['kalakar.demand.catalogue.v1',
+                        'kalakar.demand.availability.v1'] }, {
+    listing_id: K, listing_kind: K, piece_id: K, sibling_set_id: K, craft_id: K,
+    category_id: K, artisan_id: K, slug: K,
+    text: perLocale({ title: name, description: text }),
+    craft_names: name(),                 <span class="cm">// every name the craft has ever had</span>
+    availability_confidence: K,          <span class="cm">// DM-11's ConfidenceChanged; never a count</span>
+    confidence_seq: LONG,
+    published_at: DATE, source_version: LONG, is_synthetic: BOOL,
+    config_release: K });</pre>
+<p>Every object is <span class="mono">dynamic: strict</span>, OpenSearch's form of DM-00 §23's closed shape: a document carrying a field the mapping does not name is rejected rather than silently indexed (X01, shown a planted open <span class="mono">listing.seo</span> in X02). No field is named like a count, an availability or a price (X03, X04). The one exemption is <span class="mono">availability_confidence</span>, which is DM-00 §05's qualified confidence and DM-11's <span class="mono">ConfidenceChanged</span> — DM-11 §10 names SVC-06 as the consumer that projects it — and it is a word, never a number of pieces. "4 available" is composed by the buyer BFF from SVC-08 at render, exactly as DM-10 composes it on the product page. A price is not here either: DM-00 §12 says a fact whose disagreement would cost money is not duplicated, and a stale price in a search result is a buyer misled at the moment they decide to click. Price filtering is therefore not offered in v1 (open item 7). Nor is "sold": a listing for a sold one-of-one stays published (DM-10 §09), and search must not infer a sale from anything — an unpublish is editorial, not commercial.</p>
+<p>No field holds a coordinate, by name or by type: <span class="mono">geo_point</span> and <span class="mono">geo_shape</span> are refused under any name (X05, shown a <span class="mono">village_pin</span> in X06). The artisan template holds exactly DM-05 §10's projection — <span class="mono">public_display_name</span>, <span class="mono">public_village</span>, <span class="mono">public_story</span> — plus identifiers, and no other text (X09, shown a <span class="mono">full_name</span> in X10). A listing carries <span class="mono">artisan_id</span> and never the maker's name, so a withdrawal reaches exactly one document: when <span class="mono">PublicProfileChanged</span> arrives with the public fields absent, the artisan's document is deleted, and the rebuild cannot resurrect it because DM-05's bulk export reads columns DM-05 nulled in the same transaction.</p>
+<div class="keep"><pre class="sql"><span class="cap">the artisan template · DM-05's consented projection, and nothing else about a person</span>  T.artisan = template('artisan', { owner: 'SVC-06', rebuild: REBUILD,
+      projection_of: ['SVC-02'], consumed_topics: ['kalakar.supply.artisan.v1'] }, {
+    artisan_id: K,
+    public_display_name: name(),         <span class="cm">// DM-05 §10's consented projection, and</span>
+    public_village: text(),              <span class="cm">// nothing else about a person. A document</span>
+    public_story: text(),                <span class="cm">// exists only while a name is public.</span>
+    primary_craft_id: K, source_version: LONG, is_synthetic: BOOL,
+    config_release: K });</pre></div>
+<p>Every template declares in <span class="mono">_meta</span> that SVC-06 owns it, how it is rebuilt, which services it projects and which topics feed it, and every topic named must be one that exists (X11). Shown DM-07's erroneous <span class="mono">kalakar.commerce.order.v1</span>, the gate names the template (X12). Every analyzer and filter a field names must exist in the template's own settings (X13, X14), which is the one mapping error OpenSearch would otherwise report only at index creation, in production, during a rebuild.</p>
+<p><b>Revision 1.1.</b> DM-16 §11 publishes <span class="mono">HelpArticlePublished</span> and <span class="mono">HelpArticleWithdrawn</span> on <span class="mono">kalakar.platform.support.v1</span>, keyed by <span class="mono">article_</span> and carrying locale and version, and SVC-17 exports its articles in bulk; that closes open item 6. The help-article template now names the support topic (X33). Because X11 holds every named topic to a list of real ones, that list gained the support topic, which blueprint 1.1 §09 carries — the one change to revision 1.0's suite, recorded in §15.</p>
+<div class="keep"><pre class="sql"><span class="cap">the help-article template · revision 1.1: fed by the support topic</span>  <span class="cm">// Revision 1.1: fed by DM-16's HelpArticlePublished and HelpArticleWithdrawn</span>
+  <span class="cm">// (amendment 34) and rebuilt from SVC-17's bulk export.</span>
+  T.help_article = template(<span class="kw">'help_article'</span>, { owner: 'SVC-06', rebuild: REBUILD,
+      projection_of: ['SVC-17'], consumed_topics: ['kalakar.platform.support.v1'] }, {
+    article_id: K, slug: K, locale: K, title: name(), body: text(),
+    source_version: LONG, config_release: K });</pre></div>
+
+<h2>Rebuild, ordering and the lag budget</h2>
+<p>Blueprint §09's rule, unchanged: a full load from each owner's paginated bulk export, which returns the offset it was consistent as of on every page (DM-00 §17), then catch-up from that offset. Each document carries its source aggregate's version and is written with OpenSearch's external versioning on it, so an older event arriving after a newer one is refused by the index itself — the projection form of the conditional update every edge in §06 uses. Availability confidence carries DM-11's per-entity sequence and is applied only at the stored value plus one, DM-11's apply, skip or hold, because <span class="mono">ConfidenceChanged</span> for one listing can follow events keyed by another aggregate. Retired crafts arrive as <span class="mono">CraftMerged</span> and <span class="mono">CraftSplit</span>; the retired names are added to the survivor's <span class="mono">former_names</span> and to every listing's <span class="mono">craft_names</span>, which is how DM-10 §07's promise — "a buyer who types the old name still arrives" — is kept without an authored synonym. Those two events are not yet on blueprint §09's catalogue topic: amendment 16.</p>
+<p>The lag budget is "documented" in §10 and given no figure in any source. It is not invented here. What the design guarantees is that lag is measurable — every document carries its source version and every rebuild its <span class="mono">consistent_as_of</span> — and blueprint §20 already pages a rising consumer lag on a non-money topic as P2. The figure is open item 4, set from the first month's measurements by the people who will be paged on it.</p>
+<p><b>Privacy.</b> Artisans as above; listings, crafts and collections are not personal. <b>Retention.</b> Projections hold whatever their owners hold and are deleted whole on rebuild. <b>Events.</b> SVC-06 publishes nothing. <b>Recovery.</b> Class C, four hours, rebuilt by runbook and drilled monthly (blueprint §03, §19).</p>
+</div>
+<div class="sec" id="s13">
+<div class="snum">1 3</div>
+<h1>Search: authored configuration, transliteration and the search log</h1>
+<p class="lede">Three of the six things blueprint §10 says SVC-06 owns are written by people: synonym dictionaries, transliteration maps and ranking configuration. The same line says its indices are "never source of truth" and may be rebuilt at any time. Both sentences are true only if what people write lives somewhere an index rebuild cannot reach.</p>
+
+<h2>Authored data in the repository, derived data in the index</h2>
+<p>Blueprint §10 gives SVC-06 no store but OpenSearch, and §06's census lists none. The implementable reading adds no database: the authored files live in the monorepo at <span class="mono">services/search/config/&lt;release&gt;/</span>, reviewed like code, validated in CI against closed shapes, and deployed as one numbered release — the synonym and transliteration files to the OpenSearch nodes' analysis directory, the ranking profiles to the query service. Every document in every index records the <span class="mono">config_release</span> it was analysed under, so a search that behaves oddly can be explained by the release that built it, DM-00 §19's pin in a projection. Pending amendment 32 records that §10's "owns" means authorship and release here, not storage in OpenSearch. The one synonym source that is not authored — a retired craft's names — is not in these files at all: it is derived from DM-10's aliases and rides on the documents (§12).</p>
+<div class="keep"><pre class="sql"><span class="cap">the configuration shapes, and the v1 transliteration map</span>  <span class="cm">// ── Authored configuration: in the repository, never only in an index ──</span>
+  <span class="cm">// services/search/config/&lt;release&gt;/ holds these files; CI validates them against</span>
+  <span class="cm">// these closed shapes; a release is deployed as a whole and every index records it.</span>
+  <span class="kw">var</span> CONFIG_SHAPES = {
+    synonym_set: { required: ['schema', 'locale', 'entries'], props: {
+      schema: 'string', locale: 'string', entries: [<span class="kw">'synonym_entry'</span>] } },
+    synonym_entry: { required: ['terms'], props: { terms: ['string'] } },
+    transliteration_map: { required: ['schema', 'rules', 'examples', <span class="kw">'must_differ'</span>],
+      props: { schema: 'string', rules: [<span class="kw">'translit_rule'</span>],
+               examples: [<span class="kw">'translit_example'</span>], must_differ: [<span class="kw">'string_pair'</span>] } },
+    translit_rule: { required: ['from', 'to'],
+                     props: { from: 'string', to: 'string' } },
+    translit_example: { required: ['input', 'expect'],
+                        props: { input: 'string', expect: 'string' } },
+    string_pair: { required: ['a', 'b'], props: { a: 'string', b: 'string' } },
+    ranking_profile: { required: ['schema', 'index', 'fields', 'fuzziness'], props: {
+      schema: 'string', index: 'string', fields: [<span class="kw">'field_boost'</span>],
+      fuzziness: 'string' } },
+    field_boost: { required: ['field', <span class="kw">'boost_bp'</span>],
+                   props: { field: 'string', boost_bp: 'int' } }
+  };
+  <span class="cm">// The v1 transliteration map. Rules fold vowel length and two consonant</span>
+  <span class="cm">// spellings; they never touch a consonant that separates two crafts.</span>
+  <span class="kw">var</span> TRANSLIT = { schema: 'kalakar.search.transliteration/1',
+    rules: [{ from: 'aa', to: 'a' }, { from: 'ee', to: 'i' }, { from: 'ii', to: 'i' },
+            { from: 'oo', to: 'u' }, { from: 'uu', to: 'u' }, { from: 'ph', to: 'f' },
+            { from: 'w', to: 'v' }],
+    examples: [{ input: 'rumaal', expect: 'rumal' },
+               { input: 'Chamba Rumaal', expect: 'chamba rumal' },
+               { input: 'roomaal', expect: 'rumal' },
+               { input: 'phulkari', expect: 'fulkari' },
+               { input: 'Kalamkaari', expect: 'kalamkari' },
+               { input: 'dhokraa', expect: 'dhokra' }],
+    must_differ: [{ a: 'kantha', b: 'kanta' }, { a: 'bidri', b: 'bindi' },
+                  { a: 'pattachitra', b: 'patachitra' }] };</pre></div>
+<p>The shapes are closed like every other shape in the series: a rule carrying an undeclared key is refused by its path (X26), and the v1 map passes (X25). A ranking boost is an integer in basis points, never a float — DM-00 §05's rule survives into configuration even though OpenSearch's own boost is a float, which the deploy step computes (X27). A synonym set is a locale and a list of term groups (X28); a typical v1 entry groups <span class="mono">dhokra</span>, <span class="mono">dokra</span> and <span class="mono">bell metal casting</span>.</p>
+
+<h2>"rumaal" finds Chamba Rumal</h2>
+<p>Blueprint §10's example is a Hindi word spelt in Latin letters by someone who has never seen it written. Every name field therefore has three analysed forms: the words as written; a Devanagari-aware form through ICU, for a buyer typing रुमाल; and a Latin phonetic key, built by a mapping character filter generated from the transliteration map. The v1 map folds vowel length — <span class="mono">aa</span>, <span class="mono">ee</span>, <span class="mono">ii</span>, <span class="mono">oo</span>, <span class="mono">uu</span> — and two consonant spellings, <span class="mono">ph</span> and <span class="mono">w</span>. It deliberately touches no consonant that separates two crafts: folding <span class="mono">th</span> to <span class="mono">t</span> would merge <span class="mono">kantha</span> with <span class="mono">kanta</span>, and folding doubled consonants would merge <span class="mono">pattachitra</span> spellings that buyers do distinguish. So the map carries its own tests: six examples it must produce and three pairs it must keep apart, run in CI on every release.</p>
+<div class="keep"><pre class="sql"><span class="cap">the mapping filter reimplemented, so the map's examples run</span>  <span class="cm">// Lucene's MappingCharFilter, reimplemented to run the map's own examples: longest</span>
+  <span class="cm">// match at each position, left to right, no rescanning of replaced text. Rules are</span>
+  <span class="cm">// emitted in lower and title case because the filter runs before lowercasing.</span>
+  <span class="kw">function</span> applyMap(map, s) {
+    <span class="kw">var</span> rules = [];
+    map.rules.forEach(<span class="kw">function</span> (r) {
+      rules.push(r);
+      rules.push({ from: r.from.charAt(0).toUpperCase() + r.from.slice(1),
+                   to: r.to });
+    });
+    rules.sort(<span class="kw">function</span> (x, y) { <span class="kw">return</span> y.from.length - x.from.length; });
+    <span class="kw">var</span> out = '', i = 0;
+    <span class="kw">while</span> (i &lt; s.length) {
+      <span class="kw">var</span> hit = <span class="kw">null</span>;
+      <span class="kw">for</span> (<span class="kw">var</span> k = 0; k &lt; rules.length; k++) {
+        <span class="kw">if</span> (s.substr(i, rules[k].from.length) === rules[k].from) {
+          hit = rules[k]; <span class="kw">break</span>;
+        }
+      }
+      <span class="kw">if</span> (hit) { out += hit.to; i += hit.from.length; }
+      <span class="kw">else</span> { out += s.charAt(i); i++; }
+    }
+    <span class="kw">return</span> out.toLowerCase();
+  }</pre></div>
+<p>All six examples key as written — <span class="mono">rumaal</span>, <span class="mono">Chamba Rumaal</span> and <span class="mono">roomaal</span> to <span class="mono">rumal</span> and <span class="mono">chamba rumal</span>; <span class="mono">phulkari</span>, <span class="mono">Kalamkaari</span>, <span class="mono">dhokraa</span> (X16–X21) — and all three pairs stay apart (X22–X24). The reimplementation follows Lucene's documented semantics: longest match at each position, left to right, no rescanning of replaced text; and because the filter runs before lowercasing, each rule is emitted in lower and title case. It is one implementation, not two, and it is not OpenSearch: the agreement test the series prefers — the deploy step's generated filter against this function, over the same examples — is part of open item 1. Fuzzy matching for unfamiliar craft names is a query-time setting in the ranking profile, applied to the phonetic key, where an edit distance means the most.</p>
+
+<h2>The search log: what was typed, never who typed it</h2>
+<p>Query analytics and the zero-result log are the only index SVC-06 writes as an author, and the only one that is not rebuildable. They are also where personal data arrives uninvited: people type their phone number into a search box to reach support, paste an order confirmation e-mail, type their own name. DM-00 §14 asks every field to be classified, and this one cannot be made clean — so it is made as small as it can be, in four ways.</p>
+<ul class="ls">
+<li><b>No identifier.</b> No user, session, IP address, user agent, device, cookie or principal — the gate scans the template for any of those words and names a planted <span class="mono">session_id</span> (X07, X08). Query analytics here are counts of queries, not histories of people; a funnel that needs a session belongs to SVC-16 under its own classification.</li>
+<li><b>Redaction before write.</b> An e-mail-shaped token and any run of ten or more digits, with spaces, hyphens or a leading plus — an Indian mobile number is ten digits, DM-01's E.164 phone normaliser — are replaced before the event is formed (X29–X31). A six-digit PIN code survives, because "kullu shawl 175101" is a buyer looking for something near them (X32).</li>
+<li><b>An honest limit.</b> Names cannot be redacted this way, and this document does not pretend otherwise. Someone who types their own name into a search box has put it in the log.</li>
+<li><b>Thirty days.</b> Blueprint §17's retention schedule has no row for search logs. The closest is application logs, "30–90 days, deleted"; the safe direction takes the shortest figure the schedule states, and each IST day's index is deleted whole at thirty days by the index lifecycle policy (X15). Open item 5 asks the DPDP programme to confirm the figure or set another.</li>
+</ul>
+<div class="keep"><pre class="sql"><span class="cap">query redaction · the function the search service applies before writing</span>  <span class="cm">// What a buyer typed, before it is written anywhere: an e-mail-shaped token and any</span>
+  <span class="cm">// run of ten or more digits (an Indian mobile number is ten, DM-01's E.164 phone</span>
+  <span class="cm">// normaliser) are replaced. Names cannot be found this way, and DM-15 §13 says so.</span>
+  <span class="kw">function</span> redact(q) {
+    <span class="kw">return</span> q.replace(/\S+@\S+/g, '\u2039email\u203a')
+            .replace(/(?:\+?\d[\s-]?){10,}/g, <span class="kw">function</span> (m) {
+              <span class="kw">return</span> (/\s$/.test(m) ? '\u2039number\u203a ' : '\u2039number\u203a');
+            }).replace(/\s+/g, ' ').trim();
+  }</pre></div>
+<p>The zero-result log is the same index filtered on <span class="mono">is_zero_result</span>. Blueprint §10 calls it "direct catalogue feedback" and §20 pages a zero-result spike as P3, so it is read daily by the catalogue team as a list of normalised keys — <span class="mono">query_key</span>, the phonetic key, groups <span class="mono">rumaal</span> with <span class="mono">roomal</span> — and consumed by SVC-16, whose blueprint entry reports zero-result searches beside stockouts.</p>
+</div>
+
+<div class="sec" id="s14">
+<div class="snum">1 4</div>
+<h1>Access, isolation, migration, volume and failure modes</h1>
+<p class="lede">The operational half of two services, one of which serves every image on every page and one of which answers every query.</p>
+<h2>Permissions</h2>
+<p>Blueprint §13's catalogue has no media group and no search group. Media enforces two powers on the row that need names, and the third is a two-person decision; amendment 31 adds them.</p>
+<table class="t tight">
+<tr><th style="width:62mm">Action</th><th style="width:44mm">Permission (amendment 31)</th><th>Enforced by</th></tr>
+<tr><td>Approve or reject a public asset at review</td><td class="k">media.review</td><td>Reviewer is a person and not the uploader (N39, N40, N29).</td></tr>
+<tr><td>Withdraw an approved asset</td><td class="k">media.withdraw</td><td>A withdrawal reason from the vocabulary (N46).</td></tr>
+<tr><td>Approve a <span class="mono">media.intake</span> version</td><td class="k">media.intake.approve</td><td>Dual control: approver ≠ requester (V04). It changes how every photograph is judged.</td></tr>
+<tr><td>Erase</td><td>none — a system principal</td><td>Only <span class="mono">system:media.erasure_executor</span>, on DM-01's event (P09); executing an erasure is already dual control (blueprint §13), upstream in SVC-20.</td></tr>
+<tr><td>Change synonyms, transliteration, ranking</td><td>Repository review</td><td>A pull request on <span class="mono">services/search/config</span> with code-owner approval, and CI (X25–X28).</td></tr>
+</table>
+<p>Five system principals are added to DM-00 §20 in revision 2.0: <span class="mono">system:media.intake_pipeline</span> (sanitises, files, rejects at intake), <span class="mono">system:media.quality_gate</span>, <span class="mono">system:media.session_sweeper</span>, <span class="mono">system:media.likeness_consumer</span> and <span class="mono">system:media.erasure_executor</span>. None holds a step-up or dual-control permission.</p>
+<h2>Isolation and concurrency</h2>
+<table class="t tight">
+<tr><th style="width:58mm">Operation</th><th>How it is made safe</th></tr>
+<tr><td>Every edge on a session or asset</td><td>A conditional update on <span class="mono">{ _id, state, version }</span> setting version + 1. A match of zero means another writer won: re-read, recompute, retry — DM-00 §22's recompute callback in document form (U20, K04).</td></tr>
+<tr><td>Any write that publishes</td><td>A multi-document transaction binding the state change to its outbox row, <span class="mono">w: "majority"</span> (DM-00 §23).</td></tr>
+<tr><td>Erasure</td><td>Purge in S3 first, by version, both regions; then the purge record and the state change in one transaction. A crash between leaves the asset withdrawn or approved with no binary — which the CDN shows as missing and the job's retry completes, since the purge record is written only once.</td></tr>
+<tr><td>Consent mirror</td><td>One upsert filtered on the sequence; an older event is refused by the primary key (L02).</td></tr>
+<tr><td>Image processing</td><td>Never inside a transaction. The pipeline reads, works on the dedicated media node pool (blueprint §06), and writes the result by conditional update; no lock is held across a re-encode.</td></tr>
+</table>
+<h2>Migration order</h2>
+<p><span class="mono">0000_bootstrap</span> roles and users, as the platform administrator · <span class="mono">0001_intake_rule_version</span> · <span class="mono">0002_upload_session</span> · <span class="mono">0003_asset</span> · <span class="mono">0004_likeness_consent</span> · <span class="mono">0005_purge_record</span> · <span class="mono">0006_invariant</span> · <span class="mono">0007_outbox</span> · <span class="mono">0008_processed_event</span> · <span class="mono">0009_seed</span>, insert-if-absent: eleven invariants and no rule version. Every migration after 0000 authenticates as the migrator. Search's templates are applied by the deployment, not a migration, and a mapping change is a new versioned index and an alias swap.</p>
+<h2>Volume</h2>
+<table class="t tight">
+<tr><th style="width:36mm">Store</th><th style="width:56mm">Size</th><th>Basis</th></tr>
+<tr><td><span class="mono">asset</span></td><td>No figure assumed</td><td>Blueprint §03 sizes media pipelines to a 100,000-piece live catalogue; photographs per piece, evidence per QC and the rejection rate have no source. A document is a few kilobytes and its variants are bounded at eighteen.</td></tr>
+<tr><td><span class="mono">upload_session</span></td><td>One per upload attempt</td><td>Retained as each asset's provenance; expired ones are small.</td></tr>
+<tr><td>S3</td><td>Masters and variants in two regions</td><td>Blueprint §03's cost alarm (+30% month on month) is what notices a runaway pipeline.</td></tr>
+<tr><td>OpenSearch</td><td>Three small nodes at launch</td><td>Blueprint §07; promoted at p95 over 300 ms or 60% node capacity.</td></tr>
+</table>
+<h2>Failure modes</h2>
+<table class="t tight">
+<tr><th style="width:38mm">Failure</th><th style="width:64mm">Detected by</th><th>Behaviour</th></tr>
+<tr><td>The stripper silently stops stripping</td><td>Its own verification read</td><td>Intake rejection, <span class="mono">MEDIA.METADATA_NOT_REMOVABLE</span>; nothing reaches a master. A rising rate is the alarm.</td></tr>
+<tr><td>The pipeline backs up</td><td><span class="mono">asset_pipeline_backlog</span> age</td><td>Blueprint §07's 15-minute p95 trigger scales the media pool; uploads continue, listings wait.</td></tr>
+<tr><td>No rule version yet</td><td>Session open refuses</td><td>No upload starts — open item 2, a launch prerequisite.</td></tr>
+<tr><td>A consent withdrawal is missed</td><td><span class="mono">inv_published_person_still_consents</span></td><td>The night job names the asset; the consumer is re-run from the vault's export.</td></tr>
+<tr><td>An erasure partly fails</td><td>The job; <span class="mono">inv_erased_asset_has_purge</span></td><td>No purge record until every version is gone in both regions; retried; a P2 if it persists, because the DPDP timeline is running.</td></tr>
+<tr><td>OpenSearch is down</td><td>Health checks</td><td>Search degrades and checkout is untouched — the blueprint's reason for the service's separation. Category pages render from the catalogue.</td></tr>
+<tr><td>A projection is wrong</td><td>Monthly rebuild drill, counts reconciled</td><td>Rebuild from bulk export and swap the alias (blueprint §19).</td></tr>
+</table>
+</div>
+<div class="sec" id="s15">
+<div class="snum">1 5</div>
+<h1>Forward references settled, open items, amendments and errata</h1>
+<p class="lede">Eight documents point at an asset they could not see — DM-16's since revision 1.1. This section answers each, then records what this one raises and cannot close.</p>
+<h2>Forward references settled</h2>
+<p>Found by searching every earlier source for <span class="mono">asset</span>, <span class="mono">photo</span>, <span class="mono">image</span>, <span class="mono">logo</span>, <span class="mono">likeness</span> and <span class="mono">media</span>, not from a summary of them.</p>
+<table class="t tight">
+<tr><th style="width:62mm">Reference</th><th style="width:30mm">Usage</th><th>Settled</th></tr>
+<tr><td>DM-06 <span class="mono">piece.primary_asset_ref</span></td><td class="k">piece_primary</td><td>A plain <span class="mono">uuid</span> equal to the asset's <span class="mono">_id</span>. DM-06 should require it approved before listing, by consuming <span class="mono">AssetApproved</span> (erratum).</td></tr>
+<tr><td>DM-06 <span class="mono">piece_condition_note.asset_ref</span></td><td class="k">condition_note</td><td>Filed evidence: sanitised, never gated, never published, deleted only by erasure.</td></tr>
+<tr><td>DM-07 <span class="mono">provenance_event.asset_ref</span></td><td class="k">work_in_progress</td><td>Watermarked, reviewed before the provenance page shows it; "image withheld" after an erasure.</td></tr>
+<tr><td>DM-09 <span class="mono">qc_attempt.photo_asset_ref</span></td><td class="k">qc_finding</td><td>Filed evidence. DM-09 types it <span class="mono">text</span> and attributes it to SVC-15 — both errata.</td></tr>
+<tr><td>DM-13 <span class="mono">corporate_delivery.receipt_asset_id</span></td><td class="k">delivery_receipt</td><td>Image or scanned document, filed.</td></tr>
+<tr><td>DM-13 <span class="mono">impact_report.document_asset_id</span></td><td class="k">impact_report</td><td>A PDF uploaded by SVC-14's system principal, its metadata stripped like any other.</td></tr>
+<tr><td>DM-13 §04's hamper logo</td><td class="k">corporate_logo</td><td>Filed; printed, not published.</td></tr>
+<tr><td>DM-14 <span class="mono">banner.image_asset_id</span></td><td class="k">banner</td><td>Reviewed and published; withdrawal stops the banner's image (erratum: consume <span class="mono">AssetWithdrawn</span>).</td></tr>
+<tr><td>DM-05 §02's applicant photograph</td><td class="k">applicant_work</td><td>Filed; DM-05 holds no column for it yet, and needs none until an applicant screen shows one.</td></tr>
+<tr><td>DM-16 <span class="mono">ticket_message.attachment_asset_id</span></td><td><span class="mono">support_&#8203;attachment</span></td><td>Filed evidence from the customer. Revision 1.1 (§06).</td></tr>
+<tr><td>DM-01's <span class="mono">likeness_ref</span> token class</td><td class="k">artisan_portrait</td><td>The vault token resolves to an asset ID; this service never holds the token. Erasure is §09.</td></tr>
+</table>
+
+<h2>Open items</h2>
+<table class="t tight">
+<tr><th style="width:10mm">#</th><th style="width:58mm">Item</th><th>What closes it</th></tr>
+<tr><td class="c">1</td><td>The index templates have never met OpenSearch; the mapping filter has one implementation</td><td>CI applies every template to OpenSearch in a container, runs X01–X15 against the server's own mappings, and compares the generated character filter with §13's function over the map's examples. Adding <span class="mono">artifacts.opensearch.org</span> to this series' build allowlist would let the next revision execute them. MongoDB transactions and the Atlas major version remain DM-10's item.</td></tr>
+<tr><td class="c">2</td><td><span class="mono">media.intake</span> version 1 — a launch prerequisite</td><td>Ops chooses an upload lifetime, two size limits and the variant sizes; two people approve. Gate thresholds may follow, one at a time, as each detector is calibrated against reviewed photographs.</td></tr>
+<tr><td class="c">3</td><td>A backstop expiry for the quarantine bucket</td><td>The pipeline purges each raw upload; a lifecycle rule should catch any it misses. Its figure is ops's, and should be shorter than any reason to keep a geotagged original.</td></tr>
+<tr><td class="c">4</td><td>The search lag budget</td><td>A figure set from the first month's measured lag, per template, by those paged on it (§12).</td></tr>
+<tr><td class="c">5</td><td>Search-log retention</td><td>The DPDP programme confirms thirty days or sets another, and blueprint §17 gains the row.</td></tr>
+<tr><td class="c">6</td><td><s>Help articles have no event source</s></td><td><b>Closed by DM-16 §11</b> — two events (amendment 34) and SVC-17's bulk export feed <span class="mono">help_article</span>; revision 1.1 names the topic (X33).</td></tr>
+<tr><td class="c">7</td><td>Price filtering and demoting sold pieces</td><td>A product decision, then a DM-00 §12 ruling on whether a search projection may hold a price or a sale state. Both are refused today by X03.</td></tr>
+<tr><td class="c">8</td><td>Gallery photographs and encyclopedia images</td><td>DM-06 holds one primary reference per piece and DM-10 no image at all. A gallery is a DM-06 relation; craft imagery a DM-10 field. Media needs only a new usage for each.</td></tr>
+</table>
+
+<h2>Blueprint amendments raised here</h2>
+<p class="small">All four were applied in blueprint revision 1.1. Revision 1.1 of this document raises none.</p>
+<table class="t tight">
+<tr><th style="width:10mm">#</th><th style="width:20mm">Target</th><th>Change</th></tr>
+<tr><td class="c">30</td><td>§09</td><td>Add <span class="mono">kalakar.platform.media.v1</span>, owner Media, key events AssetApproved · AssetRejected · AssetWithdrawn · AssetErased, keyed by <span class="mono">asset_</span>. Without it nothing tells DM-06 a photograph passed review or DM-07 that one was erased.</td></tr>
+<tr><td class="c">31</td><td>§13</td><td>A <span class="mono">media</span> permission group: <span class="mono">review</span>, <span class="mono">withdraw</span>, and <span class="mono">intake.approve</span> under dual control.</td></tr>
+<tr><td class="c">32</td><td>§10</td><td>SVC-06's synonym dictionaries, transliteration maps and ranking configuration are authored in the repository and released as a whole; the index holds them as analysed by a release, never as their only copy.</td></tr>
+<tr><td class="c">33</td><td>§24</td><td>Name OpenSearch among the integration stores run in containers, as §06 and §21 already imply.</td></tr>
+</table>
+
+<h2>Errata on earlier documents</h2>
+<ul class="ls">
+<li><b>DM-09 §05</b> (carried by DM-09 v1.1)<b>:</b> <span class="mono">qc_attempt.photo_asset_ref</span> is <span class="mono">text COLLATE "C"</span> marked "cross-service ref → SVC-15". An asset ID is a <span class="mono">uuid</span> and its owner is SVC-07; §02's "Photographs · SVC-15, media" has the same slip.</li>
+<li><b>DM-01 §01</b> (carried by DM-01 v1.1)<b>:</b> "Media assets are SVC-14's problem" — SVC-14 is Corporate; Media is SVC-07. <b>DM-01 §13:</b> name SVC-07 as a consumer of <span class="mono">ConsentRecorded</span>, <span class="mono">ConsentWithdrawn</span> and <span class="mono">ErasureCompleted</span>; "all services holding tokens" excludes the one service holding a person's face.</li>
+<li><b>DM-05 §11</b> (carried by DM-05 v1.1)<b>:</b> <span class="mono">PublicProfileChanged</span>'s consumers omit SVC-06, which projects exactly those fields.</li>
+<li><b>DM-06, DM-07, DM-13, DM-14:</b> consume the media topic as §11 lists, and DM-06 requires an approved primary asset to list. Carried by DM-06, DM-07 and DM-14 v1.1; DM-13 v1.1 consumes none and declined <span class="mono">AssetErased</span>, which §11 now omits — DM-18 §13 still lists SVC-14 there, and DM-13 raised the erratum on it.</li>
+</ul>
+
+<h2>DM-00 revision 2.0, shipped alongside</h2>
+<p>Four changes, recorded in its §26: §23's permanent register gains <span class="mono">intake_rule_version</span> and <span class="mono">purge_record</span>, and §23 gains the document-store form of effective-dated configuration, with MongoDB 3.6's refusal of two partial indexes on one key and the legacy shell's int32 read-back recorded beside the existing traps; §19's register gains <span class="mono">media.intake</span>, shipped with no version; §20 gains five media system principals; and §17 gains the projection-store form — what an OpenSearch template must declare and the gates CI runs on it.</p>
+
+<div class="rulebox"><div class="bt">What this document leaves behind</div>A media store in which a geotagged original cannot become public, because no shape allows a master without evidence that it was cleaned, no key can name the quarantine, and no property can hold a coordinate; gates that explain themselves and cannot say "failed"; review by a second person; pictures of people published under consent pinned at the decision and purged, when the person leaves, by version in both regions, with a record nothing can remove. And a search projection that holds no count, no price, no coordinate and no buyer, whose authored rules live where a rebuild cannot touch them — specified, gated, and not yet executed, which this document says on every page it matters.</div>
+<p>Every validator, index and role was executed against MongoDB 3.6.8, and three hundred and four behavioural assertions pass, every refusal attributed to the exact clause, index or grant it names.</p>
+<h2>Revision 1.1 — amendment record</h2>
+<p>November 2026. An errata revision under the series' method: the complete revised schema re-executed from an empty server, revision 1.0's suite run first, one or more assertions for every erratum that touches the validators, each shown failing on 1.0's files and passing on 1.1's. No DM-00 revision was needed; 2.4 already carries everything this revision instantiates.</p>
+<table class="t tight">
+<tr><th style="width:8mm">#</th><th style="width:52mm">Erratum</th><th style="width:32mm">Source</th><th>What changed · proved by</th></tr>
+<tr><td class="c">1</td><td>The outbox could not write this service's own <span class="mono">AuditRecorded</span></td><td>DM-00 2.2 §15; DM-17 §03; blueprint §09</td><td><span class="mono">outbox_topic_is_own</span> admits the audit topic for that event, aggregate and key; the event and aggregate vocabularies decline it (§11). R01–R05, R07</td></tr>
+<tr><td class="c">2</td><td>A display ID's first symbol was any of 32</td><td>DM-00 2.2 §06</td><td><span class="mono">CROCK</span> is 0–7 then twenty-five symbols, for the asset key, the audit key and every principal (§11). R04, R06, R08</td></tr>
+<tr><td class="c">3</td><td>No usage for a customer's photograph on a ticket</td><td>DM-16 §10, §15</td><td><span class="mono">support_attachment</span>: internal, an image, its subject a <span class="mono">ticket</span> (§06). R09–R14</td></tr>
+<tr><td class="c">4</td><td>The dedup row did not name the topics consumed</td><td>DM-07 1.1 §10's rule</td><td><span class="mono">processed_event_topic_consumed</span>, declining a malformed name (§11). R15, R16; H26 unchanged</td></tr>
+<tr><td class="c">5</td><td>Help articles had no source</td><td>DM-16 §11; amendment 34</td><td>The template names the support topic; open item 6 closed (§12). X33</td></tr>
+<tr><td class="c">6</td><td>Consumer lists</td><td>DM-18 §13; DM-13 1.1; DM-16</td><td><span class="mono">AssetErased</span> − SVC-14; <span class="mono">AssetRejected</span> declined by SVC-15. Prose only (§11)</td></tr>
+<tr><td class="c">7</td><td>Errata this document raised, carried elsewhere</td><td>DM-01, 05, 06, 07, 09, 14 v1.1</td><td>Acknowledged in place (§11, §15). No change here</td></tr>
+<tr><td class="c">8</td><td>The audit could not be shown to fail</td><td>DM-16's Z-series</td><td>Z1–Z6: a wrong clause, two causes, an accepted document, the right refusal, a wrong index, an allowed read — each judged as it should be</td></tr>
+</table>
+<p><b>The old suite, on the day.</b> Revision 1.0's 281 assertions were counted from the file and run on 18 November 2026 against 1.0's schema: 281 of 281, so the cover's figure was true. Its dedup collection expires rows by a thirty-day TTL index and is not partitioned, so unlike the PostgreSQL documents it had no month horizon to run out.</p>
+<p><b>One departure.</b> Run unchanged against 1.1's schema, 1.0's suite passes 279 of 281. X11 and X12 fail for one cause: X11's list of real topics did not include the support topic, which the help-article template now names, and X12's planted defect is then reported beside it. That list is the departure — it gains <span class="mono">kalakar.platform.support.v1</span>, which blueprint 1.1 §09 carries — and with it both pass as written. No other line of 1.0's suite was changed.</p>
+<p><b>Fails on 1.0, passes on 1.1.</b> Revision 1.0's suite with the new blocks appended, run on 1.0's schema, gives 289 of 304. Fifteen new assertions fail there, as they should: R01, R03–R06, R08–R15, X33, and Z2, whose planted second cause is the 0–7 rule. Eight pass on both, each for a stated reason: R02 and R07 hold refusals 1.0 already made by the same clause, which the widening had to keep; R16 is an acceptance; and Z1 and Z3–Z6 test the harness, not the schema. On 1.1's files the suite is 304 of 304, and every one of the one hundred and fifty clauses is the expected answer of some assertion.</p>
+<p><b>Still open.</b> Open items 1–5, 7 and 8 are unchanged; each needs the source its row names. Three launch prerequisites across the series are rule versions waiting on two people, and <span class="mono">media.intake</span> version 1 is one of them.</p>
+</div>
+

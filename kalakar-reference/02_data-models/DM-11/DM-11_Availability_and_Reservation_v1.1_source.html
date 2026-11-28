@@ -1,0 +1,1028 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>Kalakar — DM-11 Availability &amp; Reservation</title>
+
+<style>
+@page {
+  size: A4;
+  margin: 17mm 15mm 19mm 15mm;
+  @bottom-left { content: "KALAKAR · DM-11 AVAILABILITY & RESERVATION"; font-family: 'DejaVu Sans'; font-size: 6.4pt; color: #8a8177; letter-spacing: 0.06em; }
+  @bottom-right { content: "Page " counter(page) " of " counter(pages); font-family: 'DejaVu Sans'; font-size: 6.4pt; color: #8a8177; }
+}
+@page cover { margin: 0; @bottom-left { content: none; } @bottom-right { content: none; } }
+* { box-sizing: border-box; }
+html, body { margin: 0; padding: 0; }
+body { font-family: 'DejaVu Sans', sans-serif; font-size: 8.6pt; line-height: 1.42; color: #211d18; }
+p { margin: 0 0 5.5pt 0; text-align: justify; }
+strong { font-weight: bold; }
+em { font-style: italic; }
+code, .mono { font-family: 'DejaVu Sans Mono', monospace; font-size: 7.6pt; }
+a { color: inherit; text-decoration: none; }
+
+/* Cover */
+.cover { page: cover; width: 210mm; height: 296mm; background: #201a14; color: #f3ede4; padding: 26mm 22mm; position: relative; }
+.cover .brand { font-size: 30pt; letter-spacing: 0.30em; font-weight: bold; margin-bottom: 3mm; }
+.cover .rule { height: 1.2pt; background: #a6431f; width: 42mm; margin: 6mm 0 10mm 0; }
+.cover h1 { font-size: 34pt; line-height: 1.12; margin: 0 0 8mm 0; font-weight: bold; }
+.cover .sub { font-size: 10.5pt; color: #cfc4b4; max-width: 130mm; line-height: 1.5; }
+.cover .meta { position: absolute; bottom: 24mm; left: 22mm; right: 22mm; }
+.cover .meta table { width: 100%; border-collapse: collapse; }
+.cover .meta td { border-top: 0.5pt solid #4a4036; padding: 3.4mm 2mm 0 0; font-size: 7.4pt; color: #cfc4b4; vertical-align: top; }
+.cover .meta .k { color: #9c9184; font-size: 6.4pt; letter-spacing: 0.14em; }
+.cover .stats { margin-top: 10mm; font-size: 9pt; color: #e8dfd2; letter-spacing: 0.02em; }
+
+/* Sections */
+.sec { page-break-before: always; }
+.snum { display: inline-block; font-size: 8pt; color: #a6431f; font-weight: bold; letter-spacing: 0.22em; margin-bottom: 1.5mm; }
+h1 { font-size: 17pt; margin: 0 0 2.5mm 0; line-height: 1.15; }
+.lede { font-size: 9.6pt; color: #5d564d; margin: 0 0 5mm 0; max-width: 165mm; line-height: 1.45; }
+h2 { font-size: 10.6pt; margin: 6.5mm 0 2.2mm 0; }
+h3 { font-size: 9pt; margin: 4.5mm 0 1.6mm 0; }
+.small { font-size: 7.4pt; color: #6d6558; }
+
+/* Tables */
+table.t { width: 100%; border-collapse: collapse; table-layout: fixed; word-wrap: break-word; margin: 2.5mm 0 4mm 0; page-break-inside: auto; }
+table.t th { background: #efe9df; font-size: 6.6pt; letter-spacing: 0.10em; text-align: left; padding: 1.9mm 2.2mm; border: 0.5pt solid #d5cdc0; text-transform: uppercase; color: #4c4437; }
+table.t td { font-size: 8.1pt; padding: 1.9mm 2.2mm; border: 0.5pt solid #d9d2c6; vertical-align: top; }
+table.t tr { page-break-inside: avoid; }
+table.t td.k { font-family: 'DejaVu Sans Mono', monospace; font-size: 7.3pt; white-space: nowrap; }
+table.t td.c { text-align: center; }
+.tight td { padding: 1.4mm 2mm; font-size: 7.8pt; }
+
+/* Callouts and boxes */
+.box { border: 0.6pt solid #d5cdc0; background: #faf7f1; padding: 3mm 3.5mm; margin: 3mm 0 4mm 0; page-break-inside: avoid; }
+.box .bt { font-size: 7pt; letter-spacing: 0.14em; color: #a6431f; font-weight: bold; text-transform: uppercase; margin-bottom: 1.2mm; }
+.rulebox { border-left: 2.2pt solid #a6431f; background: #f8f2ea; padding: 2.8mm 3.5mm; margin: 3mm 0 4mm 0; page-break-inside: avoid; }
+.rulebox .bt { font-size: 7pt; letter-spacing: 0.14em; color: #a6431f; font-weight: bold; text-transform: uppercase; margin-bottom: 1mm; }
+
+/* Figures */
+.fig { border: 0.6pt solid #d5cdc0; padding: 3mm; margin: 3mm 0 1.5mm 0; page-break-inside: avoid; background: #ffffff; }
+.figcap { font-size: 7pt; color: #6d6558; margin: 0 0 4mm 0; font-style: italic; }
+
+/* Service pages */
+.svc { border: 0.6pt solid #d5cdc0; margin: 0 0 3.5mm 0; page-break-inside: avoid; }
+.svc .hd { background: #efe9df; padding: 2mm 3mm; }
+.svc .hd .id { font-family: 'DejaVu Sans Mono', monospace; font-size: 7.6pt; color: #a6431f; font-weight: bold; }
+.svc .hd .nm { font-size: 10pt; font-weight: bold; margin-left: 2mm; }
+.svc .hd .dom { float: right; font-size: 6.4pt; letter-spacing: 0.14em; color: #6d6558; text-transform: uppercase; padding-top: 1mm; }
+.svc .bd { padding: 2.4mm 3mm; }
+.svc .row { margin-bottom: 1.6mm; }
+.svc .lbl { display: inline-block; width: 22mm; font-size: 6.4pt; letter-spacing: 0.12em; color: #a6431f; font-weight: bold; text-transform: uppercase; vertical-align: top; }
+.svc .val { display: inline-block; width: 150mm; font-size: 8pt; vertical-align: top; }
+
+/* Flow tables */
+table.flow { width: 100%; border-collapse: separate; border-spacing: 1.6mm 1.2mm; margin: 1mm 0 1mm 0; }
+table.flow th { font-size: 6.6pt; letter-spacing: 0.12em; text-transform: uppercase; color: #4c4437; border-bottom: 1pt solid #a6431f; padding: 0 0 1mm 0; text-align: center; width: 25%; }
+table.flow td { vertical-align: top; padding: 0; }
+.step { border: 0.6pt solid #cfc7ba; background: #faf7f1; padding: 1.7mm 2mm; text-align: center; page-break-inside: avoid; }
+.step .st { font-size: 7.7pt; font-weight: bold; line-height: 1.2; }
+.step .sd { font-size: 6.7pt; color: #6d6558; line-height: 1.25; margin-top: 0.6mm; }
+.step.hot { border-color: #a6431f; background: #f6e9df; }
+.flowwrap { page-break-inside: avoid; }
+
+/* State chains */
+.chain { font-family: 'DejaVu Sans Mono', monospace; font-size: 7.4pt; background: #faf7f1; border: 0.6pt solid #d5cdc0; padding: 2.6mm 3mm; margin: 2mm 0 3mm 0; line-height: 1.7; page-break-inside: avoid; }
+.chain b { color: #a6431f; }
+
+ul.ls { margin: 1.5mm 0 4mm 0; padding-left: 4.5mm; }
+ul.ls li { margin-bottom: 1.4mm; text-align: justify; }
+
+/* TOC */
+.toc td { border: none !important; padding: 1.15mm 1mm !important; font-size: 8.6pt; }
+.toc .n { font-family: 'DejaVu Sans Mono', monospace; color: #a6431f; width: 9mm; font-weight: bold; }
+.toc .pg { text-align: right; font-family: 'DejaVu Sans Mono', monospace; color: #6d6558; width: 10mm; }
+.toc .pg a::after { content: target-counter(attr(href), page); }
+.keep { page-break-inside: avoid; }
+
+
+pre.sql { font-family:'DejaVu Sans Mono', monospace; font-size:6.95pt; line-height:1.43;
+  background:#faf7f1; border:0.6pt solid #d5cdc0; padding:2.2mm 3mm 2.4mm 3mm;
+  margin:1.8mm 0 3mm 0; white-space:pre-wrap; color:#211d18; orphans:4; widows:4; }
+pre.sql .kw  { color:#a6431f; }
+pre.sql .cm  { color:#8a8177; font-style:italic; }
+pre.sql .cap { display:block; font-family:'DejaVu Sans'; font-size:6.4pt; letter-spacing:0.13em;
+  text-transform:uppercase; color:#a6431f; font-weight:bold; margin-bottom:1.6mm; }
+h2 { margin: 5.4mm 0 2mm 0; break-after: avoid; page-break-after: avoid; }
+h3 { font-size: 9pt; margin: 4mm 0 1.5mm 0; break-after: avoid; page-break-after: avoid; }
+.figcap { break-before: avoid; page-break-before: avoid; }
+
+</style>
+<div class="cover">
+  <div class="brand">KALAKAR</div>
+  <div style="font-size:7.6pt; letter-spacing:0.30em; color:#b8ac9c;">HANDMADE OBJECTS FROM INDIA'S CRAFT TRADITIONS</div>
+  <div class="rule"></div>
+  <h1>Availability<br>&amp; Reservation</h1>
+  <div class="sub">SVC-08. The one place in the platform where a race costs real money, because every object is unique. A lock record per piece holding the single binding that makes a second sale impossible, all-or-nothing reservation of specific pieces in deterministic order, a fifteen-minute hold that stops having a timer the moment payment begins, a release that must cite the gateway's terminal answer, a late capture that is resolved by a recorded rule rather than by a person under pressure — and a per-piece event sequence that lets every mirror of this service's decisions apply them in order across partitions.</div>
+  <div class="stats">13 sections &nbsp;·&nbsp; 12 tables &nbsp;·&nbsp; 5 events published on 1 topic &nbsp;·&nbsp; every DDL block executed against PostgreSQL&nbsp;16 &nbsp;·&nbsp; 202 behavioural assertions, all passing</div>
+  <div style="margin-top:3mm; font-size:7.4pt; color:#b8ac9c; letter-spacing:0.02em;">Revision 1.1 — the errata: the outbox writes this service's own <span class="mono">AuditRecorded</span>, which revision 1.0's one-topic rule refused, and every key decodes to a UUID; the dedup table, whose months ran out on 1 January 2027, runs to December 2027 with every partition guarded; and F-09's corporate commitment, a fourth way a reservation is born. Recorded in §13.</div>
+  <div class="meta">
+    <table>
+      <tr>
+        <td style="width:25%"><div class="k">DOCUMENT</div>DM-11 · Availability &amp; Reservation</td>
+        <td style="width:25%"><div class="k">STATUS</div>Final — locked for build · v1.1</td>
+        <td style="width:25%"><div class="k">DATE</div>October 2026 · rev. November 2026</td>
+        <td style="width:25%"><div class="k">CLASSIFICATION</div>Internal — confidential</td>
+      </tr>
+      <tr>
+        <td colspan="4"><div class="k">GOVERNED BY</div>System Blueprint — D-05's item-level inventory model, D-20's guest-cart merge, D-26's three stock postures, D-29's reservation source of truth, D-30's encoded late-capture policy, §05's quantity purchase and its two single-writer rules, §09's topic map, §10's catalogue entry for SVC-08, §12's reservation machine, §13's break-glass elevation, and flows F-01, F-02, F-03, F-12, F-15 and F-16. Instantiates DM-00 Foundations &amp; Conventions <b>revision 1.6</b>, shipped alongside this document; revision 1.1 instantiates <b>revision 2.4</b>, with blueprint revision 1.1's amendment 27, DM-13 §07 for the corporate commitment, DM-17 §03 for the audit event, and DM-18 §11 and §13 for the commission path and every consumer list.</td>
+      </tr>
+    </table>
+  </div>
+</div>
+
+<div class="sec" id="toc">
+<div class="snum">0 0</div>
+<h1>Contents</h1>
+<p class="lede">Thirteen sections. Sections 01–02 fix what SVC-08 is and what it refuses to hold; 03–04 specify the lock record, confidence and the set aggregate; 05–08 specify the reservation, all-or-nothing, payment and late capture; 09 settles the boundary with DM-12; 10–13 close on events, access control, volume and what remains open.</p>
+<table class="t toc">
+<tr><td class="n">01</td><td>Purpose, and the hardest correctness problem in the system</td><td class="pg"><a href="#s01"></a></td></tr>
+<tr><td class="n">02</td><td>What is deliberately not here</td><td class="pg"><a href="#s02"></a></td></tr>
+<tr><td class="n">03</td><td>The lock record: one row per piece, one binding</td><td class="pg"><a href="#s03"></a></td></tr>
+<tr><td class="n">04</td><td>Confidence, the set aggregate, and who confirmed</td><td class="pg"><a href="#s04"></a></td></tr>
+<tr><td class="n">05</td><td>The reservation and its machine</td><td class="pg"><a href="#s05"></a></td></tr>
+<tr><td class="n">06</td><td>All or nothing, checked at commit</td><td class="pg"><a href="#s06"></a></td></tr>
+<tr><td class="n">07</td><td>Paying: no timer, and the gateway's terminal answer</td><td class="pg"><a href="#s07"></a></td></tr>
+<tr><td class="n">08</td><td>Late capture and substitution: born confirmed, never revived</td><td class="pg"><a href="#s08"></a></td></tr>
+<tr><td class="n">09</td><td>Where DM-11 meets DM-12, decided once</td><td class="pg"><a href="#s09"></a></td></tr>
+<tr><td class="n">10</td><td>Events, the per-piece sequence, and a repaired dedup table</td><td class="pg"><a href="#s10"></a></td></tr>
+<tr><td class="n">11</td><td>Access control, isolation, migration and gates</td><td class="pg"><a href="#s11"></a></td></tr>
+<tr><td class="n">12</td><td>Volume and failure modes</td><td class="pg"><a href="#s12"></a></td></tr>
+<tr><td class="n">13</td><td>Open items, amendments and errata</td><td class="pg"><a href="#s13"></a></td></tr>
+</table>
+
+<h2>The table register</h2>
+<table class="t tight">
+<tr><th style="width:16mm">Ref</th><th style="width:46mm">Table</th><th style="width:36mm">Shape</th><th style="width:9mm">§</th><th>What it is</th></tr>
+<tr><td class="k">T-11.01</td><td class="k">rule_version</td><td>DM-00 §19 primitive</td><td class="c">04</td><td>Two rule sets: confidence, pinned; village staleness, read live</td></tr>
+<tr><td class="k">T-11.02</td><td class="k">reservation_transition</td><td>Reference · seeded</td><td class="c">05</td><td>Six edges. The app reads them and cannot add one</td></tr>
+<tr><td class="k">T-11.03</td><td class="k">reservation_close_reason</td><td>Reference · seeded</td><td class="c">05</td><td>Every way a reservation can end, with the state it ends from</td></tr>
+<tr><td class="k">T-11.04</td><td class="k">sibling_set_aggregate</td><td>Mutable · strong</td><td class="c">04</td><td>The set's aggregate confidence. Not a count, and a gate says so</td></tr>
+<tr><td class="k">T-11.05</td><td class="k">artisan_reliability</td><td>Mutable · projection</td><td class="c">04</td><td>DM-05's score and the evidence behind it, mirrored</td></tr>
+<tr><td class="k">T-11.06</td><td class="k">reservation_candidate</td><td>Mutable · the lock record</td><td class="c">03</td><td>One row per piece. The only place a binding can live</td></tr>
+<tr><td class="k">T-11.07</td><td class="k">reservation</td><td>Mutable · state machine</td><td class="c">05</td><td>The source of truth (D-29), held by a cart or, for F-09, a corporate order</td></tr>
+<tr><td class="k">T-11.08</td><td class="k">reservation_piece</td><td>Mutable · pinned membership</td><td class="c">06</td><td>Which specific pieces, carrying the reservation's state by cascade</td></tr>
+<tr><td class="k">T-11.09</td><td class="k">late_capture</td><td>Mutable · written once</td><td class="c">08</td><td>F-16's outcome, recorded with what made it so</td></tr>
+<tr><td class="k">T-11.10</td><td class="k">availability_confirmation</td><td>Mutable · written once</td><td class="c">04</td><td>Who confirmed a piece exists, and which maker it counts for</td></tr>
+<tr><td class="k">T-11.11</td><td class="k">outbox</td><td>DM-00 §15 primitive</td><td class="c">10</td><td>Its topic and its own audit event, and CHECKs on how each is keyed</td></tr>
+<tr><td class="k">T-11.12</td><td class="k">processed_event</td><td>DM-00 §15 primitive, rev. 1.6</td><td class="c">10</td><td>Partitioned by the event's own UUIDv7 time, so dedup is real</td></tr>
+</table>
+</div>
+
+<div class="sec" id="s01">
+<div class="snum">0 1</div>
+<h1>Purpose, and the hardest correctness problem in the system</h1>
+<p class="lede">Blueprint §10 does not call this service important or busy. It calls it the single hardest correctness problem in the system, and the reason is one sentence long: every object is unique.</p>
+
+<div class="svc">
+  <div class="hd"><span class="id">SVC-08</span><span class="nm">Availability &amp; Reservation</span><span class="dom">DEMAND · POSTGRESQL + REDIS · STRONG — REFUSE (CP)</span></div>
+  <div class="bd">
+    <div class="row"><span class="lbl">Owns</span><span class="val">Reservation records (the source of truth, D-29), hold TTLs, payment_pending state, availability confidence state, lock records, sibling-set availability aggregates.</span></div>
+    <div class="row"><span class="lbl">Does</span><span class="val">Multi-piece all-or-nothing reservation with deterministic lock ordering. Redis fast-path locking; the PostgreSQL row decides. Cart holds with expiry and sweeper release. Confidence scoring from last-confirmed date, artisan reliability and sibling existence. Automatic delisting of village stock unconfirmed for sixty days. Revalidation immediately before payment. Coordinator confirmation recorded as actor, responsiveness attributed to the artisan. Under partition: refuse the sale rather than risk double-selling a one-of-one object.</span></div>
+    <div class="row"><span class="lbl">Topic</span><span class="val"><span class="mono">kalakar.demand.availability.v1</span> — PiecesReserved · ReservationConfirmed · ReservationExpired · ReservationReleased · ConfidenceChanged</span></div>
+    <div class="row"><span class="lbl">Why separate</span><span class="val">&ldquo;Buried inside Order it becomes an oversell bug nobody can reproduce; given its own strongly-consistent store and concurrency design, it becomes testable.&rdquo;</span></div>
+  </div>
+</div>
+
+<p>Most commerce systems can oversell and apologise. A shop with forty identical mugs that sells forty-one sends a voucher and restocks. Kalakar cannot restock a hand-painted Kangra miniature, and a second buyer holding a receipt for it is a customer who must be told that the object they bought does not exist for them — the exact failure blueprint §20 makes a P1 and requires a regression test for before the fix ships. Everything in this document follows from treating that as a constraint the database enforces rather than a property the application is careful about.</p>
+
+<div class="rulebox"><div class="bt">The generating rule for this service</div>A piece can be <b>bound to at most one live reservation</b>, the binding can only be made through a row that is locked, and it can only be removed in a way that leaves a record of why. Everything else here — the hold timer, the payment states, the confidence model, the late-capture policy — is a rule about <em>when</em> a binding may be made or broken. None of them is permitted to make the binding itself weaker.</div>
+
+<h2>Three claims this schema has to make checkable</h2>
+<table class="t">
+<tr><th style="width:38mm">Claim</th><th style="width:44mm">Made enforceable by</th><th>Failure it prevents</th></tr>
+<tr><td><b>No unique piece is ever sold twice</b></td><td>One binding column per piece, guarded so it cannot be re-pointed (§03), and a commit-time check that no live reservation loses its piece (§06)</td><td>Two concurrent checkouts both seeing a piece free and both proceeding. Proved twice: by a refusal in the suite, and by two real sessions racing for one piece at both isolation levels (§06).</td></tr>
+<tr><td><b>Quantity always resolves to named objects</b></td><td>A reservation that asks for <i>q</i> pieces cannot commit holding any other number (§06)</td><td>The partial success blueprint §05 forbids — a buyer asking for two bells and paying for one, or for two and receiving a promise about a count rather than two named objects.</td></tr>
+<tr><td><b>Money is never kept for an object that cannot be delivered</b></td><td>A payment-side release must cite the gateway's terminal answer, a timeout can never be one (§07), and a late capture is resolved into a recorded outcome (§08)</td><td>A hold released while a UPI payment is still in flight — the routine version of F-16 that D-29 exists to make rare — and an improvised answer when it happens anyway.</td></tr>
+</table>
+</div>
+
+<div class="sec" id="s02">
+<div class="snum">0 2</div>
+<h1>What is deliberately not here</h1>
+<p class="lede">Seven things a reader will look for in a reservation service and will not find. Each is somewhere specific, for a reason.</p>
+
+<table class="t">
+<tr><th style="width:40mm">Not here</th><th style="width:30mm">Where it lives</th><th>Why</th></tr>
+<tr><td><b>The piece's commercial state</b></td><td>DM-06 §03, SVC-03</td><td>SVC-03 holds <span class="mono">reserved</span> and <span class="mono">sold</span> as a mirror it may not author (DM-00 §12 rule 1). This service decides; SVC-03 reflects. The reverse also holds: this service mirrors SVC-03's listability and refuses to mirror its own decisions back (§03).</td></tr>
+<tr><td><b>&ldquo;N available&rdquo; as a stored number</b></td><td>Nowhere</td><td>DM-00 §12 rule 2. Computed live from §03's rows on every read. A gate in §11 fails the build if a count-like column appears anywhere in this database, and is shown a planted one to prove it can fail.</td></tr>
+<tr><td><b>The cart and the order</b></td><td>DM-12, SVC-09</td><td>A reservation is <em>held by</em> a cart and later <em>names</em> an order, both as cross-service references. Cart lines, quantities shown to the buyer and the curated timeline are Order's (§09).</td></tr>
+<tr><td><b>The saga's steps</b></td><td>ENG-01, DM-18</td><td>The engine decides when to confirm, release or substitute; this service decides whether it is still possible and records the result. Saga state never appears in these tables.</td></tr>
+<tr><td><b>Payment intents and refunds</b></td><td>DM-04, SVC-10</td><td>A reservation carries the intent's identifier and the failure class that released it, copied from SVC-10's vocabulary. It never moves money and never calls a gateway itself.</td></tr>
+<tr><td><b>The ready report itself</b></td><td>DM-06 §08</td><td>The field observation is SVC-03's append-only evidence. This service consumes it into a decision — confidence, and whether a village piece has lapsed — and records whose responsiveness it counts toward (§04).</td></tr>
+<tr><td><b>The Redis lock</b></td><td>Redis, not this database</td><td>D-29: Redis serialises contention, the row decides. Nothing in this document depends on Redis being correct; a lost or doubled Redis lock produces contention or a retry, never a second binding.</td></tr>
+</table>
+
+<div class="box"><div class="bt">Why Redis can be wrong without consequence</div>The fast path takes a Redis lock per piece before opening the PostgreSQL transaction, so that a hundred buyers clicking on the same festival piece queue in memory instead of in the database. If Redis loses a lock, two transactions reach PostgreSQL; both lock the candidate row <span class="mono">FOR UPDATE</span>, one waits, and the second finds the piece bound and is refused (§06). If Redis is partitioned away, the service refuses to reserve at all — CP, as §10 declares — rather than fall back to the database alone at festival volume. Either way the row is the only thing whose answer counts.</div>
+</div>
+
+<div class="sec" id="s03">
+<div class="snum">0 3</div>
+<h1>The lock record: one row per piece, one binding</h1>
+<p class="lede">DM-00 §22's lock query already names this table: <span class="mono">SELECT piece_id FROM app.reservation_candidate … ORDER BY piece_id FOR UPDATE</span>. This section is what it locks.</p>
+
+<h2>T-11.06 · <span class="mono">reservation_candidate</span></h2>
+<h3>Blocks 1–2 · Entity header and purpose</h3>
+<table class="t tight">
+<tr><td class="k" style="width:34mm">T-11.06</td><td><span class="mono">app.reservation_candidate</span> · SVC-08 · PostgreSQL · <b>strong — refuse</b> · mutable · the lock record blueprint §10 names</td></tr>
+</table>
+<p>One row per piece this service may sell: a mirror of the facts SVC-03 owns that decide whether it is offerable, the confidence this service owns, and the single binding to the reservation that currently holds it.</p>
+
+<h3>Block 3 · Fields</h3>
+<table class="t tight">
+<tr><th style="width:46mm">Field</th><th style="width:23mm">Type</th><th style="width:14mm">Null</th><th>Meaning</th></tr>
+<tr><td class="k">piece_id</td><td>uuid</td><td class="c">no</td><td>Cross-service ref → SVC-03, no FK. Primary key, and the lock order.</td></tr>
+<tr><td class="k">piece_ref</td><td>text C</td><td class="c">no</td><td><span class="mono">piece_</span> display ID, so <span class="mono">ConfidenceChanged</span> can be keyed by it without a lookup.</td></tr>
+<tr><td class="k">artisan_id</td><td>uuid</td><td class="c">no</td><td>Cross-service ref → SVC-02, no FK. Joins to the reliability mirror.</td></tr>
+<tr><td class="k">sibling_set_id</td><td>uuid</td><td class="c">yes</td><td>Null for a one-of-one listing. Real FK to T-11.04 — same database.</td></tr>
+<tr><td class="k">stock_posture</td><td>text C</td><td class="c">no</td><td>DM-06's three values (D-26). Hub-held members are allocated first.</td></tr>
+<tr><td class="k">piece_state</td><td>text C</td><td class="c">no</td><td>SVC-03's state, mirrored — <b>except</b> <span class="mono">reserved</span> and <span class="mono">sold</span>, which this service wrote.</td></tr>
+<tr><td class="k">is_at_hub</td><td>boolean</td><td class="c">no</td><td>From <span class="mono">PieceLocationChanged</span>. A village piece at the hub cannot lapse.</td></tr>
+<tr><td class="k">last_confirmed_at</td><td>timestamptz</td><td class="c">no</td><td>Listing, or the latest ready report, whichever is later. The staleness clock.</td></tr>
+<tr><td class="k">confidence_bp</td><td>integer</td><td class="c">yes</td><td><span class="mono">availability_confidence</span> (DM-00 §05), 0–10,000. Null means not assessed (§04).</td></tr>
+<tr><td class="k">confidence_rule_version_id</td><td>uuid</td><td class="c">yes</td><td>The confidence rule pinned at assessment, with <span class="mono">confidence_rule_set</span> generated beside it so the FK names the set.</td></tr>
+<tr><td class="k">confidence_assessed_at</td><td>timestamptz</td><td class="c">yes</td><td>When the score was computed.</td></tr>
+<tr><td class="k">is_lapsed</td><td>boolean</td><td class="c">no</td><td>The sixty-day delisting. Default false, a true initial state.</td></tr>
+<tr><td><span class="mono">lapsed_at · lapsed_window_days · lapsed_rule_version_id</span></td><td>—</td><td class="c">yes</td><td>Present exactly when lapsed: when, the window the rule had, and which version fired.</td></tr>
+<tr><td class="k">bound_reservation_id</td><td>uuid</td><td class="c">yes</td><td>The binding. Null means free.</td></tr>
+<tr><td class="k">bound_reservation_state</td><td>text C</td><td class="c">yes</td><td>The bound reservation's state, carried here by cascade and checked.</td></tr>
+<tr><td class="k">availability_event_seq</td><td>bigint</td><td class="c">no</td><td>Last sequence number issued for this piece. Steps by exactly one (§10).</td></tr>
+<tr><td class="k">is_synthetic</td><td>boolean</td><td class="c">no</td><td>DM-00 §20. Canary pieces are reserved like any other and reported nowhere.</td></tr>
+</table>
+
+<h3>Block 4 · Keys</h3>
+<p>Primary key <span class="mono">piece_id</span>; unique <span class="mono">piece_ref</span>; Real foreign keys to <span class="mono">sibling_set_aggregate</span>, to <span class="mono">rule_version</span> twice (confidence and lapse, each through the generated rule-set column), and the binding's three-column key into <span class="mono">reservation_piece</span>. Cross-service: <span class="mono">piece_id</span> → SVC-03 and <span class="mono">artisan_id</span> → SVC-02, no FK.</p>
+
+<h3>Block 5 · DDL</h3>
+<pre class="sql"><span class="cap">app.reservation_candidate — the binding, and the facts that decide it</span><span class="kw">CREATE</span> <span class="kw">TABLE</span> app.reservation_candidate (
+  piece_id                   <span class="kw">uuid</span>        <span class="kw">NOT NULL</span>,  <span class="cm">-- cross-service → SVC-03, no FK</span>
+  piece_ref                  <span class="kw">text</span>        <span class="kw">COLLATE</span> "C" <span class="kw">NOT NULL</span>,
+  artisan_id                 <span class="kw">uuid</span>        <span class="kw">NOT NULL</span>,  <span class="cm">-- cross-service → SVC-02, no FK</span>
+  sibling_set_id             <span class="kw">uuid</span>        <span class="kw">NULL</span>,      <span class="cm">-- null = a one-of-one listing</span>
+  stock_posture              <span class="kw">text</span>        <span class="kw">COLLATE</span> "C" <span class="kw">NOT NULL</span>,
+  piece_state                <span class="kw">text</span>        <span class="kw">COLLATE</span> "C" <span class="kw">NOT NULL</span>,  <span class="cm">-- SVC-03's, mirrored</span>
+  is_at_hub                  <span class="kw">boolean</span>     <span class="kw">NOT NULL</span>,
+  last_confirmed_at          <span class="kw">timestamptz</span> <span class="kw">NOT NULL</span>,
+  confidence_bp              <span class="kw">integer</span>     <span class="kw">NULL</span>,      <span class="cm">-- null = not assessed</span>
+  confidence_rule_version_id <span class="kw">uuid</span>        <span class="kw">NULL</span>,
+  confidence_rule_set        <span class="kw">text</span>        <span class="kw">COLLATE</span> "C" <span class="kw">NOT NULL</span>
+                             <span class="kw">GENERATED ALWAYS AS</span> (<span class="cm">'availability.confidence'</span>) <span class="kw">STORED</span>,
+  …
+  bound_reservation_id       <span class="kw">uuid</span>        <span class="kw">NULL</span>,
+  bound_reservation_state    <span class="kw">text</span>        <span class="kw">COLLATE</span> "C" <span class="kw">NULL</span>,
+  availability_event_seq     <span class="kw">bigint</span>      <span class="kw">NOT NULL</span> <span class="kw">DEFAULT</span> 0,
+  is_synthetic               <span class="kw">boolean</span>     <span class="kw">NOT NULL</span> <span class="kw">DEFAULT</span> false,
+  <span class="kw">CONSTRAINT</span> reservation_candidate_pk <span class="kw">PRIMARY KEY</span> (piece_id),
+  …
+  <span class="cm">-- The binding: an id and the state it is pinned to, together or not at all.</span>
+  <span class="kw">CONSTRAINT</span> reservation_candidate_binding_has_state
+    <span class="kw">CHECK</span> (bound_reservation_id <span class="kw">IS</span> <span class="kw">NULL</span> <span class="kw">OR</span> bound_reservation_state <span class="kw">IS</span> <span class="kw">NOT NULL</span>),
+  <span class="kw">CONSTRAINT</span> reservation_candidate_state_has_binding
+    <span class="kw">CHECK</span> (bound_reservation_state <span class="kw">IS</span> <span class="kw">NULL</span> <span class="kw">OR</span> bound_reservation_id <span class="kw">IS</span> <span class="kw">NOT NULL</span>),
+  <span class="kw">CONSTRAINT</span> reservation_candidate_binding_live <span class="kw">CHECK</span> (bound_reservation_state <span class="kw">IN</span>
+    (<span class="cm">'held'</span>, <span class="cm">'payment_pending'</span>, <span class="cm">'confirmed'</span>)),
+  …
+);
+
+<span class="kw">ALTER</span> <span class="kw">TABLE</span> app.reservation_candidate
+  <span class="kw">ADD</span> <span class="kw">CONSTRAINT</span> reservation_candidate_reservation_piece_fk
+  <span class="kw">FOREIGN KEY</span> (bound_reservation_id, piece_id, bound_reservation_state)
+  <span class="kw">REFERENCES</span> app.reservation_piece (reservation_id, piece_id, reservation_state)
+  <span class="kw">ON UPDATE CASCADE</span>;</pre>
+
+<h2>The binding, and why it is one column</h2>
+<p>The obvious design for &ldquo;at most one live reservation per piece&rdquo; is a partial unique index on the reservation's piece rows, filtered on live states. It fails for a reason that only appears after the first return. A confirmed reservation stays confirmed forever — it is the record of a sale — and when the object comes back and is relisted, that row is still confirmed and still names the piece. A filter on <span class="mono">state IN (…'confirmed')</span> would then forbid the piece from ever being sold again; a filter without <span class="mono">confirmed</span> would allow a sold piece to be reserved by a second buyer while it is in the first buyer's parcel. Neither is a filter's job, because the question is not about the reservation's state but about the piece's current binding.</p>
+<p>So the binding is a single column on the piece's own row. There is no index to get wrong: a row has one value. Three mechanisms then make that value trustworthy.</p>
+
+<table class="t">
+<tr><th style="width:40mm">Mechanism</th><th style="width:44mm">What it refuses</th><th>Assertions</th></tr>
+<tr><td><b>The guard</b> · <span class="mono">reservation_candidate_guard</span>, BEFORE UPDATE, <span class="mono">ENABLE ALWAYS</span></td><td>Re-pointing a bound piece at another reservation (<span class="mono">KLK.PIECE_ALREADY_BOUND</span>); binding a piece SVC-03 has not listed, or one that has lapsed (<span class="mono">KLK.PIECE_NOT_RESERVABLE</span>)</td><td>C16, C17, L11 refuse the double sale three ways; C18, C19 refuse the unlisted and the lapsed.</td></tr>
+<tr><td><b>The pin</b> · the three-column FK into <span class="mono">reservation_piece</span>, <span class="mono">ON UPDATE CASCADE</span></td><td>A binding to a reservation that does not hold the piece; a binding whose reservation has ended — the cascade carries <span class="mono">released</span> here and <span class="mono">binding_live</span> refuses it</td><td>C24 and C22. C22 is the important one: closing a reservation without first unbinding its pieces is refused by a CHECK on a different table.</td></tr>
+<tr><td><b>The commit check</b> · <span class="mono">candidate_unbind_check</span>, deferred</td><td>A piece leaving a reservation that is still <span class="mono">held</span> or <span class="mono">payment_pending</span></td><td>A09, A10; A11 shows a confirmed sale may be left (a relisted return). T15 shows this layer alone stops the double sale with the guard disabled.</td></tr>
+</table>
+
+<p>The cascade is the piece that turns a convention into a constraint. Every release in this service is written as two statements in one transaction — unbind, then close — and a developer who writes them in the other order, or forgets the first, gets <span class="mono">reservation_candidate_binding_live</span> rather than a piece that is simultaneously free and held. Verified by C22.</p>
+
+<h2>A mirror that refuses its own echo</h2>
+<p>This service needs SVC-03's view of a piece: whether it is listed, whether it has been rejected, retired, returned. It consumes them from <span class="mono">kalakar.supply.piece.v1</span>. But SVC-03's state machine also contains <span class="mono">reserved</span> and <span class="mono">sold</span>, and those arrive on the same topic as <span class="mono">PieceStateChanged</span> — echoes of decisions this service made a moment earlier.</p>
+<p>Mirroring them would be worse than useless. Consider F-16: a reservation is released at 12:05, which publishes <span class="mono">ReservationReleased</span>; SVC-03 moves the piece back to <span class="mono">listed</span> and publishes that. If a late capture arrives at 12:05:02, before the echo, a mirror holding <span class="mono">reserved</span> would refuse to re-bind a piece this service itself knows is free — and the customer would be refunded for an object that was available. The service would be lagging behind its own decisions.</p>
+<p>So the mirror's vocabulary is SVC-03's twelve states minus the two this service authors. <span class="mono">reservation_candidate_piece_state</span> refuses <span class="mono">reserved</span> and <span class="mono">sold</span> outright, which forces the consumer to skip them rather than relying on someone remembering to. The binding column answers &ldquo;is it held&rdquo;; <span class="mono">piece_state</span> answers only &ldquo;would SVC-03 let it be sold&rdquo;. Verified by C03.</p>
+
+<div class="rulebox"><div class="bt">The general form</div>When two services mirror each other, each mirror holds only the facts the <em>other</em> authored. A mirror that also records its own decisions coming back has two sources for one fact — exactly the second writer DM-00 §12 forbids — and the stale one wins whenever the echo is slower than the next decision.</div>
+
+<h2>The sixty-day lapse</h2>
+<p>Blueprint §10: automatic delisting of village stock unconfirmed for sixty days. A village-held piece is listed where it was made and nobody at Kalakar has seen it since the field visit; if its maker has not confirmed it in sixty days, the honest position is that the platform no longer knows whether it exists. This service cannot change SVC-03's state, so &ldquo;delisting&rdquo; here means the two things within its power: the piece cannot be bound (the guard), and it stops counting toward &ldquo;N available&rdquo;. <span class="mono">ConfidenceChanged</span> tells the catalogue to render it as unavailable. A ready report clears the lapse and the piece is sellable again on the next read (C13).</p>
+<p>Four CHECKs make the lapse a recorded decision rather than a flag. It applies only to village-held stock, never while the piece is physically at the hub, never without the window and rule version that fired, and never before <span class="mono">last_confirmed_at + window</span> — the window is <em>pinned onto the row</em> beside the date it was measured from, so the arithmetic is a CHECK and not a claim. Verified across C08–C12.</p>
+
+<pre class="sql"><span class="cap">The lapse — village only, never at the hub, never early, never unexplained</span>  <span class="kw">CONSTRAINT</span> reservation_candidate_lapse_is_village
+    <span class="kw">CHECK</span> (<span class="kw">NOT</span> is_lapsed <span class="kw">OR</span> stock_posture = <span class="cm">'village_held'</span>),
+  <span class="kw">CONSTRAINT</span> reservation_candidate_lapse_not_at_hub
+    <span class="kw">CHECK</span> (<span class="kw">NOT</span> is_lapsed <span class="kw">OR</span> <span class="kw">NOT</span> is_at_hub),
+  <span class="kw">CONSTRAINT</span> reservation_candidate_lapse_evidence <span class="kw">CHECK</span> (<span class="kw">NOT</span> is_lapsed
+    <span class="kw">OR</span> (lapsed_at <span class="kw">IS</span> <span class="kw">NOT NULL</span> <span class="kw">AND</span> lapsed_window_days <span class="kw">IS</span> <span class="kw">NOT NULL</span>
+        <span class="kw">AND</span> lapsed_rule_version_id <span class="kw">IS</span> <span class="kw">NOT NULL</span>)),
+  <span class="kw">CONSTRAINT</span> reservation_candidate_lapse_after_window <span class="kw">CHECK</span> (<span class="kw">NOT</span> is_lapsed
+    <span class="kw">OR</span> lapsed_at &gt;= last_confirmed_at + make_interval(days =&gt; lapsed_window_days)),
+  <span class="kw">CONSTRAINT</span> reservation_candidate_unlapsed_is_clean <span class="kw">CHECK</span> (is_lapsed
+    <span class="kw">OR</span> (lapsed_at <span class="kw">IS</span> <span class="kw">NULL</span> <span class="kw">AND</span> lapsed_window_days <span class="kw">IS</span> <span class="kw">NULL</span>
+        <span class="kw">AND</span> lapsed_rule_version_id <span class="kw">IS</span> <span class="kw">NULL</span>)),</pre>
+
+<p>The window is read live, not pinned at listing. DM-00 §19's distinction is the reason: a staleness rule governs how to behave <em>now</em>, and pinning it at listing time would freeze it for every piece already on the site — which, if blueprint §27's chartered-accountant item on goods held on approval shortens it, is exactly the stock it needs to reach. The version that fired is recorded on the row for the audit trail, never to re-judge.</p>
+
+<h3>Block 6 · Indexes</h3>
+<table class="t tight">
+<tr><td class="k" style="width:70mm">reservation_candidate_by_sibling_set</td><td>Which members of this set are free? Serves &ldquo;N available&rdquo; and the member selection in §06. Partial on members.</td></tr>
+<tr><td><span class="mono">reservation_candidate_village_staleness</span></td><td>Which village pieces are approaching sixty days? The nightly sweep. Partial, so lapsed and hub stock are not in it.</td></tr>
+<tr><td><span class="mono">reservation_candidate_by_artisan</span></td><td>Whose confidence moves when this maker's reliability is recomputed?</td></tr>
+</table>
+
+<h3>Blocks 7–11</h3>
+<table class="t tight">
+<tr><td class="k" style="width:34mm">7 · State</td><td>None of its own. The binding follows the reservation's machine (§05); <span class="mono">is_lapsed</span> is a flag with evidence, not a state.</td></tr>
+<tr><td class="k">8 · Privacy</td><td>No personal data. Every identifier is a surrogate or a display ID.</td></tr>
+<tr><td class="k">9 · Retention</td><td><span class="mono">retain</span> for the piece's life. A candidate row is never deleted while a reservation_piece row names it, and pieces are never deleted (DM-00 §08). Recreating a row would reset the sequence and strand every mirror (§10).</td></tr>
+<tr><td class="k">10 · Events</td><td>Projection columns: <span class="mono">piece_state</span>, <span class="mono">stock_posture</span>, <span class="mono">sibling_set_id</span>, <span class="mono">artisan_id</span> from <span class="mono">PieceListed</span>, <span class="mono">PieceStateChanged</span>, <span class="mono">PieceRetired</span>, <span class="mono">SiblingSetChanged</span>; <span class="mono">is_at_hub</span> from <span class="mono">PieceLocationChanged</span>; <span class="mono">last_confirmed_at</span> from <span class="mono">PieceReadyReported</span>. Produces <span class="mono">ConfidenceChanged</span>.</td></tr>
+<tr><td class="k">11 · Example</td><td>§06's worked example follows one candidate through a two-piece purchase.</td></tr>
+</table>
+</div>
+
+<div class="sec" id="s04">
+<div class="snum">0 4</div>
+<h1>Confidence, the set aggregate, and who confirmed</h1>
+<p class="lede">A contradiction between the blueprint and DM-00 settled, a model that ships with its inputs and without its weights, and the one place where the person who acted and the person it counts for must be kept apart.</p>
+
+<h2>The contradiction, and why DM-00 was right</h2>
+<p>Blueprint §10 gives this service &ldquo;sibling-set availability aggregates&rdquo;. DM-00 §12 rule 2 says &ldquo;N available&rdquo; is computed by this service and <em>never persisted anywhere</em>, and DM-06 §06 and DM-10 §02 repeat it. Read together, either the aggregate is something other than the count, or one of the sources is wrong.</p>
+<p>Blueprint §05 settles it from inside the blueprint itself: &ldquo;village-held members lower the <b>aggregate confidence</b>.&rdquo; The aggregate is a confidence over the set's members. The count is computed live, and §05 states why in the same passage: a cached count is a promise the catalogue cannot keep. DM-00 §12 is right and stays as written; revision 1.6 adds one sentence saying what <em>is</em> stored per set. Blueprint §10's wording is pending amendment 20. Nothing here stores a count, and gate N03 proves it against every column in the database — and N04 shows it naming a planted <span class="mono">available_count</span>.</p>
+
+<pre class="sql"><span class="cap">app.sibling_set_aggregate — a confidence, never a count</span><span class="kw">CREATE</span> <span class="kw">TABLE</span> app.sibling_set_aggregate (
+  sibling_set_id             <span class="kw">uuid</span>        <span class="kw">NOT NULL</span>,  <span class="cm">-- cross-service → SVC-03, no FK</span>
+  sibling_set_ref            <span class="kw">text</span>        <span class="kw">COLLATE</span> "C" <span class="kw">NOT NULL</span>,
+  aggregate_confidence_bp    <span class="kw">integer</span>     <span class="kw">NULL</span>,      <span class="cm">-- null = not assessed</span>
+  confidence_rule_version_id <span class="kw">uuid</span>        <span class="kw">NULL</span>,
+  confidence_rule_set        <span class="kw">text</span>        <span class="kw">COLLATE</span> "C" <span class="kw">NOT NULL</span>
+                             <span class="kw">GENERATED ALWAYS AS</span> (<span class="cm">'availability.confidence'</span>) <span class="kw">STORED</span>,
+  assessed_at                <span class="kw">timestamptz</span> <span class="kw">NULL</span>,
+  is_synthetic               <span class="kw">boolean</span>     <span class="kw">NOT NULL</span> <span class="kw">DEFAULT</span> false,
+  …
+  <span class="kw">CONSTRAINT</span> sibling_set_aggregate_rule_version_fk
+    <span class="kw">FOREIGN KEY</span> (confidence_rule_version_id, confidence_rule_set)
+    <span class="kw">REFERENCES</span> app.rule_version (rule_version_id, rule_set)
+);</pre>
+
+<p>T-11.04 · <span class="mono">sibling_set_aggregate</span> · mutable · strong. One row per set, created on the first <span class="mono">SiblingSetChanged</span> or <span class="mono">PieceListed</span> that names it, and the target of the candidate's real foreign key — so no candidate can claim membership of a set this service has never heard of (C23). Retention <span class="mono">retain</span>; no personal data. Verified: a reference that is not <span class="mono">sibset_</span> is refused (F08); a score with no rule is refused (F09).</p>
+
+<h2>Confidence, built to receive weights nobody has set</h2>
+<p>Blueprint §10 names three inputs — last-confirmed date, artisan reliability, sibling existence — and no weights. DM-05 §13 already carries the same gap for the reliability score itself. Inventing weights here would produce a number that reads as judgement and is a guess, displayed to buyers. So the model is built as a DM-00 §19 rule set, <span class="mono">availability.confidence</span>, with no version seeded. Until operations writes and approves one:</p>
+<ul>
+<li><span class="mono">confidence_bp</span> is null on every candidate and every set, and the pair of one-directional CHECKs refuses a score without its pinned rule or a rule without its score (C05, C06, F09).</li>
+<li>&ldquo;N available&rdquo; does not depend on it. Blueprint §05 defines N as members that are listable and whose confidence is <em>current</em> — meaning not lapsed — and the lapse runs on the seeded sixty-day rule.</li>
+<li>The inputs are all held already: <span class="mono">last_confirmed_at</span> and <span class="mono">sibling_set_id</span> on the candidate, and the maker's score with its evidence count in <span class="mono">artisan_reliability</span>. When weights arrive, assessment is a rule version and a backfill, never a migration.</li>
+</ul>
+<p>Confidence is pinned, not read live: the candidate records the version it was computed under, and the generated <span class="mono">confidence_rule_set</span> column makes the FK name the set as well as the version, so a score cannot cite the staleness rule by mistake (C07). Pinning is right here because a buyer was shown a confidence and a promise was quoted from it; re-reading a later rule would silently re-judge the past.</p>
+
+<h2>T-11.05 · <span class="mono">artisan_reliability</span></h2>
+<p>Mutable · projection of DM-05's <span class="mono">ReliabilityRecomputed</span>, one row per artisan, maintained by the <span class="mono">availability.reliability</span> consumer. It keeps DM-05 §09's rule in the mirror: a score over zero pieces must be zero, so a consumer can always tell &ldquo;no evidence&rdquo; from &ldquo;poor record&rdquo; (F07). What a no-evidence maker's pieces score is a weighting decision for the confidence rule set, which is the honest place for it. Retention <span class="mono">retain</span> while the artisan exists; no personal data. Blueprint §09's artisan topic does not list <span class="mono">ReliabilityRecomputed</span> although DM-05 publishes it — pending amendment 23.</p>
+
+<h2>T-11.10 · <span class="mono">availability_confirmation</span> — who acted, who it counts for</h2>
+<p>Blueprint §10 is specific: where a field coordinator confirms on an artisan's behalf, the coordinator is recorded as actor while responsiveness is attributed to the artisan — &ldquo;otherwise every artisan without a smartphone would score as perfectly responsive and the confidence model would degrade silently.&rdquo; DM-06 §08 keeps the observation as evidence and says plainly that this service must not build a second one. So this table is not evidence; it is the decision of whom the observation counts for, written once per consumed <span class="mono">PieceReadyReported</span>.</p>
+
+<pre class="sql"><span class="cap">app.availability_confirmation — the actor is a person; the subject is a maker</span><span class="kw">CREATE</span> <span class="kw">TABLE</span> app.availability_confirmation (
+  availability_confirmation_id <span class="kw">uuid</span>     <span class="kw">NOT NULL</span>,
+  piece_id               <span class="kw">uuid</span>        <span class="kw">NOT NULL</span>,
+  artisan_id             <span class="kw">uuid</span>        <span class="kw">NOT NULL</span>,  <span class="cm">-- attributed maker → SVC-02, no FK</span>
+  actor                  <span class="kw">text</span>        <span class="kw">COLLATE</span> "C" <span class="kw">NOT NULL</span>,  <span class="cm">-- who performed it</span>
+  on_behalf_of           <span class="kw">text</span>        <span class="kw">COLLATE</span> "C" <span class="kw">NULL</span>,  <span class="cm">-- the maker, if delegated</span>
+  is_delegated           <span class="kw">boolean</span>     <span class="kw">NOT NULL</span>,
+  observation_confidence <span class="kw">text</span>        <span class="kw">COLLATE</span> "C" <span class="kw">NOT NULL</span>,
+  source_event_id        <span class="kw">uuid</span>        <span class="kw">NOT NULL</span>,  <span class="cm">-- the PieceReadyReported consumed</span>
+  …
+  <span class="kw">CONSTRAINT</span> availability_confirmation_source_uq <span class="kw">UNIQUE</span> (source_event_id),
+  <span class="kw">CONSTRAINT</span> availability_confirmation_actor_is_person
+    <span class="kw">CHECK</span> (actor ~ <span class="cm">'^user_[0-9A-HJKMNP-TV-Z]{26}$'</span>),
+  <span class="kw">CONSTRAINT</span> availability_confirmation_subject_is_artisan
+    <span class="kw">CHECK</span> (on_behalf_of ~ <span class="cm">'^artisan_[0-9A-HJKMNP-TV-Z]{26}$'</span>),
+  <span class="kw">CONSTRAINT</span> availability_confirmation_delegation_names_maker
+    <span class="kw">CHECK</span> (<span class="kw">NOT</span> is_delegated <span class="kw">OR</span> on_behalf_of <span class="kw">IS</span> <span class="kw">NOT NULL</span>),
+  <span class="kw">CONSTRAINT</span> availability_confirmation_direct_names_nobody
+    <span class="kw">CHECK</span> (is_delegated <span class="kw">OR</span> on_behalf_of <span class="kw">IS</span> <span class="kw">NULL</span>),
+  …
+);</pre>
+
+<p><span class="mono">source_event_id</span> is the derived idempotency key the DM-07 pattern calls for: a redelivered ready report would otherwise append a second confirmation, which is a valid row and a false fact — a maker who appears to have confirmed twice. A system principal can never be the actor, because a sweeper cannot see a pot in a village (F03). Verified across F01–F06. Mutable class, written once in practice and re-derivable from DM-06's evidence, so it is not added to DM-00 §11's register; retention <span class="mono">delete</span> with its candidate's history at the reliability window's end, since its only purpose is to feed responsiveness. How response latency then reaches DM-05's <span class="mono">reliability_metric</span> is not stated by DM-05 and is carried as open item 3.</p>
+
+<h2>T-11.01 · <span class="mono">rule_version</span></h2>
+<p>DM-00 §19's primitive verbatim, with this service's namespace CHECK — DM-08 refuses <span class="mono">qc.checklist.kangra</span> and so does this table (F10) — a shape CHECK on the staleness body (whole days, F11), the exclusion constraint that makes two active versions in one window impossible (F12), and the approval rule (F13). One version is seeded, because its value is the blueprint's: <span class="mono">availability.village_staleness</span> v1, <span class="mono">{"window_days": 60}</span>, effective from <span class="mono">-infinity</span>, approved by <span class="mono">seed:blueprint.SVC-08</span> so the audit trail says where the number came from. The app reads it and cannot write it (G01, G04).</p>
+</div>
+
+<div class="sec" id="s05">
+<div class="snum">0 5</div>
+<h1>The reservation and its machine</h1>
+<p class="lede">Blueprint §12's machine, instantiated, with three things the blueprint states elsewhere made explicit: when <span class="mono">requested</span> exists, how a sale is undone before fulfilment, and how a late capture or a substitution comes into being.</p>
+
+<h2>T-11.07 · <span class="mono">reservation</span></h2>
+<h3>Blocks 1–2 · Entity header and purpose</h3>
+<table class="t tight">
+<tr><td class="k" style="width:34mm">T-11.07</td><td><span class="mono">app.reservation</span> · SVC-08 · PostgreSQL · <b>strong — refuse</b> · mutable · state machine · the source of truth (D-29) · display ID <span class="mono">resv_</span></td></tr>
+</table>
+<p>One all-or-nothing hold over one or more specific pieces, made by one cart — or, since revision 1.1, committed by one corporate order — carried through payment to a sale or ended with a reason.</p>
+
+<h3>Block 3 · Fields</h3>
+<table class="t tight">
+<tr><th style="width:50mm">Field</th><th style="width:23mm">Type</th><th style="width:14mm">Null</th><th>Meaning</th></tr>
+<tr><td><span class="mono">reservation_id · reservation_ref</span></td><td>uuid · text C</td><td class="c">no</td><td>UUIDv7 and the <span class="mono">resv_</span> display ID — the Kafka partition key.</td></tr>
+<tr><td class="k">state</td><td>text C</td><td class="c">no</td><td>Five values; <span class="mono">requested</span> is never committed (below).</td></tr>
+<tr><td class="k">origin</td><td>text C</td><td class="c">no</td><td><span class="mono">cart_hold</span>, <span class="mono">late_capture_rebind</span>, <span class="mono">substitution</span> or, in revision 1.1, <span class="mono">corporate_commitment</span>. Decides how it is born.</td></tr>
+<tr><td class="k">holder_cart_id</td><td>uuid</td><td class="c">yes</td><td>Cross-service ref → SVC-09, no FK. A guest cart has one too (§09). Null exactly on a corporate commitment (revision 1.1).</td></tr>
+<tr><td class="k">holder_corporate_order_id</td><td>uuid</td><td class="c">yes</td><td>Cross-service ref → SVC-14, no FK. Present exactly on a corporate commitment; immutable.</td></tr>
+<tr><td><span class="mono">transferred_from_cart_id · transferred_at</span></td><td>uuid · tstz</td><td class="c">yes</td><td>D-20's merge, recorded. Both or neither.</td></tr>
+<tr><td class="k">sibling_set_id</td><td>uuid</td><td class="c">yes</td><td>Set when reserved from a sibling-set listing. Null means one-of-one.</td></tr>
+<tr><td class="k">requested_piece_count</td><td>integer</td><td class="c">no</td><td>The buyer's <i>q</i>. The only quantity in this database, and checked against the pieces at commit.</td></tr>
+<tr><td class="k">held_at · hold_expires_at</td><td>timestamptz</td><td class="c">yes</td><td>Cart holds only; exactly fifteen minutes apart; immutable.</td></tr>
+<tr><td class="k">order_id · payment_intent_id</td><td>uuid</td><td class="c">yes</td><td>Cross-service refs → SVC-09, SVC-10. Set once, at payment.</td></tr>
+<tr><td class="k">payment_initiated_at</td><td>timestamptz</td><td class="c">yes</td><td>When revalidation passed. Must precede expiry.</td></tr>
+<tr><td><span class="mono">confirmed_at · capture_event_id</span></td><td>tstz · uuid</td><td class="c">yes</td><td>The capture that confirmed it. Required in <span class="mono">confirmed</span>.</td></tr>
+<tr><td class="k">rebind_of_reservation_id</td><td>uuid</td><td class="c">yes</td><td>F-16: the released original. Self-FK.</td></tr>
+<tr><td><span class="mono">substitutes_reservation_id · _piece_id</span></td><td>uuid</td><td class="c">yes</td><td>F-03: the reservation and piece being replaced.</td></tr>
+<tr><td><span class="mono">closed_at · closed_from · close_reason_code · closed_by</span></td><td>—</td><td class="c">yes</td><td>All four present exactly when terminal.</td></tr>
+<tr><td class="k">payment_failure_class</td><td>text C</td><td class="c">yes</td><td>DM-04's vocabulary. Only on a payment-side release; never <span class="mono">gateway_timeout</span>.</td></tr>
+<tr><td class="k">break_glass_ref</td><td>text C</td><td class="c">yes</td><td>The SVC-01 elevation behind a forced release, and only then.</td></tr>
+<tr><td><span class="mono">created_by · is_synthetic · created_at</span></td><td>—</td><td class="c">no</td><td>Provenance columns (DM-00 §08).</td></tr>
+</table>
+
+<h3>Block 4 · Keys</h3>
+<p>Primary key <span class="mono">reservation_id</span>; unique <span class="mono">reservation_ref</span>; two composite unique keys that exist to be referenced — <span class="mono">(reservation_id, state)</span>, which <span class="mono">reservation_piece</span> pins and cascades from, and <span class="mono">(reservation_id, rebind_of_reservation_id)</span>, which <span class="mono">late_capture</span> uses to prove a rebind is a rebind of the right original. Self-FKs for rebind and substitution. A composite FK from <span class="mono">(close_reason_code, closed_from, state)</span> into the close-reason vocabulary. Cross-service: cart, corporate order, order and intent.</p>
+
+<h2>Why <span class="mono">requested</span> is never committed</h2>
+<p>Blueprint §12 begins the machine at <span class="mono">requested → held</span>. §03's SLO table gives the shape of that step: reservation acquire ≤ 120 ms, &ldquo;Redis fast path plus one PostgreSQL insert&rdquo;. One insert means one row is born, and it is born holding the pieces or not at all. <span class="mono">requested</span> is therefore the life of the serialisable transaction — the Redis lock taken, the candidate rows locked, the selection made — and if any piece cannot be locked the transaction rolls back and no row exists. A committed <span class="mono">requested</span> row would be a reservation that holds nothing, which is a contradiction the all-or-nothing rule cannot tolerate. R02 shows the state CHECK refusing it with the guard disabled; the guard refuses it first in normal operation.</p>
+
+<h2>Figure, and the matrix</h2>
+<div class="fig">
+<svg viewBox="0 0 640 196" xmlns="http://www.w3.org/2000/svg" width="100%">
+  <defs>
+    <marker id="ah11" markerWidth="7" markerHeight="7" refX="6" refY="2.6" orient="auto">
+      <path d="M0,0 L6,2.6 L0,5.2 z" fill="#8a8177"/>
+    </marker>
+  </defs>
+  <g font-family="DejaVu Sans" font-size="8">
+    <rect x="6" y="60" width="78" height="22" fill="#ffffff" stroke="#8a8177" stroke-width="0.7" stroke-dasharray="2.4,1.8"/>
+    <text x="45" y="74" text-anchor="middle" fill="#6d6558">requested</text>
+    <rect x="120" y="60" width="78" height="22" fill="#faf7f1" stroke="#cfc7ba" stroke-width="0.6"/>
+    <text x="159" y="74" text-anchor="middle" fill="#211d18">held</text>
+    <rect x="240" y="60" width="110" height="22" fill="#faf7f1" stroke="#cfc7ba" stroke-width="0.6"/>
+    <text x="295" y="74" text-anchor="middle" fill="#211d18">payment_pending</text>
+    <rect x="400" y="60" width="88" height="22" fill="#f6e9df" stroke="#a6431f" stroke-width="0.9"/>
+    <text x="444" y="74" text-anchor="middle" fill="#211d18">confirmed</text>
+    <rect x="380" y="8" width="128" height="20" fill="#ffffff" stroke="#cfc7ba" stroke-width="0.6"/>
+    <text x="444" y="21" text-anchor="middle" fill="#6d6558" font-size="7">late capture · substitution</text>
+    <rect x="120" y="140" width="78" height="22" fill="#f6e9df" stroke="#a6431f" stroke-width="0.9"/>
+    <text x="159" y="154" text-anchor="middle" fill="#211d18">expired</text>
+    <rect x="300" y="140" width="88" height="22" fill="#f6e9df" stroke="#a6431f" stroke-width="0.9"/>
+    <text x="344" y="154" text-anchor="middle" fill="#211d18">released</text>
+    <g stroke="#8a8177" stroke-width="0.7" fill="none" marker-end="url(#ah11)">
+      <path d="M84,71 L117,71"/>
+      <path d="M198,71 L237,71"/>
+      <path d="M350,71 L397,71"/>
+      <path d="M444,28 L444,57"/>
+      <path d="M159,82 L159,137"/>
+      <path d="M190,82 L190,104 L316,104 L316,137"/>
+      <path d="M340,82 L340,137"/>
+      <path d="M470,82 L470,151 L391,151"/>
+    </g>
+    <g font-size="6.2" fill="#6d6558">
+      <text x="218" y="56" text-anchor="middle">revalidate</text>
+      <text x="374" y="56" text-anchor="middle">capture</text>
+      <text x="45" y="96" text-anchor="middle">never committed</text>
+      <text x="295" y="96" text-anchor="middle">no timer</text>
+      <text x="154" y="118" text-anchor="end">15 min</text>
+      <text x="253" y="115" text-anchor="middle">cart · withdrawn · lapsed · force</text>
+      <text x="346" y="124">terminal · 2 h · force</text>
+      <text x="476" y="122">cancelled</text>
+      <text x="476" y="131">before fulfilment</text>
+      <text x="6" y="188">filled: terminal or load-bearing · dashed: the transaction, not a row · every terminal carries a reason code</text>
+    </g>
+  </g>
+</svg>
+</div>
+<div class="figcap">Figure 05.1 — The reservation machine. The happy path runs left to right; the two terminal states sit below. Two births exist: a cart hold is born <span class="mono">held</span>, and a late-capture rebind, a substitution or — since revision 1.1 — a corporate commitment is born <span class="mono">confirmed</span>, entering from above. Nothing leaves a terminal state.</div>
+
+<table class="t tight">
+<tr><th style="width:22mm">From state</th><th style="width:28mm">Event</th><th style="width:36mm">Guard</th><th style="width:20mm">To state</th><th style="width:30mm">Emits</th><th>Reason</th></tr>
+<tr><td>— (insert)</td><td>Reserve <i>(cmd)</i></td><td>all <i>q</i> pieces locked, listed, current; hub-held first</td><td>held</td><td>Pieces<wbr>Reserved</td><td>—</td></tr>
+<tr><td>held</td><td>Begin<wbr>Payment <i>(cmd)</i></td><td>hold not expired; every piece still bound</td><td>payment_<wbr>pending</td><td>— (none on the topic)</td><td>—</td></tr>
+<tr><td>held</td><td>Hold<wbr>Sweep</td><td><span class="mono">hold_expires_at ≤ now</span></td><td>expired</td><td>Reservation<wbr>Expired</td><td><span class="mono">RESV.HOLD_TTL</span></td></tr>
+<tr><td>held</td><td>Cart<wbr>Line<wbr>Removed</td><td>—</td><td>released</td><td>Reservation<wbr>Released</td><td><span class="mono">RESV.CART_REMOVED</span></td></tr>
+<tr><td>held</td><td>Piece<wbr>State<wbr>Changed</td><td>SVC-03 moved a piece out of listed</td><td>released</td><td>Reservation<wbr>Released</td><td><span class="mono">RESV.PIECE_WITHDRAWN</span></td></tr>
+<tr><td>held</td><td>Staleness<wbr>Sweep</td><td>a piece crossed its window</td><td>released</td><td>Reservation<wbr>Released</td><td><span class="mono">RESV.PIECE_LAPSED</span></td></tr>
+<tr><td>held</td><td>Force<wbr>Release</td><td>break-glass elevation active</td><td>released</td><td>Reservation<wbr>Released</td><td><span class="mono">RESV.FORCE_RELEASED</span></td></tr>
+<tr><td>payment_<wbr>pending</td><td>Payment<wbr>Captured</td><td>piece still bound</td><td>confirmed</td><td>Reservation<wbr>Confirmed</td><td>—</td></tr>
+<tr><td>payment_<wbr>pending</td><td>Payment<wbr>Failed</td><td>class ≠ <span class="mono">gateway_timeout</span></td><td>released</td><td>Reservation<wbr>Released</td><td><span class="mono">RESV.PAYMENT_FAILED</span></td></tr>
+<tr><td>payment_<wbr>pending</td><td>Abandonment<wbr>Sweep</td><td>≥ 2 h since initiation and the gateway reports terminal</td><td>released</td><td>Reservation<wbr>Released</td><td><span class="mono">RESV.PAYMENT_ABANDONED</span></td></tr>
+<tr><td>payment_<wbr>pending</td><td>Force<wbr>Release</td><td>break-glass elevation active</td><td>released</td><td>Reservation<wbr>Released</td><td><span class="mono">RESV.FORCE_RELEASED</span></td></tr>
+<tr><td>confirmed</td><td>Order<wbr>Cancelled · Corporate<wbr>Order<wbr>Cancelled</td><td>before fulfilment</td><td>released</td><td>Reservation<wbr>Released</td><td><span class="mono">RESV.ORDER_CANCELLED</span></td></tr>
+<tr><td>— (insert)</td><td>Late<wbr>Capture<wbr>Rebind <i>(cmd)</i></td><td>every piece free (F-16)</td><td>confirmed</td><td>Pieces<wbr>Reserved, Reservation<wbr>Confirmed</td><td>—</td></tr>
+<tr><td>— (insert)</td><td>Substitution<wbr>Accepted <i>(cmd)</i></td><td>substitute free; customer agreed (F-03)</td><td>confirmed</td><td>Pieces<wbr>Reserved, Reservation<wbr>Confirmed</td><td>—</td></tr>
+<tr><td>— (insert)</td><td>Corporate<wbr>Commitment <i>(cmd)</i></td><td>every piece free and none village-held; the advance captured (F-09)</td><td>confirmed</td><td>Pieces<wbr>Reserved, Reservation<wbr>Confirmed</td><td>—</td></tr>
+</table>
+
+<p>Three departures from the blueprint's text are deliberate and each is an instantiation rather than a change. <b>BeginPayment is a command, not an event.</b> DM-00 §25's illustrative row calls it <span class="mono">PaymentInitiated</span>, but no topic carries such an event — blueprint §09's payment topic has <span class="mono">PaymentAuthorised</span>, which arrives after the gateway has the money in hand and is far too late for a guard that asks whether the hold is still valid. It has to be synchronous, because it <em>is</em> §10's &ldquo;revalidation immediately before payment&rdquo;. <b>The same row emits nothing.</b> DM-00 §25 shows it emitting <span class="mono">ReservationHeld</span>, which is not one of the topic's five event types, and no consumer needs to know that payment started; the outbox refuses it by CHECK (F15). Both corrections ship in DM-00 revision 1.6. <b>Every terminal row carries a reason.</b> DM-00 §25 suggests codes only where a transition can be explained more than one way; here every terminal state can be, because both <span class="mono">released</span> and <span class="mono">expired</span> are reached by several roads, and the series rule that terminal states carry codes governs.</p>
+
+<p>The <span class="mono">confirmed → released</span> row is blueprint §12's machine made consistent with DM-06 §03, whose piece machine has <span class="mono">sold → listed</span> on <span class="mono">OrderCancelledBeforeFulfilment</span>, guarded by &ldquo;new availability event&rdquo;. Some availability event must exist for that guard to cite, and it is this one. Pending amendment 24 adds it, and the two births, to §12's text.</p>
+
+<h2>Revision 1.1 · F-09's corporate commitment</h2>
+<p>Blueprint revision 1.1's amendment 27 gives the machine a third birth in <span class="mono">confirmed</span>: F-09's bulk commitment, which DM-13 §07 makes once the corporate order's advance is captured and the objects are in hand. It is held by a corporate order rather than a cart, so <span class="mono">holder_cart_id</span> becomes nullable and <span class="mono">holder_corporate_order_id</span> joins it, and two CHECKs make the pair exclusive in both directions — a commitment names no cart (E12) and its order (E13); a cart hold names no order (E14). It cites the advance's intent, as every confirmed reservation cites what confirmed it (E22), and no consumer order, which it does not have (E15). The binding, the gapless sequence and the hub-first guard are unchanged; a commitment is born confirmed like a rebind (E16, E11) and is released, with <span class="mono">RESV.ORDER_CANCELLED</span>, when DM-13 publishes <span class="mono">CorporateOrderCancelled</span> before fulfilment (E19).</p>
+<pre class="sql"><span class="cap">app.reservation — revision 1.1, the fourth origin and the transfer it cannot make</span>  <span class="kw">CONSTRAINT</span> reservation_origin <span class="kw">CHECK</span> (origin <span class="kw">IN</span>
+    (<span class="cm">'cart_hold'</span>, <span class="cm">'late_capture_rebind'</span>, <span class="cm">'substitution'</span>, <span class="cm">'corporate_commitment'</span>)),
+  <span class="cm">-- Revision 1.1, amendment 27: F-09's bulk commitment is held by a corporate</span>
+  <span class="cm">-- order, never a cart; every other reservation by a cart, never an order.</span>
+  <span class="kw">CONSTRAINT</span> reservation_cart_holder
+    <span class="kw">CHECK</span> ((holder_cart_id <span class="kw">IS</span> <span class="kw">NULL</span>) = (origin = <span class="cm">'corporate_commitment'</span>)),
+  <span class="kw">CONSTRAINT</span> reservation_corporate_holder
+    <span class="kw">CHECK</span> ((holder_corporate_order_id <span class="kw">IS</span> <span class="kw">NOT NULL</span>) = (origin = <span class="cm">'corporate_commitment'</span>)),
+  <span class="cm">-- It is confirmed by the corporate order's advance capture, so it names that</span>
+  <span class="cm">-- intent and no consumer order.</span>
+  <span class="kw">CONSTRAINT</span> reservation_corporate_names_no_order
+    <span class="kw">CHECK</span> (origin &lt;&gt; <span class="cm">'corporate_commitment'</span> <span class="kw">OR</span> order_id <span class="kw">IS</span> <span class="kw">NULL</span>),
+  …
+  <span class="cm">-- Revision 1.1: a transfer moves a cart's hold, so only a cart-held</span>
+  <span class="cm">-- reservation records one. Revision 1.0 wrote this as IS DISTINCT FROM</span>
+  <span class="cm">-- alone, which refused every reservation with neither a cart nor a</span>
+  <span class="cm">-- transfer: harmless while every reservation had a cart, fatal to F-09.</span>
+  <span class="kw">CONSTRAINT</span> reservation_transfer_moves
+    <span class="kw">CHECK</span> (transferred_from_cart_id <span class="kw">IS</span> <span class="kw">NULL</span>
+           <span class="kw">OR</span> transferred_from_cart_id <span class="kw">IS</span> <span class="kw">DISTINCT</span> <span class="kw">FROM</span> holder_cart_id),
+  <span class="kw">CONSTRAINT</span> reservation_transfer_is_cart
+    <span class="kw">CHECK</span> (transferred_from_cart_id <span class="kw">IS</span> <span class="kw">NULL</span> <span class="kw">OR</span> holder_cart_id <span class="kw">IS</span> <span class="kw">NOT NULL</span>)</pre>
+<p>The last two CHECKs are a defect the first corporate commitment found. Revision 1.0 wrote <span class="mono">reservation_transfer_moves</span> as <span class="mono">transferred_from_cart_id IS DISTINCT FROM holder_cart_id</span>, which is false when both are null — harmless while every reservation had a cart, and a refusal of every reservation without one. The sole-cause audit named it on E11's first run, inside four other assertions' second runs. It now judges only a recorded transfer, and <span class="mono">reservation_transfer_is_cart</span> says the rest: D-20 moves a cart's hold, so only a cart-held reservation records one (E23).</p>
+<p>F-09 says what a commitment may hold: specific pieces, never village-held ones. That is a property of the pieces together, so it is a fifth refusal of §06's commit-time check, <span class="mono">KLK.CORPORATE_VILLAGE_HELD</span> (E17). The corporate order is set once (E18).</p>
+
+<h2>T-11.02 and T-11.03 · the machine as data</h2>
+<p>The six edges live in <span class="mono">reservation_transition</span> and the nine ways to end in <span class="mono">reservation_close_reason</span>, keyed by reason, from-state and to-state. Both are seeded by the migration; the app may read them and nothing else (G02, G03, G08). The DM-06 pattern applies: a state machine the obeying service could widen at runtime is not a state machine. The composite FK from the reservation makes the reason vocabulary do three jobs at once — an unregistered code (R18), a code from the wrong state (R17, a sale cannot be undone by <span class="mono">CART_REMOVED</span>), and a code for the wrong ending (R16, <span class="mono">HOLD_TTL</span> is not a release) are each refused by the same constraint, because each is a triple that is not in the table.</p>
+
+<h3 style="break-before: page; page-break-before: always;">Block 5 · DDL — the guard</h3>
+<pre class="sql"><span class="cap">app.reservation_guard — births, edges, immutables, and the D-20 transfer</span><span class="kw">CREATE</span> <span class="kw">FUNCTION</span> app.reservation_guard() <span class="kw">RETURNS</span> trigger <span class="kw">LANGUAGE</span> plpgsql AS $$
+<span class="kw">DECLARE</span> c <span class="kw">text</span>;
+<span class="kw">BEGIN</span>
+  <span class="kw">IF</span> TG_OP = <span class="cm">'INSERT'</span> <span class="kw">THEN</span>
+    <span class="kw">IF</span> NEW.origin = <span class="cm">'cart_hold'</span> <span class="kw">AND</span> NEW.state &lt;&gt; <span class="cm">'held'</span> <span class="kw">THEN</span>
+      <span class="kw">RAISE EXCEPTION</span> <span class="cm">'KLK.RESERVATION_BIRTH: a cart hold is born held, not %'</span>,
+        NEW.state;
+    <span class="kw">ELSIF</span> NEW.origin &lt;&gt; <span class="cm">'cart_hold'</span> <span class="kw">AND</span> NEW.state &lt;&gt; <span class="cm">'confirmed'</span> <span class="kw">THEN</span>
+      <span class="kw">RAISE EXCEPTION</span> <span class="cm">'KLK.RESERVATION_BIRTH: a % is born confirmed, not %'</span>,
+        NEW.origin, NEW.state;
+    <span class="kw">END</span> <span class="kw">IF</span>;
+    <span class="kw">RETURN</span> NEW;
+  <span class="kw">END</span> <span class="kw">IF</span>;
+  <span class="kw">IF</span> OLD.state <span class="kw">IN</span> (<span class="cm">'released'</span>, <span class="cm">'expired'</span>) <span class="kw">THEN</span>
+    <span class="kw">RAISE EXCEPTION</span> <span class="cm">'KLK.RESERVATION_TERMINAL: % is %'</span>,
+      OLD.reservation_ref, OLD.state;
+  <span class="kw">END</span> <span class="kw">IF</span>;
+  <span class="kw">IF</span> NEW.state &lt;&gt; OLD.state <span class="kw">AND</span> <span class="kw">NOT</span> <span class="kw">EXISTS</span> (<span class="kw">SELECT</span> 1 <span class="kw">FROM</span> app.reservation_transition t
+       <span class="kw">WHERE</span> t.from_state = OLD.state <span class="kw">AND</span> t.to_state = NEW.state) <span class="kw">THEN</span>
+    <span class="kw">RAISE EXCEPTION</span> <span class="cm">'KLK.RESERVATION_TRANSITION: % -&gt; % for %'</span>,
+      OLD.state, NEW.state, OLD.reservation_ref;
+  <span class="kw">END</span> <span class="kw">IF</span>;
+  <span class="kw">FOREACH</span> c <span class="kw">IN</span> <span class="kw">ARRAY</span> <span class="kw">ARRAY</span>[<span class="cm">'reservation_id'</span>, <span class="cm">'reservation_ref'</span>, <span class="cm">'origin'</span>,
+      <span class="cm">'sibling_set_id'</span>, <span class="cm">'requested_piece_count'</span>, <span class="cm">'held_at'</span>, <span class="cm">'hold_expires_at'</span>,
+      <span class="cm">'rebind_of_reservation_id'</span>, <span class="cm">'substitutes_reservation_id'</span>,
+      <span class="cm">'substitutes_piece_id'</span>, <span class="cm">'created_by'</span>, <span class="cm">'is_synthetic'</span>, <span class="cm">'created_at'</span>] <span class="kw">LOOP</span>
+    <span class="kw">IF</span> to_jsonb(NEW) -&gt; c <span class="kw">IS</span> <span class="kw">DISTINCT</span> <span class="kw">FROM</span> to_jsonb(OLD) -&gt; c <span class="kw">THEN</span>
+      <span class="kw">RAISE EXCEPTION</span> <span class="cm">'KLK.RESERVATION_IMMUTABLE: % on %'</span>, c, OLD.reservation_ref;
+    <span class="kw">END</span> <span class="kw">IF</span>;
+  <span class="kw">END</span> <span class="kw">LOOP</span>;
+  …   <span class="cm">-- order, intent, initiation and capture: set once, then fixed</span>
+  <span class="kw">IF</span> NEW.holder_cart_id &lt;&gt; OLD.holder_cart_id <span class="kw">THEN</span>
+    <span class="kw">IF</span> <span class="kw">NOT</span> (OLD.state = <span class="cm">'held'</span> <span class="kw">AND</span> NEW.state = <span class="cm">'held'</span>) <span class="kw">THEN</span>
+      <span class="kw">RAISE EXCEPTION</span> <span class="cm">'KLK.TRANSFER_NOT_HELD: % is %'</span>, OLD.reservation_ref, OLD.state;
+    <span class="kw">ELSIF</span> NEW.transferred_from_cart_id <span class="kw">IS</span> <span class="kw">DISTINCT</span> <span class="kw">FROM</span> OLD.holder_cart_id <span class="kw">THEN</span>
+      <span class="kw">RAISE EXCEPTION</span> <span class="cm">'KLK.TRANSFER_UNRECORDED: % must record the cart it left'</span>,
+        OLD.reservation_ref;
+    <span class="kw">END</span> <span class="kw">IF</span>;
+  …
+  <span class="kw">IF</span> NEW.state <span class="kw">IN</span> (<span class="cm">'released'</span>, <span class="cm">'expired'</span>)
+     <span class="kw">AND</span> NEW.closed_from <span class="kw">IS</span> <span class="kw">DISTINCT</span> <span class="kw">FROM</span> OLD.state <span class="kw">THEN</span>
+    <span class="kw">RAISE EXCEPTION</span> <span class="cm">'KLK.RESERVATION_CLOSED_FROM: % left % but records %'</span>,
+      OLD.reservation_ref, OLD.state, NEW.closed_from;
+  <span class="kw">END</span> <span class="kw">IF</span>;
+  <span class="kw">RETURN</span> NEW;
+<span class="kw">END</span> $$;</pre>
+
+<p>The guard owns only what a CHECK cannot see: the previous row. Births, edges, immutables, set-once columns, the transfer's source and the closed-from state each need <span class="mono">OLD</span>; every rule about a single row's shape is left to the CHECKs beside it. That split matters because a BEFORE ROW trigger fires before every CHECK on its table — DM-08 and DM-09 both found assertions answered by a trigger instead of the CHECK they named, and a guard that also checked shapes would shadow them. Where the guard <em>does</em> shadow a CHECK — the state vocabulary, a born-paying cart hold, a transfer record with no cart — the CHECK is proved with the guard disabled: R02, R30, R31 and T14, the one state in which a migration could leave the CHECK standing alone. Twelve assertions cover the guard itself (T01–T12) and T13 proves all five triggers are <span class="mono">ENABLE ALWAYS</span>.</p>
+
+<p><span class="mono">hold_expires_at</span> is immutable, so a hold cannot be extended (T05). That is a decision, not an omission: D-29's fifteen minutes is a ceiling on how long one buyer can keep a unique object from everyone else while browsing, and a hold that refreshes on activity is a hold with no ceiling. A buyer still browsing at minute sixteen re-reserves, and gets the piece if nobody else wanted it.</p>
+
+<h3>Blocks 6–11</h3>
+<table class="t tight">
+<tr><td class="k" style="width:34mm">6 · Indexes</td><td><span class="mono">reservation_hold_expiry</span> — which holds have expired? Partial on <span class="mono">held</span>, and this is where &ldquo;no timer&rdquo; becomes physical: a <span class="mono">payment_pending</span> row is not in the index the sweeper reads, so no sweep can find it (D04). <span class="mono">reservation_abandonment</span> — which payments have been pending two hours? <span class="mono">reservation_by_holder_cart</span> — what does this cart hold? Serves D-20's merge. <span class="mono">reservation_by_payment_intent</span> — which reservations does this capture confirm?</td></tr>
+<tr><td class="k">7 · State machine</td><td>Figure 05.1 and the matrix above.</td></tr>
+<tr><td class="k">8 · Privacy</td><td>No personal data. A cart, an order and an intent are surrogates; the buyer's identity is in none of them.</td></tr>
+<tr><td class="k">9 · Retention</td><td>Never-paid reservations (no <span class="mono">payment_intent_id</span>, terminal): <span class="mono">delete</span> once older than DM-00 §15's thirty-day dedup window, after which no redelivered event can refer to them (G20). Paid reservations follow the order they belong to — blueprint §17's three years after closure — and are then <span class="mono">delete</span>; they hold no token to shred.</td></tr>
+<tr><td class="k">10 · Events</td><td>All four reservation events; §10.</td></tr>
+<tr><td class="k">11 · Example</td><td>§06.</td></tr>
+</table>
+</div>
+
+<div class="sec" id="s06">
+<div class="snum">0 6</div>
+<h1>All or nothing, checked at commit</h1>
+<p class="lede">Blueprint §05: reserving quantity <i>q</i> selects <i>q</i> members and locks them in one serialisable transaction; if only <i>q</i>−1 can be locked the reservation fails cleanly. This section is how the database, and not only the code, says the same thing.</p>
+
+<h2>T-11.08 · <span class="mono">reservation_piece</span></h2>
+<p>Mutable · pinned membership. One row per piece in a reservation, carrying the reservation's state through a composite FK with <span class="mono">ON UPDATE CASCADE</span> — so it is always the reservation's state, never a copy that can drift — and the piece's sequence number on <span class="mono">PiecesReserved</span>, so DM-12 and a support agent can say which event bound which object. No personal data; retention follows the reservation.</p>
+
+<pre class="sql"><span class="cap">app.reservation_piece — which pieces, pinned to the reservation's state</span><span class="kw">CREATE</span> <span class="kw">TABLE</span> app.reservation_piece (
+  reservation_id    <span class="kw">uuid</span>        <span class="kw">NOT NULL</span>,
+  piece_id          <span class="kw">uuid</span>        <span class="kw">NOT NULL</span>,
+  reservation_state <span class="kw">text</span>        <span class="kw">COLLATE</span> "C" <span class="kw">NOT NULL</span>,
+  reserved_seq      <span class="kw">bigint</span>      <span class="kw">NOT NULL</span>,  <span class="cm">-- the piece's seq on PiecesReserved</span>
+  <span class="kw">CONSTRAINT</span> reservation_piece_pk <span class="kw">PRIMARY KEY</span> (reservation_id, piece_id),
+  <span class="kw">CONSTRAINT</span> reservation_piece_state_pin_uq
+    <span class="kw">UNIQUE</span> (reservation_id, piece_id, reservation_state),
+  <span class="kw">CONSTRAINT</span> reservation_piece_seq_positive <span class="kw">CHECK</span> (reserved_seq &gt;= 1),
+  <span class="kw">CONSTRAINT</span> reservation_piece_reservation_fk
+    <span class="kw">FOREIGN KEY</span> (reservation_id, reservation_state)
+    <span class="kw">REFERENCES</span> app.reservation (reservation_id, state) <span class="kw">ON UPDATE CASCADE</span>,
+  <span class="kw">CONSTRAINT</span> reservation_piece_candidate_fk <span class="kw">FOREIGN KEY</span> (piece_id)
+    <span class="kw">REFERENCES</span> app.reservation_candidate (piece_id)
+);</pre>
+
+<h2>The transaction</h2>
+<p>At <span class="mono">SERIALIZABLE</span> (DM-00 §22), in this order. Lock, decide, commit, then publish — nothing here waits on a network.</p>
+<div class="chain"><b>1</b> select <i>q</i> free members: hub-held first, then confidence, then lowest <span>piece_id</span><br>
+<b>2</b> lock them <span>ORDER BY piece_id FOR UPDATE</span> — block, never <span>SKIP LOCKED</span><br>
+<b>3</b> re-check each is unbound, listed and not lapsed; fewer than <i>q</i> → roll back, return the true count<br>
+<b>4</b> insert the reservation, <span>held</span>, expiring in fifteen minutes<br>
+<b>5</b> per piece, ascending: step its sequence, insert <span>reservation_piece</span>, bind it<br>
+<b>6</b> one outbox row, <span>PiecesReserved</span>, carrying every piece with its new sequence number<br>
+<b>7</b> commit — and the deferred checks below run here</div>
+
+<pre class="sql"><span class="cap">The lock — DM-00 §22, unchanged</span><span class="kw">SELECT</span> piece_id <span class="kw">FROM</span> app.reservation_candidate
+ <span class="kw">WHERE</span> piece_id = ANY ($1)
+ <span class="kw">ORDER BY</span> piece_id           <span class="cm">-- the whole deadlock defence, in one line</span>
+   <span class="kw">FOR UPDATE</span>;  <span class="cm">-- not SKIP LOCKED: a contended piece must block, not vanish</span></pre>
+
+<h2>Five facts the database checks at commit</h2>
+<p>A reservation is built from several statements, so its completeness cannot be a row CHECK. <span class="mono">reservation_complete</span> is a constraint trigger, <span class="mono">DEFERRABLE INITIALLY DEFERRED</span>, on both the reservation and its pieces, and it runs once the whole reservation exists.</p>
+<table class="t">
+<tr><th style="width:52mm">Refusal</th><th>What it means, and the assertion</th></tr>
+<tr><td class="k">KLK.RESERVATION_PIECE_COUNT</td><td>The reservation does not hold exactly the <i>q</i> it asked for — one short (A01), none at all (A02), or a piece added in a later transaction (A03). The last is easy to miss: without it, a reservation could be quietly widened after its buyer saw a promise.</td></tr>
+<tr><td class="k">KLK.RESERVATION_PIECE_UNBOUND</td><td>A piece was recorded in the reservation but never bound to it (A04). Without this, a membership row could exist for a piece that a second buyer then reserves — the double sale by omission rather than by race.</td></tr>
+<tr><td class="k">KLK.NOT_A_SET_MEMBER</td><td>A piece from another set was put in a sibling-set reservation (A05). The buyer chose this listing's design; a member of a different set is a different object.</td></tr>
+<tr><td class="k">KLK.HUB_FIRST_VIOLATION</td><td>A village-held member was chosen while a hub-held member of the same set was free (A06). Names both pieces. A07 and A08 show the rule does not over-reach: once the hub member is taken, or where none exists, village members are allocated normally.</td></tr>
+<tr><td class="k">KLK.CORPORATE_VILLAGE_HELD</td><td>Revision 1.1. A corporate commitment holds a village-held piece (E17). F-09 commits named pieces in hand, never stock nobody at Kalakar has seen since the field visit.</td></tr>
+</table>
+<pre class="sql"><span class="cap">app.reservation_complete — revision 1.1, the fifth refusal</span>  <span class="cm">-- Revision 1.1, F-09: a corporate commitment names specific pieces, never</span>
+  <span class="cm">-- village-held ones.</span>
+  <span class="kw">IF</span> r.origin = <span class="cm">'corporate_commitment'</span> <span class="kw">THEN</span>
+    <span class="kw">SELECT</span> c.piece_ref INTO bad <span class="kw">FROM</span> app.reservation_piece rp
+      JOIN app.reservation_candidate c ON c.piece_id = rp.piece_id
+     <span class="kw">WHERE</span> rp.reservation_id = r.reservation_id <span class="kw">AND</span> c.stock_posture = <span class="cm">'village_held'</span>
+     <span class="kw">ORDER BY</span> c.piece_id LIMIT 1;
+    <span class="kw">IF</span> bad <span class="kw">IS</span> <span class="kw">NOT NULL</span> <span class="kw">THEN</span>
+      <span class="kw">RAISE EXCEPTION</span> <span class="cm">'KLK.CORPORATE_VILLAGE_HELD: % is village-held; % commits it'</span>,
+        bad, r.reservation_ref;
+    <span class="kw">END</span> <span class="kw">IF</span>;
+  <span class="kw">END</span> <span class="kw">IF</span>;</pre>
+<p>The hub-first rule is enforced, not ordered. Blueprint §05 says hub members are allocated first <em>by policy</em>, and the consequence is visible to the buyer: quantity one from a mixed set promises 24–48 hours only if a hub member is chosen. An <span class="mono">ORDER BY</span> holds for the code path that has it; a guard holds for the backfill, the corporate allocation job and the support script nobody has written yet — DM-09's FEFO argument, applied to a promise instead of an expiry date. The rest of the ordering (confidence, then lowest ID) is a preference with no customer consequence of its own and stays in the query.</p>
+
+<div class="box"><div class="bt">Testing a check that only runs at commit</div>A deferred trigger fires at the outermost COMMIT, after any plpgsql handler around the insert has returned, so it cannot be caught where the insert is. Each of these assertions therefore ends with <span class="mono">SET CONSTRAINTS ALL IMMEDIATE</span>, which fires exactly the pending trigger events COMMIT would fire, at a point a handler can see. The two-session race below runs at true transaction level, with real COMMITs.</div>
+
+<h2>The race, run</h2>
+<p>A single-session suite can prove that a second binding is refused. It cannot prove that two transactions arriving together resolve correctly, which is the question blueprint §24 says earns the word &ldquo;correct&rdquo;. So the build ran it: session A reserves a piece and sleeps for two seconds before committing; 0.7 seconds in, session B reserves the same piece.</p>
+<table class="t tight">
+<tr><th style="width:34mm">Isolation</th><th style="width:30mm">Session A</th><th>Session B</th></tr>
+<tr><td class="k">SERIALIZABLE</td><td>commits</td><td>Blocks on A's row lock; when A commits, fails with SQLSTATE 40001. DM-00 §22's retry runs again, finds the piece bound, and the buyer is told the true remaining count.</td></tr>
+<tr><td class="k">READ COMMITTED</td><td>commits</td><td>Blocks on A's row lock; when A commits, re-reads the row and the guard refuses with <span class="mono">KLK.PIECE_ALREADY_BOUND</span>. B's whole transaction rolls back: one reservation exists, and the piece's sequence is 1, not 2.</td></tr>
+</table>
+<p>The second row matters as much as the first. The service runs reservations at <span class="mono">SERIALIZABLE</span>, but the guarantee does not depend on it: a future code path written at the default level — a bulk corporate allocation, say — still cannot sell a piece twice, because the refusal is a property of the row, not of the isolation level. That is the difference between a correct transaction and a correct schema.</p>
+
+<h2>Block 11 · Worked example</h2>
+<p>A buyer chooses quantity 2 from <span class="mono">sibset_01JQY7…</span>, whose listing shows &ldquo;3 available&rdquo;: piece A at the hub, B and C in Kullu. Step 1 selects A then B (hub first, then by confidence, then ID). Both are locked in ID order. The reservation <span class="mono">resv_01JT…</span> is inserted <span class="mono">held</span> with <span class="mono">requested_piece_count = 2</span>; A's sequence goes from 6 to 7 and B's from 2 to 3; two <span class="mono">reservation_piece</span> rows record 7 and 3; both candidates bind. One <span class="mono">PiecesReserved</span> carries <span class="mono">[{A, 7}, {B, 3}]</span>. At commit the four checks pass. The listing now reads &ldquo;1 available&rdquo;, computed — C is the only free, listed, current member — and ENG-04 quotes the slower of the two, B's seven days. Had a second buyer taken A between steps 1 and 2, step 3 would have found it bound and failed cleanly with &ldquo;2 available&rdquo;, because a single piece missing is not a reservation of one.</p>
+</div>
+
+<div class="sec" id="s07">
+<div class="snum">0 7</div>
+<h1>Paying: no timer, and the gateway's terminal answer</h1>
+<p class="lede">D-29: the hold moves to <span class="mono">payment_pending</span> with no timer the moment payment is initiated, because a UPI webhook can take far longer than fifteen minutes. The schema has to make that true without making the opposite failure — a reservation stuck forever — any easier.</p>
+
+<h2>Revalidation, as a guard and as arithmetic</h2>
+<p>BeginPayment locks the reservation and its candidates, confirms the state is <span class="mono">held</span> and every piece still bound, and only then sets <span class="mono">payment_pending</span> with the order, the intent and the moment. DM-00 §25's guard &ldquo;reservation not expired&rdquo; becomes <span class="mono">reservation_paid_before_expiry</span>: <span class="mono">payment_initiated_at &lt; hold_expires_at</span>, refused at exactly the boundary (R09). The intent, order and initiation time are required together (R07, R08) and set once (T07). From then on no timer applies, and the reason is structural rather than procedural: the sweeper reads an index that a <span class="mono">payment_pending</span> row is not in (D04), and the transition table has no edge from <span class="mono">payment_pending</span> to <span class="mono">expired</span> (T03).</p>
+
+<h2>What &ldquo;terminal&rdquo; means, from DM-04</h2>
+<p>A payment-side release must cite the gateway's answer, and DM-04 §03 already defines the vocabulary: six failure classes, of which one is not a failure at all. <span class="mono">gateway_timeout</span> is &ldquo;the one failure that may have succeeded&rdquo;, and DM-04 reconciles it against the gateway's status endpoint rather than assuming. If this service released on it, the next event to arrive would routinely be a capture for a piece somebody else now holds — F-16 turned from a residual path into a daily one. So the failure class is copied here in DM-04's words, and a separate constraint does one job: <span class="mono">reservation_timeout_never_releases</span> (R21). The vocabulary CHECK beside it refuses words DM-04 does not have (R22); a failure class on a cart-side release is refused (R23).</p>
+
+<pre class="sql"><span class="cap">Releasing a payment in flight — the gateway's answer, or a break-glass elevation</span>  <span class="kw">CONSTRAINT</span> reservation_timeout_never_releases
+    <span class="kw">CHECK</span> (payment_failure_class <span class="kw">IS</span> <span class="kw">DISTINCT</span> <span class="kw">FROM</span> <span class="cm">'gateway_timeout'</span>),
+  <span class="kw">CONSTRAINT</span> reservation_payment_release_is_terminal
+    <span class="kw">CHECK</span> (closed_from <span class="kw">IS</span> <span class="kw">DISTINCT</span> <span class="kw">FROM</span> <span class="cm">'payment_pending'</span>
+           <span class="kw">OR</span> payment_failure_class <span class="kw">IS</span> <span class="kw">NOT NULL</span>
+           <span class="kw">OR</span> close_reason_code = <span class="cm">'RESV.FORCE_RELEASED'</span>),
+  <span class="kw">CONSTRAINT</span> reservation_abandonment_waits_two_hours
+    <span class="kw">CHECK</span> (close_reason_code <span class="kw">IS</span> <span class="kw">DISTINCT</span> <span class="kw">FROM</span> <span class="cm">'RESV.PAYMENT_ABANDONED'</span>
+           <span class="kw">OR</span> closed_at &gt;= payment_initiated_at + <span class="kw">interval</span> <span class="cm">'2 hours'</span>),
+  <span class="kw">CONSTRAINT</span> reservation_force_is_break_glass
+    <span class="kw">CHECK</span> (close_reason_code <span class="kw">IS</span> <span class="kw">DISTINCT</span> <span class="kw">FROM</span> <span class="cm">'RESV.FORCE_RELEASED'</span>
+           <span class="kw">OR</span> break_glass_ref <span class="kw">IS</span> <span class="kw">NOT NULL</span>),</pre>
+
+<h2>The abandonment sweep</h2>
+<p>Blueprint §12: at two hours, query the gateway for a terminal state before releasing — never a blind timer. The sweep reads <span class="mono">reservation_abandonment</span>, and for each reservation asks SVC-10 for the intent's status <em>outside</em> any transaction (DM-00 §22: never hold a lock across a network call). Three answers are possible. Captured: confirm. Failed with a terminal class: release with <span class="mono">RESV.PAYMENT_ABANDONED</span> and that class. Still pending, or <span class="mono">gateway_timeout</span>: leave it, and ask again on the next run. The two-hour floor is arithmetic on the row (R24, refused at 1 h 59 m; R25 accepted at 2 h). &ldquo;Never a blind timer&rdquo; is the combination: the row cannot be released by the clock alone, because the clock is only one of the two things the CHECKs require.</p>
+<p>The code was <span class="mono">RESV.ABANDONED_2H</span> in DM-00 §25's illustration. It fails DM-00 §04's own pattern for reason codes, <span class="mono">^[A-Z]+\.[A-Z_]+$</span>, because of the digit — found when the seed insert was refused by this table's format CHECK. The convention governs; revision 1.6 corrects the example.</p>
+
+<h2>When the gateway never answers</h2>
+<p>A payment the gateway reports as pending for days is a stuck reservation, and the piece is unsellable while it lasts. Blueprint §13 names &ldquo;force-releasing a stuck reservation&rdquo; as a break-glass action: typed reason, fifteen-minute window, banner, audit entry, alert to a second address. The schema's part is to require the elevation's reference on the row and to allow it only for that reason (R26, R27, R28). A forced release needs no gateway answer — that is what makes it break-glass — and if the capture then arrives, it is F-16, handled by §08 like any other late capture. Break glass widens who may act, never what the database accepts afterwards.</p>
+</div>
+
+<div class="sec" id="s08">
+<div class="snum">0 8</div>
+<h1>Late capture and substitution: born confirmed, never revived</h1>
+<p class="lede">D-30: payment captured after the hold ended — re-bind if the piece is still free, otherwise refund with notification and an apology credit, never improvised. F-03: a failure substitutes within the set, customer told. Both bind a piece after money has already moved.</p>
+
+<h2>A new reservation, not a resurrected one</h2>
+<p>The released reservation is terminal, and nothing leaves a terminal state (T01). A re-bind therefore creates a new reservation, born <span class="mono">confirmed</span>, whose <span class="mono">rebind_of_reservation_id</span> names the original. The alternative — an edge from <span class="mono">released</span> back to <span class="mono">confirmed</span> — was rejected for two reasons. It would make every terminal state provisional, so no report could trust that a released reservation stayed released. And it would emit <span class="mono">ReservationConfirmed</span> for a piece SVC-03 has already moved back to <span class="mono">listed</span>, an edge DM-06's machine does not have (<span class="mono">listed → sold</span>). The new reservation instead emits <span class="mono">PiecesReserved</span> then <span class="mono">ReservationConfirmed</span>, two sequence steps per piece, and SVC-03 walks its own machine forwards. A substitution is born the same way, naming the reservation and the piece it replaces.</p>
+<p>Births are checked by the guard (T11, T12: a cart hold is born held, a rebind confirmed) and by CHECKs that each origin carries its references and no other origin does (R11, R12, R13). A born-confirmed reservation carries no timer (R06).</p>
+
+<h2>T-11.09 · <span class="mono">late_capture</span></h2>
+<p>Mutable · written once. One row per released reservation that received a capture, recording which way D-30 went and the fact that decided it: the new reservation, or the first piece found taken. The derived idempotency key is the original reservation itself — a second capture event for the same intent, which gateways do send, finds the row and does nothing (L10). Retention follows the order (three years after closure, then <span class="mono">delete</span>); no personal data.</p>
+
+<pre class="sql"><span class="cap">app.late_capture — the outcome, and the fact that decided it</span><span class="kw">CREATE</span> <span class="kw">TABLE</span> app.late_capture (
+  late_capture_id        <span class="kw">uuid</span>        <span class="kw">NOT NULL</span>,
+  reservation_id         <span class="kw">uuid</span>        <span class="kw">NOT NULL</span>,  <span class="cm">-- the released original</span>
+  reservation_state      <span class="kw">text</span>        <span class="kw">COLLATE</span> "C" <span class="kw">NOT NULL</span>,
+  payment_intent_id      <span class="kw">uuid</span>        <span class="kw">NOT NULL</span>,  <span class="cm">-- cross-service ref → SVC-10, no FK</span>
+  capture_event_id       <span class="kw">uuid</span>        <span class="kw">NOT NULL</span>,  <span class="cm">-- the late PaymentCaptured</span>
+  outcome                <span class="kw">text</span>        <span class="kw">COLLATE</span> "C" <span class="kw">NOT NULL</span>,
+  rebound_reservation_id <span class="kw">uuid</span>        <span class="kw">NULL</span>,
+  unavailable_piece_id   <span class="kw">uuid</span>        <span class="kw">NULL</span>,      <span class="cm">-- the first piece found taken</span>
+  …
+  <span class="kw">CONSTRAINT</span> late_capture_once_per_reservation_uq <span class="kw">UNIQUE</span> (reservation_id),
+  <span class="kw">CONSTRAINT</span> late_capture_original_released <span class="kw">CHECK</span> (reservation_state = <span class="cm">'released'</span>),
+  <span class="kw">CONSTRAINT</span> late_capture_original_fk <span class="kw">FOREIGN KEY</span> (reservation_id, reservation_state)
+    <span class="kw">REFERENCES</span> app.reservation (reservation_id, state),
+  …
+  <span class="cm">-- The rebind it names must be a rebind of THIS reservation.</span>
+  <span class="kw">CONSTRAINT</span> late_capture_rebind_fk
+    <span class="kw">FOREIGN KEY</span> (rebound_reservation_id, reservation_id)
+    <span class="kw">REFERENCES</span> app.reservation (reservation_id, rebind_of_reservation_id),
+  …
+);</pre>
+
+<p>Two pinning FKs carry the weight. The original's state is copied onto the row and pinned to the reservation, so a late capture cannot be recorded against a reservation that is still live (L03 by the CHECK, L04 by the FK when the copied state lies). And <span class="mono">late_capture_rebind_fk</span> references the pair <span class="mono">(reservation_id, rebind_of_reservation_id)</span>, so the new reservation it names must actually be a rebind <em>of this original</em> — not any confirmed reservation that happens to exist (L09). The outcome's evidence is two pairs of one-directional CHECKs rather than one biconditional over three columns, for the reason DM-08 learned (L05–L08).</p>
+<p>The re-bind is all-or-nothing across the order. ENG-01 issues one command per late capture covering every released reservation of the intent, and this service resolves them in one serialisable transaction: either every piece is free and every reservation is re-bound, or none is and every row records <span class="mono">refund_required</span>. A partial re-bind would leave a customer half-delivered against a full charge, which is F-03's customer choice and not something F-16 may decide for them. L01 shows a re-bind accepted; L02 a refund recorded with the piece that was gone; L11 a re-bind onto a piece someone else now holds, refused by the same guard that refuses every double sale.</p>
+</div>
+
+<div class="sec" id="s09">
+<div class="snum">0 9</div>
+<h1>Where DM-11 meets DM-12, decided once</h1>
+<p class="lede">DM-12's allocation rows bind this document's reservations, and F-01, F-02, F-15 and F-16 cross both. Every question at the boundary is settled here; DM-12 instantiates it and does not re-decide.</p>
+
+<table class="t">
+<tr><th style="width:44mm">Question</th><th>Decision</th></tr>
+<tr><td><b>What a confirmed reservation carries</b></td><td><span class="mono">ReservationConfirmed</span> carries the reservation's ID and display ID, the order, the intent, the capture event, its origin with any <span class="mono">rebind_of</span> or <span class="mono">substitutes</span> references, and every piece with its sequence number. That is everything an allocation row needs and nothing it should copy.</td></tr>
+<tr><td><b>What an allocation row binds</b></td><td>The pair <span class="mono">(reservation_id, piece_id)</span> — the key of <span class="mono">reservation_piece</span>. Not the reservation alone, because a reservation of two bells is two objects, and not the piece alone, because a piece can be in several reservations over its life. It also records the <span class="mono">ReservationConfirmed</span> event that confirmed the pair, as evidence in DM-06's style.</td></tr>
+<tr><td><b>Release after capture (F-16)</b></td><td>The original pair stays on the allocation row as history. A re-bind produces a new reservation; DM-12 re-points the allocation to <span class="mono">(new_reservation_id, piece_id)</span> — the same piece — on <span class="mono">ReservationConfirmed</span> with <span class="mono">rebind_of</span>. A refund outcome produces no availability event; ENG-01 drives the refund and the order's cancellation.</td></tr>
+<tr><td><b>F-03 substitution</b></td><td>This service reserves the substitute as a new reservation born confirmed, naming the original reservation and piece. DM-12's allocation row records both — the original and the substitute — so the customer's two provenance cards and the one rejected object are all explainable from one row. The original reservation stays <span class="mono">confirmed</span>: the sale happened; the object failed.</td></tr>
+<tr><td><b>Who holds a reservation</b></td><td>A <b>cart</b>, by <span class="mono">holder_cart_id</span>. A guest cart in Redis is given a UUIDv7 by SVC-09 like any other. A principal would not work: a guest has none, and the hold is made before login. Revision 1.1: a corporate commitment is held by its corporate order instead, and by no cart (§05).</td></tr>
+<tr><td><b>Guest-cart merge (D-20)</b></td><td>One statement: every <span class="mono">held</span> reservation of the guest cart has its holder changed to the signed-in cart, with the source and time recorded (G17, D05). No release, no re-reserve, so no instant in which the piece is free. The same unique piece cannot be <em>held</em> in both carts — §03's binding forbids it — so &ldquo;collapses to one line&rdquo; is a cart-line merge in DM-12 over at most one live reservation. Sibling lines that sum beyond availability reserve the difference as a new reservation and show the true count. Only <span class="mono">held</span> reservations transfer (T08); a payment in flight belongs to the order, not the cart.</td></tr>
+<tr><td><b><span class="mono">OrderPaid</span> versus <span class="mono" style="white-space:nowrap">ReservationConfirmed</span></b></td><td>Both follow <span class="mono">PaymentCaptured</span>, by different routes. ENG-01 consumes the capture and commands this service to confirm; this service publishes <span class="mono">ReservationConfirmed</span>. SVC-09 consumes both <span class="mono">PaymentCaptured</span> and <span class="mono">ReservationConfirmed</span>, in either order, and publishes <span class="mono">OrderPaid</span> only when it holds the capture <em>and</em> a confirmation for every reservation of the order. Whichever arrives first is recorded and waits. This is what keeps DM-08's consumer honest: it puts a village piece in the next batch on <span class="mono">OrderPaid</span>, which must never be published for a piece that was not re-bound.</td></tr>
+<tr><td><b>Commands, not events, for money</b></td><td>Every payment-driven transition — confirm, release on failure, cancel, late capture, substitute — is a synchronous command from ENG-01, issued in DM-00 §22's fixed service order (availability, then order, then payment), idempotent by the capture or failure it cites. This service does not consume the payment topic. A command gets an answer the engine can act on — <i>re-bound</i>, <i>refund required</i> — where an event consumer would have nobody to tell.</td></tr>
+</table>
+</div>
+
+<div class="sec" id="s10">
+<div class="snum">1 0</div>
+<h1>Events, the per-piece sequence, and a repaired dedup table</h1>
+<p class="lede">One topic, five event types, a sequence that lets mirrors apply events in order across partitions — and the discovery, made by running DM-00's primitive twice, that the platform's dedup table did not deduplicate.</p>
+
+<h2>Published · <span class="mono">kalakar.demand.availability.v1</span></h2>
+<table class="t">
+<tr><th style="width:36mm">Event</th><th style="width:22mm">Keyed by</th><th>Payload, and who reads it</th></tr>
+<tr><td class="k">PiecesReserved</td><td><span class="mono">resv_</span></td><td>Reservation, holder cart, sibling set, hold expiry; every piece with its new sequence number. SVC-03 moves each to <span class="mono">reserved</span>; SVC-09 attaches the hold to its cart line.</td></tr>
+<tr><td class="k">ReservationConfirmed</td><td><span class="mono">resv_</span></td><td>Order, intent, capture event, origin, <span class="mono">rebind_of</span> or <span class="mono">substitutes</span>; every piece and sequence. SVC-03 moves pieces to <span class="mono">sold</span>; SVC-09 binds allocation rows (§09); SVC-14 binds a corporate order's commitments (DM-13 §07, revision 1.1).</td></tr>
+<tr><td class="k">ReservationExpired</td><td><span class="mono">resv_</span></td><td>Reason, pieces and sequences. SVC-03 returns pieces to <span class="mono">listed</span>; SVC-09 marks the cart line unheld.</td></tr>
+<tr><td class="k">ReservationReleased</td><td><span class="mono">resv_</span></td><td>Reason, closed-from state, failure class where there is one; pieces and sequences. The same consumers, plus ENG-01.</td></tr>
+<tr><td class="k">ConfidenceChanged</td><td><span class="mono">piece_</span> or <span class="mono">sibset_</span></td><td>Confidence (or null, not assessed), lapsed or not, rule versions. SVC-05 and the buyer BFF render &ldquo;available&rdquo; and the set's confidence; SVC-06 projects it. Revision 1.1: ENG-04 is not a reader; it asks for confidence when it computes a promise (DM-18 §09).</td></tr>
+</table>
+<p>The outbox carries four CHECKs beyond DM-00 §15's verbatim primitive: one topic (F14), five event types and no others (F15 refuses <span class="mono">ReservationHeld</span>), reservation events keyed by a reservation (F16), and confidence keyed by a piece or a set (F17, F19). The keying CHECKs matter because the key is the partition, and a reservation event keyed by a piece would land in a different order from its siblings without any error.</p>
+<p><b>Revision 1.1.</b> Blueprint §09 has every service write its own <span class="mono">AuditRecorded</span> onto <span class="mono">kalakar.platform.audit.v1</span> in the transaction that changes its state (DM-17 §03), and revision 1.0's one-topic rule refused it. DM-00 2.2 §15 makes the exception part of the primitive: the audit topic, for that one event, about an audit record, keyed by an <span class="mono">audit_</span> display ID (E01, E02, E04). Admitting it, the event-type CHECK now judges only this service's topic (E03), and the reservation-keying CHECK only the four reservation events, so each refusal still has one cause. Every key is now a whole display ID whose first symbol is 0–7, so that it decodes to a UUID (DM-00 2.2 §06); revision 1.0 checked only the prefix (E05, E06).</p>
+<pre class="sql"><span class="cap">app.outbox — revision 1.1, the four keying CHECKs</span>  <span class="cm">-- Its own topic, and the audit topic for AuditRecorded alone (DM-00 2.2</span>
+  <span class="cm">-- §15): revision 1.0's closed rule refused the one event every service</span>
+  <span class="cm">-- must write (blueprint §09, DM-17 §03).</span>
+  <span class="kw">CONSTRAINT</span> outbox_topic <span class="kw">CHECK</span> (
+    topic = <span class="cm">'kalakar.demand.availability.v1'</span>
+    <span class="kw">OR</span> (topic = <span class="cm">'kalakar.platform.audit.v1'</span>
+        <span class="kw">AND</span> event_type = <span class="cm">'AuditRecorded'</span> <span class="kw">AND</span> aggregate_type = <span class="cm">'audit_record'</span>
+        <span class="kw">AND</span> aggregate_id ~ <span class="cm">'^audit_[0-7][0-9A-HJKMNP-TV-Z]{25}$'</span>)),
+  <span class="cm">-- The five events, on this service's topic; the audit topic is outbox_topic's</span>
+  <span class="cm">-- question, so this declines it.</span>
+  <span class="kw">CONSTRAINT</span> outbox_event_type <span class="kw">CHECK</span> (
+    topic &lt;&gt; <span class="cm">'kalakar.demand.availability.v1'</span> <span class="kw">OR</span> event_type <span class="kw">IN</span> (<span class="cm">'PiecesReserved'</span>,
+    <span class="cm">'ReservationConfirmed'</span>, <span class="cm">'ReservationExpired'</span>, <span class="cm">'ReservationReleased'</span>,
+    <span class="cm">'ConfidenceChanged'</span>)),
+  <span class="cm">-- Reservation events partition by the reservation; confidence by its subject.</span>
+  <span class="cm">-- Revision 1.1: by a whole display ID that decodes to a UUID, not a prefix;</span>
+  <span class="cm">-- each CHECK judges only its own events.</span>
+  <span class="kw">CONSTRAINT</span> outbox_reservation_events_keyed_by_reservation
+    <span class="kw">CHECK</span> (event_type <span class="kw">NOT</span> <span class="kw">IN</span> (<span class="cm">'PiecesReserved'</span>, <span class="cm">'ReservationConfirmed'</span>,
+                              <span class="cm">'ReservationExpired'</span>, <span class="cm">'ReservationReleased'</span>)
+           <span class="kw">OR</span> (aggregate_type = <span class="cm">'reservation'</span>
+               <span class="kw">AND</span> aggregate_id ~ <span class="cm">'^resv_[0-7][0-9A-HJKMNP-TV-Z]{25}$'</span>)),
+  <span class="kw">CONSTRAINT</span> outbox_confidence_keyed_by_subject
+    <span class="kw">CHECK</span> (event_type &lt;&gt; <span class="cm">'ConfidenceChanged'</span>
+           <span class="kw">OR</span> (aggregate_type = <span class="cm">'piece'</span>
+               <span class="kw">AND</span> aggregate_id ~ <span class="cm">'^piece_[0-7][0-9A-HJKMNP-TV-Z]{25}$'</span>)
+           <span class="kw">OR</span> (aggregate_type = <span class="cm">'sibling_set'</span>
+               <span class="kw">AND</span> aggregate_id ~ <span class="cm">'^sibset_[0-7][0-9A-HJKMNP-TV-Z]{25}$'</span>))</pre>
+
+<h2>One piece, two reservations, two partitions</h2>
+<p>DM-06 §13 consumes the four reservation events and requires each to carry <span class="mono">availability_event_id</span> and an <span class="mono">availability_event_seq</span> that only increases. Its explanation leans on Kafka ordering per partition, keyed by the piece. But these events are keyed by the <em>reservation</em> — they have to be, because one <span class="mono">PiecesReserved</span> names several pieces — so the events for one piece across two reservations travel on two partitions with no ordering between them.</p>
+<div class="chain">piece A · <b>resv_X</b> expires at 10:15 → <span>ReservationExpired</span>, seq <b>2</b>, partition 7<br>
+piece A · <b>resv_Y</b> reserves at 10:16 → <span>PiecesReserved</span>, seq <b>3</b>, partition 3<br>
+partition 3 is faster today: SVC-03 sees seq 3 while A is still <span>reserved</span> by X at seq 1</div>
+<p>&ldquo;Only increases&rdquo; is not enough to resolve this. Applying seq 3 directly asks SVC-03's machine for <span class="mono">reserved → reserved</span>, an edge it does not have; skipping it as out of order loses the reservation entirely when seq 2 then arrives. So this document makes the sequence <b>gapless per piece</b>: every event that names a piece takes that piece's next number, exactly one higher, and nothing else does. A consumer can then decide each event exactly:</p>
+<table class="t tight">
+<tr><td class="k" style="width:42mm">seq ≤ high-water</td><td>Already applied, or superseded. Skip and acknowledge.</td></tr>
+<tr><td class="k">seq = high-water + 1</td><td>Apply.</td></tr>
+<tr><td class="k">seq &gt; high-water + 1</td><td>A predecessor is still in flight on another partition. Hold and retry — DM-00 §09's rule for projections — and alert if the gap persists.</td></tr>
+</table>
+<p>The guard enforces the step: <span class="mono">KLK.AVAILABILITY_SEQ_STEP</span> refuses any change other than +0 or +1 (C20 backwards, C21 skipping). A born-confirmed reservation steps each piece twice, in two statements. <span class="mono">ConfidenceChanged</span> does not take a number, because DM-06 does not consume it and a number it never sees would look to it like a permanent gap. The failure mode this leaves is the right one: an application bug that steps the counter without publishing produces a mirror that stops and alerts, never one that silently goes wrong. DM-06's consumer needs the hold rule added at its next revision (§13).</p>
+
+<h2>Consumed</h2>
+<table class="t">
+<tr><th style="width:40mm">Event</th><th style="width:48mm">Consumer group</th><th>Writes</th></tr>
+<tr><td><span class="mono">PieceListed · PieceStateChanged · PieceRetired · SiblingSetChanged</span></td><td><span class="mono">availability.piece_mirror</span></td><td>The candidate's mirrored columns, skipping <span class="mono">reserved</span> and <span class="mono">sold</span> (§03). A move out of <span class="mono">listed</span> while held releases with <span class="mono">RESV.PIECE_WITHDRAWN</span>; a relisting clears a confirmed binding. Set membership recomputes the aggregate.</td></tr>
+<tr><td class="k">PieceLocationChanged</td><td><span class="mono">availability.piece_mirror</span></td><td><span class="mono">is_at_hub</span>.</td></tr>
+<tr><td class="k">PieceReadyReported</td><td><span class="mono">availability.piece_mirror</span></td><td><span class="mono">last_confirmed_at</span>, clears a lapse, writes <span class="mono">availability_confirmation</span>.</td></tr>
+<tr><td class="k">ReliabilityRecomputed</td><td><span class="mono">availability.reliability</span></td><td><span class="mono">artisan_reliability</span>.</td></tr>
+<tr><td class="k">CorporateOrderCancelled</td><td><span class="mono">availability.<wbr>corporate_release</span></td><td>Revision 1.1. Releases the order's commitments with <span class="mono">RESV.ORDER_CANCELLED</span>, unbinding first (DM-13, DM-18 §13).</td></tr>
+</table>
+<p>Two upstream gaps sit behind this table. <span class="mono">PieceReadyReported</span> is named as an event in DM-00 §07's field-observed allowlist and DM-00 §16's worked envelope, and DM-06 §08 says SVC-03 &ldquo;publishes the fact&rdquo; — but it is missing from DM-06 §13's published table and from blueprint §09's piece topic. <span class="mono">ReliabilityRecomputed</span> is published by DM-05 but missing from §09's artisan topic and from DM-05's own consumer list for this service. Both are recorded in §13. DM-08 §12 lists this service as a consumer of <span class="mono">ClusterCalendarChanged</span>; it does not consume it at v1.0, because a closure changes the promise (ENG-04's) and not whether a piece can be sold — and the sixty-day clock deliberately keeps running through a closure, since a snowbound village is exactly where the platform knows least about what still exists.</p>
+
+<h2>T-11.12 · <span class="mono">processed_event</span>, and the defect it carried</h2>
+<p>DM-00 §15's primitive, as shipped in every revision up to 1.5:</p>
+<pre class="sql"><span class="cap">DM-00 §15 through revision 1.5 — executed twice, two rows</span><span class="kw">CREATE</span> <span class="kw">TABLE</span> app.processed_event (
+  processed_at   <span class="kw">timestamptz</span> <span class="kw">NOT NULL</span> <span class="kw">DEFAULT</span> clock_timestamp(),
+  consumer_group <span class="kw">text</span>        <span class="kw">NOT NULL</span>,
+  event_id       <span class="kw">uuid</span>        <span class="kw">NOT NULL</span>,
+  topic          <span class="kw">text</span>        <span class="kw">NOT NULL</span>,
+  <span class="kw">CONSTRAINT</span> processed_event_pk <span class="kw">PRIMARY KEY</span> (processed_at, consumer_group, event_id)
+) <span class="kw">PARTITION BY</span> <span class="kw">RANGE</span> (processed_at);</pre>
+<p>A partitioned table's primary key must contain the partition key, so <span class="mono">processed_at</span> is in it — and <span class="mono">processed_at</span> defaults to <span class="mono">clock_timestamp()</span>, which is different on every insert. A redelivered event therefore never conflicts with its first delivery. <span class="mono">ON CONFLICT DO NOTHING</span> inserts a second row and reports one, and the consumer applies the event twice. This document's build ran DM-00's consumer transaction twice against the primitive as written and counted two rows for one event. The table described as &ldquo;keyed by <span class="mono">(consumer_group, event_id)</span>&rdquo; was not, and the trap DM-00 §11 records — a unique constraint on a partitioned table must contain the partition key; check that adding it has not widened what it means — had fired on the primitive that every PostgreSQL service instantiates.</p>
+<p>The repair keeps monthly partitions and makes the key mean what it says. Event IDs are UUIDv7 (DM-00 §06), whose leading 48 bits are the moment the event was created. Partitioning by range of <span class="mono">event_id</span> itself is therefore partitioning by event time; the primary key <span class="mono">(consumer_group, event_id)</span> contains the partition key without widening; and a redelivery, which carries the same ID, always lands in the same partition.</p>
+<pre class="sql"><span class="cap">app.processed_event — DM-00 §15 as corrected in revision 1.6</span><span class="kw">CREATE</span> <span class="kw">FUNCTION</span> app.uuidv7_floor(ts <span class="kw">timestamptz</span>) <span class="kw">RETURNS</span> <span class="kw">uuid</span>
+<span class="kw">LANGUAGE</span> sql IMMUTABLE STRICT AS $$
+  <span class="kw">SELECT</span> (substr(h, 1, 8) || <span class="cm">'-'</span> || substr(h, 9, 4)
+          || <span class="cm">'-0000-0000-000000000000'</span>)::<span class="kw">uuid</span>
+    <span class="kw">FROM</span> (<span class="kw">SELECT</span> lpad(to_hex((extract(epoch <span class="kw">FROM</span> ts) * 1000)::<span class="kw">bigint</span>), 12, <span class="cm">'0'</span>)
+            AS h) x
+$$;
+
+<span class="kw">CREATE</span> <span class="kw">TABLE</span> app.processed_event (
+  consumer_group <span class="kw">text</span>        <span class="kw">COLLATE</span> "C" <span class="kw">NOT NULL</span>,
+  event_id       <span class="kw">uuid</span>        <span class="kw">NOT NULL</span>,
+  topic          <span class="kw">text</span>        <span class="kw">COLLATE</span> "C" <span class="kw">NOT NULL</span>,
+  processed_at   <span class="kw">timestamptz</span> <span class="kw">NOT NULL</span> <span class="kw">DEFAULT</span> clock_timestamp(),
+  <span class="kw">CONSTRAINT</span> processed_event_pk <span class="kw">PRIMARY KEY</span> (consumer_group, event_id),
+  <span class="kw">CONSTRAINT</span> processed_event_uuidv7 <span class="kw">CHECK</span> (substr(event_id::<span class="kw">text</span>, 15, 1) = <span class="cm">'7'</span>)
+) <span class="kw">PARTITION BY</span> <span class="kw">RANGE</span> (event_id);
+<span class="cm">-- partitions per IST month: FROM uuidv7_floor(first midnight) TO uuidv7_floor(next)</span></pre>
+<p>Five assertions cover it. A second delivery to one group is refused (P01), and <span class="mono">ON CONFLICT DO NOTHING</span> leaves exactly one row (P02); one event in two groups is two rows (P03); an ID that is not UUIDv7 is refused, because its leading bits would not be a time (P04); an event older than every partition is refused rather than misfiled (P05). P01's error names <span class="mono">processed_event_2026_10_pk</span>, the partition's renamed constraint and not the parent's — DM-00 §11's warning made concrete: a handler matching the parent's name literally would stop recognising duplicates. The thirty-day purge is still a partition drop, now measured from the event's creation rather than its processing, which is the quantity Kafka's seven-day retention bounds anyway.</p>
+<p><b>Revision 1.1 · the months ran out.</b> Revision 1.0 created three partitions, October to December 2026, and its suite passed because its fixtures are dated October. From 1 January 2027 every consumer insert would have failed with &ldquo;no partition found&rdquo; — a service that consumes nothing — exactly as DM-07's did from 1 November. The table now has fifteen months, to December 2027 (E07), ahead of the scheduled job that adds each month, and §12 pages when the newest bound is within sixty days. Each partition and the parent carry an <span class="mono">ENABLE ALWAYS</span> guard, so not even the owning role can update or delete a record of what was processed (E08); a statement addressed to a partition meets that partition's own guard, because a parent's statement trigger does not fire for it (E09, E10).</p>
+<pre class="sql"><span class="cap">app.processed_event — revision 1.1, fifteen guarded months</span><span class="kw">CREATE</span> TRIGGER processed_event_ao BEFORE UPDATE <span class="kw">OR</span> DELETE ON app.processed_event
+  FOR EACH STATEMENT EXECUTE <span class="kw">FUNCTION</span> app.deny_mutation();
+<span class="kw">ALTER</span> <span class="kw">TABLE</span> app.processed_event ENABLE ALWAYS TRIGGER processed_event_ao;
+
+  FOR m <span class="kw">IN</span> <span class="kw">SELECT</span> generate_series(date <span class="cm">'2026-10-01'</span>, date <span class="cm">'2027-12-01'</span>, <span class="kw">interval</span> <span class="cm">'1 month'</span>)
+  <span class="kw">LOOP</span>
+    …
+    EXECUTE format(<span class="cm">'CREATE TRIGGER %I BEFORE UPDATE OR DELETE ON app.%I '</span>
+      <span class="cm">'FOR EACH STATEMENT EXECUTE FUNCTION app.deny_mutation()'</span>, n || <span class="cm">'_ao'</span>, n);
+    EXECUTE format(<span class="cm">'ALTER TABLE app.%I ENABLE ALWAYS TRIGGER %I'</span>, n, n || <span class="cm">'_ao'</span>);</pre>
+<p>How much damage the defect did elsewhere depends on what else each consumer had. DM-06's mirror is protected by its monotonic sequence and DM-07's appends by their derived <span class="mono">source_event_id</span> keys — both patterns this series adopted because dedup alone was not trusted. Consumers that rely on <span class="mono">processed_event</span> alone have been relying on nothing. DM-01 through DM-09 each need the corrected primitive at their next revision (all nine carry it at v1.1); DM-10's MongoDB form is a unique index on <span class="mono">{consumer_group, event_id}</span> and was never affected.</p>
+</div>
+
+<div class="sec" id="s11">
+<div class="snum">1 1</div>
+<h1>Access control, isolation, migration and gates</h1>
+<p class="lede">Three tables the app reads and cannot write, eight it owns outright, one it may only append to.</p>
+
+<h2>The grant matrix</h2>
+<table class="t">
+<tr><th style="width:52mm">Table</th><th style="width:34mm">app role</th><th style="width:22mm">migrator</th><th>Why this class</th></tr>
+<tr><td><span class="mono">rule_version · reservation_transition · reservation_close_reason</span></td><td><b>SELECT only</b></td><td>DDL + seed</td><td>A rule the obeying service can rewrite is a suggestion. G01–G04, G08.</td></tr>
+<tr><td><span class="mono">reservation_candidate · reservation · reservation_piece · late_capture · sibling_set_aggregate · artisan_reliability · availability_confirmation</span></td><td>SELECT INSERT UPDATE DELETE</td><td>DDL + backfill</td><td>Mutable. DELETE is what retention's <span class="mono">delete</span> disposition uses on dead cart holds (G20); foreign keys stop it reaching anything still bound.</td></tr>
+<tr><td><span class="mono">outbox</span></td><td>SELECT INSERT UPDATE DELETE</td><td>DDL only</td><td>Exempt from §11, as everywhere. No TRUNCATE (G07).</td></tr>
+<tr><td><span class="mono">processed_event</span> (and 15 partitions)</td><td>SELECT INSERT</td><td>DDL only</td><td>The purge is a partition drop. G05, G06, N07; guarded <span class="mono">ALWAYS</span> against every role, the owner included (E08–E10).</td></tr>
+</table>
+<p>Twenty-nine acceptances run as the application role and prove it can still do its job — read the staleness rule by explicit instant, mirror a newly listed piece, hold a one-of-one and a pair from a set, begin payment, confirm, release, expire, transfer, publish, record a delegated confirmation, remove a dead hold — so that a grant matrix refusing everything could not pass this suite.</p>
+
+<h2>Isolation</h2>
+<table class="t tight">
+<tr><td class="k" style="width:44mm">SERIALIZABLE</td><td>Reserve, BeginPayment, confirm, every release, late-capture resolution, substitution (DM-00 §22). Retried on 40001 and 40P01 only; a bound piece is an answer, not a fault.</td></tr>
+<tr><td class="k">READ COMMITTED</td><td>Mirror updates from the piece and artisan topics, confidence assessment, the staleness sweep's lapse of an unbound piece.</td></tr>
+<tr><td class="k">REPEATABLE READ, replica</td><td>&ldquo;N available&rdquo; for listing pages, the bulk export (DM-00 §17), every report.</td></tr>
+</table>
+<p>&ldquo;N available&rdquo; read on a replica can be a few hundred milliseconds stale. That is acceptable precisely because nothing stores it and nothing sells against it: the page shows a number, and the reservation, on the primary, is the only thing that decides.</p>
+
+<h2>Migration order</h2>
+<p>1 roles, <span class="mono">btree_gist</span>, schema, <span class="mono">SET ROLE</span> · 2 <span class="mono">rule_version</span> and its seed · 3 <span class="mono">reservation_transition</span>, <span class="mono">reservation_close_reason</span> and their seeds · 4 <span class="mono">sibling_set_aggregate</span>, <span class="mono">artisan_reliability</span> · 5 <span class="mono">reservation_candidate</span> · 6 <span class="mono">reservation</span> · 7 <span class="mono">reservation_piece</span>, then the candidate's binding FK, which closes the one cycle · 8 the three guard functions and five triggers, <span class="mono">ENABLE ALWAYS</span> · 9 <span class="mono">late_capture</span>, <span class="mono">availability_confirmation</span> · 10 <span class="mono">outbox</span>, <span class="mono">processed_event</span> and fifteen partitions, each guarded · 11 indexes · 12 DM-00 §11's naming block · 13 grants · <span class="mono">RESET ROLE</span>. A monthly job creates the next <span class="mono">processed_event</span> partition from <span class="mono">uuidv7_floor</span> and drops the oldest past thirty days.</p>
+
+<h2>Gates</h2>
+<table class="t tight">
+<tr><td class="k" style="width:14mm">N01 · N02</td><td>DM-00 §11 Gate 4 — no constraint or index carries a PostgreSQL-chosen name — and the same gate, shown a planted <span class="mono">ADD UNIQUE</span>, naming <span class="mono">late_capture_capture_event_id_key</span> twice (the constraint and its index).</td></tr>
+<tr><td class="k">N03 · N04</td><td>D-05 and §12 rule 2 — no column whose name is a count, an availability or a stock level, except <span class="mono">requested_piece_count</span> and the outbox's <span class="mono">attempt_count</span>; shown a planted <span class="mono">available_count</span>, it names it. Its first version flagged <span class="mono">late_capture.unavailable_piece_id</span>, a false positive from an unanchored pattern; it now matches at a word boundary.</td></tr>
+<tr><td class="k">N05</td><td>No floating point, no <span class="mono">varchar(n)</span>, no timestamp without zone.</td></tr>
+<tr><td class="k">N06 · N07</td><td>Gate 2 — no table owned by a login role; Gate 1 — no login role can mutate <span class="mono">processed_event</span>, parent or partition.</td></tr>
+<tr><td class="k">T13</td><td>Gate 3's guard-trigger form — all five triggers are <span class="mono">ENABLE ALWAYS</span>.</td></tr>
+<tr><td class="k">E21</td><td>Revision 1.1. Gate 4 with DM-00 2.3's numbered pattern — <span class="mono">[0-9]*</span> after the suffix, the form PostgreSQL gives a foreign key's clones on a partitioned table. This database has none, and the gate finds none.</td></tr>
+</table>
+
+<h2>Permissions this service needs from blueprint §13</h2>
+<p>§13 has no availability group. It names &ldquo;force-releasing a stuck reservation&rdquo; as break-glass in its prose and gives <span class="mono">artisan.availability.confirm_on_behalf</span>, cluster-scoped, to the artisan group — which is right, since a coordinator exercises it in the ops console against SVC-03. What is missing is the permission behind §07's forced release, and the power to approve a confidence or staleness rule version. Pending amendment 21 adds an <span class="mono">availability</span> group with <span class="mono">availability.reservation.force_release</span> (break-glass) and <span class="mono">availability.rules.approve</span>. No system principal holds either; <span class="mono">system:availability.hold_sweeper</span> releases expired holds and abandoned payments, and the new <span class="mono">system:availability.staleness_sweeper</span> lapses village stock (DM-00 §20, revision 1.6).</p>
+</div>
+
+<div class="sec" id="s12">
+<div class="snum">1 2</div>
+<h1>Volume and failure modes</h1>
+<p class="lede">Every number below is derived from blueprint §03's design point: 10,000 orders a day, 50 checkouts a minute at peak, 100,000 live pieces.</p>
+
+<table class="t">
+<tr><th style="width:42mm">Table</th><th style="width:36mm">At the design point</th><th>Shape of the load</th></tr>
+<tr><td class="k">reservation_candidate</td><td>≈ 100,000 live rows, growing with sold history</td><td>One row per piece, kept for life. Hot rows are the festival pieces; each lock is held for one short transaction.</td></tr>
+<tr><td class="k">reservation (confirmed)</td><td>≥ 10,000/day</td><td>At least one per order. Cart holds that never pay come on top and are not sized by the blueprint; they are deleted after thirty days, so their volume is a rate, not a backlog.</td></tr>
+<tr><td class="k">reservation_piece</td><td>≈ 1.1 × reservations</td><td>Most holds are one-of-ones; sibling purchases add a piece or two.</td></tr>
+<tr><td class="k">late_capture</td><td>Rare by design</td><td>D-29 removed the timer to make it so. A rising rate is the signal that something upstream — a gateway, the sweep — has regressed.</td></tr>
+<tr><td class="k">outbox</td><td>≈ 3–4 events per order</td><td>Reserve, confirm, and the confidence changes that follow. Purged at seven days.</td></tr>
+</table>
+<p>At 50 checkouts a minute the reservation path sees under one transaction a second on average, each touching one to three rows. Volume is not the problem; contention on a single desirable piece is, and that is what the Redis queue and the row lock are for. The observable that would justify moving <span class="mono">kalakar_availability</span> off pg-money is blueprint §07's — money-path latency breached twice in a month — and §07 already names this service as the usual first to move.</p>
+
+<h2>Failure modes</h2>
+<table class="t">
+<tr><th style="width:36mm">Failure</th><th style="width:46mm">Detection</th><th>Response</th></tr>
+<tr><td>Two buyers race for one piece</td><td>Row lock; then 40001 or <span class="mono">KLK.PIECE_ALREADY_BOUND</span></td><td>The loser is told the true remaining count. Not an incident — the incident is the one this prevents.</td></tr>
+<tr><td>Redis loses or doubles a lock</td><td>None needed</td><td>Contention reaches PostgreSQL and resolves there (§02). Redis partitioned away: refuse to reserve (CP), checkout shows &ldquo;try again&rdquo;.</td></tr>
+<tr><td>A mirror stalls on a sequence gap</td><td>Consumer hold age on <span class="mono">availability_event_seq</span></td><td>P2. A predecessor is in flight or was never published; compare the outbox and the candidate's counter for the piece.</td></tr>
+<tr><td>The gateway never answers</td><td><span class="mono">reservation_abandonment</span> rows past a day</td><td>The sweep keeps asking. Ops may force-release under break glass; any later capture is F-16.</td></tr>
+<tr><td>A late capture finds the piece taken</td><td><span class="mono">late_capture</span>, <span class="mono">refund_required</span></td><td>ENG-01 refunds in full with the apology credit and tells the customer immediately (F-16). Rate alarmed.</td></tr>
+<tr><td>SVC-03 unlists a piece just as it is reserved</td><td>SVC-03's consumer refuses <span class="mono">documented → reserved</span></td><td>The mirror window is the piece topic's lag. This service releases the hold with <span class="mono">RESV.PIECE_WITHDRAWN</span> on the unlisting event; SVC-03's consumer parks the refused event until the release arrives. Open item 4.</td></tr>
+<tr><td>A village piece lapses while held</td><td>Staleness sweep</td><td>Release with <span class="mono">RESV.PIECE_LAPSED</span>, then lapse. A held piece is never lapsed underneath its hold.</td></tr>
+</table>
+</div>
+
+<div class="sec" id="s13">
+<div class="snum">1 3</div>
+<h1>Open items, amendments and errata</h1>
+<p class="lede">What this document raises and cannot close, what it changes in the blueprint's text, and what it found in documents already shipped.</p>
+
+<table class="t">
+<tr><th style="width:38mm">Open item</th><th style="width:44mm">Resolved by</th><th>Detail</th></tr>
+<tr><td><b>1 · The confidence weights</b></td><td>Operations, then an <span class="mono">availability.confidence</span> rule version</td><td>Blueprint §10 names three inputs and no weights, and neither does any other source. Until a version is approved, every score is null and nothing customer-visible depends on it (§04). The weighting must also say what a no-evidence maker's pieces score.</td></tr>
+<tr><td><b>2 · The sixty-day window against goods held on approval</b></td><td>Chartered accountant, then a staleness rule version</td><td>Blueprint §27 says the window may need aligning to a hard limit on unsold consignment stock. Read live, so a change reaches every piece already listed without a migration.</td></tr>
+<tr><td><b>3 · How response latency reaches DM-05</b></td><td>A DM-05 revision</td><td>DM-05's <span class="mono">reliability_metric</span> stores response latency and names no source. This service records who confirmed and whom it counts for (§04); whether DM-05 consumes that or measures from the saga's confirmation request is DM-05's to say.</td></tr>
+<tr><td><b>4 · Unlisting racing a reservation</b></td><td>A DM-06 revision</td><td>DM-06's availability consumer needs a rule for <span class="mono">PiecesReserved</span> arriving for a piece it has just unlisted: park until the matching release, which this service guarantees to send.</td></tr>
+<tr><td><b>5 · Made-to-order pieces</b></td><td>DM-18 §11 — <b>closed</b> in revision 1.1</td><td>A commission is not reserved here; the piece does not exist yet. A made-to-order piece that exists and is listed is reservable like any other, and its posture only changes the promise. Whether the commission path should ever create a reservation is the commission engine's question. <i>Answered by DM-18 §11: it should not. A commissioned piece was never listed and is never offered to anyone else, so the commission itself is the binding. The engine is ENG-06; this item named ENG-05.</i></td></tr>
+</table>
+
+<h2>Pending blueprint amendments raised here (20–24)</h2>
+<table class="t tight">
+<tr><th style="width:9mm">#</th><th style="width:16mm">Target</th><th>Change</th></tr>
+<tr><td class="c">20</td><td>§10</td><td>SVC-08's &ldquo;sibling-set availability aggregates&rdquo; → &ldquo;sibling-set aggregate confidence, never a count&rdquo;, matching §05 and DM-00 §12 rule 2.</td></tr>
+<tr><td class="c">21</td><td>§13</td><td>An <span class="mono">availability</span> permission group: <span class="mono">availability.reservation.force_release</span> (break-glass, already named in §13's prose) and <span class="mono">availability.rules.approve</span>.</td></tr>
+<tr><td class="c">22</td><td>§09</td><td>Add <span class="mono">PieceReadyReported</span> to the piece topic's key events. DM-00 §07 and §16 name it, DM-06 records it, this service consumes it.</td></tr>
+<tr><td class="c">23</td><td>§09</td><td>Add <span class="mono">ReliabilityRecomputed</span> to the artisan topic's key events. DM-05 publishes it; SVC-08 and SVC-11 consume it.</td></tr>
+<tr><td class="c">24</td><td>§12</td><td>The reservation machine gains <span class="mono">confirmed → released</span> on cancellation before fulfilment (which DM-06 §03's <span class="mono">sold → listed</span> guard already requires) and two births in <span class="mono">confirmed</span>, for a late-capture rebind and an F-03 substitution.</td></tr>
+</table>
+
+<h2>DM-00 revision 1.6, shipped with this document</h2>
+<p>Six changes, recorded in DM-00 §26: §15's <span class="mono">processed_event</span> repaired (§10 above); §25's illustrative matrix corrected — <span class="mono">PaymentInitiated</span> is a command, the row emits nothing rather than <span class="mono">ReservationHeld</span>, and <span class="mono">RESV.ABANDONED_2H</span> becomes <span class="mono">RESV.PAYMENT_ABANDONED</span>; §16's worked envelope loses <span class="mono">confirmed_quantity</span>, a quantity on a unique piece that D-05 forbids; §19 lists the two availability rule sets and which is pinned; §20 adds <span class="mono">system:availability.staleness_sweeper</span>; §12 rule 2 says what this service stores per set.</p>
+
+<h2>Errata for documents already shipped</h2>
+<table class="t tight">
+<tr><th style="width:24mm">Document</th><th>Erratum, for its next revision</th></tr>
+<tr><td class="k">DM-01 … DM-09</td><td><b>The <span class="mono">processed_event</span> primitive as shipped does not deduplicate</b> (§10). Replace with DM-00 1.6 §15's form. This is a correctness defect, not a naming one, and outranks the partition-naming block those documents also need.</td></tr>
+<tr><td class="k">DM-04 §11</td><td><span class="mono">PaymentCaptured</span> and <span class="mono">PaymentFailed</span> name &ldquo;SVC-12 Order&rdquo;; Order is SVC-09, SVC-12 is Hub Operations. ENG-01 is missing as a consumer.</td></tr>
+<tr><td class="k">DM-05 §11</td><td><span class="mono">ReliabilityRecomputed</span>'s consumers omit SVC-08.</td></tr>
+<tr><td class="k">DM-06 §13</td><td>The published table omits <span class="mono">PieceReadyReported</span>; and the availability consumer must apply, skip or hold by the gapless per-piece sequence (§10), not merely refuse a decrease.</td></tr>
+<tr><td class="k">DM-08 §12</td><td><span class="mono">ClusterCalendarChanged</span> lists SVC-08 as a consumer; DM-11 does not consume it at v1.0, for the reason in §10.</td></tr>
+</table>
+
+<h2>What DM-11 has settled</h2>
+<p>A piece's binding to a reservation held in one column of one locked row, guarded so it cannot be re-pointed, pinned by cascade so a reservation cannot end without letting go, and checked at commit so no live reservation can lose a piece — the double sale refused three ways in the suite and by two real sessions at two isolation levels. A mirror of SVC-03 that refuses to record this service's own decisions coming back. All-or-nothing as a commit-time count, with hub-first allocation enforced rather than ordered. A hold of exactly fifteen minutes that cannot be extended, and a payment in flight that no sweep can see. A release that must cite the gateway's terminal answer, with the one failure that may have succeeded unable to be cited. Late captures and substitutions born as new reservations, recorded with the fact that decided them. A gapless per-piece sequence that lets every mirror order this service's events across partitions. A contradiction between the blueprint and DM-00 settled from the blueprint's own text. And a dedup table, used by every service in the platform, that now deduplicates.</p>
+<p>Every DDL block was executed against PostgreSQL 16, and one hundred and forty-nine behavioural assertions proved the constraints refuse what they claim — two hundred and two in revision 1.1 — one hundred and twelve refusals answered by eighty-nine distinct constraints, guards and grants, each passing only if the one it names fired, and thirty-seven acceptances, twenty-nine of them run as the application role to prove it can still do its job.</p>
+
+<h2>Amendment record — revision 1.1</h2>
+<p>Revision 1.0's file held the hundred and forty-nine assertions its cover claimed, and on the day it was counted all passed — its fixtures are dated October 2026, inside its three months. They run unchanged. Every new refusal is checked to have one cause: the assertion drops the constraint it names and runs the statement again, which must then be accepted. Run against revision 1.0's schema, every E assertion fails except E02, a refusal revision 1.0 already made by the same constraint, and E21, a gate both revisions pass; the U assertions name revision 1.0's own rules and pass on both.</p>
+<table class="t tight">
+<tr><th style="width:10mm">#</th><th style="width:16mm">§</th><th>Change</th><th style="width:46mm">Source · proved by</th></tr>
+<tr><td class="c">1</td><td class="k">§10</td><td>The outbox admits <span class="mono">AuditRecorded</span> on <span class="mono">kalakar.platform.audit.v1</span>; the event-type and reservation-keying CHECKs decline its question; every key a whole display ID beginning 0–7.</td><td>DM-00 2.2 §15, §06; DM-17 §03 · E01–E06</td></tr>
+<tr><td class="c">2</td><td>§10 §11</td><td><span class="mono">processed_event</span> runs October 2026 to December 2027, the parent and every partition guarded <span class="mono">ALWAYS</span>.</td><td>DM-00 1.6 §15 · E07–E10</td></tr>
+<tr><td class="c">3</td><td>§05 §06 §09 §10</td><td>A fourth origin, <span class="mono">corporate_commitment</span>: held by a corporate order and no cart, citing the advance and no consumer order, born confirmed, never village-held, released on <span class="mono">CorporateOrderCancelled</span>.</td><td>Blueprint 1.1 amendment 27, F-09; DM-13 §07 · E11–E19, E22</td></tr>
+<tr><td class="c">4</td><td class="k">§05</td><td><span class="mono">reservation_transfer_moves</span> refused every reservation without a cart; it judges only a recorded transfer, and only a cart-held reservation records one.</td><td>Found by E11 · E11, E23</td></tr>
+<tr><td class="c">5</td><td class="k">§05</td><td>The reservation's display ID begins 0–7.</td><td>DM-00 2.2 §06 · E20</td></tr>
+<tr><td class="c">6</td><td class="k">§11</td><td>Gate 4 with the numbered pattern.</td><td>DM-00 2.3 §11 · E21</td></tr>
+<tr><td class="c">7</td><td class="k">§10</td><td>Readers as DM-18 §13 lists: + SVC-14 on <span class="mono">ReservationConfirmed</span>; − ENG-04 on <span class="mono">ConfidenceChanged</span>.</td><td>DM-18 §09, §13 · prose</td></tr>
+<tr><td class="c">8</td><td class="k">§13</td><td>Open item 5 answered; ENG-05 corrected to ENG-06.</td><td>DM-18 §11 · prose</td></tr>
+<tr><td class="c">9</td><td class="k">—</td><td>Twenty-six rules no assertion named, each now proved a sole cause; the audit itself shown a two-cause refusal, a wrong claim and an accepted statement, each recorded as a failure, and a right claim passing.</td><td>The coverage check · U01–U26, Z01–Z04</td></tr>
+</table>
+<div class="box"><div class="bt">After this revision</div>DM-11's errata are closed. What remains waits on others: the confidence weights (item 1), the sixty-day window against goods held on approval (item 2), how response latency reaches DM-05 (item 3) and the unlisting race (item 4, a DM-06 revision). Item 5 is closed.</div>
+</div>
+
+</html>

@@ -1,0 +1,981 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>Kalakar — DM-13 Corporate</title>
+
+<style>
+@page {
+  size: A4;
+  margin: 17mm 15mm 19mm 15mm;
+  @bottom-left { content: "KALAKAR · DM-13 CORPORATE"; font-family: 'DejaVu Sans'; font-size: 6.4pt; color: #8a8177; letter-spacing: 0.06em; }
+  @bottom-right { content: "Page " counter(page) " of " counter(pages); font-family: 'DejaVu Sans'; font-size: 6.4pt; color: #8a8177; }
+}
+@page cover { margin: 0; @bottom-left { content: none; } @bottom-right { content: none; } }
+* { box-sizing: border-box; }
+html, body { margin: 0; padding: 0; }
+body { font-family: 'DejaVu Sans', sans-serif; font-size: 8.6pt; line-height: 1.42; color: #211d18; }
+p { margin: 0 0 5.5pt 0; text-align: justify; }
+strong { font-weight: bold; }
+em { font-style: italic; }
+code, .mono { font-family: 'DejaVu Sans Mono', monospace; font-size: 7.6pt; }
+a { color: inherit; text-decoration: none; }
+
+/* Cover */
+.cover { page: cover; width: 210mm; height: 296mm; background: #201a14; color: #f3ede4; padding: 26mm 22mm; position: relative; }
+.cover .brand { font-size: 30pt; letter-spacing: 0.30em; font-weight: bold; margin-bottom: 3mm; }
+.cover .rule { height: 1.2pt; background: #a6431f; width: 42mm; margin: 6mm 0 10mm 0; }
+.cover h1 { font-size: 34pt; line-height: 1.12; margin: 0 0 8mm 0; font-weight: bold; }
+.cover .sub { font-size: 10.5pt; color: #cfc4b4; max-width: 130mm; line-height: 1.5; }
+.cover .meta { position: absolute; bottom: 24mm; left: 22mm; right: 22mm; }
+.cover .meta table { width: 100%; border-collapse: collapse; }
+.cover .meta td { border-top: 0.5pt solid #4a4036; padding: 3.4mm 2mm 0 0; font-size: 7.4pt; color: #cfc4b4; vertical-align: top; }
+.cover .meta .k { color: #9c9184; font-size: 6.4pt; letter-spacing: 0.14em; }
+.cover .stats { margin-top: 10mm; font-size: 9pt; color: #e8dfd2; letter-spacing: 0.02em; }
+
+/* Sections */
+.sec { page-break-before: always; }
+.snum { display: inline-block; font-size: 8pt; color: #a6431f; font-weight: bold; letter-spacing: 0.22em; margin-bottom: 1.5mm; }
+h1 { font-size: 17pt; margin: 0 0 2.5mm 0; line-height: 1.15; }
+.lede { font-size: 9.6pt; color: #5d564d; margin: 0 0 5mm 0; max-width: 165mm; line-height: 1.45; }
+h2 { font-size: 10.6pt; margin: 6.5mm 0 2.2mm 0; }
+h3 { font-size: 9pt; margin: 4.5mm 0 1.6mm 0; }
+.small { font-size: 7.4pt; color: #6d6558; }
+
+/* Tables */
+table.t { width: 100%; border-collapse: collapse; table-layout: fixed; word-wrap: break-word; margin: 2.5mm 0 4mm 0; page-break-inside: auto; }
+table.t th { background: #efe9df; font-size: 6.6pt; letter-spacing: 0.10em; text-align: left; padding: 1.9mm 2.2mm; border: 0.5pt solid #d5cdc0; text-transform: uppercase; color: #4c4437; }
+table.t td { font-size: 8.1pt; padding: 1.9mm 2.2mm; border: 0.5pt solid #d9d2c6; vertical-align: top; }
+table.t tr { page-break-inside: avoid; }
+table.t td.k { font-family: 'DejaVu Sans Mono', monospace; font-size: 7.3pt; white-space: nowrap; }
+table.t td.c { text-align: center; }
+.tight td { padding: 1.4mm 2mm; font-size: 7.8pt; }
+
+/* Callouts and boxes */
+.box { border: 0.6pt solid #d5cdc0; background: #faf7f1; padding: 3mm 3.5mm; margin: 3mm 0 4mm 0; page-break-inside: avoid; }
+.box .bt { font-size: 7pt; letter-spacing: 0.14em; color: #a6431f; font-weight: bold; text-transform: uppercase; margin-bottom: 1.2mm; }
+.rulebox { border-left: 2.2pt solid #a6431f; background: #f8f2ea; padding: 2.8mm 3.5mm; margin: 3mm 0 4mm 0; page-break-inside: avoid; }
+.rulebox .bt { font-size: 7pt; letter-spacing: 0.14em; color: #a6431f; font-weight: bold; text-transform: uppercase; margin-bottom: 1mm; }
+
+/* Figures */
+.fig { border: 0.6pt solid #d5cdc0; padding: 3mm; margin: 3mm 0 1.5mm 0; page-break-inside: avoid; background: #ffffff; }
+.figcap { font-size: 7pt; color: #6d6558; margin: 0 0 4mm 0; font-style: italic; }
+
+/* Service pages */
+.svc { border: 0.6pt solid #d5cdc0; margin: 0 0 3.5mm 0; page-break-inside: avoid; }
+.svc .hd { background: #efe9df; padding: 2mm 3mm; }
+.svc .hd .id { font-family: 'DejaVu Sans Mono', monospace; font-size: 7.6pt; color: #a6431f; font-weight: bold; }
+.svc .hd .nm { font-size: 10pt; font-weight: bold; margin-left: 2mm; }
+.svc .hd .dom { float: right; font-size: 6.4pt; letter-spacing: 0.14em; color: #6d6558; text-transform: uppercase; padding-top: 1mm; }
+.svc .bd { padding: 2.4mm 3mm; }
+.svc .row { margin-bottom: 1.6mm; }
+.svc .lbl { display: inline-block; width: 22mm; font-size: 6.4pt; letter-spacing: 0.12em; color: #a6431f; font-weight: bold; text-transform: uppercase; vertical-align: top; }
+.svc .val { display: inline-block; width: 150mm; font-size: 8pt; vertical-align: top; }
+
+/* Flow tables */
+table.flow { width: 100%; border-collapse: separate; border-spacing: 1.6mm 1.2mm; margin: 1mm 0 1mm 0; }
+table.flow th { font-size: 6.6pt; letter-spacing: 0.12em; text-transform: uppercase; color: #4c4437; border-bottom: 1pt solid #a6431f; padding: 0 0 1mm 0; text-align: center; width: 25%; }
+table.flow td { vertical-align: top; padding: 0; }
+.step { border: 0.6pt solid #cfc7ba; background: #faf7f1; padding: 1.7mm 2mm; text-align: center; page-break-inside: avoid; }
+.step .st { font-size: 7.7pt; font-weight: bold; line-height: 1.2; }
+.step .sd { font-size: 6.7pt; color: #6d6558; line-height: 1.25; margin-top: 0.6mm; }
+.step.hot { border-color: #a6431f; background: #f6e9df; }
+.flowwrap { page-break-inside: avoid; }
+
+/* State chains */
+.chain { font-family: 'DejaVu Sans Mono', monospace; font-size: 7.4pt; background: #faf7f1; border: 0.6pt solid #d5cdc0; padding: 2.6mm 3mm; margin: 2mm 0 3mm 0; line-height: 1.7; page-break-inside: avoid; }
+.chain b { color: #a6431f; }
+
+ul.ls { margin: 1.5mm 0 4mm 0; padding-left: 4.5mm; }
+ul.ls li { margin-bottom: 1.4mm; text-align: justify; }
+
+/* TOC */
+.toc td { border: none !important; padding: 1.15mm 1mm !important; font-size: 8.6pt; }
+.toc .n { font-family: 'DejaVu Sans Mono', monospace; color: #a6431f; width: 9mm; font-weight: bold; }
+.toc .pg { text-align: right; font-family: 'DejaVu Sans Mono', monospace; color: #6d6558; width: 10mm; }
+.toc .pg a::after { content: target-counter(attr(href), page); }
+.keep { page-break-inside: avoid; }
+
+
+pre.sql { font-family:'DejaVu Sans Mono', monospace; font-size:6.95pt; line-height:1.43;
+  background:#faf7f1; border:0.6pt solid #d5cdc0; padding:2.2mm 3mm 2.4mm 3mm;
+  margin:1.8mm 0 3mm 0; white-space:pre-wrap; color:#211d18; orphans:4; widows:4; }
+pre.sql .kw  { color:#a6431f; }
+pre.sql .cm  { color:#8a8177; font-style:italic; }
+pre.sql .cap { display:block; font-family:'DejaVu Sans'; font-size:6.4pt; letter-spacing:0.13em;
+  text-transform:uppercase; color:#a6431f; font-weight:bold; margin-bottom:1.6mm; }
+h2 { margin: 5.4mm 0 2mm 0; break-after: avoid; page-break-after: avoid; }
+h3 { font-size: 9pt; margin: 4mm 0 1.5mm 0; break-after: avoid; page-break-after: avoid; }
+.figcap { break-before: avoid; page-break-before: avoid; }
+
+</style>
+<div class="cover">
+  <div class="brand">KALAKAR</div>
+  <div style="font-size:7.6pt; letter-spacing:0.30em; color:#b8ac9c;">HANDMADE OBJECTS FROM INDIA'S CRAFT TRADITIONS</div>
+  <div class="rule"></div>
+  <h1>Corporate</h1>
+  <div class="sub">SVC-14. A hundred and fifty hampers sold as an allocation plan, never as a quantity on a product. Accounts that are companies and never people, quotes revised by a chain no offer can be rewritten in, an order that is exactly the version the buyer accepted, a plan whose counts must add up to the bill of materials, boxes that hold named objects confirmed by DM-11, lots that outlive the festival, dispatches that deliver only on evidence, and an impact report that may say "rupees paid" only once they have fallen due.</div>
+  <div class="stats">13 sections &nbsp;·&nbsp; 21 tables &nbsp;·&nbsp; 7 events published on 1 topic &nbsp;·&nbsp; every DDL block executed against PostgreSQL&nbsp;16 &nbsp;·&nbsp; 385 behavioural assertions, all passing</div>
+  <div style="margin-top:3mm; font-size:7.4pt; color:#b8ac9c; letter-spacing:0.02em;">Revision 1.1 — the errata: the dedup table, whose three months were typed by hand and ran out on 1 January 2027, runs to December 2027; the outbox writes this service's own <span class="mono">AuditRecorded</span>, keyed by IDs that decode; an earmark cites the stock movements that hold and release its lot; a quote version pins the volume tiers it was priced under; and an order cannot be confirmed on its own deadline. Five listings the 1.0 render had lost are restored. Recorded in §13.</div>
+  <div class="meta">
+    <table>
+      <tr>
+        <td style="width:25%"><div class="k">DOCUMENT</div>DM-13 · Corporate</td>
+        <td style="width:25%"><div class="k">STATUS</div>Final — locked for build · v1.1</td>
+        <td style="width:25%"><div class="k">DATE</div>October 2026 · rev. November 2026</td>
+        <td style="width:25%"><div class="k">CLASSIFICATION</div>Internal — confidential</td>
+      </tr>
+      <tr>
+        <td colspan="4"><div class="k">GOVERNED BY</div>System Blueprint — D-05's item-level inventory, D-24's self-serve ceiling, D-25's no-exceptions hub transit, D-28's shipment separate from order with multi-address deferred with schema readiness, D-31a's revenue at transfer of control, D-33's B2B series, §05's corporate bulk and hampers, §09's topic map, §10's catalogue entry for SVC-14, §11's ENG-02, §13's corporate permission group, §15's corporate advance and accounts 2100, 4100 and 4200, §17's retention schedule, §18's balance-on-dispatch control, and flow F-09. Instantiates DM-11 §09's binding, DM-12's allocation and promise-chain patterns, and DM-00 Foundations &amp; Conventions <b>revision 1.8</b>, shipped alongside this document; revision 1.1 instantiates <b>revision 2.4</b>, with DM-17 §03 for the audit event, DM-09 revision 1.1 for the lot commitment, DM-14 §08 for the volume tiers, and DM-18 §07, §11, §13 and §15 for the deadline, the production run's commission and every consumer list.</td>
+      </tr>
+    </table>
+  </div>
+</div>
+
+<div class="sec" id="toc">
+<div class="snum">0 0</div>
+<h1>Contents</h1>
+<p class="lede">Thirteen sections. Sections 01–02 fix what SVC-14 is and the one decision that shapes everything else; 03–05 specify the reference data, the accounts and hampers, and the quote; 06–09 specify the order, the plan that turns a count into objects, dispatch and the impact report; 10–13 close on events, access control, volume and what remains open.</p>
+<table class="t toc">
+<tr><td class="n">01</td><td>Purpose: a deal, a plan, and the proof</td><td class="pg"><a href="#s01"></a></td></tr>
+<tr><td class="n">02</td><td>What is deliberately not here — and why a corporate order is not an order</td><td class="pg"><a href="#s02"></a></td></tr>
+<tr><td class="n">03</td><td>Machines as data, and a ceiling with no figure</td><td class="pg"><a href="#s03"></a></td></tr>
+<tr><td class="n">04</td><td>Accounts, contacts, sites, hampers and sample kits</td><td class="pg"><a href="#s04"></a></td></tr>
+<tr><td class="n">05</td><td>Quotes: an offer shown is never altered</td><td class="pg"><a href="#s05"></a></td></tr>
+<tr><td class="n">06</td><td>The corporate order: exactly the version accepted</td><td class="pg"><a href="#s06"></a></td></tr>
+<tr><td class="n">07</td><td>From a count to named objects: plan, boxes, allocation, lots</td><td class="pg"><a href="#s07"></a></td></tr>
+<tr><td class="n">08</td><td>Dispatch, delivery, and the events nobody publishes</td><td class="pg"><a href="#s08"></a></td></tr>
+<tr><td class="n">09</td><td>The impact report: a claim checked against its evidence</td><td class="pg"><a href="#s09"></a></td></tr>
+<tr><td class="n">10</td><td>Events, and what this service consumes</td><td class="pg"><a href="#s10"></a></td></tr>
+<tr><td class="n">11</td><td>Access control, isolation, migration and gates</td><td class="pg"><a href="#s11"></a></td></tr>
+<tr><td class="n">12</td><td>Volume and failure modes</td><td class="pg"><a href="#s12"></a></td></tr>
+<tr><td class="n">13</td><td>Open items, amendments and errata</td><td class="pg"><a href="#s13"></a></td></tr>
+</table>
+
+<h2>The table register</h2>
+<table class="t tight">
+<tr><th style="width:16mm">Ref</th><th style="width:42mm">Table</th><th style="width:36mm">Shape</th><th style="width:9mm">§</th><th>What it is</th></tr>
+<tr><td class="k">T-13.01</td><td class="k">corporate_transition</td><td>Reference · seeded</td><td class="c">03</td><td>Five machines, 27 edges. The app reads them and cannot add one</td></tr>
+<tr><td class="k">T-13.02</td><td class="k">rule_version</td><td>DM-00 §19 primitive</td><td class="c">03</td><td>The self-serve ceiling. Ships with no version</td></tr>
+<tr><td class="k">T-13.03</td><td class="k">corporate_account</td><td>Mutable · strong</td><td class="c">04</td><td>A company, never a person, and where it sits in the pipeline</td></tr>
+<tr><td class="k">T-13.04</td><td class="k">corporate_contact</td><td>Mutable · column-granted</td><td class="c">04</td><td>Three vault tokens and a blind index</td></tr>
+<tr><td class="k">T-13.05</td><td class="k">corporate_site</td><td>Mutable · column-granted</td><td class="c">04</td><td>Where hampers go, and whose GSTIN the invoice carries</td></tr>
+<tr><td class="k">T-13.06</td><td class="k">hamper_definition</td><td>Mutable · frozen by guard</td><td class="c">04</td><td>A tier, a packing spec, a brand. Frozen once active</td></tr>
+<tr><td class="k">T-13.07</td><td class="k">hamper_component</td><td>Mutable · frozen by guard</td><td class="c">04</td><td>The BOM: a coefficient per hamper, never a stock count</td></tr>
+<tr><td class="k">T-13.08</td><td class="k">sample_kit</td><td>Mutable · state machine</td><td class="c">04</td><td>What a prospect was sent, and what came of it</td></tr>
+<tr><td class="k">T-13.09</td><td class="k">quote</td><td>Mutable · state machine</td><td class="c">05</td><td>The deal under negotiation, display ID <span class="mono">quote_</span></td></tr>
+<tr><td class="k">T-13.10</td><td class="k">quote_version</td><td>Mutable · frozen by guard</td><td class="c">05</td><td>Every offer shown, as a chain that cannot skip</td></tr>
+<tr><td class="k">T-13.11</td><td class="k">purchase_order</td><td>Mutable · column-granted</td><td class="c">05</td><td>The buyer's document, by the buyer's own number</td></tr>
+<tr><td class="k">T-13.12</td><td class="k">corporate_order</td><td>Mutable · state machine</td><td class="c">06</td><td>The accepted version, pinned, with its advance and balance</td></tr>
+<tr><td class="k">T-13.13</td><td class="k">plan_line</td><td>Mutable · commit-checked</td><td class="c">07</td><td>Where each component comes from, in counts that must add up</td></tr>
+<tr><td class="k">T-13.14</td><td class="k">hamper_unit</td><td>Mutable · set-once</td><td class="c">07</td><td>One box, one packing record</td></tr>
+<tr><td class="k">T-13.15</td><td class="k">corporate_allocation</td><td>Mutable · state machine</td><td class="c">07</td><td>One named object in one box, binding DM-11's pair</td></tr>
+<tr><td class="k">T-13.16</td><td class="k">supply_commitment</td><td>Mutable · release once</td><td class="c">07</td><td>Lots earmarked at confirmation, that outlive the deadline</td></tr>
+<tr><td class="k">T-13.17</td><td class="k">corporate_delivery</td><td>Mutable · forward-only</td><td class="c">08</td><td>A dispatch to the buyer, delivered only on evidence</td></tr>
+<tr><td class="k">T-13.18</td><td class="k">delivery_unit</td><td>Mutable · pinned membership</td><td class="c">08</td><td>Which boxes travel, carrying the dispatch's state</td></tr>
+<tr><td class="k">T-13.19</td><td class="k">impact_report</td><td>Mutable · frozen by guard</td><td class="c">09</td><td>Counts and rupees told to a buyer, checked at issue</td></tr>
+<tr><td class="k">T-13.20</td><td class="k">outbox</td><td>DM-00 §15 primitive</td><td class="c">10</td><td>One topic, seven events, keyed by quote or order; and its own audit event</td></tr>
+<tr><td class="k">T-13.21</td><td class="k">processed_event</td><td>DM-00 §15, rev. 1.6</td><td class="c">10</td><td>Partitioned by the event's own time, so dedup is real; to December 2027</td></tr>
+</table>
+</div>
+
+<div class="sec" id="s01">
+<div class="snum">0 1</div>
+<h1>Purpose: a deal, a plan, and the proof</h1>
+<p class="lede">Blueprint §10 gives Corporate its own service for a reason about the shape of the work, not about load: a different sales motion, data model, lead time, payment terms and fulfilment path.</p>
+
+<div class="svc">
+  <div class="hd"><span class="id">SVC-14</span><span class="nm">Corporate</span><span class="dom">DEMAND · POSTGRESQL · STRONG — REFUSE</span></div>
+  <div class="bd">
+    <div class="row"><span class="lbl">Owns</span><span class="val">Accounts, contacts, leads, outreach stages, sample-kit tracking, hamper definitions and BOMs (craft components + SupplyItems + packaging spec), price tiers, quotes with versions, purchase orders, branding specifications, contract terms, impact report records.</span></div>
+    <div class="row"><span class="lbl">Does</span><span class="val">Outbound CRM. Festival calendar with reminders computed backwards from the season. Hamper configuration with live pricing from ENG-03. Three tiers. Quote versioning. Bulk stock commitment resolving BOMs into allocation plans (§05) so a deadline is never promised against stock that does not exist. Self-serve below the configurable ceiling (D-24). Impact report assembly from provenance data.</span></div>
+    <div class="row"><span class="lbl">Topic</span><span class="val"><span class="mono">kalakar.demand.corporate.v1</span> — QuoteRequested · QuoteApproved · CorporateOrderConfirmed · ComponentsCommitted · ImpactReportGenerated, and two this document adds (§08)</span></div>
+  </div>
+</div>
+
+<p>A company orders a hundred and fifty Diwali hampers for its staff, each holding a brass bell, two Kangra miniature cards and a tin of Kangra tea, branded with its logo, wanted by 20 November. Blueprint §05 is precise about what that is: <em>an allocation plan, not a quantity on a product</em>. The bells may come from hub stock, from a sibling set as its members are made, or from a production run split across three makers; the tea comes from lots with expiry dates. Every bell is still a unique object with its own maker, payout and provenance chain, and the buyer's due diligence — which blueprint §10 says is exactly what Hub Operations' records exist to survive — will ask to see them. So this service holds four things that a consumer order does not: a negotiation that produces several offers, a plan that turns counts into sources, boxes that turn sources into named objects, and a report that turns those objects back into a story the buyer can tell its own employees.</p>
+
+<div class="rulebox"><div class="bt">The generating rule for this service</div>A count is allowed to exist only on the way to becoming objects, and <b>every count here must agree with the rows it became</b>. One hundred and fifty hampers become exactly one hundred and fifty boxes. Two cards per hamper become exactly three hundred planned cards, drawn from sources that sum to that, and then exactly two confirmed objects in every box. A report that says six objects counts six delivered ones. Where a CHECK cannot see the rows, a commit-time trigger counts them; where a number is copied from elsewhere, a composite foreign key pins it so the copy cannot drift.</div>
+
+<h2>Four claims this schema has to make checkable</h2>
+<table class="t">
+<tr><th style="width:42mm">Claim</th><th style="width:46mm">Made enforceable by</th><th>Failure it prevents</th></tr>
+<tr><td><b>A deadline is never promised against stock that does not exist</b></td><td>Pieces are committed only after the advance and only once at the hub; lots must outlive the deadline (§07)</td><td>Blueprint §05 and F-09: "corporate stock is never village-held". A festival deadline promised against a bell still in a village loses the account permanently.</td></tr>
+<tr><td><b>The order is what the buyer accepted</b></td><td>Count, total, deadline and BOM pinned by a seven-column foreign key to the accepted version (§06)</td><td>A re-quote that lowered the price but left the order on the old total, or an order on a version the buyer never accepted.</td></tr>
+<tr><td><b>A hamper of named objects</b></td><td>A commit-time check that every box holds its BOM in confirmed allocations before assembly (§07)</td><td>A box packed with two cards where the BOM says two, one of which was released back to the catalogue last week.</td></tr>
+<tr><td><b>An impact report is true</b></td><td>The piece count is recomputed at issue; issue waits until the payout promise has fallen due (§09)</td><td>A buyer's sustainability report quoting makers and rupees the platform cannot stand behind.</td></tr>
+</table>
+</div>
+
+<div class="sec" id="s02">
+<div class="snum">0 2</div>
+<h1>What is deliberately not here — and why a corporate order is not an order</h1>
+<p class="lede">One decision shapes this document more than any other, and it was open when DM-12 shipped: whether a corporate order is DM-12's <span class="mono">customer_order</span> with a buyer kind, or its own record.</p>
+
+<h2>The decision</h2>
+<p>DM-00 §12's test for one entity or two is lifetime, posture and readers. A consumer order lives from a cart to a return window; a corporate order lives from an accepted quote through an advance, weeks of sourcing, assembly, a balance and an impact report. A consumer order is paid once by gateway capture before anything happens; a corporate order is paid twice, on terms that may extend credit. A consumer order's readers are the buyer and the saga; a corporate order's are a procurement team, a finance team and an auditor. All three differ. And blueprint §10 states the answer outright in SVC-14's own entry: forcing corporate into consumer Order "would distort both". The blueprint settles it, so this document takes it: <span class="mono">corporate_order</span> is a record here, DM-12 needs no revision, and <span class="mono">customer_order</span> keeps every guarantee it was built with — a cart, a promise revision 1, a single capture.</p>
+<p>What a corporate order still shares with a consumer one is the object-level machinery, and that is reused rather than re-decided. An allocation binds DM-11's <span class="mono">(reservation_id, piece_id)</span> pair (DM-11 §09), is replaced rather than re-pointed on substitution (DM-12 §05), and is live in at most one place at a time. A quote version is DM-12's promise chain. A dispatch is DM-12's shipment, forward-only, delivered only on evidence, with its single destination as one droppable foreign key (D-28). Two consequences need upstream changes, and both are recorded rather than worked around: DM-11's reservation can only be held by a cart (§07), and nothing on blueprint §09's corporate topic says that a corporate order was delivered or cancelled (§08).</p>
+
+<h2>What a reader will expect and not find</h2>
+<table class="t">
+<tr><th style="width:42mm">Not here</th><th style="width:30mm">Where it lives</th><th>Why</th></tr>
+<tr><td>Whether a piece is reserved or sold</td><td>DM-11, SVC-08</td><td>DM-00 §12 rule 1. A corporate allocation cites a reservation and waits for its confirmation, exactly as DM-12's does.</td></tr>
+<tr><td>A lot's stock, and its issue</td><td>DM-09, SVC-12</td><td>The stock ledger is the only writer of a count (DM-09 §08). This service earmarks lots (§07) and never decrements one.</td></tr>
+<tr><td>Saga state and escalations</td><td>ENG-02, DM-18</td><td>The corporate engine is long-running and human-in-the-loop. This service stores the escalation trigger date the engine computed backwards from the deadline, and the outcomes a buyer can see.</td></tr>
+<tr><td>Prices and margins</td><td>ENG-03</td><td>A quote version stores the price ENG-03 produced and the rule reference it was produced under; it never computes one.</td></tr>
+<tr><td>Volume discount tiers</td><td>DM-14, SVC-19</td><td>Blueprint §10 gives corporate volume tiers to Campaign. "Three tiers" here are hamper tiers — three price points of a hamper — not discounts.</td></tr>
+<tr><td>Invoices and payments</td><td>DM-04, SVC-10</td><td>This service assembles B2B invoice data — the GSTIN, the PO number, the amounts — and stores the capture events that made its states money states.</td></tr>
+<tr><td>The carrier's consignment</td><td>DM-08 §10, SVC-11</td><td>DM-08's split: the customer-facing dispatch is the owning service's, the carrier's record is SVC-11's (§08).</td></tr>
+<tr><td>Provenance itself</td><td>DM-07, SVC-04</td><td>DM-07 §05's two impact indexes serve the report's reads. The report here stores what was counted and when, never the chain.</td></tr>
+<tr><td>The festival calendar</td><td>ENG-02, then DM-14</td><td>Blueprint §10 names the reminders under "Does", not under "Owns"; festival dates are Campaign's schedules. What this service holds is the deadline on each quote and the trigger date on each order.</td></tr>
+</table>
+</div>
+
+<div class="sec" id="s03">
+<div class="snum">0 3</div>
+<h1>Machines as data, and a ceiling with no figure</h1>
+<p class="lede">Two reference tables. One holds every legal move of five machines; the other holds the one rule that lets a quote approve itself, and it ships empty.</p>
+
+<h2>T-13.01 · <span class="mono">corporate_transition</span></h2>
+<p>DM-06's pattern and DM-11's: a state machine the obeying service could widen at runtime is not a state machine. The quote, the order, the allocation, the dispatch and the sample kit each keep their edges here, keyed by machine, and one helper, <span class="mono">app.assert_edge</span>, answers for all five guards. An unlisted move is refused as <span class="mono">KLK.&lt;MACHINE&gt;_TRANSITION</span>; any move out of a state with no outgoing edge is <span class="mono">KLK.&lt;MACHINE&gt;_TERMINAL</span>, so "terminal" is a fact the table derives rather than a list a guard has to remember. The app reads the table and cannot write it (G01).</p>
+<div class="keep"><pre class="sql"><span class="cap">app.corporate_transition and the one edge check every guard uses</span><span class="kw">CREATE</span> <span class="kw">TABLE</span> app.corporate_transition (
+  machine     <span class="kw">text</span> <span class="kw">COLLATE</span> "C" <span class="kw">NOT NULL</span>,
+  from_state  <span class="kw">text</span> <span class="kw">COLLATE</span> "C" <span class="kw">NOT NULL</span>,
+  to_state    <span class="kw">text</span> <span class="kw">COLLATE</span> "C" <span class="kw">NOT NULL</span>,
+  <span class="kw">CONSTRAINT</span> corporate_transition_pk <span class="kw">PRIMARY KEY</span> (machine, from_state, to_state),
+  <span class="kw">CONSTRAINT</span> corporate_transition_machine <span class="kw">CHECK</span> (machine <span class="kw">IN</span> (<span class="cm">'quote'</span>,
+    <span class="cm">'corporate_order'</span>, <span class="cm">'corporate_allocation'</span>, <span class="cm">'corporate_delivery'</span>, <span class="cm">'sample_kit'</span>)),
+  <span class="kw">CONSTRAINT</span> corporate_transition_not_a_loop <span class="kw">CHECK</span> (from_state &lt;&gt; to_state)</pre></div>
+<div class="keep"><pre class="sql"><span class="cap">app.assert_edge — terminal is derived, never listed</span><span class="kw">CREATE</span> <span class="kw">FUNCTION</span> app.assert_edge(p_machine <span class="kw">text</span>, p_from <span class="kw">text</span>, p_to <span class="kw">text</span>, p_ref <span class="kw">text</span>)
+<span class="kw">RETURNS</span> void <span class="kw">LANGUAGE</span> <span class="kw">plpgsql</span> STABLE <span class="kw">AS</span> $$
+<span class="kw">BEGIN</span>
+  <span class="kw">IF</span> p_from = p_to <span class="kw">THEN</span> <span class="kw">RETURN</span>; <span class="kw">END</span> <span class="kw">IF</span>;
+  <span class="kw">IF</span> <span class="kw">NOT</span> <span class="kw">EXISTS</span> (<span class="kw">SELECT</span> 1 <span class="kw">FROM</span> app.corporate_transition t
+                  <span class="kw">WHERE</span> t.machine = p_machine <span class="kw">AND</span> t.from_state = p_from) <span class="kw">THEN</span>
+    <span class="kw">RAISE</span> <span class="kw">EXCEPTION</span> <span class="cm">'KLK.%_TERMINAL: % is %'</span>, upper(p_machine), p_ref, p_from;
+  <span class="kw">END</span> <span class="kw">IF</span>;
+  <span class="kw">IF</span> <span class="kw">NOT</span> <span class="kw">EXISTS</span> (<span class="kw">SELECT</span> 1 <span class="kw">FROM</span> app.corporate_transition t
+                  <span class="kw">WHERE</span> t.machine = p_machine <span class="kw">AND</span> t.from_state = p_from
+                    <span class="kw">AND</span> t.to_state = p_to) <span class="kw">THEN</span>
+    <span class="kw">RAISE</span> <span class="kw">EXCEPTION</span> <span class="cm">'KLK.%_TRANSITION: % -&gt; % for %'</span>,
+      upper(p_machine), p_from, p_to, p_ref;
+  <span class="kw">END</span> <span class="kw">IF</span>;
+<span class="kw">END</span> $$;</pre></div>
+
+<h2>T-13.02 · <span class="mono">rule_version</span> — <span class="mono">corporate.self_serve_ceiling</span></h2>
+<p>D-24: corporate self-serve is "auto-approved under the ceiling, ops-reviewed above it, account attribution recorded either way. The ceiling is a setting." A setting that governs a past decision — this quote was approved without a human because its total was under the ceiling in force when it was issued — is pinned, not read live (DM-00 §19). So the ceiling is DM-00 §19's primitive, instantiated verbatim, with this service's namespace CHECK (V20, which refuses <span class="mono">qc.checklist.kangra</span> exactly as DM-08 does) and a body CHECK that the figure is a whole-rupee amount carried as a string, the wire form of money (V21, V22).</p>
+<div class="keep"><pre class="sql"><span class="cap">app.rule_version — the local clauses</span>  <span class="cm">-- Local: this service's namespace, and the one body shape it reads.</span>
+  <span class="kw">CONSTRAINT</span> rule_version_namespace <span class="kw">CHECK</span> (rule_set = <span class="cm">'corporate.self_serve_ceiling'</span>),
+  <span class="kw">CONSTRAINT</span> rule_version_ceiling_body <span class="kw">CHECK</span> (
+    jsonb_typeof(body -&gt; <span class="cm">'ceiling_minor'</span>) = <span class="cm">'string'</span>
+    <span class="kw">AND</span> (body -&gt;&gt; <span class="cm">'ceiling_minor'</span>) ~ <span class="cm">'^[1-9][0-9]*00$'</span>)</pre></div>
+<div class="rulebox"><div class="bt">No version is seeded</div>D-24 names a ceiling and gives no figure, and no other source does. A seeded number would be an invented threshold that reads as policy. The consequence is the safe direction: until an approved version exists, no quote can satisfy <span class="mono">quote_version_auto_cites_ceiling</span>, so <b>every quote is ops-reviewed</b>. Turning self-serve on is a row inserted by an operator under dual approval, not a migration (V24 proves the path end to end once one exists). DM-00 revision 1.8 adds the rule set to §19's register.</div>
+</div>
+
+<div class="sec" id="s04">
+<div class="snum">0 4</div>
+<h1>Accounts, contacts, sites, hampers and sample kits</h1>
+<p class="lede">The outbound CRM's records, and the bill of materials. Small tables, each carrying one rule that a well-meaning shortcut would break.</p>
+
+<h2>T-13.03 · <span class="mono">corporate_account</span></h2>
+<table class="t tight">
+<tr><th style="width:44mm">Field</th><th style="width:23mm">Type</th><th style="width:14mm">Null</th><th>Meaning</th></tr>
+<tr><td><span class="mono">corporate_account_id · account_ref</span></td><td>uuid · text C</td><td class="c">no</td><td>UUIDv7 and the <span class="mono">corp_</span> display ID (DM-00 §06), whose first symbol is 0–7 so that it decodes to a UUID (revision 1.1, R16).</td></tr>
+<tr><td class="k">legal_name</td><td>text ICU</td><td class="c">no</td><td>The company's registered name, collated <span class="mono">en-IN-x-icu</span> per DM-00 §10's register entry for this column. Not personal data, because v1 holds no person as an account (below).</td></tr>
+<tr><td class="k">entity_kind</td><td>text C</td><td class="c">no</td><td>Company, LLP, partnership, trust, society, government — and proprietorship, named only to be refused.</td></tr>
+<tr><td class="k">pipeline_stage</td><td>text C</td><td class="c">no</td><td>Outreach stage, lead to customer, dormant or lost. Default <span class="mono">lead</span>, a true initial state.</td></tr>
+<tr><td class="k">owner_principal_id</td><td>uuid</td><td class="c">no</td><td>The salesperson. Cross-service ref → SVC-01, no FK.</td></tr>
+<tr><td class="k">is_synthetic · created_at</td><td>boolean · tstz</td><td class="c">no</td><td>DM-00 §08 provenance columns.</td></tr>
+</table>
+<div class="keep"><pre class="sql"><span class="cap">app.corporate_account — a company, never a person (v1)</span>  <span class="kw">CONSTRAINT</span> corporate_account_entity_kind <span class="kw">CHECK</span> (entity_kind <span class="kw">IN</span> (<span class="cm">'company'</span>, <span class="cm">'llp'</span>,
+    <span class="cm">'partnership'</span>, <span class="cm">'trust'</span>, <span class="cm">'society'</span>, <span class="cm">'government'</span>, <span class="cm">'proprietorship'</span>)),
+  <span class="cm">-- A sole proprietor's legal name is a person's name. v1 does not hold one in</span>
+  <span class="cm">-- the clear; admitting them is a vault-token column and this CHECK dropped.</span>
+  <span class="kw">CONSTRAINT</span> corporate_account_not_a_person_v1
+    <span class="kw">CHECK</span> (entity_kind &lt;&gt; <span class="cm">'proprietorship'</span>),
+  <span class="cm">-- Outreach stages, not a machine: a lost lead is legitimately re-approached.</span>
+  <span class="kw">CONSTRAINT</span> corporate_account_stage <span class="kw">CHECK</span> (pipeline_stage <span class="kw">IN</span> (<span class="cm">'lead'</span>, <span class="cm">'contacted'</span>,</pre></div>
+<p>A sole proprietor's legal name is a person's name, and DM-01 already classifies the GSTIN of an individual as personal data held only in the vault. A company's name and registration are not. Rather than carry both classes in one column — and leave a privacy guarantee depending on which rows a reader happens to look at — v1 refuses the individual (A03) and the column stays plain. Admitting proprietors later is a vault-token column and this one CHECK dropped, D-28's readiness pattern applied to privacy. The outreach stage is deliberately not a machine: a lead marked lost is legitimately approached again next season, and a guard that forbade it would simply be routed around. The vocabulary is still closed (A05).</p>
+
+<h2>T-13.04 · <span class="mono">corporate_contact</span> and T-13.05 · <span class="mono">corporate_site</span></h2>
+<p>A contact is three vault tokens — name, email, phone — and the vault's blind index over the email, so a returning procurement manager is recognised without anything in this database being readable (DM-00 §14). The blind index is unique per account through a partial index that ignores nulls, because erasure clears it (A08). Tokens are immutable by grant: the app may update the principal, the blind index, the role and the status, and nothing else (A10, A11), because a correction happens in the vault and the token does not change (blueprint §17). DM-01 already lists <span class="mono">corporate_contact</span> as a subject type, so no vault change is needed.</p>
+<div class="keep"><pre class="sql"><span class="cap">app.corporate_site — whose GSTIN the invoice carries</span>  <span class="kw">CONSTRAINT</span> corporate_site_gstin_format <span class="kw">CHECK</span> (gstin <span class="kw">IS</span> <span class="kw">NULL</span>
+    <span class="kw">OR</span> gstin ~ <span class="cm">'^(0[1-9]|[12][0-9]|3[0-8])[A-Z]{5}[0-9]{4}[A-Z][0-9A-Z]{3}$'</span>),
+  <span class="kw">CONSTRAINT</span> corporate_site_gstin_checksum <span class="kw">CHECK</span> (app.gstin_checksum_ok(gstin)),
+  <span class="cm">-- A registration belongs to one state; a site in Haryana bills a 06 GSTIN.</span>
+  <span class="kw">CONSTRAINT</span> corporate_site_gstin_in_state
+    <span class="kw">CHECK</span> (gstin <span class="kw">IS</span> <span class="kw">NULL</span> <span class="kw">OR</span> left(gstin, 2) = state_code),
+  <span class="cm">-- Characters 3–12 are a PAN, and a P in its fourth place is an individual.</span>
+  <span class="kw">CONSTRAINT</span> corporate_site_gstin_not_a_person_v1
+    <span class="kw">CHECK</span> (gstin <span class="kw">IS</span> <span class="kw">NULL</span> <span class="kw">OR</span> substr(gstin, 6, 1) &lt;&gt; <span class="cm">'P'</span>),
+  <span class="kw">CONSTRAINT</span> corporate_site_status <span class="kw">CHECK</span> (status <span class="kw">IN</span> (<span class="cm">'active'</span>, <span class="cm">'retired'</span>))</pre></div>
+<p>A site is DM-12's address made corporate: a token for the lines, a pincode and a GST state code in the clear because they are postal areas, and a GSTIN, which is a company's registration and not a person's. Four constraints hold the GSTIN, and they are written so that one input has one refusal. The format CHECK owns shape — fifteen characters, a state code from 01 to 38, a PAN, an entity digit (S01). <span class="mono">app.gstin_checksum_ok</span> owns DM-00 §05's check digit, and declines any string of the wrong shape, returning true, so that a lowercase GSTIN is answered by the format CHECK rather than by a checksum that would otherwise refuse everything and leave the format message unreachable — DM-07's checksum lesson (S02). It was validated against a published GSTIN before any fixture was written. A registration belongs to one state, so its first two digits must be the site's state code (S03). And characters three to twelve are a PAN whose fourth letter names the holder type: <span class="mono">P</span> is an individual, so a GSTIN with <span class="mono">P</span> in the sixth position is refused in v1 for the same reason as the proprietorship (S04). Fixture GSTINs are generated with their real check digits; none is typed by hand.</p>
+<table class="t tight">
+<tr><td class="k" style="width:34mm">6 · Indexes</td><td><span class="mono">corporate_account_pipeline</span> — the pipeline list by stage, in name order. <span class="mono">corporate_contact_email_once</span> — is this person already a contact here?</td></tr>
+<tr><td class="k">8 · Privacy</td><td>Contacts: <span class="mono">_token</span> and <span class="mono">_bidx_v1</span> only. Sites: one token; pincode and state code are areas. Accounts and GSTINs: not personal, by the two v1 CHECKs.</td></tr>
+<tr><td class="k">9 · Retention</td><td>Contacts and site tokens: <span class="mono">shred_tokens</span> on the principal's erasure, or three years after the account's last order closes (blueprint §17's order class). Accounts: <span class="mono">retain</span> while any order references them.</td></tr>
+<tr><td class="k">7 · 10 · 11</td><td>No machine: the stage is free and the status is a flag. No events: blueprint §09's topic carries none about accounts. Example: §06.</td></tr>
+</table>
+
+<h2>T-13.06 · <span class="mono">hamper_definition</span> and T-13.07 · <span class="mono">hamper_component</span></h2>
+<p>A definition is one hamper as a buyer configures it: a tier, a title, a packing specification (a pinned <span class="mono">packing.spec</span> version in SVC-12, which already owns packaging and issues it by lot), a logo asset and the company's card copy. Blueprint §10 says "three tiers" and names none of them, so a tier is a number from one to three (H01) and a name is a label in the portal, not a value in the schema. Packaging is not a component: it is what the packing spec issues for the box.</p>
+<div class="keep"><pre class="sql"><span class="cap">app.hamper_component — a coefficient, never a stock count</span><span class="kw">CREATE</span> <span class="kw">TABLE</span> app.hamper_component (
+  hamper_component_id  <span class="kw">uuid</span>        <span class="kw">NOT NULL</span>,
+  hamper_definition_id <span class="kw">uuid</span>        <span class="kw">NOT NULL</span>,
+  component_no         <span class="kw">integer</span>     <span class="kw">NOT NULL</span>,
+  component_kind       <span class="kw">text</span>        <span class="kw">COLLATE</span> "C" <span class="kw">NOT NULL</span>,
+  craft_id             <span class="kw">uuid</span>        <span class="kw">NULL</span>,      <span class="cm">-- cross-service → SVC-05, no FK</span>
+  sibling_set_id       <span class="kw">uuid</span>        <span class="kw">NULL</span>,      <span class="cm">-- cross-service → SVC-03, no FK</span>
+  supply_item_id       <span class="kw">uuid</span>        <span class="kw">NULL</span>,      <span class="cm">-- cross-service → SVC-12, no FK</span>
+  description          <span class="kw">text</span>        <span class="kw">NOT NULL</span>,
+  units_per_hamper     <span class="kw">integer</span>     <span class="kw">NOT NULL</span>,
+  <span class="kw">CONSTRAINT</span> hamper_component_pk <span class="kw">PRIMARY KEY</span> (hamper_component_id),
+  <span class="kw">CONSTRAINT</span> hamper_component_no_uq <span class="kw">UNIQUE</span> (hamper_definition_id, component_no),
+  <span class="kw">CONSTRAINT</span> hamper_component_kind_pin_uq
+    <span class="kw">UNIQUE</span> (hamper_component_id, hamper_definition_id, component_kind),
+  <span class="kw">CONSTRAINT</span> hamper_component_definition_fk <span class="kw">FOREIGN KEY</span> (hamper_definition_id)
+    <span class="kw">REFERENCES</span> app.hamper_definition (hamper_definition_id),
+  <span class="kw">CONSTRAINT</span> hamper_component_kind <span class="kw">CHECK</span> (component_kind <span class="kw">IN</span> (<span class="cm">'craft'</span>, <span class="cm">'supply'</span>)),
+  <span class="cm">-- D-05: a craft component names a craft and resolves to pieces; a supply</span>
+  <span class="cm">-- component names a SupplyItem and resolves to lots. Never both.</span>
+  <span class="kw">CONSTRAINT</span> hamper_component_craft_shape <span class="kw">CHECK</span> (component_kind &lt;&gt; <span class="cm">'craft'</span>
+    <span class="kw">OR</span> (craft_id <span class="kw">IS</span> <span class="kw">NOT NULL</span> <span class="kw">AND</span> supply_item_id <span class="kw">IS</span> <span class="kw">NULL</span>)),
+  <span class="kw">CONSTRAINT</span> hamper_component_supply_shape <span class="kw">CHECK</span> (component_kind &lt;&gt; <span class="cm">'supply'</span>
+    <span class="kw">OR</span> (supply_item_id <span class="kw">IS</span> <span class="kw">NOT NULL</span> <span class="kw">AND</span> craft_id <span class="kw">IS</span> <span class="kw">NULL</span> <span class="kw">AND</span> sibling_set_id <span class="kw">IS</span> <span class="kw">NULL</span>)),
+  <span class="kw">CONSTRAINT</span> hamper_component_no_positive <span class="kw">CHECK</span> (component_no &gt;= 1),
+  <span class="kw">CONSTRAINT</span> hamper_component_units_positive <span class="kw">CHECK</span> (units_per_hamper &gt;= 1),
+  <span class="kw">CONSTRAINT</span> hamper_component_described
+    <span class="kw">CHECK</span> (description <span class="kw">IS</span> <span class="kw">NOT NULL</span> <span class="kw">AND</span> length(btrim(description)) &gt; 0)</pre></div>
+<p>A component is either craft, resolved to pieces, or supply, resolved to lots, and never both (H03, H04). <span class="mono">units_per_hamper</span> is the one count on it, and it is a coefficient in a recipe — two cards per hamper — not a quantity of anything in stock; §11's shape gate lists it by name. A craft component may name a sibling set as its intended source, but it does not have to, because the plan decides sources (§07).</p>
+<p>A definition is drafted and then frozen. Once active, neither it nor its components may change (H06–H09), because a quote version cites it and must keep meaning what the buyer read; a changed hamper is a new definition that names the one it supersedes, within the same account (H10). A draft remains fully editable (H11). The freeze is a guard rather than a grant because the same role writes drafts and reads active definitions; the rule is about state, not about columns.</p>
+
+<h2>T-13.08 · <span class="mono">sample_kit</span></h2>
+<div class="chain">prepared → sent → returned | retained &nbsp;&nbsp;·&nbsp;&nbsp; prepared → cancelled &nbsp;&nbsp;·&nbsp;&nbsp; <b>every close carries a SAMPLE. reason</b></div>
+<table class="t tight">
+<tr><th style="width:22mm">From state</th><th style="width:24mm">Event</th><th style="width:34mm">Guard</th><th style="width:21mm">To state</th><th style="width:31mm">Emits</th><th>Reason</th></tr>
+<tr><td>— (insert)</td><td>Prepare <i>(cmd)</i></td><td>definition and recipient of this account</td><td>prepared</td><td>— (none on the topic)</td><td>—</td></tr>
+<tr><td>prepared</td><td>Send <i>(cmd)</i></td><td>sent_at recorded</td><td>sent</td><td>— (none on the topic)</td><td>—</td></tr>
+<tr><td>prepared</td><td>Cancel <i>(cmd)</i></td><td>—</td><td>cancelled</td><td>— (none on the topic)</td><td><span class="mono">SAMPLE.</span></td></tr>
+<tr><td>sent</td><td>Returned <i>(cmd)</i></td><td>—</td><td>returned</td><td>— (none on the topic)</td><td><span class="mono">SAMPLE.</span></td></tr>
+<tr><td>sent</td><td>Kept <i>(cmd)</i></td><td>—</td><td>retained</td><td>— (none on the topic)</td><td><span class="mono">SAMPLE.</span></td></tr>
+</table>
+<p>Blueprint §10's sample-kit tracking. A kit is one of the account's own definitions sent to one of its own contacts, both pinned by composite foreign key (H12, H13); it is born prepared (H14), may not skip to returned without being sent (H17), and every ending is explained (H16). H15 walks it to <span class="mono">retained</span>. What a kit physically contains — catalogue pieces, which would need DM-11 reservations, or marketing stock written off by SVC-12 — is not stated anywhere, and this table does not decide it (§13, open item 5).</p>
+</div>
+
+<div class="sec" id="s05">
+<div class="snum">0 5</div>
+<h1>Quotes: an offer shown is never altered</h1>
+<p class="lede">F-09 begins with a hamper built in the portal, priced live by ENG-03, auto-approved under the ceiling or reviewed by ops, and issued. ENG-02 adds the compensation that makes versions necessary: a sourcing shortfall is re-quoted before anything is committed.</p>
+
+<h2>T-13.09 · <span class="mono">quote</span></h2>
+<div class="chain">requested → issued → accepted | declined | expired | withdrawn &nbsp;&nbsp;·&nbsp;&nbsp; requested → withdrawn &nbsp;&nbsp;·&nbsp;&nbsp; <b>a new version leaves the quote issued</b></div>
+<table class="t tight">
+<tr><th style="width:22mm">From state</th><th style="width:24mm">Event</th><th style="width:34mm">Guard</th><th style="width:21mm">To state</th><th style="width:31mm">Emits</th><th>Reason</th></tr>
+<tr><td>— (insert)</td><td>Request <i>(cmd)</i></td><td>portal requests name a contact of the account</td><td>requested</td><td>QuoteRequested</td><td>—</td></tr>
+<tr><td>requested</td><td>Issue <i>(cmd)</i></td><td>a version exists</td><td>issued</td><td>QuoteApproved</td><td>—</td></tr>
+<tr><td>issued</td><td>Revise <i>(cmd)</i></td><td>the previous version is named; quote open</td><td>issued</td><td>QuoteApproved</td><td>—</td></tr>
+<tr><td>issued</td><td>Accept <i>(cmd)</i></td><td>the latest version is accepted, while valid</td><td>accepted</td><td>— (the order's event follows)</td><td>—</td></tr>
+<tr><td>issued</td><td>Decline · Lapse</td><td>—</td><td>declined · expired</td><td>— (none on the topic)</td><td><span class="mono">QUOTE.</span></td></tr>
+<tr><td>requested · issued</td><td>Withdraw <i>(cmd)</i></td><td>—</td><td>withdrawn</td><td>— (none on the topic)</td><td><span class="mono">QUOTE.</span></td></tr>
+</table>
+<p>A quote is born requested (Q04), cannot be issued with nothing to show (Q05), cannot jump to accepted (Q06), and cannot be marked accepted unless a version records the acceptance (V39). A lost quote says why and an open one has no closing time (Q07, Q08); an accepted one never moves again (Q09). The account, the channel and the requester are fixed for life — the guard binds the owner too (Q10). <span class="mono">QuoteApproved</span> is published per issued version, so an auto-approval and an ops approval are the same event with different evidence on the version row.</p>
+
+<h2>T-13.10 · <span class="mono">quote_version</span></h2>
+<table class="t tight">
+<tr><th style="width:46mm">Field</th><th style="width:21mm">Type</th><th style="width:14mm">Null</th><th>Meaning</th></tr>
+<tr><td class="k">version_no · supersedes_*</td><td>int · uuid · int</td><td class="c">— · yes</td><td>DM-12's chain: version 1 stands alone; every later version names the immediately previous one of the same quote, with a <span class="mono">QUOTE.</span> reason.</td></tr>
+<tr><td class="k">hamper_definition_id</td><td>uuid</td><td class="c">no</td><td>Per version, because a re-quote may substitute components. Must be active and the account's own.</td></tr>
+<tr><td><span class="mono">hamper_count · unit_price_minor · service_fee_minor · total_minor</span></td><td>int · bigint</td><td class="c">no</td><td>Whole-rupee price and fee (account 4200: branding, curation, impact reports); the total recomputed.</td></tr>
+<tr><td><span class="mono">pricing_rule_ref · feasibility_ref</span></td><td>text C · uuid</td><td class="c">no</td><td>ENG-03's rule version and ENG-02's allocation preview — F-09's "feasibility check" before issue.</td></tr>
+<tr><td><span class="mono">required_by_date · valid_until_date</span></td><td>date</td><td class="c">no</td><td>The buyer's deadline and the offer's lapse, as IST calendar days.</td></tr>
+<tr><td><span class="mono">approval_mode · prepared_by · approved_by</span></td><td>text C</td><td class="c">no · no · yes</td><td>D-24, below.</td></tr>
+<tr><td><span class="mono">ceiling_rule_version_id · ceiling_minor</span></td><td>uuid · bigint</td><td class="c">yes</td><td>The ceiling in force at issue, and its figure, pinned on an auto-approval.</td></tr>
+<tr><td class="k">volume_tier_rule_version_id</td><td>uuid</td><td class="c">yes</td><td>Revision 1.1: the <span class="mono">campaign.volume_tiers</span> version ENG-03 priced under, pinned. Cross-service ref → SVC-19, no FK.</td></tr>
+<tr><td><span class="mono">issued_at · accepted_at · accepted_by_contact_id</span></td><td>tstz · uuid</td><td class="c">no · yes</td><td>Acceptance: set once, by a contact of the account, on the latest version, before it lapses.</td></tr>
+</table>
+<div class="keep"><pre class="sql"><span class="cap">app.quote_version — D-24 as constraints</span>  <span class="cm">-- D-24: auto-approved under the ceiling, ops-reviewed above it.</span>
+  <span class="kw">CONSTRAINT</span> quote_version_approval_mode
+    <span class="kw">CHECK</span> (approval_mode <span class="kw">IN</span> (<span class="cm">'auto_under_ceiling'</span>, <span class="cm">'ops_reviewed'</span>)),
+  <span class="kw">CONSTRAINT</span> quote_version_review_names_reviewer
+    <span class="kw">CHECK</span> (approval_mode &lt;&gt; <span class="cm">'ops_reviewed'</span> <span class="kw">OR</span> approved_by <span class="kw">IS</span> <span class="kw">NOT NULL</span>),
+  <span class="kw">CONSTRAINT</span> quote_version_reviewer_is_not_preparer
+    <span class="kw">CHECK</span> (approved_by <span class="kw">IS</span> <span class="kw">NULL</span> <span class="kw">OR</span> approved_by &lt;&gt; prepared_by),
+  <span class="kw">CONSTRAINT</span> quote_version_review_cites_no_ceiling
+    <span class="kw">CHECK</span> (approval_mode &lt;&gt; <span class="cm">'ops_reviewed'</span>
+    <span class="kw">OR</span> (ceiling_rule_version_id <span class="kw">IS</span> <span class="kw">NULL</span> <span class="kw">AND</span> ceiling_minor <span class="kw">IS</span> <span class="kw">NULL</span>)),
+  <span class="cm">-- An auto-approval has no approver. It has a rule, pinned with its figure.</span>
+  <span class="kw">CONSTRAINT</span> quote_version_auto_has_no_reviewer
+    <span class="kw">CHECK</span> (approval_mode &lt;&gt; <span class="cm">'auto_under_ceiling'</span> <span class="kw">OR</span> approved_by <span class="kw">IS</span> <span class="kw">NULL</span>),
+  <span class="kw">CONSTRAINT</span> quote_version_auto_cites_ceiling
+    <span class="kw">CHECK</span> (approval_mode &lt;&gt; <span class="cm">'auto_under_ceiling'</span>
+    <span class="kw">OR</span> (ceiling_rule_version_id <span class="kw">IS</span> <span class="kw">NOT NULL</span> <span class="kw">AND</span> ceiling_minor <span class="kw">IS</span> <span class="kw">NOT NULL</span>)),
+  <span class="kw">CONSTRAINT</span> quote_version_within_ceiling
+    <span class="kw">CHECK</span> (ceiling_minor <span class="kw">IS</span> <span class="kw">NULL</span> <span class="kw">OR</span> total_minor &lt;= ceiling_minor),</pre></div>
+<p>D-24 becomes seven constraints. An ops review names a reviewer (V06) who is not the preparer (V05) — requester ≠ approver on the row, the series pattern since DM-01 — and cites no ceiling (V09). An auto-approval has <em>no</em> approver (V08); it has a rule, pinned with its figure (V07), and the total must be within it (V26). The guard then checks that the pinned figure really is the ceiling in force at the instant of issue — not a later one, not a draft, not a number typed in (V25, V27). That last check is a trigger rather than a foreign key because the figure lives inside the rule's JSON body and the primitive is instantiated verbatim. "Account attribution recorded either way" is the quote's account and the version's preparer, both mandatory.</p>
+<div class="box"><div class="bt">Why quote.approve is not dual control here</div>The order of play suggested <span class="mono">quote.approve</span> was likely dual control. Blueprint §13's dual-control list does not include it, and DM-02 §06 records the corporate group as standard. Making it dual control would contradict both. What D-24 does require is that a quote above the ceiling is <em>reviewed</em>, and a review by the person who prepared the quote is not one — so requester ≠ approver is enforced on the row as the meaning of "ops-reviewed", without a step-up ceremony. If the business later wants a second signature on large quotes, that is a blueprint §13 change first.</div>
+<p>The version follows DM-12's <span class="mono">order_promise</span> and is frozen harder. The promise needed a guard because acceptance is written after display; here the same is true, but the grant is narrower: the app may update only <span class="mono">accepted_at</span> and <span class="mono">accepted_by_contact_id</span> (V32) and may not delete at all (V34), and the guard refuses any other change — and any deletion — even from the owner (V33, V35). Acceptance is set once (V40), only on the latest version (V31), only while the quote is open (V41), only within validity (V36), by the account's own contact (V37, V38). The chain cannot skip (V29) or name another quote's version (V30); the first version stands alone (V11) and every other explains itself (V10). Whole-rupee price and fee, a recomputed total, a deadline and validity not before issue: V01–V04, V14, V15. A version may cite only an active definition of the same account (V12, V13).</p>
+<p><b>Revision 1.1 · the volume tiers it was priced under.</b> DM-14 §08 gives corporate volume tiers to Campaign as <span class="mono">campaign.volume_tiers</span>, read by ENG-03 at pricing, and DM-18 §08 says a consumer that stores a price pins the rule it was computed under. So a version pins the tier version beside <span class="mono">pricing_rule_ref</span>, null where no tier applied — which is every quote until Campaign approves a first version, because it ships with none. It is a UUIDv7 or nothing (<span class="mono">quote_version_volume_tier_is_v7</span>, R18), accepted when present (R17), and frozen with every other column once shown (R19).</p>
+<div class="keep"><pre class="sql"><span class="cap">app.quote_version — the volume tiers, pinned (revision 1.1)</span>  <span class="cm">-- Revision 1.1 (DM-14 §08): the campaign.volume_tiers version ENG-03 priced</span>
+  <span class="cm">-- under, pinned; null where no tier applied. Cross-service → SVC-19, no FK.</span>
+  volume_tier_rule_version_id <span class="kw">uuid</span>    <span class="kw">NULL</span>,</pre></div>
+<table class="t tight">
+<tr><td class="k" style="width:34mm">6 · Indexes</td><td><span class="mono">quote_by_account</span> — this account's quotes, newest first. <span class="mono">quote_awaiting_review</span> — partial on <span class="mono">requested</span>: the ops review queue. <span class="mono">quote_version_accepted_once</span> — one accepted version per quote.</td></tr>
+<tr><td class="k">8 · 9 Privacy · retention</td><td>No personal data; contacts are surrogates. Versions and quotes: <span class="mono">retain</span> with the account — an offer is a commercial record a dispute reads.</td></tr>
+</table>
+
+<h2>T-13.11 · <span class="mono">purchase_order</span></h2>
+<p>Blueprint §15's B2B series carries "GSTIN and PO reference". A purchase order's identity is the buyer's own PO number — the string on their document, quoted back on every invoice — so it takes no display ID, as DM-08's consignment takes none beside its AWB. It is unique per account (P01; another account may use the same number, P04), stored exactly as written (P02), and immutable but for its status (P03): a revised PO is a new row, because buyers revise them by issuing a new one. DM-00 §06's <span class="mono">po_</span> prefix is Payout (DM-03) and is not reused.</p>
+</div>
+
+<div class="sec" id="s06">
+<div class="snum">0 6</div>
+<h1>The corporate order: exactly the version accepted</h1>
+<p class="lede">F-09: "Accepts quote — versioned; advance invoiced". The order is born at that moment, and everything it promises — count, money, deadline, bill of materials — is pinned to the version the buyer accepted.</p>
+
+<h2>T-13.12 · <span class="mono">corporate_order</span></h2>
+<table class="t tight">
+<tr><th style="width:46mm">Field</th><th style="width:21mm">Type</th><th style="width:14mm">Null</th><th>Meaning</th></tr>
+<tr><td class="k">corporate_order_id · _ref</td><td>uuid · text C</td><td class="c">no</td><td>UUIDv7 and the <span class="mono">corpord_</span> display ID — new in DM-00 revision 1.8, because the order publishes four events and DM-00 §16 keys each by a display ID. Its first symbol is 0–7 (revision 1.1, R07).</td></tr>
+<tr><td><span class="mono">quote_id · quote_version_id</span></td><td>uuid</td><td class="c">no</td><td>The deal and the accepted version. One order per quote.</td></tr>
+<tr><td><span class="mono">version_accepted_at · hamper_definition_id · hamper_count · total_minor · required_by_date</span></td><td>—</td><td class="c">no</td><td>Pinned from the version by one composite foreign key; the first proves it was accepted.</td></tr>
+<tr><td class="k">purchase_order_id</td><td>uuid</td><td class="c">no</td><td>The buyer's PO, of the same account.</td></tr>
+<tr><td><span class="mono">billing_site_id · billing_gstin</span></td><td>uuid · text C</td><td class="c">no</td><td>The B2B invoice's recipient and its GSTIN, pinned from the site.</td></tr>
+<tr><td class="k">delivery_site_id</td><td>uuid</td><td class="c">no</td><td>The one destination in v1; every dispatch is pinned to it (§08).</td></tr>
+<tr><td><span class="mono">advance_bp · advance_minor · balance_minor</span></td><td>int · bigint</td><td class="c">no</td><td>The advance as a share in basis points, rounded half up; the balance as the remainder.</td></tr>
+<tr><td class="k">balance_basis · terms_*</td><td>text C</td><td class="c">no · yes</td><td>Balance before dispatch, or on dispatch (credit) with a second approver.</td></tr>
+<tr><td class="k">escalation_trigger_date</td><td>date</td><td class="c">no</td><td>ENG-02's date, computed backwards from the deadline through assembly, batch cadence and production lead time. Before the deadline.</td></tr>
+<tr><td><span class="mono">advance_* · balance_*</span> (intent, capture, at)</td><td>uuid · tstz</td><td class="c">yes</td><td>Cross-service refs → SVC-10: the captures that made each state a money state. Set once.</td></tr>
+<tr><td><span class="mono">confirmed_at · dispatched_at · delivered_at · closed_at · cancelled_at · cancel_reason_code</span></td><td>tstz · text</td><td class="c">— · yes</td><td>One per milestone; <span class="mono">CORP.</span> on cancellation.</td></tr>
+</table>
+<div class="keep"><pre class="sql"><span class="cap">app.corporate_order — the accepted version, pinned</span>  <span class="kw">CONSTRAINT</span> corporate_order_quote_fk <span class="kw">FOREIGN KEY</span> (quote_id, corporate_account_id)
+    <span class="kw">REFERENCES</span> app.quote (quote_id, corporate_account_id),
+  <span class="cm">-- The order is the accepted version, pinned: count, money, deadline, BOM.</span>
+  <span class="kw">CONSTRAINT</span> corporate_order_version_fk <span class="kw">FOREIGN KEY</span> (quote_version_id, quote_id,
+    hamper_definition_id, hamper_count, total_minor, required_by_date,
+    version_accepted_at) <span class="kw">REFERENCES</span> app.quote_version (quote_version_id, quote_id,
+    hamper_definition_id, hamper_count, total_minor, required_by_date, accepted_at),
+  <span class="kw">CONSTRAINT</span> corporate_order_purchase_order_fk
+    <span class="kw">FOREIGN KEY</span> (purchase_order_id, corporate_account_id)
+    <span class="kw">REFERENCES</span> app.purchase_order (purchase_order_id, corporate_account_id),
+  <span class="cm">-- Blueprint §15: the B2B series carries a GSTIN. The site's, pinned.</span>
+  <span class="kw">CONSTRAINT</span> corporate_order_billing_site_fk
+    <span class="kw">FOREIGN KEY</span> (billing_site_id, corporate_account_id, billing_gstin)
+    <span class="kw">REFERENCES</span> app.corporate_site (corporate_site_id, corporate_account_id, gstin),
+  <span class="kw">CONSTRAINT</span> corporate_order_delivery_site_fk
+    <span class="kw">FOREIGN KEY</span> (delivery_site_id, corporate_account_id)
+    <span class="kw">REFERENCES</span> app.corporate_site (corporate_site_id, corporate_account_id),</pre></div>
+<p>A seven-column foreign key does what a sentence in a spec cannot. The order's count, total, deadline and BOM are copies — they have to be, so that CHECKs and children can use them without reaching across tables — and a copy that can drift is a second truth. Pinned to the version, they cannot (O10); and because <span class="mono">accepted_at</span> is in the key, an order cannot exist on a version that was not accepted, or on an acceptance at another instant (O09). The guard adds the one thing a key cannot see, the quote's own state (O14). One order per quote (O-series through <span class="mono">corporate_order_one_per_quote_uq</span>). The billing GSTIN is pinned from the site through a key that includes it, so a site without a GSTIN cannot bill (O11) — and because the order's column is <span class="mono">NOT NULL</span>, <span class="mono">MATCH SIMPLE</span>'s null hole is closed by construction. The delivery site must be the account's own (O12).</p>
+<div class="keep"><pre class="sql"><span class="cap">app.corporate_order — the advance, the balance, the credit terms and the deadline</span>  <span class="cm">-- The advance is a share of the total in basis points, rounded half up;</span>
+  <span class="cm">-- the balance is the remainder, so the two always sum to the whole.</span>
+  <span class="kw">CONSTRAINT</span> corporate_order_advance_bp <span class="kw">CHECK</span> (advance_bp <span class="kw">BETWEEN</span> 1 <span class="kw">AND</span> 10000),
+  <span class="kw">CONSTRAINT</span> corporate_order_advance_recomputed <span class="kw">CHECK</span> (advance_minor
+    = (total_minor * advance_bp + 5000) / 10000),
+  <span class="kw">CONSTRAINT</span> corporate_order_balance_recomputed
+    <span class="kw">CHECK</span> (balance_minor = total_minor - advance_minor),
+  <span class="kw">CONSTRAINT</span> corporate_order_balance_basis
+    <span class="kw">CHECK</span> (balance_basis <span class="kw">IN</span> (<span class="cm">'before_dispatch'</span>, <span class="cm">'on_dispatch'</span>)),
+  <span class="cm">-- Blueprint §18: balance-on-dispatch terms need dual control above a</span>
+  <span class="cm">-- threshold no source names. Until it is named, all of them do.</span>
+  <span class="kw">CONSTRAINT</span> corporate_order_credit_terms_approved
+    <span class="kw">CHECK</span> (balance_basis &lt;&gt; <span class="cm">'on_dispatch'</span> <span class="kw">OR</span> terms_approved_by <span class="kw">IS</span> <span class="kw">NOT NULL</span>),
+  <span class="kw">CONSTRAINT</span> corporate_order_terms_second_person
+    <span class="kw">CHECK</span> (terms_approved_by <span class="kw">IS</span> <span class="kw">NULL</span> <span class="kw">OR</span> terms_approved_by &lt;&gt; terms_requested_by),
+  <span class="kw">CONSTRAINT</span> corporate_order_escalation_before_deadline
+    <span class="kw">CHECK</span> (escalation_trigger_date &lt; required_by_date),
+  <span class="cm">-- Revision 1.1 (DM-18 §07): an order whose deadline is today, or past, is</span>
+  <span class="cm">-- refused at confirmation by a rule that says so, not only by the date</span>
+  <span class="cm">-- ENG-02 would compute for it.</span>
+  <span class="kw">CONSTRAINT</span> corporate_order_confirmed_before_deadline
+    <span class="kw">CHECK</span> ((confirmed_at <span class="kw">AT TIME ZONE</span> <span class="cm">'Asia/Kolkata'</span>)::<span class="kw">date</span> &lt; required_by_date),</pre></div>
+<p>Blueprint §15 records a corporate advance as Dr 1000 · Cr 2100 and clears the balance to 4100 on delivery recognition, so the two amounts must sum to the whole to the paisa. DM-00 §07's allocation rule gives the form: the advance is rounded half up from basis points and the balance is the remainder (O02, O03, O04). On a ₹6,000 order at 5,000 bp that is ₹3,000 and ₹3,000; at 3,333 bp it is ₹1,999.80 and ₹4,000.20 — paise are legitimate on a computed value, and the whole-rupee rule applies only to the price.</p>
+<div class="rulebox"><div class="bt">Credit terms, before their threshold exists</div>Blueprint §18: "corporate balance-on-dispatch terms above a threshold require dual-control approval". No source names the threshold. An invented figure would read as policy; leaving the rule out would let any order ship on credit with one signature. The safe direction is taken: <b>every balance-on-dispatch term needs a second approver who is not the requester</b> (O05, O06), and an order with one is accepted (O07). When the threshold is named, the CHECK gains a total comparison — a constraint change, no rows rewritten. Open item 2.</div>
+<div class="rulebox"><div class="bt">Revision 1.1 · an order confirmed on its own deadline</div>DM-18 §07 computes the escalation date backwards from the deadline, and while <span class="mono">corporate.workflow</span> ships with no allowances the answer is the confirmation day itself. An order confirmed on its required-by date can therefore never satisfy <span class="mono">corporate_order_escalation_before_deadline</span>, and DM-18 left the edge to this document. It is refused, and now by a rule that says why: <span class="mono">corporate_order_confirmed_before_deadline</span> requires the IST day of confirmation to fall before the deadline. Confirmed on the day (R01) or after it (R02), the order is refused by that rule alone; confirmed the day before, watched from that day, it is accepted (R03). A hundred and fifty hampers cannot be sourced, assembled and dispatched on the day they are due, and a promise that says otherwise is the one F-09 exists to prevent.</div>
+
+<h2>The machine</h2>
+<div class="fig">
+<svg viewBox="0 0 660 160" xmlns="http://www.w3.org/2000/svg" width="100%">
+  <defs>
+    <marker id="ah13" markerWidth="7" markerHeight="7" refX="6" refY="2.6" orient="auto">
+      <path d="M0,0 L6,2.6 L0,5.2 z" fill="#8a8177"/>
+    </marker>
+  </defs>
+  <g font-family="DejaVu Sans" font-size="7.6">
+    <rect x="4" y="34" width="70" height="22" fill="#faf7f1" stroke="#cfc7ba" stroke-width="0.6"/>
+    <text x="39" y="48" text-anchor="middle" fill="#211d18">confirmed</text>
+    <rect x="104" y="34" width="92" height="22" fill="#f6e9df" stroke="#a6431f" stroke-width="0.9"/>
+    <text x="150" y="48" text-anchor="middle" fill="#211d18">advance_received</text>
+    <rect x="226" y="34" width="76" height="22" fill="#f6e9df" stroke="#a6431f" stroke-width="0.9"/>
+    <text x="264" y="48" text-anchor="middle" fill="#211d18">assembling</text>
+    <rect x="332" y="34" width="76" height="22" fill="#f6e9df" stroke="#a6431f" stroke-width="0.9"/>
+    <text x="370" y="48" text-anchor="middle" fill="#211d18">dispatched</text>
+    <rect x="438" y="34" width="76" height="22" fill="#f6e9df" stroke="#a6431f" stroke-width="0.9"/>
+    <text x="476" y="48" text-anchor="middle" fill="#211d18">delivered</text>
+    <rect x="544" y="34" width="70" height="22" fill="#f6e9df" stroke="#a6431f" stroke-width="0.9"/>
+    <text x="579" y="48" text-anchor="middle" fill="#211d18">closed</text>
+    <rect x="104" y="112" width="198" height="22" fill="#f6e9df" stroke="#a6431f" stroke-width="0.9"/>
+    <text x="203" y="126" text-anchor="middle" fill="#211d18">cancelled</text>
+    <g stroke="#8a8177" stroke-width="0.7" fill="none" marker-end="url(#ah13)">
+      <path d="M74,45 L101,45"/>
+      <path d="M196,45 L223,45"/>
+      <path d="M302,45 L329,45"/>
+      <path d="M408,45 L435,45"/>
+      <path d="M514,45 L541,45"/>
+      <path d="M39,56 L39,123 L101,123"/>
+      <path d="M150,56 L150,109"/>
+      <path d="M264,56 L264,109"/>
+    </g>
+    <g font-size="6" fill="#6d6558">
+      <text x="88" y="28" text-anchor="middle">advance</text>
+      <text x="210" y="28" text-anchor="middle">boxes full</text>
+      <text x="316" y="28" text-anchor="middle">balance</text>
+      <text x="316" y="20" text-anchor="middle">boxes aboard,</text>
+      <text x="424" y="28" text-anchor="middle">all there</text>
+      <text x="528" y="28" text-anchor="middle">paid</text>
+      <text x="44" y="90">advance missed</text>
+      <text x="155" y="90">post-advance</text>
+      <text x="269" y="90">post-advance</text>
+      <text x="4" y="152">filled: load-bearing or terminal · every cancellation carries a CORP. reason · pieces commit only from advance_received</text>
+    </g>
+  </g>
+</svg>
+</div>
+<div class="figcap">Figure 06.1 — The corporate order machine. Coarser than the work underneath it, like DM-12's: the order changes state only when the buyer's position changes — money received, every box full, every box aboard, every box there, everything paid.</div>
+<table class="t tight">
+<tr><th style="width:33mm">From state</th><th style="width:21mm">Event</th><th style="width:35mm">Guard</th><th style="width:33mm">To state</th><th style="width:21mm">Emits</th><th>Reason</th></tr>
+<tr><td>— (insert)</td><td>Confirm <i>(cmd)</i></td><td>quote accepted; version pinned; units = count; plan sums to BOM; lots earmarked</td><td>confirmed</td><td>Corporate<wbr>Order<wbr>Confirmed</td><td>—</td></tr>
+<tr><td>confirmed</td><td>Payment<wbr>Captured</td><td>advance capture recorded, complete</td><td>advance_received</td><td>—</td><td>—</td></tr>
+<tr><td>advance_received</td><td>Assemble <i>(cmd)</i></td><td>every box holds its BOM, confirmed</td><td>assembling</td><td>—</td><td>—</td></tr>
+<tr><td>assembling</td><td>Dispatch <i>(cmd)</i></td><td>every box packed and aboard a dispatch; balance received, or credit dual-approved</td><td>dispatched</td><td>—</td><td>—</td></tr>
+<tr><td>dispatched</td><td>Corporate<wbr>Order<wbr>Delivered (last)</td><td>every box in a delivered dispatch</td><td>delivered</td><td>—</td><td>—</td></tr>
+<tr><td>delivered</td><td>Close <i>(cmd)</i></td><td>balance received</td><td>closed</td><td>—</td><td>—</td></tr>
+<tr><td>confirmed · advance_received · assembling</td><td>Cancel <i>(cmd)</i></td><td>—</td><td>cancelled</td><td>Corporate<wbr>Order<wbr>Cancelled</td><td><span class="mono">CORP.ADVANCE_MISSED</span> · <span class="mono">CUSTOMER_CANCELLED</span></td></tr>
+</table>
+<p>A state may not be skipped (O21); the order is born confirmed (O13); a cancelled or closed order never moves again (O30, O31). Its money and terms are immutable after confirmation (O22) and the captures are written once (O28). Each money state carries the capture that made it one, in two one-directional constraints rather than one biconditional over three columns — DM-08's lesson (O23, O24). Dispatching without the balance on before-dispatch terms is refused by a row CHECK (D20); the row cannot see boxes, so "every box full", "every box aboard" and "every box there" are counted at commit (O29, D22). A cancellation must say why, and a reason on a live order is refused (O25, O26). The app cannot delete an order (O27). <span class="mono">CorporateOrderDelivered</span> is emitted per delivered dispatch (§08), so the order's own move to delivered emits nothing new.</p>
+<table class="t tight">
+<tr><td class="k" style="width:34mm">6 · Indexes</td><td><span class="mono">corporate_order_by_account</span> — this account's orders, newest first. <span class="mono">corporate_order_escalation_due</span> — partial on the three sourcing states: which orders have reached their escalation date? It is ENG-02's whole input for the "deadline at risk" compensation.</td></tr>
+<tr><td class="k">8 · Privacy</td><td>None on the row. The GSTIN is a company's; v1 refuses an individual's (§04).</td></tr>
+<tr><td class="k">9 · Retention</td><td>The order and its PO and terms are financial records under blueprint §17's seven-year floor: <span class="mono">retain</span>, with the floor's statute and start an item for the chartered accountant. Nothing on the row needs shredding.</td></tr>
+<tr><td class="k">11 · Example</td><td>K04 builds the order, its two boxes, three plan lines and a lot earmark in one transaction as the app; K05 receives a ₹3,000 advance; K08 starts assembly; K12 dispatches on the balance and delivers on a signed receipt; K13 closes after the report. K14 cancels a second order with <span class="mono">CORP.ADVANCE_MISSED</span> and releases its lots.</td></tr>
+</table>
+</div>
+
+<div class="sec" id="s07">
+<div class="snum">0 7</div>
+<h1>From a count to named objects: plan, boxes, allocation, lots</h1>
+<p class="lede">Blueprint §05 resolves each hamper component against hub-held pieces, sibling sets and production runs, and supply components against lots; bulk commitment reserves piece IDs progressively as they reach the hub, and lots at confirmation. This section is where quantity becomes objects.</p>
+
+<div class="chain">150 hampers <b>→</b> 150 <span style="color:#a6431f">hamper_unit</span> rows &nbsp;·&nbsp; 2 cards per hamper <b>→</b> plan lines summing to 300 <b>→</b> 2 confirmed <span style="color:#a6431f">corporate_allocation</span> rows per box, each one (reservation, piece) &nbsp;·&nbsp; 1 tin per hamper <b>→</b> lot earmarks summing to 150, each lot outliving the deadline</div>
+<div class="figcap">Figure 07.1 — Where every count goes. Each arrow is a rule the schema checks, at commit where it spans rows.</div>
+
+<h2>T-13.13 · <span class="mono">plan_line</span></h2>
+<div class="keep"><pre class="sql"><span class="cap">app.plan_line — sources, in policy order, with per-artisan splits</span>  <span class="kw">CONSTRAINT</span> plan_line_source_kind <span class="kw">CHECK</span> (source_kind <span class="kw">IN</span>
+    (<span class="cm">'hub_stock'</span>, <span class="cm">'sibling_set'</span>, <span class="cm">'production_run'</span>, <span class="cm">'supply_lot'</span>)),
+  <span class="kw">CONSTRAINT</span> plan_line_craft_from_pieces <span class="kw">CHECK</span> (component_kind &lt;&gt; <span class="cm">'craft'</span>
+    <span class="kw">OR</span> source_kind <span class="kw">IN</span> (<span class="cm">'hub_stock'</span>, <span class="cm">'sibling_set'</span>, <span class="cm">'production_run'</span>)),
+  <span class="kw">CONSTRAINT</span> plan_line_supply_from_lots
+    <span class="kw">CHECK</span> (component_kind &lt;&gt; <span class="cm">'supply'</span> <span class="kw">OR</span> source_kind = <span class="cm">'supply_lot'</span>),
+  <span class="kw">CONSTRAINT</span> plan_line_set_names_set
+    <span class="kw">CHECK</span> (source_kind &lt;&gt; <span class="cm">'sibling_set'</span> <span class="kw">OR</span> sibling_set_id <span class="kw">IS</span> <span class="kw">NOT NULL</span>),
+  <span class="kw">CONSTRAINT</span> plan_line_set_only_for_sets
+    <span class="kw">CHECK</span> (sibling_set_id <span class="kw">IS</span> <span class="kw">NULL</span> <span class="kw">OR</span> source_kind = <span class="cm">'sibling_set'</span>),
+  <span class="kw">CONSTRAINT</span> plan_line_run_names_maker <span class="kw">CHECK</span> (source_kind &lt;&gt; <span class="cm">'production_run'</span>
+    <span class="kw">OR</span> (artisan_id <span class="kw">IS</span> <span class="kw">NOT NULL</span> <span class="kw">AND</span> commission_ref <span class="kw">IS</span> <span class="kw">NOT NULL</span>)),
+  <span class="kw">CONSTRAINT</span> plan_line_maker_only_for_runs <span class="kw">CHECK</span> (source_kind = <span class="cm">'production_run'</span>
+    <span class="kw">OR</span> (artisan_id <span class="kw">IS</span> <span class="kw">NULL</span> <span class="kw">AND</span> commission_ref <span class="kw">IS</span> <span class="kw">NULL</span>)),
+  <span class="cm">-- Revision 1.1 (DM-18 §11): the commission's UUIDv7, whose display form is</span>
+  <span class="cm">-- comm_ (DM-00 §09: a cross-service reference is the UUID).</span>
+  <span class="kw">CONSTRAINT</span> plan_line_commission_is_v7 <span class="kw">CHECK</span> (commission_ref <span class="kw">IS</span> <span class="kw">NULL</span>
+    <span class="kw">OR</span> substr(commission_ref::<span class="kw">text</span>, 15, 1) = <span class="cm">'7'</span>),
+  <span class="kw">CONSTRAINT</span> plan_line_units_positive <span class="kw">CHECK</span> (planned_units &gt;= 1)</pre></div>
+<p>A plan line says how many units of one component will come from one source. Craft components come from the three piece sources and supply from lots (L01, L07); a sibling-set line names the set and only it does (L04, L05); a production-run line names the maker and the ENG-06 commission, and only it does (L02, L03) — which is blueprint §05's "per-artisan volume splits", one line per maker, unique per source (L09, L10). DM-18 §11 makes a corporate production run an ENG-06 commission of corporate origin, so the line names the commission by its UUID — DM-00 §09's form of a cross-service reference, whose display form is <span class="mono">comm_</span> — and revision 1.1 requires it to be a UUIDv7 (<span class="mono">plan_line_commission_is_v7</span>, R04). The plan is mutable while sourcing, because ENG-02's first compensation is a re-plan; what may never be true at commit is a plan that does not add up. The component's kind is pinned onto the line, so it cannot be relabelled to slip a supply component into a piece source (L08).</p>
+
+<h2>T-13.14 · <span class="mono">hamper_unit</span> — one box, one packing record</h2>
+<p>DM-09 §15 left a question to this document: an issue of supply must name a packing record, which is awkward for a bulk assembly that builds a hundred boxes from shared lots before any parcel exists. Its reading was that each hamper is a packing record, "defensible and possibly wrong at volume". This document confirms it, and makes it structural. A hamper is a <span class="mono">hamper_unit</span>: numbered from one to the order's count (O18, pinned to the count by foreign key, O19), born empty (O20), and assembled exactly once, against exactly one packing record (U02–U05). Supply issues against that packing record in SVC-12, unit by unit, so DM-09's constraint stands unchanged and no assembly-run identifier is needed. A box is a box; the buyer's provenance cards are per box too.</p>
+
+<h2>T-13.15 · <span class="mono">corporate_allocation</span></h2>
+<p>DM-12's allocation, one level deeper: one row per named object, in one box, filling one component, drawn from one plan line, binding DM-11's pair.</p>
+<div class="keep"><pre class="sql"><span class="cap">app.corporate_allocation — the pair, the box, and the hub</span>  <span class="kw">CONSTRAINT</span> corporate_allocation_pair_uq <span class="kw">UNIQUE</span> (reservation_id, piece_id),
+  <span class="kw">CONSTRAINT</span> corporate_allocation_replaced_once_uq <span class="kw">UNIQUE</span> (replaces_allocation_id),
+  <span class="kw">CONSTRAINT</span> corporate_allocation_replacement_pin_uq <span class="kw">UNIQUE</span>
+    (corporate_allocation_id, hamper_unit_id, hamper_component_id, piece_id),
+  <span class="kw">CONSTRAINT</span> corporate_allocation_unit_fk
+    <span class="kw">FOREIGN KEY</span> (hamper_unit_id, corporate_order_id, hamper_definition_id)
+    <span class="kw">REFERENCES</span> app.hamper_unit (hamper_unit_id, corporate_order_id,
+                                hamper_definition_id),
+  <span class="kw">CONSTRAINT</span> corporate_allocation_plan_fk <span class="kw">FOREIGN KEY</span> (plan_line_id,
+    corporate_order_id, hamper_component_id, hamper_definition_id, component_kind)
+    <span class="kw">REFERENCES</span> app.plan_line (plan_line_id, corporate_order_id,
+      hamper_component_id, hamper_definition_id, component_kind),
+  <span class="cm">-- A substitute goes into the same box, for the same component.</span>
+  <span class="kw">CONSTRAINT</span> corporate_allocation_replaces_fk <span class="kw">FOREIGN KEY</span> (replaces_allocation_id,
+    hamper_unit_id, hamper_component_id, replaced_piece_id)
+    <span class="kw">REFERENCES</span> app.corporate_allocation (corporate_allocation_id, hamper_unit_id,
+      hamper_component_id, piece_id),
+  <span class="cm">-- D-05: pieces fill craft components; supply is lots, never a piece.</span>
+  <span class="kw">CONSTRAINT</span> corporate_allocation_craft_only <span class="kw">CHECK</span> (component_kind = <span class="cm">'craft'</span>),
+  <span class="cm">-- F-09: corporate stock is never village-held. Committed after it arrived.</span>
+  <span class="kw">CONSTRAINT</span> corporate_allocation_at_hub_first <span class="kw">CHECK</span> (committed_at &gt;= at_hub_since),</pre></div>
+<p>The pair binds once (X02); a piece is live in at most one corporate box (X03), by a partial unique index over live states so that a released bell can later be sold to a consumer without conflict — DM-12's reasoning for the same index. A substitution is a new row born confirmed that names the row and the piece it replaced, pinned to the <em>same box and component</em> (X21, X23), changes the piece (X20), and replaces a row at most once (X22); the replaced row is superseded with <span class="mono">ALLOC.QC_SUBSTITUTED</span> and never revives (X24). K07 reads the slot back after a substitution: two live objects, three rows. Pieces fill only craft components (X05), only on this order's boxes and plan lines (X06, X07). Confirmation evidence is the <span class="mono">ReservationConfirmed</span>, required on confirmed and absent on awaiting (X08, X09); immutables and edges are the guard's (X15–X17), and the state CHECK is proved with the guard off (X18).</p>
+<div class="rulebox"><div class="bt">"Corporate stock is never village-held", as two rules</div>F-09's sentence is the reason this table exists, and it becomes two checks. First, a piece is committed only from <span class="mono">advance_received</span> on — the guard refuses a commitment to a confirmed order (X01), because blueprint §05 commits pieces progressively as money and objects arrive, never against an abstract count. Second, every allocation cites SVC-12's intake evidence and the instant the piece arrived, and may not be committed before it (X04). An allocation for a bell still in Kangra therefore has no evidence to cite and cannot be written.</div>
+
+<h2>T-13.16 · <span class="mono">supply_commitment</span></h2>
+<p>Lots are earmarked at confirmation (blueprint §05). Each earmark names a lot, a quantity — a genuine fungible quantity, D-05's third class — and the lot's expiry copied from SVC-12; the order's deadline is pinned beside it, so <b>a lot that expires before the festival cannot be earmarked</b> (M01): tea that expires on 15 November is stock that does not exist for a 20 November deadline. Earmarks attach only to supply plan lines (M03), may not be born released (M04), carry the order's real deadline (M05), and are released once, with a reason, never revived (M07–M09). They are made only while the order is sourcing (O32).</p>
+<p><b>Revision 1.1 · the earmark is a commitment.</b> Revision 1.0 said plainly that the earmark was not a reservation of stock: SVC-12's ledger had no notion of a committed quantity, so two corporate orders could earmark the same 240 units of one lot. DM-09 revision 1.1 added one — a <span class="mono">commit</span> movement that raises the lot's <span class="mono">committed_qty</span>, refused when it would exceed what remains, and a <span class="mono">commit_release</span> that lowers it, each naming this row as its <span class="mono">commitment_id</span>. SVC-14 makes the hold by command at earmarking, and the row now cites the movement it caused: <span class="mono">commit_movement_id</span> is NOT NULL (R05), and a release cites the movement that gave the lot back, in two one-directional rules rather than one biconditional (R21, R22), never the same movement twice (R23). Both are fixed once written (R24). Open item 3 is closed.</p>
+<div class="keep"><pre class="sql"><span class="cap">app.supply_commitment — the movements that hold and release the lot</span>  <span class="cm">-- Revision 1.1 (DM-09 1.1): the stock movements that hold the lot and give it</span>
+  <span class="cm">-- back. Cross-service → SVC-12 stock_movement, no FK; SVC-12's movement names</span>
+  <span class="cm">-- this row in turn (its commitment_id).</span>
+  commit_movement_id   <span class="kw">uuid</span>        <span class="kw">NOT NULL</span>,
+  release_movement_id  <span class="kw">uuid</span>        <span class="kw">NULL</span>,</pre></div>
+<div class="keep"><pre class="sql"><span class="cap">app.supply_commitment — a release cites its movement</span>  <span class="cm">-- A release gives the hold back in SVC-12's ledger, and cites that movement;</span>
+  <span class="cm">-- two one-directional rules, never one biconditional.</span>
+  <span class="kw">CONSTRAINT</span> supply_commitment_released_cites_movement
+    <span class="kw">CHECK</span> (released_at <span class="kw">IS</span> <span class="kw">NULL</span> <span class="kw">OR</span> release_movement_id <span class="kw">IS</span> <span class="kw">NOT NULL</span>),
+  <span class="kw">CONSTRAINT</span> supply_commitment_movement_only_when_released
+    <span class="kw">CHECK</span> (release_movement_id <span class="kw">IS</span> <span class="kw">NULL</span> <span class="kw">OR</span> released_at <span class="kw">IS</span> <span class="kw">NOT NULL</span>),
+  <span class="kw">CONSTRAINT</span> supply_commitment_release_is_another_movement
+    <span class="kw">CHECK</span> (release_movement_id &lt;&gt; commit_movement_id)</pre></div>
+
+<h2>The commit-time check</h2>
+<p>Seven rules span rows, so one deferred constraint trigger, <span class="mono">corporate_order_complete</span>, fires at commit on the order, its boxes, its plan, its allocations, its earmarks and its dispatch memberships, and counts.</p>
+<div class="keep"><pre class="sql"><span class="cap">app.corporate_order_complete — the verdict agrees with its rows</span>  <span class="cm">-- 1 · a count of hampers became exactly that many boxes</span>
+  <span class="kw">SELECT</span> count(*) <span class="kw">INTO</span> n <span class="kw">FROM</span> app.hamper_unit <span class="kw">WHERE</span> corporate_order_id = oid;
+  <span class="kw">IF</span> n &lt;&gt; o.hamper_count <span class="kw">THEN</span>
+    <span class="kw">RAISE</span> <span class="kw">EXCEPTION</span> <span class="cm">'KLK.UNITS_DISAGREE: % has % boxes for % hampers'</span>,
+      o.corporate_order_ref, n, o.hamper_count;
+  <span class="kw">END</span> <span class="kw">IF</span>;
+  <span class="cm">-- 2 · the plan covers the BOM exactly: units per hamper × hampers</span>
+  <span class="kw">SELECT</span> c.component_no::<span class="kw">text</span> <span class="kw">INTO</span> bad <span class="kw">FROM</span> app.hamper_component c
+    <span class="kw">LEFT</span> <span class="kw">JOIN</span> app.plan_line p <span class="kw">ON</span> p.hamper_component_id = c.hamper_component_id
+                             <span class="kw">AND</span> p.corporate_order_id = oid
+   <span class="kw">WHERE</span> c.hamper_definition_id = o.hamper_definition_id
+   <span class="kw">GROUP BY</span> c.hamper_component_id, c.component_no, c.units_per_hamper
+  <span class="kw">HAVING</span> coalesce(sum(p.planned_units), 0)
+         &lt;&gt; c.units_per_hamper::<span class="kw">bigint</span> * o.hamper_count
+   <span class="kw">LIMIT</span> 1;
+  <span class="kw">IF</span> <span class="kw">FOUND</span> <span class="kw">THEN</span>
+    <span class="kw">RAISE</span> <span class="kw">EXCEPTION</span> <span class="cm">'KLK.PLAN_DISAGREES: component % of %'</span>, bad,</pre></div>
+<table class="t tight">
+<tr><th style="width:8mm">#</th><th style="width:56mm">Rule</th><th style="width:44mm">Code</th><th>Proved by</th></tr>
+<tr><td class="c">1</td><td>Boxes equal the hamper count</td><td class="k">KLK.UNITS_DISAGREE</td><td>O15</td></tr>
+<tr><td class="c">2</td><td>Plan sums to units per hamper × hampers</td><td class="k">KLK.PLAN_DISAGREES</td><td>O16; L10 accepts a split</td></tr>
+<tr><td class="c">3</td><td>No plan line drawn past its plan</td><td class="k">KLK.PLAN_LINE_OVERDRAWN</td><td>X12</td></tr>
+<tr><td class="c">4</td><td>No box over-filled</td><td class="k">KLK.UNIT_OVERFILLED</td><td>X11</td></tr>
+<tr><td class="c">5</td><td>Lots earmarked in full, unless cancelled</td><td class="k">KLK.SUPPLY_UNCOMMITTED</td><td>O17, M06; K14 cancels</td></tr>
+<tr><td class="c">6</td><td>A packed box, or any box once assembling, holds its BOM, confirmed</td><td class="k">KLK.UNIT_INCOMPLETE</td><td>O29, U01, X25</td></tr>
+<tr><td class="c">7</td><td>Dispatched: every box aboard. Delivered: every box there</td><td><span class="mono">KLK.ORDER_NOT_DISPATCHED · KLK.ORDER_UNDELIVERED</span></td><td>D22; D21 accepts</td></tr>
+</table>
+<p>The order matters, and was checked against PostgreSQL's evaluation before the first run: an over-drawn line is reported before the over-full box it causes (X12 against X11), and every refusal fixture makes the other six rules true. Rule 6 is what makes "every box full" a property of the data rather than of the assembly job; X25 releases one card from a full order and asks for assembly, and is refused.</p>
+<table class="t tight">
+<tr><td class="k" style="width:34mm">6 · Indexes</td><td><span class="mono">plan_line_by_order</span>. <span class="mono">corporate_allocation_by_box</span> — what is in this box, by component. <span class="mono">corporate_allocation_awaiting_by_reservation</span> — partial: which allocation does this <span class="mono">ReservationConfirmed</span> settle? <span class="mono">supply_commitment_by_lot</span> — partial on live: which orders hold this lot?</td></tr>
+<tr><td class="k">7 · Machine</td><td>Allocation: <span class="mono">awaiting_confirmation → confirmed | superseded | released</span>; <span class="mono">confirmed → superseded | released</span>. Births in the first two (X10). No <span class="mono">returned</span>: a corporate return is open item 6.</td></tr>
+<tr><td class="k">8 · 9</td><td>No personal data. Retention with the order.</td></tr>
+<tr><td class="k">10 · Events</td><td><span class="mono">ComponentsCommitted</span> per commitment tranche (pieces and lots). Consumed: <span class="mono">ReservationConfirmed</span> (allocations), <span class="mono">ItemReceived</span> (intake evidence).</td></tr>
+</table>
+</div>
+
+<div class="sec" id="s08">
+<div class="snum">0 8</div>
+<h1>Dispatch, delivery, and the events nobody publishes</h1>
+<p class="lede">F-09 ends with bulk QC, dispatch, delivery, the balance and the report. Delivery is the moment revenue is recognised and every maker's seven-day clock starts, so it is modelled the way DM-12 modelled it: forward only, on evidence.</p>
+
+<h2>T-13.17 · <span class="mono">corporate_delivery</span></h2>
+<div class="chain">preparing → dispatched → delivered | failed &nbsp;&nbsp;·&nbsp;&nbsp; preparing → cancelled &nbsp;&nbsp;·&nbsp;&nbsp; <b>terminals carry a SHIP. reason; delivered carries evidence</b></div>
+<table class="t tight">
+<tr><th style="width:22mm">From state</th><th style="width:27mm">Event</th><th style="width:35mm">Guard</th><th style="width:21mm">To state</th><th style="width:26mm">Emits</th><th>Reason</th></tr>
+<tr><td>— (insert)</td><td>Prepare <i>(cmd)</i></td><td>order assembling or dispatched; the order's one site</td><td>preparing</td><td>— (none on the topic)</td><td>—</td></tr>
+<tr><td>preparing</td><td>Handed over</td><td>dispatched_at</td><td>dispatched</td><td>— (none on the topic)</td><td>—</td></tr>
+<tr><td>preparing</td><td>Cancel <i>(cmd)</i></td><td>—</td><td>cancelled</td><td>— (none on the topic)</td><td><span class="mono">SHIP.</span></td></tr>
+<tr><td>dispatched</td><td>Consignment<wbr>Status<wbr>Changed · Receipt</td><td>courier: the scan event; freight or collection: a signed receipt</td><td>delivered</td><td>Corporate<wbr>Order<wbr>Delivered</td><td>—</td></tr>
+<tr><td>dispatched</td><td>Lost · returned</td><td>—</td><td>failed</td><td>— (none on the topic)</td><td><span class="mono">SHIP.LOST</span> …</td></tr>
+</table>
+<div class="keep"><pre class="sql"><span class="cap">app.corporate_delivery — three modes, one destination, evidence</span>  <span class="cm">-- D-28, v1: every dispatch goes to the order's one site. Multi-address</span>
+  <span class="cm">-- corporate shipping is this one constraint, dropped.</span>
+  <span class="kw">CONSTRAINT</span> corporate_delivery_v1_single_destination_fk
+    <span class="kw">FOREIGN KEY</span> (corporate_order_id, corporate_site_id)
+    <span class="kw">REFERENCES</span> app.corporate_order (corporate_order_id, delivery_site_id),
+  <span class="kw">CONSTRAINT</span> corporate_delivery_mode
+    <span class="kw">CHECK</span> (delivery_mode <span class="kw">IN</span> (<span class="cm">'courier'</span>, <span class="cm">'freight'</span>, <span class="cm">'buyer_collection'</span>)),
+  <span class="kw">CONSTRAINT</span> corporate_delivery_courier_names_awb <span class="kw">CHECK</span> (delivery_mode &lt;&gt; <span class="cm">'courier'</span>
+    <span class="kw">OR</span> (courier_id <span class="kw">IS</span> <span class="kw">NOT NULL</span> <span class="kw">AND</span> awb <span class="kw">IS</span> <span class="kw">NOT NULL</span>)),
+  <span class="kw">CONSTRAINT</span> corporate_delivery_awb_only_by_courier <span class="kw">CHECK</span> (delivery_mode = <span class="cm">'courier'</span>
+    <span class="kw">OR</span> (courier_id <span class="kw">IS</span> <span class="kw">NULL</span> <span class="kw">AND</span> awb <span class="kw">IS</span> <span class="kw">NULL</span>)),
+  <span class="kw">CONSTRAINT</span> corporate_delivery_awb_shape <span class="kw">CHECK</span> (awb ~ <span class="cm">'^[A-Z0-9-]{6,24}$'</span>),
+  <span class="kw">CONSTRAINT</span> corporate_delivery_freight_names_note <span class="kw">CHECK</span> (delivery_mode &lt;&gt; <span class="cm">'freight'</span>
+    <span class="kw">OR</span> (carrier_name <span class="kw">IS</span> <span class="kw">NOT NULL</span> <span class="kw">AND</span> consignment_note_no <span class="kw">IS</span> <span class="kw">NOT NULL</span>)),
+  <span class="kw">CONSTRAINT</span> corporate_delivery_note_only_by_freight <span class="kw">CHECK</span> (delivery_mode = <span class="cm">'freight'</span>
+    <span class="kw">OR</span> (carrier_name <span class="kw">IS</span> <span class="kw">NULL</span> <span class="kw">AND</span> consignment_note_no <span class="kw">IS</span> <span class="kw">NULL</span>)),
+  <span class="kw">CONSTRAINT</span> corporate_delivery_state <span class="kw">CHECK</span> (state <span class="kw">IN</span>
+    (<span class="cm">'preparing'</span>, <span class="cm">'dispatched'</span>, <span class="cm">'delivered'</span>, <span class="cm">'failed'</span>, <span class="cm">'cancelled'</span>)),
+  <span class="kw">CONSTRAINT</span> corporate_delivery_dispatched_has_time <span class="kw">CHECK</span> (state <span class="kw">IN</span>
+    (<span class="cm">'preparing'</span>, <span class="cm">'cancelled'</span>) <span class="kw">OR</span> dispatched_at <span class="kw">IS</span> <span class="kw">NOT NULL</span>),
+  <span class="kw">CONSTRAINT</span> corporate_delivery_delivered_has_time
+    <span class="kw">CHECK</span> (state &lt;&gt; <span class="cm">'delivered'</span> <span class="kw">OR</span> delivered_at <span class="kw">IS</span> <span class="kw">NOT NULL</span>),
+  <span class="kw">CONSTRAINT</span> corporate_delivery_delivery_only_when_delivered
+    <span class="kw">CHECK</span> (state = <span class="cm">'delivered'</span> <span class="kw">OR</span> delivered_at <span class="kw">IS</span> <span class="kw">NULL</span>),
+  <span class="kw">CONSTRAINT</span> corporate_delivery_delivered_after_dispatch
+    <span class="kw">CHECK</span> (delivered_at <span class="kw">IS</span> <span class="kw">NULL</span> <span class="kw">OR</span> delivered_at &gt;= dispatched_at),
+  <span class="cm">-- Delivery starts revenue and the payout clock. It cites evidence.</span>
+  <span class="kw">CONSTRAINT</span> corporate_delivery_courier_cites_scan <span class="kw">CHECK</span> (state &lt;&gt; <span class="cm">'delivered'</span>
+    <span class="kw">OR</span> delivery_mode &lt;&gt; <span class="cm">'courier'</span> <span class="kw">OR</span> evidence_event_id <span class="kw">IS</span> <span class="kw">NOT NULL</span>),
+  <span class="kw">CONSTRAINT</span> corporate_delivery_handover_cites_receipt <span class="kw">CHECK</span> (state &lt;&gt; <span class="cm">'delivered'</span>
+    <span class="kw">OR</span> delivery_mode = <span class="cm">'courier'</span> <span class="kw">OR</span> receipt_asset_id <span class="kw">IS</span> <span class="kw">NOT NULL</span>),</pre></div>
+<p>A hundred and fifty hampers rarely travel as a hundred and fifty courier parcels. Three modes are allowed, each naming exactly its own carrier identifiers: a courier names the courier and the AWB (D03, D04, D07), freight names the carrier and the lorry receipt number (D05, D06), and a buyer's own collection — which DM-09 already anticipated as a dispatch without a consignment — names neither. Delivery is evidence: a courier delivery cites the consignment status event that observed it, and a freight or collection delivery cites a signed receipt asset (D15). It is delivered after it was dispatched (D16), with a time (D17), and failures say why (D18). Forward only: a late scan cannot drag a delivered dispatch back (D14, D23), and it is born preparing, on an order that is assembling (D09, D10). The mode and carrier are fixed (D13).</p>
+<p><b>D-28's readiness, again as one constraint.</b> Blueprint §26 defers "multi-address corporate shipping on the shipment model already separate from orders" — a hamper to each of 150 employees' homes is exactly that case. Every dispatch here carries its own site and is pinned to the order's single destination by one foreign key (D08); multi-address is that key dropped. Nothing else assumes one destination.</p>
+
+<h2>T-13.18 · <span class="mono">delivery_unit</span></h2>
+<div class="keep"><pre class="sql"><span class="cap">app.delivery_unit — the dispatch's state, carried by cascade</span><span class="kw">CREATE</span> <span class="kw">TABLE</span> app.delivery_unit (
+  corporate_delivery_id <span class="kw">uuid</span>        <span class="kw">NOT NULL</span>,
+  hamper_unit_id        <span class="kw">uuid</span>        <span class="kw">NOT NULL</span>,
+  corporate_order_id    <span class="kw">uuid</span>        <span class="kw">NOT NULL</span>,
+  delivery_state        <span class="kw">text</span>        <span class="kw">COLLATE</span> "C" <span class="kw">NOT NULL</span>,
+  unit_assembled        <span class="kw">boolean</span>     <span class="kw">NOT NULL</span>,
+  <span class="kw">CONSTRAINT</span> delivery_unit_pk <span class="kw">PRIMARY KEY</span> (corporate_delivery_id, hamper_unit_id),
+  <span class="kw">CONSTRAINT</span> delivery_unit_delivery_fk
+    <span class="kw">FOREIGN KEY</span> (corporate_delivery_id, corporate_order_id, delivery_state)
+    <span class="kw">REFERENCES</span> app.corporate_delivery (corporate_delivery_id, corporate_order_id,
+                                       state) <span class="kw">ON UPDATE CASCADE</span>,
+  <span class="kw">CONSTRAINT</span> delivery_unit_unit_fk
+    <span class="kw">FOREIGN KEY</span> (hamper_unit_id, corporate_order_id, unit_assembled)
+    <span class="kw">REFERENCES</span> app.hamper_unit (hamper_unit_id, corporate_order_id, is_assembled),
+  <span class="cm">-- Only a packed box boards. The flag is pinned, so it cannot be claimed.</span>
+  <span class="kw">CONSTRAINT</span> delivery_unit_box_is_packed <span class="kw">CHECK</span> (unit_assembled)
+);
+<span class="cm">-- A box is in at most one dispatch that can still reach the buyer.</span>
+<span class="kw">CREATE</span> <span class="kw">UNIQUE</span> <span class="kw">INDEX</span> delivery_unit_live_once <span class="kw">ON</span> app.delivery_unit (hamper_unit_id)
+  <span class="kw">WHERE</span> delivery_state <span class="kw">NOT</span> <span class="kw">IN</span> (<span class="cm">'failed'</span>, <span class="cm">'cancelled'</span>);</pre></div>
+<p>DM-12's <span class="mono">shipment_allocation</span>, with a second pin. The dispatch's state cascades onto each membership row, so a partial unique index can say what a CHECK cannot: a box is in at most one dispatch that can still reach the buyer (D12). When a truck is lost, the cascade carries <span class="mono">failed</span> onto its rows and the boxes are free to travel again (D19). The second pin is the box's own <span class="mono">is_assembled</span>, carried by a composite foreign key and required true, so only a packed box boards — a flag claimed true on an unpacked box fails the key (D01), and an honest false fails the CHECK (D02).</p>
+
+<h2>The events the topic does not carry</h2>
+<p>Blueprint §09's corporate topic lists five events and none of them says that anything was delivered or cancelled. Delivery is the money trigger: DM-03 recognises corporate revenue (4100) and the artisan's cost (5000 · 2000) on it, DM-07 records <span class="mono">DeliveryConfirmed</span> on every piece's chain, and ENG-05 starts each maker's delivery-plus-seven clock. A consumer order publishes <span class="mono">OrderDelivered</span>; nothing does for a corporate one. DM-12 met the same gap upstream and the lesson is in DM-12 §07: when a money trigger depends on a fact, find the event that carries it, by name. There is none, so this document takes the implementable reading and publishes two, raised as pending amendment 26:</p>
+<div class="keep"><table class="t tight">
+<tr><th style="width:44mm">Event</th><th style="width:44mm">Consumers</th><th>Payload, beyond the envelope</th></tr>
+<tr><td class="k">CorporateOrderDelivered</td><td>SVC-13 · SVC-04 · ENG-05 · ENG-02 · SVC-15 · SVC-16</td><td>One per delivered dispatch, keyed by <span class="mono">corpord_</span>: the dispatch, its boxes, every piece with its allocation, the delivered instant, the amounts. Per dispatch rather than per order, so each maker's clock starts when <em>their</em> object arrives (D-31a), as DM-12 does per shipment.</td></tr>
+<tr><td class="k">CorporateOrderCancelled</td><td>ENG-02 · SVC-10 · SVC-13 · SVC-08 · SVC-16</td><td>Reason, whether an advance was received, the pieces and lots released. Contractual treatment of the advance is ENG-02's and SVC-10's.</td></tr>
+</table></div>
+<p>Revision 1.0 recorded one upstream gap: DM-08's consignment could name only an SVC-09 shipment, so a courier-mode corporate delivery had no consignment to cite. DM-08 revision 1.1 closed it — the consignment names its owner, a shipment or a corporate dispatch, and <span class="mono">ConsignmentStatusChanged</span> is keyed by the owner's display ID, <span class="mono">corpord_</span> for this service (amendment 52). Both events now name SVC-16 among their readers, as DM-18 §13 and DM-17 list.</p>
+</div>
+
+<div class="sec" id="s09">
+<div class="snum">0 9</div>
+<h1>The impact report: a claim checked against its evidence</h1>
+<p class="lede">F-09's last step: "Impact report issued — named artisans, villages, crafts, rupees paid — from provenance, nearly free to produce." Nearly free to produce, and read by a buyer's sustainability team and, eventually, by its auditors.</p>
+
+<h2>T-13.19 · <span class="mono">impact_report</span></h2>
+<table class="t tight">
+<tr><th style="width:44mm">Field</th><th style="width:25mm">Type</th><th style="width:14mm">Null</th><th>Meaning</th></tr>
+<tr><td class="k">report_no · supersedes_*</td><td>int · uuid · int</td><td class="c">— · yes</td><td>A correction chain: report 1 stands alone, each later one names its predecessor.</td></tr>
+<tr><td class="k">order_delivered_at</td><td>timestamptz</td><td class="c">no</td><td>Pinned from the order by composite foreign key; only a delivered order has one.</td></tr>
+<tr><td><span class="mono">piece_count · artisan_count · village_count · craft_count</span></td><td>integer</td><td class="c">no</td><td>What the report says. Counts of reported facts, listed by name in §11's shape gate.</td></tr>
+<tr><td class="k">artisan_paid_minor</td><td>bigint</td><td class="c">no</td><td>Rupees paid to the makers — whole rupees, because each payout is.</td></tr>
+<tr><td><span class="mono">provenance_as_of · document_asset_id</span></td><td>tstz · uuid</td><td class="c">no</td><td>When DM-07's indexes were read, and the rendered document (SVC-07).</td></tr>
+<tr><td><span class="mono">issued_by · issued_at · withdrawn_*</span></td><td>text · tstz</td><td class="c">— · yes</td><td>The holder of <span class="mono">impact_report.issue</span>; withdrawal is set once with an <span class="mono">IMPACT.</span> reason.</td></tr>
+</table>
+<div class="keep"><pre class="sql"><span class="cap">app.impact_report — numbers that must be true of each other</span>  <span class="cm">-- The numbers must be able to be true of each other.</span>
+  <span class="kw">CONSTRAINT</span> impact_report_makers_within_pieces
+    <span class="kw">CHECK</span> (artisan_count <span class="kw">BETWEEN</span> 1 <span class="kw">AND</span> piece_count),
+  <span class="kw">CONSTRAINT</span> impact_report_villages_within_makers
+    <span class="kw">CHECK</span> (village_count <span class="kw">BETWEEN</span> 1 <span class="kw">AND</span> artisan_count),
+  <span class="kw">CONSTRAINT</span> impact_report_crafts_within_pieces
+    <span class="kw">CHECK</span> (craft_count <span class="kw">BETWEEN</span> 1 <span class="kw">AND</span> piece_count),
+  <span class="cm">-- Payouts are agreed in whole rupees, so their sum is whole rupees.</span>
+  <span class="kw">CONSTRAINT</span> impact_report_paid_whole_rupees
+    <span class="kw">CHECK</span> (artisan_paid_minor &gt; 0 <span class="kw">AND</span> artisan_paid_minor % 100 = 0),
+  <span class="kw">CONSTRAINT</span> impact_report_currency <span class="kw">CHECK</span> (currency_code = <span class="cm">'INR'</span>),
+  <span class="cm">-- "Rupees paid" is said only once the payout promise has fallen due.</span>
+  <span class="kw">CONSTRAINT</span> impact_report_after_payout_due
+    <span class="kw">CHECK</span> (issued_at &gt;= order_delivered_at + <span class="kw">interval</span> <span class="cm">'7 days'</span>),
+  <span class="kw">CONSTRAINT</span> impact_report_read_after_delivery <span class="kw">CHECK</span> (provenance_as_of
+    &gt;= order_delivered_at <span class="kw">AND</span> provenance_as_of &lt;= issued_at),</pre></div>
+<p>Three kinds of check. <b>Internal consistency:</b> a report cannot name more makers than objects, more villages than makers, or more crafts than objects (I02–I04), and its rupees are whole (I05). Revision 1.1 removed <span class="mono">impact_report_pieces_positive</span>: a maker count of at least one and at most the piece count already requires a piece, so the rule could never be the only refusal — a dead message, found by the coverage check. <b>Against its own evidence:</b> at issue, the guard counts the order's confirmed allocations in boxes whose dispatch was delivered and refuses a report that disagrees (I06) — DM-03's trial balance and DM-09's verdict-against-findings in a fourth setting. The superseded bell that failed bulk QC is not counted; its replacement is. <b>Against the calendar:</b> the report may say "rupees paid" only once the payout promise has fallen due, delivery plus seven days (I01), and it must have read provenance after delivery and before issue (I08). This is the clock, not a receipt: a payout sitting in DM-03's exception queue on day eight would still be counted. A stricter report would consume <span class="mono">PayoutReleased</span> per piece; open item 4.</p>
+<p>Frozen by guard and grant together: the app may update only the withdrawal pair and may not delete (I12, I14); the guard refuses any other change or deletion from anyone (I13, I15). A report cannot be born for an undelivered order or a different delivery (I07). At most one report stands per order (I11); a correction withdraws the first with a reason (I16) and issues the next in the chain (I09, I17). This is the order-promise pattern and not DM-00 §11's append-only class, because the withdrawal is written after issue.</p>
+<table class="t tight">
+<tr><td class="k" style="width:34mm">6 · 8 · 9</td><td><span class="mono">impact_report_one_standing</span> — the report in force. No personal data: artisans are counted, not named, on this row; the rendered document names them as each has consented, through DM-07's consent-aware read. <span class="mono">retain</span> with the order.</td></tr>
+<tr><td class="k">10 · Events</td><td><span class="mono">ImpactReportGenerated</span>, keyed by the order. Consumed to build it: <span class="mono">ProvenanceRecorded</span> (DM-07 §10 already lists this service).</td></tr>
+</table>
+</div>
+
+<div class="sec" id="s10">
+<div class="snum">1 0</div>
+<h1>Events, and what this service consumes</h1>
+<p class="lede">One topic, seven events, keyed by one of two aggregates — the quote while it is being negotiated, the order from confirmation on.</p>
+
+<h2>Published · <span class="mono">kalakar.demand.corporate.v1</span></h2>
+<table class="t tight">
+<tr><th style="width:42mm">Event</th><th style="width:20mm">Key</th><th style="width:38mm">Consumers</th><th>Payload, beyond the envelope</th></tr>
+<tr><td class="k">QuoteRequested</td><td class="k">quote_</td><td>ENG-02 · SVC-16</td><td>Account, channel, definition.</td></tr>
+<tr><td class="k">QuoteApproved</td><td class="k">quote_</td><td>ENG-02 · SVC-15 · SVC-16</td><td>Version, totals, approval mode and its evidence. One per issued version.</td></tr>
+<tr><td class="k">CorporateOrderConfirmed</td><td class="k">corpord_</td><td>ENG-02 · SVC-10 · SVC-13 · SVC-16</td><td>Totals, advance and balance, terms, the PO number and GSTIN — the B2B invoice's inputs.</td></tr>
+<tr><td class="k">ComponentsCommitted</td><td class="k">corpord_</td><td>ENG-02 · SVC-12 · SVC-16</td><td>Pieces with their pairs and boxes, lots with quantities.</td></tr>
+<tr><td class="k">CorporateOrderDelivered</td><td class="k">corpord_</td><td>SVC-13 · SVC-04 · ENG-05 · ENG-02 · SVC-15 · SVC-16</td><td>§08. Amendment 26.</td></tr>
+<tr><td class="k">CorporateOrderCancelled</td><td class="k">corpord_</td><td>ENG-02 · SVC-10 · SVC-13 · SVC-08 · SVC-16</td><td>§08. Amendment 26.</td></tr>
+<tr><td class="k">ImpactReportGenerated</td><td class="k">corpord_</td><td>SVC-15 · SVC-16</td><td>Report number, counts, the document asset.</td></tr>
+</table>
+<p>The outbox is DM-00 §15's primitive verbatim with five local CHECKs. Another service's topic is refused — the assertion uses the order topic, the one name most likely to be pasted here (E01). Only these seven events (E02), only two aggregate types (E06), each event keyed by its own aggregate (E03, E04), and the key shaped as that aggregate's display ID (E05). All of one deal's later facts therefore share the order's partition. E07–E09 mark a row sent, refuse TRUNCATE, and count the six events the lifecycle published.</p>
+<p><b>Revision 1.1 · the event every service must write.</b> Revision 1.0's topic rule was closed, so this service could not write its own <span class="mono">AuditRecorded</span> onto <span class="mono">kalakar.platform.audit.v1</span>, which blueprint §09 and DM-00 2.2 §15 require of every service. <span class="mono">outbox_topic</span> now admits that one event, keyed by an <span class="mono">audit_</span> ID that decodes (R10, R12), and nothing else on the audit topic (R11); the event-type, aggregate-type and order-keying rules decline the audit topic's question, so each refusal has one cause, and <span class="mono">AuditRecorded</span> on the corporate topic is still refused (R13). Every key is a whole display ID whose first symbol is 0–7 — twenty-six base-32 symbols carry 130 bits, so an 8 decodes to nothing (R14).</p>
+<div class="keep"><pre class="sql"><span class="cap">app.outbox — the topic rule and the four that decline it (revision 1.1)</span>  <span class="cm">-- Revision 1.1: and the audit topic for AuditRecorded alone (DM-00 2.2 §15);</span>
+  <span class="cm">-- revision 1.0's closed rule refused the one event every service must write.</span>
+  <span class="kw">CONSTRAINT</span> outbox_topic <span class="kw">CHECK</span> (
+    topic = <span class="cm">'kalakar.demand.corporate.v1'</span>
+    <span class="kw">OR</span> (topic = <span class="cm">'kalakar.platform.audit.v1'</span>
+        <span class="kw">AND</span> event_type = <span class="cm">'AuditRecorded'</span> <span class="kw">AND</span> aggregate_type = <span class="cm">'audit_record'</span>
+        <span class="kw">AND</span> aggregate_id ~ <span class="cm">'^audit_[0-7][0-9A-HJKMNP-TV-Z]{25}$'</span>)),
+  <span class="cm">-- The audit topic is outbox_topic's question, so the four below decline it.</span>
+  <span class="kw">CONSTRAINT</span> outbox_event_type <span class="kw">CHECK</span> (topic &lt;&gt; <span class="cm">'kalakar.demand.corporate.v1'</span>
+    <span class="kw">OR</span> event_type <span class="kw">IN</span> (<span class="cm">'QuoteRequested'</span>,
+    <span class="cm">'QuoteApproved'</span>, <span class="cm">'CorporateOrderConfirmed'</span>, <span class="cm">'ComponentsCommitted'</span>,
+    <span class="cm">'CorporateOrderDelivered'</span>, <span class="cm">'CorporateOrderCancelled'</span>, <span class="cm">'ImpactReportGenerated'</span>)),
+  <span class="kw">CONSTRAINT</span> outbox_aggregate_type <span class="kw">CHECK</span> (topic &lt;&gt; <span class="cm">'kalakar.demand.corporate.v1'</span>
+    <span class="kw">OR</span> aggregate_type <span class="kw">IN</span> (<span class="cm">'quote'</span>, <span class="cm">'corporate_order'</span>)),
+  <span class="kw">CONSTRAINT</span> outbox_quote_events_by_quote <span class="kw">CHECK</span> (aggregate_type = <span class="cm">'quote'</span>
+    <span class="kw">OR</span> event_type <span class="kw">NOT</span> <span class="kw">IN</span> (<span class="cm">'QuoteRequested'</span>, <span class="cm">'QuoteApproved'</span>)),
+  <span class="kw">CONSTRAINT</span> outbox_order_events_by_order <span class="kw">CHECK</span> (
+    topic &lt;&gt; <span class="cm">'kalakar.demand.corporate.v1'</span> <span class="kw">OR</span> aggregate_type = <span class="cm">'corporate_order'</span>
+    <span class="kw">OR</span> event_type <span class="kw">IN</span> (<span class="cm">'QuoteRequested'</span>, <span class="cm">'QuoteApproved'</span>)),
+  <span class="cm">-- Revision 1.1: a whole display ID, whose first symbol is 0–7 (DM-00 2.2 §06).</span>
+  <span class="kw">CONSTRAINT</span> outbox_aggregate_id_shape <span class="kw">CHECK</span> (
+    (aggregate_type &lt;&gt; <span class="cm">'quote'</span>
+         <span class="kw">OR</span> aggregate_id ~ <span class="cm">'^quote_[0-7][0-9A-HJKMNP-TV-Z]{25}$'</span>)
+    <span class="kw">AND</span> (aggregate_type &lt;&gt; <span class="cm">'corporate_order'</span>
+         <span class="kw">OR</span> aggregate_id ~ <span class="cm">'^corpord_[0-7][0-9A-HJKMNP-TV-Z]{25}$'</span>))</pre></div>
+
+<h2>Consumed</h2>
+<table class="t tight">
+<tr><th style="width:54mm">Topic · event</th><th style="width:40mm">Consumer group</th><th>Writes</th></tr>
+<tr><td>demand.availability · ReservationConfirmed</td><td class="k">corporate.reservation</td><td>Confirms allocations; a substitution arrives born confirmed (§07).</td></tr>
+<tr><td>money.payment · PaymentCaptured</td><td class="k">corporate.payment</td><td>The advance and balance captures on the order.</td></tr>
+<tr><td>supply.hub · ItemReceived · QCFailed · ItemPacked</td><td class="k">corporate.hub</td><td>Intake evidence for commitment; bulk QC failure opens a substitution; the box's packing record.</td></tr>
+<tr><td>supply.batch · ConsignmentStatusChanged</td><td class="k">corporate.delivery</td><td>Courier dispatch states, keyed by <span class="mono">corpord_</span> (amendment 52; DM-08 revision 1.1).</td></tr>
+<tr><td>supply.provenance · ProvenanceRecorded</td><td class="k">corporate.impact</td><td>The report's inputs.</td></tr>
+</table>
+<p>No consumer here mirrors another service's per-entity state, so none needs DM-11's gapless sequence: each writes an outcome forward and is refused if it would move backwards. <span class="mono">processed_event</span> is DM-00 1.6's corrected form, partitioned by the event's own UUIDv7 time: a redelivery is refused with the partition's constraint name (N01), <span class="mono">ON CONFLICT DO NOTHING</span> leaves one row (N02), two groups may each process one event (N03), a non-v7 ID is refused (N04), an event older than every partition is refused rather than misfiled (N05), and the app cannot delete (N06).</p>
+<p><b>Revision 1.1 · fifteen months, not three.</b> Revision 1.0 typed its three partitions by hand, October to December 2026. Its suite passed on the day this revision was opened; from 1 January 2027 every consumer insert would have failed with "no partition found", and a service that consumes nothing — no capture, no confirmation, no delivery scan — raises on every event. The partitions now run to December 2027 (R08, R09), and the scheduled migration that adds each month ahead pages when the newest bound is within sixty days, as DM-07 revision 1.1 does.</p>
+<div class="keep"><pre class="sql"><span class="cap">processed_event — October 2026 to December 2027 (revision 1.1)</span><span class="cm">-- Revision 1.1: October 2026 to December 2027. Revision 1.0 typed three</span>
+<span class="cm">-- months by hand, so from 1 January 2027 every consumer insert would have</span>
+<span class="cm">-- failed with "no partition found". A scheduled migration adds each month</span>
+<span class="cm">-- ahead, and pages when the newest bound is within sixty days.</span>
+<span class="kw">DO</span> $$ <span class="kw">DECLARE</span> m <span class="kw">date</span>; n <span class="kw">text</span>; <span class="kw">BEGIN</span>
+  <span class="kw">FOR</span> m <span class="kw">IN</span> <span class="kw">SELECT</span> generate_series(<span class="kw">date</span> <span class="cm">'2026-10-01'</span>, <span class="kw">date</span> <span class="cm">'2027-12-01'</span>,
+                                  <span class="kw">interval</span> <span class="cm">'1 month'</span>)
+  <span class="kw">LOOP</span>
+    n := format(<span class="cm">'processed_event_%s'</span>, to_char(m, <span class="cm">'YYYY_MM'</span>));
+    <span class="kw">EXECUTE</span> format('<span class="kw">CREATE</span> <span class="kw">TABLE</span> app.%I <span class="kw">PARTITION OF</span> app.processed_event
+                    <span class="kw">FOR</span> <span class="kw">VALUES</span> <span class="kw">FROM</span> (%L) <span class="kw">TO</span> (%L)', n,
+      app.uuidv7_floor((m::<span class="kw">text</span> || <span class="cm">' 00:00:00+05:30'</span>)::<span class="kw">timestamptz</span>),
+      app.uuidv7_floor(((m + <span class="kw">interval</span> <span class="cm">'1 month'</span>)::<span class="kw">date</span>::<span class="kw">text</span>
+                        || <span class="cm">' 00:00:00+05:30'</span>)::<span class="kw">timestamptz</span>));
+    <span class="kw">EXECUTE</span> format(<span class="cm">'GRANT SELECT, INSERT ON app.%I TO kalakar_corporate_app'</span>, n);
+  <span class="kw">END</span> <span class="kw">LOOP</span>; <span class="kw">END</span> $$;</pre></div>
+<p>DM-15 §11 and DM-18 §13 list SVC-14 among the readers of <span class="mono">AssetErased</span>. This service declines it: its three asset references — a delivery receipt, an impact report's document, a hamper's logo — are kept as the record that the evidence existed when a decision was made on it, nothing here holds the picture, and the portal renders an erased asset from Media's own answer. No write would follow the event, so no consumer is declared; an erratum on both lists (§13).</p>
+</div>
+
+<div class="sec" id="s11">
+<div class="snum">1 1</div>
+<h1>Access control, isolation, migration and gates</h1>
+<p class="lede">Two tables the app reads and cannot write; six it may write only certain columns of; none it may truncate; and six whose rows it may never delete.</p>
+<table class="t tight">
+<tr><th style="width:56mm">Table</th><th style="width:44mm">app role</th><th>Why this class</th></tr>
+<tr><td><span class="mono">corporate_transition · rule_version</span></td><td>SELECT</td><td>A machine or a ceiling the obeying service can widen is not one (G01, G02).</td></tr>
+<tr><td><span class="mono">corporate_site · purchase_order</span></td><td>SELECT INSERT · UPDATE (status)</td><td>An edit is a new row (S09, P03).</td></tr>
+<tr><td><span class="mono">corporate_contact</span></td><td>SELECT INSERT · UPDATE (principal, bidx, role, status)</td><td>Tokens are corrected in the vault (A11).</td></tr>
+<tr><td><span class="mono">quote_version</span></td><td>SELECT INSERT · UPDATE (acceptance)</td><td>An offer shown is never altered (V32, V34).</td></tr>
+<tr><td><span class="mono">impact_report</span></td><td>SELECT INSERT · UPDATE (withdrawal)</td><td>A claim to a buyer is withdrawn, never rewritten (I12, I14).</td></tr>
+<tr><td><span class="mono">corporate_order · hamper_unit · corporate_allocation · supply_commitment · corporate_delivery</span></td><td>SELECT INSERT UPDATE</td><td>Rows that explain what happened are never deleted (O27, G03, G04).</td></tr>
+<tr><td><span class="mono">corporate_account · hamper_definition · hamper_component · sample_kit · quote · plan_line · delivery_unit · outbox</span></td><td>SELECT INSERT UPDATE DELETE</td><td>Mutable; a plan is re-planned, a draft edited, a preparing dispatch re-packed. No TRUNCATE (G05, E08).</td></tr>
+<tr><td><span class="mono">processed_event</span> (and 15 partitions)</td><td>SELECT INSERT</td><td>The purge is a partition drop (N06).</td></tr>
+</table>
+<p>Forty-nine acceptances run as the application role and prove it can still do its job — build accounts and hampers, request, revise and accept a quote, confirm an order, receive an advance, commit and confirm pieces, substitute one, assemble, dispatch, deliver, report, close, cancel, publish and deduplicate. Permissions match blueprint §13's corporate group — <span class="mono">lead.manage · quote.create · quote.approve · order.confirm · impact_report.issue</span> — with one gap: approving balance-on-dispatch terms is a second signature on money with no permission named for it, pending amendment 28.</p>
+<table class="t tight">
+<tr><td class="k" style="width:40mm">SERIALIZABLE</td><td>Order confirmation (order, boxes, plan, earmarks in one transaction), every allocation commitment and replacement, assembly.</td></tr>
+<tr><td class="k">READ COMMITTED</td><td>Consumers, quote edits, dispatch moves, reports. Each is guarded by its own constraints.</td></tr>
+<tr><td class="k">REPEATABLE READ, replica</td><td>Pipeline lists, order history, the impact read against DM-07.</td></tr>
+</table>
+<p>Migration order: 1 roles, schema, <span class="mono">SET ROLE</span> · 2 <span class="mono">corporate_transition</span> and its seed, <span class="mono">assert_edge</span> · 3 <span class="mono">rule_version</span> (no seed) · 4 accounts, contacts, sites, definitions, components, sample kits, three guards · 5 quote, version, PO, two guards · 6 order and its guard · 7 plan, boxes, allocations, earmarks, three guards · 8 dispatch, membership, report, two guards · 9 the commit-time check and its six triggers · 10 outbox, <span class="mono">processed_event</span>, partitions, the naming block · 11 indexes · 12 seventeen triggers <span class="mono">ENABLE ALWAYS</span> · 13 grants · <span class="mono">RESET ROLE</span>.</p>
+<p>Gates: G06 Gate 4 finds no PostgreSQL-chosen name, and G07 shows it naming a planted one. G08 is D-05's shape gate — a count may exist only on the eleven columns this document lists by name — and G09 and G10 show it naming a planted <span class="mono">corporate_allocation.quantity</span> and <span class="mono">hamper_definition.available_count</span>. G11 types; G12 all seventeen triggers <span class="mono">'A'</span>; G13 nothing owned by a login role; G14 no login role holds TRUNCATE, or DELETE on the six evidence tables; G15 no column outside a token or blind index is named for a person's identity. G16 is the harness proving itself: a refusal answered by a neighbouring constraint is recorded as a failure.</p>
+<p><b>Revision 1.1.</b> Gate 4 with DM-00 2.3's pattern — a numbered suffix, <span class="mono">_fkey1</span>, is a generated name too — finds nothing (R25): no table here references a partitioned one. Shown a planted reference to a two-partition parent, the 1.0 pattern sees one name and the 2.3 pattern sees both (R26). The coverage check — every constraint, unique index and <span class="mono">KLK.</span> code against the test file — listed eighty-six real rules no 1.0 assertion named; each is now C01–C86, and every refusal among them a sole cause, proved by dropping the rule and rerunning (§13).</p>
+</div>
+
+<div class="sec" id="s12">
+<div class="snum">1 2</div>
+<h1>Volume and failure modes</h1>
+<p class="lede">Blueprint §03's design point: 1,000 corporate accounts; a 150-hamper order assembled and dispatched within five working days of components in hand.</p>
+<table class="t tight">
+<tr><th style="width:42mm">Table</th><th style="width:48mm">At the design point</th><th>Shape of the load</th></tr>
+<tr><td class="k">corporate_order</td><td>Hundreds a year</td><td>Small. Every table here is small; the cost is in the commit-time count, which reads one order's rows.</td></tr>
+<tr><td class="k">hamper_unit</td><td>≈ 150 per large order</td><td>One row per box, written once at confirmation and once at assembly.</td></tr>
+<tr><td class="k">corporate_allocation</td><td>≈ 450–600 per large order</td><td>Three or four objects per box. The commit-time check runs grouped counts over one order's allocations: well under a millisecond per hundred rows.</td></tr>
+<tr><td class="k">delivery_unit</td><td>≈ 150 per order, more on re-dispatch</td><td>A dispatch state change cascades to its boxes in one statement.</td></tr>
+</table>
+<table class="t tight">
+<tr><th style="width:38mm">Failure</th><th style="width:54mm">Detection</th><th>Response</th></tr>
+<tr><td>Sourcing shortfall</td><td>ENG-02's feasibility before issue</td><td>Re-quote with substituted components as a new version; nothing committed yet (F-09).</td></tr>
+<tr><td>Advance missed</td><td>Order still <span class="mono">confirmed</span> past grace</td><td>Cancel with <span class="mono">CORP.ADVANCE_MISSED</span>; lots released; no piece was ever committed, by X01.</td></tr>
+<tr><td>Deadline at risk</td><td><span class="mono">corporate_order_escalation_due</span></td><td>ENG-02 escalates at the trigger date, before the deadline is threatened.</td></tr>
+<tr><td>A piece fails bulk QC</td><td><span class="mono">QCFailed</span></td><td>Substitute a passing piece into the same box (K07); the box cannot be assembled until it is full (U01).</td></tr>
+<tr><td>A truck is lost</td><td>Dispatch <span class="mono">failed</span>, <span class="mono">SHIP.LOST</span></td><td>Boxes freed by cascade to a new dispatch (D19); the makers are paid in full (blueprint §11).</td></tr>
+<tr><td>A buyer disputes the report</td><td><span class="mono">impact_report</span></td><td>The counts were recomputed at issue; a correction withdraws and supersedes.</td></tr>
+</table>
+</div>
+
+<div class="sec" id="s13">
+<div class="snum">1 3</div>
+<h1>Open items, amendments and errata</h1>
+<p class="lede">What this document raises and cannot close, what it changes, and what it found in documents already shipped.</p>
+<table class="t tight">
+<tr><th style="width:42mm">Open item</th><th style="width:52mm">Resolved by</th><th>Detail</th></tr>
+<tr><td>1 · The self-serve ceiling's figure</td><td>Operations, then a <span class="mono">corporate.self_serve_ceiling</span> version</td><td>D-24 names a ceiling and no source gives it. Until one is approved every quote is ops-reviewed (§03).</td></tr>
+<tr><td>2 · The credit-terms threshold</td><td>Blueprint §18, then a CHECK</td><td>All balance-on-dispatch terms are dual-approved until it is named (§06).</td></tr>
+<tr><td>3 · Lot commitment is an earmark</td><td><b>Closed</b> by DM-09 revision 1.1 and this revision</td><td>The earmark cites the <span class="mono">commit</span> movement that holds its lot and the <span class="mono">commit_release</span> that gives it back (§07).</td></tr>
+<tr><td>4 · "Rupees paid" by the clock</td><td>Operations; then consume <span class="mono">PayoutReleased</span></td><td>The report waits until payouts fall due; a payout in DM-03's exception queue would still be counted (§09).</td></tr>
+<tr><td>5 · What a sample kit contains</td><td>Operations, then blueprint §10</td><td>Catalogue pieces need reservations; marketing stock needs SVC-12. Not decided here (§04).</td></tr>
+<tr><td>6 · Corporate returns</td><td>Blueprint F-14 or F-09</td><td>Neither flow states a corporate return. The allocation has no <span class="mono">returned</span> state until one does.</td></tr>
+<tr><td>7 · Invoice trigger and place of supply</td><td>Chartered accountant (blueprint §27)</td><td>Invoice data is complete at confirmation — GSTIN, PO, amounts, both sites' state codes. Whether a B2B place of supply is the billing or delivery state is one column's meaning, not a migration.</td></tr>
+<tr><td>8 · Reason-code namespaces</td><td>Operations, then packages/events</td><td><span class="mono">QUOTE.</span>, <span class="mono">CORP.</span>, <span class="mono">SAMPLE.</span> and <span class="mono">IMPACT.</span> are new; <span class="mono">ALLOC.</span> and <span class="mono">SHIP.</span> are shared with DM-12 and DM-08. None is registered.</td></tr>
+</table>
+
+<h2>Pending blueprint amendments raised here (26, 27, 28) — applied in blueprint revision 1.1</h2>
+<table class="t tight">
+<tr><th style="width:10mm">#</th><th style="width:18mm">Target</th><th>Change</th></tr>
+<tr><td class="c">26</td><td>§09</td><td>Add <span class="mono">CorporateOrderDelivered</span> and <span class="mono">CorporateOrderCancelled</span> to the corporate topic. Without the first, nothing tells the ledger, provenance or the payout engine that a corporate order arrived.</td></tr>
+<tr><td class="c">27</td><td>§12</td><td>Reservation machine: a third birth in <span class="mono">confirmed</span> — F-09's bulk commitment, held by a corporate order rather than a cart.</td></tr>
+<tr><td class="c">28</td><td>§13</td><td>A corporate permission for approving balance-on-dispatch terms, dual control, as §18 already requires.</td></tr>
+</table>
+
+<h2>DM-00 revision 1.8, shipped with this document</h2>
+<p>Two changes, recorded in DM-00 §26. §06 gains <span class="mono">corpord_</span> for the corporate order, which publishes four events keyed by it — thirty prefixes. §19 gains <span class="mono">corporate.self_serve_ceiling</span> (SVC-14, pinned by the quote version at auto-approval, shipped with no version). No append-only table is added: every frozen table here is frozen by guard, because each has one thing written after it is shown.</p>
+
+<h2>Errata for documents already shipped</h2>
+<table class="t tight">
+<tr><th style="width:24mm">Document</th><th>Erratum, for its next revision — all four carried by that document's revision 1.1</th></tr>
+<tr><td>DM-11 §05 · §09</td><td>A fourth reservation origin, <span class="mono">corporate_commitment</span>: born confirmed, <span class="mono">holder_cart_id</span> null and a corporate order as holder, confirmed by the order's advance capture. The binding, the gapless per-piece sequence and the hub-first guard are unchanged. Amendment 27.</td></tr>
+<tr><td>DM-04 §06</td><td>The invoice register has a GSTIN column and no PO reference, though blueprint §15's B2B series carries both. Add <span class="mono">buyer_po_reference</span>, required on B2B and absent on B2C.</td></tr>
+<tr><td>DM-08 §10</td><td>The consignment can name only an SVC-09 shipment. It must also be able to name a corporate dispatch, and <span class="mono">ConsignmentStatusChanged</span> (amendment 25) be keyed by the owner's display ID.</td></tr>
+<tr><td>DM-09 §15</td><td>Open item 5 is answered: each hamper is a packing record, structurally (§07). And open item 3 here is its next revision's.</td></tr>
+</table>
+
+<h2>Errata raised by revision 1.1</h2>
+<table class="t tight">
+<tr><th style="width:30mm">Document</th><th>Erratum, for its next revision</th></tr>
+<tr><td>DM-15 §11 · DM-18 §13</td><td>− SVC-14 on <span class="mono">AssetErased</span>: declined (§10).</td></tr>
+<tr><td>DM-12 §04</td><td><span class="mono">allocation.commission_ref</span> holds the <span class="mono">comm_</span> display ID, where DM-00 §09 says a cross-service reference is the UUID and this document holds the UUID. One of the two should change at DM-12's next revision, or DM-00 should say when a display ID may stand in.</td></tr>
+</table>
+
+<h2>What DM-13 has settled</h2>
+<p>A corporate order that is its own record because the blueprint says forcing it into consumer Order would distort both, sharing with DM-12 only the object-level machinery that should be shared. Accounts that are companies and never people, and GSTINs checked to their check digit. A quote chain in which an offer shown is never altered and only the latest can be accepted, with D-24's ceiling as constraints and no invented figure behind it. An order pinned to exactly the version accepted, whose advance and balance always sum to the whole, which cannot ship on credit with one signature. A plan whose counts must add up to the bill of materials, boxes that must hold named objects confirmed by DM-11 before assembly, pieces that can be committed only once money and the object are both in hand, and lots that must outlive the festival. Dispatches that move forward only and deliver only on evidence, with multi-address one dropped key away. And an impact report recomputed against its own evidence and issued only when what it says is true.</p>
+<p>Every DDL block was executed against PostgreSQL 16, and three hundred and eighty-five behavioural assertions prove the constraints refuse what they claim — three hundred and eighteen refusals answered by two hundred and seventy-five distinct constraints, guards, codes and grants, each passing only if the one it names fired, ninety-seven of them proved sole causes by dropping the rule and rerunning, and sixty-seven acceptances, forty-nine of them run as the application role.</p>
+<h2>Amendment record — revision 1.1</h2>
+<p>Revision 1.0's file held the two hundred and seventy-two assertions its cover claimed, and on 14 November 2026 all passed — but its dedup table ended in December 2026. Its render had also lost five listings: the HTML carried build markers for the rule version's local clauses, the hamper component, the plan line, the allocation and the impact report, and the shipped PDF printed fragments of the markers where those listings belonged. This revision expands them from the executed file. Run unchanged against revision 1.1, the old suite stops at its first earmark: the base row writes no commit movement, which item 3 forbids. So the file has <b>four departures</b>, each that erratum and nothing else: the base earmark and K04's cite a commit movement, and K14's release and M06's attempted release cite a release movement, so that M06 is still answered by the commit-time rule it names. With them, all two hundred and seventy-two pass, their text otherwise byte-identical. Run against revision 1.0's schema behind its unchanged suite, twenty-one of the twenty-six R assertions fail; R03 accepts a row both revisions accept, R11 and R13 hold refusals revision 1.0 already made by the same constraint, and R25 and R26 are gate proofs both pass. The C assertions name revision 1.0's own rules and pass on both, except C56, whose fixture uses a new column.</p>
+<table class="t tight">
+<tr><th style="width:10mm">#</th><th style="width:16mm">§</th><th>Change</th><th style="width:46mm">Source · proved by</th></tr>
+<tr><td class="c">1</td><td>§10 §11</td><td><span class="mono">processed_event</span> runs October 2026 to December 2027; revision 1.0's three hand-typed months ran out on 1 January 2027.</td><td>DM-00 1.6 §15 · R08, R09</td></tr>
+<tr><td class="c">2</td><td>§10</td><td>The outbox admits <span class="mono">AuditRecorded</span> on <span class="mono">kalakar.platform.audit.v1</span>; the event-type, aggregate-type and order-keying rules decline its question; every key a whole display ID beginning 0–7.</td><td>DM-00 2.2 §15, §06; DM-17 §03 · R10–R14</td></tr>
+<tr><td class="c">3</td><td>§07</td><td>An earmark cites the <span class="mono">commit</span> movement that holds its lot and, on release, the movement that gives it back. Open item 3 closed.</td><td>DM-09 1.1 · R05, R06, R20–R24</td></tr>
+<tr><td class="c">4</td><td>§05</td><td>A quote version pins the <span class="mono">campaign.volume_tiers</span> version it was priced under.</td><td>DM-14 §08 · R17–R19</td></tr>
+<tr><td class="c">5</td><td>§06</td><td>An order cannot be confirmed on or after its own deadline, by a rule that says so.</td><td>DM-18 §07, open item 13 · R01–R03</td></tr>
+<tr><td class="c">6</td><td>§07</td><td>A production run's commission is a UUIDv7, DM-00 §09's form of ENG-06's <span class="mono">comm_</span>.</td><td>DM-18 §11, open item 13 · R04</td></tr>
+<tr><td class="c">7</td><td>§04 §06</td><td>The account's, quote's and order's display IDs begin 0–7.</td><td>DM-00 2.2 §06 · R07, R15, R16</td></tr>
+<tr><td class="c">8</td><td>§08 §10</td><td>Readers as DM-18 §13 lists them: SVC-16 on the three order events; <span class="mono">AssetErased</span> declined; the corporate consignment and its key, from DM-08 1.1.</td><td>DM-18 §13; DM-08 1.1 · prose</td></tr>
+<tr><td class="c">9</td><td>§11</td><td>Gate 4 with the numbered pattern.</td><td>DM-00 2.3 §11 · R25, R26</td></tr>
+<tr><td class="c">10</td><td>—</td><td>Eighty-six rules no assertion named, each now proved: eighty-three sole causes, two codes and an acceptance; the audit itself shown a two-cause refusal and recorded as a failure. One dead rule removed, <span class="mono">impact_report_pieces_positive</span>. Six remain unnamed and are implied: <span class="mono">plan_line_source_kind</span> by the two component-kind rules, <span class="mono">corporate_delivery_order_fk</span> by the single-destination key, <span class="mono">corporate_order_quote_fk</span> by the version key, and the two chains' <span class="mono">_no_positive</span> and <span class="mono">first_stands_alone</span> by their predecessor keys.</td><td>The coverage check · C01–C86, Z01</td></tr>
+<tr><td class="c">11</td><td>—</td><td>Five listings the 1.0 render printed as marker fragments, restored from the executed file.</td><td>The word diff against the shipped PDF</td></tr>
+<tr><td class="c">12</td><td>§05 §08 §09 §12 §13</td><td>Ten mid-token breaks inherited from revision 1.0 — in the quote and dispatch matrices, the report's field table, the failure table and the open items — fixed by width.</td><td>The text-layer scan</td></tr>
+</table>
+<div class="box"><div class="bt">After this revision</div>DM-13's errata are closed. What remains waits on others: the self-serve ceiling (item 1, Operations), the credit-terms threshold (item 2), "rupees paid" by the clock (item 4), a sample kit's contents (item 5), corporate returns (item 6), the invoice trigger and place of supply (item 7, the chartered accountant), and the reason-code registry (item 8). Item 3 is closed.</div>
+</div>

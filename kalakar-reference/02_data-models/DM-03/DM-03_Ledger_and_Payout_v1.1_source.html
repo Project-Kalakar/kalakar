@@ -1,0 +1,661 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>Kalakar — DM-03 Ledger &amp; Payout</title>
+<style>
+@page {
+  size: A4;
+  margin: 17mm 15mm 19mm 15mm;
+  @bottom-left { content: "KALAKAR · DM-03 LEDGER & PAYOUT"; font-family: 'DejaVu Sans'; font-size: 6.4pt; color: #8a8177; letter-spacing: 0.06em; }
+  @bottom-right { content: "Page " counter(page) " of " counter(pages); font-family: 'DejaVu Sans'; font-size: 6.4pt; color: #8a8177; }
+}
+@page cover { margin: 0; @bottom-left { content: none; } @bottom-right { content: none; } }
+* { box-sizing: border-box; }
+html, body { margin: 0; padding: 0; }
+body { font-family: 'DejaVu Sans', sans-serif; font-size: 8.6pt; line-height: 1.42; color: #211d18; }
+p { margin: 0 0 5.5pt 0; text-align: justify; }
+strong { font-weight: bold; }
+em { font-style: italic; }
+code, .mono { font-family: 'DejaVu Sans Mono', monospace; font-size: 7.6pt; }
+a { color: inherit; text-decoration: none; }
+
+/* Cover */
+.cover { page: cover; width: 210mm; height: 296mm; background: #201a14; color: #f3ede4; padding: 26mm 22mm; position: relative; }
+.cover .brand { font-size: 30pt; letter-spacing: 0.30em; font-weight: bold; margin-bottom: 3mm; }
+.cover .rule { height: 1.2pt; background: #a6431f; width: 42mm; margin: 6mm 0 10mm 0; }
+.cover h1 { font-size: 34pt; line-height: 1.12; margin: 0 0 8mm 0; font-weight: bold; }
+.cover .sub { font-size: 10.5pt; color: #cfc4b4; max-width: 130mm; line-height: 1.5; }
+.cover .meta { position: absolute; bottom: 24mm; left: 22mm; right: 22mm; }
+.cover .meta table { width: 100%; border-collapse: collapse; }
+.cover .meta td { border-top: 0.5pt solid #4a4036; padding: 3.4mm 2mm 0 0; font-size: 7.4pt; color: #cfc4b4; vertical-align: top; }
+.cover .meta .k { color: #9c9184; font-size: 6.4pt; letter-spacing: 0.14em; }
+.cover .stats { margin-top: 10mm; font-size: 9pt; color: #e8dfd2; letter-spacing: 0.02em; }
+
+/* Sections */
+.sec { page-break-before: always; }
+.snum { display: inline-block; font-size: 8pt; color: #a6431f; font-weight: bold; letter-spacing: 0.22em; margin-bottom: 1.5mm; }
+h1 { font-size: 17pt; margin: 0 0 2.5mm 0; line-height: 1.15; }
+.lede { font-size: 9.6pt; color: #5d564d; margin: 0 0 5mm 0; max-width: 165mm; line-height: 1.45; }
+h2 { font-size: 10.6pt; margin: 6.5mm 0 2.2mm 0; }
+h3 { font-size: 9pt; margin: 4.5mm 0 1.6mm 0; }
+.small { font-size: 7.4pt; color: #6d6558; }
+
+/* Tables */
+table.t { width: 100%; border-collapse: collapse; table-layout: fixed; word-wrap: break-word; margin: 2.5mm 0 4mm 0; page-break-inside: auto; }
+table.t th { background: #efe9df; font-size: 6.6pt; letter-spacing: 0.10em; text-align: left; padding: 1.9mm 2.2mm; border: 0.5pt solid #d5cdc0; text-transform: uppercase; color: #4c4437; }
+table.t td { font-size: 8.1pt; padding: 1.9mm 2.2mm; border: 0.5pt solid #d9d2c6; vertical-align: top; }
+table.t tr { page-break-inside: avoid; }
+table.t td.k { font-family: 'DejaVu Sans Mono', monospace; font-size: 7.3pt; white-space: nowrap; }
+table.t td.c { text-align: center; }
+.tight td { padding: 1.4mm 2mm; font-size: 7.8pt; }
+
+/* Callouts and boxes */
+.box { border: 0.6pt solid #d5cdc0; background: #faf7f1; padding: 3mm 3.5mm; margin: 3mm 0 4mm 0; page-break-inside: avoid; }
+.box .bt { font-size: 7pt; letter-spacing: 0.14em; color: #a6431f; font-weight: bold; text-transform: uppercase; margin-bottom: 1.2mm; }
+.rulebox { border-left: 2.2pt solid #a6431f; background: #f8f2ea; padding: 2.8mm 3.5mm; margin: 3mm 0 4mm 0; page-break-inside: avoid; }
+.rulebox .bt { font-size: 7pt; letter-spacing: 0.14em; color: #a6431f; font-weight: bold; text-transform: uppercase; margin-bottom: 1mm; }
+
+/* Figures */
+.fig { border: 0.6pt solid #d5cdc0; padding: 3mm; margin: 3mm 0 1.5mm 0; page-break-inside: avoid; background: #ffffff; }
+.figcap { font-size: 7pt; color: #6d6558; margin: 0 0 4mm 0; font-style: italic; }
+
+/* Service pages */
+.svc { border: 0.6pt solid #d5cdc0; margin: 0 0 3.5mm 0; page-break-inside: avoid; }
+.svc .hd { background: #efe9df; padding: 2mm 3mm; }
+.svc .hd .id { font-family: 'DejaVu Sans Mono', monospace; font-size: 7.6pt; color: #a6431f; font-weight: bold; }
+.svc .hd .nm { font-size: 10pt; font-weight: bold; margin-left: 2mm; }
+.svc .hd .dom { float: right; font-size: 6.4pt; letter-spacing: 0.14em; color: #6d6558; text-transform: uppercase; padding-top: 1mm; }
+.svc .bd { padding: 2.4mm 3mm; }
+.svc .row { margin-bottom: 1.6mm; }
+.svc .lbl { display: inline-block; width: 22mm; font-size: 6.4pt; letter-spacing: 0.12em; color: #a6431f; font-weight: bold; text-transform: uppercase; vertical-align: top; }
+.svc .val { display: inline-block; width: 150mm; font-size: 8pt; vertical-align: top; }
+
+/* Flow tables */
+table.flow { width: 100%; border-collapse: separate; border-spacing: 1.6mm 1.2mm; margin: 1mm 0 1mm 0; }
+table.flow th { font-size: 6.6pt; letter-spacing: 0.12em; text-transform: uppercase; color: #4c4437; border-bottom: 1pt solid #a6431f; padding: 0 0 1mm 0; text-align: center; width: 25%; }
+table.flow td { vertical-align: top; padding: 0; }
+.step { border: 0.6pt solid #cfc7ba; background: #faf7f1; padding: 1.7mm 2mm; text-align: center; page-break-inside: avoid; }
+.step .st { font-size: 7.7pt; font-weight: bold; line-height: 1.2; }
+.step .sd { font-size: 6.7pt; color: #6d6558; line-height: 1.25; margin-top: 0.6mm; }
+.step.hot { border-color: #a6431f; background: #f6e9df; }
+.flowwrap { page-break-inside: avoid; }
+
+/* State chains */
+.chain { font-family: 'DejaVu Sans Mono', monospace; font-size: 7.4pt; background: #faf7f1; border: 0.6pt solid #d5cdc0; padding: 2.6mm 3mm; margin: 2mm 0 3mm 0; line-height: 1.7; page-break-inside: avoid; }
+.chain b { color: #a6431f; }
+
+ul.ls { margin: 1.5mm 0 4mm 0; padding-left: 4.5mm; }
+ul.ls li { margin-bottom: 1.4mm; text-align: justify; }
+
+/* TOC */
+.toc td { border: none !important; padding: 1.15mm 1mm !important; font-size: 8.6pt; }
+.toc .n { font-family: 'DejaVu Sans Mono', monospace; color: #a6431f; width: 9mm; font-weight: bold; }
+.toc .pg { text-align: right; font-family: 'DejaVu Sans Mono', monospace; color: #6d6558; width: 10mm; }
+.toc .pg a::after { content: target-counter(attr(href), page); }
+.keep { page-break-inside: avoid; }
+
+
+pre.sql { font-family:'DejaVu Sans Mono', monospace; font-size:6.95pt; line-height:1.43;
+  background:#faf7f1; border:0.6pt solid #d5cdc0; padding:2.2mm 3mm 2.4mm 3mm;
+  margin:1.8mm 0 3mm 0; white-space:pre-wrap; color:#211d18; orphans:4; widows:4; }
+pre.sql .kw  { color:#a6431f; }
+pre.sql .cm  { color:#8a8177; font-style:italic; }
+pre.sql .cap { display:block; font-family:'DejaVu Sans'; font-size:6.4pt; letter-spacing:0.13em;
+  text-transform:uppercase; color:#a6431f; font-weight:bold; margin-bottom:1.6mm; }
+h2 { margin: 5.4mm 0 2mm 0; break-after: avoid; page-break-after: avoid; }
+h3 { font-size: 9pt; margin: 4mm 0 1.5mm 0; break-after: avoid; page-break-after: avoid; }
+.figcap { break-before: avoid; page-break-before: avoid; }
+
+</style><div class="cover">
+  <div class="brand">KALAKAR</div>
+  <div style="font-size:7.6pt; letter-spacing:0.30em; color:#b8ac9c;">HANDMADE OBJECTS FROM INDIA'S CRAFT TRADITIONS</div>
+  <div class="rule"></div>
+  <h1>Ledger<br>&amp; Payout</h1>
+  <div class="sub">SVC-13. The chart of accounts, the double-entry posting register, artisan sub-ledgers, the payout reserve and its forward coverage, advances, and the rail adapter. It moves real money. The seven-day payout promise is the supply advantage the whole business rests on, so this service carries the strongest guarantees in the platform — and this document is mostly about the constraints that make paying an artisan twice impossible rather than merely unlikely.</div>
+  <div class="stats">14 sections &nbsp;·&nbsp; 13 tables &nbsp;·&nbsp; 6 events published &nbsp;·&nbsp; every DDL block executed against PostgreSQL&nbsp;16 &nbsp;·&nbsp; 64 behavioural assertions, all passing</div>
+  <div style="margin-top:3mm; font-size:7.4pt; color:#b8ac9c; letter-spacing:0.02em;">Revision 1.1 — the errata: a redelivered event is now skipped rather than refused (DM-00&nbsp;1.6&rsquo;s <span class="mono">processed_event</span>), the outbox can write this service&rsquo;s own audit event, each of the six events has a stated key, the made-to-order advance names the commission that commanded it, and the events the ledger posts from are declared. Recorded in §14.</div>
+  <div class="meta">
+    <table>
+      <tr>
+        <td style="width:25%"><div class="k">DOCUMENT</div>DM-03 · Ledger &amp; Payout</td>
+        <td style="width:25%"><div class="k">STATUS</div>Final — locked for build · v1.1</td>
+        <td style="width:25%"><div class="k">DATE</div>August 2026 · rev. October 2026</td>
+        <td style="width:25%"><div class="k">CLASSIFICATION</div>Internal — confidential</td>
+      </tr>
+      <tr>
+        <td colspan="4"><div class="k">GOVERNED BY</div>System Blueprint §15 — the chart of accounts and every posting rule. DM-00 revision 2.3 — the conventions, with 1.6's <span class="mono">processed_event</span>, 2.2's outbox audit exception and 2.3's Gate 4. DM-18 §11 and §13 for the made-to-order advance and every consumer list and key. DM-01 for the bank-detail tokens, DM-02 for the actors on every approval. Where this document appears to state something they state differently, they govern and the discrepancy is a defect here, to be raised rather than worked around.</td>
+      </tr>
+    </table>
+  </div>
+</div>
+
+<div class="sec" id="toc">
+<div class="snum">0 0</div>
+<h1>Contents</h1>
+<p class="lede">Fourteen sections. Sections 01–02 fix what SVC-13 is and the accounting model it implements; 03–05 specify the posting register and the chart of accounts; 06–09 specify the payout, the reserve, advances and the rail; 10–14 close on the daily proofs, events, isolation, migration and what remains open.</p>
+<table class="t toc">
+<tr><td class="n">01</td><td>Purpose, and why this service gets serialisable</td><td class="pg"><a href="#s01"></a></td></tr>
+<tr><td class="n">02</td><td>The accounting model in one page</td><td class="pg"><a href="#s02"></a></td></tr>
+<tr><td class="n">03</td><td>The chart of accounts</td><td class="pg"><a href="#s03"></a></td></tr>
+<tr><td class="n">04</td><td>The posting register</td><td class="pg"><a href="#s04"></a></td></tr>
+<tr><td class="n">05</td><td>Posting lines, and the balance proof</td><td class="pg"><a href="#s05"></a></td></tr>
+<tr><td class="n">06</td><td>Artisan accounts and the payout</td><td class="pg"><a href="#s06"></a></td></tr>
+<tr><td class="n">07</td><td>The reserve, and the forward coverage ratio</td><td class="pg"><a href="#s07"></a></td></tr>
+<tr><td class="n">08</td><td>Advances</td><td class="pg"><a href="#s08"></a></td></tr>
+<tr><td class="n">09</td><td>The payout rail, and the ambiguous transfer</td><td class="pg"><a href="#s09"></a></td></tr>
+<tr><td class="n">10</td><td>The daily proofs</td><td class="pg"><a href="#s10"></a></td></tr>
+<tr><td class="n">11</td><td>Events published, and the outbox</td><td class="pg"><a href="#s11"></a></td></tr>
+<tr><td class="n">12</td><td>Access control, isolation and lock ordering</td><td class="pg"><a href="#s12"></a></td></tr>
+<tr><td class="n">13</td><td>Migration, seed, volume and failure modes</td><td class="pg"><a href="#s13"></a></td></tr>
+<tr><td class="n">14</td><td>Open items carried forward</td><td class="pg"><a href="#s14"></a></td></tr>
+</table>
+
+<h2>The table register</h2>
+<table class="t tight">
+<tr><th style="width:16mm">Ref</th><th style="width:40mm">Table</th><th style="width:26mm">Shape</th><th style="width:12mm">§</th><th>What it is</th></tr>
+<tr><td class="k">T-03.01</td><td class="k">account</td><td>Reference · seeded</td><td class="c">03</td><td>Blueprint §15's chart, never invented at runtime</td></tr>
+<tr><td class="k">T-03.02</td><td class="k">posting</td><td>Append-only · chained</td><td class="c">04</td><td>The journal header, balanced and idempotent by event</td></tr>
+<tr><td class="k">T-03.03</td><td class="k">posting_line</td><td>Append-only</td><td class="c">05</td><td>The debits and credits</td></tr>
+<tr><td class="k">T-03.04</td><td class="k">artisan_account</td><td>Mutable · cache</td><td class="c">06</td><td>Per-artisan sub-ledger identity and running balances</td></tr>
+<tr><td class="k">T-03.05</td><td class="k">payout</td><td>Mutable · state machine</td><td class="c">06</td><td>One scheduled transfer to one maker</td></tr>
+<tr><td class="k">T-03.06</td><td class="k">payout_line</td><td>Mutable</td><td class="c">06</td><td>Which pieces it covers — and the double-payment guard</td></tr>
+<tr><td class="k">T-03.07</td><td class="k">reserve_movement</td><td>Append-only · chained</td><td class="c">07</td><td>Every movement into and out of account 1010</td></tr>
+<tr><td class="k">T-03.08</td><td class="k">reserve_balance</td><td>Singleton per currency</td><td class="c">07</td><td>The row that serialises reserve decisions</td></tr>
+<tr><td class="k">T-03.09</td><td class="k">advance</td><td>Mutable</td><td class="c">08</td><td>Advances, netted at delivery; a made-to-order one names its commission</td></tr>
+<tr><td class="k">T-03.10</td><td class="k">payout_attempt</td><td>Mutable · state machine</td><td class="c">09</td><td>Rail transfers, keyed idempotently</td></tr>
+<tr><td class="k">T-03.11</td><td class="k">trial_balance_run</td><td>Mutable</td><td class="c">10</td><td>The daily proof, and its honesty constraint</td></tr>
+<tr><td class="k">T-03.12</td><td class="k">outbox</td><td>Outbox · exempt</td><td class="c">11</td><td>The payout topic, keyed by display ID, and this service's audit event</td></tr>
+<tr><td class="k">T-03.13</td><td class="k">processed_event</td><td>Dedup · monthly range</td><td class="c">11</td><td>Consumer-side idempotency, partitioned by the event's UUIDv7 time</td></tr>
+</table>
+</div>
+
+<!-- 01 -->
+<div class="sec" id="s01">
+<div class="snum">0 1</div>
+<h1>Purpose, and why this service gets serialisable</h1>
+<p class="lede">Blueprint §10 classifies SVC-13 as <b>MONEY · SERIALISABLE — strongest in the system</b>, and gives one sentence of justification: the entire supply advantage rests on the seven-day promise never slipping. This section is what that sentence costs in engineering terms.</p>
+
+<h2>The failure this service exists to prevent</h2>
+<p>Two operations read the reserve balance concurrently. Both see ₹1,20,000. Both are releasing a ₹1,10,500 payout. Both conclude there is enough. Both commit. The reserve is now ₹1,00,000 short and two artisans have been paid from money that existed once.</p>
+<p>Under <span class="mono">READ COMMITTED</span> this is not a bug in anyone's code — each transaction is individually correct, and no amount of careful review finds it. It is a property of the isolation level. Blueprint §15 says ledger writes run at serialisable for exactly this reason, and this document adds a second line of defence that does not depend on the isolation level at all: the reserve balance is a <b>single row</b> (§07), so concurrent releases serialise on its row lock whatever the surrounding transaction is configured to do.</p>
+
+<div class="rulebox"><div class="bt">Why two mechanisms rather than one</div>Serialisable isolation is correct and is used. It is also a setting — one a future developer can lower while chasing a serialisation-failure retry storm, without knowing what it was protecting. A connection pooler misconfigured to <span class="mono">READ COMMITTED</span> would remove it silently. Putting the guarantee <i>also</i> in the schema, as a single contended row with a <span class="mono">CHECK (balance_minor &gt;= 0)</span>, means the worst case of losing the isolation level is a lock-contention problem rather than a money-loss problem. This is the same pattern DM-02 §09 used for the SUPER_ADMIN floor, and it is used here for the same reason: an invariant that lives in a setting is an invariant with an off switch.</div>
+
+<h2>What it owns, and what it refuses to own</h2>
+<table class="t tight">
+<tr><th style="width:44mm">SVC-13 owns</th><th>And deliberately does not own</th></tr>
+<tr><td>The double-entry ledger, every posting, the chart of accounts</td><td><b>The invoice.</b> That is SVC-10 (DM-04). The ledger records the tax posting; the invoice register is the statutory document, and it lives with the gateway that produced the money.</td></tr>
+<tr><td>Payout schedules, the reserve, advances, the rail adapter</td><td><b>The payout rate.</b> The agreed rate per piece is an artisan agreement term, owned by SVC-02 (DM-05). This service records the rate version it paid against and never decides it.</td></tr>
+<tr><td>Artisan sub-ledger balances</td><td><b>The bank account.</b> A vault token, held by DM-01. This service passes the token to the rail adapter, which detokenises once under a step-up permission, and never stores the number.</td></tr>
+</table>
+</div>
+
+<!-- 02 -->
+<div class="sec" id="s02">
+<div class="snum">0 2</div>
+<h1>The accounting model in one page</h1>
+<p class="lede">Blueprint §15 states four properties. Each becomes a specific structure here, and it is worth setting them out together because the rest of the document is their consequences.</p>
+
+<table class="t">
+<tr><th style="width:38mm">Property (D-31)</th><th style="width:34mm">Structure</th><th>Where it fails without it</th></tr>
+<tr><td><b>Every posting balanced</b></td><td><span class="mono">posting_balanced</span> on the header, plus a deferred constraint trigger proving the lines sum to it (§05)</td><td>An unbalanced ledger cannot be audited and cannot be trusted, and the discrepancy is discovered months later by an accountant rather than seconds later by a database.</td></tr>
+<tr><td><b>Idempotent by event</b></td><td><span class="mono">UNIQUE (event_id)</span> on the posting header</td><td>Kafka is at-least-once. A redelivered <span class="mono">PaymentCaptured</span> would double the revenue and the payout obligation.</td></tr>
+<tr><td><b>Immutable once posted</b></td><td>Append-only grants and guard triggers on parent and lines, per DM-00 §11 revision 1.1</td><td>An editable ledger is a spreadsheet. The four impossible operations in DM-02 §06 include altering a posted entry, and there is no permission key for it anywhere.</td></tr>
+<tr><td><b>Corrections by reversal</b></td><td><span class="mono">reverses_posting_id</span> with a mandatory reason, and a unique index permitting one reversal per posting</td><td>Two reversals of one posting restore the original and leave the books looking corrected twice.</td></tr>
+</table>
+
+<h2>Amounts</h2>
+<p>D-07: integers in minor units with an explicit currency code, never floating point. Every money column in this database is <span class="mono">bigint</span> and every one of them sits beside a <span class="mono">currency_code</span>. A <span class="mono">numeric</span> would work arithmetically and is not used, because it invites a division somewhere that produces a fraction of a paisa and a ledger that is off by one and stays off by one.</p>
+<p class="small">Blueprint §15 adds a rule specific to this platform: artisan payouts are agreed as whole rupees per piece and stored that way, and the percentages quoted in the blueprint describe those figures rather than computing them. <span class="mono">payout_line_whole_rupees</span> encodes it as <span class="mono">agreed_rate_minor % 100 = 0</span>, so a rate that arrived from a percentage calculation and carries a sub-rupee residue is refused at the point of entry rather than surfacing as a mysterious ₹0.37 in an earnings statement.</p>
+</div>
+
+<!-- 03 -->
+<div class="sec" id="s03">
+<div class="snum">0 3</div>
+<h1>The chart of accounts</h1>
+<p class="lede">Blueprint §15's chart, seeded as reference data. Nineteen accounts, and the application role holds <span class="mono">SELECT</span> only — an account that can be created at runtime is an account that can hide a discrepancy.</p>
+
+<pre class="sql"><span class="cap">app.account — the accounting identity, encoded</span>  account_type         <span class="kw">text</span>     <span class="kw">COLLATE</span> <span class="cm">"C"</span> <span class="kw">NOT NULL</span>,
+  normal_balance       <span class="kw">text</span>     <span class="kw">COLLATE</span> <span class="cm">"C"</span> <span class="kw">NOT NULL</span>,
+  &hellip;
+  <span class="cm">-- An asset with a natural credit balance is a typo that would invert every</span>
+  <span class="cm">-- report built on the account type.</span>
+  <span class="kw">CONSTRAINT</span> account_normal_balance_follows_type <span class="kw">CHECK</span> (
+    (account_type <span class="kw">IN</span> (<span class="cm">'asset'</span>,<span class="cm">'expense'</span>)   <span class="kw">AND</span> normal_balance = <span class="cm">'debit'</span>)
+    <span class="kw">OR</span> (account_type <span class="kw">IN</span> (<span class="cm">'liability'</span>,<span class="cm">'revenue'</span>,<span class="cm">'equity'</span>)
+        <span class="kw">AND</span> normal_balance = <span class="cm">'credit'</span>)),
+  <span class="cm">-- The composite key a posting line points at, so a line carries the</span>
+  <span class="cm">-- account's type without it ever drifting from the chart.</span>
+  <span class="kw">CONSTRAINT</span> account_type_uq <span class="kw">UNIQUE</span> (account_code, account_type, normal_balance)</pre>
+
+<table class="t tight">
+<tr><th style="width:14mm">Code</th><th style="width:44mm">Account</th><th style="width:18mm">Type</th><th>Note from blueprint §15</th></tr>
+<tr><td class="k">1000</td><td>Operating bank</td><td>Asset</td><td>Reconciled daily to a statement.</td></tr>
+<tr><td class="k">1010</td><td>Payout reserve</td><td>Asset</td><td>Held apart; always ≥ scheduled liabilities (D-32). §07.</td></tr>
+<tr><td class="k">1100</td><td>Gateway settlement receivable</td><td>Asset</td><td>Captured but not yet settled — the working-capital gap made visible.</td></tr>
+<tr><td class="k">1200</td><td>Advances to artisans</td><td>Asset</td><td>Netted at delivery. §08.</td></tr>
+<tr><td class="k">1300</td><td>Inventory — owned stock</td><td>Asset</td><td>Consignment pieces are never here: they remain the artisan's until sale.</td></tr>
+<tr><td class="k">1400</td><td>Input GST credit</td><td>Asset</td><td>Where claimable; most artisans are unregistered.</td></tr>
+<tr><td class="k">2000</td><td>Artisan payables</td><td>Liability</td><td>Owed between delivery confirmation and release.</td></tr>
+<tr><td class="k">2100</td><td>Corporate advances</td><td>Liability</td><td>Unearned until dispatch or delivery recognition.</td></tr>
+<tr><td class="k">2200</td><td>GST output payable</td><td>Liability</td><td>Snapshotted per invoice (DM-04 §04).</td></tr>
+<tr><td class="k">2300</td><td>Refunds payable</td><td>Liability</td><td>Approved, not yet returned.</td></tr>
+<tr><td class="k">2400</td><td>Deferred revenue</td><td>Liability</td><td>The consumer mirror of 2100. Cleared to revenue on delivery (D-31a).</td></tr>
+<tr><td class="k">4000 / 4100</td><td>Product revenue — consumer / corporate</td><td>Revenue</td><td>Net of GST.</td></tr>
+<tr><td class="k">4200</td><td>Service fee revenue</td><td>Revenue</td><td>Branding, curation, impact reports.</td></tr>
+<tr><td class="k">5000 / 5100</td><td>Artisan cost of goods / supply-item cost</td><td>Expense</td><td>Recognised at delivery, matching revenue.</td></tr>
+<tr><td class="k">6000–6500</td><td>Shipping, packaging, gateway fees, breakage, apology credits, inbound freight</td><td>Expense</td><td>Inbound freight amortised across the pieces its batch carried.</td></tr>
+<tr><td class="k">6600</td><td>Rounding adjustment</td><td>Expense</td><td>The sub-rupee residue on a corporate invoice presented to the whole rupee. Small, and it must land somewhere named rather than being absorbed silently into revenue or tax.</td></tr>
+</table>
+<p class="small">Verified: an asset with a credit normal balance is refused; a non-four-digit code is refused; the application role cannot alter the chart.</p>
+</div>
+
+<!-- 04 -->
+<div class="sec" id="s04">
+<div class="snum">0 4</div>
+<h1>The posting register</h1>
+
+<pre class="sql"><span class="cap">app.posting — the journal header</span>  posting_seq          <span class="kw">bigint</span>   <span class="kw">NOT NULL</span>,
+  event_id             <span class="kw">uuid</span>     <span class="kw">NOT NULL</span>,
+  total_debit_minor    <span class="kw">bigint</span>   <span class="kw">NOT NULL</span>,
+  total_credit_minor   <span class="kw">bigint</span>   <span class="kw">NOT NULL</span>,
+  reverses_posting_id  <span class="kw">uuid</span>     <span class="kw">NULL</span>,
+  prev_row_hash        <span class="kw">bytea</span>    <span class="kw">NULL</span>,
+  row_hash             <span class="kw">bytea</span>    <span class="kw">NOT NULL</span>,
+  &hellip;
+  <span class="cm">-- D-31: idempotent by event. The same event replayed posts once.</span>
+  <span class="kw">CONSTRAINT</span> posting_event_uq <span class="kw">UNIQUE</span> (event_id),
+  <span class="cm">-- The identity that makes a ledger a ledger, checked on the header so a</span>
+  <span class="cm">-- posting cannot exist unbalanced even for the length of a transaction.</span>
+  <span class="kw">CONSTRAINT</span> posting_balanced <span class="kw">CHECK</span> (total_debit_minor = total_credit_minor),
+  <span class="cm">-- Corrections are reversing entries. A reversal must say why.</span>
+  <span class="kw">CONSTRAINT</span> posting_reversal_pair <span class="kw">CHECK</span> (
+    (reverses_posting_id <span class="kw">IS NULL</span>) = (reversal_reason_code <span class="kw">IS NULL</span>))
+
+<span class="cm">-- One reversal per posting: two would restore the original and leave the</span>
+<span class="cm">-- books looking corrected twice.</span>
+<span class="kw">CREATE UNIQUE INDEX</span> posting_one_reversal_uq <span class="kw">ON</span> app.posting (reverses_posting_id)
+  <span class="kw">WHERE</span> reverses_posting_id <span class="kw">IS NOT NULL</span>;</pre>
+
+<h2>The posting rules, from blueprint §15</h2>
+<table class="t tight">
+<tr><th style="width:40mm">Event</th><th>Posting</th></tr>
+<tr><td class="k">PaymentCaptured</td><td>Dr 1100 gross · Cr 2400 gross. No revenue and no cash: the money is a receivable from the gateway and control has not transferred. The payout obligation is recorded against the order and enters forward coverage from this moment.</td></tr>
+<tr><td class="k">SettlementReconciled</td><td>Dr 1000 net-of-fees · Dr 6200 fee · Cr 1100 gross. Then Dr 1010 / Cr 1000 for the payout portion — the reserve is funded from money actually in the bank (D-32).</td></tr>
+<tr><td class="k">InvoiceIssued</td><td>Dr 2400 · Cr 2200, tax component only. Liability follows the invoice, not the receipt.</td></tr>
+<tr><td class="k">OrderDelivered</td><td>Dr 2400 · Cr 4000/4100 net — revenue at transfer of control. And Dr 5000 · Cr 2000 payout amount, so revenue and its matching cost land in the same period rather than nine days apart.</td></tr>
+<tr><td class="k">PayoutReleased</td><td>Dr 2000 · Cr 1010. Advances net first: Dr 2000 full · Cr 1200 advance · Cr 1010 balance.</td></tr>
+<tr><td class="k">DamageRecorded</td><td>Dr 6300 · Cr 2000 — the artisan is still paid in full; the loss is the platform's, in the books as in the promise.</td></tr>
+<tr><td class="k">AdvanceIssued</td><td>Dr 1200 · Cr 1010. Revision 1.1, from blueprint §15.</td></tr>
+<tr><td class="k">StockReceived · StockIssued</td><td>Dr 1300 · Cr 1000 on purchase; Dr 5100 · Cr 1300 on issue, at lot cost. Revision 1.1, from blueprint §15.</td></tr>
+<tr><td class="k">RefundCompleted</td><td>Revenue and GST reversed through the credit note; Dr 2300 cleared · Cr 1000. The original invoice is untouched. Revision 1.1, from blueprint §15.</td></tr>
+<tr><td class="k">Corporate advance received</td><td>Dr 1000 · Cr 2100; the invoice at dispatch lifts the GST component to 2200; the balance clears to 4100 on delivery recognition. Revision 1.1, from blueprint §15.</td></tr>
+</table>
+
+<div class="rulebox"><div class="bt">The one accounting choice worth defending — capture posts no revenue</div>It is tempting to recognise revenue at capture. The money has arrived, the buyer is committed, and the dashboard looks better. D-31a refuses it, and the refusal is what makes the rest of the model work. At capture the platform holds cash for goods whose control has not transferred, which is a <b>liability</b>, not income — and it is a liability that becomes a refund far more often than anyone plans for. Recognising at capture means every cancellation is a revenue reversal, every seasonal spike inflates a quarter that later deflates, and the artisan cost lands nine days after the revenue it belongs to. Account 2400 holds it until delivery, at which point revenue and the matching Dr 5000 cost post together. The dashboard is duller and correct.</div>
+
+<p class="small">Verified: a header that does not balance is refused outright; the same <span class="mono">event_id</span> cannot post twice; a reversal with no reason is refused; reversing the same posting twice is refused; a posted entry cannot be edited or deleted, including by the application role.</p>
+</div>
+
+<!-- 05 -->
+<div class="sec" id="s05">
+<div class="snum">0 5</div>
+<h1>Posting lines, and the balance proof</h1>
+
+<pre class="sql"><span class="cap">app.posting_line — the composite key that pins the account</span>  <span class="kw">CONSTRAINT</span> posting_line_account_fk
+    <span class="kw">FOREIGN KEY</span> (account_code, account_type, normal_balance)
+    <span class="kw">REFERENCES</span> app.account (account_code, account_type, normal_balance)
+    <span class="kw">ON UPDATE CASCADE</span>,
+  <span class="cm">-- D-07, and never zero. A zero line is either a bug or padding, and both</span>
+  <span class="cm">-- make a trial balance harder to read.</span>
+  <span class="kw">CONSTRAINT</span> posting_line_amount_positive <span class="kw">CHECK</span> (amount_minor &gt; 0)</pre>
+<p>The line carries the account's type and normal balance, pinned by composite foreign key rather than copied. A report that groups by account type reads the line and never joins, and the type it reads cannot have drifted from the chart. Verified: a line claiming the wrong type for its account is refused.</p>
+
+<h2>The deferred balance proof</h2>
+<pre class="sql"><span class="cap">app.assert_posting_balanced — runs at COMMIT, not at INSERT</span><span class="kw">CREATE CONSTRAINT TRIGGER</span> posting_line_balance
+  <span class="kw">AFTER INSERT ON</span> app.posting_line
+  <span class="kw">DEFERRABLE INITIALLY DEFERRED</span>
+  <span class="kw">FOR EACH ROW EXECUTE FUNCTION</span> app.assert_posting_balanced();</pre>
+<p>The header's <span class="mono">posting_balanced</span> constraint proves the totals agree with each other. It cannot prove they agree with the lines, because a <span class="mono">CHECK</span> sees one row. The constraint trigger closes that gap and must be deferred: lines are inserted one at a time, so a posting is transiently unbalanced between the first line and the last, and an immediate check would reject every posting ever written.</p>
+
+<div class="rulebox"><div class="bt">A deferred constraint cannot be caught by a <span class="mono">try/catch</span> around the insert</div>This was found while writing the tests and it matters more for the application than for the tests. A <span class="mono">DEFERRABLE INITIALLY DEFERRED</span> trigger fires at the <b>COMMIT of the outermost transaction</b>. A <span class="mono">plpgsql</span> exception handler wrapping the <span class="mono">INSERT</span> — or any application-level <span class="mono">try/catch</span> around it — returns before the trigger has run, and reports success. The imbalance surfaces later, at commit, in the outermost frame. So the posting service must handle <span class="mono">KLK.POSTING_UNBALANCED</span> where it commits, not where it inserts, and any code that wraps line insertion in a savepoint expecting to catch and correct an imbalance will not catch it. Verified at the transaction level rather than through a handler: the unbalancing line was accepted by the <span class="mono">INSERT</span>, the <span class="mono">COMMIT</span> was refused with <span class="mono">debits 200001 &lt;&gt; credits 200000</span>, and the posting was left with its original two lines.</div>
+
+<pre class="sql"><span class="cap">The blueprint's worked example, as rows</span>One ₹2,000 consumer order, artisan payout ₹1,105. Amounts in paise.
+
+Capture       Dr 1100 200000   Cr 2400 200000     posting_seq 1
+Settlement    Dr 1000 195200   Dr 6200   4800     Cr 1100 200000
+              Dr 1010 110500   Cr 1000 110500     reserve funded from real cash
+Dispatch      Dr 2400   9524   Cr 2200   9524     = round_half_up(200000 × 500 ÷ 10500)
+Delivery      Dr 2400 190476   Cr 4000 190476     revenue at transfer of control
+              Dr 5000 110500   Cr 2000 110500     matching cost, same period
+Payout +7     Dr 2000 110500   Cr 1010 110500     confirmation carries the reference</pre>
+</div>
+<!-- 06 -->
+<div class="sec" id="s06">
+<div class="snum">0 6</div>
+<h1>Artisan accounts and the payout</h1>
+<p class="lede">The seven-day promise, expressed as three constraints. Blueprint's supply advantage is that an artisan is paid seven days after confirmed delivery, reliably, without chasing anyone — and reliability here means the schema will not let the platform pay early, pay twice, or pay the wrong amount.</p>
+
+<h2>T-03.04 · <span class="mono">artisan_account</span></h2>
+<pre class="sql"><span class="cap">The sub-ledger identity — balances are derived, this is the cache</span>  payable_balance_minor <span class="kw">bigint</span>  <span class="kw">NOT NULL DEFAULT</span> 0,
+  advance_balance_minor <span class="kw">bigint</span>  <span class="kw">NOT NULL DEFAULT</span> 0,
+  &hellip;
+  <span class="cm">-- An artisan may be owed nothing but can never be owed a negative amount:</span>
+  <span class="cm">-- that would mean the platform is owed money by a maker, which the advance</span>
+  <span class="cm">-- balance represents separately and explicitly.</span>
+  <span class="kw">CONSTRAINT</span> artisan_account_payable_nonneg <span class="kw">CHECK</span> (payable_balance_minor &gt;= 0),
+  <span class="kw">CONSTRAINT</span> artisan_account_advance_nonneg <span class="kw">CHECK</span> (advance_balance_minor &gt;= 0)</pre>
+<p>The truth is the sum of postings against account 2000 for that counterparty; this row is a maintained cache so the artisan app can show a balance without aggregating a ledger. Keeping the two separate — payable and advance, both non-negative — rather than one signed net figure is deliberate: a single netted number that goes negative reads as &ldquo;you owe us&rdquo; on a screen shown to someone whose literacy the platform has designed around, and the two facts have different meanings and different recoveries.</p>
+
+<h2>T-03.05 · <span class="mono">payout</span> — the three constraints</h2>
+<pre class="sql"><span class="cap">app.payout</span>  gross_amount_minor   <span class="kw">bigint</span>   <span class="kw">NOT NULL</span>,
+  advance_netted_minor <span class="kw">bigint</span>   <span class="kw">NOT NULL DEFAULT</span> 0,
+  net_amount_minor     <span class="kw">bigint</span>   <span class="kw">NOT NULL</span>,
+  &hellip;
+  <span class="cm">-- 1. The arithmetic. A net that is not gross minus the netting is a payout</span>
+  <span class="cm">--    that pays the wrong amount and balances anyway.</span>
+  <span class="kw">CONSTRAINT</span> payout_net_is_derived <span class="kw">CHECK</span> (
+    net_amount_minor = gross_amount_minor - advance_netted_minor),
+  <span class="cm">-- 2. Netting cannot exceed the payout, so a netting bug can never take money</span>
+  <span class="cm">--    from an artisan.</span>
+  <span class="kw">CONSTRAINT</span> payout_netting_bounded <span class="kw">CHECK</span> (
+    advance_netted_minor &gt;= 0 <span class="kw">AND</span> advance_netted_minor &lt;= gross_amount_minor),
+  <span class="cm">-- 3. The promise. Scheduling before delivery confirmation is not generosity;</span>
+  <span class="cm">--    it is a payout for goods not yet received.</span>
+  <span class="kw">CONSTRAINT</span> payout_not_before_delivery <span class="kw">CHECK</span> (
+    scheduled_for &gt;= (delivery_confirmed_at <span class="kw">AT TIME ZONE</span> <span class="cm">'Asia/Kolkata'</span>)::<span class="kw">date</span>),
+  <span class="cm">-- Blueprint §13: bulk payouts above threshold are dual control.</span>
+  <span class="kw">CONSTRAINT</span> payout_approver_differs <span class="kw">CHECK</span> (
+    approved_by <span class="kw">IS NULL OR</span> released_by <span class="kw">IS NULL OR</span> approved_by &lt;&gt; released_by)</pre>
+<p class="small">The date is computed in IST per DM-00 §07. A delivery confirmed at 11pm IST on the 7th is the 7th, not the 8th, and a UTC comparison would shift the seven-day promise by a day for every evening delivery — which nobody would notice until an artisan pointed it out.</p>
+
+<h2>T-03.06 · <span class="mono">payout_line</span> — the double-payment guard</h2>
+<pre class="sql"><span class="cap">One line. It is the most important line in this document.</span>  <span class="cm">-- A piece is paid once. This is what stops a replayed delivery event paying</span>
+  <span class="cm">-- an artisan twice for the same object.</span>
+  <span class="kw">CONSTRAINT</span> payout_line_piece_uq <span class="kw">UNIQUE</span> (piece_ref),
+  <span class="cm">-- Blueprint §15: rates are agreed as whole rupees per piece.</span>
+  <span class="kw">CONSTRAINT</span> payout_line_whole_rupees <span class="kw">CHECK</span> (agreed_rate_minor % 100 = 0)</pre>
+<div class="rulebox"><div class="bt">Why uniqueness is on the piece rather than on the order</div>D-05 makes the piece the entity everything keys off, and here that pays for itself. A payout is scheduled from a delivery event; delivery events are redelivered by Kafka, replayed during recovery, and occasionally emitted twice by a saga retry. Keying the guard on <span class="mono">(payout_id, order_ref)</span> would permit the same piece to be paid under two different payouts, which is precisely what a replay produces. Keying it on the piece means the second attempt violates a unique constraint no matter which payout, which order, or which replay it arrives through. The failure is a constraint violation the scheduler handles, not a payment nobody notices until the reserve is short. Verified: the same piece cannot appear on two payout lines.</div>
+</div>
+
+<!-- 07 -->
+<div class="sec" id="s07">
+<div class="snum">0 7</div>
+<h1>The reserve, and the forward coverage ratio</h1>
+<p class="lede">D-32: the obligation is recognised at capture, the reserve is funded at settlement. The gap between those two moments is the whole reason this design exists, and account 1010 is where it is made safe.</p>
+
+<h2>Why funding waits for settlement</h2>
+<p>At capture the platform has a receivable from the gateway, not cash. Settlement lands at T+2 while payout is delivery+7, so the reserve is always funded well ahead of its obligation — and, critically, <b>the reserve therefore holds only money the bank has actually received</b>. That is what makes the daily bank reconciliation possible: account 1010 matches a statement line because nothing in it is a promise.</p>
+<p>Funding at capture would look more prudent and would be worse. It would move money the platform does not yet have into an account described as a reserve, so the reconciliation would need a permanent explained variance, and a gateway failure to settle would leave the reserve overstated by exactly the amount most likely to be needed.</p>
+
+<h2>T-03.07 · <span class="mono">reserve_movement</span> and T-03.08 · <span class="mono">reserve_balance</span></h2>
+<pre class="sql"><span class="cap">Append-only movements, and the single row that serialises decisions</span>  <span class="cm">-- D-32: the reserve holds only real money and can never go negative. This is</span>
+  <span class="cm">-- the guarantee the seven-day promise rests on.</span>
+  <span class="kw">CONSTRAINT</span> reserve_movement_balance_nonneg <span class="kw">CHECK</span> (balance_after_minor &gt;= 0),
+  <span class="cm">-- Funding comes from a settlement; a release goes to a payout. Neither is</span>
+  <span class="cm">-- allowed to be anonymous.</span>
+  <span class="kw">CONSTRAINT</span> reserve_movement_fund_has_settlement <span class="kw">CHECK</span> (
+    direction &lt;&gt; <span class="cm">'fund'</span>
+    <span class="kw">OR</span> reason &lt;&gt; <span class="cm">'settlement_funding'</span> <span class="kw">OR</span> settlement_ref <span class="kw">IS NOT NULL</span>),
+
+<span class="kw">CREATE TABLE</span> app.reserve_balance (
+  currency_code        <span class="kw">text</span>     <span class="kw">COLLATE</span> <span class="cm">"C"</span> <span class="kw">NOT NULL</span>,
+  balance_minor        <span class="kw">bigint</span>   <span class="kw">NOT NULL</span>,
+  &hellip;
+  <span class="kw">CONSTRAINT</span> reserve_balance_pk <span class="kw">PRIMARY KEY</span> (currency_code),
+  <span class="kw">CONSTRAINT</span> reserve_balance_nonneg <span class="kw">CHECK</span> (balance_minor &gt;= 0)
+);</pre>
+<p>One row per currency. Every release updates it, so concurrent releases serialise on its row lock and the second sees the first's result. The <span class="mono">CHECK</span> then refuses the overdraw. This is the second mechanism §01 described, and it holds even if the isolation level is lowered. Verified: the balance cannot be driven negative; a release that would overdraw is refused; movements cannot be edited.</p>
+
+<h2>Forward coverage</h2>
+<p>Blueprint §15: coverage is a forward ratio — the 1010 balance against payouts scheduled in the next fourteen days — and the alert fires on the ratio, not on a payout date. The distinction is the useful part. An alert on a payout date fires when the money is already needed; an alert on a falling ratio fires while there is still time to move funds.</p>
+<pre class="sql"><span class="cap">The query the alert runs, and the index it uses</span><span class="kw">SELECT</span> b.balance_minor,
+       <span class="kw">COALESCE</span>(<span class="kw">SUM</span>(p.net_amount_minor), 0) <span class="kw">AS</span> obligation_minor,
+       <span class="kw">CASE WHEN SUM</span>(p.net_amount_minor) &gt; 0
+            <span class="kw">THEN</span> b.balance_minor * 10000 / <span class="kw">SUM</span>(p.net_amount_minor)
+            <span class="kw">ELSE NULL END</span> <span class="kw">AS</span> coverage_bp
+  <span class="kw">FROM</span> app.reserve_balance b
+  <span class="kw">LEFT JOIN</span> app.payout p
+    <span class="kw">ON</span> p.state <span class="kw">IN</span> (<span class="cm">'scheduled'</span>,<span class="cm">'approved'</span>,<span class="cm">'releasing'</span>)
+   <span class="kw">AND</span> p.scheduled_for &lt;= (<span class="kw">CURRENT_DATE</span> + 14)
+ <span class="kw">WHERE</span> b.currency_code = <span class="cm">'INR'</span>
+ <span class="kw">GROUP BY</span> b.balance_minor;
+
+<span class="cm">-- payout_coverage_ix covers exactly this: (scheduled_for, net_amount_minor)</span>
+<span class="cm">-- partial on the three live states, so the scan is index-only.</span></pre>
+<p class="small">The ratio is expressed in basis points so it is an integer, consistent with D-07 and with the rest of the money model. A coverage of 12,000 bp is 120% — comfortable; 9,500 bp is a shortfall forecast fourteen days out, which is an alert and not yet an incident.</p>
+</div>
+
+<!-- 08 -->
+<div class="sec" id="s08">
+<div class="snum">0 8</div>
+<h1>Advances</h1>
+<p class="lede">Blueprint §10: advances for made-to-order materials, netted at delivery. A maker asked to produce a ₹4,000 piece cannot always fund the raw materials, and an advance is the difference between an order that happens and one that does not.</p>
+
+<pre class="sql"><span class="cap">app.advance — two constraints that protect the maker</span>  <span class="cm">-- An advance cannot be netted for more than it was worth. This is what stops</span>
+  <span class="cm">-- a netting bug taking money from an artisan.</span>
+  <span class="kw">CONSTRAINT</span> advance_netting_bounded <span class="kw">CHECK</span> (
+    netted_amount_minor &gt;= 0 <span class="kw">AND</span> netted_amount_minor &lt;= issued_amount_minor),
+  <span class="cm">-- Fully netted and not settled is an inconsistent state that would leave the</span>
+  <span class="cm">-- advance showing as outstanding forever on an earnings statement.</span>
+  <span class="kw">CONSTRAINT</span> advance_settled_pair <span class="kw">CHECK</span> (
+    (state = <span class="cm">'settled'</span>) = (netted_amount_minor = issued_amount_minor))</pre>
+<p>Three purposes are permitted: <span class="mono">materials</span>, <span class="mono">made_to_order</span> and <span class="mono">hardship</span>. The third is enumerated deliberately even though it is rare, because it will happen — a maker will need money for a medical bill — and a system with no honest category for it produces an advance recorded as &ldquo;materials&rdquo; and a books entry that is quietly wrong. Every advance carries <span class="mono">approved_by</span> and a posting, so none is informal.</p>
+<p><b>Revision 1.1: the made-to-order advance is commanded, and names what commanded it.</b> DM-18 §11 issues it on ENG-06's command at the moment a commission is accepted — the maker is paid for materials before there is a piece. So a <span class="mono">made_to_order</span> advance carries <span class="mono">commission_id</span>, a cross-service reference to ENG-06's commission, and no other purpose may (R12, R15). One commission, one advance: the command is delivered at least once, and a partial unique index means a redelivered command is refused rather than paying the maker's materials twice (R14). The column is added last, by <span class="mono">ALTER TABLE</span>, so every row and statement of revision 1.0 keeps its column order.</p>
+<div class="keep"><pre class="sql"><span class="cap">app.advance — revision 1.1, the commission that commanded it</span>ALTER TABLE app.advance
+  ADD COLUMN commission_id <span class="kw">uuid</span> <span class="kw">NULL</span>,  <span class="cm">-- cross-service ref -&gt; ENG-06, no FK</span>
+  ADD <span class="kw">CONSTRAINT</span> advance_commission_matches_purpose <span class="kw">CHECK</span> (
+    (purpose = <span class="cm">'made_to_order'</span>) = (commission_id <span class="kw">IS NOT NULL</span>));
+
+CREATE INDEX advance_outstanding_ix <span class="kw">ON</span> app.advance (artisan_account_id)
+  <span class="kw">WHERE</span> state <span class="kw">IN</span> (<span class="cm">'outstanding'</span>,<span class="cm">'partially_netted'</span>);
+<span class="cm">-- One advance per commission: a redelivered command must not pay twice.</span>
+<span class="kw">CREATE UNIQUE INDEX</span> advance_one_per_commission_uq <span class="kw">ON</span> app.advance (commission_id)
+  <span class="kw">WHERE</span> commission_id <span class="kw">IS NOT NULL</span>;</pre></div>
+<p class="small">Netting order at release is fixed by blueprint §15: Dr 2000 full · Cr 1200 advance · Cr 1010 balance. The artisan's payable is discharged in full, the advance asset is retired, and only the difference leaves the reserve. Verified: over-netting is refused; full netting without the matching state is refused; the correct pairing is accepted.</p>
+</div>
+
+<!-- 09 -->
+<div class="sec" id="s09">
+<div class="snum">0 9</div>
+<h1>The payout rail, and the ambiguous transfer</h1>
+<p class="lede">D-45: outbound transfers run through a provider adapter, mirroring the inbound gateway. The interesting state in this table is not <span class="mono">failed</span>. It is <span class="mono">ambiguous</span> — the transfer whose outcome nobody knows.</p>
+
+<pre class="sql"><span class="cap">app.payout_attempt</span>  idempotency_key      <span class="kw">text</span>     <span class="kw">COLLATE</span> <span class="cm">"C"</span> <span class="kw">NOT NULL</span>,
+  state                <span class="kw">text</span>     <span class="kw">COLLATE</span> <span class="cm">"C"</span> <span class="kw">NOT NULL DEFAULT</span> <span class="cm">'submitted'</span>,
+  failure_class        <span class="kw">text</span>     <span class="kw">COLLATE</span> <span class="cm">"C"</span> <span class="kw">NULL</span>,
+  &hellip;
+  <span class="kw">CONSTRAINT</span> payout_attempt_key_uq <span class="kw">UNIQUE</span> (idempotency_key),
+  <span class="cm">-- An ambiguous attempt is the dangerous state: the rail may or may not have</span>
+  <span class="cm">-- paid. It must carry the reference needed to ask.</span>
+  <span class="kw">CONSTRAINT</span> payout_attempt_ambiguous_has_reference <span class="kw">CHECK</span> (
+    state &lt;&gt; <span class="cm">'ambiguous' OR</span> rail_reference <span class="kw">IS NOT NULL</span>)
+
+<span class="cm">-- At most one live attempt per payout. Two in flight is how a double payment</span>
+<span class="cm">-- happens, and it is refused rather than detected.</span>
+<span class="kw">CREATE UNIQUE INDEX</span> payout_attempt_one_live_uq <span class="kw">ON</span> app.payout_attempt (payout_id)
+  <span class="kw">WHERE</span> state <span class="kw">IN</span> (<span class="cm">'submitted'</span>,<span class="cm">'ambiguous'</span>);</pre>
+
+<div class="rulebox"><div class="bt">The ambiguous transfer, and why it is a state rather than an error</div>A transfer is submitted and the connection times out. The rail may have executed it, or may not. Retrying risks paying twice; not retrying risks an artisan not being paid, which is the promise this whole service exists to keep. Most systems handle this by retrying and hoping the idempotency key holds — and the key does hold, which is why it is derived from the payout id rather than generated per attempt (DM-00 §21), so a process that crashes between generating a key and using it regenerates the same key on restart. But the key protects the <i>rail</i>, and the platform still does not know what happened. So <span class="mono">ambiguous</span> is a first-class state: the attempt stays live, the partial unique index blocks any second attempt, and the constraint forces it to carry the rail reference needed to go and ask. Resolution is a reconciliation against the rail's own statement, not a guess. The exception queue in blueprint §10 is the index <span class="mono">payout_attempt_exception_ix</span>, and it exists because an ambiguous transfer needs a human within an SLA rather than a retry loop.</div>
+
+<p>Failure classes separate what may be retried from what may not: <span class="mono">bad_beneficiary</span> needs the artisan's bank details corrected and will fail identically forever; <span class="mono">rail_unavailable</span> succeeds on retry; <span class="mono">insufficient_float</span> is an operational problem at the rail, not with the payout. Retrying a <span class="mono">bad_beneficiary</span> ten times produces ten identical failures and one artisan still unpaid, which is why the classification is mandatory on every failure.</p>
+<p class="small">Verified: two live attempts on one payout are refused; a reused idempotency key is refused; an ambiguous attempt cannot drop its rail reference; a failure with no classification is refused.</p>
+</div>
+
+<!-- 10 -->
+<div class="sec" id="s10">
+<div class="snum">1 0</div>
+<h1>The daily proofs</h1>
+<p class="lede">Blueprint §15: a daily trial-balance job proves the books, and a daily bank reconciliation matches accounts 1000 and 1010 to statements. A proof that can record a false verdict is not a proof, so the table carries a constraint about its own honesty.</p>
+
+<pre class="sql"><span class="cap">app.trial_balance_run</span>  total_debit_minor    <span class="kw">bigint</span>   <span class="kw">NOT NULL</span>,
+  total_credit_minor   <span class="kw">bigint</span>   <span class="kw">NOT NULL</span>,
+  chain_verified       <span class="kw">boolean</span>  <span class="kw">NOT NULL</span>,
+  state                <span class="kw">text</span>     <span class="kw">COLLATE</span> <span class="cm">"C"</span> <span class="kw">NOT NULL</span>,
+  &hellip;
+  <span class="cm">-- The run's verdict must agree with its own numbers. A run recorded as</span>
+  <span class="cm">-- balanced with unequal totals is a report that lies quietly.</span>
+  <span class="kw">CONSTRAINT</span> trial_balance_run_verdict_is_honest <span class="kw">CHECK</span> (
+    (state = <span class="cm">'balanced'</span>) = (total_debit_minor = total_credit_minor <span class="kw">AND</span> chain_verified))</pre>
+<p>The verdict is not a field the job writes from its own conclusion; it is a field the database will only accept if the numbers support it. A job with a bug in its comparison — the single most likely bug in a reconciliation job, because the happy path is exercised every day and the failure path never — cannot record a green run over red numbers.</p>
+<p class="small"><span class="mono">chain_verified</span> is included in the same constraint because a balanced set of postings whose hash chain is broken is not a proven ledger: it means rows were inserted out of sequence or a chain link does not match, and the arithmetic balancing is exactly what an insertion attack would preserve. Verified: a balanced verdict with unequal totals is refused; a balanced verdict with an unverified chain is refused; an honest run is accepted.</p>
+</div>
+
+<!-- 11 -->
+<div class="sec" id="s11">
+<div class="snum">1 1</div>
+<h1>Events published, and the outbox</h1>
+<p class="lede">SVC-13 owns <span class="mono">kalakar.money.payout.v1</span> and publishes six events. None carries a bank account, in token form or otherwise.</p>
+<table class="t">
+<tr><th style="width:45mm">Event</th><th style="width:15mm">Key</th><th style="width:30mm">Consumers</th><th>Payload</th></tr>
+<tr><td class="k">PayoutScheduled</td><td class="k">po_</td><td>SVC-15 Notification</td><td>Payout reference, artisan, amount, date. The WhatsApp message that tells a maker money is coming.</td></tr>
+<tr><td class="k">PayoutReleased</td><td class="k">po_</td><td>SVC-15, SVC-02 Artisan, ENG-05</td><td>Reference, net amount, advances netted. Carries the amount and reference the artisan reads aloud when asking about it. ENG-05's payout saga completes on it.</td></tr>
+<tr><td class="k">PayoutFailed</td><td class="k">po_</td><td>SVC-17 Support, ENG-05</td><td>Failure class, not the rail's raw error. Support needs to know whether to call the artisan about their bank details or wait; ENG-05 compensates.</td></tr>
+<tr><td class="k">AdvanceIssued</td><td class="k">po_</td><td>SVC-02</td><td>Amount, purpose, approver; the commission, for a made-to-order advance.</td></tr>
+<tr><td class="k">ReserveShortfallForecast</td><td class="k">po_</td><td>Operations, BFF</td><td>Coverage in basis points and the fourteen-day obligation, keyed by <b>the first payout in the window the reserve would not cover</b>. The alert that fires while there is still time.</td></tr>
+<tr><td class="k">PostingRecorded</td><td class="k">source</td><td>None named; the event archive keeps it</td><td>Posting sequence, event reference, totals, keyed by <b>the display ID of the aggregate whose event it records</b> — <span class="mono">pay_</span>, <span class="mono">order_</span>, <span class="mono">lot_</span>, <span class="mono">po_</span>. <b>Not the lines</b> — the ledger is the ledger, and an event archive is not a second copy of it.</td></tr>
+</table>
+<p class="small">Consumers as DM-18 §13 settles them (revision 1.1): ENG-05 added to the release and the failure; SVC-18 removed from all six, because Audit reads <span class="mono">AuditRecorded</span> alone (DM-17 §03). Blueprint 1.1 §09 left two keys for this revision to name. A shortfall concerns the reserve, not a payout, but it is <i>felt</i> by a payout: the first one in the forecast window the reserve would not cover is the one Operations must act on, so it is the key. A posting is keyed by the aggregate of the event it records, so a payment's postings share its partition; each is a registered display ID (DM-00 §16), and <span class="mono">outbox_key_form</span> holds both (R08–R11). No new prefix is needed.</p>
+<p class="small">DM-00 §15's single-writer rule makes the topic constraint checkable: a misconfigured service publishing elsewhere fails inside the transaction rather than asynchronously in a relay. <b>Revision 1.1 opens it by exactly one event</b>: blueprint 1.1 and DM-00 2.2 §15 have every service write its own <span class="mono">AuditRecorded</span> to <span class="mono">kalakar.platform.audit.v1</span>, and revision 1.0's closed rule refused it — so a payout release, the act most worth auditing in the platform, could not be. The topic is admitted for that event alone, on an <span class="mono">audit_</span> display ID (R05); a payout event on the audit topic and an audit event on the payout topic are refused by name (R06, R07).</p>
+<div class="keep"><pre class="sql"><span class="cap">app.outbox — revision 1.1, the audit exception and the keys</span><span class="kw">CREATE TABLE</span> app.outbox (
+  outbox_id            <span class="kw">bigint</span>   GENERATED ALWAYS <span class="kw">AS</span> IDENTITY,
+  aggregate_type       <span class="kw">text</span>     <span class="kw">COLLATE</span> <span class="cm">"C"</span> <span class="kw">NOT NULL</span>,
+  aggregate_id         <span class="kw">text</span>     <span class="kw">COLLATE</span> <span class="cm">"C"</span> <span class="kw">NOT NULL</span>,
+  event_id             <span class="kw">uuid</span>     <span class="kw">NOT NULL</span>,
+  event_type           <span class="kw">text</span>     <span class="kw">COLLATE</span> <span class="cm">"C"</span> <span class="kw">NOT NULL</span>,
+  topic                <span class="kw">text</span>     <span class="kw">COLLATE</span> <span class="cm">"C"</span> <span class="kw">NOT NULL</span>,
+  envelope             jsonb    <span class="kw">NOT NULL</span>,
+  status               <span class="kw">text</span>     <span class="kw">COLLATE</span> <span class="cm">"C"</span> <span class="kw">NOT NULL DEFAULT</span> <span class="cm">'unsent'</span>,
+  attempt_count        integer  <span class="kw">NOT NULL DEFAULT</span> 0,
+  last_error           <span class="kw">text</span>     <span class="kw">NULL</span>,
+  created_at           timestamptz <span class="kw">NOT NULL DEFAULT</span> clock_timestamp(),
+  sent_at              timestamptz <span class="kw">NULL</span>,
+  <span class="kw">CONSTRAINT</span> outbox_pk <span class="kw">PRIMARY KEY</span> (outbox_id),
+  <span class="kw">CONSTRAINT</span> outbox_event_uq <span class="kw">UNIQUE</span> (event_id),
+  <span class="kw">CONSTRAINT</span> outbox_status <span class="kw">CHECK</span> (status <span class="kw">IN</span> (<span class="cm">'unsent'</span>,<span class="cm">'sent'</span>,<span class="cm">'failed'</span>)),
+  <span class="cm">-- Its own topic, and the audit topic for AuditRecorded alone (DM-00 2.2</span>
+  <span class="cm">-- §15): the closed rule refused the one event every service must write.</span>
+  <span class="kw">CONSTRAINT</span> outbox_topic <span class="kw">CHECK</span> (
+    topic = <span class="cm">'kalakar.money.payout.v1'</span>
+    <span class="kw">OR</span> (topic = <span class="cm">'kalakar.platform.audit.v1'</span>
+        <span class="kw">AND</span> event_type = <span class="cm">'AuditRecorded'</span> <span class="kw">AND</span> aggregate_type = <span class="cm">'audit_record'</span>
+        <span class="kw">AND</span> aggregate_id ~ <span class="cm">'^audit_[0-7][0-9A-HJKMNP-TV-Z]{25}$'</span>)),
+  <span class="kw">CONSTRAINT</span> outbox_event_type <span class="kw">CHECK</span> (
+    topic &lt;&gt; <span class="cm">'kalakar.money.payout.v1'</span> <span class="kw">OR</span> event_type <span class="kw">IN</span> (
+    <span class="cm">'PayoutScheduled'</span>,<span class="cm">'PayoutReleased'</span>,<span class="cm">'PayoutFailed'</span>,<span class="cm">'AdvanceIssued'</span>,
+    <span class="cm">'ReserveShortfallForecast'</span>,<span class="cm">'PostingRecorded'</span>)),
+  <span class="cm">-- The partition key is a display ID (DM-00 §16). Five events are keyed by</span>
+  <span class="cm">-- a payout; a shortfall by the first payout the reserve would not cover;</span>
+  <span class="cm">-- a posting by the aggregate of the event it records (revision 1.1).</span>
+  <span class="kw">CONSTRAINT</span> outbox_key_form <span class="kw">CHECK</span> (
+    topic &lt;&gt; <span class="cm">'kalakar.money.payout.v1'</span>
+    <span class="kw">OR</span> (event_type &lt;&gt; <span class="cm">'PostingRecorded'</span>
+        <span class="kw">AND</span> aggregate_id ~ <span class="cm">'^po_[0-7][0-9A-HJKMNP-TV-Z]{25}$'</span>)
+    <span class="kw">OR</span> (event_type = <span class="cm">'PostingRecorded'</span>
+        <span class="kw">AND</span> aggregate_id ~ <span class="cm">'^[a-z]{2,8}_[0-7][0-9A-HJKMNP-TV-Z]{25}$'</span>)),
+  <span class="kw">CONSTRAINT</span> outbox_sent_pair <span class="kw">CHECK</span> ((status = <span class="cm">'sent'</span>) = (sent_at <span class="kw">IS NOT NULL</span>)),
+  <span class="kw">CONSTRAINT</span> outbox_attempts <span class="kw">CHECK</span> (attempt_count &gt;= 0)
+);</pre></div>
+
+<h2>Consumed — the events the ledger posts from</h2>
+<p>Revision 1.0 gave the posting rules and never said which topics deliver them. Every event below arrives through the consumer side of DM-00 §15: in one transaction, the dedup row, the posting and whatever it changes, with <span class="mono">ON CONFLICT DO NOTHING</span> on the dedup row and rowcount zero meaning already handled.</p>
+<table class="t tight">
+<tr><th style="width:52mm">Topic · event</th><th>What the ledger does</th></tr>
+<tr><td><span class="mono">money.payment</span><br><span class="mono">PaymentCaptured</span></td><td>Dr 1100 · Cr 2400, and the order's payout obligation enters forward coverage (§04).</td></tr>
+<tr><td><span class="mono">money.payment</span><br><span class="mono">SettlementReconciled</span></td><td>Bank, fee and receivable; then the reserve is funded (§07).</td></tr>
+<tr><td><span class="mono">money.payment</span><br><span class="mono">InvoiceIssued<br>CreditNoteIssued<br>RefundCompleted</span></td><td>The GST liability at the invoice; its reversal through the credit note; the refund paid out of 2300.</td></tr>
+<tr><td><span class="mono">demand.order</span><br><span class="mono">OrderDelivered</span></td><td>Revenue and its matching cost; the artisan's payable, and the payout scheduled at delivery + 7 (§06).</td></tr>
+<tr><td><span class="mono">demand.corporate</span><br><span class="mono">CorporateOrderConfirmed<br>CorporateOrderDelivered<br>CorporateOrderCancelled</span></td><td>The corporate advance into 2100; recognition into 4100 on delivery (amendment 26); the release on cancellation.</td></tr>
+<tr><td><span class="mono">supply.hub</span><br><span class="mono">DamageRecorded</span></td><td>Dr 6300 · Cr 2000 — the artisan is still paid.</td></tr>
+<tr><td><span class="mono">supply.stock</span><br><span class="mono">StockReceived<br>StockIssued</span></td><td>Owned stock into 1300 at cost, and out to 5100 at lot cost.</td></tr>
+<tr><td><span class="mono">supply.batch</span><br><span class="mono">BatchReconciled</span></td><td>Inbound freight, amortised across the pieces the batch carried (6500, §03).</td></tr>
+<tr><td><span class="mono">supply.hub · QCPassed<br>demand.order · ReturnReceived<br>supply.artisan · PayoutRateChanged</span></td><td>Consumed as their producers list (DM-09, DM-12, DM-05); blueprint §15 gives none of them a posting. §14, item 4.</td></tr>
+</table>
+
+<div class="rulebox"><div class="bt">Revision 1.1 · the dedup table that refused every redelivery</div>Revision 1.0 instantiated DM-00 §15 as it then stood: partitioned by <span class="mono">processed_at</span>, a <span class="mono">clock_timestamp()</span> default the partition rule forces into the primary key. A redelivered <span class="mono">PaymentCaptured</span> carried a new <span class="mono">processed_at</span> and never conflicted. In this service the damage was contained by a second key: <span class="mono">posting_event_uq</span> (D-31) refused the second posting, so the books were never posted twice. What the redelivery did instead was <i>fail</i> — the whole transaction rolled back, the consumer retried, and a message that should have been skipped became a dead letter on a money topic, which blueprint §17 pages at any hour. DM-00 1.6 partitions by the event's own UUIDv7 time, so a redelivery lands on its first copy and is skipped: the key is the pair, a non-v7 event is refused, and the seventeen monthly partitions from August 2026 are bounded by <span class="mono">app.uuidv7_floor</span> of IST midnight, each with its key renamed and its guard added in the same statement (R01–R04, R16, R18).</div>
+<div class="keep"><pre class="sql"><span class="cap">app.processed_event — DM-00 1.6: partitioned by the event, not the clock</span><span class="kw">CREATE TABLE</span> app.processed_event (
+  consumer_group       <span class="kw">text</span>     <span class="kw">COLLATE</span> <span class="cm">"C"</span> <span class="kw">NOT NULL</span>,
+  event_id             <span class="kw">uuid</span>     <span class="kw">NOT NULL</span>,
+  event_type           <span class="kw">text</span>     <span class="kw">COLLATE</span> <span class="cm">"C"</span> <span class="kw">NOT NULL</span>,
+  source_topic         <span class="kw">text</span>     <span class="kw">COLLATE</span> <span class="cm">"C"</span> <span class="kw">NOT NULL</span>,
+  processed_at         timestamptz <span class="kw">NOT NULL DEFAULT</span> clock_timestamp(),
+  <span class="kw">CONSTRAINT</span> processed_event_pk <span class="kw">PRIMARY KEY</span> (consumer_group, event_id),
+  <span class="kw">CONSTRAINT</span> processed_event_uuidv7 <span class="kw">CHECK</span> (substr(event_id::<span class="kw">text</span>, 15, 1) = <span class="cm">'7'</span>)
+) PARTITION BY RANGE (event_id);</pre></div>
+</div>
+
+<!-- 12 -->
+<div class="sec" id="s12">
+<div class="snum">1 2</div>
+<h1>Access control, isolation and lock ordering</h1>
+<table class="t tight">
+<tr><th style="width:40mm">Operation</th><th style="width:26mm">Isolation</th><th>Note</th></tr>
+<tr><td>Posting insert</td><td class="k">SERIALIZABLE</td><td>The hash chain reads the previous row's hash and writes the next; two concurrent inserts must not both chain from the same predecessor.</td></tr>
+<tr><td>Payout release</td><td class="k">SERIALIZABLE</td><td>Reads the reserve, decides, releases, posts, enqueues. Cross-row invariant, and the one place where getting it wrong loses money.</td></tr>
+<tr><td>Reserve funding</td><td class="k">SERIALIZABLE</td><td>Same path from the other direction.</td></tr>
+<tr><td>Coverage query, statements</td><td class="k">READ COMMITTED</td><td>Reads. A coverage ratio computed a second ago is fine; the alert is a fourteen-day forecast.</td></tr>
+</table>
+<p><b>Lock order:</b> <span class="mono">account</span> → <span class="mono">artisan_account</span> → <span class="mono">advance</span> → <span class="mono">payout</span> → <span class="mono">payout_line</span> → <span class="mono">posting</span> → <span class="mono">posting_line</span> → <span class="mono">reserve_balance</span> → <span class="mono">reserve_movement</span> → <span class="mono">outbox</span>. <span class="mono">reserve_balance</span> sits late for the same reason DM-02's floor counter did: it is the single most contended row in the database, and a transaction holding it across the whole of its work would serialise every payout in the platform behind whichever one started first.</p>
+<p class="small">The application role holds <span class="mono">SELECT</span> only on <span class="mono">account</span>, and no <span class="mono">UPDATE</span> or <span class="mono">DELETE</span> anywhere on <span class="mono">posting</span>, <span class="mono">posting_line</span> or <span class="mono">reserve_movement</span>. Verified as gates: every table owned by <span class="mono">kalakar_ledger_owner</span>; every append-only relation including parents carries an <span class="mono">ENABLE ALWAYS</span> guard; and since revision 1.1, Gate 4 as DM-00 2.3 states it — revision 1.0's two dedup partitions kept PostgreSQL's <span class="mono">_pkey</span> names, and R17 names them against the old files.</p>
+</div>
+
+<!-- 13 -->
+<div class="sec" id="s13">
+<div class="snum">1 3</div>
+<h1>Migration, seed, volume and failure modes</h1>
+<h2>Order</h2>
+<p><b>1</b> roles, schema, <span class="mono">SET ROLE</span>, <span class="mono">deny_mutation()</span> · <b>2</b> <span class="mono">account</span> and its seed, because every line references it · <b>3</b> <span class="mono">posting</span>, <span class="mono">posting_line</span>, the deferred balance trigger · <b>4</b> <span class="mono">artisan_account</span> · <b>5</b> <span class="mono">payout</span>, <span class="mono">payout_line</span> · <b>6</b> <span class="mono">reserve_balance</span> seeded at zero for INR, then <span class="mono">reserve_movement</span> · <b>7</b> <span class="mono">advance</span>, <span class="mono">payout_attempt</span> · <b>8</b> <span class="mono">trial_balance_run</span>, <span class="mono">outbox</span>, then <span class="mono">uuidv7_floor</span> and <span class="mono">processed_event</span> with seventeen monthly partitions, each key renamed and each guarded in the loop that creates it.</p>
+<p class="small">The reserve balance row <i>is</i> seeded at zero, unlike DM-02's floor counter which could not be — a reserve legitimately starts empty and its <span class="mono">CHECK</span> is <span class="mono">&gt;= 0</span> rather than <span class="mono">&gt;= 1</span>. The two look like the same pattern and differ in exactly the place that mattered.</p>
+
+<h2>Volume</h2>
+<table class="t tight">
+<tr><th style="width:34mm">Table</th><th style="width:26mm">Order of magnitude</th><th>Derivation</th></tr>
+<tr><td class="k">posting</td><td>10<sup>6</sup>–10<sup>7</sup> a year</td><td>Roughly five postings per order at 10,000 orders a day, plus settlements and payouts. Unpartitioned in v1; a later revision takes Shape B on <span class="mono">business_date</span> once the trial balance's scan cost justifies it.</td></tr>
+<tr><td class="k">posting_line</td><td>2–4 × postings</td><td>Two lines is the common case; settlement postings run to four.</td></tr>
+<tr><td class="k">payout</td><td>10<sup>5</sup>–10<sup>6</sup> a year</td><td>One per artisan per delivery batch.</td></tr>
+<tr><td class="k">reserve_movement</td><td>10<sup>5</sup></td><td>One per settlement funding and one per release. Small, and read in full by the daily reconciliation.</td></tr>
+</table>
+
+<table class="t">
+<tr><th style="width:34mm">Failure</th><th style="width:34mm">Looks like</th><th>Design response</th></tr>
+<tr><td><b>Double payout</b></td><td>An artisan paid twice; the reserve short.</td><td>Three independent guards: <span class="mono">UNIQUE (piece_ref)</span> on the line, one live attempt per payout, and a derived idempotency key at the rail. Any one would catch most cases; all three are cheap.</td></tr>
+<tr><td><b>Reserve overdrawn</b></td><td>A payout released against money that is not there.</td><td>Single-row serialisation plus <span class="mono">CHECK (balance_minor &gt;= 0)</span>, independent of isolation level (§01).</td></tr>
+<tr><td><b>Ambiguous transfer</b></td><td>Nobody knows whether the artisan was paid.</td><td>A first-class state that blocks retries and forces a rail reference (§09). Resolved by reconciliation, not by guessing.</td></tr>
+<tr><td><b>Unbalanced posting</b></td><td>A ledger that does not add up, found weeks later.</td><td>Header <span class="mono">CHECK</span> plus a deferred constraint trigger. Surfaces at <span class="mono">COMMIT</span>, which is where the application must handle it (§05).</td></tr>
+<tr><td><b>Redelivered event</b></td><td>The same capture or delivery arrives twice.</td><td>Skipped: the dedup row conflicts and the handler does nothing. Revision 1.0 refused it instead — no double posting, but a dead letter on a money topic (§11).</td></tr>
+<tr><td><b>Redelivered command</b></td><td>Two made-to-order advances for one commission.</td><td><span class="mono">advance_one_per_commission_uq</span> refuses the second (§08). Revision 1.1.</td></tr>
+<tr><td><b>Rail outage</b></td><td>Payouts stop.</td><td>Attempts queue in <span class="mono">submitted</span>; the exception index surfaces them. D-45's adapter means a second rail can be added without touching this service. The seven-day promise has slack: the payout is scheduled at delivery+7 and the reserve was funded at settlement, so a rail outage of hours is invisible to the artisan.</td></tr>
+</table>
+</div>
+
+<!-- 14 -->
+<div class="sec" id="s14">
+<div class="snum">1 4</div>
+<h1>Open items carried forward</h1>
+<table class="t tight">
+<tr><th style="width:8mm">#</th><th style="width:38mm">Item</th><th style="width:24mm">Resolved by</th><th>Detail</th></tr>
+<tr><td class="c">1</td><td><b>The bulk-payout dual-control threshold</b></td><td>Blueprint §13, then a seed value</td><td>Blueprint §13 makes &ldquo;bulk payouts above threshold&rdquo; dual control and never names the threshold. The schema enforces requester ≠ approver whenever an approver is present; what it cannot enforce is <i>when</i> an approver is required, because that is a rule-configuration value (DM-00 §19) and the blueprint does not supply it. Until it does, every bulk release requires approval — the safe default, and deliberately more friction than the final answer.</td></tr>
+<tr><td class="c">2</td><td><b>Posting partitioning</b></td><td>DM-07's scale-profile trigger</td><td><span class="mono">posting</span> is unpartitioned at the 100,000-piece design point and will not stay so. The observable that would justify Shape B on <span class="mono">business_date</span> is the trial balance's runtime; it is stated here so the review has a number to check rather than an intuition.</td></tr>
+<tr><td class="c">3</td><td><b>Advance recovery when an artisan leaves</b></td><td>Blueprint, and DM-05</td><td>An outstanding advance against an artisan who stops working is written off — the <span class="mono">written_off</span> state exists — but the blueprint does not say who approves it, against which account, or after what period. It is small money and a real policy question, and the wrong time to decide it is the first time it happens.</td></tr>
+<tr><td class="c">4</td><td><b>Consumed events with no posting rule</b><br><i>Raised by revision 1.1</i></td><td>Blueprint §15, then this document</td><td><span class="mono">QCPassed</span>, <span class="mono">ReturnReceived</span> and <span class="mono">PayoutRateChanged</span> name SVC-13 as a consumer in their producers' documents, and blueprint §15 gives none of them a posting. The likely readings — a rate snapshot for payout lines, a returned piece's payout held — are policy, so they are recorded here rather than written into the ledger.</td></tr>
+</table>
+
+<h2>What DM-03 has settled</h2>
+<p>The chart of accounts with its type identity encoded; the posting register, balanced on the header and proven against its lines by a deferred trigger; idempotency by event and corrections by single reversal; the payout with its three constraints — derived net, bounded netting, and never before delivery; the piece-level double-payment guard; the reserve as an append-only movement log over a single serialising row that cannot go negative; forward coverage as an integer ratio with the index that computes it; advances with an honest hardship category; the rail adapter with the ambiguous transfer as a first-class state; and a daily proof that cannot record a verdict its own numbers do not support.</p>
+<p>Every DDL block was executed against PostgreSQL 16.14, and in revision 1.1 against 16.15, where sixty-four behavioural assertions prove the constraints refuse what they claim to refuse.</p>
+<h2>Amendment record — revision 1.1</h2>
+<p>The errata the handoff's §12b assigns this document, from DM-00 1.6 and 2.2–2.3, DM-17 and DM-18. Revision 1.0's suite was first run unchanged against the revised schema and passed; then one or more assertions per change, each shown failing against 1.0's files and passing against 1.1's.</p>
+<table class="t tight">
+<tr><th style="width:9mm">#</th><th style="width:24mm">Section</th><th>Change</th><th style="width:34mm">Source · proof</th></tr>
+<tr><td class="c">1</td><td class="k">§11</td><td><span class="mono">processed_event</span> in DM-00 1.6's form, with its seventeen partitions named and guarded.</td><td>DM-00 1.6 §15 · R01–R04, R16, R18</td></tr>
+<tr><td class="c">2</td><td class="k">§11</td><td>The outbox admits <span class="mono">AuditRecorded</span> on the audit topic, and nothing else there.</td><td>DM-00 2.2 §15 · R05–R07</td></tr>
+<tr><td class="c">3</td><td class="k">§11</td><td>The keys: <span class="mono">po_</span> for five events, the source aggregate for <span class="mono">PostingRecorded</span>; held by <span class="mono">outbox_key_form</span>.</td><td>Blueprint 1.1 §09 · R08–R11</td></tr>
+<tr><td class="c">4</td><td class="k">§08</td><td>The made-to-order advance names its commission; one advance per commission.</td><td>DM-18 §11 · R12–R15</td></tr>
+<tr><td class="c">5</td><td class="k">§11</td><td>Consumer lists: + ENG-05 on the release and the failure; − SVC-18 on all six.</td><td>DM-18 §13; DM-17 §03</td></tr>
+<tr><td class="c">6</td><td class="k">§04 · §11</td><td>The events the ledger posts from declared, and the four missing posting rules transcribed from blueprint §15.</td><td>DM-18 §15</td></tr>
+<tr><td class="c">7</td><td class="k">§12</td><td>Gate 4 widened; the dedup partitions' generated names gone.</td><td>DM-00 2.3 §11 · R17</td></tr>
+</table>
+<p class="small"><b>What the old suite showed.</b> Revision 1.0 reported sixty assertions; its file holds forty-six, and all forty-six pass, against 1.0's schema and unchanged against 1.1's. The sixty was never true of the delivered file. Revision 1.1's suite is sixty-four: the forty-six, unchanged, and R01–R18. Its refusals use <span class="mono">must_fail_by</span>, which passes only when the named rule refused, so a missing column or partition cannot pass for a constraint. Against 1.0's schema fourteen fail; R06, R07, R09 and R10, which hold refusals and keys where they already were, pass on both. Revision 1.0's warning — that a redelivered capture posts twice — overstated it, and §11 says what happened instead.</p>
+
+<div class="box"><div class="bt">After this revision</div>DM-03's errata are closed. What remains waits on others: the bulk-payout threshold, posting partitioning and advance write-off (items 1–3), and blueprint §15's word on the three consumed events with no posting (item 4).</div>
+</div>
+</body></html>

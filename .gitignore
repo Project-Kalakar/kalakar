@@ -1,0 +1,29 @@
+# Secrets (CLAUDE.md rule 6). Only the example file is committed.
+.env
+.env.*
+!.env.example
+
+# Dependencies and build output
+node_modules/
+dist/
+build/
+out/
+.next/
+.turbo/
+coverage/
+*.tsbuildinfo
+
+# Logs and local tooling
+*.log
+npm-debug.log*
+pnpm-debug.log*
+.pnpm-store/
+.claude/settings.local.json
+
+# Editors and operating systems
+.vscode/*
+!.vscode/extensions.json
+.idea/
+.DS_Store
+Thumbs.db
+desktop.ini

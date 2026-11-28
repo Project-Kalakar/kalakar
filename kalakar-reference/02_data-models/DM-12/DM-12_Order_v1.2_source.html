@@ -1,0 +1,1100 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>Kalakar — DM-12 Order</title>
+
+<style>
+@page {
+  size: A4;
+  margin: 17mm 15mm 19mm 15mm;
+  @bottom-left { content: "KALAKAR · DM-12 ORDER"; font-family: 'DejaVu Sans'; font-size: 6.4pt; color: #8a8177; letter-spacing: 0.06em; }
+  @bottom-right { content: "Page " counter(page) " of " counter(pages); font-family: 'DejaVu Sans'; font-size: 6.4pt; color: #8a8177; }
+}
+@page cover { margin: 0; @bottom-left { content: none; } @bottom-right { content: none; } }
+* { box-sizing: border-box; }
+html, body { margin: 0; padding: 0; }
+body { font-family: 'DejaVu Sans', sans-serif; font-size: 8.6pt; line-height: 1.42; color: #211d18; }
+p { margin: 0 0 5.5pt 0; text-align: justify; }
+strong { font-weight: bold; }
+em { font-style: italic; }
+code, .mono { font-family: 'DejaVu Sans Mono', monospace; font-size: 7.6pt; }
+a { color: inherit; text-decoration: none; }
+
+/* Cover */
+.cover { page: cover; width: 210mm; height: 296mm; background: #201a14; color: #f3ede4; padding: 26mm 22mm; position: relative; }
+.cover .brand { font-size: 30pt; letter-spacing: 0.30em; font-weight: bold; margin-bottom: 3mm; }
+.cover .rule { height: 1.2pt; background: #a6431f; width: 42mm; margin: 6mm 0 10mm 0; }
+.cover h1 { font-size: 34pt; line-height: 1.12; margin: 0 0 8mm 0; font-weight: bold; }
+.cover .sub { font-size: 10.5pt; color: #cfc4b4; max-width: 130mm; line-height: 1.5; }
+.cover .meta { position: absolute; bottom: 24mm; left: 22mm; right: 22mm; }
+.cover .meta table { width: 100%; border-collapse: collapse; }
+.cover .meta td { border-top: 0.5pt solid #4a4036; padding: 3.4mm 2mm 0 0; font-size: 7.4pt; color: #cfc4b4; vertical-align: top; }
+.cover .meta .k { color: #9c9184; font-size: 6.4pt; letter-spacing: 0.14em; }
+.cover .stats { margin-top: 10mm; font-size: 9pt; color: #e8dfd2; letter-spacing: 0.02em; }
+
+/* Sections */
+.sec { page-break-before: always; }
+.snum { display: inline-block; font-size: 8pt; color: #a6431f; font-weight: bold; letter-spacing: 0.22em; margin-bottom: 1.5mm; }
+h1 { font-size: 17pt; margin: 0 0 2.5mm 0; line-height: 1.15; }
+.lede { font-size: 9.6pt; color: #5d564d; margin: 0 0 5mm 0; max-width: 165mm; line-height: 1.45; }
+h2 { font-size: 10.6pt; margin: 6.5mm 0 2.2mm 0; }
+h3 { font-size: 9pt; margin: 4.5mm 0 1.6mm 0; }
+.small { font-size: 7.4pt; color: #6d6558; }
+
+/* Tables */
+table.t { width: 100%; border-collapse: collapse; table-layout: fixed; word-wrap: break-word; margin: 2.5mm 0 4mm 0; page-break-inside: auto; }
+table.t th { background: #efe9df; font-size: 6.6pt; letter-spacing: 0.10em; text-align: left; padding: 1.9mm 2.2mm; border: 0.5pt solid #d5cdc0; text-transform: uppercase; color: #4c4437; }
+table.t td { font-size: 8.1pt; padding: 1.9mm 2.2mm; border: 0.5pt solid #d9d2c6; vertical-align: top; }
+table.t tr { page-break-inside: avoid; }
+table.t td.k { font-family: 'DejaVu Sans Mono', monospace; font-size: 7.3pt; white-space: nowrap; }
+table.t td.c { text-align: center; }
+.tight td { padding: 1.4mm 2mm; font-size: 7.8pt; }
+
+/* Callouts and boxes */
+.box { border: 0.6pt solid #d5cdc0; background: #faf7f1; padding: 3mm 3.5mm; margin: 3mm 0 4mm 0; page-break-inside: avoid; }
+.box .bt { font-size: 7pt; letter-spacing: 0.14em; color: #a6431f; font-weight: bold; text-transform: uppercase; margin-bottom: 1.2mm; }
+.rulebox { border-left: 2.2pt solid #a6431f; background: #f8f2ea; padding: 2.8mm 3.5mm; margin: 3mm 0 4mm 0; page-break-inside: avoid; }
+.rulebox .bt { font-size: 7pt; letter-spacing: 0.14em; color: #a6431f; font-weight: bold; text-transform: uppercase; margin-bottom: 1mm; }
+
+/* Figures */
+.fig { border: 0.6pt solid #d5cdc0; padding: 3mm; margin: 3mm 0 1.5mm 0; page-break-inside: avoid; background: #ffffff; }
+.figcap { font-size: 7pt; color: #6d6558; margin: 0 0 4mm 0; font-style: italic; }
+
+/* Service pages */
+.svc { border: 0.6pt solid #d5cdc0; margin: 0 0 3.5mm 0; page-break-inside: avoid; }
+.svc .hd { background: #efe9df; padding: 2mm 3mm; }
+.svc .hd .id { font-family: 'DejaVu Sans Mono', monospace; font-size: 7.6pt; color: #a6431f; font-weight: bold; }
+.svc .hd .nm { font-size: 10pt; font-weight: bold; margin-left: 2mm; }
+.svc .hd .dom { float: right; font-size: 6.4pt; letter-spacing: 0.14em; color: #6d6558; text-transform: uppercase; padding-top: 1mm; }
+.svc .bd { padding: 2.4mm 3mm; }
+.svc .row { margin-bottom: 1.6mm; }
+.svc .lbl { display: inline-block; width: 22mm; font-size: 6.4pt; letter-spacing: 0.12em; color: #a6431f; font-weight: bold; text-transform: uppercase; vertical-align: top; }
+.svc .val { display: inline-block; width: 150mm; font-size: 8pt; vertical-align: top; }
+
+/* Flow tables */
+table.flow { width: 100%; border-collapse: separate; border-spacing: 1.6mm 1.2mm; margin: 1mm 0 1mm 0; }
+table.flow th { font-size: 6.6pt; letter-spacing: 0.12em; text-transform: uppercase; color: #4c4437; border-bottom: 1pt solid #a6431f; padding: 0 0 1mm 0; text-align: center; width: 25%; }
+table.flow td { vertical-align: top; padding: 0; }
+.step { border: 0.6pt solid #cfc7ba; background: #faf7f1; padding: 1.7mm 2mm; text-align: center; page-break-inside: avoid; }
+.step .st { font-size: 7.7pt; font-weight: bold; line-height: 1.2; }
+.step .sd { font-size: 6.7pt; color: #6d6558; line-height: 1.25; margin-top: 0.6mm; }
+.step.hot { border-color: #a6431f; background: #f6e9df; }
+.flowwrap { page-break-inside: avoid; }
+
+/* State chains */
+.chain { font-family: 'DejaVu Sans Mono', monospace; font-size: 7.4pt; background: #faf7f1; border: 0.6pt solid #d5cdc0; padding: 2.6mm 3mm; margin: 2mm 0 3mm 0; line-height: 1.7; page-break-inside: avoid; }
+.chain b { color: #a6431f; }
+
+ul.ls { margin: 1.5mm 0 4mm 0; padding-left: 4.5mm; }
+ul.ls li { margin-bottom: 1.4mm; text-align: justify; }
+
+/* TOC */
+.toc td { border: none !important; padding: 1.15mm 1mm !important; font-size: 8.6pt; }
+.toc .n { font-family: 'DejaVu Sans Mono', monospace; color: #a6431f; width: 9mm; font-weight: bold; }
+.toc .pg { text-align: right; font-family: 'DejaVu Sans Mono', monospace; color: #6d6558; width: 10mm; }
+.toc .pg a::after { content: target-counter(attr(href), page); }
+.keep { page-break-inside: avoid; }
+
+
+pre.sql { font-family:'DejaVu Sans Mono', monospace; font-size:6.95pt; line-height:1.43;
+  background:#faf7f1; border:0.6pt solid #d5cdc0; padding:2.2mm 3mm 2.4mm 3mm;
+  margin:1.8mm 0 3mm 0; white-space:pre-wrap; color:#211d18; orphans:4; widows:4; }
+pre.sql .kw  { color:#a6431f; }
+pre.sql .cm  { color:#8a8177; font-style:italic; }
+pre.sql .cap { display:block; font-family:'DejaVu Sans'; font-size:6.4pt; letter-spacing:0.13em;
+  text-transform:uppercase; color:#a6431f; font-weight:bold; margin-bottom:1.6mm; }
+h2 { margin: 5.4mm 0 2mm 0; break-after: avoid; page-break-after: avoid; }
+h3 { font-size: 9pt; margin: 4mm 0 1.5mm 0; break-after: avoid; page-break-after: avoid; }
+.figcap { break-before: avoid; page-break-before: avoid; }
+
+</style>
+<div class="cover">
+  <div class="brand">KALAKAR</div>
+  <div style="font-size:7.6pt; letter-spacing:0.30em; color:#b8ac9c;">HANDMADE OBJECTS FROM INDIA'S CRAFT TRADITIONS</div>
+  <div class="rule"></div>
+  <h1>Order</h1>
+  <div class="sub">SVC-09. The customer-facing record that must stay stable and readable while the fulfilment saga underneath retries, compensates or gets stuck. Carts merged once, orders whose numbers agree with their lines, one allocation row per named object binding DM-11's reservations, a delivery promise stored exactly as the buyer read it, shipments modelled apart from orders so multi-address and export need no surgery, a timeline that is honest about the village leg, and returns where natural variation is never a defect.</div>
+  <div class="stats">13 sections &nbsp;·&nbsp; 15 tables &nbsp;·&nbsp; 7 events published on 1 topic &nbsp;·&nbsp; every DDL block executed against PostgreSQL&nbsp;16 &nbsp;·&nbsp; 239 behavioural assertions, all passing</div>
+  <div style="margin-top:3mm; font-size:7.4pt; color:#b8ac9c; letter-spacing:0.02em;">Revision 1.1 — the errata: the dedup table, whose months ran out on 1 January 2027, runs to December 2027; the outbox writes this service's own <span class="mono">AuditRecorded</span> and the new <span class="mono">OrderClosed</span>, keyed by IDs that decode; a commission line whose object is named by ENG-06 and whose piece arrives at acceptance; personalisation as fixed options; and a promise that names the computation it was. Recorded in §13.</div>
+  <div style="margin-top:3mm; font-size:7.4pt; color:#b8ac9c; letter-spacing:0.02em;">Revision 1.2 — the commission is referenced by its UUIDv7, as DM-00 §09 requires of every cross-service reference, not by its <span class="mono">comm_</span> display form; raised by DM-13 revision 1.1. Recorded in §13.</div>
+  <div class="meta">
+    <table>
+      <tr>
+        <td style="width:25%"><div class="k">DOCUMENT</div>DM-12 · Order</td>
+        <td style="width:25%"><div class="k">STATUS</div>Final — locked for build · v1.2</td>
+        <td style="width:25%"><div class="k">DATE</div>October 2026 · rev. November 2026 (1.1, 1.2)</td>
+        <td style="width:25%"><div class="k">CLASSIFICATION</div>Internal — confidential</td>
+      </tr>
+      <tr>
+        <td colspan="4"><div class="k">GOVERNED BY</div>System Blueprint — D-05's item-level inventory, D-20's guest-cart merge, D-26's three postures and three promises, D-28's shipment separate from order with multi-address and export deferred with schema readiness, D-30's late-capture policy, D-31a's revenue at transfer of control, §05's allocation rows, §09's topic map, §10's catalogue entry for SVC-09, §13's order permissions, §17's retention schedule, and flows F-01, F-02, F-03, F-12, F-14, F-15 and F-16. Instantiates DM-11 §09's boundary and DM-00 Foundations &amp; Conventions <b>revision 1.7</b>, shipped alongside this document; revision 1.1 instantiates <b>revision 2.4</b>, with blueprint revision 1.1's amendment 45, DM-17 §03 for the audit event, and DM-18 §09, §11 and §13 for the promise's computation, the commission line and every consumer list.</td>
+      </tr>
+    </table>
+  </div>
+</div>
+
+<div class="sec" id="toc">
+<div class="snum">0 0</div>
+<h1>Contents</h1>
+<p class="lede">Thirteen sections. Sections 01–02 fix what SVC-09 is and what it refuses to hold; 03–06 specify carts, the order, allocation and the promise; 07–09 specify shipments, the customer timeline and returns; 10–13 close on events, access control, volume and what remains open.</p>
+<table class="t toc">
+<tr><td class="n">01</td><td>Purpose: a stable record above a saga that may not be</td><td class="pg"><a href="#s01"></a></td></tr>
+<tr><td class="n">02</td><td>What is deliberately not here</td><td class="pg"><a href="#s02"></a></td></tr>
+<tr><td class="n">03</td><td>Addresses, carts, and the merge that happens once</td><td class="pg"><a href="#s03"></a></td></tr>
+<tr><td class="n">04</td><td>The order, its lines, and numbers that must agree</td><td class="pg"><a href="#s04"></a></td></tr>
+<tr><td class="n">05</td><td>Allocation: two bells, two named objects</td><td class="pg"><a href="#s05"></a></td></tr>
+<tr><td class="n">06</td><td>The promise, as displayed</td><td class="pg"><a href="#s06"></a></td></tr>
+<tr><td class="n">07</td><td>Shipments, and the courier event nobody publishes</td><td class="pg"><a href="#s07"></a></td></tr>
+<tr><td class="n">08</td><td>The customer timeline, honest about the village leg</td><td class="pg"><a href="#s08"></a></td></tr>
+<tr><td class="n">09</td><td>Returns: damage and misdescription, never variation</td><td class="pg"><a href="#s09"></a></td></tr>
+<tr><td class="n">10</td><td>Events, and the order in which they arrive</td><td class="pg"><a href="#s10"></a></td></tr>
+<tr><td class="n">11</td><td>Access control, isolation, migration and gates</td><td class="pg"><a href="#s11"></a></td></tr>
+<tr><td class="n">12</td><td>Volume and failure modes</td><td class="pg"><a href="#s12"></a></td></tr>
+<tr><td class="n">13</td><td>Open items, amendments and errata</td><td class="pg"><a href="#s13"></a></td></tr>
+</table>
+
+<h2>The table register</h2>
+<table class="t tight">
+<tr><th style="width:16mm">Ref</th><th style="width:42mm">Table</th><th style="width:36mm">Shape</th><th style="width:9mm">§</th><th>What it is</th></tr>
+<tr><td class="k">T-12.01</td><td class="k">order_transition</td><td>Reference · seeded</td><td class="c">04</td><td>Seven edges. The app reads them and cannot add one</td></tr>
+<tr><td class="k">T-12.02</td><td class="k">address</td><td>Mutable · column-granted</td><td class="c">03</td><td>A vault token, a pincode, a state code. Never rewritten</td></tr>
+<tr><td class="k">T-12.03</td><td class="k">cart</td><td>Mutable · strong</td><td class="c">03</td><td>Signed-in carts. A guest cart is Redis until it merges</td></tr>
+<tr><td class="k">T-12.04</td><td class="k">cart_line</td><td>Mutable · strong</td><td class="c">03</td><td>One line per piece or set, so D-20's collapse is a constraint</td></tr>
+<tr><td class="k">T-12.05</td><td class="k">cart_merge</td><td>Mutable · written once</td><td class="c">03</td><td>The guest cart's ID as a key: a merge cannot happen twice</td></tr>
+<tr><td class="k">T-12.06</td><td class="k">customer_order</td><td>Mutable · state machine</td><td class="c">04</td><td>The order, its money, and the capture that made it money</td></tr>
+<tr><td class="k">T-12.07</td><td class="k">order_line</td><td>Mutable · strong</td><td class="c">04</td><td>What was bought, at what whole-rupee price, recomputed — a piece, a set, or a commission</td></tr>
+<tr><td class="k">T-12.08</td><td class="k">allocation</td><td>Mutable · state machine</td><td class="c">05</td><td>One row per named object, binding DM-11's pair or ENG-06's commission</td></tr>
+<tr><td class="k">T-12.09</td><td class="k">order_promise</td><td>Mutable · frozen by guard</td><td class="c">06</td><td>The date the buyer read, and every revision of it, each one ENG-04 computation</td></tr>
+<tr><td class="k">T-12.10</td><td class="k">shipment</td><td>Mutable · forward-only</td><td class="c">07</td><td>The customer-facing parcel. The carrier's record is DM-08's</td></tr>
+<tr><td class="k">T-12.11</td><td class="k">shipment_allocation</td><td>Mutable · pinned membership</td><td class="c">07</td><td>Which objects are in which parcel, carrying its state</td></tr>
+<tr><td class="k">T-12.12</td><td class="k">timeline_entry</td><td>Mutable · written once</td><td class="c">08</td><td>What the customer is told, and how sure we are</td></tr>
+<tr><td class="k">T-12.13</td><td class="k">return_request</td><td>Mutable · state machine</td><td class="c">09</td><td>F-14, with the policy as constraints</td></tr>
+<tr><td class="k">T-12.14</td><td class="k">outbox</td><td>DM-00 §15 primitive</td><td class="c">10</td><td>One topic and its own audit event — and the name DM-07 got wrong, refused</td></tr>
+<tr><td class="k">T-12.15</td><td class="k">processed_event</td><td>DM-00 §15, rev. 1.6</td><td class="c">10</td><td>Partitioned by the event's own time, so dedup is real; months to December 2027</td></tr>
+</table>
+</div>
+
+<div class="sec" id="s01">
+<div class="snum">0 1</div>
+<h1>Purpose: a stable record above a saga that may not be</h1>
+<p class="lede">Blueprint §10's reason for a separate Order service is about readers, not load: the customer-facing record must stay stable and readable even while the fulfilment saga underneath retries, compensates or gets stuck.</p>
+
+<div class="svc">
+  <div class="hd"><span class="id">SVC-09</span><span class="nm">Order</span><span class="dom">DEMAND · POSTGRESQL · STRONG — REFUSE</span></div>
+  <div class="bd">
+    <div class="row"><span class="lbl">Owns</span><span class="val">Carts, orders, shipments (modelled separately from orders by design, D-28), line items with per-piece allocation rows, addresses (vault-tokenised), order state, customer timeline, returns.</span></div>
+    <div class="row"><span class="lbl">Does</span><span class="val">Guest cart in Redis merged at login per the D-20 rules. Checkout validation against availability, serviceability and pricing. Curated customer timeline separate from raw saga state, with source-confidence honesty on village-leg events. Return intake with natural-variation returns policy-excluded. Invoice data assembly. Delivery promise stored as computed and displayed.</span></div>
+    <div class="row"><span class="lbl">Topic</span><span class="val"><span class="mono">kalakar.demand.order.v1</span> — OrderPlaced · OrderPaid · OrderCancelled · OrderDelivered · ReturnRequested · ReturnReceived · OrderClosed (revision 1.1, amendment 45)</span></div>
+  </div>
+</div>
+
+<p>A village-held piece takes nine to eleven days to reach its buyer (F-02). In that time the saga in ENG-01 may wait for an artisan's confirmation, miss a batch, re-plan around a closed cluster, substitute a sibling after a failed inspection, or lose a parcel and re-ship it. None of those steps belongs on the customer's screen as it happens, and every one of them changes what the customer must eventually be told. This service is the layer that turns them into a record the buyer can read and the business can be held to: what was bought, which named objects it became, what date was promised, where the parcel is and how sure we are of that, and what happened when something came back.</p>
+
+<div class="rulebox"><div class="bt">The generating rule for this service</div>Every customer-facing fact here is <b>written once, from evidence, and never rewritten to match a later state</b>. A promise is stored as displayed and revised by a new row. A substitution is a new allocation that names the one it replaced. A parcel moves forward only. A timeline entry is ordered by when it happened, not when we heard. When a customer says &ldquo;you told me five days&rdquo;, the record answers — not a recomputation that may now give a different date (F-12).</div>
+
+<h2>Three claims this schema has to make checkable</h2>
+<table class="t">
+<tr><th style="width:40mm">Claim</th><th style="width:44mm">Made enforceable by</th><th>Failure it prevents</th></tr>
+<tr><td><b>An order of two is two named objects</b></td><td>A commit-time count of live allocations per line (§05), and a piece live in at most one order</td><td>Blueprint §05: two bells means two provenance cards in the box. An order line with a quantity and no objects is a count pretending to be a sale.</td></tr>
+<tr><td><b>Paid means paid for things that exist</b></td><td>The order may not become <span class="mono">paid</span> while any reserved allocation awaits confirmation (§04)</td><td>DM-08 batches a village piece on <span class="mono">OrderPaid</span>. Publishing it for a piece whose late capture could not be re-bound sends a bus for an object somebody else owns.</td></tr>
+<tr><td><b>The customer is told the truth about uncertainty</b></td><td>A village-leg timeline entry can never be <span class="mono">confirmed</span> and never more precise than a cluster departure (§08)</td><td>F-02: a fabricated GPS dot on a bus parcel is exactly the small dishonesty that erodes a business built on verification.</td></tr>
+</table>
+</div>
+
+<div class="sec" id="s02">
+<div class="snum">0 2</div>
+<h1>What is deliberately not here</h1>
+<p class="lede">Eight things a reader will expect in an order service and will not find, each with its owner.</p>
+<table class="t">
+<tr><th style="width:40mm">Not here</th><th style="width:30mm">Where it lives</th><th>Why</th></tr>
+<tr><td><b>Whether a piece is reserved or sold</b></td><td>DM-11, SVC-08</td><td>DM-00 §12 rule 1. An order never writes reserved or sold; it consumes them. An allocation <em>cites</em> a reservation and waits for its confirmation (§05).</td></tr>
+<tr><td><b>Saga steps and retries</b></td><td>ENG-01, DM-18</td><td>Raw process state is the engine's. This service holds the curated outcome of each step the customer should see.</td></tr>
+<tr><td><b>Payment intents, invoices, credit notes</b></td><td>DM-04, SVC-10</td><td>Order <em>assembles</em> invoice data; Payment <em>issues</em> the invoice and the credit note. A return here stores the credit note's reference, never the note.</td></tr>
+<tr><td><b>The carrier's consignment</b></td><td>DM-08 §10, SVC-11</td><td>The split DM-08 drew: the shipment is the customer's parcel; the consignment, keyed <span class="mono">(courier_id, awb)</span>, is the carrier's. No second consignment is built here.</td></tr>
+<tr><td><b>The promise calculation</b></td><td>ENG-04</td><td>Computed there; stored here exactly as displayed, with the engine's rule reference, its confidence and the computation's ID (revision 1.1, DM-18 §09).</td></tr>
+<tr><td><b>The commission</b></td><td>ENG-06, DM-18 §11</td><td>The brief, the makers asked, the quote and the agreed date are the engine's. An order holds the commission's UUID — <span class="mono">comm_</span> is its display form — on the object it pays for, and that object's piece once acceptance names it (revision 1.1, §05).</td></tr>
+<tr><td><b>Coupon redemption state</b></td><td>DM-14, SVC-19</td><td>The order carries the discount and the redemption's ID. Reserve, confirm and release are Campaign's machine.</td></tr>
+<tr><td><b>An address in the clear</b></td><td>DM-01, SVC-20</td><td>One vault token per address, detokenised only at label generation, never in analytics or logs (DM-00 §14). The pincode and state code are postal areas, not people, and are stated as such.</td></tr>
+</table>
+</div>
+
+<div class="sec" id="s03">
+<div class="snum">0 3</div>
+<h1>Addresses, carts, and the merge that happens once</h1>
+<p class="lede">Four tables, each small, each carrying one rule that is easy to violate with good intentions.</p>
+
+<h2>T-12.02 · <span class="mono">address</span></h2>
+<p>Mutable, but column-granted: the app may insert an address and change only its <span class="mono">status</span>. An edit is a new row. That is the whole design, and it exists so that an order and its shipments can point at an address and never find different words behind it later — a parcel dispatched to the address the buyer chose, not to the one they typed a week afterwards. A grant expresses it better than a trigger here, because every writer is the same role and the rule is about columns, not about evidence (G01, G02).</p>
+<pre class="sql"><span class="cap">app.address — a vault token, and the two facts that are not personal</span><span class="kw">CREATE</span> <span class="kw">TABLE</span> app.address (
+  address_id         <span class="kw">uuid</span>        <span class="kw">NOT NULL</span>,
+  principal_id       <span class="kw">uuid</span>        <span class="kw">NOT NULL</span>,  <span class="cm">-- cross-service → SVC-01, no FK</span>
+  address_token      <span class="kw">text</span>        <span class="kw">COLLATE</span> "C" <span class="kw">NOT NULL</span>,  <span class="cm">-- vault: name, lines, phone</span>
+  pincode            <span class="kw">text</span>        <span class="kw">COLLATE</span> "C" <span class="kw">NOT NULL</span>,  <span class="cm">-- a postal area, not a person</span>
+  state_code         <span class="kw">text</span>        <span class="kw">COLLATE</span> "C" <span class="kw">NOT NULL</span>,  <span class="cm">-- GST state code (open item)</span>
+  country_code       <span class="kw">text</span>        <span class="kw">COLLATE</span> "C" <span class="kw">NOT NULL</span>,
+  status             <span class="kw">text</span>        <span class="kw">COLLATE</span> "C" <span class="kw">NOT NULL</span> <span class="kw">DEFAULT</span> <span class="cm">'active'</span>,
+  created_at         <span class="kw">timestamptz</span> <span class="kw">NOT NULL</span> <span class="kw">DEFAULT</span> clock_timestamp(),
+  <span class="kw">CONSTRAINT</span> address_pk <span class="kw">PRIMARY KEY</span> (address_id),
+  <span class="kw">CONSTRAINT</span> address_token_shape
+    <span class="kw">CHECK</span> (address_token ~ <span class="cm">'^tok_[0-9A-HJKMNP-TV-Z]{26}$'</span>),
+  <span class="kw">CONSTRAINT</span> address_pincode_shape <span class="kw">CHECK</span> (pincode ~ <span class="cm">'^[1-9][0-9]{5}$'</span>),
+  <span class="kw">CONSTRAINT</span> address_state_code_shape
+    <span class="kw">CHECK</span> (state_code ~ <span class="cm">'^(0[1-9]|[12][0-9]|3[0-8])$'</span>),
+  <span class="cm">-- D-28: export is deferred with schema readiness. One CHECK to drop.</span>
+  <span class="kw">CONSTRAINT</span> address_domestic_v1 <span class="kw">CHECK</span> (country_code = <span class="cm">'IN'</span>),
+  <span class="kw">CONSTRAINT</span> address_status <span class="kw">CHECK</span> (status <span class="kw">IN</span> (<span class="cm">'active'</span>, <span class="cm">'retired'</span>))
+);</pre>
+<table class="t tight">
+<tr><td class="k" style="width:34mm">Keys · privacy</td><td><span class="mono">principal_id</span> → SVC-01, no FK. <span class="mono">address_token</span> is a DM-00 §14 vault token covering name, lines and phone; erasure shreds it and the row survives with its pincode, which is a postal area. <span class="mono">state_code</span> is the GST state code an invoice's place of supply will need — what it should mean for a consumer with no registered address is a chartered-accountant item (§13).</td></tr>
+<tr><td class="k">Retention</td><td><span class="mono">shred_tokens</span> with the orders that used it, at three years after their closure (blueprint §17); an unused address on the buyer's erasure.</td></tr>
+<tr><td class="k">Assertions</td><td>A01–A04: a free-text address, a bad pincode, a state code outside 01–38, and a foreign country are each refused. <span class="mono">address_domestic_v1</span> is D-28's export readiness: exporting is this CHECK, dropped.</td></tr>
+</table>
+
+<h2>T-12.03 to T-12.05 · <span class="mono">cart</span>, <span class="mono">cart_line</span>, <span class="mono">cart_merge</span></h2>
+<p>Blueprint §10 puts the guest cart in Redis and merges it at login. DM-11 §09 gives every cart, guest or signed in, a UUIDv7, because a reservation is held by a cart and a guest has no principal. Only signed-in carts are rows here; a guest cart reaches this database by being merged.</p>
+<pre class="sql"><span class="cap">app.cart_line — D-20's collapse, as two unique constraints</span><span class="kw">CREATE</span> <span class="kw">TABLE</span> app.cart_line (
+  cart_line_id       <span class="kw">uuid</span>        <span class="kw">NOT NULL</span>,
+  cart_id            <span class="kw">uuid</span>        <span class="kw">NOT NULL</span>,
+  line_kind          <span class="kw">text</span>        <span class="kw">COLLATE</span> "C" <span class="kw">NOT NULL</span>,
+  listing_id         <span class="kw">uuid</span>        <span class="kw">NOT NULL</span>,  <span class="cm">-- cross-service → SVC-05, no FK</span>
+  piece_id           <span class="kw">uuid</span>        <span class="kw">NULL</span>,      <span class="cm">-- cross-service → SVC-03, no FK</span>
+  sibling_set_id     <span class="kw">uuid</span>        <span class="kw">NULL</span>,      <span class="cm">-- cross-service → SVC-03, no FK</span>
+  requested_quantity <span class="kw">integer</span>     <span class="kw">NOT NULL</span>,
+  added_at           <span class="kw">timestamptz</span> <span class="kw">NOT NULL</span> <span class="kw">DEFAULT</span> clock_timestamp(),
+  <span class="kw">CONSTRAINT</span> cart_line_pk <span class="kw">PRIMARY KEY</span> (cart_line_id),
+  <span class="kw">CONSTRAINT</span> cart_line_cart_fk <span class="kw">FOREIGN KEY</span> (cart_id) <span class="kw">REFERENCES</span> app.cart (cart_id),
+  <span class="kw">CONSTRAINT</span> cart_line_kind <span class="kw">CHECK</span> (line_kind <span class="kw">IN</span> (<span class="cm">'piece'</span>, <span class="cm">'sibling_set'</span>)),
+  <span class="kw">CONSTRAINT</span> cart_line_piece_shape <span class="kw">CHECK</span> (line_kind &lt;&gt; <span class="cm">'piece'</span>
+    <span class="kw">OR</span> (piece_id <span class="kw">IS</span> <span class="kw">NOT NULL</span> <span class="kw">AND</span> sibling_set_id <span class="kw">IS</span> <span class="kw">NULL</span>)),
+  <span class="kw">CONSTRAINT</span> cart_line_set_shape <span class="kw">CHECK</span> (line_kind &lt;&gt; <span class="cm">'sibling_set'</span>
+    <span class="kw">OR</span> (sibling_set_id <span class="kw">IS</span> <span class="kw">NOT NULL</span> <span class="kw">AND</span> piece_id <span class="kw">IS</span> <span class="kw">NULL</span>)),
+  <span class="kw">CONSTRAINT</span> cart_line_quantity_positive <span class="kw">CHECK</span> (requested_quantity &gt;= 1),
+  <span class="cm">-- D-05: a one-of-one has no quantity to choose.</span>
+  <span class="kw">CONSTRAINT</span> cart_line_one_of_one_is_one
+    <span class="kw">CHECK</span> (line_kind &lt;&gt; <span class="cm">'piece'</span> <span class="kw">OR</span> requested_quantity = 1),
+  <span class="cm">-- D-20: the same unique piece, or the same set, is one line per cart.</span>
+  <span class="kw">CONSTRAINT</span> cart_line_piece_once_uq <span class="kw">UNIQUE</span> (cart_id, piece_id),
+  <span class="kw">CONSTRAINT</span> cart_line_set_once_uq <span class="kw">UNIQUE</span> (cart_id, sibling_set_id)</pre>
+<p>D-20's rules become constraints. The same unique piece in two carts collapses to one line: <span class="mono">cart_line_piece_once_uq</span> makes a second line for it impossible, so the merge must collapse rather than append (K08). Sibling-quantity lines sum: <span class="mono">cart_line_set_once_uq</span> forces the merge to add quantities to the existing line (K09), and the cap at availability is DM-11's true count, applied by reserving the difference. A one-of-one has no quantity to choose (K06). The active reservation transfers by DM-11's one-statement holder change, never by release and re-reserve.</p>
+<pre class="sql"><span class="cap">app.cart_merge — the guest cart's ID is the key</span><span class="kw">CREATE</span> <span class="kw">TABLE</span> app.cart_merge (
+  guest_cart_id      <span class="kw">uuid</span>        <span class="kw">NOT NULL</span>,  <span class="cm">-- the Redis cart's UUIDv7</span>
+  into_cart_id       <span class="kw">uuid</span>        <span class="kw">NOT NULL</span>,
+  merged_at          <span class="kw">timestamptz</span> <span class="kw">NOT NULL</span>,
+  had_capped_line    <span class="kw">boolean</span>     <span class="kw">NOT NULL</span>,  <span class="cm">-- D-20's "with notice"</span>
+  <span class="kw">CONSTRAINT</span> cart_merge_pk <span class="kw">PRIMARY KEY</span> (guest_cart_id),
+  <span class="kw">CONSTRAINT</span> cart_merge_into_fk
+    <span class="kw">FOREIGN KEY</span> (into_cart_id) <span class="kw">REFERENCES</span> app.cart (cart_id),
+  <span class="kw">CONSTRAINT</span> cart_merge_not_self <span class="kw">CHECK</span> (guest_cart_id &lt;&gt; into_cart_id)</pre>
+<p>The merge is the one operation here that is dangerous to repeat. A login that times out and retries would, without it, sum a guest's quantity of two into a signed-in quantity of two a second time and reserve four bells. Keyed by the guest cart's ID, a second merge is a primary-key violation, and the derived key is the guarantee rather than a hope about client behaviour (K10). <span class="mono">had_capped_line</span> records D-20's &ldquo;with notice&rdquo;, so support can see that a buyer was told their quantity was reduced. One active cart per buyer is a partial unique index (K01).</p>
+<table class="t tight">
+<tr><td class="k" style="width:34mm">Blocks 7–11</td><td>A cart's status is a flag with a time, not a machine (K02). No personal data in any of the three. Retention: carts and merges <span class="mono">delete</span> thirty days after closure, past DM-00 §15's dedup window; a checked-out cart lives as long as its order, which references it. Events: none published; carts are consumed by checkout, not by other services.</td></tr>
+</table>
+</div>
+
+<div class="sec" id="s04">
+<div class="snum">0 4</div>
+<h1>The order, its lines, and numbers that must agree</h1>
+<p class="lede">One row of money and state, its lines recomputed from their prices, and a machine whose one non-obvious guard is the boundary DM-11 decided.</p>
+
+<h2>T-12.06 · <span class="mono">customer_order</span> — and why it is not called <span class="mono">order</span></h2>
+<p><span class="mono">ORDER</span> is a reserved word in SQL. A table named <span class="mono">order</span> would have to be quoted in every statement anyone ever writes against it, and the first unquoted one fails at three in the morning. DM-00 §04's pattern would then make the key <span class="mono">customer_order_id</span> — but DM-08, DM-09 and DM-11 already carry this service's key as <span class="mono">order_id</span>, and §04 also says a foreign reference keeps the source name. Both rules cannot hold. DM-00 revision 1.7, shipped with this document, settles it: a table whose natural name is reserved takes a qualifier, and its key keeps the natural name. So the table is <span class="mono">customer_order</span> and its key is <span class="mono">order_id</span>, and nothing already shipped changes.</p>
+
+<h3>Block 3 · Fields</h3>
+<table class="t tight">
+<tr><th style="width:44mm">Field</th><th style="width:23mm">Type</th><th style="width:14mm">Null</th><th>Meaning</th></tr>
+<tr><td class="k">order_id · order_ref</td><td>uuid · text C</td><td class="c">no</td><td>UUIDv7, and the <span class="mono">order_</span> display ID — the partition key on the topic.</td></tr>
+<tr><td class="k">state</td><td>text C</td><td class="c">no</td><td>Six values; Figure 04.1.</td></tr>
+<tr><td class="k">cart_id</td><td>uuid</td><td class="c">no</td><td>The cart it was checked out from. Unique: one checkout per cart (O23).</td></tr>
+<tr><td class="k">buyer_principal_id</td><td>uuid</td><td class="c">no</td><td>Cross-service ref → SVC-01, no FK.</td></tr>
+<tr><td class="k">delivery_address_id</td><td>uuid</td><td class="c">no</td><td>The one destination in v1; shipments are pinned to it (§07).</td></tr>
+<tr><td class="k">currency_code</td><td>text C</td><td class="c">no</td><td><span class="mono">INR</span> only, beside every amount (DM-00 §05).</td></tr>
+<tr><td class="k">items_total_minor</td><td>bigint</td><td class="c">no</td><td>Must equal the sum of the line totals, at commit.</td></tr>
+<tr><td><span class="mono">discount_minor · coupon_redemption_id</span></td><td>bigint · uuid</td><td class="c">no · yes</td><td>The discount and the SVC-19 redemption that granted it; each requires the other.</td></tr>
+<tr><td class="k">payable_minor</td><td>bigint</td><td class="c">no</td><td>Items less discount, recomputed by CHECK.</td></tr>
+<tr><td><span class="mono">payment_intent_id · capture_event_id</span></td><td>uuid</td><td class="c">yes</td><td>Cross-service refs → SVC-10. Required from <span class="mono">paid</span> on.</td></tr>
+<tr><td><span class="mono">placed_at · paid_at · delivered_at · closed_at · cancelled_at</span></td><td>timestamptz</td><td class="c">yes</td><td>One per milestone. <span class="mono">closed_at</span> starts blueprint §17's three-year clock.</td></tr>
+<tr><td class="k">cancel_reason_code</td><td>text C</td><td class="c">yes</td><td><span class="mono">ORDER.</span> vocabulary, only when cancelled.</td></tr>
+<tr><td class="k">is_synthetic</td><td>boolean</td><td class="c">no</td><td>DM-00 §20; the hourly canary order.</td></tr>
+</table>
+
+<h3>Block 5 · DDL</h3>
+<pre class="sql"><span class="cap">app.customer_order — money, and the capture that made it money</span><span class="kw">CREATE</span> <span class="kw">TABLE</span> app.customer_order (
+  order_id               <span class="kw">uuid</span>        <span class="kw">NOT NULL</span>,
+  order_ref              <span class="kw">text</span>        <span class="kw">COLLATE</span> "C" <span class="kw">NOT NULL</span>,
+  state                  <span class="kw">text</span>        <span class="kw">COLLATE</span> "C" <span class="kw">NOT NULL</span>,
+  cart_id                <span class="kw">uuid</span>        <span class="kw">NOT NULL</span>,
+  buyer_principal_id     <span class="kw">uuid</span>        <span class="kw">NOT NULL</span>,  <span class="cm">-- cross-service → SVC-01, no FK</span>
+  delivery_address_id    <span class="kw">uuid</span>        <span class="kw">NOT NULL</span>,
+  currency_code          <span class="kw">text</span>        <span class="kw">COLLATE</span> "C" <span class="kw">NOT NULL</span>,
+  items_total_minor      <span class="kw">bigint</span>      <span class="kw">NOT NULL</span>,
+  discount_minor         <span class="kw">bigint</span>      <span class="kw">NOT NULL</span>,
+  coupon_redemption_id   <span class="kw">uuid</span>        <span class="kw">NULL</span>,      <span class="cm">-- cross-service → SVC-19, no FK</span>
+  payable_minor          <span class="kw">bigint</span>      <span class="kw">NOT NULL</span>,
+  payment_intent_id      <span class="kw">uuid</span>        <span class="kw">NULL</span>,      <span class="cm">-- cross-service → SVC-10, no FK</span>
+  capture_event_id       <span class="kw">uuid</span>        <span class="kw">NULL</span>,
+  placed_at              <span class="kw">timestamptz</span> <span class="kw">NOT NULL</span>,
+  paid_at                <span class="kw">timestamptz</span> <span class="kw">NULL</span>,
+  delivered_at           <span class="kw">timestamptz</span> <span class="kw">NULL</span>,
+  closed_at              <span class="kw">timestamptz</span> <span class="kw">NULL</span>,
+  cancelled_at           <span class="kw">timestamptz</span> <span class="kw">NULL</span>,
+  cancel_reason_code     <span class="kw">text</span>        <span class="kw">COLLATE</span> "C" <span class="kw">NULL</span>,
+  is_synthetic           <span class="kw">boolean</span>     <span class="kw">NOT NULL</span> <span class="kw">DEFAULT</span> false,
+  <span class="kw">CONSTRAINT</span> customer_order_pk <span class="kw">PRIMARY KEY</span> (order_id),
+  <span class="kw">CONSTRAINT</span> customer_order_ref_uq <span class="kw">UNIQUE</span> (order_ref),
+  <span class="kw">CONSTRAINT</span> customer_order_cart_once_uq <span class="kw">UNIQUE</span> (cart_id),
+  <span class="kw">CONSTRAINT</span> customer_order_destination_pin_uq <span class="kw">UNIQUE</span> (order_id, delivery_address_id),
+  <span class="kw">CONSTRAINT</span> customer_order_ref_format
+    <span class="kw">CHECK</span> (order_ref ~ <span class="cm">'^order_[0-7][0-9A-HJKMNP-TV-Z]{25}$'</span>),
+  <span class="kw">CONSTRAINT</span> customer_order_state <span class="kw">CHECK</span> (state <span class="kw">IN</span>
+    (<span class="cm">'placed'</span>, <span class="cm">'paid'</span>, <span class="cm">'fulfilling'</span>, <span class="cm">'delivered'</span>, <span class="cm">'closed'</span>, <span class="cm">'cancelled'</span>)),
+  <span class="kw">CONSTRAINT</span> customer_order_cart_fk
+    <span class="kw">FOREIGN KEY</span> (cart_id) <span class="kw">REFERENCES</span> app.cart (cart_id),
+  <span class="kw">CONSTRAINT</span> customer_order_address_fk <span class="kw">FOREIGN KEY</span> (delivery_address_id)
+    <span class="kw">REFERENCES</span> app.address (address_id),
+  <span class="kw">CONSTRAINT</span> customer_order_currency <span class="kw">CHECK</span> (currency_code = <span class="cm">'INR'</span>),</pre>
+<pre class="sql"><span class="cap">The arithmetic and the milestones</span>  <span class="cm">-- The payable is recomputed, never trusted (DM-04's pattern).</span>
+  <span class="kw">CONSTRAINT</span> customer_order_amounts_nonnegative
+    <span class="kw">CHECK</span> (items_total_minor &gt; 0 <span class="kw">AND</span> discount_minor &gt;= 0),
+  <span class="kw">CONSTRAINT</span> customer_order_discount_within_items
+    <span class="kw">CHECK</span> (discount_minor &lt;= items_total_minor),
+  <span class="kw">CONSTRAINT</span> customer_order_payable_recomputed
+    <span class="kw">CHECK</span> (payable_minor = items_total_minor - discount_minor),
+  <span class="kw">CONSTRAINT</span> customer_order_discount_names_coupon
+    <span class="kw">CHECK</span> (discount_minor = 0 <span class="kw">OR</span> coupon_redemption_id <span class="kw">IS</span> <span class="kw">NOT NULL</span>),
+  <span class="kw">CONSTRAINT</span> customer_order_coupon_has_discount
+    <span class="kw">CHECK</span> (coupon_redemption_id <span class="kw">IS</span> <span class="kw">NULL</span> <span class="kw">OR</span> discount_minor &gt; 0),
+  <span class="cm">-- Money states carry the capture that made them money states.</span>
+  <span class="kw">CONSTRAINT</span> customer_order_paid_has_capture
+    <span class="kw">CHECK</span> (state <span class="kw">NOT</span> <span class="kw">IN</span> (<span class="cm">'paid'</span>, <span class="cm">'fulfilling'</span>, <span class="cm">'delivered'</span>, <span class="cm">'closed'</span>)
+      <span class="kw">OR</span> (payment_intent_id <span class="kw">IS</span> <span class="kw">NOT NULL</span> <span class="kw">AND</span> capture_event_id <span class="kw">IS</span> <span class="kw">NOT NULL</span>
+          <span class="kw">AND</span> paid_at <span class="kw">IS</span> <span class="kw">NOT NULL</span>)),
+  <span class="kw">CONSTRAINT</span> customer_order_delivered_has_time
+    <span class="kw">CHECK</span> (state <span class="kw">NOT</span> <span class="kw">IN</span> (<span class="cm">'delivered'</span>, <span class="cm">'closed'</span>) <span class="kw">OR</span> delivered_at <span class="kw">IS</span> <span class="kw">NOT NULL</span>),
+  <span class="cm">-- F-14: an order closes only once its seven-day return window is over.</span>
+  <span class="kw">CONSTRAINT</span> customer_order_closed_after_window <span class="kw">CHECK</span> (state &lt;&gt; <span class="cm">'closed'</span>
+    <span class="kw">OR</span> closed_at &gt;= delivered_at + <span class="kw">interval</span> <span class="cm">'7 days'</span>),
+  <span class="kw">CONSTRAINT</span> customer_order_closed_has_time</pre>
+
+<p>Four rules carry most of the weight. The payable is recomputed rather than trusted (O04), a discount names the redemption that granted it and a redemption implies a discount (O06, O07) — so a discount can never be applied without Campaign's concurrency-safe limit having been consumed. A money state carries the capture that made it one (O12). And an order closes only once its seven-day return window is over, measured from delivery by arithmetic on the row (O15, O16) — which is also why the return window is a constant rather than configuration (§09).</p>
+<p>Two more rules span rows and are checked at commit by <span class="mono">order_complete</span>, a deferred constraint trigger on the order, its lines and its allocations: the lines must sum to the order's total (O08), and an order cannot exist without revision 1 of the promise it was sold under (O09). The second is F-12 made structural — serviceability and the promise come before payment, and an order row without one is a sale made blind.</p>
+
+<h2>T-12.07 · <span class="mono">order_line</span></h2>
+<pre class="sql"><span class="cap">app.order_line — whole-rupee prices, recomputed totals</span><span class="kw">CREATE</span> <span class="kw">TABLE</span> app.order_line (
+  order_line_id      <span class="kw">uuid</span>        <span class="kw">NOT NULL</span>,
+  order_id           <span class="kw">uuid</span>        <span class="kw">NOT NULL</span>,
+  line_no            <span class="kw">integer</span>     <span class="kw">NOT NULL</span>,
+  line_kind          <span class="kw">text</span>        <span class="kw">COLLATE</span> "C" <span class="kw">NOT NULL</span>,
+  listing_id         <span class="kw">uuid</span>        <span class="kw">NULL</span>,      <span class="cm">-- cross-service → SVC-05, no FK</span>
+  piece_id           <span class="kw">uuid</span>        <span class="kw">NULL</span>,      <span class="cm">-- cross-service → SVC-03, no FK</span>
+  sibling_set_id     <span class="kw">uuid</span>        <span class="kw">NULL</span>,      <span class="cm">-- cross-service → SVC-03, no FK</span>
+  quantity           <span class="kw">integer</span>     <span class="kw">NOT NULL</span>,
+  unit_price_minor   <span class="kw">bigint</span>      <span class="kw">NOT NULL</span>,
+  line_total_minor   <span class="kw">bigint</span>      <span class="kw">NOT NULL</span>,
+  personalisation_options jsonb  <span class="kw">NULL</span>,      <span class="cm">-- D-23: fixed choices, never words</span>
+  <span class="kw">CONSTRAINT</span> order_line_pk <span class="kw">PRIMARY KEY</span> (order_line_id),
+  <span class="kw">CONSTRAINT</span> order_line_no_uq <span class="kw">UNIQUE</span> (order_id, line_no),
+  <span class="kw">CONSTRAINT</span> order_line_order_pin_uq <span class="kw">UNIQUE</span> (order_line_id, order_id),
+  <span class="kw">CONSTRAINT</span> order_line_order_fk <span class="kw">FOREIGN KEY</span> (order_id)
+    <span class="kw">REFERENCES</span> app.customer_order (order_id),
+  <span class="kw">CONSTRAINT</span> order_line_no_positive <span class="kw">CHECK</span> (line_no &gt;= 1),
+  <span class="kw">CONSTRAINT</span> order_line_kind
+    <span class="kw">CHECK</span> (line_kind <span class="kw">IN</span> (<span class="cm">'piece'</span>, <span class="cm">'sibling_set'</span>, <span class="cm">'commission'</span>)),</pre><pre class="sql"><span class="cap">Revision 1.1 — the commission line, fixed options, and the rules before</span>  <span class="cm">-- Revision 1.1, DM-18 §11: a full commission is bought before its piece</span>
+  <span class="cm">-- exists, from a brief, so it has no listing; everything else has one.</span>
+  <span class="kw">CONSTRAINT</span> order_line_listed_unless_commission
+    <span class="kw">CHECK</span> (line_kind = <span class="cm">'commission'</span> <span class="kw">OR</span> listing_id <span class="kw">IS</span> <span class="kw">NOT NULL</span>),
+  <span class="kw">CONSTRAINT</span> order_line_commission_shape <span class="kw">CHECK</span> (line_kind &lt;&gt; <span class="cm">'commission'</span>
+    <span class="kw">OR</span> (listing_id <span class="kw">IS</span> <span class="kw">NULL</span> <span class="kw">AND</span> piece_id <span class="kw">IS</span> <span class="kw">NULL</span> <span class="kw">AND</span> sibling_set_id <span class="kw">IS</span> <span class="kw">NULL</span>)),
+  <span class="cm">-- A buyer's commission is one unit (DM-18 §11, CM16).</span>
+  <span class="kw">CONSTRAINT</span> order_line_commission_is_one
+    <span class="kw">CHECK</span> (line_kind &lt;&gt; <span class="cm">'commission'</span> <span class="kw">OR</span> quantity = 1),
+  <span class="cm">-- Personalisation is fixed options on a listed design: a piece line only,</span>
+  <span class="cm">-- and only keys and values from an inert alphabet, so no inscription (a</span>
+  <span class="cm">-- buyer's words, and possibly a person) can be stored as an option.</span>
+  <span class="kw">CONSTRAINT</span> order_line_options_on_piece
+    <span class="kw">CHECK</span> (personalisation_options <span class="kw">IS</span> <span class="kw">NULL</span> <span class="kw">OR</span> line_kind = <span class="cm">'piece'</span>),
+  <span class="kw">CONSTRAINT</span> order_line_options_are_fixed <span class="kw">CHECK</span> (personalisation_options <span class="kw">IS</span> <span class="kw">NULL</span>
+    <span class="kw">OR</span> app.options_are_fixed(personalisation_options)),
+  <span class="kw">CONSTRAINT</span> order_line_piece_shape <span class="kw">CHECK</span> (line_kind &lt;&gt; <span class="cm">'piece'</span>
+    <span class="kw">OR</span> (piece_id <span class="kw">IS</span> <span class="kw">NOT NULL</span> <span class="kw">AND</span> sibling_set_id <span class="kw">IS</span> <span class="kw">NULL</span>)),
+  <span class="kw">CONSTRAINT</span> order_line_set_shape <span class="kw">CHECK</span> (line_kind &lt;&gt; <span class="cm">'sibling_set'</span>
+    <span class="kw">OR</span> (sibling_set_id <span class="kw">IS</span> <span class="kw">NOT NULL</span> <span class="kw">AND</span> piece_id <span class="kw">IS</span> <span class="kw">NULL</span>)),
+  <span class="kw">CONSTRAINT</span> order_line_quantity_positive <span class="kw">CHECK</span> (quantity &gt;= 1),
+  <span class="kw">CONSTRAINT</span> order_line_one_of_one_is_one
+    <span class="kw">CHECK</span> (line_kind &lt;&gt; <span class="cm">'piece'</span> <span class="kw">OR</span> quantity = 1),
+  <span class="cm">-- DM-00 §05: a shop price is whole rupees.</span>
+  <span class="kw">CONSTRAINT</span> order_line_price_whole_rupees
+    <span class="kw">CHECK</span> (unit_price_minor &gt; 0 <span class="kw">AND</span> unit_price_minor % 100 = 0),
+  <span class="kw">CONSTRAINT</span> order_line_total_recomputed</pre>
+<p>A shop price is whole rupees (DM-00 §05; L04), a line total is recomputed (L05), a one-of-one line has quantity one (L03), and piece and set lines each name exactly their own kind of thing (L01, L02). The price is the one the buyer accepted at checkout, after ENG-03 computed it; no later pricing change touches it. Retention, privacy and events follow the order.</p>
+<h3>Revision 1.1 · the commission line and personalisation</h3>
+<p>D-23 ships two paths through ENG-06, and DM-18 §11 settles what each asks of an order. A <b>full commission</b> is bought before its piece exists — the buyer accepts a quote by paying for it — so its line is a third kind, <span class="mono">commission</span>, with no listing, no piece and no set (C21, C22), and one unit, because a buyer's commission is one (C23; DM-18's CM16). What the line became is one allocation naming the commission by its UUID (§05). A <b>personalisation</b> is a listed made-to-order design with fixed options: an ordinary piece line, reserved like any other, carrying <span class="mono">personalisation_options</span> — and only a piece line may (C24). ENG-06 reads them from <span class="mono">OrderPaid</span> and is born <span class="mono">accepted</span> on it.</p>
+<p>Options are choices, never words. Every key and every value must be a short slug from an inert alphabet, so &ldquo;glaze: indigo&rdquo; is accepted (C27) and an inscription — &ldquo;For Ma, from Ravi&rdquo; — is refused (C25): it is a buyer's free text, it may name a person, and D-23's simple personalisation is fixed options. Admitting inscriptions would be a vault token column and a dropped CHECK, not a widened vocabulary. The rule is a function, and the function is total: an empty object is refused rather than passed as NULL (C26), DM-00 2.3 §19's lesson. A CHECK calls its function as the inserting role, so the application role is granted it by name (DM-17's lesson).</p>
+<div class="keep"><pre class="sql"><span class="cap">app.options_are_fixed — total, never NULL</span><span class="kw">CREATE</span> FUNCTION app.options_are_fixed(o jsonb) RETURNS <span class="kw">boolean</span>
+LANGUAGE sql IMMUTABLE AS $$
+  SELECT coalesce(CASE
+    WHEN o <span class="kw">IS</span> <span class="kw">NULL</span> <span class="kw">OR</span> jsonb_typeof(o) &lt;&gt; <span class="cm">'object'</span> <span class="kw">OR</span> o = <span class="cm">'{}'</span>::jsonb THEN false
+    ELSE <span class="kw">NOT</span> EXISTS (SELECT 1 <span class="kw">FROM</span> jsonb_each(o) e
+                      <span class="kw">WHERE</span> e.key !~ <span class="cm">'^[a-z][a-z0-9_]{0,39}$'</span>
+                         <span class="kw">OR</span> jsonb_typeof(e.value) &lt;&gt; <span class="cm">'string'</span>
+                         <span class="kw">OR</span> (e.value #&gt;&gt; <span class="cm">'{}'</span>) !~ <span class="cm">'^[a-z0-9][a-z0-9_]{0,39}$'</span>)
+  END, false)
+$$;</pre></div>
+
+<h2>Figure, and the matrix</h2>
+<div class="fig">
+<svg viewBox="0 0 640 150" xmlns="http://www.w3.org/2000/svg" width="100%">
+  <defs>
+    <marker id="ah12" markerWidth="7" markerHeight="7" refX="6" refY="2.6" orient="auto">
+      <path d="M0,0 L6,2.6 L0,5.2 z" fill="#8a8177"/>
+    </marker>
+  </defs>
+  <g font-family="DejaVu Sans" font-size="8">
+    <rect x="6" y="30" width="80" height="22" fill="#faf7f1" stroke="#cfc7ba" stroke-width="0.6"/>
+    <text x="46" y="44" text-anchor="middle" fill="#211d18">placed</text>
+    <rect x="132" y="30" width="80" height="22" fill="#f6e9df" stroke="#a6431f" stroke-width="0.9"/>
+    <text x="172" y="44" text-anchor="middle" fill="#211d18">paid</text>
+    <rect x="258" y="30" width="90" height="22" fill="#faf7f1" stroke="#cfc7ba" stroke-width="0.6"/>
+    <text x="303" y="44" text-anchor="middle" fill="#211d18">fulfilling</text>
+    <rect x="394" y="30" width="90" height="22" fill="#f6e9df" stroke="#a6431f" stroke-width="0.9"/>
+    <text x="439" y="44" text-anchor="middle" fill="#211d18">delivered</text>
+    <rect x="530" y="30" width="80" height="22" fill="#f6e9df" stroke="#a6431f" stroke-width="0.9"/>
+    <text x="570" y="44" text-anchor="middle" fill="#211d18">closed</text>
+    <rect x="132" y="104" width="216" height="22" fill="#f6e9df" stroke="#a6431f" stroke-width="0.9"/>
+    <text x="240" y="118" text-anchor="middle" fill="#211d18">cancelled</text>
+    <g stroke="#8a8177" stroke-width="0.7" fill="none" marker-end="url(#ah12)">
+      <path d="M86,41 L129,41"/>
+      <path d="M212,41 L255,41"/>
+      <path d="M348,41 L391,41"/>
+      <path d="M484,41 L527,41"/>
+      <path d="M46,52 L46,115 L129,115"/>
+      <path d="M172,52 L172,101"/>
+      <path d="M303,52 L303,101"/>
+    </g>
+    <g font-size="6.2" fill="#6d6558">
+      <text x="108" y="26" text-anchor="middle">capture + all</text>
+      <text x="108" y="18" text-anchor="middle">confirmed</text>
+      <text x="370" y="26" text-anchor="middle">all delivered</text>
+      <text x="506" y="26" text-anchor="middle">+7 days</text>
+      <text x="52" y="84">payment failed</text>
+      <text x="178" y="84">refund</text>
+      <text x="309" y="84">QC refund</text>
+      <text x="6" y="144">filled: load-bearing or terminal · cancellation always carries an ORDER. reason</text>
+    </g>
+  </g>
+</svg>
+</div>
+<div class="figcap">Figure 04.1 — The order machine. Coarse on purpose: the detail of fulfilment lives on the shipment and the timeline, so the order changes state only when the customer's position changes — money taken, everything delivered, the return window over.</div>
+
+<table class="t tight">
+<tr><th style="width:19mm">From state</th><th style="width:27mm">Event</th><th style="width:34mm">Guard</th><th style="width:19mm">To state</th><th style="width:26mm">Emits</th><th>Reason</th></tr>
+<tr><td>— (insert)</td><td>Checkout <i>(cmd)</i></td><td>serviceable; promise revision 1; lines sum</td><td>placed</td><td>OrderPlaced</td><td>—</td></tr>
+<tr><td>placed</td><td>Payment<wbr>Captured · Reservation<wbr>Confirmed</td><td>capture recorded and no reserved allocation awaiting confirmation</td><td>paid</td><td>OrderPaid</td><td>—</td></tr>
+<tr><td>placed</td><td>Cancel <i>(cmd)</i></td><td>—</td><td>cancelled</td><td>Order<wbr>Cancelled</td><td><span class="mono">ORDER.PAYMENT_FAILED</span> · <span class="mono">LATE_CAPTURE_REFUND</span></td></tr>
+<tr><td>paid</td><td>Fulfilment<wbr>Started</td><td>—</td><td>fulfilling</td><td>—</td><td>—</td></tr>
+<tr><td>paid</td><td>Cancel <i>(cmd)</i></td><td>before fulfilment</td><td>cancelled</td><td>Order<wbr>Cancelled</td><td><span class="mono">ORDER.CUSTOMER_CANCELLED</span></td></tr>
+<tr><td>fulfilling</td><td>Order<wbr>Delivered (last shipment)</td><td>none awaiting; every confirmed allocation in a delivered shipment</td><td>delivered</td><td>Order<wbr>Delivered</td><td>—</td></tr>
+<tr><td>fulfilling</td><td>Cancel <i>(cmd)</i></td><td>F-03 refund, missing at reconciliation, or a commission overrun refused</td><td>cancelled</td><td>Order<wbr>Cancelled</td><td><span class="mono">ORDER.QC_FULL_REFUND</span> · <span class="mono">NOT_RECONCILED_REFUND</span> · <span class="mono">COMMISSION_OVERRUN_REFUND</span></td></tr>
+<tr><td>delivered</td><td>Return<wbr>Window<wbr>Sweep</td><td>≥ 7 days since delivery; no return open</td><td>closed</td><td>Order<wbr>Closed</td><td>—</td></tr>
+</table>
+
+<p>The guard on <span class="mono">placed → paid</span> is DM-11 §09's decision instantiated: Order consumes both <span class="mono">PaymentCaptured</span> and <span class="mono">ReservationConfirmed</span>, records whichever arrives first, and moves to <span class="mono">paid</span> only when it holds both — the capture on the row and no allocation still awaiting (O11). D01 and D02 prove both arrival orders reach the same state. <span class="mono">OrderDelivered</span> is emitted per delivered shipment rather than once per order, so that revenue and the payout clock start for each object when <em>it</em> is delivered (D-31a); the order itself becomes <span class="mono">delivered</span> when nothing confirmed is left undelivered (O14). A closed or cancelled order never moves again (O22), and nothing about its money changes after placing (O21).</p>
+<p><b>Revision 1.1.</b> Three changes to the machine. The order closes and says so: <span class="mono">OrderClosed</span>, amendment 45, is what DM-01 starts the vault's operational clock on and what ENG-01's last step waits for — revision 1.0 closed by its own sweep and told nobody (C06). A commissioned object does not hold up <span class="mono">paid</span>, because paying is what makes ENG-06 accept the commission and name its piece; it does hold up <span class="mono">delivered</span>, which refuses an order with anything still awaiting (C13, C16). And a commission whose overrun the buyer refuses — DM-18 §11's <span class="mono">COMM.OVERRUN_REFUSED</span> — cancels the order with its own reason, <span class="mono">ORDER.COMMISSION_OVERRUN_REFUND</span> (C38).</p>
+<table class="t tight">
+<tr><td class="k" style="width:34mm">6 · Indexes</td><td><span class="mono">customer_order_by_buyer</span> — this buyer's orders, newest first. <span class="mono">customer_order_by_payment_intent</span> — which order does this capture pay? <span class="mono">customer_order_closable</span> — which delivered orders are past their window? Partial on <span class="mono">delivered</span>, so it is the sweep's whole input.</td></tr>
+<tr><td class="k">8 · Privacy</td><td>No personal data on the row; the buyer is a surrogate and the address a reference to a token.</td></tr>
+<tr><td class="k">9 · Retention</td><td>Blueprint §17: orders three years after closure, <span class="mono">anonymise</span> — the address tokens are shredded, the amounts and states kept for aggregates. Financial records are SVC-10's and SVC-13's, under their own seven-year floor.</td></tr>
+</table>
+</div>
+
+<div class="sec" id="s05">
+<div class="snum">0 5</div>
+<h1>Allocation: two bells, two named objects</h1>
+<p class="lede">Blueprint §05: each order line expands to allocation rows, one per piece. DM-11 §09 decided what a row binds; this section instantiates it.</p>
+
+<h2>T-12.08 · <span class="mono">allocation</span></h2>
+<p>One row per object an order line became. It binds DM-11's pair <span class="mono">(reservation_id, piece_id)</span> — not the reservation alone, because a reservation of two bells is two objects, and not the piece alone, because a piece passes through many reservations in its life — and records the <span class="mono">ReservationConfirmed</span> that confirmed the pair, as evidence in DM-06's style.</p>
+<pre class="sql"><span class="cap">app.allocation — the pair or the commission, and what it replaced</span><span class="kw">CREATE</span> <span class="kw">TABLE</span> app.allocation (
+  allocation_id          <span class="kw">uuid</span>        <span class="kw">NOT NULL</span>,
+  order_line_id          <span class="kw">uuid</span>        <span class="kw">NOT NULL</span>,
+  order_id               <span class="kw">uuid</span>        <span class="kw">NOT NULL</span>,  <span class="cm">-- pinned from the line</span>
+  piece_id               <span class="kw">uuid</span>        <span class="kw">NULL</span>,      <span class="cm">-- cross-service → SVC-03, no FK</span>
+  reservation_id         <span class="kw">uuid</span>        <span class="kw">NULL</span>,      <span class="cm">-- cross-service → SVC-08, no FK</span>
+  state                  <span class="kw">text</span>        <span class="kw">COLLATE</span> "C" <span class="kw">NOT NULL</span>,
+  confirmation_event_id  <span class="kw">uuid</span>        <span class="kw">NULL</span>,      <span class="cm">-- the ReservationConfirmed</span>
+  confirmed_at           <span class="kw">timestamptz</span> <span class="kw">NULL</span>,
+  replaces_allocation_id <span class="kw">uuid</span>        <span class="kw">NULL</span>,
+  replaced_piece_id      <span class="kw">uuid</span>        <span class="kw">NULL</span>,      <span class="cm">-- pinned from the row replaced</span>
+  replacement_kind       <span class="kw">text</span>        <span class="kw">COLLATE</span> "C" <span class="kw">NULL</span>,
+  closed_at              <span class="kw">timestamptz</span> <span class="kw">NULL</span>,
+  close_reason_code      <span class="kw">text</span>        <span class="kw">COLLATE</span> "C" <span class="kw">NULL</span>,
+  commission_ref         <span class="kw">uuid</span>        <span class="kw">NULL</span>,  <span class="cm">-- ENG-06's commission_id, no FK (v1.2)</span>
+  <span class="kw">CONSTRAINT</span> allocation_pk <span class="kw">PRIMARY KEY</span> (allocation_id),
+  <span class="kw">CONSTRAINT</span> allocation_order_pin_uq <span class="kw">UNIQUE</span> (allocation_id, order_id),
+  <span class="kw">CONSTRAINT</span> allocation_piece_pin_uq <span class="kw">UNIQUE</span> (allocation_id, piece_id),
+  <span class="cm">-- DM-11 §09: an allocation binds the pair, and the pair binds once.</span>
+  <span class="kw">CONSTRAINT</span> allocation_reservation_piece_uq <span class="kw">UNIQUE</span> (reservation_id, piece_id),
+  <span class="kw">CONSTRAINT</span> allocation_replaced_once_uq <span class="kw">UNIQUE</span> (replaces_allocation_id),
+  <span class="kw">CONSTRAINT</span> allocation_line_fk <span class="kw">FOREIGN KEY</span> (order_line_id, order_id)
+    <span class="kw">REFERENCES</span> app.order_line (order_line_id, order_id),</pre><pre class="sql"><span class="cap">Revisions 1.1 and 1.2 — reserved or commissioned, and the evidence each state carries</span>  <span class="cm">-- Revision 1.1, DM-18 §11: an object is reserved (DM-11's pair) or</span>
+  <span class="cm">-- commissioned (ENG-06's comm_), never both and never neither. A</span>
+  <span class="cm">-- commissioned object has no piece until the commission is accepted.</span>
+  <span class="kw">CONSTRAINT</span> allocation_reserved_or_commissioned
+    <span class="kw">CHECK</span> (reservation_id <span class="kw">IS</span> <span class="kw">NOT NULL</span> <span class="kw">OR</span> commission_ref <span class="kw">IS</span> <span class="kw">NOT NULL</span>),
+  <span class="kw">CONSTRAINT</span> allocation_commission_unreserved
+    <span class="kw">CHECK</span> (commission_ref <span class="kw">IS</span> <span class="kw">NULL</span> <span class="kw">OR</span> reservation_id <span class="kw">IS</span> <span class="kw">NULL</span>),
+  <span class="cm">-- Revision 1.2 (DM-00 §09, DM-13 1.1): the UUIDv7, whose display form is</span>
+  <span class="cm">-- comm_. Revision 1.1 stored the display form, as text.</span>
+  <span class="kw">CONSTRAINT</span> allocation_commission_is_v7 <span class="kw">CHECK</span> (commission_ref <span class="kw">IS</span> <span class="kw">NULL</span>
+    <span class="kw">OR</span> substr(commission_ref::<span class="kw">text</span>, 15, 1) = <span class="cm">'7'</span>),
+  <span class="kw">CONSTRAINT</span> allocation_piece_bound <span class="kw">CHECK</span> (piece_id <span class="kw">IS</span> <span class="kw">NOT NULL</span>
+    <span class="kw">OR</span> (commission_ref <span class="kw">IS</span> <span class="kw">NOT NULL</span>
+        <span class="kw">AND</span> state <span class="kw">IN</span> (<span class="cm">'awaiting_confirmation'</span>, <span class="cm">'released'</span>))),
+  <span class="kw">CONSTRAINT</span> allocation_state <span class="kw">CHECK</span> (state <span class="kw">IN</span>
+    (<span class="cm">'awaiting_confirmation'</span>, <span class="cm">'confirmed'</span>, <span class="cm">'superseded'</span>, <span class="cm">'released'</span>, <span class="cm">'returned'</span>)),
+  <span class="kw">CONSTRAINT</span> allocation_confirmed_has_evidence
+    <span class="kw">CHECK</span> (state <span class="kw">NOT</span> <span class="kw">IN</span> (<span class="cm">'confirmed'</span>, <span class="cm">'returned'</span>)
+      <span class="kw">OR</span> (confirmation_event_id <span class="kw">IS</span> <span class="kw">NOT NULL</span> <span class="kw">AND</span> confirmed_at <span class="kw">IS</span> <span class="kw">NOT NULL</span>)),
+  <span class="kw">CONSTRAINT</span> allocation_awaiting_has_no_evidence
+    <span class="kw">CHECK</span> (state &lt;&gt; <span class="cm">'awaiting_confirmation'</span>
+    <span class="kw">OR</span> (confirmation_event_id <span class="kw">IS</span> <span class="kw">NULL</span> <span class="kw">AND</span> confirmed_at <span class="kw">IS</span> <span class="kw">NULL</span>)),
+  <span class="kw">CONSTRAINT</span> allocation_closed_is_explained
+    <span class="kw">CHECK</span> (state <span class="kw">NOT</span> <span class="kw">IN</span> (<span class="cm">'superseded'</span>, <span class="cm">'released'</span>, <span class="cm">'returned'</span>)
+      <span class="kw">OR</span> (closed_at <span class="kw">IS</span> <span class="kw">NOT NULL</span> <span class="kw">AND</span> close_reason_code <span class="kw">IS</span> <span class="kw">NOT NULL</span>)),
+  <span class="kw">CONSTRAINT</span> allocation_live_is_unexplained</pre>
+<div class="keep"><pre class="sql"><span class="cap">F-03 and F-16 — the replacement names what it replaced</span>  <span class="cm">-- F-03 and F-16: the replacement names the row and the piece it replaced,</span>
+  <span class="cm">-- and the piece is pinned so the two provenance cards are explainable.</span>
+  <span class="kw">CONSTRAINT</span> allocation_replacement_is_complete <span class="kw">CHECK</span> (replaces_allocation_id <span class="kw">IS</span> <span class="kw">NULL</span>
+    <span class="kw">OR</span> (replaced_piece_id <span class="kw">IS</span> <span class="kw">NOT NULL</span> <span class="kw">AND</span> replacement_kind <span class="kw">IS</span> <span class="kw">NOT NULL</span>)),
+  <span class="kw">CONSTRAINT</span> allocation_replacement_names_row
+    <span class="kw">CHECK</span> (replacement_kind <span class="kw">IS</span> <span class="kw">NULL</span> <span class="kw">OR</span> replaces_allocation_id <span class="kw">IS</span> <span class="kw">NOT NULL</span>),
+  <span class="kw">CONSTRAINT</span> allocation_replacement_kind
+    <span class="kw">CHECK</span> (replacement_kind <span class="kw">IN</span> (<span class="cm">'rebind'</span>, <span class="cm">'substitution'</span>)),
+  <span class="kw">CONSTRAINT</span> allocation_rebind_keeps_piece
+    <span class="kw">CHECK</span> (replacement_kind &lt;&gt; <span class="cm">'rebind'</span> <span class="kw">OR</span> piece_id = replaced_piece_id),
+  <span class="kw">CONSTRAINT</span> allocation_substitution_changes_piece
+    <span class="kw">CHECK</span> (replacement_kind &lt;&gt; <span class="cm">'substitution'</span> <span class="kw">OR</span> piece_id &lt;&gt; replaced_piece_id),
+  <span class="kw">CONSTRAINT</span> allocation_replaces_fk
+    <span class="kw">FOREIGN KEY</span> (replaces_allocation_id, replaced_piece_id)
+    <span class="kw">REFERENCES</span> app.allocation (allocation_id, piece_id)
+);
+<span class="cm">-- One-of-one, on this side: a piece is live in at most one order at a time.</span>
+<span class="kw">CREATE</span> <span class="kw">UNIQUE</span> <span class="kw">INDEX</span> allocation_piece_live_once <span class="kw">ON</span> app.allocation (piece_id)
+  <span class="kw">WHERE</span> state <span class="kw">IN</span> (<span class="cm">'awaiting_confirmation'</span>, <span class="cm">'confirmed'</span>);</pre></div>
+
+<h2>Replacement, not re-pointing</h2>
+<p>DM-11 makes a late-capture rebind and an F-03 substitution into new reservations born confirmed. Here, each becomes a new allocation row born <span class="mono">confirmed</span>, naming the row it replaces and that row's piece; the old row moves to <span class="mono">superseded</span>. The alternative — updating the old row's reservation or piece in place — was rejected because it destroys exactly the fact a customer will ask about. A buyer who receives one bell from the original listing and one substitute holds two provenance cards and a message that said one object failed inspection; the order must explain all three, and only a record that keeps both rows can.</p>
+<p>The piece the replacement names is pinned by a composite foreign key to the replaced row's own piece, so a substitution cannot misstate what it replaced (X13). A rebind keeps the piece and changes the reservation (X10, X12); a substitution changes the piece (X09, X11). A row is replaced at most once (X16), a superseded row never comes back (X17), and the commit-time count — live allocations per line equal the line's quantity — means superseding without a replacement leaves the line short and is refused (X15). D03 reads it back after a substitution in a pair: two live objects, three rows.</p>
+
+<h2>The one-of-one, on this side</h2>
+<p>A partial unique index makes a piece live in at most one order at a time (X01). DM-11 already guarantees this through the binding, so this is a second line, and it is worth its index for one reason: the two services are in different databases, and a consumer bug that applied a <span class="mono">ReservationConfirmed</span> to the wrong order would otherwise produce two orders each owning the same pot with nothing in this database objecting. The index is filtered on live states — <span class="mono">awaiting_confirmation</span> and <span class="mono">confirmed</span> — so a piece returned and resold appears in two orders' history without conflict, the same reasoning that made DM-11's binding a column rather than an index over history. The pair itself binds once (X02), and an allocation cannot sit on another order's line (X03).</p>
+<h2>Revision 1.1 · the commissioned object</h2>
+<p>DM-18 §11 answered DM-11's open question: a commission creates no reservation. A commissioned piece was never listed and is never offered to anyone else; the binding is the commission itself. So an allocation is now one of two things, reserved or commissioned — never both (C18) and never neither (C17) — and a commissioned one names its commission by the UUIDv7 ENG-06 keys it by (C19, V01–V04). Revision 1.1 stored the <span class="mono">comm_</span> display form; DM-00 §09 keeps a display ID out of every column, because it is the UUID that joins across a log line, an event and DM-13's plan line, which already holds it. It has no piece at checkout, because none exists. ENG-06 commands SVC-03 to create each unit's piece once the buyer has paid, and its <span class="mono">CommissionAccepted</span> names each unit's <span class="mono">piece_</span>; consuming it, this service binds the piece and confirms the object in one update, citing that event as its evidence (C14). The piece may be absent only while the object awaits acceptance or after it is released unaccepted; a confirmed commissioned object without its piece is refused (C20), and once named a piece is never re-pointed (C15).</p>
+<p>The line and its objects must agree. A commission line holds commissioned objects and no other line does, checked at commit by <span class="mono">order_complete</span> (C28, C29) — a commit-time rule, because the line's kind is on another row. The same check now refuses a promise that names no slowest piece unless the order waits on a commission (C30, §06).</p>
+<div class="keep"><pre class="sql"><span class="cap">allocation_guard — a piece is named once</span>  <span class="cm">-- Revision 1.1: a piece is fixed once named. A commissioned object's piece</span>
+  <span class="cm">-- is named once, at the commission's acceptance (DM-18 §11).</span>
+  IF OLD.piece_id <span class="kw">IS</span> <span class="kw">NOT NULL</span> <span class="kw">AND</span> NEW.piece_id <span class="kw">IS</span> <span class="kw">DISTINCT</span> <span class="kw">FROM</span> OLD.piece_id THEN
+    RAISE EXCEPTION <span class="cm">'KLK.ALLOCATION_IMMUTABLE: piece_id on %'</span>, OLD.allocation_id;
+  END IF;</pre></div>
+<table class="t tight">
+<tr><td class="k" style="width:34mm">7 · State machine</td><td><span class="mono">awaiting_confirmation → confirmed | superseded | released</span>; <span class="mono">confirmed → superseded | released | returned</span>. Guarded: births only in the first two (X19), terminals final (X17), piece, reservation, line and commission immutable (X18) — a commissioned object's piece named once, at acceptance (C14, C15). Every closing state carries an <span class="mono">ALLOC.</span> reason (X06–X08). The state CHECK is proved with the guard off (X20).</td></tr>
+<tr><td class="k">6 · Indexes</td><td><span class="mono">allocation_by_order</span> — the order's objects. <span class="mono">allocation_awaiting_by_reservation</span> — which allocation does this <span class="mono">ReservationConfirmed</span> settle? Partial, so it holds only what is outstanding.</td></tr>
+<tr><td class="k">8–10</td><td>No personal data. Retention follows the order. Consumed: <span class="mono">ReservationConfirmed</span> confirms or creates rows; <span class="mono">CommissionAccepted</span> binds and confirms a commissioned object (revision 1.1); produces nothing on its own.</td></tr>
+<tr><td class="k">11 · Example</td><td>An order for two bells from <span class="mono">sibset_01JQY7…</span> has one line, quantity 2, and two rows: piece A under <span class="mono">resv_X</span>, piece B under <span class="mono">resv_X</span>, both awaiting. <span class="mono">ReservationConfirmed</span> for <span class="mono">resv_X</span> confirms both. B fails QC; the customer accepts sibling C. DM-11 creates <span class="mono">resv_Y</span>, born confirmed, substituting B. Here, B's row becomes <span class="mono">superseded</span> with <span class="mono">ALLOC.QC_SUBSTITUTED</span>, and a new row for C under <span class="mono">resv_Y</span> names B as the piece it replaced. The line still holds two live objects; the box holds A and C; the record holds all three.</td></tr>
+</table>
+</div>
+
+<div class="sec" id="s06">
+<div class="snum">0 6</div>
+<h1>The promise, as displayed</h1>
+<p class="lede">F-12: the promise is shown and stored on the order, as computed and displayed. When a customer says &ldquo;you told me five days&rdquo;, the record answers.</p>
+
+<h2>T-12.09 · <span class="mono">order_promise</span></h2>
+<pre class="sql"><span class="cap">app.order_promise — what was shown, and the computation it was</span><span class="kw">CREATE</span> <span class="kw">TABLE</span> app.order_promise (
+  order_promise_id        <span class="kw">uuid</span>        <span class="kw">NOT NULL</span>,
+  order_id                <span class="kw">uuid</span>        <span class="kw">NOT NULL</span>,
+  revision_no             <span class="kw">integer</span>     <span class="kw">NOT NULL</span>,
+  supersedes_promise_id   <span class="kw">uuid</span>        <span class="kw">NULL</span>,
+  supersedes_revision_no  <span class="kw">integer</span>     <span class="kw">NULL</span>,
+  revision_reason_code    <span class="kw">text</span>        <span class="kw">COLLATE</span> "C" <span class="kw">NULL</span>,
+  dispatch_by_date        date        <span class="kw">NOT NULL</span>,  <span class="cm">-- IST calendar days</span>
+  delivery_earliest_date  date        <span class="kw">NOT NULL</span>,
+  delivery_latest_date    date        <span class="kw">NOT NULL</span>,
+  slowest_piece_id        <span class="kw">uuid</span>        <span class="kw">NULL</span>,      <span class="cm">-- cross-service → SVC-03, no FK</span>
+  displayed_text          <span class="kw">text</span>        <span class="kw">NOT NULL</span>,  <span class="cm">-- exactly what the buyer read</span>
+  engine_rule_ref         <span class="kw">text</span>        <span class="kw">COLLATE</span> "C" <span class="kw">NOT NULL</span>,  <span class="cm">-- ENG-04's version</span>
+  serviceability_sync_id  <span class="kw">uuid</span>        <span class="kw">NOT NULL</span>,  <span class="cm">-- cross-service → SVC-11, no FK</span>
+  computed_at             <span class="kw">timestamptz</span> <span class="kw">NOT NULL</span>,
+  accepted_by_customer_at <span class="kw">timestamptz</span> <span class="kw">NULL</span>,
+  promise_computation_id  <span class="kw">uuid</span>        <span class="kw">NOT NULL</span>,  <span class="cm">-- cross-service → ENG-04, no FK</span>
+  promise_confidence_bp   <span class="kw">integer</span>     <span class="kw">NULL</span>,      <span class="cm">-- DM-00 §05; null = not assessed</span>
+  <span class="kw">CONSTRAINT</span> order_promise_pk <span class="kw">PRIMARY KEY</span> (order_promise_id),
+  <span class="kw">CONSTRAINT</span> order_promise_revision_uq <span class="kw">UNIQUE</span> (order_id, revision_no),
+  <span class="kw">CONSTRAINT</span> order_promise_chain_pin_uq
+    <span class="kw">UNIQUE</span> (order_promise_id, order_id, revision_no),
+  <span class="kw">CONSTRAINT</span> order_promise_order_fk <span class="kw">FOREIGN KEY</span> (order_id)
+    <span class="kw">REFERENCES</span> app.customer_order (order_id),
+  <span class="kw">CONSTRAINT</span> order_promise_dates_ordered
+    <span class="kw">CHECK</span> (dispatch_by_date &lt;= delivery_earliest_date
+    <span class="kw">AND</span> delivery_earliest_date &lt;= delivery_latest_date),
+  <span class="kw">CONSTRAINT</span> order_promise_text_present <span class="kw">CHECK</span> (length(btrim(displayed_text)) &gt; 0),</pre><pre class="sql"><span class="cap">A revision chain that cannot skip, and ENG-04's form</span>  <span class="cm">-- The first promise stands alone; every later one names its predecessor,</span>
+  <span class="cm">-- which must be the previous revision of the same order, and says why.</span>
+  <span class="kw">CONSTRAINT</span> order_promise_first_stands_alone <span class="kw">CHECK</span> (revision_no &lt;&gt; 1
+    <span class="kw">OR</span> (supersedes_promise_id <span class="kw">IS</span> <span class="kw">NULL</span> <span class="kw">AND</span> revision_reason_code <span class="kw">IS</span> <span class="kw">NULL</span>)),
+  <span class="kw">CONSTRAINT</span> order_promise_revision_is_explained <span class="kw">CHECK</span> (revision_no = 1
+    <span class="kw">OR</span> (supersedes_promise_id <span class="kw">IS</span> <span class="kw">NOT NULL</span> <span class="kw">AND</span> revision_reason_code <span class="kw">IS</span> <span class="kw">NOT NULL</span>)),
+  <span class="kw">CONSTRAINT</span> order_promise_revision_positive <span class="kw">CHECK</span> (revision_no &gt;= 1),
+  <span class="kw">CONSTRAINT</span> order_promise_previous_revision
+    <span class="kw">CHECK</span> (supersedes_revision_no = revision_no - 1),
+  <span class="kw">CONSTRAINT</span> order_promise_supersedes_fk
+    <span class="kw">FOREIGN KEY</span> (supersedes_promise_id, order_id, supersedes_revision_no)
+    <span class="kw">REFERENCES</span> app.order_promise (order_promise_id, order_id, revision_no),
+  <span class="kw">CONSTRAINT</span> order_promise_reason_format
+    <span class="kw">CHECK</span> (revision_reason_code ~ <span class="cm">'^PROMISE\.[A-Z_]+$'</span>),
+  <span class="cm">-- Revision 1.1, DM-18 §09: each promise is one recorded computation, read</span>
+  <span class="cm">-- under ENG-04's rule set in the form it generates; its confidence is the</span>
+  <span class="cm">-- fourth, in basis points.</span>
+  <span class="kw">CONSTRAINT</span> order_promise_computation_once_uq <span class="kw">UNIQUE</span> (promise_computation_id),
+  <span class="kw">CONSTRAINT</span> order_promise_rule_ref_form
+    <span class="kw">CHECK</span> (engine_rule_ref ~ <span class="cm">'^promise\.policy@[1-9][0-9]*$'</span>),
+  <span class="kw">CONSTRAINT</span> order_promise_confidence_range
+    <span class="kw">CHECK</span> (promise_confidence_bp BETWEEN 0 <span class="kw">AND</span> 10000)
+);</pre>
+<p>The promise stores what the buyer read, verbatim, beside the dates it was derived from, ENG-04's rule reference, the slowest piece it was quoted on (D-26: multi-piece allocations quote the slowest constituent), and the DM-08 serviceability sync it checked against. Nothing else in the platform can reproduce a promise a week later, because the batch calendar, the hub queue and the serviceability master have all moved; so the promise is a record, not a cache.</p>
+<p>It is frozen by a guard, not a grant, because one thing is still written after display: the customer's acceptance of a revised date, which F-03's re-source path requires. Everything else is immutable (R08), a promise shown is never deleted (R09), and the acceptance is set once (R10, R11). A revision is a new row, and the chain cannot skip or cross orders: revision 1 stands alone (R03), every later revision names its predecessor and says why (R04, R07), and the predecessor is pinned by a three-column foreign key to the same order's immediately previous revision (R05, R06). Dates are ordered dispatch, earliest, latest (R01), and the displayed text cannot be blank (R02).</p>
+<table class="t tight">
+<tr><td class="k" style="width:34mm">Blocks 7–11</td><td>No state machine beyond the chain. No personal data. Retention with the order. Published inside <span class="mono">OrderPlaced</span> (revision 1) and timeline <span class="mono">date_revised</span> entries (later ones). Its IST calendar dates follow DM-00 §07.</td></tr>
+</table>
+<div class="box"><div class="bt">Revision 1.1 — ENG-04's confidence, named; and the computation it was</div>Revision 1.0 refused to invent a fourth confidence and left it as open item 2. DM-18 §09 named it: <span class="mono">promise_confidence</span>, ENG-04's, basis points 0–10,000, null meaning not assessed — DM-00 2.3 §05's fourth. The column is <span class="mono">promise_confidence_bp</span> (C34, C37). Version 1 of <span class="mono">promise.policy</span> carries no method, so every promise's confidence is null today, which says exactly that. Each promise also names the ENG-04 computation it was (<span class="mono">promise_computation_id</span>, required, one promise per computation — C35, C36), so a wrong date can be traced to the input that made it, and <span class="mono">engine_rule_ref</span> must read in the form the engine generates, <span class="mono">promise.policy@n</span> (C33). The slowest piece may now be null, because a commission's piece does not exist at checkout and ENG-04 records &ldquo;none yet&rdquo; for it; a commit-time check allows that only where the order waits on a commission (C30). Open item 2 is closed.</div>
+</div>
+
+<div class="sec" id="s07">
+<div class="snum">0 7</div>
+<h1>Shipments, and the courier event nobody publishes</h1>
+<p class="lede">D-28 models the shipment apart from the order so that multi-address shipping and export can arrive without surgery. DM-08 §10 drew the line between this shipment and the carrier's consignment. One thing on the far side of that line is missing.</p>
+
+<h2>T-12.10 · <span class="mono">shipment</span></h2>
+<pre class="sql"><span class="cap">app.shipment — forward only, evidence on delivery, one destination in v1</span><span class="kw">CREATE</span> <span class="kw">TABLE</span> app.shipment (
+  shipment_id              <span class="kw">uuid</span>        <span class="kw">NOT NULL</span>,
+  shipment_ref             <span class="kw">text</span>        <span class="kw">COLLATE</span> "C" <span class="kw">NOT NULL</span>,
+  order_id                 <span class="kw">uuid</span>        <span class="kw">NOT NULL</span>,
+  address_id               <span class="kw">uuid</span>        <span class="kw">NOT NULL</span>,
+  state                    <span class="kw">text</span>        <span class="kw">COLLATE</span> "C" <span class="kw">NOT NULL</span>,
+  reship_of_shipment_id    <span class="kw">uuid</span>        <span class="kw">NULL</span>,
+  reship_of_state          <span class="kw">text</span>        <span class="kw">COLLATE</span> "C" <span class="kw">NULL</span>,
+  courier_awb              <span class="kw">text</span>        <span class="kw">COLLATE</span> "C" <span class="kw">NULL</span>,  <span class="cm">-- display copy of SVC-11's</span>
+  dispatched_at            <span class="kw">timestamptz</span> <span class="kw">NULL</span>,
+  delivered_at             <span class="kw">timestamptz</span> <span class="kw">NULL</span>,
+  delivery_evidence_event_id <span class="kw">uuid</span>      <span class="kw">NULL</span>,  <span class="cm">-- the consignment status event</span>
+  closed_reason_code       <span class="kw">text</span>        <span class="kw">COLLATE</span> "C" <span class="kw">NULL</span>,
+  created_at               <span class="kw">timestamptz</span> <span class="kw">NOT NULL</span> <span class="kw">DEFAULT</span> clock_timestamp(),
+  <span class="kw">CONSTRAINT</span> shipment_pk <span class="kw">PRIMARY KEY</span> (shipment_id),
+  <span class="kw">CONSTRAINT</span> shipment_ref_uq <span class="kw">UNIQUE</span> (shipment_ref),
+  <span class="kw">CONSTRAINT</span> shipment_state_pin_uq <span class="kw">UNIQUE</span> (shipment_id, order_id, state),
+  <span class="kw">CONSTRAINT</span> shipment_delivery_pin_uq <span class="kw">UNIQUE</span> (shipment_id, delivered_at),
+  <span class="kw">CONSTRAINT</span> shipment_ref_format
+    <span class="kw">CHECK</span> (shipment_ref ~ <span class="cm">'^shipment_[0-7][0-9A-HJKMNP-TV-Z]{25}$'</span>),
+  <span class="kw">CONSTRAINT</span> shipment_order_fk <span class="kw">FOREIGN KEY</span> (order_id)
+    <span class="kw">REFERENCES</span> app.customer_order (order_id),
+  <span class="cm">-- D-28, v1: every shipment goes to the order's one address. Multi-address</span>
+  <span class="cm">-- shipping is this one constraint, dropped; nothing else changes.</span>
+  <span class="kw">CONSTRAINT</span> shipment_v1_single_destination_fk <span class="kw">FOREIGN KEY</span> (order_id, address_id)
+    <span class="kw">REFERENCES</span> app.customer_order (order_id, delivery_address_id),
+  <span class="kw">CONSTRAINT</span> shipment_state <span class="kw">CHECK</span> (state <span class="kw">IN</span> (<span class="cm">'preparing'</span>, <span class="cm">'dispatched'</span>, <span class="cm">'in_transit'</span>,
+    <span class="cm">'delivered'</span>, <span class="cm">'returned_to_origin'</span>, <span class="cm">'lost'</span>, <span class="cm">'cancelled'</span>)),
+  <span class="kw">CONSTRAINT</span> shipment_dispatched_has_time <span class="kw">CHECK</span> (state <span class="kw">IN</span> (<span class="cm">'preparing'</span>, <span class="cm">'cancelled'</span>)
+    <span class="kw">OR</span> dispatched_at <span class="kw">IS</span> <span class="kw">NOT NULL</span>),
+  <span class="cm">-- OrderDelivered starts revenue and the payout clock. It cites evidence.</span>
+  <span class="kw">CONSTRAINT</span> shipment_delivered_has_evidence <span class="kw">CHECK</span> (state &lt;&gt; <span class="cm">'delivered'</span>
+    <span class="kw">OR</span> (delivered_at <span class="kw">IS</span> <span class="kw">NOT NULL</span> <span class="kw">AND</span> delivery_evidence_event_id <span class="kw">IS</span> <span class="kw">NOT NULL</span>)),
+  <span class="kw">CONSTRAINT</span> shipment_delivery_only_when_delivered
+    <span class="kw">CHECK</span> (state = <span class="cm">'delivered'</span> <span class="kw">OR</span> delivered_at <span class="kw">IS</span> <span class="kw">NULL</span>),
+  <span class="kw">CONSTRAINT</span> shipment_delivered_after_dispatch
+    <span class="kw">CHECK</span> (delivered_at <span class="kw">IS</span> <span class="kw">NULL</span> <span class="kw">OR</span> delivered_at &gt;= dispatched_at),
+  <span class="kw">CONSTRAINT</span> shipment_terminal_is_explained
+    <span class="kw">CHECK</span> (state <span class="kw">NOT</span> <span class="kw">IN</span> (<span class="cm">'returned_to_origin'</span>, <span class="cm">'lost'</span>, <span class="cm">'cancelled'</span>)
+      <span class="kw">OR</span> closed_reason_code <span class="kw">IS</span> <span class="kw">NOT NULL</span>),
+  <span class="kw">CONSTRAINT</span> shipment_reason_only_when_terminal
+    <span class="kw">CHECK</span> (state <span class="kw">IN</span> (<span class="cm">'returned_to_origin'</span>, <span class="cm">'lost'</span>, <span class="cm">'cancelled'</span>)
+      <span class="kw">OR</span> closed_reason_code <span class="kw">IS</span> <span class="kw">NULL</span>),
+  <span class="kw">CONSTRAINT</span> shipment_reason_format <span class="kw">CHECK</span> (closed_reason_code ~ <span class="cm">'^SHIP\.[A-Z_]+$'</span>),
+  <span class="cm">-- A re-ship replaces a shipment that failed, never one still moving.</span>
+  <span class="kw">CONSTRAINT</span> shipment_reship_of_failed
+    <span class="kw">CHECK</span> (reship_of_state <span class="kw">IN</span> (<span class="cm">'returned_to_origin'</span>, <span class="cm">'lost'</span>)),
+  <span class="kw">CONSTRAINT</span> shipment_reship_has_state
+    <span class="kw">CHECK</span> (reship_of_shipment_id <span class="kw">IS</span> <span class="kw">NULL</span> <span class="kw">OR</span> reship_of_state <span class="kw">IS</span> <span class="kw">NOT NULL</span>),
+  <span class="kw">CONSTRAINT</span> shipment_reship_fk
+    <span class="kw">FOREIGN KEY</span> (reship_of_shipment_id, order_id, reship_of_state)
+    <span class="kw">REFERENCES</span> app.shipment (shipment_id, order_id, state)
+);</pre>
+
+<h3>D-28's readiness, as two removable constraints</h3>
+<p>Multi-address shipping and export are out of scope for v1 and must need no surgery later. The schema expresses each v1 limit as exactly one constraint whose removal is the whole migration. <span class="mono">shipment_v1_single_destination_fk</span> pins every shipment's address to its order's single destination (S03) — multi-address is that foreign key dropped, because the shipment already carries its own <span class="mono">address_id</span>. <span class="mono">address_domestic_v1</span> pins the country (A04) — export is that CHECK dropped. Nothing else in the schema assumes either limit, which is what &ldquo;schema readiness&rdquo; has to mean to be true.</p>
+
+<h3>Forward only, because three partitions feed it</h3>
+<p>A shipment's state is fed by three aggregates on three partitions: SVC-12's <span class="mono">ItemPacked</span> and <span class="mono">ItemDispatched</span> keyed by piece, and the consignment's status keyed by shipment. Their relative order is not guaranteed, and DM-11 §10 showed what happens when a mirror assumes it is. A late dispatch scan must not drag an <span class="mono">in_transit</span> parcel back (S09), and a late transit scan must not undo a delivery (S08). So <span class="mono">shipment_guard</span> moves state forward only, terminals are final, a parcel already handed over is not cancelled (S10), and a step may be skipped — a consignment's <span class="mono">in_transit</span> arriving before SVC-12's dispatch moves the shipment straight there. A refused backwards move is the consumer's cue to skip, and the late fact still reaches the timeline, which is ordered by when things happened (§08).</p>
+
+<h3>Delivery is evidence</h3>
+<p><span class="mono">OrderDelivered</span> recognises revenue (D-31a, DM-03), starts the delivery-plus-seven payout clock and the return window, and becomes DM-07's <span class="mono">DeliveryConfirmed</span> on the object's chain. A delivered shipment must therefore cite the consignment event that observed delivery (S04) and be delivered after it was dispatched (S05). Terminal failures carry a <span class="mono">SHIP.</span> reason (S06, S07). A re-ship is a new shipment that names the failed one and pins its state — it may replace only a <span class="mono">lost</span> or <span class="mono">returned_to_origin</span> parcel (S11, S12, S13). That is also how DM-08's own text and DDL are reconciled: its prose says a re-ship is a second consignment against the same shipment, but its executed DDL makes <span class="mono">consignment_shipment_uq</span> unique on <span class="mono">shipment_id</span>. The DDL governs; a re-ship here is a new shipment and therefore a new consignment.</p>
+
+<h2>T-12.11 · <span class="mono">shipment_allocation</span></h2>
+<pre class="sql"><span class="cap">app.shipment_allocation — the parcel's state, carried by cascade</span><span class="kw">CREATE</span> <span class="kw">TABLE</span> app.shipment_allocation (
+  shipment_id    <span class="kw">uuid</span>        <span class="kw">NOT NULL</span>,
+  allocation_id  <span class="kw">uuid</span>        <span class="kw">NOT NULL</span>,
+  order_id       <span class="kw">uuid</span>        <span class="kw">NOT NULL</span>,
+  shipment_state <span class="kw">text</span>        <span class="kw">COLLATE</span> "C" <span class="kw">NOT NULL</span>,
+  <span class="kw">CONSTRAINT</span> shipment_allocation_pk <span class="kw">PRIMARY KEY</span> (shipment_id, allocation_id),
+  <span class="kw">CONSTRAINT</span> shipment_allocation_shipment_fk
+    <span class="kw">FOREIGN KEY</span> (shipment_id, order_id, shipment_state)
+    <span class="kw">REFERENCES</span> app.shipment (shipment_id, order_id, state) <span class="kw">ON UPDATE CASCADE</span>,
+  <span class="kw">CONSTRAINT</span> shipment_allocation_allocation_fk <span class="kw">FOREIGN KEY</span> (allocation_id, order_id)
+    <span class="kw">REFERENCES</span> app.allocation (allocation_id, order_id)
+);
+<span class="cm">-- An object is in at most one shipment that can still reach the buyer.</span>
+<span class="kw">CREATE</span> <span class="kw">UNIQUE</span> <span class="kw">INDEX</span> shipment_allocation_live_once <span class="kw">ON</span> app.shipment_allocation
+  (allocation_id)
+  <span class="kw">WHERE</span> shipment_state <span class="kw">NOT</span> <span class="kw">IN</span> (<span class="cm">'returned_to_origin'</span>, <span class="cm">'lost'</span>, <span class="cm">'cancelled'</span>);</pre>
+<p>DM-11's binding pattern again. The shipment's state is pinned onto each membership row by a cascading composite foreign key, so a partial unique index can say what a CHECK cannot: an object is in at most one shipment that can still reach the buyer (S14). When a parcel is lost the cascade carries <span class="mono">lost</span> onto its rows, they leave the index, and the object is free to travel again in the re-ship (D04, S13). The membership's order is pinned too, so another order's object cannot board this parcel (S15).</p>
+
+<h2>The missing event</h2>
+<p>Blueprint §09's batch topic carries six batch events. DM-08 §10 states that the consignment &ldquo;publishes no event&rdquo; and that SVC-09 composes its own customer timeline from the batch topic. But the batch topic describes the village leg only. The courier leg — picked up, in transit, out for delivery, delivered, returned, lost — exists in SVC-11's <span class="mono">tracking_event</span> and reaches nobody. Of everything this service must know, the courier's delivery scan is the most consequential, and no event carries it.</p>
+<p>Polling SVC-11 for a fact that triggers revenue recognition and an artisan's payout is not a design; it is a failure mode with a schedule. The implementable reading is that SVC-11 publishes a normalised consignment status change, and this document is built on it: a <span class="mono">ConsignmentStatusChanged</span> on <span class="mono">kalakar.supply.batch.v1</span>, keyed by the <span class="mono">shipment_</span> display ID — which the consignment already carries, and which gives the event a partition key without minting the identifier DM-08 rightly declined to mint — carrying the courier, AWB, normalised status, source, location granularity and label, <span class="mono">occurred_at</span>, and the consignment status event's ID that a delivered shipment cites. Pending blueprint amendment 25 adds it to §09; DM-08 needs it at its next revision (§13). <b>Revision 1.1:</b> blueprint revision 1.1 applied amendment 25, and DM-08 v1.1 publishes the event, keyed by the owner's display ID — <span class="mono">shipment_</span> here, <span class="mono">corpord_</span> for DM-13's dispatches. Both display IDs now begin 0–7, so a key that decodes to no UUID is refused (C10, C11).</p>
+<table class="t tight">
+<tr><td class="k" style="width:34mm">Blocks 6–11</td><td>Indexes: <span class="mono">shipment_by_order</span>; <span class="mono">shipment_in_flight</span>, partial on dispatched and in transit — the parcels a stuck-tracking alarm watches. No personal data: the address is a reference to a token, detokenised by SVC-11 at label generation only. Retention with the order. Consumed: <span class="mono">ItemPacked</span>, <span class="mono">ItemDispatched</span>, <span class="mono">ConsignmentStatusChanged</span>. Produces <span class="mono">OrderDelivered</span>, one per delivered shipment.</td></tr>
+</table>
+</div>
+
+<div class="sec" id="s08">
+<div class="snum">0 8</div>
+<h1>The customer timeline, honest about the village leg</h1>
+<p class="lede">A curated record separate from raw saga state, with source-confidence honesty on village-leg events (blueprint §10). DM-00 §05 names the column; this section gives it values and rules.</p>
+
+<h2>T-12.12 · <span class="mono">timeline_entry</span></h2>
+<pre class="sql"><span class="cap">app.timeline_entry — what the customer is told, and how sure we are</span><span class="kw">CREATE</span> <span class="kw">TABLE</span> app.timeline_entry (
+  timeline_entry_id          <span class="kw">uuid</span>        <span class="kw">NOT NULL</span>,
+  order_id                   <span class="kw">uuid</span>        <span class="kw">NOT NULL</span>,
+  shipment_id                <span class="kw">uuid</span>        <span class="kw">NULL</span>,
+  entry_kind                 <span class="kw">text</span>        <span class="kw">COLLATE</span> "C" <span class="kw">NOT NULL</span>,
+  source                     <span class="kw">text</span>        <span class="kw">COLLATE</span> "C" <span class="kw">NOT NULL</span>,
+  timeline_source_confidence <span class="kw">text</span>        <span class="kw">COLLATE</span> "C" <span class="kw">NOT NULL</span>,
+  location_granularity       <span class="kw">text</span>        <span class="kw">COLLATE</span> "C" <span class="kw">NOT NULL</span>,
+  location_label             <span class="kw">text</span>        <span class="kw">NULL</span>,
+  occurred_at                <span class="kw">timestamptz</span> <span class="kw">NOT NULL</span>,
+  expected_on                date        <span class="kw">NULL</span>,
+  source_event_id            <span class="kw">uuid</span>        <span class="kw">NOT NULL</span>,  <span class="cm">-- derived idempotency key</span>
+  supersedes_entry_id        <span class="kw">uuid</span>        <span class="kw">NULL</span>,
+  recorded_at                <span class="kw">timestamptz</span> <span class="kw">NOT NULL</span> <span class="kw">DEFAULT</span> clock_timestamp(),
+  <span class="kw">CONSTRAINT</span> timeline_entry_pk <span class="kw">PRIMARY KEY</span> (timeline_entry_id),
+  <span class="kw">CONSTRAINT</span> timeline_entry_source_once_uq <span class="kw">UNIQUE</span> (source_event_id, entry_kind),
+  <span class="kw">CONSTRAINT</span> timeline_entry_order_fk <span class="kw">FOREIGN KEY</span> (order_id)
+    <span class="kw">REFERENCES</span> app.customer_order (order_id),
+  <span class="kw">CONSTRAINT</span> timeline_entry_shipment_fk <span class="kw">FOREIGN KEY</span> (shipment_id)
+    <span class="kw">REFERENCES</span> app.shipment (shipment_id),
+  <span class="kw">CONSTRAINT</span> timeline_entry_supersedes_fk <span class="kw">FOREIGN KEY</span> (supersedes_entry_id)
+    <span class="kw">REFERENCES</span> app.timeline_entry (timeline_entry_id),
+  <span class="kw">CONSTRAINT</span> timeline_entry_kind <span class="kw">CHECK</span> (entry_kind <span class="kw">IN</span> (<span class="cm">'order_placed'</span>,
+    <span class="cm">'payment_confirmed'</span>, <span class="cm">'artisan_confirmed'</span>, <span class="cm">'left_cluster'</span>, <span class="cm">'arrived_at_hub'</span>,
+    <span class="cm">'quality_checked'</span>, <span class="cm">'packed'</span>, <span class="cm">'handed_to_courier'</span>, <span class="cm">'in_transit'</span>,
+    <span class="cm">'out_for_delivery'</span>, <span class="cm">'delivery_attempted'</span>, <span class="cm">'delivered'</span>, <span class="cm">'expected_arrival'</span>,
+    <span class="cm">'expected_delivery'</span>, <span class="cm">'substitution_offered'</span>, <span class="cm">'date_revised'</span>, <span class="cm">'return_requested'</span>,
+    <span class="cm">'return_received'</span>, <span class="cm">'refunded'</span>, <span class="cm">'cancelled'</span>)),
+  <span class="kw">CONSTRAINT</span> timeline_entry_source <span class="kw">CHECK</span> (source <span class="kw">IN</span>
+    (<span class="cm">'platform'</span>, <span class="cm">'hub'</span>, <span class="cm">'village_batch'</span>, <span class="cm">'courier_scan'</span>, <span class="cm">'ops_manual'</span>)),
+  <span class="kw">CONSTRAINT</span> timeline_entry_confidence <span class="kw">CHECK</span> (timeline_source_confidence <span class="kw">IN</span>
+    (<span class="cm">'confirmed'</span>, <span class="cm">'reported'</span>, <span class="cm">'expected'</span>)),
+  <span class="cm">-- DM-00 §05: village-leg events are honestly weaker than courier scans.</span>
+  <span class="kw">CONSTRAINT</span> timeline_entry_village_leg_never_confirmed
+    <span class="kw">CHECK</span> (source &lt;&gt; <span class="cm">'village_batch'</span> <span class="kw">OR</span> timeline_source_confidence &lt;&gt; <span class="cm">'confirmed'</span>),
+  <span class="kw">CONSTRAINT</span> timeline_entry_village_leg_coarse <span class="kw">CHECK</span> (source &lt;&gt; <span class="cm">'village_batch'</span>
+    <span class="kw">OR</span> location_granularity <span class="kw">IN</span> (<span class="cm">'none'</span>, <span class="cm">'cluster_departure'</span>)),
+  <span class="kw">CONSTRAINT</span> timeline_entry_granularity <span class="kw">CHECK</span> (location_granularity <span class="kw">IN</span>
+    (<span class="cm">'none'</span>, <span class="cm">'city'</span>, <span class="cm">'facility'</span>, <span class="cm">'cluster_departure'</span>)),
+  <span class="kw">CONSTRAINT</span> timeline_entry_label_needs_granularity
+    <span class="kw">CHECK</span> (location_granularity &lt;&gt; <span class="cm">'none'</span> <span class="kw">OR</span> location_label <span class="kw">IS</span> <span class="kw">NULL</span>),
+  <span class="cm">-- An expectation is a date, labelled as one; a fact is never "expected".</span>
+  <span class="kw">CONSTRAINT</span> timeline_entry_expected_has_date
+    <span class="kw">CHECK</span> (timeline_source_confidence &lt;&gt; <span class="cm">'expected'</span> <span class="kw">OR</span> expected_on <span class="kw">IS</span> <span class="kw">NOT NULL</span>),
+  <span class="kw">CONSTRAINT</span> timeline_entry_date_only_when_expected
+    <span class="kw">CHECK</span> (expected_on <span class="kw">IS</span> <span class="kw">NULL</span> <span class="kw">OR</span> timeline_source_confidence = <span class="cm">'expected'</span>),
+  <span class="kw">CONSTRAINT</span> timeline_entry_expectation_kinds
+    <span class="kw">CHECK</span> ((timeline_source_confidence = <span class="cm">'expected'</span>)
+    = (entry_kind <span class="kw">IN</span> (<span class="cm">'expected_arrival'</span>, <span class="cm">'expected_delivery'</span>))),
+  <span class="kw">CONSTRAINT</span> timeline_entry_delivery_is_observed <span class="kw">CHECK</span> (entry_kind &lt;&gt; <span class="cm">'delivered'</span>
+    <span class="kw">OR</span> (source <span class="kw">IN</span> (<span class="cm">'courier_scan'</span>, <span class="cm">'ops_manual'</span>)
+        <span class="kw">AND</span> timeline_source_confidence = <span class="cm">'confirmed'</span>))
+);</pre>
+
+<h3><span class="mono">timeline_source_confidence</span>: three values</h3>
+<table class="t tight">
+<tr><td class="k" style="width:22mm">confirmed</td><td>Observed by a system or a person on the spot: a courier scan, a hub scan, a payment. Never on the village leg.</td></tr>
+<tr><td class="k">reported</td><td>Field-observed with a device-supplied time (DM-00 §07's <span class="mono">observation_confidence = 'reported'</span>): the batch leaving the cluster. Honest and useful, and not a scan.</td></tr>
+<tr><td class="k">expected</td><td>A date derived from a schedule: &ldquo;expected Thursday&rdquo;. Always a date, never an instant, and only on the two expectation kinds.</td></tr>
+</table>
+<p>These are not <span class="mono">observation_confidence</span>, which describes how a single event was witnessed, nor <span class="mono">availability_confidence</span>, which is SVC-08's. They answer the customer's question — how much should I rely on this line — and the rules follow from F-02's own example, &ldquo;left Kullu on Tuesday's batch, expected Thursday&rdquo;. A village-leg entry is never <span class="mono">confirmed</span> (T01) and never more precise than a cluster departure (T02): there is no facility on a bus. A place needs a granularity (T03); an expectation needs its date (T04) and a fact may not carry one (T05); and only the expectation kinds may be expected (T06). Delivery is observed by a courier scan or a person, never inferred from a schedule (T07). T10 writes F-02's sentence as two rows and is accepted.</p>
+
+<h3>Ordered by occurrence, deduplicated by derivation</h3>
+<p>The timeline is a set of facts, not a state, so the arrival-order problem that DM-11 §10 solved with a gapless sequence does not arise here: entries are sorted by <span class="mono">occurred_at</span> when read, and may arrive in any order (T09). What must not happen is a fact appearing twice, which at-least-once delivery guarantees will be attempted. <span class="mono">timeline_entry_source_once_uq</span> is the derived idempotency key — one entry of a kind per source event (T08) — because a redelivered scan is a valid row and a false fact, the case DM-07 named. A wrong entry is corrected by a new one that supersedes it, never by editing what a customer may already have read.</p>
+<table class="t tight">
+<tr><td class="k" style="width:34mm">Blocks 6–11</td><td>Index: <span class="mono">timeline_entry_for_order</span> — the whole timeline in display order. No coordinates anywhere (gate N03, proved against a planted <span class="mono">latitude</span>); a location label is a place, not a person. Retention with the order. Consumed from every topic in §10; produces no event.</td></tr>
+</table>
+</div>
+
+<div class="sec" id="s09">
+<div class="snum">0 9</div>
+<h1>Returns: damage and misdescription, never variation</h1>
+<p class="lede">F-14: within seven days; damage or misdescription only, natural variation declined with explanation; reverse pickup; inspected at the hub; refund as a credit note against the invoice; the artisan paid in full on transit damage.</p>
+
+<h2>T-12.13 · <span class="mono">return_request</span></h2>
+<pre class="sql"><span class="cap">app.return_request — F-14's policy, as constraints</span><span class="kw">CREATE</span> <span class="kw">TABLE</span> app.return_request (
+  return_request_id     <span class="kw">uuid</span>        <span class="kw">NOT NULL</span>,
+  order_id              <span class="kw">uuid</span>        <span class="kw">NOT NULL</span>,
+  allocation_id         <span class="kw">uuid</span>        <span class="kw">NOT NULL</span>,
+  shipment_id           <span class="kw">uuid</span>        <span class="kw">NOT NULL</span>,
+  delivered_at          <span class="kw">timestamptz</span> <span class="kw">NOT NULL</span>,  <span class="cm">-- pinned from the shipment</span>
+  requested_at          <span class="kw">timestamptz</span> <span class="kw">NOT NULL</span>,
+  claim_reason_code     <span class="kw">text</span>        <span class="kw">COLLATE</span> "C" <span class="kw">NOT NULL</span>,
+  state                 <span class="kw">text</span>        <span class="kw">COLLATE</span> "C" <span class="kw">NOT NULL</span>,
+  decided_at            <span class="kw">timestamptz</span> <span class="kw">NULL</span>,
+  decided_by            <span class="kw">text</span>        <span class="kw">COLLATE</span> "C" <span class="kw">NULL</span>,
+  decision_reasoning    <span class="kw">text</span>        <span class="kw">NULL</span>,      <span class="cm">-- logged as training data (F-14)</span>
+  received_at           <span class="kw">timestamptz</span> <span class="kw">NULL</span>,
+  inspection_outcome    <span class="kw">text</span>        <span class="kw">COLLATE</span> "C" <span class="kw">NULL</span>,
+  artisan_paid_in_full  <span class="kw">boolean</span>     <span class="kw">NOT NULL</span> <span class="kw">DEFAULT</span> false,
+  credit_note_ref       <span class="kw">text</span>        <span class="kw">COLLATE</span> "C" <span class="kw">NULL</span>,  <span class="cm">-- SVC-10's, cross-service</span>
+  refund_event_id       <span class="kw">uuid</span>        <span class="kw">NULL</span>,      <span class="cm">-- the RefundCompleted</span>
+  <span class="kw">CONSTRAINT</span> return_request_pk <span class="kw">PRIMARY KEY</span> (return_request_id),
+  <span class="kw">CONSTRAINT</span> return_request_once_per_object_uq <span class="kw">UNIQUE</span> (allocation_id),
+  <span class="kw">CONSTRAINT</span> return_request_allocation_fk <span class="kw">FOREIGN KEY</span> (allocation_id, order_id)
+    <span class="kw">REFERENCES</span> app.allocation (allocation_id, order_id),
+  <span class="kw">CONSTRAINT</span> return_request_delivery_fk <span class="kw">FOREIGN KEY</span> (shipment_id, delivered_at)
+    <span class="kw">REFERENCES</span> app.shipment (shipment_id, delivered_at),
+  <span class="cm">-- F-14: within seven days of delivery. A constant, because it is also the</span>
+  <span class="cm">-- payout delay (delivery + 7); one cannot move without the other.</span>
+  <span class="kw">CONSTRAINT</span> return_request_within_window
+    <span class="kw">CHECK</span> (requested_at &lt; delivered_at + <span class="kw">interval</span> <span class="cm">'7 days'</span>),
+  <span class="kw">CONSTRAINT</span> return_request_after_delivery <span class="kw">CHECK</span> (requested_at &gt;= delivered_at),
+  <span class="kw">CONSTRAINT</span> return_request_claim
+    <span class="kw">CHECK</span> (claim_reason_code <span class="kw">IN</span> (<span class="cm">'RET.DAMAGED_IN_TRANSIT'</span>,
+    <span class="cm">'RET.MISDESCRIBED'</span>, <span class="cm">'RET.NATURAL_VARIATION'</span>, <span class="cm">'RET.CHANGED_MIND'</span>)),
+  <span class="kw">CONSTRAINT</span> return_request_state <span class="kw">CHECK</span> (state <span class="kw">IN</span>
+    (<span class="cm">'requested'</span>, <span class="cm">'approved'</span>, <span class="cm">'declined'</span>, <span class="cm">'received'</span>, <span class="cm">'refunded'</span>, <span class="cm">'closed'</span>)),
+  <span class="cm">-- Natural variation is the proof of handwork, not a defect: never approved.</span>
+  <span class="kw">CONSTRAINT</span> return_request_policy_excludes_variation
+    <span class="kw">CHECK</span> (state <span class="kw">IN</span> (<span class="cm">'requested'</span>, <span class="cm">'declined'</span>)
+      <span class="kw">OR</span> claim_reason_code <span class="kw">IN</span> (<span class="cm">'RET.DAMAGED_IN_TRANSIT'</span>, <span class="cm">'RET.MISDESCRIBED'</span>)),
+  <span class="kw">CONSTRAINT</span> return_request_decision_is_reasoned <span class="kw">CHECK</span> (state = <span class="cm">'requested'</span>
+    <span class="kw">OR</span> (decided_at <span class="kw">IS</span> <span class="kw">NOT NULL</span> <span class="kw">AND</span> decided_by <span class="kw">IS</span> <span class="kw">NOT NULL</span>
+        <span class="kw">AND</span> decision_reasoning <span class="kw">IS</span> <span class="kw">NOT NULL</span>
+        <span class="kw">AND</span> length(btrim(decision_reasoning)) &gt; 0)),
+  <span class="kw">CONSTRAINT</span> return_request_undecided_is_clean <span class="kw">CHECK</span> (state &lt;&gt; <span class="cm">'requested'</span>
+    <span class="kw">OR</span> (decided_at <span class="kw">IS</span> <span class="kw">NULL</span> <span class="kw">AND</span> decided_by <span class="kw">IS</span> <span class="kw">NULL</span> <span class="kw">AND</span> decision_reasoning <span class="kw">IS</span> <span class="kw">NULL</span>)),
+  <span class="kw">CONSTRAINT</span> return_request_received_is_inspected
+    <span class="kw">CHECK</span> (state <span class="kw">NOT</span> <span class="kw">IN</span> (<span class="cm">'received'</span>, <span class="cm">'refunded'</span>, <span class="cm">'closed'</span>)
+      <span class="kw">OR</span> (received_at <span class="kw">IS</span> <span class="kw">NOT NULL</span> <span class="kw">AND</span> inspection_outcome <span class="kw">IS</span> <span class="kw">NOT NULL</span>)),
+  <span class="kw">CONSTRAINT</span> return_request_inspection <span class="kw">CHECK</span> (inspection_outcome <span class="kw">IN</span>
+    (<span class="cm">'claim_confirmed'</span>, <span class="cm">'claim_not_confirmed'</span>)),
+  <span class="cm">-- F-14: a courier's failure is never the maker's problem.</span>
+  <span class="kw">CONSTRAINT</span> return_request_transit_damage_pays_maker
+    <span class="kw">CHECK</span> (inspection_outcome <span class="kw">IS</span> <span class="kw">DISTINCT</span> <span class="kw">FROM</span> <span class="cm">'claim_confirmed'</span>
+      <span class="kw">OR</span> claim_reason_code &lt;&gt; <span class="cm">'RET.DAMAGED_IN_TRANSIT'</span> <span class="kw">OR</span> artisan_paid_in_full),
+  <span class="kw">CONSTRAINT</span> return_request_refund_needs_confirmed_claim <span class="kw">CHECK</span> (state &lt;&gt; <span class="cm">'refunded'</span>
+    <span class="kw">OR</span> inspection_outcome = <span class="cm">'claim_confirmed'</span>),
+  <span class="kw">CONSTRAINT</span> return_request_refund_has_credit_note <span class="kw">CHECK</span> (state &lt;&gt; <span class="cm">'refunded'</span>
+    <span class="kw">OR</span> (credit_note_ref <span class="kw">IS</span> <span class="kw">NOT NULL</span> <span class="kw">AND</span> refund_event_id <span class="kw">IS</span> <span class="kw">NOT NULL</span>))
+);</pre>
+
+<h3>Seven days is a constant, and why</h3>
+<p>Whether the window should be a rule version or a constant is answered by blueprint §12's payout machine: the payout is <span class="mono">window_checked</span>, guarded on return-window closure, and scheduled at delivery plus seven days. The return window and the artisan's payout delay are the same number. Making the window configuration would let an operator lengthen it past the payout date, so that a maker is paid for an object the buyer may still send back — or shorten it and silently change a promise to buyers. Either is a decision of D-level weight, and the right place for it is a reviewed migration that changes both. So the window is arithmetic on the row: requested before <span class="mono">delivered_at + 7 days</span> (V01) and not before delivery (V02), with <span class="mono">delivered_at</span> pinned from the shipment by composite foreign key so a return cannot claim a different delivery (V05). The order's own closing rule in §04 uses the same seven.</p>
+
+<h3>Natural variation is the proof of handwork</h3>
+<p>Blueprint §05 says the natural variation between two bells is stated plainly on the product page because it proves they are handmade. A return claiming it is therefore not a defect claim, and the policy excludes it: <span class="mono">return_request_policy_excludes_variation</span> refuses any state past <span class="mono">requested</span> except <span class="mono">declined</span> for it (V06). Declining is accepted, with the explanation logged (V07). Every decision carries its reasoning — F-14 keeps them &ldquo;as training data&rdquo; for when the policy interface becomes automatic (V08, V09).</p>
+<p>That CHECK found the one schema defect in this document's first run. As first written, <span class="mono">return_request_decision_is_reasoned</span> required <span class="mono">length(btrim(decision_reasoning)) &gt; 0</span>. With no reasoning at all, that expression is NULL, a CHECK that evaluates to NULL passes, and V08 — an approval with no reason — was accepted. The constraint now requires the column to be present before measuring it.</p>
+
+<h3>The maker, and the money</h3>
+<p>A courier's failure is never the maker's problem: a confirmed transit-damage claim requires <span class="mono">artisan_paid_in_full</span> (V11), which DM-03 reads from <span class="mono">ReturnReceived</span>. A refund needs a claim the hub confirmed (V12) and SVC-10's credit note and <span class="mono">RefundCompleted</span> (V13). V14 runs the whole path: requested, approved with reasons, received and inspected, maker paid, refunded. One return per object (V15), no skipped states (V16), and the claim is what the buyer said (V17). What the artisan receives on a confirmed <em>misdescription</em> is not stated by F-14, and this schema does not decide it (§13).</p>
+<h3>Revision 1.1 · a commissioned object returns only for damage</h3>
+<p>Blueprint §11 makes a commission non-returnable except for damage, and DM-18 §11 asks the return intake to know it. The policy CHECK already refuses natural variation and a changed mind for every object; what remains is misdescription. A made-to-order object was described by its buyer's own brief, so <span class="mono">return_guard</span> refuses to approve a misdescription claim on a commissioned object (C31) — and only that claim, so the CHECK keeps answering the others. Transit damage on a commissioned object is approved and pays the maker as it does for any other (C32). Whether a personalised listed piece is returnable like any listed piece is open item 5.</p>
+<div class="keep"><pre class="sql"><span class="cap">return_guard — damage only, for a commissioned object</span>  <span class="cm">-- Revision 1.1, DM-18 §11: a commissioned object is non-returnable except</span>
+  <span class="cm">-- for damage. The policy CHECK already refuses variation and a changed</span>
+  <span class="cm">-- mind; this answers the one claim it would otherwise let through.</span>
+  IF NEW.state <span class="kw">NOT</span> <span class="kw">IN</span> (<span class="cm">'requested'</span>, <span class="cm">'declined'</span>)
+     <span class="kw">AND</span> NEW.claim_reason_code = <span class="cm">'RET.MISDESCRIBED'</span>
+     <span class="kw">AND</span> EXISTS (SELECT 1 <span class="kw">FROM</span> app.allocation a
+                  <span class="kw">WHERE</span> a.allocation_id = NEW.allocation_id
+                    <span class="kw">AND</span> a.commission_ref <span class="kw">IS</span> <span class="kw">NOT NULL</span>) THEN
+    RAISE EXCEPTION <span class="cm">'KLK.RETURN_COMMISSION_DAMAGE_ONLY: % was made to order'</span>,
+      NEW.allocation_id;
+  END IF;</pre></div>
+</div>
+
+<div class="sec" id="s10">
+<div class="snum">1 0</div>
+<h1>Events, and the order in which they arrive</h1>
+<p class="lede">One topic, seven events, all keyed by the order — and five upstream topics whose events arrive in no guaranteed order relative to each other.</p>
+
+<h2>Published · <span class="mono">kalakar.demand.order.v1</span></h2>
+<table class="t">
+<tr><th style="width:30mm">Event</th><th style="width:42mm">Consumers</th><th>Payload, beyond the envelope</th></tr>
+<tr><td class="k">OrderPlaced</td><td>ENG-01 · SVC-15 · SVC-16</td><td>Lines, allocations with their reservation-piece pairs, promise revision 1. Not the address.</td></tr>
+<tr><td class="k">OrderPaid</td><td>SVC-11 (<span class="mono">logistics.assignment</span>) · ENG-01 · SVC-15 · SVC-16 · ENG-06</td><td>Published only with the capture and every reserved allocation confirmed (DM-11 §09). DM-08 batches village pieces on it; ENG-06 accepts a commission or is born for a personalisation, whose options the line carries.</td></tr>
+<tr><td class="k">OrderCancelled</td><td>ENG-01 · SVC-10 · SVC-15 · SVC-19 · SVC-16 · ENG-06</td><td>Reason, whether a refund is owed, and the order's <span class="mono">coupon_redemption_id</span> when it has one, so Campaign releases that redemption without resolving it from the order.</td></tr>
+<tr><td class="k">OrderDelivered</td><td>SVC-13 · SVC-04 · ENG-05 · SVC-15 · SVC-16 · ENG-01</td><td>One per delivered shipment: shipment, pieces, delivered instant, amounts. DM-03 recognises revenue; DM-07 records <span class="mono">DeliveryConfirmed</span>; the payout clock starts.</td></tr>
+<tr><td class="k">ReturnRequested</td><td>ENG-01 · ENG-05 · SVC-16</td><td>Object, claim. Opens reverse pickup. Revision 1.1: not SVC-17, which DM-16 declined.</td></tr>
+<tr><td class="k">ReturnReceived</td><td>SVC-04 · SVC-13 · SVC-10 · ENG-01 · ENG-05 · SVC-16</td><td>Inspection outcome and <span class="mono">artisan_paid_in_full</span>. DM-07 records <span class="mono">ReturnInspected</span>.</td></tr>
+<tr><td class="k">OrderClosed</td><td>SVC-20 · ENG-01</td><td>Revision 1.1, amendment 45. The return window is over: DM-01 starts the vault's operational clock; ENG-01 completes its saga.</td></tr>
+</table>
+<p>The outbox refuses any other topic, and the assertion that proves it uses the name DM-07 §10 printed: <span class="mono">kalakar.commerce.order.v1</span> is refused (E01). Blueprint §09 and DM-08 say <span class="mono">kalakar.demand.order.v1</span>, the blueprint governs, and DM-07's consumer must subscribe to this one; the erratum is now confirmed (§13). Every event is keyed by the order (E03) — including a shipment's delivery, so all of one order's facts share a partition.</p>
+<p><b>Revision 1.1.</b> Blueprint §09 has every service write its own <span class="mono">AuditRecorded</span> onto <span class="mono">kalakar.platform.audit.v1</span>, and revision 1.0's one-topic rule refused it. The rule is now DM-00 2.2 §15's: this topic, or the audit topic for that one event, aggregate type and <span class="mono">audit_</span> key (C01, C02, C04). The event-type and keying CHECKs each judge only this topic's seven events, so an audit event on the order topic is refused by the vocabulary alone (C03), and the key is a whole <span class="mono">order_</span> display ID whose first symbol is 0–7 (C05). Readers are DM-18 §13's.</p>
+<pre class="sql"><span class="cap">The outbox's three rules</span>  <span class="cm">-- Blueprint §09's name. DM-07 §10 said kalakar.commerce.order.v1: erratum.</span>
+  <span class="cm">-- Revision 1.1: and the audit topic for AuditRecorded alone (DM-00 2.2 §15);</span>
+  <span class="cm">-- revision 1.0's closed rule refused the one event every service must write.</span>
+  <span class="kw">CONSTRAINT</span> outbox_topic <span class="kw">CHECK</span> (
+    topic = <span class="cm">'kalakar.demand.order.v1'</span>
+    <span class="kw">OR</span> (topic = <span class="cm">'kalakar.platform.audit.v1'</span>
+        <span class="kw">AND</span> event_type = <span class="cm">'AuditRecorded'</span> <span class="kw">AND</span> aggregate_type = <span class="cm">'audit_record'</span>
+        <span class="kw">AND</span> aggregate_id ~ <span class="cm">'^audit_[0-7][0-9A-HJKMNP-TV-Z]{25}$'</span>)),
+  <span class="cm">-- The seven events, on this service's topic; OrderClosed is amendment 45.</span>
+  <span class="cm">-- The audit topic is outbox_topic's question, so this declines it.</span>
+  <span class="kw">CONSTRAINT</span> outbox_event_type <span class="kw">CHECK</span> (
+    topic &lt;&gt; <span class="cm">'kalakar.demand.order.v1'</span> <span class="kw">OR</span> event_type <span class="kw">IN</span> (<span class="cm">'OrderPlaced'</span>,
+    <span class="cm">'OrderPaid'</span>, <span class="cm">'OrderCancelled'</span>, <span class="cm">'OrderDelivered'</span>, <span class="cm">'ReturnRequested'</span>,
+    <span class="cm">'ReturnReceived'</span>, <span class="cm">'OrderClosed'</span>)),
+  <span class="cm">-- Keyed by a whole order ID that decodes to a UUID; judges only its events.</span>
+  <span class="kw">CONSTRAINT</span> outbox_keyed_by_order <span class="kw">CHECK</span> (
+    event_type <span class="kw">NOT</span> <span class="kw">IN</span> (<span class="cm">'OrderPlaced'</span>, <span class="cm">'OrderPaid'</span>, <span class="cm">'OrderCancelled'</span>,
+      <span class="cm">'OrderDelivered'</span>, <span class="cm">'ReturnRequested'</span>, <span class="cm">'ReturnReceived'</span>, <span class="cm">'OrderClosed'</span>)
+    <span class="kw">OR</span> (aggregate_type = <span class="cm">'order'</span>
+        <span class="kw">AND</span> aggregate_id ~ <span class="cm">'^order_[0-7][0-9A-HJKMNP-TV-Z]{25}$'</span>))
+);</pre>
+
+<h2>Consumed</h2>
+<table class="t">
+<tr><th style="width:56mm">Topic · event</th><th style="width:34mm">Consumer group</th><th>Writes</th></tr>
+<tr><td><span class="mono">demand.availability · ReservationConfirmed</span></td><td><span class="mono">order.reservation</span></td><td>Confirms allocations; creates replacement rows for a rebind or substitution (§05).</td></tr>
+<tr><td><span class="mono">money.payment · PaymentCaptured · PaymentFailed · RefundCompleted</span></td><td><span class="mono">order.payment</span></td><td>The capture on the order; a failure cancels a placed order with <span class="mono">ORDER.PAYMENT_FAILED</span> (DM-04 lists this service); the refund on a return.</td></tr>
+<tr><td><span class="mono">supply.batch · BatchDispatched · BatchArrived</span></td><td><span class="mono">order.timeline</span></td><td>Village-leg entries, <span class="mono">reported</span>.</td></tr>
+<tr><td><span class="mono">supply.batch · ConsignmentStatusChanged</span></td><td><span class="mono">order.shipment</span></td><td>Shipment state and courier entries. Amendment 25, applied in blueprint revision 1.1; DM-08 v1.1 publishes it.</td></tr>
+<tr><td><span class="mono">supply.hub · QCPassed · QCFailed · ItemPacked · ItemDispatched</span></td><td><span class="mono">order.shipment</span></td><td>Shipment state, hub entries; a failure opens F-03 through ENG-01.</td></tr>
+<tr><td><span class="mono">demand.commission · CommissionAccepted</span></td><td><span class="mono">order.commission</span></td><td>Revision 1.1: binds each unit's piece to its commissioned object and confirms it (§05). DM-18 §13 lists no consumer from this service; an erratum (§13).</td></tr>
+</table>
+<p>The arrival-order rule, stated once: <b>a state moves forward only, and a fact is ordered by when it happened.</b> The order's paid state waits for both of its preconditions in either order; a shipment refuses to move backwards and the consumer skips; the timeline sorts by <span class="mono">occurred_at</span>. None of the three needs a sequence number, because none of them mirrors another service's state the way DM-06 mirrors DM-11's. <span class="mono">processed_event</span> is DM-00 1.6's corrected form, and a redelivery is refused with the partition's constraint name (P01, P02).</p>
+<p><b>Revision 1.1.</b> Revision 1.0 created three months of <span class="mono">processed_event</span>, October to December 2026; from 1 January 2027 every consumer insert would have found no partition, and the service would have consumed nothing. It now runs to December 2027 (C07, C08) and a scheduled migration adds each month ahead. The table is DM-00 §15's primitive verbatim, grants only, as the primitive is written. Three events DM-11 lists this service for — <span class="mono">PiecesReserved</span>, <span class="mono">ReservationExpired</span>, <span class="mono">ReservationReleased</span> — are declined: a cart reads its holds from SVC-08 by command, an allocation changes only on confirmation, and a release follows a cancellation this service already made.</p>
+<pre class="sql"><span class="cap">processed_event — fifteen months</span><span class="cm">-- Revision 1.1: October 2026 to December 2027. Revision 1.0 created three</span>
+<span class="cm">-- months, so from 1 January 2027 every consumer insert would have failed with</span>
+<span class="cm">-- "no partition found". A scheduled migration adds each month ahead.</span>
+DO $$ DECLARE m date; n <span class="kw">text</span>; BEGIN
+  FOR m <span class="kw">IN</span> SELECT generate_series(date <span class="cm">'2026-10-01'</span>, date <span class="cm">'2027-12-01'</span>,
+                                  <span class="kw">interval</span> <span class="cm">'1 month'</span>)
+  LOOP
+    n := format(<span class="cm">'processed_event_%s'</span>, to_char(m, <span class="cm">'YYYY_MM'</span>));
+    EXECUTE format('<span class="kw">CREATE</span> <span class="kw">TABLE</span> app.%I PARTITION OF app.processed_event
+                    FOR VALUES <span class="kw">FROM</span> (%L) TO (%L)', n,
+      app.uuidv7_floor((m::<span class="kw">text</span> || <span class="cm">' 00:00:00+05:30'</span>)::<span class="kw">timestamptz</span>),
+      app.uuidv7_floor(((m + <span class="kw">interval</span> <span class="cm">'1 month'</span>)::date::<span class="kw">text</span>
+                        || <span class="cm">' 00:00:00+05:30'</span>)::<span class="kw">timestamptz</span>));
+    EXECUTE format(<span class="cm">'GRANT SELECT, INSERT ON app.%I TO kalakar_order_app'</span>, n);
+  END LOOP; END $$;</pre>
+</div>
+
+<div class="sec" id="s11">
+<div class="snum">1 1</div>
+<h1>Access control, isolation, migration and gates</h1>
+<p class="lede">One table the app reads and cannot write, one it may write only one column of, eleven it owns, one it may only append to.</p>
+<table class="t">
+<tr><th style="width:48mm">Table</th><th style="width:36mm">app role</th><th style="width:22mm">migrator</th><th>Why this class</th></tr>
+<tr><td><span class="mono">order_transition</span></td><td><b>SELECT only</b></td><td>DDL + seed</td><td>A machine the obeying service can widen is not one (G03).</td></tr>
+<tr><td><span class="mono">address</span></td><td>SELECT INSERT, UPDATE (status)</td><td>DDL + backfill</td><td>An edit is a new address (G01, G02, G07).</td></tr>
+<tr><td><span class="mono">cart · cart_line · cart_merge · customer_order · order_line · allocation · order_promise · shipment · shipment_allocation · timeline_entry · return_request</span></td><td>SELECT INSERT UPDATE DELETE</td><td>DDL + backfill</td><td>Mutable. Freezing is done by guards where a row mixes fixed and still-written facts (the promise).</td></tr>
+<tr><td><span class="mono">outbox</span></td><td>SELECT INSERT UPDATE DELETE</td><td>DDL only</td><td>Exempt, as everywhere. No TRUNCATE (G06).</td></tr>
+<tr><td><span class="mono">processed_event</span> (and 15 partitions)</td><td>SELECT INSERT</td><td>DDL only</td><td>The purge is a partition drop (G04, G05, N07).</td></tr>
+</table>
+<p>Twenty-three acceptances run as the application role and prove it can still do its job — place an order, a set pair, confirm, pay, ship, deliver, merge a cart, write the timeline, take a return, revise a promise, publish, dedup. Revision 1.1 adds ten: its own audit event, <span class="mono">OrderClosed</span>, dedup in 2027, a commission placed, paid and bound, a personalisation, a damaged commission returned, a revision with its confidence, and a refused overrun.</p>
+<table class="t tight">
+<tr><td class="k" style="width:44mm">SERIALIZABLE</td><td>Checkout (the order, its lines, allocations and promise in one transaction), and every allocation replacement.</td></tr>
+<tr><td class="k">READ COMMITTED</td><td>Consumers, timeline writes, shipment moves, returns. Each is a single-row change under its own constraints.</td></tr>
+<tr><td class="k">REPEATABLE READ, replica</td><td>Order history, the timeline read, every report.</td></tr>
+</table>
+<p>Migration order: 1 roles, schema, <span class="mono">SET ROLE</span> · 2 <span class="mono">order_transition</span> and its seed · 3 <span class="mono">address</span> · 4 <span class="mono">cart</span>, <span class="mono">cart_line</span>, <span class="mono">cart_merge</span> · 5 <span class="mono">customer_order</span> · 6 <span class="mono">order_line</span>, <span class="mono">allocation</span> · 7 <span class="mono">order_promise</span> · 8 <span class="mono">shipment</span>, <span class="mono">shipment_allocation</span> · 9 <span class="mono">timeline_entry</span>, <span class="mono">return_request</span> · 10 five guards and three commit-time triggers, <span class="mono">ENABLE ALWAYS</span> · 11 <span class="mono">outbox</span>, <span class="mono">processed_event</span> and partitions · 12 indexes · 13 the naming block · 14 grants · <span class="mono">RESET ROLE</span>.</p>
+<p>Gates: N01–N02 Gate 4 and a planted generated name; N03–N04 a shape gate that permits quantity on exactly the two buyer-chosen columns (<span class="mono">cart_line.requested_quantity</span>, <span class="mono">order_line.quantity</span>) and no coordinate anywhere, shown a planted <span class="mono">allocation.quantity</span> and <span class="mono">address.latitude</span>; N05 types; N06–N07 Gates 2 and 1; N08 all eight triggers <span class="mono">ENABLE ALWAYS</span>. Revision 1.1: C09 runs Gate 4 with DM-00 2.3's numbered pattern; no table here references a partitioned one, so it finds nothing, as it should. Permissions match blueprint §13's order group exactly — <span class="mono">order.view · edit · cancel · refund · return.approve · return.reject</span> — and this document needs no amendment to it.</p>
+</div>
+
+<div class="sec" id="s12">
+<div class="snum">1 2</div>
+<h1>Volume and failure modes</h1>
+<p class="lede">From blueprint §03's design point: 10,000 orders a day, 50 checkouts a minute at peak.</p>
+<table class="t">
+<tr><th style="width:40mm">Table</th><th style="width:34mm">At the design point</th><th>Shape of the load</th></tr>
+<tr><td class="k">customer_order</td><td>≈ 3.6 M/year</td><td>Retained three years after closure: about eleven million rows in steady state.</td></tr>
+<tr><td class="k">allocation</td><td>≈ 1.1 × orders</td><td>Most orders are one-of-ones; sibling purchases and substitutions add rows.</td></tr>
+<tr><td class="k">timeline_entry</td><td>≈ 8–12 per order, ≈ 40 M/year</td><td>The largest table, and the one whose growth would justify range partitioning by month. It is unpartitioned at v1 because its derived unique key would widen under Shape B exactly as DM-08's did; the observable that should trigger a revisit is the timeline read's p95 against the buyer-page SLO.</td></tr>
+<tr><td class="k">shipment</td><td>≈ 1 per order</td><td>Re-ships and future multi-address split add a few percent.</td></tr>
+</table>
+<table class="t">
+<tr><th style="width:40mm">Failure</th><th style="width:40mm">Detection</th><th>Response</th></tr>
+<tr><td>A late capture cannot be re-bound</td><td>No <span class="mono" style="white-space:nowrap">ReservationConfirmed</span> for an allocation; or Campaign refuses the coupon</td><td>The order stays <span class="mono">placed</span>; ENG-01 refunds and cancels with <span class="mono">ORDER.LATE_CAPTURE_REFUND</span>. <span class="mono">OrderPaid</span> was never published, so no bus was sent. Revision 1.1: the re-bind asks Campaign too, and if the coupon's last use has gone the same refund path runs — the discounted price the buyer paid no longer exists (DM-14 §06).</td></tr>
+<tr><td>Courier tracking goes quiet</td><td><span class="mono">shipment_in_flight</span> age</td><td>The timeline says what is known and when; ops chases the AWB. Never a fabricated scan.</td></tr>
+<tr><td>A parcel is lost</td><td>Consignment status <span class="mono">lost</span></td><td>Shipment lost with <span class="mono">SHIP.</span> reason; re-ship naming it; the artisan is paid in full (blueprint §11).</td></tr>
+<tr><td>A guest logs in twice at once</td><td><span class="mono">cart_merge_pk</span></td><td>The second merge is refused; quantities are summed once.</td></tr>
+<tr><td>A customer disputes a date</td><td><span class="mono">order_promise</span></td><td>The record answers with the text they read and every revision, each with its reason.</td></tr>
+</table>
+</div>
+
+<div class="sec" id="s13">
+<div class="snum">1 3</div>
+<h1>Open items, amendments and errata</h1>
+<p class="lede">What this document raises and cannot close, what it changes, and what it confirmed in documents already shipped.</p>
+<table class="t">
+<tr><th style="width:44mm">Open item</th><th style="width:30mm">Resolved by</th><th>Detail</th></tr>
+<tr><td><b>1 · Invoice trigger and place of supply</b></td><td>Chartered accountant, before the first sale (blueprint §27)</td><td>Not answered here. Invoice data is complete at <span class="mono">OrderPaid</span> — lines, amounts, and the destination's state code — so whether SVC-10 invoices at capture or at delivery is a choice of consumer, not a migration. What <span class="mono">address.state_code</span> must mean for a consumer with no registered address is one column's meaning.</td></tr>
+<tr><td><b>2 · ENG-04's confidence level</b></td><td>DM-00 §05 or DM-18</td><td><b>Closed in revision 1.1</b> by DM-18 §09 and DM-00 2.3 §05: <span class="mono">promise_confidence_bp</span> (§06).</td></tr>
+<tr><td><b>3 · The artisan on a confirmed misdescription</b></td><td>Operations, then blueprint F-14</td><td>F-14 states the transit-damage case only. Until it states this one, nothing is assumed and <span class="mono">artisan_paid_in_full</span> is set by the reviewer.</td></tr>
+<tr><td><b>4 · Reason-code namespaces</b></td><td>Operations, then packages/events</td><td><span class="mono">ORDER.</span>, <span class="mono">ALLOC.</span>, <span class="mono">PROMISE.</span>, <span class="mono">SHIP.</span> and <span class="mono">RET.</span> are used and none is registered, as DM-08 and DM-09 recorded for theirs.</td></tr>
+<tr><td><b>5 · A personalised piece, returned</b></td><td>Product, then blueprint §11</td><td>Revision 1.1. Blueprint §11 makes a commission non-returnable except for damage, and this schema enforces it (§09). A personalisation is a listed design with fixed options, and nothing says whether it follows the commission or the listing. Until something does, it returns like any listed piece.</td></tr>
+</table>
+
+<h2>Pending blueprint amendment raised here (25) — applied in blueprint revision 1.1</h2>
+<table class="t tight">
+<tr><td class="c" style="width:9mm">25</td><td style="width:16mm">§09</td><td>Add <span class="mono">ConsignmentStatusChanged</span> to the batch topic, keyed by the <span class="mono">shipment_</span> display ID, carrying courier, AWB, normalised status, source, granularity and the status event's ID. Without it no service learns that a courier delivered a parcel, and <span class="mono">OrderDelivered</span> — revenue, payout clock, provenance — has no input.</td></tr>
+</table>
+
+<h2>DM-00 revision 1.7, shipped with this document</h2>
+<p>One change, recorded in DM-00 §26: §04 gains the rule for reserved words — a table whose natural singular name is a SQL reserved word takes a qualifier, and its primary key keeps the natural name, because that is the name every cross-service reference already uses.</p>
+
+<h2>Errata for documents already shipped</h2>
+<table class="t tight">
+<tr><th style="width:24mm">Document</th><th>Erratum, for its next revision</th></tr>
+<tr><td class="k">DM-07 §10</td><td><b>Confirmed.</b> The order topic is <span class="mono">kalakar.demand.order.v1</span>, not <span class="mono">kalakar.commerce.order.v1</span>. This outbox refuses the latter (E01). Carried by DM-07 v1.1.</td></tr>
+<tr><td class="k">DM-08 §10 · §12</td><td>Publish <span class="mono">ConsignmentStatusChanged</span> (amendment 25), and correct §10's &ldquo;a re-ship is a second consignment against the same shipment&rdquo;, which <span class="mono">consignment_shipment_uq</span> forbids: a re-ship is a new shipment. Carried by DM-08 v1.1.</td></tr>
+<tr><td class="k">DM-18 §13</td><td>Revision 1.1. Add SVC-09 as a consumer of <span class="mono">CommissionAccepted</span> (it binds the commissioned object's piece, §05), and remove SVC-09 from <span class="mono">PiecesReserved</span>, <span class="mono">ReservationExpired</span> and <span class="mono">ReservationReleased</span>, which this service declines (§10) — DM-11 §10's list with them.</td></tr>
+<tr><td class="k">DM-18 §06</td><td>Revision 1.1. On a late capture for an order with a coupon, <span class="mono">confirm_reservations</span> asks SVC-19 to re-bind the redemption before SVC-09 records <span class="mono">paid</span>, and runs the refund path if it cannot; the order's guard waits for reservations, not for Campaign.</td></tr>
+</table>
+
+<h2>What DM-12 has settled</h2>
+<p>A cart merge that cannot happen twice and lines that make D-20's collapse a constraint. An order whose payable is recomputed, whose lines must sum to it at commit, which cannot exist without the promise it was sold under, and which cannot be paid while any of its objects is unconfirmed. One allocation row per named object binding DM-11's pair, replaced rather than re-pointed so a substitution leaves both provenance cards explainable. A promise stored as the buyer read it, revised only by a chain that cannot skip. Shipments that move forward only, deliver only on evidence, and need one dropped constraint each for multi-address and export. A timeline whose village leg can never claim more certainty or precision than a bus parcel has. Returns where natural variation is never approved, every decision carries its reasoning, and transit damage pays the maker.</p>
+<p>Every DDL block was executed against PostgreSQL 16, and one hundred and fifty-two behavioural assertions prove the constraints refuse what they claim — one hundred and twenty-one refusals answered by one hundred and thirteen distinct constraints, guards and grants, each passing only if the one it names fired, and thirty-one acceptances, twenty-three of them run as the application role. Revision 1.1 holds two hundred and thirty-five: one hundred and eighty-eight refusals answered by one hundred and seventy distinct rules, fifty-eight of them proved sole causes by dropping the rule and rerunning, and forty-seven acceptances, thirty-three as the application role. Revision 1.2 holds two hundred and thirty-nine: the four more are a check of the column's type, a display ID refused by that type, the nil UUID refused by the v7 rule alone, and a commission's v7 accepted.</p>
+<h2>Amendment record — revision 1.1</h2>
+<p>Revision 1.0's file held the hundred and fifty-two assertions its cover claimed, and on 14 November 2026 all passed — but its dedup table ended in December 2026. Run unchanged against revision 1.1, it stops at its first fixture: <span class="mono">t.place</span> writes a promise with no computation, which item 7 forbids. So the file has <b>three departures</b>, each that erratum and nothing else: <span class="mono">t.place</span>, <span class="mono">t.prom</span> and G14 now write <span class="mono">promise.policy@1</span> and a computation ID where they wrote <span class="mono">eng04.promise.v1</span> (or <span class="mono">e</span>) and none. With them, all hundred and fifty-two pass, their text otherwise byte-identical. Every new refusal is checked to have one cause: the assertion drops the rule it names and reruns the statement, which must then be accepted. Run against revision 1.0's schema behind its unchanged suite, every C assertion fails except C02, a refusal revision 1.0 already made by the same constraint, and C09, a gate both revisions pass; Z01–Z03 pass there only because their probes cannot run; the U assertions name revision 1.0's own rules, and thirty-eight of forty-one pass on both.</p>
+<table class="t tight">
+<tr><th style="width:10mm">#</th><th style="width:16mm">§</th><th>Change</th><th style="width:46mm">Source · proved by</th></tr>
+<tr><td class="c">1</td><td>§10 §11</td><td><span class="mono">processed_event</span> runs October 2026 to December 2027; revision 1.0's ran out on 1 January 2027.</td><td>DM-00 1.6 §15 · C07, C08</td></tr>
+<tr><td class="c">2</td><td>§10</td><td>The outbox admits <span class="mono">AuditRecorded</span> on <span class="mono">kalakar.platform.audit.v1</span>; the event-type and keying CHECKs decline its question; every key a whole display ID beginning 0–7.</td><td>DM-00 2.2 §15, §06; DM-17 §03 · C01–C05</td></tr>
+<tr><td class="c">3</td><td>§04 §10</td><td><span class="mono">OrderClosed</span> published on <span class="mono">delivered → closed</span>.</td><td>Amendment 45; DM-18 §06, §13 · C06</td></tr>
+<tr><td class="c">4</td><td>§04 §07</td><td>The order's and the shipment's display IDs begin 0–7.</td><td>DM-00 2.2 §06 · C10, C11</td></tr>
+<tr><td class="c">5</td><td>§04 §05</td><td>A commission line: no listing, one unit; its object names its commission (by UUID since revision 1.2), holds no reservation, and has its piece bound once, at acceptance; <span class="mono">paid</span> does not wait for it and <span class="mono">delivered</span> does.</td><td>DM-18 §11, §15 · C12–C23, C28, C29</td></tr>
+<tr><td class="c">6</td><td>§04</td><td>Personalisation options on a piece line, fixed choices only, by a total function.</td><td>DM-18 §11; D-23 · C24–C27</td></tr>
+<tr><td class="c">7</td><td>§06</td><td>The promise names its ENG-04 computation and confidence, reads its rule as <span class="mono">promise.policy@n</span>, and may leave the slowest piece unnamed only for a commission. Open item 2 closed.</td><td>DM-18 §09; DM-00 2.3 §05 · C30, C33–C37</td></tr>
+<tr><td class="c">8</td><td>§09</td><td>A commissioned object returns only for damage.</td><td>DM-18 §11 · C31, C32</td></tr>
+<tr><td class="c">9</td><td>§04</td><td><span class="mono">ORDER.COMMISSION_OVERRUN_REFUND</span> for a refused overrun.</td><td>DM-18 §11 · C38</td></tr>
+<tr><td class="c">10</td><td>§10</td><td>Readers as DM-18 §13 lists them; <span class="mono">PaymentFailed</span> and <span class="mono">CommissionAccepted</span> consumed; three DM-11 events declined; <span class="mono">OrderCancelled</span> carries the coupon redemption; the late capture's re-bind asks Campaign.</td><td>DM-18 §13; DM-14 §06 · prose</td></tr>
+<tr><td class="c">11</td><td>§11</td><td>Gate 4 with the numbered pattern.</td><td>DM-00 2.3 §11 · C09</td></tr>
+<tr><td class="c">12</td><td>—</td><td>Forty-one rules no assertion named, each now proved a sole cause; the audit itself shown a two-cause refusal, a wrong claim and an accepted statement, each recorded as a failure, and a right claim passing.</td><td>The coverage check · U01–U41, Z01–Z04</td></tr>
+<tr><td class="c">13</td><td>§04 §12</td><td>Two mid-token breaks inherited from revision 1.0, <span class="mono">OrderPlaced</span> and <span class="mono">ReservationConfirmed</span>, fixed by width.</td><td>The text-layer scan</td></tr>
+</table>
+<h2>Amendment record — revision 1.2</h2>
+<p>One erratum, raised by DM-13 revision 1.1: <span class="mono">allocation.commission_ref</span> held the <span class="mono">comm_</span> display ID, as text under a format check, where DM-00 §09 says a cross-service reference holds the UUID. It is now a <span class="mono">uuid</span> under <span class="mono">allocation_commission_is_v7</span>, the form DM-13 gave its plan line. Run unchanged against revision 1.2, the old suite fails 22 of 235, every one from its fixture writing text into the column; with <b>four departures</b>, each the erratum and nothing else, all 235 pass: the fixture names a commission by <span class="mono">t.u()</span>, and C19, Zp1 and Zp2 give a well-formed UUID that is not a v7 where they gave a malformed <span class="mono">comm_</span>, so C19 still proves a sole cause and the audit still sees a two-cause refusal and a wrong claim. V01–V04 follow, inserted before the audit; all four fail against revision 1.1's schema behind its unchanged suite.</p>
+<table class="t tight">
+<tr><th style="width:9mm">#</th><th style="width:16mm">§</th><th>Change</th><th style="width:44mm">Source · proved by</th></tr>
+<tr><td class="c">1</td><td>§05</td><td><span class="mono">commission_ref</span> is <span class="mono">uuid</span>; <span class="mono">allocation_commission_ref_format</span> becomes <span class="mono">allocation_commission_is_v7</span>.</td><td>DM-00 §09; DM-13 1.1 · C19, V01–V04</td></tr>
+<tr><td class="c">2</td><td>§02 §04 §05</td><td>The prose names the commission by its UUID, its display form <span class="mono">comm_</span>.</td><td>Prose</td></tr>
+</table>
+<div class="box"><div class="bt">After this revision</div>DM-12's errata are closed, revision 1.2's with them. What remains waits on others: the invoice trigger and place of supply (item 1, the chartered accountant), the artisan on a confirmed misdescription (item 3), the reason-code registry (item 4), and whether a personalised piece returns like a listed one (item 5). Item 2 is closed.</div>
+</div>
+
+</html>

@@ -1,0 +1,521 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>Kalakar — DM-04 Payment &amp; Invoicing</title>
+<style>
+@page {
+  size: A4;
+  margin: 17mm 15mm 19mm 15mm;
+  @bottom-left { content: "KALAKAR · DM-04 PAYMENT & INVOICING"; font-family: 'DejaVu Sans'; font-size: 6.4pt; color: #8a8177; letter-spacing: 0.06em; }
+  @bottom-right { content: "Page " counter(page) " of " counter(pages); font-family: 'DejaVu Sans'; font-size: 6.4pt; color: #8a8177; }
+}
+@page cover { margin: 0; @bottom-left { content: none; } @bottom-right { content: none; } }
+* { box-sizing: border-box; }
+html, body { margin: 0; padding: 0; }
+body { font-family: 'DejaVu Sans', sans-serif; font-size: 8.6pt; line-height: 1.42; color: #211d18; }
+p { margin: 0 0 5.5pt 0; text-align: justify; }
+strong { font-weight: bold; }
+em { font-style: italic; }
+code, .mono { font-family: 'DejaVu Sans Mono', monospace; font-size: 7.6pt; }
+a { color: inherit; text-decoration: none; }
+
+/* Cover */
+.cover { page: cover; width: 210mm; height: 296mm; background: #201a14; color: #f3ede4; padding: 26mm 22mm; position: relative; }
+.cover .brand { font-size: 30pt; letter-spacing: 0.30em; font-weight: bold; margin-bottom: 3mm; }
+.cover .rule { height: 1.2pt; background: #a6431f; width: 42mm; margin: 6mm 0 10mm 0; }
+.cover h1 { font-size: 34pt; line-height: 1.12; margin: 0 0 8mm 0; font-weight: bold; }
+.cover .sub { font-size: 10.5pt; color: #cfc4b4; max-width: 130mm; line-height: 1.5; }
+.cover .meta { position: absolute; bottom: 24mm; left: 22mm; right: 22mm; }
+.cover .meta table { width: 100%; border-collapse: collapse; }
+.cover .meta td { border-top: 0.5pt solid #4a4036; padding: 3.4mm 2mm 0 0; font-size: 7.4pt; color: #cfc4b4; vertical-align: top; }
+.cover .meta .k { color: #9c9184; font-size: 6.4pt; letter-spacing: 0.14em; }
+.cover .stats { margin-top: 10mm; font-size: 9pt; color: #e8dfd2; letter-spacing: 0.02em; }
+
+/* Sections */
+.sec { page-break-before: always; }
+.snum { display: inline-block; font-size: 8pt; color: #a6431f; font-weight: bold; letter-spacing: 0.22em; margin-bottom: 1.5mm; }
+h1 { font-size: 17pt; margin: 0 0 2.5mm 0; line-height: 1.15; }
+.lede { font-size: 9.6pt; color: #5d564d; margin: 0 0 5mm 0; max-width: 165mm; line-height: 1.45; }
+h2 { font-size: 10.6pt; margin: 6.5mm 0 2.2mm 0; }
+h3 { font-size: 9pt; margin: 4.5mm 0 1.6mm 0; }
+.small { font-size: 7.4pt; color: #6d6558; }
+
+/* Tables */
+table.t { width: 100%; border-collapse: collapse; table-layout: fixed; word-wrap: break-word; margin: 2.5mm 0 4mm 0; page-break-inside: auto; }
+table.t th { background: #efe9df; font-size: 6.6pt; letter-spacing: 0.10em; text-align: left; padding: 1.9mm 2.2mm; border: 0.5pt solid #d5cdc0; text-transform: uppercase; color: #4c4437; }
+table.t td { font-size: 8.1pt; padding: 1.9mm 2.2mm; border: 0.5pt solid #d9d2c6; vertical-align: top; }
+table.t tr { page-break-inside: avoid; }
+table.t td.k { font-family: 'DejaVu Sans Mono', monospace; font-size: 7.3pt; white-space: nowrap; }
+table.t td.c { text-align: center; }
+.tight td { padding: 1.4mm 2mm; font-size: 7.8pt; }
+
+/* Callouts and boxes */
+.box { border: 0.6pt solid #d5cdc0; background: #faf7f1; padding: 3mm 3.5mm; margin: 3mm 0 4mm 0; page-break-inside: avoid; }
+.box .bt { font-size: 7pt; letter-spacing: 0.14em; color: #a6431f; font-weight: bold; text-transform: uppercase; margin-bottom: 1.2mm; }
+.rulebox { border-left: 2.2pt solid #a6431f; background: #f8f2ea; padding: 2.8mm 3.5mm; margin: 3mm 0 4mm 0; page-break-inside: avoid; }
+.rulebox .bt { font-size: 7pt; letter-spacing: 0.14em; color: #a6431f; font-weight: bold; text-transform: uppercase; margin-bottom: 1mm; }
+
+/* Figures */
+.fig { border: 0.6pt solid #d5cdc0; padding: 3mm; margin: 3mm 0 1.5mm 0; page-break-inside: avoid; background: #ffffff; }
+.figcap { font-size: 7pt; color: #6d6558; margin: 0 0 4mm 0; font-style: italic; }
+
+/* Service pages */
+.svc { border: 0.6pt solid #d5cdc0; margin: 0 0 3.5mm 0; page-break-inside: avoid; }
+.svc .hd { background: #efe9df; padding: 2mm 3mm; }
+.svc .hd .id { font-family: 'DejaVu Sans Mono', monospace; font-size: 7.6pt; color: #a6431f; font-weight: bold; }
+.svc .hd .nm { font-size: 10pt; font-weight: bold; margin-left: 2mm; }
+.svc .hd .dom { float: right; font-size: 6.4pt; letter-spacing: 0.14em; color: #6d6558; text-transform: uppercase; padding-top: 1mm; }
+.svc .bd { padding: 2.4mm 3mm; }
+.svc .row { margin-bottom: 1.6mm; }
+.svc .lbl { display: inline-block; width: 22mm; font-size: 6.4pt; letter-spacing: 0.12em; color: #a6431f; font-weight: bold; text-transform: uppercase; vertical-align: top; }
+.svc .val { display: inline-block; width: 150mm; font-size: 8pt; vertical-align: top; }
+
+/* Flow tables */
+table.flow { width: 100%; border-collapse: separate; border-spacing: 1.6mm 1.2mm; margin: 1mm 0 1mm 0; }
+table.flow th { font-size: 6.6pt; letter-spacing: 0.12em; text-transform: uppercase; color: #4c4437; border-bottom: 1pt solid #a6431f; padding: 0 0 1mm 0; text-align: center; width: 25%; }
+table.flow td { vertical-align: top; padding: 0; }
+.step { border: 0.6pt solid #cfc7ba; background: #faf7f1; padding: 1.7mm 2mm; text-align: center; page-break-inside: avoid; }
+.step .st { font-size: 7.7pt; font-weight: bold; line-height: 1.2; }
+.step .sd { font-size: 6.7pt; color: #6d6558; line-height: 1.25; margin-top: 0.6mm; }
+.step.hot { border-color: #a6431f; background: #f6e9df; }
+.flowwrap { page-break-inside: avoid; }
+
+/* State chains */
+.chain { font-family: 'DejaVu Sans Mono', monospace; font-size: 7.4pt; background: #faf7f1; border: 0.6pt solid #d5cdc0; padding: 2.6mm 3mm; margin: 2mm 0 3mm 0; line-height: 1.7; page-break-inside: avoid; }
+.chain b { color: #a6431f; }
+
+ul.ls { margin: 1.5mm 0 4mm 0; padding-left: 4.5mm; }
+ul.ls li { margin-bottom: 1.4mm; text-align: justify; }
+
+/* TOC */
+.toc td { border: none !important; padding: 1.15mm 1mm !important; font-size: 8.6pt; }
+.toc .n { font-family: 'DejaVu Sans Mono', monospace; color: #a6431f; width: 9mm; font-weight: bold; }
+.toc .pg { text-align: right; font-family: 'DejaVu Sans Mono', monospace; color: #6d6558; width: 10mm; }
+.toc .pg a::after { content: target-counter(attr(href), page); }
+.keep { page-break-inside: avoid; }
+
+
+pre.sql { font-family:'DejaVu Sans Mono', monospace; font-size:6.95pt; line-height:1.43;
+  background:#faf7f1; border:0.6pt solid #d5cdc0; padding:2.2mm 3mm 2.4mm 3mm;
+  margin:1.8mm 0 3mm 0; white-space:pre-wrap; color:#211d18; orphans:4; widows:4; }
+pre.sql .kw  { color:#a6431f; }
+pre.sql .cm  { color:#8a8177; font-style:italic; }
+pre.sql .cap { display:block; font-family:'DejaVu Sans'; font-size:6.4pt; letter-spacing:0.13em;
+  text-transform:uppercase; color:#a6431f; font-weight:bold; margin-bottom:1.6mm; }
+h2 { margin: 5.4mm 0 2mm 0; break-after: avoid; page-break-after: avoid; }
+h3 { font-size: 9pt; margin: 4mm 0 1.5mm 0; break-after: avoid; page-break-after: avoid; }
+.figcap { break-before: avoid; page-break-before: avoid; }
+
+</style><div class="cover">
+  <div class="brand">KALAKAR</div>
+  <div style="font-size:7.6pt; letter-spacing:0.30em; color:#b8ac9c;">HANDMADE OBJECTS FROM INDIA'S CRAFT TRADITIONS</div>
+  <div class="rule"></div>
+  <h1>Payment<br>&amp; Invoicing</h1>
+  <div class="sub">SVC-10. Payment intents and the gateway adapter, idempotent webhook processing, refunds, settlement reconciliation, and the immutable invoice register with two gapless series and its credit notes. Gateways retry aggressively and a double capture is a real incident, so most of this document is about making the same message arriving twice produce nothing the second time — and about a numbering scheme a tax officer will check line by line.</div>
+  <div class="stats">13 sections &nbsp;·&nbsp; 12 tables &nbsp;·&nbsp; 6 events published &nbsp;·&nbsp; every DDL block executed against PostgreSQL&nbsp;16 &nbsp;·&nbsp; 64 behavioural assertions, all passing</div>
+  <div style="margin-top:3mm; font-size:7.4pt; color:#b8ac9c; letter-spacing:0.02em;">Revision 1.1 — the errata: a redelivered event is now suppressed (DM-00&nbsp;1.6&rsquo;s <span class="mono">processed_event</span>), the outbox can write this service&rsquo;s own audit event, a corporate invoice must quote the buyer&rsquo;s purchase order, and the consumer lists are DM-18&rsquo;s. Recorded in §13. Revision 1.2 — the webhook log&rsquo;s months run to December 2027 through one function the scheduled job also calls: revision 1.1&rsquo;s last month ended on 30 September 2026, after which no webhook, and so no capture, could be recorded.</div>
+  <div class="meta">
+    <table>
+      <tr>
+        <td style="width:25%"><div class="k">DOCUMENT</div>DM-04 · Payment &amp; Invoicing</td>
+        <td style="width:25%"><div class="k">STATUS</div>Final — locked for build · v1.2</td>
+        <td style="width:25%"><div class="k">DATE</div>August 2026 · rev. October, November 2026</td>
+        <td style="width:25%"><div class="k">CLASSIFICATION</div>Internal — confidential</td>
+      </tr>
+      <tr>
+        <td colspan="4"><div class="k">GOVERNED BY</div>System Blueprint §15 and D-33 — the invoice register and GST treatment. DM-00 §21 — gapless sequences, reproduced here without variation. DM-03 — the accounts this service posts into. DM-00 revision 2.5 — 1.6's <span class="mono">processed_event</span>, 2.2's outbox audit exception, 2.3's Gate 4. DM-13 §05 for the buyer's purchase order; DM-18 §13 for every consumer list. Where this document appears to state something they state differently, they govern and the discrepancy is a defect here.</td>
+      </tr>
+    </table>
+  </div>
+</div>
+
+<div class="sec" id="toc">
+<div class="snum">0 0</div>
+<h1>Contents</h1>
+<p class="lede">Thirteen sections. Sections 01–02 fix what SVC-10 is and its relationship to the ledger; 03–05 specify intents, the gateway adapter and the webhook discipline; 06–08 specify the invoice register, GST and credit notes; 09–13 close on refunds, settlement, events, isolation and what remains open.</p>
+<table class="t toc">
+<tr><td class="n">01</td><td>Purpose, and the isolation that pays for itself</td><td class="pg"><a href="#s01"></a></td></tr>
+<tr><td class="n">02</td><td>Where this service ends and DM-03 begins</td><td class="pg"><a href="#s02"></a></td></tr>
+<tr><td class="n">03</td><td>Payment intents</td><td class="pg"><a href="#s03"></a></td></tr>
+<tr><td class="n">04</td><td>The webhook, and the double capture</td><td class="pg"><a href="#s04"></a></td></tr>
+<tr><td class="n">05</td><td>GST rates, effective-dated</td><td class="pg"><a href="#s05"></a></td></tr>
+<tr><td class="n">06</td><td>The gapless invoice register</td><td class="pg"><a href="#s06"></a></td></tr>
+<tr><td class="n">07</td><td>The rounding, and the constraint that recomputes it</td><td class="pg"><a href="#s07"></a></td></tr>
+<tr><td class="n">08</td><td>Credit notes</td><td class="pg"><a href="#s08"></a></td></tr>
+<tr><td class="n">09</td><td>Refunds</td><td class="pg"><a href="#s09"></a></td></tr>
+<tr><td class="n">10</td><td>Settlement reconciliation</td><td class="pg"><a href="#s10"></a></td></tr>
+<tr><td class="n">11</td><td>Events published, and the outbox</td><td class="pg"><a href="#s11"></a></td></tr>
+<tr><td class="n">12</td><td>Access control, migration, volume and failure modes</td><td class="pg"><a href="#s12"></a></td></tr>
+<tr><td class="n">13</td><td>Open items carried forward</td><td class="pg"><a href="#s13"></a></td></tr>
+</table>
+
+<h2>The table register</h2>
+<table class="t tight">
+<tr><th style="width:16mm">Ref</th><th style="width:40mm">Table</th><th style="width:26mm">Shape</th><th style="width:12mm">§</th><th>What it is</th></tr>
+<tr><td class="k">T-04.01</td><td class="k">hsn_rate</td><td>Effective-dated</td><td class="c">05</td><td>GST per HSN with validity windows (D-33)</td></tr>
+<tr><td class="k">T-04.02</td><td class="k">payment_intent</td><td>Mutable · state machine</td><td class="c">03</td><td>One attempt to collect money for one order</td></tr>
+<tr><td class="k">T-04.03</td><td class="k">gateway_event</td><td>Shape B · monthly range, by one function</td><td class="c">04</td><td>Every webhook, applied or rejected, with why</td></tr>
+<tr><td class="k">T-04.04</td><td class="k">gateway_event_seen</td><td>Dedup · unpartitioned</td><td class="c">04</td><td>The global uniqueness that stops a double capture</td></tr>
+<tr><td class="k">T-04.05</td><td class="k">series_counter</td><td>Counter · one row per series-year</td><td class="c">06</td><td>DM-00 §21 verbatim</td></tr>
+<tr><td class="k">T-04.06</td><td class="k">invoice_register</td><td>Append-only</td><td class="c">06</td><td>The statutory document. Gapless, immutable</td></tr>
+<tr><td class="k">T-04.07</td><td class="k">invoice_line</td><td>Append-only</td><td class="c">06</td><td>Per-piece lines with HSN and rate snapshot</td></tr>
+<tr><td class="k">T-04.08</td><td class="k">refund</td><td>Mutable · state machine</td><td class="c">09</td><td>Approved returns, tied to their credit note</td></tr>
+<tr><td class="k">T-04.09</td><td class="k">settlement</td><td>Mutable</td><td class="c">10</td><td>A gateway payout to the platform's bank</td></tr>
+<tr><td class="k">T-04.10</td><td class="k">settlement_line</td><td>Mutable</td><td class="c">10</td><td>Which captures and refunds it covers</td></tr>
+<tr><td class="k">T-04.11</td><td class="k">outbox</td><td>Outbox · exempt</td><td class="c">11</td><td>The payment topic, and this service's audit event</td></tr>
+<tr><td class="k">T-04.12</td><td class="k">processed_event</td><td>Dedup · monthly range</td><td class="c">11</td><td>Consumer-side idempotency, partitioned by the event's UUIDv7 time</td></tr>
+</table>
+</div>
+
+<!-- 01 -->
+<div class="sec" id="s01">
+<div class="snum">0 1</div>
+<h1>Purpose, and the isolation that pays for itself</h1>
+<p class="lede">Blueprint §10 gives three reasons for SVC-10 existing separately, and all three are about containment: scope isolation for everything payment-adjacent, independent auditability, and failure isolation so a gateway outage never touches browsing.</p>
+<table class="t tight">
+<tr><th style="width:38mm">Isolation</th><th>What it buys</th></tr>
+<tr><td><b>Scope</b></td><td>PCI-adjacent concerns, gateway credentials and webhook secrets live in one service with one deployment and one on-call rotation. Nothing about browsing a listing sits inside that boundary.</td></tr>
+<tr><td><b>Auditability</b></td><td>A tax officer or auditor examining the invoice register examines one database. The invoice register is the single most externally-scrutinised table in the platform, and it is not mixed with cart contents.</td></tr>
+<tr><td><b>Failure</b></td><td>A gateway outage stops checkout and nothing else. The catalogue serves, the artisan app works, the hub keeps packing. This is a real operational property: gateway outages happen monthly somewhere, and the difference between &ldquo;cannot pay&rdquo; and &ldquo;site down&rdquo; is most of the day's revenue.</td></tr>
+</table>
+<p class="small">Classification is <b>STRONG — REFUSE</b> rather than the ledger's serialisable. The difference is deliberate: this service must not accept a payment it cannot record, but its invariants are per-row and per-key rather than cross-row, so the guarantees come from unique constraints rather than from isolation. The one place that needed genuine serialisation — allocating an invoice number — takes an explicit row lock instead (§06).</p>
+</div>
+
+<!-- 02 -->
+<div class="sec" id="s02">
+<div class="snum">0 2</div>
+<h1>Where this service ends and DM-03 begins</h1>
+<p class="lede">Both documents are about money and the split between them is worth stating precisely, because the obvious division — &ldquo;payment handles money coming in, ledger handles money going out&rdquo; — is wrong and would put the invoice in the wrong place.</p>
+<table class="t tight">
+<tr><th style="width:44mm">SVC-10 Payment (this document)</th><th>SVC-13 Ledger &amp; Payout (DM-03)</th></tr>
+<tr><td>The <b>statutory document</b>: the invoice, its number, its tax snapshot, its credit note</td><td>The <b>accounting record</b>: the posting that recognises the tax as a liability</td></tr>
+<tr><td>What the gateway did, and whether it can be trusted</td><td>What the books say happened</td></tr>
+<tr><td>Reconciling the gateway's statement to its own records</td><td>Reconciling account 1000 to a bank statement</td></tr>
+<tr><td>Emits <span class="mono">PaymentCaptured</span>, <span class="mono">InvoiceIssued</span>, <span class="mono">SettlementReconciled</span></td><td>Consumes them and posts per blueprint §15's rules</td></tr>
+</table>
+<div class="rulebox"><div class="bt">The invoice is not a ledger entry, and putting it in the ledger would break both</div>An invoice is a document with legal force: a serial number that must be consecutive within a financial year, a tax rate snapshotted at issue, and an existence independent of whether anyone has recorded it in a book. A ledger posting is an accounting fact. They correspond, and they are not the same thing — the invoice's number must be gapless whether or not the ledger accepted the posting, and the posting must balance whether or not the invoice PDF rendered. Merging them would mean a failed posting leaves a hole in the invoice series, which is the one failure Rule 46 does not forgive. So the invoice is issued here, in its own transaction, with its own counter; <span class="mono">InvoiceIssued</span> then travels to DM-03, which posts Dr 2400 · Cr 2200 idempotently by <span class="mono">event_id</span>. If that posting fails, it retries; the invoice number is already safe.</div>
+</div>
+
+<!-- 03 -->
+<div class="sec" id="s03">
+<div class="snum">0 3</div>
+<h1>Payment intents</h1>
+<pre class="sql"><span class="cap">app.payment_intent — the capture arithmetic</span>  amount_minor          <span class="kw">bigint</span>  <span class="kw">NOT NULL</span>,
+  captured_amount_minor <span class="kw">bigint</span>  <span class="kw">NOT NULL DEFAULT</span> 0,
+  refunded_amount_minor <span class="kw">bigint</span>  <span class="kw">NOT NULL DEFAULT</span> 0,
+  failure_class         <span class="kw">text</span>    <span class="kw">COLLATE</span> <span class="cm">"C"</span> <span class="kw">NULL</span>,
+  &hellip;
+  <span class="cm">-- A double capture is the incident this service exists to prevent. Capturing</span>
+  <span class="cm">-- more than was authorised is refused arithmetically, not procedurally.</span>
+  <span class="kw">CONSTRAINT</span> payment_intent_no_overcapture <span class="kw">CHECK</span> (
+    captured_amount_minor &gt;= 0 <span class="kw">AND</span> captured_amount_minor &lt;= amount_minor),
+  <span class="kw">CONSTRAINT</span> payment_intent_no_overrefund <span class="kw">CHECK</span> (
+    refunded_amount_minor &gt;= 0 <span class="kw">AND</span> refunded_amount_minor &lt;= captured_amount_minor),
+  <span class="cm">-- Blueprint §10: failure classification separates user error from gateway</span>
+  <span class="cm">-- failure. Only one of them is worth retrying, and only one is the buyer's.</span>
+  <span class="kw">CONSTRAINT</span> payment_intent_failure_pair <span class="kw">CHECK</span> (
+    (state = <span class="cm">'failed'</span>) = (failure_class <span class="kw">IS NOT NULL</span>))</pre>
+<p>The over-capture constraint is the last line of defence rather than the first — the dedup table in §04 should stop a duplicate webhook long before it gets here. It exists because the two mechanisms fail differently: dedup fails if the gateway sends a genuinely new event id for the same capture, which happens after a gateway-side retry storm, and the arithmetic catches that.</p>
+<table class="t tight">
+<tr><th style="width:34mm">Failure class</th><th>Whose problem, and what happens next</th></tr>
+<tr><td class="k">user_abandoned</td><td>The buyer closed the tab. No retry, no alert; a cart-recovery email at most.</td></tr>
+<tr><td class="k">user_declined</td><td>The bank said no. The buyer sees a clear message and another method.</td></tr>
+<tr><td class="k">insufficient_funds</td><td>Distinguished from a decline because the message differs and because retrying later sometimes works.</td></tr>
+<tr><td class="k">gateway_timeout</td><td><b>The platform's problem.</b> The order is held, not cancelled, and the intent is reconciled against the gateway's status endpoint rather than assumed failed — a timeout is the one failure that may have succeeded.</td></tr>
+<tr><td class="k">gateway_error</td><td>Retryable, alertable, and never shown to the buyer as though they did something wrong.</td></tr>
+<tr><td class="k">fraud_blocked</td><td>Recorded separately so the rate is measurable, because a fraud rule tuned too tight is invisible unless someone counts.</td></tr>
+</table>
+<p class="small">Collapsing these into &ldquo;payment failed&rdquo; is the common shortcut and it costs twice: the buyer gets a message that blames them for a gateway outage, and nobody can tell whether a spike in failures is a bank problem or a fraud rule. Verified: a failed intent with no classification is refused; over-capture and over-refund are refused.</p>
+</div>
+
+<!-- 04 -->
+<div class="sec" id="s04">
+<div class="snum">0 4</div>
+<h1>The webhook, and the double capture</h1>
+<p class="lede">Blueprint §10: idempotent webhook processing with signature verification and replay windows — gateways retry aggressively and a double capture is a real incident. Three mechanisms, and one of them is a constraint that makes the other two non-optional.</p>
+
+<pre class="sql"><span class="cap">app.gateway_event — the constraint that makes verification mandatory</span>  signature_verified   <span class="kw">boolean</span>    <span class="kw">NOT NULL</span>,
+  within_replay_window <span class="kw">boolean</span>    <span class="kw">NOT NULL</span>,
+  processing_outcome   <span class="kw">text</span>       <span class="kw">COLLATE</span> <span class="cm">"C"</span> <span class="kw">NOT NULL</span>,
+  &hellip;
+  <span class="cm">-- A webhook may only change state if it was signed AND fresh. Encoding it</span>
+  <span class="cm">-- here means an implementation that forgets one cannot record having applied</span>
+  <span class="cm">-- the event, so the failure is a rejected insert rather than a silent</span>
+  <span class="cm">-- acceptance of a forged or replayed message.</span>
+  <span class="kw">CONSTRAINT</span> gateway_event_applied_was_verified <span class="kw">CHECK</span> (
+    processing_outcome &lt;&gt; <span class="cm">'applied' OR</span> (signature_verified <span class="kw">AND</span> within_replay_window))</pre>
+
+<div class="rulebox"><div class="bt">Three mechanisms, and why the dedup table is unpartitioned</div><b>Signature verification</b> proves the message came from the gateway. <b>The replay window</b> proves it is not an old message re-sent by someone who captured it. <b>The dedup table</b> proves it has not already been processed. The third is the one that stops a double capture, and it is deliberately <span class="mono">unpartitioned</span> while the event log beside it is range-partitioned monthly. A gateway retrying across a month boundary — which happens, because retry schedules run for hours and months end at midnight — would find its provider event id in a different partition, and a partitioned unique constraint would have to include the partition key to be enforceable, which would make the uniqueness per-month and therefore useless for exactly the case it exists for. So <span class="mono">gateway_event_seen</span> is a small, narrow, unpartitioned table whose primary key is <span class="mono">(gateway, provider_event_id)</span> and means what it says forever. This is the same reasoning DM-01 §07 used for the erasure tombstone, arrived at from the opposite direction.</div>
+
+<h3>The log's months (revision 1.2)</h3>
+<p>Revision 1.1 typed two months by hand, August and September 2026, and left the rest to DM-00 §24's scheduled job — a job no document specified. From 1 October 2026 every webhook raised &ldquo;no partition of relation found for row&rdquo;: no capture could be recorded, so no order could be paid. Revision 1.2 makes every month through one function that does everything a month needs in one statement — bounds at IST midnight, the owner whoever runs the job, the key named for its partition, the application's grant and the append-only guard <span class="mono">ENABLE ALWAYS</span>. The schema calls it for August 2026 to December 2027; the job calls the same function for each later month, so the two cannot differ.</p>
+<p>The key stays <span class="mono">(recorded_at, gateway_event_id)</span>. DM-00 2.5 §11 moves a Shape B table to its producer's key where a retry must meet its first copy; here a repeated delivery is meant to be a second row — the log records every arrival, <span class="mono">duplicate_ignored</span> included — and the double capture is refused by <span class="mono">gateway_event_seen</span>, which is unpartitioned and global. The arrival instant is the fact the row records.</p>
+<div class="keep"><pre class="sql"><span class="cap">app.add_gateway_event_month — one month, complete, for the schema and the job alike</span>CREATE FUNCTION app.add_gateway_event_month(m <span class="kw">date</span>) RETURNS <span class="kw">text</span>
+LANGUAGE plpgsql AS $$
+DECLARE p <span class="kw">text</span> := <span class="cm">'gateway_event_'</span> || to_char(m, <span class="cm">'YYYY"m"MM'</span>);
+<span class="kw">BEGIN</span>
+  IF m &lt;&gt; date_trunc(<span class="cm">'month'</span>, m)::<span class="kw">date</span> THEN
+    RAISE EXCEPTION <span class="cm">'KLK.PARTITION_NOT_A_MONTH: % is not the first of a month'</span>, m
+      USING ERRCODE = <span class="cm">'22023'</span>;
+  END IF;
+  EXECUTE format(<span class="cm">'CREATE TABLE app.%I PARTITION OF app.gateway_event '</span>
+    <span class="cm">'FOR VALUES FROM (%L) TO (%L)'</span>, p,
+    m::timestamp AT TIME ZONE <span class="cm">'Asia/Kolkata'</span>,
+    (m + interval <span class="cm">'1 month'</span>)::timestamp AT TIME ZONE <span class="cm">'Asia/Kolkata'</span>);
+  EXECUTE format(<span class="cm">'ALTER TABLE app.%I OWNER TO kalakar_payment_owner'</span>, p);
+  EXECUTE format(<span class="cm">'ALTER INDEX app.%I RENAME TO %I'</span>, p || <span class="cm">'_pkey'</span>, p || <span class="cm">'_pk'</span>);
+  EXECUTE format(<span class="cm">'GRANT SELECT, INSERT ON app.%I TO kalakar_payment_app'</span>, p);
+  EXECUTE format(<span class="cm">'CREATE TRIGGER %I BEFORE UPDATE OR DELETE ON app.%I '</span>
+    <span class="cm">'FOR EACH STATEMENT EXECUTE FUNCTION app.deny_mutation()'</span>, p || <span class="cm">'_ao'</span>, p);
+  EXECUTE format(<span class="cm">'ALTER TABLE app.%I ENABLE ALWAYS TRIGGER %I'</span>, p, p || <span class="cm">'_ao'</span>);
+  RETURN p;
+END $$;
+REVOKE EXECUTE <span class="kw">ON</span> FUNCTION app.add_gateway_event_month(<span class="kw">date</span>) <span class="kw">FROM</span> PUBLIC;</pre></div>
+<pre class="sql"><span class="cap">The factory: August 2026 to December 2027</span><span class="kw">SELECT</span> app.add_gateway_event_month(m::<span class="kw">date</span>)
+  <span class="kw">FROM</span> generate_series(<span class="kw">date</span> <span class="cm">'2026-08-01'</span>, <span class="kw">date</span> <span class="cm">'2027-12-01'</span>, interval <span class="cm">'1 month'</span>) m;</pre>
+<p>Nine assertions hold it (H01–H09): a webhook today and in December 2027 is recorded; January 2028 is refused until the job makes it; the job is given a month, never a day (<span class="mono">KLK.PARTITION_NOT_A_MONTH</span>), and the application cannot call it; the job's month, made as the superuser, takes the application's webhook and refuses its owner's delete; and the eighteen months are contiguous, owned, guarded and granted. The function without its owner line turns H08 and H09 red.</p>
+
+<p class="small">The log itself records rejections as well as applications — <span class="mono">rejected_signature</span>, <span class="mono">rejected_stale</span>, <span class="mono">rejected_unknown</span> — because a rising count of signature rejections is either a rotated secret nobody deployed or somebody probing the endpoint, and both need to be visible within the hour. Verified: an unsigned webhook cannot be recorded as applied; a replayed one outside the window cannot; the same provider event id cannot be processed twice; the log cannot be rewritten.</p>
+</div>
+
+<!-- 05 -->
+<div class="sec" id="s05">
+<div class="snum">0 5</div>
+<h1>GST rates, effective-dated</h1>
+<p class="lede">D-33: handicraft rates are not uniform — decorative metalware and packaged food differ — and they change. The rate table carries validity windows, and an invoice snapshots the rate it used so a later change never rewrites an issued document.</p>
+<pre class="sql"><span class="cap">app.hsn_rate</span>  rate_bp              <span class="kw">integer</span>  <span class="kw">NOT NULL</span>,   <span class="cm">-- basis points: 5% is 500</span>
+  effective_from       <span class="kw">date</span>     <span class="kw">NOT NULL</span>,
+  effective_to         <span class="kw">date</span>     <span class="kw">NULL</span>,
+  confirmed_by_ca      <span class="kw">boolean</span>  <span class="kw">NOT NULL DEFAULT</span> <span class="kw">false</span>,
+  &hellip;
+  <span class="cm">-- DM-00 §19: one rate per HSN at any instant. Two overlapping rates would</span>
+  <span class="cm">-- make the tax on an invoice depend on which row the query happened to read.</span>
+  <span class="kw">CONSTRAINT</span> hsn_rate_no_overlap_ex <span class="kw">EXCLUDE USING gist</span> (
+    hsn_code <span class="kw">WITH</span> =, daterange(effective_from, effective_to) <span class="kw">WITH</span> &amp;&amp;)</pre>
+<p>Rates are basis points rather than decimals, consistent with D-07: a percentage stored as a decimal invites a floating-point multiplication somewhere in a tax calculation, and the residue of that is a liability that is wrong by a paisa in a filing that must reconcile exactly.</p>
+<p class="small"><span class="mono">confirmed_by_ca</span> is a column and not a comment because blueprint §15 and §27 both say the chartered accountant confirms the codes, and a rate seeded from a developer's reading of a rate schedule is a guess with legal consequences. The column makes an unconfirmed rate visible in a query rather than remembered by whoever seeded it. Verified: overlapping windows are refused; a successor rate starting where the first ends is accepted; a rate above 100% is refused.</p>
+</div>
+
+<!-- 06 -->
+<div class="sec" id="s06">
+<div class="snum">0 6</div>
+<h1>The gapless invoice register</h1>
+<p class="lede">Rule 46 of the CGST Rules requires a consecutive serial number, unique within a financial year, at most sixteen characters. Rule 53 puts credit notes on the same footing. DM-00 §21 fixes the mechanism; this section instantiates it without variation.</p>
+
+<h2>Why a PostgreSQL sequence cannot be used</h2>
+<p>A sequence consumes values outside transaction control, by design, so that concurrent inserts do not block each other. A rolled-back transaction therefore leaves a hole, and no amount of care closes it. That property is exactly right for a surrogate key and exactly wrong for a statutory serial. The counter is an ordinary row read <span class="mono">FOR UPDATE</span> inside the same transaction as the invoice insert, which serialises invoice issuance — and that is intended.</p>
+<pre class="sql"><span class="cap">Allocation — inside the invoice transaction, never before it</span><span class="kw">BEGIN</span>;
+<span class="kw">SELECT</span> next_value <span class="kw">FROM</span> app.series_counter
+ <span class="kw">WHERE</span> series = <span class="cm">'B2C'</span> <span class="kw">AND</span> financial_year = <span class="cm">'26-27'</span>
+ <span class="kw">FOR UPDATE</span>;                                <span class="cm">-- serialises issuance; intended</span>
+<span class="kw">UPDATE</span> app.series_counter <span class="kw">SET</span> next_value = next_value + 1
+ <span class="kw">WHERE</span> series = <span class="cm">'B2C'</span> <span class="kw">AND</span> financial_year = <span class="cm">'26-27'</span>;
+<span class="kw">INSERT INTO</span> app.invoice_register (&hellip;, invoice_number, &hellip;)
+<span class="kw">VALUES</span> (&hellip;, <span class="cm">'KLK/B2C/26-27/1'</span>, &hellip;);
+<span class="kw">COMMIT</span>;
+<span class="cm">-- A rollback takes the number back with it. That is the entire point.</span></pre>
+<p class="small">Verified as behaviour, not as intention: a transaction that allocated a number and rolled back left the counter unchanged. Pre-allocation is prohibited — no batching, no reserving a block, no caching the next value in application memory — because each of those reintroduces precisely the gap the design removes.</p>
+
+<h2>T-04.06 · <span class="mono">invoice_register</span></h2>
+<pre class="sql"><span class="cap">The statutory constraints</span>  <span class="cm">-- Rule 46: at most sixteen characters, and gapless within series and year.</span>
+  <span class="kw">CONSTRAINT</span> invoice_register_number_length <span class="kw">CHECK</span> (char_length(invoice_number) &lt;= 16),
+  <span class="kw">CONSTRAINT</span> invoice_register_serial_uq
+    <span class="kw">UNIQUE</span> (series, financial_year, serial_in_series),
+  <span class="cm">-- A B2B invoice without a GSTIN is not a B2B invoice; a B2C one with a GSTIN</span>
+  <span class="cm">-- is in the wrong series and will not reconcile against a GSTR filing.</span>
+  <span class="kw">CONSTRAINT</span> invoice_register_b2b_has_gstin <span class="kw">CHECK</span> (
+    (series <span class="kw">IN</span> (<span class="cm">'B2B'</span>,<span class="cm">'CN_B2B'</span>)) = (buyer_gstin <span class="kw">IS NOT NULL</span>)),
+  <span class="kw">CONSTRAINT</span> invoice_register_gstin_form <span class="kw">CHECK</span> (
+    buyer_gstin <span class="kw">IS NULL OR</span>
+    buyer_gstin ~ <span class="cm">'^[0-9]{2}[A-Z]{5}[0-9]{4}[A-Z][0-9A-Z]{3}$'</span>)</pre>
+<p>Two gapless series, B2C and B2B, with credit notes in their own two series. The sixteen-character limit is why the number format is <span class="mono">KLK/B2C/26-27/1</span> rather than a zero-padded serial: <span class="mono">KLK/B2C/26-27/</span> is already fourteen characters, leaving two. A padded six-digit serial would breach Rule 46 at the first invoice, and the constraint catches it at the first insert rather than at the first audit.</p>
+<p class="small">The register is append-only with guards on the table, so an issued invoice cannot be edited by anyone including the application role. IRN fields are present and nullable, reserved for when turnover requires e-invoicing, per blueprint §15. Verified: a duplicate serial is refused; a number over sixteen characters is refused; a B2B invoice without a GSTIN is refused; a B2C invoice carrying one is refused; an issued invoice cannot be edited.</p>
+<p><b>Revision 1.1: the buyer's purchase order.</b> DM-13 §05 records the corporate buyer's PO, and a company's accounts payable will not pay an invoice that does not quote it. Revision 1.0 had a nullable <span class="mono">po_reference</span> with no rule, so a B2B invoice could be issued without one — gapless, statutory, and unpayable. It is now <span class="mono">buyer_po_reference</span>, required exactly when the buyer is corporate and absent for a consumer; a credit note follows its invoice's kind (R08–R10). The name changes because <span class="mono">po_</span> is Payout's display prefix in DM-00 §06, and a column that reads as a payout reference on a tax document is a mistake waiting to be made (R11).</p>
+<div class="keep"><pre class="sql"><span class="cap">app.invoice_register — revision 1.1, the buyer's PO</span>  <span class="cm">-- Revision 1.1 (DM-13 §05): a corporate buyer's invoice quotes its PO, as</span>
+  <span class="cm">-- their accounts payable will not pay one that does not; a consumer's</span>
+  <span class="cm">-- carries none. The credit note follows its invoice's kind.</span>
+  <span class="kw">CONSTRAINT</span> invoice_register_po_follows_kind <span class="kw">CHECK</span> (
+    (buyer_kind = <span class="cm">'corporate'</span>) = (buyer_po_reference <span class="kw">IS NOT NULL</span>)),
+  <span class="kw">CONSTRAINT</span> invoice_register_po_form <span class="kw">CHECK</span> (
+    buyer_po_reference <span class="kw">IS NULL OR</span> char_length(buyer_po_reference) BETWEEN 1 <span class="kw">AND</span> 64),</pre></div>
+</div>
+
+<!-- 07 -->
+<div class="sec" id="s07">
+<div class="snum">0 7</div>
+<h1>The rounding, and the constraint that recomputes it</h1>
+<p class="lede">Blueprint §15 states the rounding rule and gives a worked example, with a warning: eyeballing produces the wrong answer. This section makes eyeballing impossible.</p>
+
+<p>Shop prices are tax-inclusive and set to clean whole rupees. From a gross amount the split is:</p>
+<pre class="sql"><span class="cap">The rule, and what it produces at 5% on ₹2,000</span>tax = round_half_up(gross × rate_bp ÷ (10000 + rate_bp))
+net = gross − tax                      <span class="cm">-- net absorbs the residue</span>
+
+gross 200000 paise, rate 500 bp:
+  200000 × 500 = 100,000,000
+  100,000,000 ÷ 10,500 = 9523.809…  →  round half up  →  <b>9524</b>
+  net = 200000 − 9524 = <b>190476</b>
+
+Eyeballing gives 9500 / 190500. Those also sum to 200000, and are wrong.</pre>
+
+<div class="rulebox"><div class="bt">The split summing correctly is not enough — so the schema recomputes the tax</div>A constraint asserting only <span class="mono">net + tax = gross</span> accepts the eyeballed ₹95 / ₹1,905 split, because it does sum. That was the first version written here, and the behavioural test caught it by asserting a refusal that never came. Every input to the formula is already in the row — <span class="mono">gross_minor</span>, <span class="mono">rate_bp_snapshot</span>, <span class="mono">tax_minor</span> — so the formula itself is checkable in integer arithmetic:<br><br><span class="mono">CHECK (abs(tax_minor) = (abs(gross_minor) * rate_bp_snapshot + (10000 + rate_bp_snapshot) / 2) / (10000 + rate_bp_snapshot))</span><br><br>The added half-divisor is round-half-up in integer division, and <span class="mono">abs()</span> lets a credit note check identically without a branch. The value of this is not that the application would necessarily get it wrong once — it is that the calculation now cannot drift. A refactor, a helper function reused with a tax-exclusive price, a rate change applied to the wrong column: all of them produce a rejected insert rather than an invoice with a defensible-looking but incorrect tax line, which is the kind of error that is discovered by a department rather than by a test.</div>
+
+<p class="small">Where a discount applies, the split is computed on the amount actually charged, never on the list price: a coupon reduces the taxable value and the discount comes out of platform margin, so tax follows the money. The constraint enforces this automatically, since <span class="mono">gross_minor</span> is what was charged. Account 6600 in DM-03 §03 catches the sub-rupee residue where a corporate invoice total is presented to the whole rupee — small, and it must land somewhere named rather than being absorbed silently into revenue or tax.</p>
+</div>
+
+<!-- 08 -->
+<div class="sec" id="s08">
+<div class="snum">0 8</div>
+<h1>Credit notes</h1>
+<p class="lede">D-33: corrections are credit notes in their own series, and the original invoice is untouched. Four constraints make that structural.</p>
+<pre class="sql"><span class="cap">app.invoice_register — the credit-note constraints</span>  <span class="cm">-- A credit note reverses an invoice and lives in its own series; an invoice</span>
+  <span class="cm">-- reverses nothing. Corrections are never edits.</span>
+  <span class="kw">CONSTRAINT</span> invoice_register_credit_note_reverses <span class="kw">CHECK</span> (
+    (series <span class="kw">IN</span> (<span class="cm">'CN_B2C'</span>,<span class="cm">'CN_B2B'</span>)) = (reverses_invoice_id <span class="kw">IS NOT NULL</span>)),
+  <span class="cm">-- A credit note carries negative amounts, an invoice positive ones, so the</span>
+  <span class="cm">-- register sums to the net tax position without a CASE anywhere.</span>
+  <span class="kw">CONSTRAINT</span> invoice_register_sign_follows_series <span class="kw">CHECK</span> (
+    (series <span class="kw">IN</span> (<span class="cm">'CN_B2C'</span>,<span class="cm">'CN_B2B'</span>)) = (gross_minor &lt; 0)),
+  <span class="cm">-- Every component follows the sign of the gross. Requiring tax >= 0 would</span>
+  <span class="cm">-- have made a credit note unrepresentable, and the filing would never net down.</span>
+  <span class="kw">CONSTRAINT</span> invoice_register_amounts <span class="kw">CHECK</span> (
+    gross_minor &lt;&gt; 0 <span class="kw">AND</span> net_minor &lt;&gt; 0
+    <span class="kw">AND</span> sign(tax_minor) <span class="kw">IN</span> (0, sign(gross_minor))
+    <span class="kw">AND</span> sign(net_minor) = sign(gross_minor))
+
+<span class="cm">-- One credit note per invoice: two would credit the same sale twice.</span>
+<span class="kw">CREATE UNIQUE INDEX</span> invoice_register_one_credit_note_uq
+  <span class="kw">ON</span> app.invoice_register (reverses_invoice_id) <span class="kw">WHERE</span> reverses_invoice_id <span class="kw">IS NOT NULL</span>;</pre>
+<p>Storing credit notes as negative amounts in the same table means the GSTR-1 output tax position is <span class="mono">SUM(tax_minor)</span> over a period with no branching, no separate table to remember, and no possibility of a report that adds credit notes instead of subtracting them. The third constraint above was written wrong the first time — it required <span class="mono">tax_minor &gt;= 0</span>, which made a credit note impossible to insert — and the behavioural test caught it by asserting an acceptance that did not come.</p>
+<p class="small">Verified: a credit note reversing nothing is refused; a credit note with positive amounts is refused; a negative note referencing its invoice is accepted; crediting the same invoice twice is refused.</p>
+</div>
+
+<!-- 09 -->
+<div class="sec" id="s09">
+<div class="snum">0 9</div>
+<h1>Refunds</h1>
+<pre class="sql"><span class="cap">app.refund</span>  <span class="cm">-- A completed refund must have its credit note. The original invoice is</span>
+  <span class="cm">-- never touched; the credit note references it (D-33).</span>
+  <span class="kw">CONSTRAINT</span> refund_completed_has_credit_note <span class="kw">CHECK</span> (
+    state &lt;&gt; <span class="cm">'completed' OR</span> credit_note_id <span class="kw">IS NOT NULL</span>),
+  <span class="kw">CONSTRAINT</span> refund_key_uq <span class="kw">UNIQUE</span> (idempotency_key)</pre>
+<p>The link between a refund and its credit note is mandatory at completion rather than at request, because the sequence matters: the credit note is issued when the refund is approved and its number is allocated then, and the money moves afterwards. A refund that completed without a credit note would be money returned with no statutory document, which is a GST exposure rather than a bookkeeping untidiness. Blueprint §15's posting is the mirror: reverse revenue and GST via the credit note, then Dr 2300 clear → Cr 1000.</p>
+<p class="small">Verified: a completed refund with no credit note is refused; one carrying its credit note is accepted.</p>
+</div>
+
+<!-- 10 -->
+<div class="sec" id="s10">
+<div class="snum">1 0</div>
+<h1>Settlement reconciliation</h1>
+<pre class="sql"><span class="cap">app.settlement and app.settlement_line</span>  <span class="cm">-- The arithmetic the bank statement must agree with.</span>
+  <span class="kw">CONSTRAINT</span> settlement_net_is_derived <span class="kw">CHECK</span> (
+    net_minor = gross_minor - fee_minor - tax_on_fee_minor),
+  <span class="cm">-- A reconciled settlement with an unexplained variance is not reconciled.</span>
+  <span class="kw">CONSTRAINT</span> settlement_reconciled_is_clean <span class="kw">CHECK</span> (
+    state &lt;&gt; <span class="cm">'reconciled' OR</span> (variance_minor = 0 <span class="kw">AND</span> reconciled_at <span class="kw">IS NOT NULL</span>)),
+
+  <span class="cm">-- A settlement line is either a capture or a refund, never both and never</span>
+  <span class="cm">-- neither: an unattributed line is money the books cannot explain.</span>
+  <span class="kw">CONSTRAINT</span> settlement_line_exactly_one_side <span class="kw">CHECK</span> (
+    (payment_intent_id <span class="kw">IS NOT NULL</span>) &lt;&gt; (refund_id <span class="kw">IS NOT NULL</span>)),
+  <span class="kw">CONSTRAINT</span> settlement_line_unmatched_has_reason <span class="kw">CHECK</span> (
+    matched <span class="kw">OR</span> mismatch_reason_code <span class="kw">IS NOT NULL</span>)</pre>
+<p>Settlement is where the gateway's version of events meets the platform's, and the two disagree regularly — a capture the gateway holds for review, a refund netted against a different day's batch, a fee schedule change nobody was told about. The design decision is that a <b>variance is allowed to exist but not to be called reconciled</b>. A settlement sits in <span class="mono">reported</span> or <span class="mono">disputed</span> with its variance visible until someone explains it; only a clean match may move to <span class="mono">reconciled</span>.</p>
+<p class="small">This is what makes DM-03 §07's reserve funding trustworthy: the reserve is funded from settled money, and &ldquo;settled&rdquo; means a settlement whose lines all matched. Verified: a settlement whose net is not gross minus fees is refused; reconciling with an unexplained variance is refused; a line that is both a capture and a refund is refused; an unattributed line is refused; an unmatched line with no reason is refused.</p>
+</div>
+
+<!-- 11 -->
+<div class="sec" id="s11">
+<div class="snum">1 1</div>
+<h1>Events published, and the outbox</h1>
+<table class="t">
+<tr><th style="width:38mm">Event</th><th style="width:40mm">Consumers</th><th>Payload</th></tr>
+<tr><td class="k">PaymentCaptured</td><td>SVC-13 Ledger, SVC-09 Order, SVC-19 Campaign, SVC-14 Corporate, ENG-01, ENG-02</td><td>Intent reference, order, gross. Triggers Dr 1100 · Cr 2400 and the payout obligation.</td></tr>
+<tr><td class="k">PaymentFailed</td><td>SVC-09, SVC-15 Notification, SVC-19, ENG-01</td><td>Failure class, never the gateway's raw error string, which routinely contains card metadata.</td></tr>
+<tr><td class="k">InvoiceIssued</td><td>SVC-13, SVC-09, SVC-15</td><td>Invoice number, tax, net, rate snapshot. <b>Not the PDF</b> — the document is rendered on demand from the register.</td></tr>
+<tr><td class="k">CreditNoteIssued</td><td>SVC-13</td><td>Note number and the invoice it reverses.</td></tr>
+<tr><td class="k">RefundCompleted</td><td>SVC-13, SVC-09, SVC-15, ENG-01, ENG-06</td><td>Amount and credit note reference.</td></tr>
+<tr><td class="k">SettlementReconciled</td><td>SVC-13</td><td>Gross, fee, net. The event that funds the reserve (D-32).</td></tr>
+</table>
+<p class="small">Consumers as DM-18 §13 settles them (revision 1.1). Revision 1.0 named Order as "SVC-12", which is Hub Operations; Order is SVC-09. Campaign, Corporate and the order and corporate engines consume the capture; Campaign and ENG-01 the failure; ENG-01 and ENG-06 the refund. SVC-18 is gone from the capture and the credit note, because Audit reads <span class="mono">AuditRecorded</span> alone (DM-17 §03). Every event is keyed by the intent's <span class="mono">pay_</span> display ID.</p>
+<p class="small">No event carries a card number, a UPI handle, a gateway token or a signature. The buyer's identity travels as a vault token or not at all. The topic CHECK holds the single-writer rule inside the transaction, and <b>revision 1.1 opens it by exactly one event</b>: blueprint 1.1 and DM-00 2.2 §15 have every service write its own <span class="mono">AuditRecorded</span>, and revision 1.0's closed rule refused it — so a refund approval could not be audited. The audit topic is admitted for that event alone, on an <span class="mono">audit_</span> display ID (R05); a payment event on the audit topic and an audit event on the payment topic are refused by name (R06, R07).</p>
+<div class="keep"><pre class="sql"><span class="cap">app.outbox — revision 1.1, the audit exception</span>  <span class="cm">-- Its own topic, and the audit topic for AuditRecorded alone (DM-00 2.2</span>
+  <span class="cm">-- §15): the closed rule refused the one event every service must write.</span>
+  <span class="kw">CONSTRAINT</span> outbox_topic <span class="kw">CHECK</span> (
+    topic = <span class="cm">'kalakar.money.payment.v1'</span>
+    <span class="kw">OR</span> (topic = <span class="cm">'kalakar.platform.audit.v1'</span>
+        <span class="kw">AND</span> event_type = <span class="cm">'AuditRecorded'</span> <span class="kw">AND</span> aggregate_type = <span class="cm">'audit_record'</span>
+        <span class="kw">AND</span> aggregate_id ~ <span class="cm">'^audit_[0-7][0-9A-HJKMNP-TV-Z]{25}$'</span>)),
+  <span class="kw">CONSTRAINT</span> outbox_event_type <span class="kw">CHECK</span> (
+    topic &lt;&gt; <span class="cm">'kalakar.money.payment.v1'</span> <span class="kw">OR</span> event_type <span class="kw">IN</span> (
+    <span class="cm">'PaymentCaptured'</span>,<span class="cm">'PaymentFailed'</span>,<span class="cm">'RefundCompleted'</span>,
+    <span class="cm">'InvoiceIssued'</span>,<span class="cm">'CreditNoteIssued'</span>,<span class="cm">'SettlementReconciled'</span>)),</pre></div>
+<div class="rulebox"><div class="bt">Revision 1.1 · the dedup table that did not deduplicate</div>Revision 1.0 instantiated DM-00 §15 as it then stood: partitioned by <span class="mono">processed_at</span>, a <span class="mono">clock_timestamp()</span> default the partition rule forces into the primary key, so a redelivered event carried a new value, never conflicted, and was applied twice — an order cancellation acted on twice. The gateway's own webhooks were never at risk: they dedup through <span class="mono">gateway_event_seen</span>, unpartitioned, which is why §04 got this right and §11 did not. DM-00 1.6 partitions by the event's UUIDv7 time, so a redelivery lands on its first copy: the key is the pair, a non-v7 event is refused, and seventeen monthly partitions from August 2026 are bounded by <span class="mono">app.uuidv7_floor</span> of IST midnight, each key renamed and each guarded in the loop that makes it (R01–R04, R12, R14).</div>
+<div class="keep"><pre class="sql"><span class="cap">app.processed_event — DM-00 1.6: partitioned by the event, not the clock</span>CREATE TABLE app.processed_event (
+  consumer_group       <span class="kw">text</span>     <span class="kw">COLLATE</span> <span class="cm">"C"</span> <span class="kw">NOT NULL</span>,
+  event_id             uuid     <span class="kw">NOT NULL</span>,
+  event_type           <span class="kw">text</span>     <span class="kw">COLLATE</span> <span class="cm">"C"</span> <span class="kw">NOT NULL</span>,
+  source_topic         <span class="kw">text</span>     <span class="kw">COLLATE</span> <span class="cm">"C"</span> <span class="kw">NOT NULL</span>,
+  processed_at         timestamptz <span class="kw">NOT NULL DEFAULT</span> clock_timestamp(),
+  <span class="kw">CONSTRAINT</span> processed_event_pk PRIMARY KEY (consumer_group, event_id),
+  <span class="kw">CONSTRAINT</span> processed_event_uuidv7 <span class="kw">CHECK</span> (substr(event_id::<span class="kw">text</span>, 15, 1) = <span class="cm">'7'</span>)
+) PARTITION BY RANGE (event_id);</pre></div>
+</div>
+
+<!-- 12 -->
+<div class="sec" id="s12">
+<div class="snum">1 2</div>
+<h1>Access control, migration, volume and failure modes</h1>
+<p>The application role holds <span class="mono">SELECT</span> only on <span class="mono">hsn_rate</span> — a service that could rewrite a GST rate could change the tax on every future invoice — and no <span class="mono">UPDATE</span> or <span class="mono">DELETE</span> on the invoice register, its lines, or the gateway event log.</p>
+<p><b>Migration order:</b> <b>1</b> roles, schema, <span class="mono">SET ROLE</span>, <span class="mono">btree_gist</span>, <span class="mono">deny_mutation()</span> · <b>2</b> <span class="mono">hsn_rate</span> and its exclusion constraint · <b>3</b> <span class="mono">payment_intent</span> · <b>4</b> <span class="mono">gateway_event</span> with partitions and guards, then <span class="mono">gateway_event_seen</span> · <b>5</b> <span class="mono">series_counter</span> seeded per series per financial year · <b>6</b> <span class="mono">invoice_register</span>, <span class="mono">invoice_line</span> · <b>7</b> <span class="mono">refund</span>, which references both an intent and a credit note · <b>8</b> <span class="mono">settlement</span>, <span class="mono">settlement_line</span> · <b>9</b> <span class="mono">outbox</span>, then <span class="mono">uuidv7_floor</span> and <span class="mono">processed_event</span> with seventeen monthly partitions, keys renamed and guarded in the loop. Since revision 1.1 the two <span class="mono">gateway_event</span> partitions' keys are renamed in step 4 as well: revision 1.0 left PostgreSQL's <span class="mono">_pkey</span> on all four partitions, and Gate 4 as DM-00 2.3 states it names them (R13).</p>
+<p class="small">The counter must be seeded for every series at the start of each financial year — 1 April IST per DM-00 §07 — and that seeding is a migration rather than a job, because a missing counter row on 1 April stops all invoicing and a job that failed silently at 00:05 would not be noticed until the first sale.</p>
+
+<table class="t">
+<tr><th style="width:32mm">Failure</th><th style="width:32mm">Looks like</th><th>Design response</th></tr>
+<tr><td><b>Double capture</b></td><td>A buyer charged twice.</td><td>Dedup on the provider event id, unpartitioned so it holds across months; plus the over-capture arithmetic as a second net (§03, §04).</td></tr>
+<tr><td><b>Forged webhook</b></td><td>A payment recorded that never happened.</td><td>The applied-was-verified constraint means an unsigned or stale event cannot be recorded as applied at all.</td></tr>
+<tr><td><b>Gap in the invoice series</b></td><td>A Rule 46 breach found at audit.</td><td>Counter read <span class="mono">FOR UPDATE</span> inside the invoice transaction; rollback returns the number (§06). Verified behaviourally.</td></tr>
+<tr><td><b>Wrong tax on an invoice</b></td><td>An under- or over-declared liability.</td><td>The formula is recomputed as a constraint (§07), and the rate is snapshotted so a later change cannot rewrite history.</td></tr>
+<tr><td><b>Redelivered event</b></td><td>A cancellation or return acted on twice.</td><td>Suppressed: the dedup row conflicts and the handler does nothing (§11). Revision 1.0 applied it twice.</td></tr>
+<tr><td><b>Corporate invoice with no PO</b></td><td>An invoice the buyer's accounts payable returns unpaid.</td><td><span class="mono">invoice_register_po_follows_kind</span> refuses it at issue (§06). Revision 1.1.</td></tr>
+<tr><td><b>Gateway outage</b></td><td>Checkout fails.</td><td>Contained by design — browsing, the artisan app and hub operations are unaffected (§01). Intents in <span class="mono">pending</span> are reconciled against the gateway's status endpoint rather than assumed failed.</td></tr>
+</table>
+<p class="small"><b>Volume:</b> <span class="mono">payment_intent</span> tracks orders at 10<sup>6</sup> a year; <span class="mono">gateway_event</span> runs three to six times that because gateways send many status transitions per payment, which is why it is the one Shape B table here; <span class="mono">invoice_register</span> matches captured orders and is small enough to scan whole for a monthly filing.</p>
+</div>
+
+<!-- 13 -->
+<div class="sec" id="s13">
+<div class="snum">1 3</div>
+<h1>Open items carried forward</h1>
+<table class="t tight">
+<tr><th style="width:8mm">#</th><th style="width:38mm">Item</th><th style="width:24mm">Resolved by</th><th>Detail</th></tr>
+<tr><td class="c">1</td><td><b>The invoice trigger, and the HSN codes</b></td><td>Chartered accountant</td><td>Blueprint §15 says plainly: confirm the treatment and the exact invoice trigger with the CA before the first sale. This document implements liability-follows-the-invoice with the invoice issued at dispatch, which is what §15 describes — but the trigger point determines which month a liability falls in, and the HSN codes determine the rate. Both are the CA's, and both are load-bearing. This is the same conversation as DM-01 open item 1 and DM-00 open item 3: one meeting, several answers.</td></tr>
+<tr><td class="c">2</td><td><b>Place of supply</b></td><td>Chartered accountant, then a DM-04 revision</td><td><span class="mono">place_of_supply</span> is a column and is not yet constrained to a state-code list, because the CGST/SGST versus IGST split depends on it and the rule for a consumer with no registered address is a question this document should not answer from first principles.</td></tr>
+<tr><td class="c">3</td><td><b>E-invoicing threshold</b></td><td>Turnover, then a migration</td><td>IRN fields are reserved and nullable per blueprint §15. What is not settled is the trigger: at what turnover the platform must register, and whether B2C is in scope. Reserved fields cost nothing; discovering the requirement retroactively costs a schema change during a filing period.</td></tr>
+</table>
+
+<h2>What DM-04 has settled</h2>
+<p>Payment intents with capture arithmetic that refuses an over-capture and a failure taxonomy that separates the buyer's problem from the platform's; webhook processing where signature verification and the replay window are constraints rather than code paths, and where dedup is unpartitioned so it holds across a month boundary; GST rates effective-dated per HSN with non-overlapping windows; the invoice register, gapless by a counter read inside the transaction and proven so behaviourally, immutable once issued, with Rule 46's sixteen characters enforced; the rounding formula recomputed as a constraint rather than trusted; credit notes as negative rows in the same register so a filing nets without branching; refunds tied to their credit note at completion; and settlement reconciliation where a variance may exist but may not be called reconciled.</p>
+<p>Every DDL block was executed against PostgreSQL 16.14, and in revisions 1.1 and 1.2 against 16.15, where sixty-four behavioural assertions prove the constraints refuse what they claim to refuse — including two that caught real defects in this document's own first draft.</p>
+<h2>Amendment record — revision 1.1</h2>
+<p>The errata raised against this document, from DM-00 1.6 and 2.2–2.3, DM-13, DM-17 and DM-18. Revision 1.0's suite was first run unchanged against the revised schema and passed; then one or more assertions per change, each shown failing against 1.0's files and passing against 1.1's.</p>
+<table class="t tight">
+<tr><th style="width:9mm">#</th><th style="width:24mm">Section</th><th>Change</th><th style="width:34mm">Source · proof</th></tr>
+<tr><td class="c">1</td><td class="k">§11</td><td><span class="mono">processed_event</span> in DM-00 1.6's form, seventeen partitions named and guarded.</td><td>DM-00 1.6 §15 · R01–R04, R12, R14</td></tr>
+<tr><td class="c">2</td><td class="k">§11</td><td>The outbox admits <span class="mono">AuditRecorded</span> on the audit topic, and nothing else there.</td><td>DM-00 2.2 §15 · R05–R07</td></tr>
+<tr><td class="c">3</td><td class="k">§06</td><td><span class="mono">po_reference</span> becomes <span class="mono">buyer_po_reference</span>, required on a corporate invoice and absent on a consumer's.</td><td>DM-13 §05 · R08–R11</td></tr>
+<tr><td class="c">4</td><td class="k">§11</td><td>Consumer lists: "SVC-12 Order" is SVC-09; + SVC-19, SVC-14, ENG-01, ENG-02, ENG-06 where they consume; − SVC-18 on two.</td><td>DM-18 §13, §15</td></tr>
+<tr><td class="c">5</td><td class="k">§04 · §12</td><td>The <span class="mono">gateway_event</span> partitions' keys renamed; Gate 4 widened.</td><td>DM-00 2.3 §11 · R13</td></tr>
+</table>
+<p class="small"><b>What the old suite showed.</b> Revision 1.0 reported fifty-three assertions; its file holds forty-one, and all forty-one pass, against 1.0's schema and unchanged against 1.1's — no fixture had to change, because every corporate invoice in it already quoted a PO and no consumer invoice did. Revision 1.1's suite is fifty-five: the forty-one and R01–R14. Its refusals pass only when the named rule refused. Against 1.0's schema twelve fail; R06 and R07, which hold the topic rule where it already was, pass on both. A list of errata had placed DM-04 among the outboxes that would only need to confirm the audit exception; it did not have it.</p>
+
+
+<h2>Amendment record — revision 1.2</h2>
+<p>Raised by the horizon check that executed every shipped schema and read each range-partitioned table's last bound from the catalogue: this log's last month was September 2026.</p>
+<table class="t tight">
+<tr><th style="width:9mm">#</th><th style="width:24mm">Section</th><th>Change</th><th style="width:34mm">Source · proof</th></tr>
+<tr><td class="c">1</td><td class="k">§04</td><td><span class="mono">add_gateway_event_month</span>: August 2026 to December 2027 at build, each month owned, keyed, granted and guarded in one statement; the job calls it for each later month. The key is unchanged, and §04 says why.</td><td>DM-00 §24 · H01–H09</td></tr>
+<tr><td class="c">2</td><td class="k">§13</td><td>Revision 1.1's record no longer cites a working note for its errata.</td><td>—</td></tr>
+</table>
+<p class="small"><b>What the old suite showed.</b> Revision 1.1's fifty-five pass unchanged on the revised schema — no departure. Revision 1.2's suite is sixty-four: the fifty-five and H01–H09. Against 1.1's schema eight of the nine fail; H03, January 2028's refusal, passes on both, because neither has that month.</p>
+<div class="box"><div class="bt">After this revision</div>DM-04's errata are closed. What remains waits on the chartered accountant and on turnover — the invoice trigger and HSN codes, place of supply, and the e-invoicing threshold (items 1–3).</div>
+</div>
+</body></html>

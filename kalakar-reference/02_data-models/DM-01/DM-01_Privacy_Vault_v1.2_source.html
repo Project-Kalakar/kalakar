@@ -1,0 +1,1317 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>Kalakar — DM-01 Privacy Vault</title>
+<style>
+@page {
+  size: A4;
+  margin: 17mm 15mm 19mm 15mm;
+  @bottom-left { content: "KALAKAR · DM-01 PRIVACY VAULT"; font-family: 'DejaVu Sans'; font-size: 6.4pt; color: #8a8177; letter-spacing: 0.06em; }
+  @bottom-right { content: "Page " counter(page) " of " counter(pages); font-family: 'DejaVu Sans'; font-size: 6.4pt; color: #8a8177; }
+}
+@page cover { margin: 0; @bottom-left { content: none; } @bottom-right { content: none; } }
+* { box-sizing: border-box; }
+html, body { margin: 0; padding: 0; }
+body { font-family: 'DejaVu Sans', sans-serif; font-size: 8.6pt; line-height: 1.42; color: #211d18; }
+p { margin: 0 0 5.5pt 0; text-align: justify; }
+strong { font-weight: bold; }
+em { font-style: italic; }
+code, .mono { font-family: 'DejaVu Sans Mono', monospace; font-size: 7.6pt; }
+a { color: inherit; text-decoration: none; }
+
+/* Cover */
+.cover { page: cover; width: 210mm; height: 296mm; background: #201a14; color: #f3ede4; padding: 26mm 22mm; position: relative; }
+.cover .brand { font-size: 30pt; letter-spacing: 0.30em; font-weight: bold; margin-bottom: 3mm; }
+.cover .rule { height: 1.2pt; background: #a6431f; width: 42mm; margin: 6mm 0 10mm 0; }
+.cover h1 { font-size: 34pt; line-height: 1.12; margin: 0 0 8mm 0; font-weight: bold; }
+.cover .sub { font-size: 10.5pt; color: #cfc4b4; max-width: 130mm; line-height: 1.5; }
+.cover .meta { position: absolute; bottom: 24mm; left: 22mm; right: 22mm; }
+.cover .meta table { width: 100%; border-collapse: collapse; }
+.cover .meta td { border-top: 0.5pt solid #4a4036; padding: 3.4mm 2mm 0 0; font-size: 7.4pt; color: #cfc4b4; vertical-align: top; }
+.cover .meta .k { color: #9c9184; font-size: 6.4pt; letter-spacing: 0.14em; }
+.cover .stats { margin-top: 10mm; font-size: 9pt; color: #e8dfd2; letter-spacing: 0.02em; }
+
+/* Sections */
+.sec { page-break-before: always; }
+.snum { display: inline-block; font-size: 8pt; color: #a6431f; font-weight: bold; letter-spacing: 0.22em; margin-bottom: 1.5mm; }
+h1 { font-size: 17pt; margin: 0 0 2.5mm 0; line-height: 1.15; }
+.lede { font-size: 9.6pt; color: #5d564d; margin: 0 0 5mm 0; max-width: 165mm; line-height: 1.45; }
+h2 { font-size: 10.6pt; margin: 6.5mm 0 2.2mm 0; }
+h3 { font-size: 9pt; margin: 4.5mm 0 1.6mm 0; }
+.small { font-size: 7.4pt; color: #6d6558; }
+
+/* Tables */
+table.t { width: 100%; border-collapse: collapse; table-layout: fixed; word-wrap: break-word; margin: 2.5mm 0 4mm 0; page-break-inside: auto; }
+table.t th { background: #efe9df; font-size: 6.6pt; letter-spacing: 0.10em; text-align: left; padding: 1.9mm 2.2mm; border: 0.5pt solid #d5cdc0; text-transform: uppercase; color: #4c4437; }
+table.t td { font-size: 8.1pt; padding: 1.9mm 2.2mm; border: 0.5pt solid #d9d2c6; vertical-align: top; }
+table.t tr { page-break-inside: avoid; }
+table.t td.k { font-family: 'DejaVu Sans Mono', monospace; font-size: 7.3pt; white-space: nowrap; }
+table.t td.c { text-align: center; }
+.tight td { padding: 1.4mm 2mm; font-size: 7.8pt; }
+
+/* Callouts and boxes */
+.box { border: 0.6pt solid #d5cdc0; background: #faf7f1; padding: 3mm 3.5mm; margin: 3mm 0 4mm 0; page-break-inside: avoid; }
+.box .bt { font-size: 7pt; letter-spacing: 0.14em; color: #a6431f; font-weight: bold; text-transform: uppercase; margin-bottom: 1.2mm; }
+.rulebox { border-left: 2.2pt solid #a6431f; background: #f8f2ea; padding: 2.8mm 3.5mm; margin: 3mm 0 4mm 0; page-break-inside: avoid; }
+.rulebox .bt { font-size: 7pt; letter-spacing: 0.14em; color: #a6431f; font-weight: bold; text-transform: uppercase; margin-bottom: 1mm; }
+
+/* Figures */
+.fig { border: 0.6pt solid #d5cdc0; padding: 3mm; margin: 3mm 0 1.5mm 0; page-break-inside: avoid; background: #ffffff; }
+.figcap { font-size: 7pt; color: #6d6558; margin: 0 0 4mm 0; font-style: italic; }
+
+/* Service pages */
+.svc { border: 0.6pt solid #d5cdc0; margin: 0 0 3.5mm 0; page-break-inside: avoid; }
+.svc .hd { background: #efe9df; padding: 2mm 3mm; }
+.svc .hd .id { font-family: 'DejaVu Sans Mono', monospace; font-size: 7.6pt; color: #a6431f; font-weight: bold; }
+.svc .hd .nm { font-size: 10pt; font-weight: bold; margin-left: 2mm; }
+.svc .hd .dom { float: right; font-size: 6.4pt; letter-spacing: 0.14em; color: #6d6558; text-transform: uppercase; padding-top: 1mm; }
+.svc .bd { padding: 2.4mm 3mm; }
+.svc .row { margin-bottom: 1.6mm; }
+.svc .lbl { display: inline-block; width: 22mm; font-size: 6.4pt; letter-spacing: 0.12em; color: #a6431f; font-weight: bold; text-transform: uppercase; vertical-align: top; }
+.svc .val { display: inline-block; width: 150mm; font-size: 8pt; vertical-align: top; }
+
+/* Flow tables */
+table.flow { width: 100%; border-collapse: separate; border-spacing: 1.6mm 1.2mm; margin: 1mm 0 1mm 0; }
+table.flow th { font-size: 6.6pt; letter-spacing: 0.12em; text-transform: uppercase; color: #4c4437; border-bottom: 1pt solid #a6431f; padding: 0 0 1mm 0; text-align: center; width: 25%; }
+table.flow td { vertical-align: top; padding: 0; }
+.step { border: 0.6pt solid #cfc7ba; background: #faf7f1; padding: 1.7mm 2mm; text-align: center; page-break-inside: avoid; }
+.step .st { font-size: 7.7pt; font-weight: bold; line-height: 1.2; }
+.step .sd { font-size: 6.7pt; color: #6d6558; line-height: 1.25; margin-top: 0.6mm; }
+.step.hot { border-color: #a6431f; background: #f6e9df; }
+.flowwrap { page-break-inside: avoid; }
+
+/* State chains */
+.chain { font-family: 'DejaVu Sans Mono', monospace; font-size: 7.4pt; background: #faf7f1; border: 0.6pt solid #d5cdc0; padding: 2.6mm 3mm; margin: 2mm 0 3mm 0; line-height: 1.7; page-break-inside: avoid; }
+.chain b { color: #a6431f; }
+
+ul.ls { margin: 1.5mm 0 4mm 0; padding-left: 4.5mm; }
+ul.ls li { margin-bottom: 1.4mm; text-align: justify; }
+
+/* TOC */
+.toc td { border: none !important; padding: 1.15mm 1mm !important; font-size: 8.6pt; }
+.toc .n { font-family: 'DejaVu Sans Mono', monospace; color: #a6431f; width: 9mm; font-weight: bold; }
+.toc .pg { text-align: right; font-family: 'DejaVu Sans Mono', monospace; color: #6d6558; width: 10mm; }
+.toc .pg a::after { content: target-counter(attr(href), page); }
+.keep { page-break-inside: avoid; }
+
+
+pre.sql { font-family:'DejaVu Sans Mono', monospace; font-size:6.95pt; line-height:1.43;
+  background:#faf7f1; border:0.6pt solid #d5cdc0; padding:2.2mm 3mm 2.4mm 3mm;
+  margin:1.8mm 0 3mm 0; white-space:pre-wrap; color:#211d18; orphans:4; widows:4; }
+pre.sql .kw  { color:#a6431f; }
+pre.sql .cm  { color:#8a8177; font-style:italic; }
+pre.sql .cap { display:block; font-family:'DejaVu Sans'; font-size:6.4pt; letter-spacing:0.13em;
+  text-transform:uppercase; color:#a6431f; font-weight:bold; margin-bottom:1.6mm; }
+h2 { margin: 5.4mm 0 2mm 0; break-after: avoid; page-break-after: avoid; }
+h3 { font-size: 9pt; margin: 4mm 0 1.5mm 0; break-after: avoid; page-break-after: avoid; }
+.figcap { break-before: avoid; page-break-before: avoid; }
+
+</style><div class="cover">
+  <div class="brand">KALAKAR</div>
+  <div style="font-size:7.6pt; letter-spacing:0.30em; color:#b8ac9c;">HANDMADE OBJECTS FROM INDIA'S CRAFT TRADITIONS</div>
+  <div class="rule"></div>
+  <h1>Privacy<br>Vault</h1>
+  <div class="sub">SVC-20. The token store, the encryption keys and their KMS wrapping, the consent registry, the rights request and its erasure tombstones, the blind-index registers, and the retention schedule bindings. It is the first service document because almost every table in the seventeen that follow holds one of its tokens, and a token column cannot be specified before the thing it references.</div>
+  <div class="stats">17 sections &nbsp;·&nbsp; 22 tables &nbsp;·&nbsp; 5 events published &nbsp;·&nbsp; every DDL block executed against PostgreSQL&nbsp;16 &nbsp;·&nbsp; 92 behavioural assertions, all passing</div>
+  <div style="margin-top:3mm; font-size:7.4pt; color:#b8ac9c; letter-spacing:0.02em;">Revision 1.2 — the detokenisation log&rsquo;s months made to December 2027 by one function the scheduled job also calls (since 1&nbsp;October 2026 no value could be read, so no message could be sent), and DM-00&nbsp;2.5 §14&rsquo;s <span class="mono">pseudonymous</span> class: its seed, its one key per principal, the <span class="mono">_pid</span> derivation and its sixteen-byte form, and no token ever encrypted under it. Revision 1.1&rsquo;s errata stand. Recorded in §17.</div>
+  <div class="meta">
+    <table>
+      <tr>
+        <td style="width:25%"><div class="k">DOCUMENT</div>DM-01 · Privacy Vault</td>
+        <td style="width:25%"><div class="k">STATUS</div>Final — locked for build · v1.2</td>
+        <td style="width:25%"><div class="k">DATE</div>August 2026 · rev. 1.2, November 2026</td>
+        <td style="width:25%"><div class="k">CLASSIFICATION</div>Internal — confidential</td>
+      </tr>
+      <tr>
+        <td colspan="4"><div class="k">GOVERNED BY</div>System Blueprint revision 1.1 — the authority. DM-00 Foundations &amp; Conventions revision 2.5 — the conventions, with 1.6's <span class="mono">processed_event</span>, 2.2's outbox audit exception, 2.3's Gate&nbsp;4, 2.4's <span class="mono">principal_</span> prefix and 2.5's <span class="mono">_pid</span> (§14). DM-18 §13 for every consumer list and key. Where this document appears to state something either states differently, they govern and the discrepancy is a defect here, to be raised rather than worked around.</td>
+      </tr>
+    </table>
+  </div>
+</div>
+
+<!-- ============ CONTENTS ============ -->
+<div class="sec" id="toc">
+<div class="snum">0 0</div>
+<h1>Contents</h1>
+<p class="lede">Seventeen sections. Sections 01–03 fix what the vault is and what every other service sees of it; 04–07 specify the token store, the key hierarchy and the crypto-shred that makes erasure real; 08–10 specify consent, rights requests and the detokenisation gate; 11–13 specify the blind-index registers, the retention clocks and the event surface; 14–17 close on access control, migration order, the grain and volume of every table, and what remains open.</p>
+<table class="t toc">
+<tr><td class="n">01</td><td>Purpose, position and what SVC-20 is not</td><td class="pg"><a href="#s01"></a></td></tr>
+<tr><td class="n">02</td><td>The vault contract — what the other seventeen see</td><td class="pg"><a href="#s02"></a></td></tr>
+<tr><td class="n">03</td><td>Principals, and the person who is two people</td><td class="pg"><a href="#s03"></a></td></tr>
+<tr><td class="n">04</td><td>The key hierarchy, and why one key per person fails</td><td class="pg"><a href="#s04"></a></td></tr>
+<tr><td class="n">05</td><td>The token store</td><td class="pg"><a href="#s05"></a></td></tr>
+<tr><td class="n">06</td><td>Token classes, retention classes and service grants</td><td class="pg"><a href="#s06"></a></td></tr>
+<tr><td class="n">07</td><td>Crypto-shredding, tombstones and the restore replay</td><td class="pg"><a href="#s07"></a></td></tr>
+<tr><td class="n">08</td><td>The consent registry</td><td class="pg"><a href="#s08"></a></td></tr>
+<tr><td class="n">09</td><td>Rights requests — one entity, one machine, one clock</td><td class="pg"><a href="#s09"></a></td></tr>
+<tr><td class="n">10</td><td>Detokenisation, and the gate around it</td><td class="pg"><a href="#s10"></a></td></tr>
+<tr><td class="n">11</td><td>Blind indexes — pepper, normaliser, rotation</td><td class="pg"><a href="#s11"></a></td></tr>
+<tr><td class="n">12</td><td>Retention bindings and the statutory clock</td><td class="pg"><a href="#s12"></a></td></tr>
+<tr><td class="n">13</td><td>Events published, and the outbox</td><td class="pg"><a href="#s13"></a></td></tr>
+<tr><td class="n">14</td><td>Access control, isolation and lock ordering</td><td class="pg"><a href="#s14"></a></td></tr>
+<tr><td class="n">15</td><td>Migration order, seed data and synthetic data</td><td class="pg"><a href="#s15"></a></td></tr>
+<tr><td class="n">16</td><td>Grain, volume and failure modes</td><td class="pg"><a href="#s15a"></a></td></tr>
+<tr><td class="n">17</td><td>Open items carried forward</td><td class="pg"><a href="#s16"></a></td></tr>
+</table>
+
+<h2>The table register</h2>
+<p>Twenty-two tables in <span class="mono">kalakar_vault</span>. Every one appears in the shape register of DM-00 §11 or is explicitly mutable; there is no third category.</p>
+<table class="t tight">
+<tr><th style="width:16mm">Ref</th><th style="width:44mm">Table</th><th style="width:30mm">Shape</th><th style="width:14mm">§</th><th>What it is</th></tr>
+<tr><td class="k">T-01.01</td><td class="k">principal</td><td>Mutable</td><td class="c">03</td><td>One row per data principal the vault holds anything for</td></tr>
+<tr><td class="k">T-01.02</td><td class="k">token_class</td><td>Reference</td><td class="c">06</td><td>What kinds of value may be tokenised, and how each normalises</td></tr>
+<tr><td class="k">T-01.03</td><td class="k">retention_class</td><td>Reference</td><td class="c">06</td><td>Five classes on four clocks, their floors and their statutory basis</td></tr>
+<tr><td class="k">T-01.04</td><td class="k">service_token_grant</td><td>Reference</td><td class="c">06</td><td>Which service or engine may issue which class under which clock</td></tr>
+<tr><td class="k">T-01.05</td><td class="k">cmk_register</td><td>Mutable</td><td class="c">04</td><td>The KMS customer master keys, one per class per vintage</td></tr>
+<tr><td class="k">T-01.06</td><td class="k">principal_dek</td><td>Mutable</td><td class="c">04</td><td>One data-encryption key per principal per retention class</td></tr>
+<tr><td class="k">T-01.07</td><td class="k">token_mapping</td><td>Shape A · hash on <span class="mono">token</span></td><td class="c">05</td><td>Token to ciphertext, versioned so correction keeps its history</td></tr>
+<tr><td class="k">T-01.08</td><td class="k">consent_notice</td><td>Mutable · effective-dated</td><td class="c">08</td><td>The exact words shown, versioned per purpose per locale</td></tr>
+<tr><td class="k">T-01.09</td><td class="k">consent_purpose</td><td>Reference</td><td class="c">08</td><td>What may be consented to, and what may not be refused</td></tr>
+<tr><td class="k">T-01.10</td><td class="k">consent_record</td><td>Shape A · hash on <span class="mono">principal_id</span></td><td class="c">08</td><td>The hash-chained decision history, per principal</td></tr>
+<tr><td class="k">T-01.11</td><td class="k">rights_request</td><td>Mutable · state machine</td><td class="c">09</td><td>Access, correction and erasure — one entity, one clock</td></tr>
+<tr><td class="k">T-01.12</td><td class="k">rights_request_scope</td><td>Mutable</td><td class="c">09</td><td>Per-class disposition, including the dated carve-outs</td></tr>
+<tr><td class="k">T-01.13</td><td class="k">dsar_export_artifact</td><td>Mutable · state machine</td><td class="c">09</td><td>The assembled export and its expiring download window</td></tr>
+<tr><td class="k">T-01.14</td><td class="k">erasure_tombstone</td><td>Append-only · unpartitioned</td><td class="c">07</td><td>The permanent record that a key was destroyed</td></tr>
+<tr><td class="k">T-01.15</td><td class="k">detokenisation_log</td><td>Shape B · monthly range</td><td class="c">10</td><td>Every call, its outcome and what permitted it</td></tr>
+<tr><td class="k">T-01.16</td><td class="k">detokenisation_budget</td><td>Mutable</td><td class="c">10</td><td>Per-actor rate windows and the bulk ceiling</td></tr>
+<tr><td class="k">T-01.17</td><td class="k">pepper_register</td><td>Mutable · state machine</td><td class="c">11</td><td>The HMAC peppers and their lifecycle</td></tr>
+<tr><td class="k">T-01.18</td><td class="k">normaliser_register</td><td>Mutable · versioned</td><td class="c">11</td><td>The one implementation of each normaliser, pinned by hash</td></tr>
+<tr><td class="k">T-01.19</td><td class="k">pepper_rotation</td><td>Mutable · state machine</td><td class="c">11</td><td>One row per rotating service, carrying the verify gate</td></tr>
+<tr><td class="k">T-01.20</td><td class="k">retention_binding</td><td>Mutable</td><td class="c">12</td><td>When each clock started and when it may be shredded</td></tr>
+<tr><td class="k">T-01.21</td><td class="k">outbox</td><td>Outbox · exempt</td><td class="c">13</td><td>The privacy topic, keyed by <span class="mono">principal_</span>, and this service's audit event</td></tr>
+<tr><td class="k">T-01.22</td><td class="k">processed_event</td><td>Dedup · monthly range</td><td class="c">13</td><td>Consumer-side idempotency, partitioned by the event's UUIDv7 time</td></tr>
+</table>
+</div>
+
+<!-- ============ 01 PURPOSE ============ -->
+<div class="sec" id="s01">
+<div class="snum">0 1</div>
+<h1>Purpose, position and what SVC-20 is not</h1>
+<p class="lede">The vault exists so that the phrase &ldquo;personal data&rdquo; has exactly one home in a system of twenty services. Every other database in the platform holds surrogate references and no raw value, which is what makes a compromise of any one of them a disclosure of business records rather than a disclosure of people. This section states what that costs, what it buys, and the four things the vault deliberately does not do.</p>
+
+<h2>Why it is first</h2>
+<p>DM-00 §14 requires every column holding personal data to carry a <span class="mono">_token</span> suffix and to reference a value the vault issued. That means seventeen of the eighteen documents after this one contain columns whose type, format and semantics are defined here. Specifying SVC-02's <span class="mono">phone_token</span> before specifying what a token <i>is</i> would be writing a foreign key to a table nobody had drawn.</p>
+
+<table class="t tight">
+<tr><th style="width:44mm">The vault is responsible for</th><th>And that means, concretely</th></tr>
+<tr><td>Holding the plaintext</td><td>Names, phone numbers, email addresses, postal addresses, bank and UPI details, GSTINs of individuals, IP addresses, and the artisan likeness references. Nothing else in the platform holds any of these, in any database, in any log line, in any event payload.</td></tr>
+<tr><td>Issuing the surrogate</td><td>A <span class="mono">tok_</span> identifier with no derivable relationship to the value. A scraper that harvests a million tokens learns a million random strings.</td></tr>
+<tr><td>Computing the blind index</td><td>Since revision 1.1 of DM-00, the vault computes the searchable HMAC and returns it alongside the token, so that the pepper has exactly one consumer and the normaliser exactly one implementation (§11).</td></tr>
+<tr><td>Deciding whether a value may be read back</td><td>The permission check, the step-up requirement, the rate budget, the bulk denial and the audit record for every call, successful or not (§10).</td></tr>
+<tr><td>Holding the record of consent</td><td>Not the fact that consent is currently on, which any service could cache, but the versioned, hash-chained history of every decision and the exact words shown when it was made (§08).</td></tr>
+<tr><td>Executing the data-principal rights</td><td>Access and export, correction, erasure — one entity, one state machine, one statutory clock (§09).</td></tr>
+<tr><td>Making erasure physically real</td><td>Destroying the key rather than deleting the row, so that append-only history survives intact and unreadable (§07).</td></tr>
+</table>
+
+<h2>Four things it is not</h2>
+<table class="t tight">
+<tr><th style="width:44mm">Not</th><th>Because</th></tr>
+<tr><td><b>Not an identity service</b></td><td>SVC-01 owns users, sessions, roles and permissions (DM-02). The vault knows a principal exists and holds values for it; it does not authenticate anyone, and it holds no password material. A vault that also did login would put the credential store and the personal data store in one blast radius, which is the arrangement this whole design exists to avoid.</td></tr>
+<tr><td><b>Not a search index</b></td><td>The blind index permits equality and nothing else — no prefix, no range, no similarity. &ldquo;Find artisans whose name starts with Ram&rdquo; is not a vault query and has no vault answer. Where the platform genuinely needs to sort or list people, it does so over the consented public projection, which is separate, non-tokenised and legitimately public (DM-00 §14).</td></tr>
+<tr><td><b>Not a general encryption service</b></td><td>It does not encrypt documents, media or backups. It holds short personal values whose lifecycle is governed by consent and statute. Media assets are SVC-07's (DM-15), and their access control is a signed URL, not a token. Revision 1.0 said SVC-14, which is Corporate.</td></tr>
+<tr><td><b>Not the grievance desk</b></td><td>Blueprint §17 names grievance as the fourth data-principal right and tracks it in Support with its own SLA class. It is a ticket (DM-16), and the vault carries only the cross-service reference. Consolidating it here would have put a conversation with a human being inside a state machine designed for a cryptographic operation.</td></tr>
+</table>
+
+<div class="rulebox"><div class="bt">The cost, stated honestly</div>Every personal value in the platform now requires a network call to read. A packing label needs a name and an address; a payout needs a bank account; a support agent looking at a ticket needs to know who they are talking to. Each of those is a detokenisation, and each is permission-checked, rate-limited and audited. That is a real latency cost and a real availability coupling: if SVC-20 is down, no label prints. Two mitigations are structural rather than operational. First, the three-outcome contract (§10) means a caller that cannot read a value still renders — <span class="mono">withheld_erased</span> and <span class="mono">not_permitted</span> are normal states with a defined appearance, not errors, so a degraded vault degrades the page rather than failing the request. Second, the consented public projection carries the cases that are genuinely high-volume and genuinely public — an artisan's display name on a listing is not a detokenisation and never was. What remains is a few thousand calls a day against a service whose entire job is to answer them.</div>
+</div>
+<!-- ============ 02 CONTRACT ============ -->
+<div class="sec" id="s02">
+<div class="snum">0 2</div>
+<h1>The vault contract — what the other seventeen see</h1>
+<p class="lede">Every service document after this one cites this section rather than restating it. Five operations, and nothing else crosses the boundary. The shape of each is fixed here so that DM-04 does not invent a variant of what DM-12 already uses.</p>
+
+<table class="t">
+<tr><th style="width:30mm">Operation</th><th style="width:44mm">Returns</th><th>Contract</th></tr>
+<tr><td><b>tokenise</b></td><td class="k">(token, bidx)</td><td>The caller sends a plaintext value, a token class and a purpose. The vault normalises, encrypts under the principal's key for that class, computes the HMAC, and returns both the surrogate and the searchable hash in one response. The caller stores both and has never held the pepper. Idempotent per <span class="mono">(principal, class, value)</span> — the same value tokenised twice returns the same pair.</td></tr>
+<tr><td><b>detokenise</b></td><td class="k">Detokenised</td><td>A tagged union of exactly three outcomes (DM-00 §14). Permission-gated, step-up protected, rate-limited, bulk-denied by default, audited whatever the outcome. §10 specifies the gate.</td></tr>
+<tr><td><b>reindex</b></td><td class="k">(token, bidx_v<i>n</i>)</td><td>The rotation feed. The owning service pages it with tokens it already holds and receives fresh hashes under the new pepper. Nothing is detokenised, so neither the step-up gate nor the bulk denial applies (§11).</td></tr>
+<tr><td><b>consent state</b></td><td class="k">(purpose, decision, notice_version)</td><td>The current decision per purpose for one principal, with the notice version it was made against. Read-heavy and safely cacheable for the length of one request, never longer.</td></tr>
+<tr><td><b>rights request</b></td><td class="k">dsar_&hellip;</td><td>Lodge, and thereafter observe. Only SVC-20 moves the state machine. The reference returned is the one read aloud to the person on the phone.</td></tr>
+</table>
+
+<div class="rulebox"><div class="bt">What is deliberately absent from this list</div>There is no <b>bulk detokenise</b>, no <b>search by value</b> and no <b>list principals</b>. Their absence is the design. A bulk endpoint would be used, correctly and reasonably, by the first feature that needed to print two hundred shipping labels — and from that moment the vault would be a place from which two hundred people's addresses can be extracted in one authorised call, which is exactly the extraction it exists to prevent. Where a genuine batch need arises, the answer is an elevated budget for a named actor with a bounded ceiling (§10), which leaves a per-call audit trail rather than a single line saying two hundred.</div>
+
+<h2>The three outcomes, and why they are a type</h2>
+<p>DM-00 §14 fixes this and it is restated here because it is the single most-cited thing in the series. A caller that treats a withheld value as an error will show an error page to a buyer whose seller exercised a lawful right, which is a bug that only appears in production and only for the people least able to tolerate it.</p>
+<pre class="sql"><span class="cap">packages/privacy · the return type every caller handles</span><span class="kw">export type</span> Detokenised =
+  | { kind: <span class="cm">'value'</span>;           value: <span class="kw">string</span> }
+  | { kind: <span class="cm">'withheld_erased'</span> }                    <span class="cm">// key destroyed; render withheld</span>
+  | { kind: <span class="cm">'not_permitted'</span>;   reason: <span class="kw">string</span> };  <span class="cm">// no permission, or no step-up</span></pre>
+<table class="t tight">
+<tr><th style="width:34mm">Outcome</th><th style="width:34mm">Occurs when</th><th>Rendered as</th></tr>
+<tr><td class="k">value</td><td>Permitted, elevated, within budget, key alive</td><td>The value.</td></tr>
+<tr><td class="k">withheld_erased</td><td>The key for that retention class has been destroyed</td><td>&ldquo;Maker identity withheld at the artisan's request&rdquo; on a provenance page; a blank name field with an explanatory note in the admin console; the order still shows, the ledger still balances.</td></tr>
+<tr><td class="k">not_permitted</td><td>Missing permission, missing step-up, budget exhausted, or a bulk request over the ceiling</td><td>The elevation prompt, or a plain refusal. Never a stack trace, and never silently the empty string.</td></tr>
+</table>
+<p class="small">The distinction between the second and third matters legally as well as visually. <span class="mono">withheld_erased</span> is a fact about the world — that person is gone and no permission can bring them back. <span class="mono">not_permitted</span> is a fact about the caller. Collapsing them into one &ldquo;no&rdquo; would make it impossible to answer &ldquo;was this person erased, or do I just lack access?&rdquo; — a question a grievance officer will be asked.</p>
+</div>
+
+<!-- ============ 03 PRINCIPALS ============ -->
+<div class="sec" id="s03">
+<div class="snum">0 3</div>
+<h1>Principals, and the person who is two people</h1>
+<p class="lede">A principal is the vault's own handle on a human being. It is not a user, not an artisan and not a buyer; it is the thing that keys hang off and that erasure operates on. The distinction looks pedantic until the first artisan buys something from the platform.</p>
+
+<h2>T-01.01 · <span class="mono">principal</span></h2>
+<pre class="sql"><span class="cap">app.principal</span><span class="kw">CREATE TABLE</span> app.principal (
+  principal_id         <span class="kw">uuid</span>     <span class="kw">NOT NULL</span>,
+  subject_type         <span class="kw">text</span>     <span class="kw">COLLATE</span> <span class="cm">"C"</span> <span class="kw">NOT NULL</span>,
+  subject_ref          <span class="kw">uuid</span>     <span class="kw">NOT NULL</span>,   <span class="cm">-- cross-service; no FK (DM-00 §09)</span>
+  status               <span class="kw">text</span>     <span class="kw">COLLATE</span> <span class="cm">"C"</span> <span class="kw">NOT NULL DEFAULT</span> <span class="cm">'active'</span>,
+  status_reason_code   <span class="kw">text</span>     <span class="kw">COLLATE</span> <span class="cm">"C"</span> <span class="kw">NULL</span>,
+  first_seen_at        <span class="kw">timestamptz</span> <span class="kw">NOT NULL</span>,
+  is_synthetic         <span class="kw">boolean</span>  <span class="kw">NOT NULL DEFAULT</span> <span class="kw">false</span>,
+  recorded_at          <span class="kw">timestamptz</span> <span class="kw">NOT NULL DEFAULT</span> clock_timestamp(),
+  <span class="kw">CONSTRAINT</span> principal_pk <span class="kw">PRIMARY KEY</span> (principal_id),
+  <span class="kw">CONSTRAINT</span> principal_subject_uq <span class="kw">UNIQUE</span> (subject_type, subject_ref),
+  <span class="kw">CONSTRAINT</span> principal_subject_type <span class="kw">CHECK</span> (
+    subject_type <span class="kw">IN</span> (<span class="cm">'buyer'</span>,<span class="cm">'artisan'</span>,<span class="cm">'staff'</span>,<span class="cm">'corporate_contact'</span>)),
+  <span class="kw">CONSTRAINT</span> principal_status <span class="kw">CHECK</span> (status <span class="kw">IN</span> (<span class="cm">'active'</span>,<span class="cm">'erased'</span>,<span class="cm">'erasure_pending'</span>)),
+  <span class="kw">CONSTRAINT</span> principal_reason_form <span class="kw">CHECK</span> (
+    status_reason_code <span class="kw">IS NULL OR</span> status_reason_code ~ <span class="cm">'^[A-Z]+\.[A-Z_]+$'</span>),
+  <span class="kw">CONSTRAINT</span> principal_erased_has_reason <span class="kw">CHECK</span> (
+    status &lt;&gt; <span class="cm">'erased' OR</span> status_reason_code <span class="kw">IS NOT NULL</span>)
+);</pre>
+
+<div class="rulebox"><div class="bt">The artisan who buys a gift — one human, two principals, and why that is correct</div>Ramesh is an artisan. He also orders a scarf from another cluster as a present. He now has an <span class="mono">artisan</span> principal and a <span class="mono">buyer</span> principal, with separate keys and separate consent histories. This looks like a bug and is not one. His artisan consent to platform display and his buyer consent to marketing are legally distinct decisions made against different notices at different times, and merging them would mean withdrawing one silently withdraws the other. His artisan data is retained under an agreement that survives his shopping habits. The consequence that must be handled rather than admired: <b>a rights request is lodged against a person, not a principal.</b> §09 specifies the union — intake resolves every principal sharing a verified contact point, and one <span class="mono">dsar_</span> reference covers all of them, with one scope line per <span class="mono">(principal, retention class)</span> pair. A DSAR that exported only the buyer half because that is the account the person logged in with would be a compliance failure that no constraint in this document would catch, which is why it is stated here and enforced in the intake path.</div>
+
+<table class="t tight">
+<tr><th style="width:34mm">Column</th><th>Note</th></tr>
+<tr><td class="k">subject_ref</td><td>The <span class="mono">user_id</span>, <span class="mono">artisan_id</span> or <span class="mono">corp_contact_id</span> in the owning service. No foreign key: it is a different database and D-02 makes one physically impossible. DM-00 §09 governs the reference discipline — the vault treats a dangling <span class="mono">subject_ref</span> as a data-quality alert, never as a reason to refuse a rights request.</td></tr>
+<tr><td class="k">status</td><td>Three states, no soft delete. <span class="mono">erasure_pending</span> exists because an erasure with a dual-control gate can sit awaiting approval for hours, and during that window new tokenisation for that principal must be refused — otherwise the scope assessment counts one set of tokens and the shred destroys a different one.</td></tr>
+<tr><td class="k">first_seen_at</td><td>Business time, supplied by the caller (DM-00 §07). Distinct from <span class="mono">recorded_at</span>, which is when the row landed. For a paper-onboarded artisan these differ by days.</td></tr>
+</table>
+</div>
+
+<!-- ============ 04 KEYS ============ -->
+<div class="sec" id="s04">
+<div class="snum">0 4</div>
+<h1>The key hierarchy, and why one key per person fails</h1>
+<p class="lede">Erasure in this platform is the destruction of a key, not the deletion of a row — that is D-37, and it is what lets append-only history stay intact while becoming permanently unreadable. This section specifies the key structure that makes it work, and the proof that the obvious structure does not.</p>
+
+<h2>The proof, in one buyer</h2>
+<p>Blueprint §17 sets two clocks that run over the same person: orders and support tickets anonymise three years after closure; financial records hold identity for seven years. Take a buyer with an order closed four years ago and an invoice raised two years ago, who requests erasure today.</p>
+<table class="t tight">
+<tr><th style="width:44mm">If there is one key per principal</th><th>Then</th></tr>
+<tr><td>Destroy it</td><td>The invoice's identity becomes unresolvable in year two of a seven-year statutory hold. A record the platform is legally required to be able to produce has been destroyed on request — the precise failure the carve-out exists to prevent.</td></tr>
+<tr><td>Do not destroy it</td><td>Nothing has been erased. The four-year-old order remains fully resolvable, a year past its window, and the person who asked to be forgotten is detokenisable by any permitted agent for another five years.</td></tr>
+</table>
+<p>One key cannot be both destroyed and retained. <b>A data-encryption key is therefore held per <span class="mono">(principal, retention class)</span></b>, the class fixed at the moment of tokenisation from the set registered for the calling service (§06). DM-00 §14 revision 1.1 carries the same rule, and blueprint revision 1.1 now says it too: §17 and D-37 read &ldquo;per <span class="mono">(principal, retention class)</span>&rdquo; (amendment 3).</p>
+
+<p class="small"><b>Two alternatives, both rejected.</b> Deferring the whole erasure until the longest clock expires leaves the person fully detokenisable for seven years, a materially weaker promise than D-37 makes and one the confirmation letter would have to admit. Re-encrypting the carved-out residue under a fresh key at erasure time is sound cryptographically and was rejected operationally: it turns erasure into a bulk re-encryption across every retained row at precisely the moment the operation most needs to be small, atomic and auditable, and it makes the token mapping's version chain carry rewrites that are not corrections.</p>
+
+<h2>Three levels</h2>
+<pre class="sql"><span class="cap">The hierarchy, and where each level lives</span>KMS  ─── cmk_register ──────  one CMK per (retention class, vintage year)
+                              never leaves KMS; wraps many DEKs
+                                     │
+DB   ─── principal_dek ──────  one DEK per (principal, retention class)
+                              stored wrapped; destroyed by nulling the wrap
+                                     │
+DB   ─── token_mapping ──────  ciphertext + nonce + auth tag, per token version
+                              AES-256-GCM under the DEK above</pre>
+
+<div class="rulebox"><div class="bt">Why the CMK is per class and per year, not per person</div>A CMK per principal would mean six figures of KMS objects, a per-key monthly charge, and quota limits reached long before the design point. A single CMK for everything would mean the one object whose destruction is unthinkable. Keying it by <span class="mono">(retention class, vintage year)</span> gives a small, bounded set — four a year — and buys a property worth having: when the seven-year financial floor expires for an entire cohort, the whole vintage can be shredded in one KMS operation rather than a hundred thousand row updates. That is the only disposal path in this system that is cheaper than doing nothing, which is what makes it likely to actually happen.</div>
+
+<h2>T-01.05 · <span class="mono">cmk_register</span></h2>
+<pre class="sql"><span class="cap">app.cmk_register</span><span class="kw">CREATE TABLE</span> app.cmk_register (
+  cmk_id               <span class="kw">uuid</span>     <span class="kw">NOT NULL</span>,
+  kms_key_arn          <span class="kw">text</span>     <span class="kw">COLLATE</span> <span class="cm">"C"</span> <span class="kw">NOT NULL</span>,
+  retention_class      <span class="kw">text</span>     <span class="kw">COLLATE</span> <span class="cm">"C"</span> <span class="kw">NOT NULL</span>,
+  vintage_year         <span class="kw">integer</span>  <span class="kw">NOT NULL</span>,
+  status               <span class="kw">text</span>     <span class="kw">COLLATE</span> <span class="cm">"C"</span> <span class="kw">NOT NULL DEFAULT</span> <span class="cm">'active'</span>,
+  status_reason_code   <span class="kw">text</span>     <span class="kw">COLLATE</span> <span class="cm">"C"</span> <span class="kw">NULL</span>,
+  activated_at         <span class="kw">timestamptz</span> <span class="kw">NOT NULL</span>,
+  sealed_at            <span class="kw">timestamptz</span> <span class="kw">NULL</span>,   <span class="cm">-- no longer wrapping new DEKs</span>
+  destroyed_at         <span class="kw">timestamptz</span> <span class="kw">NULL</span>,
+  recorded_at          <span class="kw">timestamptz</span> <span class="kw">NOT NULL DEFAULT</span> clock_timestamp(),
+  <span class="kw">CONSTRAINT</span> cmk_register_pk <span class="kw">PRIMARY KEY</span> (cmk_id),
+  <span class="kw">CONSTRAINT</span> cmk_register_arn_uq <span class="kw">UNIQUE</span> (kms_key_arn),
+  <span class="kw">CONSTRAINT</span> cmk_register_vintage_uq <span class="kw">UNIQUE</span> (retention_class, vintage_year),
+  <span class="kw">CONSTRAINT</span> cmk_register_retention_fk <span class="kw">FOREIGN KEY</span> (retention_class)
+    <span class="kw">REFERENCES</span> app.retention_class (retention_class),
+  <span class="kw">CONSTRAINT</span> cmk_register_status <span class="kw">CHECK</span> (status <span class="kw">IN</span> (<span class="cm">'active'</span>,<span class="cm">'sealed'</span>,<span class="cm">'destroyed'</span>)),
+  <span class="kw">CONSTRAINT</span> cmk_register_vintage <span class="kw">CHECK</span> (vintage_year <span class="kw">BETWEEN</span> 2026 <span class="kw">AND</span> 2199),
+  <span class="kw">CONSTRAINT</span> cmk_register_sealed_when_sealed <span class="kw">CHECK</span> (
+    (status = <span class="cm">'active'</span>) = (sealed_at <span class="kw">IS NULL</span>)),
+  <span class="kw">CONSTRAINT</span> cmk_register_destroyed_when_destroyed <span class="kw">CHECK</span> (
+    (status = <span class="cm">'destroyed'</span>) = (destroyed_at <span class="kw">IS NOT NULL</span>)),
+  <span class="kw">CONSTRAINT</span> cmk_register_destroy_needs_reason <span class="kw">CHECK</span> (
+    status &lt;&gt; <span class="cm">'destroyed' OR</span> status_reason_code <span class="kw">IS NOT NULL</span>)
+);</pre>
+
+<h2>T-01.06 · <span class="mono">principal_dek</span></h2>
+<pre class="sql"><span class="cap">app.principal_dek — the table erasure operates on</span><span class="kw">CREATE TABLE</span> app.principal_dek (
+  dek_id               <span class="kw">uuid</span>     <span class="kw">NOT NULL</span>,
+  principal_id         <span class="kw">uuid</span>     <span class="kw">NOT NULL</span>,
+  retention_class      <span class="kw">text</span>     <span class="kw">COLLATE</span> <span class="cm">"C"</span> <span class="kw">NOT NULL</span>,
+  cmk_id               <span class="kw">uuid</span>     <span class="kw">NOT NULL</span>,
+  wrapped_dek          <span class="kw">bytea</span>    <span class="kw">NULL</span>,      <span class="cm">-- NULL is the erasure. See below.</span>
+  key_algorithm        <span class="kw">text</span>     <span class="kw">COLLATE</span> <span class="cm">"C"</span> <span class="kw">NOT NULL DEFAULT</span> <span class="cm">'AES-256-GCM'</span>,
+  status               <span class="kw">text</span>     <span class="kw">COLLATE</span> <span class="cm">"C"</span> <span class="kw">NOT NULL DEFAULT</span> <span class="cm">'active'</span>,
+  status_reason_code   <span class="kw">text</span>     <span class="kw">COLLATE</span> <span class="cm">"C"</span> <span class="kw">NULL</span>,
+  shred_not_before     <span class="kw">date</span>     <span class="kw">NULL</span>,      <span class="cm">-- set when a carve-out defers this class</span>
+  created_at           <span class="kw">timestamptz</span> <span class="kw">NOT NULL</span>,
+  destroyed_at         <span class="kw">timestamptz</span> <span class="kw">NULL</span>,
+  is_synthetic         <span class="kw">boolean</span>  <span class="kw">NOT NULL DEFAULT</span> <span class="kw">false</span>,
+  recorded_at          <span class="kw">timestamptz</span> <span class="kw">NOT NULL DEFAULT</span> clock_timestamp(),
+  <span class="kw">CONSTRAINT</span> principal_dek_pk <span class="kw">PRIMARY KEY</span> (dek_id),
+  <span class="kw">CONSTRAINT</span> principal_dek_scope_uq <span class="kw">UNIQUE</span> (principal_id, retention_class),
+  <span class="kw">CONSTRAINT</span> principal_dek_principal_fk <span class="kw">FOREIGN KEY</span> (principal_id)
+    <span class="kw">REFERENCES</span> app.principal (principal_id),
+  <span class="kw">CONSTRAINT</span> principal_dek_retention_fk <span class="kw">FOREIGN KEY</span> (retention_class)
+    <span class="kw">REFERENCES</span> app.retention_class (retention_class),
+  <span class="kw">CONSTRAINT</span> principal_dek_cmk_fk <span class="kw">FOREIGN KEY</span> (cmk_id)
+    <span class="kw">REFERENCES</span> app.cmk_register (cmk_id),
+  <span class="kw">CONSTRAINT</span> principal_dek_status <span class="kw">CHECK</span> (status <span class="kw">IN</span> (<span class="cm">'active'</span>,<span class="cm">'destroyed'</span>)),
+  <span class="kw">CONSTRAINT</span> principal_dek_algorithm <span class="kw">CHECK</span> (key_algorithm <span class="kw">IN</span> (<span class="cm">'AES-256-GCM'</span>)),
+  <span class="cm">-- The load-bearing one: destroyed means the key material is gone, not merely</span>
+  <span class="cm">-- flagged. All three move together or none did.</span>
+  <span class="kw">CONSTRAINT</span> principal_dek_destruction_is_real <span class="kw">CHECK</span> (
+    (status = <span class="cm">'destroyed'</span>) = (wrapped_dek <span class="kw">IS NULL</span>)
+    <span class="kw">AND</span> (status = <span class="cm">'destroyed'</span>) = (destroyed_at <span class="kw">IS NOT NULL</span>)),
+  <span class="kw">CONSTRAINT</span> principal_dek_destroy_needs_reason <span class="kw">CHECK</span> (
+    status &lt;&gt; <span class="cm">'destroyed' OR</span> status_reason_code <span class="kw">IS NOT NULL</span>),
+  <span class="kw">CONSTRAINT</span> principal_dek_wrapped_len <span class="kw">CHECK</span> (
+    wrapped_dek <span class="kw">IS NULL OR</span> octet_length(wrapped_dek) <span class="kw">BETWEEN</span> 32 <span class="kw">AND</span> 1024)
+);</pre>
+
+<div class="rulebox"><div class="bt"><span class="mono">principal_dek_destruction_is_real</span> — the one constraint this document exists to write</div>Every plausible bug in an erasure implementation is a half-shred: the status flips and the key material stays, because two statements ran and one failed; or the material is nulled and the status stays <span class="mono">active</span>, so the row reads as recoverable and is not. Both leave a system that reports itself compliant. The constraint makes both unrepresentable — a row can be <span class="mono">active</span> with material and a timestamp of null, or <span class="mono">destroyed</span> with no material and a timestamp, and there is no third row PostgreSQL will accept. Verified: four assertions in the validation suite, two of which are the half-shreds, both refused.</div>
+
+<p class="small">This is a <b>mutable</b> table and must be, since destruction is an update. It is the only place in the vault where a write destroys information rather than adding it, which is why the permanent record of the act lives somewhere else and append-only — the tombstone in §07.</p>
+</div>
+<!-- ============ 05 TOKEN STORE ============ -->
+<div class="sec" id="s05">
+<div class="snum">0 5</div>
+<h1>The token store</h1>
+<p class="lede">One table, sixteen hash partitions, and one partitioning decision that determined the shape of everything else in this section. It is versioned rather than mutable so that a correction keeps its own history, which DPDP requires and which a plain update would destroy.</p>
+
+<h2>T-01.07 · <span class="mono">token_mapping</span></h2>
+<pre class="sql"><span class="cap">app.token_mapping — Shape A, hash-partitioned on token</span><span class="kw">CREATE TABLE</span> app.token_mapping (
+  token                <span class="kw">text</span>     <span class="kw">COLLATE</span> <span class="cm">"C"</span> <span class="kw">NOT NULL</span>,
+  mapping_version      <span class="kw">integer</span>  <span class="kw">NOT NULL</span>,   <span class="cm">-- the per-key sequence; 1 on issue</span>
+  principal_id         <span class="kw">uuid</span>     <span class="kw">NOT NULL</span>,
+  token_class          <span class="kw">text</span>     <span class="kw">COLLATE</span> <span class="cm">"C"</span> <span class="kw">NOT NULL</span>,
+  retention_class      <span class="kw">text</span>     <span class="kw">COLLATE</span> <span class="cm">"C"</span> <span class="kw">NOT NULL</span>,
+  dek_id               <span class="kw">uuid</span>     <span class="kw">NOT NULL</span>,
+  ciphertext           <span class="kw">bytea</span>    <span class="kw">NOT NULL</span>,
+  nonce                <span class="kw">bytea</span>    <span class="kw">NOT NULL</span>,
+  auth_tag             <span class="kw">bytea</span>    <span class="kw">NOT NULL</span>,
+  bidx                 <span class="kw">bytea</span>    <span class="kw">NULL</span>,      <span class="cm">-- null if unsearchable, or erased</span>
+  bidx_pepper_version  <span class="kw">integer</span>  <span class="kw">NULL</span>,
+  normaliser_version   <span class="kw">integer</span>  <span class="kw">NULL</span>,
+  issued_by_service    <span class="kw">text</span>     <span class="kw">COLLATE</span> <span class="cm">"C"</span> <span class="kw">NOT NULL</span>,
+  supersedes_reason_code <span class="kw">text</span>   <span class="kw">COLLATE</span> <span class="cm">"C"</span> <span class="kw">NULL</span>,
+  is_synthetic         <span class="kw">boolean</span>  <span class="kw">NOT NULL DEFAULT</span> <span class="kw">false</span>,
+  created_at           <span class="kw">timestamptz</span> <span class="kw">NOT NULL</span>,
+  recorded_at          <span class="kw">timestamptz</span> <span class="kw">NOT NULL DEFAULT</span> clock_timestamp(),
+  <span class="kw">CONSTRAINT</span> token_mapping_pk <span class="kw">PRIMARY KEY</span> (token, mapping_version),
+  <span class="kw">CONSTRAINT</span> token_mapping_token_form <span class="kw">CHECK</span> (token ~ <span class="cm">'^tok_[0-9A-HJKMNP-TV-Z]{26}$'</span>),
+  <span class="kw">CONSTRAINT</span> token_mapping_version_positive <span class="kw">CHECK</span> (mapping_version &gt;= 1),
+  <span class="kw">CONSTRAINT</span> token_mapping_genesis_has_no_reason <span class="kw">CHECK</span> (
+    (mapping_version = 1) = (supersedes_reason_code <span class="kw">IS NULL</span>)),
+  <span class="kw">CONSTRAINT</span> token_mapping_nonce_len <span class="kw">CHECK</span> (octet_length(nonce) = 12),
+  <span class="kw">CONSTRAINT</span> token_mapping_tag_len <span class="kw">CHECK</span> (octet_length(auth_tag) = 16),
+  <span class="kw">CONSTRAINT</span> token_mapping_bidx_len <span class="kw">CHECK</span> (bidx <span class="kw">IS NULL OR</span> octet_length(bidx) = 32),
+  <span class="cm">-- A blind index without the versions that produced it is unrotatable:</span>
+  <span class="cm">-- nothing can tell whether it is current.</span>
+  <span class="kw">CONSTRAINT</span> token_mapping_bidx_versioned <span class="kw">CHECK</span> (
+    (bidx <span class="kw">IS NULL</span>) = (bidx_pepper_version <span class="kw">IS NULL</span>)
+    <span class="kw">AND</span> (bidx <span class="kw">IS NULL</span>) = (normaliser_version <span class="kw">IS NULL</span>)),
+  <span class="kw">CONSTRAINT</span> token_mapping_service_form <span class="kw">CHECK</span> (issued_by_service ~ <span class="cm">'^SVC-[0-9]{2}$'</span>),
+  <span class="kw">CONSTRAINT</span> token_mapping_ciphertext_len <span class="kw">CHECK</span> (
+    octet_length(ciphertext) <span class="kw">BETWEEN</span> 1 <span class="kw">AND</span> 4096)
+) <span class="kw">PARTITION BY HASH</span> (token);</pre>
+
+<div class="rulebox"><div class="bt">Why the partition key is the token, and what that cost</div>DM-00 §11 says to partition by the axis whose uniqueness you need to enforce, and warns never to let the partition key silently widen a unique constraint past what it was meant to protect. Two axes want uniqueness here. <b>The token must be globally unique</b> — it is a surrogate handed to seventeen services, and if one token resolved to two principals then <span class="mono">detokenise</span> is ambiguous and a shipping label could carry the wrong person's address. <b>The blind index wants uniqueness per class</b>, so one phone number cannot be registered twice. PostgreSQL will only enforce a unique constraint that contains the partition key, so exactly one of these is buildable. Partitioning on <span class="mono">principal_id</span> widens token uniqueness to <span class="mono">UNIQUE (principal_id, token)</span> — which permits the ambiguity above and is the trap DM-00 names. So the token wins, and <span class="mono">UNIQUE (token_class, bidx)</span> cannot exist in this table. <b>This was found by executing the DDL, not by reading it</b>: PostgreSQL refused the index outright.</div>
+
+<div class="box"><div class="bt">The resolution — it was never the vault's constraint to hold</div>The right response was not to work around the restriction but to notice what it was pointing at. Whether one phone number may belong to two artisans is a <b>domain</b> rule, and different domains answer it differently: a phone may legitimately serve one artisan and one buyer, a household may share an email across two buyer accounts, and an IP address is shared by definition. The vault holds none of that knowledge and should not. DM-00 §14 already places the enforcement where it belongs — <span class="mono">CREATE UNIQUE INDEX artisan_phone_bidx_v1_uq ON app.artisan (phone_bidx_v1) WHERE phone_bidx_v1 IS NOT NULL</span>, on an unpartitioned table, in the service that knows the rule. What the vault keeps is a <b>non-unique</b> index on <span class="mono">(principal_id, token_class, bidx)</span>, used to make tokenisation idempotent: the same value tokenised twice for the same principal returns the same token rather than minting a second one. Idempotency is an efficiency property, not a correctness one — two tokens for one value both resolve, both shred together, and the owning service's unique index stops the duplicate ever reaching a domain table.</div>
+
+<pre class="sql"><span class="cap">Partitions, guards and indexes</span><span class="kw">DO</span> $$ <span class="kw">DECLARE</span> i <span class="kw">int</span>; n <span class="kw">text</span>; <span class="kw">BEGIN</span>
+  <span class="kw">FOR</span> i <span class="kw">IN</span> 0..15 <span class="kw">LOOP</span>
+    n := format(<span class="cm">'token_mapping_p%s'</span>, lpad(i::<span class="kw">text</span>, 2, <span class="cm">'0'</span>));
+    <span class="kw">EXECUTE</span> format(<span class="cm">'CREATE TABLE app.%I PARTITION OF app.token_mapping
+                    FOR VALUES WITH (MODULUS 16, REMAINDER %s)'</span>, n, i);
+    <span class="kw">EXECUTE</span> format(<span class="cm">'GRANT SELECT, INSERT ON app.%I TO kalakar_vault_app'</span>, n);
+    <span class="kw">EXECUTE</span> format(<span class="cm">'CREATE TRIGGER %I BEFORE UPDATE OR DELETE ON app.%I
+                    FOR EACH STATEMENT EXECUTE FUNCTION app.deny_mutation()'</span>,
+                   n||<span class="cm">'_ao'</span>, n);
+    <span class="kw">EXECUTE</span> format(<span class="cm">'ALTER TABLE app.%I ENABLE ALWAYS TRIGGER %I'</span>, n, n||<span class="cm">'_ao'</span>);
+  <span class="kw">END LOOP</span>; <span class="kw">END</span> $$;
+
+<span class="cm">-- The parent needs its own guard (DM-00 §11, amended in revision 1.1).</span>
+<span class="kw">CREATE TRIGGER</span> token_mapping_ao <span class="kw">BEFORE UPDATE OR DELETE ON</span> app.token_mapping
+  <span class="kw">FOR EACH STATEMENT EXECUTE FUNCTION</span> app.deny_mutation();
+<span class="kw">ALTER TABLE</span> app.token_mapping <span class="kw">ENABLE ALWAYS TRIGGER</span> token_mapping_ao;
+
+<span class="kw">GRANT SELECT</span>, <span class="kw">INSERT ON</span> app.token_mapping <span class="kw">TO</span> kalakar_vault_app;
+<span class="kw">REVOKE UPDATE</span>, <span class="kw">DELETE</span>, <span class="kw">TRUNCATE ON</span> app.token_mapping
+  <span class="kw">FROM PUBLIC</span>, kalakar_vault_app, kalakar_vault_migrator;
+
+<span class="cm">-- NOT unique. See the box above.</span>
+<span class="kw">CREATE INDEX</span> token_mapping_bidx_ix
+  <span class="kw">ON</span> app.token_mapping (principal_id, token_class, bidx) <span class="kw">WHERE</span> bidx <span class="kw">IS NOT NULL</span>;
+<span class="kw">CREATE INDEX</span> token_mapping_principal_ix
+  <span class="kw">ON</span> app.token_mapping (principal_id, token_class);
+<span class="kw">CREATE INDEX</span> token_mapping_rotation_ix
+  <span class="kw">ON</span> app.token_mapping (issued_by_service, bidx_pepper_version, token)
+  <span class="kw">WHERE</span> bidx <span class="kw">IS NOT NULL</span>;</pre>
+
+<div class="rulebox"><div class="bt">The parent guard — the defect this document found in DM-00</div>Revision 1.0 of DM-00's factory applied the append-only trigger to every partition and not to the parent, on the strength of its own Appendix&nbsp;B finding that a parent-only trigger does not protect a partition. Validating this schema showed the converse is equally true and equally silent. With all sixteen partition guards in place, <span class="mono">UPDATE app.token_mapping SET ciphertext = &hellip;</span> run as the owner <b>changed the row and raised nothing</b> — the ciphertext went from one value to another. PostgreSQL fires a statement-level trigger only for DML naming the relation it sits on, so seventeen relations need seventeen guards. It matters because layer 2's stated job is stopping a buggy migration, and a migration runs as exactly that role, naming exactly the parent, because the parent is the name a developer knows. DM-00 §11 and Gate&nbsp;3 are amended; the same gap existed on provenance, audit, ledger and quality-check results.</div>
+
+<h2>The names a developer meets — revision 1.1</h2>
+<p>Naming a constraint on the parent does not name its copies. PostgreSQL creates each partition's index itself and chooses the name: revision 1.0 shipped <span class="mono">token_mapping_p07_pkey</span>, <span class="mono">consent_record_p05_principal_id_consent_seq_key</span> and a hundred and eighteen more on the three partitioned families — the strings that appear in an error at three in the morning, none of them a name this document declares. DM-00 §11's block, run in the same migration after every index on the parent exists, renames each copy to its partition's name plus the parent index's own suffix, so the duplicate-sequence error names <span class="mono">consent_record_p05_chain</span> and the duplicate-version error <span class="mono">token_mapping_p07_pk</span> (R21, R22). Renaming an index renames the constraint it backs. The block refuses a parent index not named for its table. Revision 1.2 takes <span class="mono">detokenisation_log</span> out of it: each of its months is named by the function that creates it (§10), so the block covers the two fixed families. Gate&nbsp;4, as DM-00 2.3 widened it to PostgreSQL's numbered names, finds none (R24).</p>
+<div class="keep"><pre class="sql"><span class="cap">The naming block — DM-00 §11, for the two fixed families</span><span class="cm">-- ---------- partition names (DM-00 §11) ----------</span>
+<span class="cm">-- Revision 1.1. PostgreSQL names each partition's copy of a parent index</span>
+<span class="cm">-- itself (token_mapping_p00_pkey, ..._principal_id_token_class_bidx_idx), so</span>
+<span class="cm">-- the error a developer meets names nothing this document declares. Each copy</span>
+<span class="cm">-- becomes &lt;partition&gt;&lt;the parent index's own suffix&gt;: token_mapping_p00_pk,</span>
+<span class="cm">-- consent_record_p00_chain. Renaming an index renames the constraint it backs.</span>
+<span class="cm">-- Revision 1.2: detokenisation_log's months are named by the function that</span>
+<span class="cm">-- creates them (above), so this block covers the two fixed families.</span>
+<span class="kw">DO</span> $nm$ <span class="kw">DECLARE</span> p record; <span class="kw">BEGIN</span>
+  <span class="kw">FOR</span> p <span class="kw">IN</span>
+    SELECT ci.relname AS child_index, cp.relname AS parent_index,
+           ct.relname AS child_table, pt.relname AS parent_table
+      FROM pg_inherits ix
+      JOIN pg_class ci <span class="kw">ON</span> ci.oid = ix.inhrelid
+      JOIN pg_class cp <span class="kw">ON</span> cp.oid = ix.inhparent
+      JOIN pg_index i  <span class="kw">ON</span> i.indexrelid = ci.oid
+      JOIN pg_class ct <span class="kw">ON</span> ct.oid = i.indrelid
+      JOIN pg_index pi <span class="kw">ON</span> pi.indexrelid = cp.oid
+      JOIN pg_class pt <span class="kw">ON</span> pt.oid = pi.indrelid
+     <span class="kw">WHERE</span> cp.relnamespace = <span class="cm">'app'</span>::regnamespace
+       <span class="kw">AND</span> pt.relname <span class="kw">IN</span> (<span class="cm">'token_mapping'</span>,<span class="cm">'consent_record'</span>)
+  <span class="kw">LOOP</span>
+    IF left(p.parent_index, length(p.parent_table) + 1)
+       &lt;&gt; p.parent_table || <span class="cm">'_'</span> THEN
+      RAISE EXCEPTION <span class="cm">'index % is not named for its table'</span>, p.parent_index;
+    <span class="kw">END</span> IF;
+    <span class="kw">EXECUTE</span> format(<span class="cm">'ALTER INDEX app.%I RENAME TO %I'</span>, p.child_index,
+      p.child_table || substr(p.parent_index, length(p.parent_table) + 1));
+  <span class="kw">END LOOP</span>;
+<span class="kw">END</span> $nm$;</pre></div>
+
+<h2>Why versioned rather than mutable</h2>
+<p>Blueprint §17 grants correction: the vault value is updated, the correction is audited, and no downstream rewrite is needed because services hold tokens. A mutable <span class="mono">ciphertext</span> column would satisfy the first half and destroy the second — the audit would say a correction happened and nothing would hold what it corrected. Versioning gives the history for free and costs one integer.</p>
+<table class="t tight">
+<tr><th style="width:38mm">Situation</th><th>Behaviour</th></tr>
+<tr><td>Value issued</td><td><span class="mono">mapping_version = 1</span>, <span class="mono">supersedes_reason_code</span> null. The constraint requires exactly this pairing, so a genesis row cannot claim to supersede anything.</td></tr>
+<tr><td>Value corrected</td><td>A new row at version 2 with <span class="mono">supersedes_reason_code = 'PRIVACY.CORRECTION_REQUESTED'</span>. The token is unchanged, so every one of the seventeen services holding it now reads the corrected value with no migration and no message.</td></tr>
+<tr><td>Which version wins</td><td>The highest <span class="mono">mapping_version</span> for that token. Reads are a single index scan on the primary key, descending, limit one.</td></tr>
+<tr><td>Erasure</td><td>Nothing happens here at all. The DEK dies and every version of every token under it becomes unreadable together. <b>Erasure never touches this table</b>, which is why an append-only store can host a right to be forgotten.</td></tr>
+</table>
+<p class="small">Verified: a version-2 row with no reason code is refused; a malformed token string is refused; a blind index without its pepper version is refused; <span class="mono">UPDATE</span> on the parent and <span class="mono">DELETE</span> on a partition are both refused.</p>
+</div>
+
+<!-- ============ 06 CLASSES ============ -->
+<div class="sec" id="s06">
+<div class="snum">0 6</div>
+<h1>Token classes, retention classes and service grants</h1>
+<p class="lede">Three small reference tables that together decide, at the moment of tokenisation and without a human in the loop, which key a value is encrypted under and therefore when it may be destroyed. Getting this wrong is not a bug that surfaces on day one; it surfaces in year three when an erasure cannot be executed.</p>
+
+<h2>T-01.03 · <span class="mono">retention_class</span> — the four clocks</h2>
+<table class="t tight">
+<tr><th style="width:26mm">Class</th><th style="width:20mm">Floor</th><th style="width:34mm">Clock starts</th><th>What it covers, and the basis</th></tr>
+<tr><td class="k">financial</td><td>84 months</td><td class="k">record_date</td><td>Identity appearing on invoices, the ledger, payout records and financial audit entries. Blueprint §17's seven-year floor. See §16 — the exact statutory basis, and therefore precisely when the clock starts, needs the chartered accountant's confirmation.</td></tr>
+<tr><td class="k">operational</td><td>36 months</td><td class="k">closure_date</td><td>Name, phone, email and delivery address on orders and support tickets. Blueprint §17: anonymised three years after closure, tokens shredded, aggregates kept.</td></tr>
+<tr><td class="k">identity</td><td>0 months</td><td class="k">erasure_request</td><td>Login email, phone and profile name. No statutory floor, so it is shredded the moment an approved erasure executes.</td></tr>
+<tr><td class="k">marketing</td><td>0 months</td><td class="k">consent_withdrawal</td><td>Contact points used for marketing only. Shredded on withdrawal without waiting for an erasure request, because continuing to hold them has no lawful basis the moment consent ends.</td></tr>
+<tr><td class="k">pseudonymous</td><td>0 months</td><td class="k">erasure_request</td><td><b>Revision 1.2.</b> The key from which every <span class="mono">_pid</span> of a principal is derived (DM-00 2.5 §14). It encrypts nothing; it is destroyed at erasure, and with it every purpose&rsquo;s pseudonym at once.</td></tr>
+</table>
+<p class="small">Four clocks, and the number is not arbitrary — each corresponds to one row of blueprint §17's retention table that has a distinct clock. A fifth clock would mean a change to §17, which is the correct place for that argument to happen. The fifth class, added in revision 1.2, brings no clock of its own: it runs on <span class="mono">identity</span>'s, no floor and shredded at erasure, and exists because DM-00 §14 gives the pseudonym a key of its own rather than a share of one that also encrypts a name.</p>
+
+<pre class="sql"><span class="cap">app.retention_class</span><span class="kw">CREATE TABLE</span> app.retention_class (
+  retention_class      <span class="kw">text</span>     <span class="kw">COLLATE</span> <span class="cm">"C"</span> <span class="kw">NOT NULL</span>,
+  display_name         <span class="kw">text</span>     <span class="kw">NOT NULL</span>,
+  floor_months         <span class="kw">integer</span>  <span class="kw">NOT NULL</span>,
+  clock_start          <span class="kw">text</span>     <span class="kw">COLLATE</span> <span class="cm">"C"</span> <span class="kw">NOT NULL</span>,
+  survives_erasure     <span class="kw">boolean</span>  <span class="kw">NOT NULL</span>,
+  statutory_basis      <span class="kw">text</span>     <span class="kw">NOT NULL</span>,
+  is_active            <span class="kw">boolean</span>  <span class="kw">NOT NULL DEFAULT</span> <span class="kw">true</span>,
+  recorded_at          <span class="kw">timestamptz</span> <span class="kw">NOT NULL DEFAULT</span> clock_timestamp(),
+  <span class="kw">CONSTRAINT</span> retention_class_pk <span class="kw">PRIMARY KEY</span> (retention_class),
+  <span class="kw">CONSTRAINT</span> retention_class_floor_nonneg <span class="kw">CHECK</span> (floor_months &gt;= 0),
+  <span class="kw">CONSTRAINT</span> retention_class_clock_start <span class="kw">CHECK</span> (clock_start <span class="kw">IN</span> (
+    <span class="cm">'record_date'</span>,<span class="cm">'closure_date'</span>,<span class="cm">'consent_withdrawal'</span>,<span class="cm">'erasure_request'</span>)),
+  <span class="kw">CONSTRAINT</span> retention_class_name_form <span class="kw">CHECK</span> (retention_class ~ <span class="cm">'^[a-z][a-z_]{2,23}$'</span>)
+);</pre>
+
+<h2>Revision 1.2 · the pseudonymous class and the <span class="mono">_pid</span></h2>
+<p>DM-00 2.5 §14 decided what this document&rsquo;s item 3 held open: <b>one key, one derivation per purpose</b>. The key is this vault&rsquo;s ordinary key, one per <span class="mono">(principal, retention class)</span>, in the <span class="mono">pseudonymous</span> class; a purpose&rsquo;s pseudonym is <span class="mono">HMAC-SHA-256(key, purpose ‖ 0x00 ‖ principal_id)</span> cut to sixteen bytes and held as <span class="mono">bytea</span>. Without the key two purposes&rsquo; values share nothing; destroying it — the ordinary erasure, the tombstone already unique on <span class="mono">(principal, retention class)</span> — unlinks every purpose at once. A purpose whose consent is withdrawn is deleted where its values are held, not shredded.</p>
+<p><b>The mint is SVC-20&rsquo;s operation, not the database&rsquo;s.</b> The key is a DEK: the database holds it only wrapped under the class&rsquo;s CMK, and it is unwrapped in SVC-20&rsquo;s process, as for any token. So the schema states what it can hold to — the class, the one key per principal (<span class="mono">principal_dek_scope_uq</span>, unchanged), the stored form, and that the key encrypts nothing — and the derivation is specified exactly enough to test. The bytes are: the purpose code in UTF-8, one zero byte, and the principal&rsquo;s sixteen UUID bytes in RFC&nbsp;9562 order. The call is <span class="mono">MintPid(principal_id, purpose_code) → bytea(16)</span>, permitted to a service only for a purpose it holds; the first key is minted, like any DEK, on the first call. Nothing consumes a <span class="mono">_pid</span> yet (DM-17 §13), and no vault table stores one.</p>
+<div class="keep"><pre class="sql"><span class="cap">app.pid — the stored form, for the consumer that declares one</span><span class="cm">-- ---------- the _pid stored form (DM-00 2.5 §14) ----------</span>
+<span class="cm">-- Revision 1.2. A _pid is HMAC-SHA-256 under the principal's key of the</span>
+<span class="cm">-- pseudonymous class, over the purpose code, one zero byte and the principal's</span>
+<span class="cm">-- UUID, cut to 16 bytes. SVC-20 mints it: the key is a DEK, and the database</span>
+<span class="cm">-- holds it only wrapped. No vault table stores a _pid; a consumer that does</span>
+<span class="cm">-- declares its column with this form, and never beside an _id.</span>
+CREATE DOMAIN app.pid AS <span class="kw">bytea</span>
+  <span class="kw">CONSTRAINT</span> pid_is_16_bytes <span class="kw">CHECK</span> (octet_length(VALUE) = 16);</pre></div>
+<pre class="sql"><span class="cap">The key encrypts nothing — on the grant and on the token</span>  <span class="cm">-- Revision 1.2: the pseudonymous key derives _pids and encrypts nothing; a</span>
+  <span class="cm">-- _pid is never a vault token (DM-00 2.5 §14).</span>
+  <span class="kw">CONSTRAINT</span> service_token_grant_not_pseudonymous <span class="kw">CHECK</span> (
+    retention_class &lt;&gt; <span class="cm">'pseudonymous'</span>)
+&hellip;
+  <span class="cm">-- Revision 1.2: no token is encrypted under the pseudonymous key (§14).</span>
+  <span class="kw">CONSTRAINT</span> token_mapping_not_pseudonymous <span class="kw">CHECK</span> (retention_class &lt;&gt; <span class="cm">'pseudonymous'</span>)</pre>
+<p class="small">Verified: the class is seeded (P12); a principal holds one pseudonymous key, wrapped like any other (P13), and a second — a key per purpose — is refused by <span class="mono">principal_dek_scope_uq</span> (P14); no service is granted to issue a token under the class (P15) and no token is written under its key (P16); sixteen bytes is a <span class="mono">_pid</span>, seventeen and an uncut HMAC&rsquo;s thirty-two are not (P17–P19); and HMAC-SHA-256 built in the test from <span class="mono">sha256()</span> alone reproduces the known-answer value below, while a second purpose&rsquo;s shares nothing with it (P20). Key: SHA-256 of <span class="mono">kalakar _pid test vector</span>; principal <span class="mono">01912f4c-8a31-7c62-9f04-2b7e5d1a6033</span>; <span class="mono">marketing</span> → <span class="mono">d9213e5b430837b223ee3246c8c91670</span>, <span class="mono">transactional</span> → <span class="mono">0d90015a7867d11e2ef982386d450a1d</span>.</p>
+
+<h2>T-01.02 · <span class="mono">token_class</span></h2>
+<p>What kinds of value the vault will accept, whether each is searchable, and which normaliser applies. The constraint below is the interesting one.</p>
+<pre class="sql"><span class="cap">app.token_class — the searchability invariant</span>  <span class="kw">CONSTRAINT</span> token_class_searchable_needs_normaliser
+    <span class="kw">CHECK</span> ((is_searchable = <span class="kw">false</span>) = (normaliser_name <span class="kw">IS NULL</span>)),</pre>
+<p>A searchable class with no normaliser produces blind indexes over unnormalised input, so <span class="mono">+91 98765 43210</span> and <span class="mono">+919876543210</span> hash differently and the same person fails to log in from a different device. An unsearchable class with a normaliser implies a lookup path that does not exist. Both are refused.</p>
+<table class="t tight">
+<tr><th style="width:30mm">Class</th><th style="width:20mm">Searchable</th><th style="width:30mm">Normaliser</th><th>Default retention</th></tr>
+<tr><td class="k">full_name</td><td>yes</td><td class="k">name_nfc</td><td class="k">identity</td></tr>
+<tr><td class="k">phone</td><td>yes</td><td class="k">phone_e164</td><td class="k">identity</td></tr>
+<tr><td class="k">email</td><td>yes</td><td class="k">email_lower</td><td class="k">identity</td></tr>
+<tr><td class="k">postal_address</td><td>no</td><td>—</td><td class="k">operational</td></tr>
+<tr><td class="k">bank_account</td><td>no</td><td>—</td><td class="k">financial</td></tr>
+<tr><td class="k">upi_vpa</td><td>no</td><td>—</td><td class="k">financial</td></tr>
+<tr><td class="k">gstin_individual</td><td>no</td><td>—</td><td class="k">financial</td></tr>
+<tr><td class="k">ip_address</td><td>no</td><td>—</td><td class="k">operational</td></tr>
+<tr><td class="k">likeness_ref</td><td>no</td><td>—</td><td class="k">identity</td></tr>
+<tr><td class="k">user_agent</td><td>no</td><td>—</td><td class="k">operational</td></tr>
+<tr><td class="k">message_body</td><td>no</td><td>—</td><td class="k">operational</td></tr>
+</table>
+<p><b>Revision 1.1 adds two classes.</b> <span class="mono">user_agent</span> is the browser string SVC-01 records beside an IP address on a session; DM-17 keeps neither on an audit record in the clear, so both are issued by Identity under the operational clock. <span class="mono">message_body</span> is free text — a support message (DM-16 §06) or a buyer's commission brief (DM-18 §11) — which may contain an address or a phone number in whatever words the writer chose, so the vault is the only place it can live. It is unsearchable by construction: there is no normaliser that makes equality mean anything for prose, and an index over it would be a search engine over people's words. Its ceiling is the existing 4,096 bytes of <span class="mono">token_class_size</span> and <span class="mono">token_mapping_ciphertext_len</span>; no new figure is introduced (R14).</p>
+<p class="small">A postal address is deliberately unsearchable. Making it so would need an address normaliser, and Indian addresses do not normalise reliably enough for equality to mean what the word implies — two spellings of the same village hash differently and a false negative in a blind index is invisible.</p>
+
+<h2>T-01.04 · <span class="mono">service_token_grant</span></h2>
+<div class="rulebox"><div class="bt">The same name, twice, under two keys — and why that is the point</div>An artisan's name on an invoice and the same artisan's name on a support ticket are two tokens under two different keys, because they carry two different legal obligations: one must survive seven years, the other must go at three. That looks like duplication and is the mechanism. The retention class is therefore not a property of the value, and not a free choice of the caller — it is derived from the <span class="mono">(service, token class)</span> pair registered in this table, so SVC-10 Payment issuing a name gets the financial clock and SVC-17 Support issuing the same name gets the operational one, with no decision made at the call site. A caller that could pick its own class could quietly place a person's bank details under the marketing clock and shred them on an unsubscribe.</div>
+<pre class="sql"><span class="cap">app.service_token_grant — worked rows</span>service_id | token_class      | retention_class | may_issue | may_detokenise
+-----------+------------------+-----------------+-----------+---------------
+SVC-10     | full_name        | financial       | t         | f
+SVC-10     | bank_account     | financial       | t         | f
+SVC-13     | bank_account     | financial       | f         | t   <span class="cm">-- read-only</span>
+SVC-17     | full_name        | operational     | t         | t
+SVC-12     | postal_address   | operational     | t         | t   <span class="cm">-- labels</span>
+SVC-02     | phone            | identity        | t         | f
+SVC-01     | ip_address       | operational     | t         | f   <span class="cm">-- write-only</span>
+SVC-01     | user_agent       | operational     | t         | f
+SVC-15     | phone            | identity        | f         | t   <span class="cm">-- sends</span>
+SVC-15     | email            | identity        | f         | t
+SVC-17     | email            | operational     | t         | f   <span class="cm">-- guests</span>
+SVC-17     | message_body     | operational     | t         | t
+ENG-06     | message_body     | operational     | t         | f   <span class="cm">-- brief</span></pre>
+<p class="small">The split between <span class="mono">may_issue</span> and <span class="mono">may_detokenise</span> is what stops a service that legitimately <i>writes</i> a value from also being able to read every such value back. Identity writes IP addresses and has no business ever reading one; Payout reads bank details and has no business minting them.</p>
+<p><b>Revision 1.1 — the grants the later documents found missing.</b> Revision 1.0 gave Notification only <span class="mono">ip_address</span>, issue-only, which nothing in DM-16 uses, and no way to read the phone number or address it must send to: no message could be sent. It now detokenises <span class="mono">phone</span> and <span class="mono">email</span> and issues nothing. Identity issues <span class="mono">ip_address</span> and <span class="mono">user_agent</span> for sessions (DM-17). Support issues an <span class="mono">email</span> for a guest who writes in without an account, and issues and reads <span class="mono">message_body</span>; replies are sent by Notification, which holds the read grant. The Payment rows read SVC-04 in revision 1.0 — that is Provenance; Payment is SVC-10. <b>An engine is now a grantee.</b> ENG-06 issues a buyer's brief as <span class="mono">message_body</span> (DM-18 §11), so <span class="mono">service_token_grant_service_form</span> and <span class="mono">token_mapping_service_form</span> admit <span class="mono">ENG-</span> as well as <span class="mono">SVC-</span> (R15–R17) — DM-17's lesson that a format written for one producer class refuses the next one. The detokenisation log still admits services only, because no engine holds a read grant; a brief is read by the people the commission is for, through a service (R18).</p>
+</div>
+
+<!-- ============ 07 SHREDDING ============ -->
+<div class="sec" id="s07">
+<div class="snum">0 7</div>
+<h1>Crypto-shredding, tombstones and the restore replay</h1>
+<p class="lede">D-37 makes erasure the destruction of a key. This section specifies what is destroyed, what is written down, and the one operational rule without which the whole mechanism is undone by a routine database restore.</p>
+
+<h2>What actually happens</h2>
+<table class="t tight">
+<tr><th style="width:14mm">Step</th><th style="width:40mm">Action</th><th>Detail</th></tr>
+<tr><td class="c">1</td><td>Scope assessed</td><td>One <span class="mono">rights_request_scope</span> line per retention class the principal has keys for, each with a disposition and — where deferred — a date and a statutory citation (§09).</td></tr>
+<tr><td class="c">2</td><td>Dual control</td><td>An approver who is not the requester, step-up verified. Enforced by constraint on both the request and the tombstone, not by a code path.</td></tr>
+<tr><td class="c">3</td><td>Suppression recorded</td><td>Revision 1.1. The vault computes the suppression digests of the principal's phone and email and records them in SVC-15 by synchronous command, and destroys nothing until the command succeeds (blueprint 1.1 §17). The request carries the moment it succeeded; an erasure cannot enter <span class="mono">executing</span> without it (R01).</td></tr>
+<tr><td class="c">4</td><td>Keys destroyed</td><td>For each <span class="mono">shred_now</span> line: the wrapped DEK is nulled and the status flips, in one statement, under the constraint that makes any half-state unrepresentable (§04).</td></tr>
+<tr><td class="c">5</td><td>Indexes cleared</td><td>The blind index is itself personal data. §11 specifies the clearing, which reaches the owning services' columns by event, not by a vault write.</td></tr>
+<tr><td class="c">6</td><td>Tombstone written</td><td>One append-only row per key destroyed, hash-chained, naming both humans involved.</td></tr>
+<tr><td class="c">7</td><td>Residue scheduled</td><td>Each <span class="mono">shred_deferred</span> line becomes a <span class="mono">retention_binding</span> (§12) that a job executes when the floor expires. This is what makes the request completable today.</td></tr>
+<tr><td class="c">8</td><td>Confirmed</td><td><span class="mono">ErasureCompleted</span> published; the person receives the <span class="mono">dsar_</span> reference and a plain statement of what survives and until when.</td></tr>
+</table>
+
+<div class="rulebox"><div class="bt">Revision 1.1 · why step 3 is an order, and why the order is a constraint</div>A suppression digest is the one record that must outlive the person: an HMAC of their normalised phone and email, held by Notification beside nothing, so that an address which asked never to be contacted is never contacted again (DM-00 2.1 §14, DM-16 §06). It can only be computed from the plaintext, and the plaintext is readable only while the key exists. A shred that runs before the command has succeeded cannot be repaired afterwards — the digest is then uncomputable forever, and the erased person goes back on the mailing list the next time their address is entered by someone else. So the order is the guarantee, and revision 1.1 makes it a shape rather than a code path: <span class="mono">suppression_recorded_at</span> on the request, required before an erasure may be <span class="mono">executing</span> or <span class="mono">completed</span> (R01, R02), and refused on every other request type, which suppress nothing (R03). The command is idempotent on the digest, so a retry after a timeout is safe; a principal with no phone or email records zero digests and still records the success.</div>
+<div class="keep"><pre class="sql"><span class="cap">app.rights_request — revision 1.1, the suppression before the shred</span><span class="cm">-- Revision 1.1. Blueprint 1.1 §17: before an erasure destroys a key, the vault</span>
+<span class="cm">-- records the principal's suppression digests in SVC-15 by synchronous command,</span>
+<span class="cm">-- and destroys nothing until the command succeeds. Once the key is gone the</span>
+<span class="cm">-- digest can never be computed, so the order is the guarantee. Added last so</span>
+<span class="cm">-- the column order of revision 1.0 is unchanged.</span>
+<span class="kw">ALTER TABLE</span> app.rights_request
+  ADD COLUMN suppression_recorded_at <span class="kw">timestamptz</span> <span class="kw">NULL</span>,
+  ADD <span class="kw">CONSTRAINT</span> rights_request_suppression_before_shred <span class="kw">CHECK</span> (
+    request_type &lt;&gt; <span class="cm">'erasure'</span> <span class="kw">OR</span> state <span class="kw">NOT IN</span> (<span class="cm">'executing'</span>,<span class="cm">'completed'</span>)
+    <span class="kw">OR</span> suppression_recorded_at <span class="kw">IS NOT NULL</span>),
+  ADD <span class="kw">CONSTRAINT</span> rights_request_suppression_only_erasure <span class="kw">CHECK</span> (
+    suppression_recorded_at <span class="kw">IS NULL OR</span> request_type = <span class="cm">'erasure'</span>);</pre></div>
+<p class="small"><b>What this did to one revision 1.0 assertion.</b> &ldquo;A distinct approver is accepted&rdquo; moved an erasure straight to <span class="mono">executing</span> with nothing recorded — exactly what blueprint 1.1 §17 forbids. Run unchanged against the revised schema it is the one failure of forty-seven, and that failure is the erratum. In the revised suite its text is unchanged; R01, placed before it, shows the same move refused, and R02 records the suppression, after which the old assertion passes as written.</p>
+
+<h2>T-01.14 · <span class="mono">erasure_tombstone</span></h2>
+<pre class="sql"><span class="cap">app.erasure_tombstone — append-only, unpartitioned</span><span class="kw">CREATE TABLE</span> app.erasure_tombstone (
+  tombstone_id         <span class="kw">uuid</span>     <span class="kw">NOT NULL</span>,
+  principal_id         <span class="kw">uuid</span>     <span class="kw">NOT NULL</span>,
+  retention_class      <span class="kw">text</span>     <span class="kw">COLLATE</span> <span class="cm">"C"</span> <span class="kw">NOT NULL</span>,
+  dek_id               <span class="kw">uuid</span>     <span class="kw">NOT NULL</span>,
+  rights_request_id    <span class="kw">uuid</span>     <span class="kw">NOT NULL</span>,
+  tokens_shredded      <span class="kw">bigint</span>   <span class="kw">NOT NULL</span>,
+  requested_by         <span class="kw">text</span>     <span class="kw">COLLATE</span> <span class="cm">"C"</span> <span class="kw">NOT NULL</span>,
+  approved_by          <span class="kw">text</span>     <span class="kw">COLLATE</span> <span class="cm">"C"</span> <span class="kw">NOT NULL</span>,
+  reason_code          <span class="kw">text</span>     <span class="kw">COLLATE</span> <span class="cm">"C"</span> <span class="kw">NOT NULL</span>,
+  prev_row_hash        <span class="kw">bytea</span>    <span class="kw">NULL</span>,
+  row_hash             <span class="kw">bytea</span>    <span class="kw">NOT NULL</span>,
+  tombstone_seq        <span class="kw">bigint</span>   <span class="kw">NOT NULL</span>,
+  is_synthetic         <span class="kw">boolean</span>  <span class="kw">NOT NULL DEFAULT</span> <span class="kw">false</span>,
+  destroyed_at         <span class="kw">timestamptz</span> <span class="kw">NOT NULL</span>,
+  recorded_at          <span class="kw">timestamptz</span> <span class="kw">NOT NULL DEFAULT</span> clock_timestamp(),
+  <span class="kw">CONSTRAINT</span> erasure_tombstone_pk <span class="kw">PRIMARY KEY</span> (tombstone_id),
+  <span class="kw">CONSTRAINT</span> erasure_tombstone_scope_uq <span class="kw">UNIQUE</span> (principal_id, retention_class),
+  <span class="kw">CONSTRAINT</span> erasure_tombstone_chain_uq <span class="kw">UNIQUE</span> (tombstone_seq),
+  <span class="kw">CONSTRAINT</span> erasure_tombstone_dek_fk <span class="kw">FOREIGN KEY</span> (dek_id)
+    <span class="kw">REFERENCES</span> app.principal_dek (dek_id),
+  <span class="kw">CONSTRAINT</span> erasure_tombstone_request_fk <span class="kw">FOREIGN KEY</span> (rights_request_id)
+    <span class="kw">REFERENCES</span> app.rights_request (rights_request_id),
+  <span class="cm">-- Dual control, recorded permanently. The request row is mutable; this is not.</span>
+  <span class="kw">CONSTRAINT</span> erasure_tombstone_approver_differs <span class="kw">CHECK</span> (approved_by &lt;&gt; requested_by),
+  <span class="kw">CONSTRAINT</span> erasure_tombstone_genesis <span class="kw">CHECK</span> (
+    (tombstone_seq = 1) = (prev_row_hash <span class="kw">IS NULL</span>)),
+  <span class="kw">CONSTRAINT</span> erasure_tombstone_hash_len <span class="kw">CHECK</span> (octet_length(row_hash) = 32),
+  <span class="kw">CONSTRAINT</span> erasure_tombstone_count_nonneg <span class="kw">CHECK</span> (tokens_shredded &gt;= 0),
+  <span class="kw">CONSTRAINT</span> erasure_tombstone_reason_form <span class="kw">CHECK</span> (reason_code ~ <span class="cm">'^[A-Z]+\.[A-Z_]+$'</span>)
+);
+
+<span class="kw">CREATE TRIGGER</span> erasure_tombstone_ao <span class="kw">BEFORE UPDATE OR DELETE ON</span> app.erasure_tombstone
+  <span class="kw">FOR EACH STATEMENT EXECUTE FUNCTION</span> app.deny_mutation();
+<span class="kw">ALTER TABLE</span> app.erasure_tombstone <span class="kw">ENABLE ALWAYS TRIGGER</span> erasure_tombstone_ao;</pre>
+
+<p class="small">Unpartitioned, deliberately. It is the smallest table in the vault — one row per key destroyed, so a few thousand over the life of the platform — and the one that must be readable in full, in one query, immediately after a restore. Partitioning would buy nothing and add a way for a partition to be absent at exactly the wrong moment. The hash chain is Shape A's discipline applied without Shape A's partitioning, which DM-00 §11 permits and which the append-only register records.</p>
+
+<div class="rulebox"><div class="bt">The restore replay — without this, crypto-shredding does not work</div>Crypto-shredding assumes destroyed key material stays destroyed. A database backup taken last Tuesday contains the wrapped DEK of everyone erased since. Restoring it — for a corruption, a failed migration, a DR drill — <b>silently un-erases every one of them</b>, and nothing in the system notices, because the restored rows are internally consistent and the constraint in §04 is satisfied. The rule: <b>no restored instance serves traffic until every tombstone recorded after the backup's point-in-time has been re-applied.</b> The tombstone table is exactly the ledger this needs, which is the second reason it is unpartitioned and the reason <span class="mono">tombstone_seq</span> is a monotonic chain rather than just a timestamp — the replay is &ldquo;every sequence number above the last one in this backup&rdquo;, which is a question with one answer and no clock skew. The replay runs before the health check passes, not after, and a restore that cannot reach the tombstone ledger fails closed. This belongs in DM-00 §24's migration and DR policy as well, and is carried to §16 as an open item because it is an operational commitment this document can specify but not enforce.</div>
+
+<p class="small">Verified: a tombstone recording self-approval is refused; the tombstone cannot be edited or deleted afterwards, including by the application role, which holds no <span class="mono">UPDATE</span> or <span class="mono">DELETE</span> grant on it at all.</p>
+</div>
+<!-- ============ 08 CONSENT ============ -->
+<div class="sec" id="s08">
+<div class="snum">0 8</div>
+<h1>The consent registry</h1>
+<p class="lede">Blueprint §17 requires that consent be specific, informed, unambiguous and as easy to withdraw as to give, and that the notice be available in Hindi. The design consequence is that the registry stores decisions and the exact words those decisions were made against — not a boolean per purpose, which is what almost every implementation stores and what cannot answer the only question that matters in a dispute.</p>
+
+<h2>T-01.09 · <span class="mono">consent_purpose</span></h2>
+<table class="t tight">
+<tr><th style="width:34mm">Purpose</th><th style="width:20mm">Principal</th><th style="width:20mm">Refusable</th><th>Note</th></tr>
+<tr><td class="k">transactional</td><td>buyer</td><td>no</td><td>Order confirmations, delivery updates, invoices. Not consent-based — necessary for performance of the contract. Recorded so the registry is a complete picture, never offered as a choice.</td></tr>
+<tr><td class="k">marketing</td><td>buyer</td><td>yes</td><td>Opt-in. Withdrawal shreds the marketing-class key without waiting for an erasure request.</td></tr>
+<tr><td class="k">platform_display</td><td>artisan</td><td>yes</td><td>Name, village and story on the public provenance page. Withdrawal nulls the consented public projection and the page renders the withheld state (DM-00 §14).</td></tr>
+<tr><td class="k">press</td><td>artisan</td><td>yes</td><td>Distinct from platform display. An artisan may want their name on the object they made and not in a magazine, and blueprint §17's specificity requirement means those cannot be one checkbox.</td></tr>
+<tr><td class="k">likeness</td><td>artisan</td><td>yes</td><td>Photographs and video of the person, as opposed to of the work.</td></tr>
+<tr><td class="k">lifecycle</td><td>buyer</td><td>yes</td><td>Revision 1.1. Messages about the buyer's own relationship with the platform that are not part of an order — the &ldquo;your basket is waiting&rdquo; and the &ldquo;the maker of your bowl has a new piece&rdquo;. Refusable and <b>not</b> opt-in: blueprint §17 lists it between transactional and opt-in marketing, and DM-16 §05 keeps its categories off until this purpose exists.</td></tr>
+<tr><td class="k">artisan_marketing</td><td>artisan</td><td>yes</td><td>Revision 1.1. Blueprint §17 names marketing for artisans as well as buyers. A separate code, because the notice is different words to a different person, and one code carries one set of notices (R20).</td></tr>
+<tr><td class="k">social_media</td><td>artisan</td><td>yes</td><td>Revision 1.1, from the same list in §17: the artisan's story on the platform's own social channels, distinct from the site and from the press.</td></tr>
+<tr><td class="k">third_party_reuse</td><td>artisan</td><td>yes</td><td>Revision 1.1: reuse by a partner — a museum, a retailer, a publication licensing the image.</td></tr>
+</table>
+<p class="small">Revision 1.0 had five purposes; blueprint §17 lists eight. All are rows, not DDL, and R19 shows the four added rows accepted by the constraints that were already there. <span class="mono">likeness</span> is kept: §17's list does not name it, and an artisan's face is not the same decision as their story.</p>
+<pre class="sql"><span class="cap">The coherence constraint</span>  <span class="kw">CONSTRAINT</span> consent_purpose_non_refusable_is_not_opt_in <span class="kw">CHECK</span> (
+    is_refusable <span class="kw">OR NOT</span> requires_opt_in),</pre>
+<p class="small">A purpose that cannot be refused but demands opt-in is incoherent — it describes a checkbox that must be ticked and cannot be unticked, which is a dark pattern rendered as data. Encoding it as a constraint stops a console ever offering one. Verified: refused.</p>
+
+<h2>T-01.08 · <span class="mono">consent_notice</span> — the words, versioned</h2>
+<pre class="sql"><span class="cap">app.consent_notice — one published notice per purpose per locale at any instant</span>  notice_text          <span class="kw">text</span>     <span class="kw">NOT NULL</span>,
+  notice_hash          <span class="kw">bytea</span>    <span class="kw">NOT NULL</span>,   <span class="cm">-- SHA-256 of the rendered text</span>
+  status               <span class="kw">text</span>     <span class="kw">COLLATE</span> <span class="cm">"C"</span> <span class="kw">NOT NULL DEFAULT</span> <span class="cm">'draft'</span>,
+  effective_from       <span class="kw">timestamptz</span> <span class="kw">NULL</span>,
+  effective_to         <span class="kw">timestamptz</span> <span class="kw">NULL</span>,
+  &hellip;
+  <span class="cm">-- DM-00 §19: effective-dated configuration, no overlapping windows.</span>
+  <span class="kw">CONSTRAINT</span> consent_notice_no_overlap_ex <span class="kw">EXCLUDE USING gist</span> (
+    purpose_code <span class="kw">WITH</span> =, locale <span class="kw">WITH</span> =,
+    tstzrange(effective_from, effective_to) <span class="kw">WITH</span> &amp;&amp;
+  ) <span class="kw">WHERE</span> (status &lt;&gt; <span class="cm">'draft'</span>)</pre>
+<p>Two locales, <span class="mono">en-IN</span> and <span class="mono">hi-IN</span>, and both are required before a purpose may be offered. The exclusion constraint means the system cannot be in a state where two published notices claim the same window — a state that would make &ldquo;which words did this artisan agree to&rdquo; unanswerable, which is precisely the question a Data Protection Board asks. Verified: a second overlapping published notice is refused.</p>
+<p class="small"><span class="mono">notice_hash</span> exists so a consent record can pin the exact rendered text without duplicating it per record. If the text is ever changed in place rather than versioned, every consent record pointing at it fails its hash check on the next audit — which converts an undetectable rewrite into a loud one.</p>
+
+<h2>T-01.10 · <span class="mono">consent_record</span> — Shape A, hash on <span class="mono">principal_id</span></h2>
+<pre class="sql"><span class="cap">app.consent_record — the chained decision history</span>  <span class="kw">CONSTRAINT</span> consent_record_pk <span class="kw">PRIMARY KEY</span> (principal_id, consent_record_id),
+  <span class="kw">CONSTRAINT</span> consent_record_chain <span class="kw">UNIQUE</span> (principal_id, consent_seq),
+  <span class="kw">CONSTRAINT</span> consent_record_decision <span class="kw">CHECK</span> (decision <span class="kw">IN</span> (<span class="cm">'granted'</span>,<span class="cm">'withdrawn'</span>)),
+  <span class="kw">CONSTRAINT</span> consent_record_channel <span class="kw">CHECK</span> (channel <span class="kw">IN</span> (
+    <span class="cm">'web'</span>,<span class="cm">'lite_web'</span>,<span class="cm">'admin_console'</span>,<span class="cm">'field_paper'</span>,<span class="cm">'whatsapp'</span>,<span class="cm">'api'</span>)),
+  <span class="kw">CONSTRAINT</span> consent_record_genesis <span class="kw">CHECK</span> (
+    (consent_seq = 1) = (prev_row_hash <span class="kw">IS NULL</span>)),
+  <span class="cm">-- Paper consent collected in a village has a scan; a phone withdrawal has a</span>
+  <span class="cm">-- call reference. Consent with no evidence is an assertion, not a record.</span>
+  <span class="kw">CONSTRAINT</span> consent_record_field_needs_evidence <span class="kw">CHECK</span> (
+    channel &lt;&gt; <span class="cm">'field_paper' OR</span> evidence_ref <span class="kw">IS NOT NULL</span>)
+) <span class="kw">PARTITION BY HASH</span> (principal_id);</pre>
+<p>Shape A applies cleanly here: the aggregate is the principal, the per-key sequence is their consent history, and the uniqueness that matters — one sequence number per principal — contains the partition key, so it means exactly what it says. That is the test DM-00 §11 sets and this is a case where it passes rather than one where it forces a compromise, unlike §05.</p>
+
+<div class="rulebox"><div class="bt">Why consent is not its own aggregate in the audit trail</div>A consent change is audited as an action <b>on the principal</b> — <span class="mono">entity_type: 'artisan'</span>, <span class="mono">action: 'consent.granted'</span> — rather than as an event on a separate consent entity with its own display prefix. Giving consent its own aggregate would split the trail in two, so that &ldquo;show me everything that ever happened to this artisan&rdquo; returns their orders and their QC failures and not the moment they withdrew permission to use their photograph. The whole value of an audit trail is that it is one story. This is also why the prefix registry gained one entry in DM-00 revision 1.1 and not three.</div>
+
+<h2>The paper problem</h2>
+<p>Blueprint's onboarding runs through cluster coordinators visiting villages. A meaningful fraction of first consents are collected on paper, in Hindi, from someone who may not read fluently. The <span class="mono">field_paper</span> channel and its evidence requirement exist for that reality: the constraint refuses a paper consent with no scan reference, so the row cannot exist without the artefact that substantiates it. <span class="mono">on_behalf_of</span> records the coordinator who entered it, distinct from <span class="mono">actor</span>, so that a pattern of one coordinator entering unusually many consents is a query rather than a rumour.</p>
+<p class="small">Verified: paper consent without evidence is refused; with a scan reference it is accepted; a non-genesis record with no previous hash is refused as a broken chain.</p>
+</div>
+
+<!-- ============ 09 RIGHTS ============ -->
+<div class="sec" id="s09">
+<div class="snum">0 9</div>
+<h1>Rights requests — one entity, one machine, one clock</h1>
+<p class="lede">DPDP frames the data-principal rights the same way: a person asks, a clock starts, the fiduciary responds within it. Access and export, correction and erasure are therefore one table with a type discriminator, one state machine and one statutory clock. The work performed per type differs enormously; the entity does not.</p>
+
+<h2>The consolidation, and the one thing that could have broken it</h2>
+<p>Erasure requires dual control (blueprint §13) and the other two do not. That is the only structural difference between the three, and it is one guard on one transition rather than a second machine:</p>
+
+<div class="fig">
+<svg viewBox="0 0 660 250" xmlns="http://www.w3.org/2000/svg" font-family="DejaVu Sans, sans-serif">
+  <defs>
+    <marker id="ar" markerWidth="8" markerHeight="8" refX="7" refY="3" orient="auto">
+      <path d="M0,0 L7,3 L0,6 z" fill="#8a7f70"/>
+    </marker>
+  </defs>
+  <rect x="14" y="100" width="94" height="34" rx="3" fill="#f4f1ea" stroke="#8a7f70" stroke-width="0.8"/>
+  <text x="61" y="121" text-anchor="middle" font-size="10" fill="#3a352e">received</text>
+
+  <rect x="150" y="100" width="106" height="34" rx="3" fill="#f4f1ea" stroke="#8a7f70" stroke-width="0.8"/>
+  <text x="203" y="121" text-anchor="middle" font-size="10" fill="#3a352e">scope_assessed</text>
+
+  <rect x="300" y="34" width="122" height="34" rx="3" fill="#efe6d4" stroke="#a8442a" stroke-width="1"/>
+  <text x="361" y="55" text-anchor="middle" font-size="10" fill="#a8442a">awaiting_approval</text>
+
+  <rect x="330" y="160" width="92" height="34" rx="3" fill="#f4f1ea" stroke="#8a7f70" stroke-width="0.8"/>
+  <text x="376" y="181" text-anchor="middle" font-size="10" fill="#3a352e">executing</text>
+
+  <rect x="480" y="160" width="92" height="34" rx="3" fill="#f4f1ea" stroke="#8a7f70" stroke-width="0.8"/>
+  <text x="526" y="181" text-anchor="middle" font-size="10" fill="#3a352e">completed</text>
+
+  <rect x="480" y="34" width="92" height="34" rx="3" fill="#f4f1ea" stroke="#8a7f70" stroke-width="0.8"/>
+  <text x="526" y="55" text-anchor="middle" font-size="10" fill="#3a352e">rejected</text>
+
+  <line x1="108" y1="117" x2="144" y2="117" stroke="#8a7f70" stroke-width="0.8" marker-end="url(#ar)"/>
+
+  <path d="M256,110 L280,110 L280,51 L294,51" fill="none" stroke="#a8442a" stroke-width="1" marker-end="url(#ar)"/>
+  <text x="288" y="88" font-size="8.4" fill="#a8442a">requires_dual_control</text>
+
+  <path d="M256,124 L280,124 L280,177 L324,177" fill="none" stroke="#8a7f70" stroke-width="0.8" marker-end="url(#ar)"/>
+  <text x="286" y="146" font-size="8.4" fill="#6b6157">NOT requires_dual_control</text>
+
+  <path d="M361,68 L361,120 L361,154" fill="none" stroke="#a8442a" stroke-width="1" marker-end="url(#ar)"/>
+  <text x="228" y="112" font-size="8.4" fill="#a8442a"> </text>
+  <text x="366" y="112" font-size="8.4" fill="#a8442a">approver &#8800; requester</text>
+  <text x="366" y="124" font-size="8.4" fill="#a8442a">&#43; step-up verified</text>
+
+  <line x1="422" y1="51" x2="474" y2="51" stroke="#8a7f70" stroke-width="0.8" marker-end="url(#ar)"/>
+  <line x1="422" y1="177" x2="474" y2="177" stroke="#8a7f70" stroke-width="0.8" marker-end="url(#ar)"/>
+
+  <text x="14" y="224" font-size="8.4" fill="#6b6157">Terminal states not drawn: withdrawn, failed. Both require a reason code by constraint.</text>
+  <text x="14" y="238" font-size="8.4" fill="#6b6157">Figure 09.1 &#183; One machine. The erasure path is the guarded branch, not a second diagram.</text>
+</svg>
+</div>
+
+<p>Three things could have forced a second machine, and none of them do:</p>
+<table class="t tight">
+<tr><th style="width:44mm">Apparent difference</th><th>Why it is not a fork</th></tr>
+<tr><td>Different terminal artefact</td><td>Export produces a signed download, erasure a tombstone, correction an audited value change. All are optional child rows, not states. The download's expiry belongs to the <i>artefact</i>, not the request — the request completed when the artefact was delivered.</td></tr>
+<tr><td>Different statutory clock</td><td>A different <span class="mono">due_at</span> value computed at intake from the type. One column, one clock, different durations.</td></tr>
+<tr><td>Erasure's deferred residue</td><td>The most interesting one. An erasure with a seven-year financial carve-out is not half-complete — the request completes when the confirmation is issued, and the residue lives as <span class="mono">retention_binding</span> rows (§12) that a job executes years later. The residue is not a state of the request, which is what preserves the consolidation.</td></tr>
+</table>
+
+<h2>T-01.11 · <span class="mono">rights_request</span></h2>
+<pre class="sql"><span class="cap">app.rights_request — the constraints that carry the machine</span>  display_id           <span class="kw">text</span>     <span class="kw">COLLATE</span> <span class="cm">"C"</span> <span class="kw">NOT NULL</span>,   <span class="cm">-- dsar_… read aloud</span>
+  request_type         <span class="kw">text</span>     <span class="kw">COLLATE</span> <span class="cm">"C"</span> <span class="kw">NOT NULL</span>,
+  state                <span class="kw">text</span>     <span class="kw">COLLATE</span> <span class="cm">"C"</span> <span class="kw">NOT NULL DEFAULT</span> <span class="cm">'received'</span>,
+  requires_dual_control <span class="kw">boolean</span> <span class="kw">NOT NULL</span>,
+  &hellip;
+  <span class="kw">CONSTRAINT</span> rights_request_type <span class="kw">CHECK</span> (
+    request_type <span class="kw">IN</span> (<span class="cm">'access_export'</span>,<span class="cm">'correction'</span>,<span class="cm">'erasure'</span>)),
+  <span class="cm">-- Derived at intake, never asserted by the caller. A request cannot lie</span>
+  <span class="cm">-- about whether it needs an approver.</span>
+  <span class="kw">CONSTRAINT</span> rights_request_dual_control_is_derived <span class="kw">CHECK</span> (
+    requires_dual_control = (request_type = <span class="cm">'erasure'</span>)),
+  <span class="cm">-- Requester ≠ approver, enforced rather than asked.</span>
+  <span class="kw">CONSTRAINT</span> rights_request_approver_differs <span class="kw">CHECK</span> (
+    approved_by <span class="kw">IS NULL OR</span> approved_by &lt;&gt; requested_by),
+  <span class="kw">CONSTRAINT</span> rights_request_approval_only_when_required <span class="kw">CHECK</span> (
+    requires_dual_control <span class="kw">OR</span> approved_by <span class="kw">IS NULL</span>),
+  <span class="kw">CONSTRAINT</span> rights_request_terminal_has_reason <span class="kw">CHECK</span> (
+    state <span class="kw">NOT IN</span> (<span class="cm">'rejected'</span>,<span class="cm">'withdrawn'</span>,<span class="cm">'failed'</span>) <span class="kw">OR</span> state_reason_code <span class="kw">IS NOT NULL</span>),
+  <span class="kw">CONSTRAINT</span> rights_request_due_after_received <span class="kw">CHECK</span> (due_at &gt; received_at)</pre>
+<p class="small">Verified: an erasure claiming <span class="mono">requires_dual_control = false</span> is refused; self-approval is refused; a distinct approver is accepted. The third constraint is the one that stops the reverse mistake — an export quietly acquiring an approver, which would make the dual-control audit report include approvals that were never required and dilute the signal.</p>
+
+<h2>T-01.12 · <span class="mono">rights_request_scope</span> — where the carve-out is made honest</h2>
+<pre class="sql"><span class="cap">The constraint that prevents an unkept promise</span>  <span class="cm">-- shred_now | shred_deferred | retain | not_applicable</span>
+  disposition          <span class="kw">text</span>     <span class="kw">COLLATE</span> <span class="cm">"C"</span> <span class="kw">NOT NULL</span>,
+  carve_out_basis      <span class="kw">text</span>     <span class="kw">NULL</span>,
+  shred_not_before     <span class="kw">date</span>     <span class="kw">NULL</span>,
+  &hellip;
+  <span class="cm">-- A deferred shred that names no date and no statute is an unkept promise.</span>
+  <span class="kw">CONSTRAINT</span> rights_request_scope_deferred_is_dated <span class="kw">CHECK</span> (
+    disposition &lt;&gt; <span class="cm">'shred_deferred'</span>
+    <span class="kw">OR</span> (shred_not_before <span class="kw">IS NOT NULL AND</span> carve_out_basis <span class="kw">IS NOT NULL</span>)),
+  <span class="kw">CONSTRAINT</span> rights_request_scope_retain_has_basis <span class="kw">CHECK</span> (
+    disposition &lt;&gt; <span class="cm">'retain' OR</span> carve_out_basis <span class="kw">IS NOT NULL</span>)</pre>
+<p>Blueprint §17 requires the erasure confirmation to state its limitations plainly rather than implying a completeness the physical world does not allow. These two constraints are that requirement made structural: the system cannot record a deferral without recording when and under what authority, so the confirmation letter has something true to say and is generated from the scope lines rather than written by hand.</p>
+
+<pre class="sql"><span class="cap">A worked erasure — one buyer, four classes, one honest letter</span>dsar_01J8BT9A62Y33FW0MFWTX1M0SM   erasure   completed
+  identity     | shred_now       |   6 tokens | executed 2026-08-07
+  marketing    | shred_now       |   2 tokens | executed 2026-08-07
+  operational  | shred_now       |  14 tokens | executed 2026-08-07
+  financial    | shred_deferred  | 412 tokens | not before 2033-08-07
+                 basis: Blueprint §17 seven-year financial floor
+
+<span class="cm">-- The letter, generated from the four lines above:</span>
+<span class="cm">-- "Your personal data has been erased. Records required to be kept for tax and</span>
+<span class="cm">--  accounting purposes will retain your identity until 7 August 2033, after</span>
+<span class="cm">--  which they will be erased automatically. Reference dsar_01J8BT9A62Y33FW0MFWTX1M0SM."</span></pre>
+<p class="small">Verified: a deferred line with no date and no basis is refused; a dated and cited one is accepted.</p>
+</div>
+
+<!-- ============ 10 DETOKENISATION ============ -->
+<div class="sec" id="s10">
+<div class="snum">1 0</div>
+<h1>Detokenisation, and the gate around it</h1>
+<p class="lede">Blueprint §10 says detokenisation is permission-gated, step-up protected, rate-limited, audited and denied in bulk by default. Five properties, and each is a column or a constraint here rather than a paragraph in a service class, because five properties enforced in application code are five properties that can be bypassed by the sixth caller.</p>
+
+<h2>T-01.15 · <span class="mono">detokenisation_log</span> — Shape B</h2>
+<pre class="sql"><span class="cap">app.detokenisation_log — every call, whatever the outcome</span>  outcome              <span class="kw">text</span>     <span class="kw">COLLATE</span> <span class="cm">"C"</span> <span class="kw">NOT NULL</span>,
+  denial_reason_code   <span class="kw">text</span>     <span class="kw">COLLATE</span> <span class="cm">"C"</span> <span class="kw">NULL</span>,
+  permission_used      <span class="kw">text</span>     <span class="kw">COLLATE</span> <span class="cm">"C"</span> <span class="kw">NOT NULL</span>,
+  elevation            <span class="kw">text</span>     <span class="kw">COLLATE</span> <span class="cm">"C"</span> <span class="kw">NOT NULL DEFAULT</span> <span class="cm">'none'</span>,
+  step_up_at           <span class="kw">timestamptz</span> <span class="kw">NULL</span>,
+  purpose_stated       <span class="kw">text</span>     <span class="kw">COLLATE</span> <span class="cm">"C"</span> <span class="kw">NOT NULL</span>,
+  &hellip;
+  <span class="kw">CONSTRAINT</span> detokenisation_log_outcome <span class="kw">CHECK</span> (
+    outcome <span class="kw">IN</span> (<span class="cm">'value'</span>,<span class="cm">'withheld_erased'</span>,<span class="cm">'not_permitted'</span>)),
+  <span class="cm">-- A denial with no reason is unauditable; a success with one is a contradiction.</span>
+  <span class="kw">CONSTRAINT</span> detokenisation_log_denial_pair <span class="kw">CHECK</span> (
+    (outcome = <span class="cm">'not_permitted'</span>) = (denial_reason_code <span class="kw">IS NOT NULL</span>)),
+  <span class="cm">-- Every successful read of a real value must show what elevated it.</span>
+  <span class="kw">CONSTRAINT</span> detokenisation_log_success_was_elevated <span class="kw">CHECK</span> (
+    outcome &lt;&gt; <span class="cm">'value' OR</span> (elevation &lt;&gt; <span class="cm">'none' AND</span> step_up_at <span class="kw">IS NOT NULL</span>)),
+  <span class="kw">CONSTRAINT</span> detokenisation_log_purpose <span class="kw">CHECK</span> (
+    char_length(purpose_stated) <span class="kw">BETWEEN</span> 3 <span class="kw">AND</span> 120)
+) <span class="kw">PARTITION BY RANGE</span> (recorded_at);</pre>
+
+<h2>Revision 1.2 · months, made by one function</h2>
+<p>Revision 1.1&rsquo;s two months were typed by hand and the second ended on 30&nbsp;September 2026. The log is written in the transaction that reads the value, so from 1&nbsp;October every detokenisation failed with it — no label could be printed and no message sent. Every month is now made by one function, the one DM-00 §24&rsquo;s scheduled job calls for each later month: it gives the month to the owner whoever runs it, grants the application, adds and enables <span class="mono">ALWAYS</span> the append-only guard, and names every copy of the parent&rsquo;s four indexes for the partition. <b>The key is kept, by decision, as DM-04&rsquo;s <span class="mono">gateway_event</span>:</b> <span class="mono">(recorded_at, detokenisation_id)</span>, the instant the vault&rsquo;s own. Each detokenisation is one fact, recorded once in the transaction that performs it; nothing redelivers it, so there is no first copy for a retry to meet, and DM-00 2.5 §11&rsquo;s move to the producer&rsquo;s UUIDv7 answers a question this table does not have.</p>
+<div class="keep"><pre class="sql"><span class="cap">app.add_detokenisation_log_month — one month, complete, for the schema and the job alike</span>CREATE FUNCTION app.add_detokenisation_log_month(m <span class="kw">date</span>) RETURNS <span class="kw">text</span>
+LANGUAGE plpgsql AS $$
+<span class="kw">DECLARE</span> p <span class="kw">text</span> := <span class="cm">'detokenisation_log_'</span> || to_char(m, <span class="cm">'YYYY"m"MM'</span>); r record;
+<span class="kw">BEGIN</span>
+  IF m &lt;&gt; date_trunc(<span class="cm">'month'</span>, m)::<span class="kw">date</span> THEN
+    RAISE EXCEPTION <span class="cm">'KLK.PARTITION_NOT_A_MONTH: % is not the first of a month'</span>, m
+      USING ERRCODE = <span class="cm">'22023'</span>;
+  <span class="kw">END</span> IF;
+  <span class="kw">EXECUTE</span> format(<span class="cm">'CREATE TABLE app.%I PARTITION OF app.detokenisation_log '</span>
+    <span class="cm">'FOR VALUES FROM (%L) TO (%L)'</span>, p,
+    m::timestamp <span class="kw">AT TIME ZONE</span> <span class="cm">'Asia/Kolkata'</span>,
+    (m + interval <span class="cm">'1 month'</span>)::timestamp <span class="kw">AT TIME ZONE</span> <span class="cm">'Asia/Kolkata'</span>);
+  <span class="kw">EXECUTE</span> format(<span class="cm">'ALTER TABLE app.%I OWNER TO kalakar_vault_owner'</span>, p);
+  <span class="kw">EXECUTE</span> format(<span class="cm">'GRANT SELECT, INSERT ON app.%I TO kalakar_vault_app'</span>, p);
+  <span class="kw">EXECUTE</span> format(<span class="cm">'CREATE TRIGGER %I BEFORE UPDATE OR DELETE ON app.%I '</span>
+    <span class="cm">'FOR EACH STATEMENT EXECUTE FUNCTION app.deny_mutation()'</span>, p || <span class="cm">'_ao'</span>, p);
+  <span class="kw">EXECUTE</span> format(<span class="cm">'ALTER TABLE app.%I ENABLE ALWAYS TRIGGER %I'</span>, p, p || <span class="cm">'_ao'</span>);
+  <span class="kw">FOR</span> r <span class="kw">IN</span>
+    SELECT ci.relname AS child_index, cp.relname AS parent_index
+      FROM pg_inherits ix
+      JOIN pg_class ci <span class="kw">ON</span> ci.oid = ix.inhrelid
+      JOIN pg_class cp <span class="kw">ON</span> cp.oid = ix.inhparent
+      JOIN pg_index i  <span class="kw">ON</span> i.indexrelid = ci.oid
+     <span class="kw">WHERE</span> i.indrelid = format(<span class="cm">'app.%I'</span>, p)::regclass
+  <span class="kw">LOOP</span>
+    <span class="kw">EXECUTE</span> format(<span class="cm">'ALTER INDEX app.%I RENAME TO %I'</span>, r.child_index,
+      p || <span class="cm">'_'</span> || regexp_replace(r.parent_index, <span class="cm">'^detokenisation_log_'</span>, <span class="cm">''</span>));
+  <span class="kw">END LOOP</span>;
+  RETURN p;
+<span class="kw">END</span> $$;
+REVOKE <span class="kw">EXECUTE</span> <span class="kw">ON</span> FUNCTION app.add_detokenisation_log_month(<span class="kw">date</span>) <span class="kw">FROM PUBLIC</span>;</pre></div>
+<pre class="sql"><span class="cap">The factory: August 2026 to December 2027</span>SELECT app.add_detokenisation_log_month(m::<span class="kw">date</span>)
+  FROM generate_series(<span class="kw">date</span> <span class="cm">'2026-08-01'</span>, <span class="kw">date</span> <span class="cm">'2027-12-01'</span>, interval <span class="cm">'1 month'</span>) m;</pre>
+<p class="small">Verified: a detokenisation today is recorded (P01); the last millisecond of December 2027 is accepted (P02) and January 2028 has no month until the job adds it (P03); the application cannot call the function (P04); the job refuses a day that is not the first (P05) and, as a superuser, adds January 2028 (P06), which the application writes (P07) and whose owner&rsquo;s <span class="mono">DELETE</span> its guard refuses (P08); all eighteen months are contiguous at IST midnights, owned, guarded and granted (P09); the job&rsquo;s month carries the four indexes under its own name (P10), and Gate&nbsp;4 finds nothing (P11).</p>
+
+<div class="rulebox"><div class="bt"><span class="mono">detokenisation_log_success_was_elevated</span> — the step-up requirement, as a constraint</div>Blueprint §13 makes PII detokenisation a step-up action. Written as a code path, that is a check somewhere in a service that some future caller will route around — not maliciously, but because they found a helper method that skipped it. Written as a check constraint, a successful read that records no elevation <b>cannot be written down</b>, so a bypass does not produce an unaudited disclosure; it produces a failed insert and an incident. This is the general pattern of the section: the audit record's shape is what enforces the rule, because the record is written in the same transaction as the read. Verified: a <span class="mono">value</span> outcome with <span class="mono">elevation = 'none'</span> is refused, and the same row with a step-up timestamp is accepted.</div>
+
+<p>Note that <span class="mono">withheld_erased</span> requires no elevation, and that is deliberate rather than an oversight in the constraint. Learning that a key was destroyed reveals nothing about the person — it is the same fact the provenance page already shows to the public. Requiring step-up to be told &ldquo;this person is gone&rdquo; would mean an ordinary page render triggering an elevation prompt, which would train staff to elevate reflexively, which is how step-up stops meaning anything.</p>
+
+<h2>T-01.16 · <span class="mono">detokenisation_budget</span> — bulk denial, quantified</h2>
+<div class="keep"><pre class="sql"><span class="cap">The ceiling that may be raised and may not be removed</span>  window_seconds       <span class="kw">integer</span>  <span class="kw">NOT NULL</span>,
+  calls_permitted      <span class="kw">integer</span>  <span class="kw">NOT NULL</span>,
+  bulk_ceiling         <span class="kw">integer</span>  <span class="kw">NOT NULL DEFAULT</span> 1,
+  breach_count         <span class="kw">integer</span>  <span class="kw">NOT NULL DEFAULT</span> 0,
+  &hellip;
+  <span class="kw">CONSTRAINT</span> detokenisation_budget_window <span class="kw">CHECK</span> (window_seconds <span class="kw">IN</span> (60, 3600, 86400)),
+  <span class="cm">-- Bulk denied by default: the ceiling may be raised for a named actor,</span>
+  <span class="cm">-- never silently, and never to unbounded.</span>
+  <span class="kw">CONSTRAINT</span> detokenisation_budget_bulk_bounded <span class="kw">CHECK</span> (
+    bulk_ceiling <span class="kw">BETWEEN</span> 1 <span class="kw">AND</span> 500)</pre></div>
+<p>The default of one is what makes &ldquo;denied in bulk by default&rdquo; a fact rather than an intention. Raising it is a deliberate act against a named actor with a stated reason — a warehouse batch printing two hundred labels gets a ceiling of two hundred for that window and no more. The upper bound of five hundred exists so that a mistake in the raising path cannot produce an unbounded ceiling; a genuine need above it is a conversation, not a configuration change. Verified: a ceiling of 100,000 is refused.</p>
+<p class="small"><span class="mono">breach_count</span> is deliberately kept even though a breach also lands in the log. A budget row that has been hit repeatedly is a cheap standing signal — one indexed integer rather than an aggregation over a partitioned time series — and the security review reads it weekly. It is the difference between a question someone might ask and a number someone sees.</p>
+
+<h2>What the log answers</h2>
+<table class="t tight">
+<tr><th style="width:52mm">Question</th><th>Answered by</th></tr>
+<tr><td>Who has read this person's data, ever?</td><td><span class="mono">detokenisation_log_principal_ix</span>, and it survives the person's erasure — the log holds the token, not the value, so the trail outlives the shred without preserving anything about them.</td></tr>
+<tr><td>What has this staff member read this month?</td><td><span class="mono">detokenisation_log_actor_ix</span>. The first query any investigation runs.</td></tr>
+<tr><td>Who is being refused, and why?</td><td>The partial index on <span class="mono">outcome = 'not_permitted'</span>. A rising denial count is either a permission model that is wrong or someone probing it, and both are worth knowing within the day.</td></tr>
+</table>
+</div>
+<!-- ============ 11 BLIND INDEX ============ -->
+<div class="sec" id="s11">
+<div class="snum">1 1</div>
+<h1>Blind indexes — pepper, normaliser, rotation</h1>
+<p class="lede">DM-00 §14 revision 1.1 moved the HMAC computation inside the vault: tokenisation returns <span class="mono">(token, bidx)</span> and the pepper never leaves SVC-20. This section holds the three registers that make that workable — the peppers, the normalisers, and the rotation that replaces one pepper with the next without a bulk detokenisation and without a cross-database write.</p>
+
+<h2>T-01.18 · <span class="mono">normaliser_register</span> — the fragile part</h2>
+<p>A normaliser is the function applied before hashing: <span class="mono">phone_e164</span> strips spaces and applies the country code; <span class="mono">email_lower</span> lowercases and trims; <span class="mono">name_nfc</span> applies Unicode NFC so that a Devanagari name typed on two keyboards produces one hash. Changing one silently breaks lookup for every row written before the change, and produces no error — the person simply cannot log in, and the support ticket says &ldquo;wrong password&rdquo;.</p>
+<pre class="sql"><span class="cap">app.normaliser_register — pinned by hash, not by trust</span>  normaliser_name      <span class="kw">text</span>     <span class="kw">COLLATE</span> <span class="cm">"C"</span> <span class="kw">NOT NULL</span>,
+  normaliser_version   <span class="kw">integer</span>  <span class="kw">NOT NULL</span>,
+  specification        <span class="kw">text</span>     <span class="kw">NOT NULL</span>,
+  implementation_hash  <span class="kw">bytea</span>    <span class="kw">NOT NULL</span>,   <span class="cm">-- SHA-256 of the built function source</span>
+  fixture_hash         <span class="kw">bytea</span>    <span class="kw">NOT NULL</span>,   <span class="cm">-- SHA-256 of the input/output fixture set</span>
+  status               <span class="kw">text</span>     <span class="kw">COLLATE</span> <span class="cm">"C"</span> <span class="kw">NOT NULL DEFAULT</span> <span class="cm">'active'</span>,
+  &hellip;
+  <span class="kw">CONSTRAINT</span> normaliser_register_pk <span class="kw">PRIMARY KEY</span> (normaliser_name, normaliser_version)</pre>
+<div class="rulebox"><div class="bt">Why two hashes, and what the build does with them</div><span class="mono">implementation_hash</span> pins the code; <span class="mono">fixture_hash</span> pins a set of input/output pairs that the code must reproduce. The build recomputes both and fails if either has moved without a version bump. The second is the one that matters: an implementation can be refactored harmlessly, and the fixture set is what says whether the <i>behaviour</i> moved. Since revision 1.1 there is exactly one implementation of each normaliser, running in one process, so the drift this guards against is version drift over time rather than divergence between nineteen copies — which is a much smaller problem, and is the whole reason the computation was moved inside the vault.</div>
+
+<h2>T-01.17 · <span class="mono">pepper_register</span></h2>
+<pre class="sql"><span class="cap">The ordering constraint that is step 5 of the rotation</span>  status               <span class="kw">text</span>     <span class="kw">COLLATE</span> <span class="cm">"C"</span> <span class="kw">NOT NULL DEFAULT</span> <span class="cm">'pending'</span>,
+  activated_at         <span class="kw">timestamptz</span> <span class="kw">NULL</span>,
+  retired_at           <span class="kw">timestamptz</span> <span class="kw">NULL</span>,
+  destroyed_at         <span class="kw">timestamptz</span> <span class="kw">NULL</span>,
+  &hellip;
+  <span class="kw">CONSTRAINT</span> pepper_register_status <span class="kw">CHECK</span> (status <span class="kw">IN</span> (
+    <span class="cm">'pending'</span>,<span class="cm">'active'</span>,<span class="cm">'retiring'</span>,<span class="cm">'retired'</span>,<span class="cm">'destroyed'</span>)),
+  <span class="cm">-- A pepper destroyed before its column is dropped leaves an unreadable</span>
+  <span class="cm">-- column that looks like data. DM-00 §14 step 5, as a constraint.</span>
+  <span class="kw">CONSTRAINT</span> pepper_register_destroy_after_retire <span class="kw">CHECK</span> (
+    destroyed_at <span class="kw">IS NULL OR</span>
+    (retired_at <span class="kw">IS NOT NULL AND</span> destroyed_at &gt;= retired_at))</pre>
+<p class="small">Verified: destroying a pepper that was never retired is refused.</p>
+
+<h2>T-01.19 · <span class="mono">pepper_rotation</span> — one row per rotating service</h2>
+<p>DM-00 §14 revision 1.1 makes rotation a <b>pull</b>: the owning service pages the vault's <span class="mono">reindex</span> feed with the tokens it already holds, receives fresh hashes, and writes its own column in its own transaction. Nothing is detokenised — what crosses the wire is an HMAC — and no database boundary is crossed. This table tracks each service's progress, because the peppers cannot be retired until every one of them has finished.</p>
+<pre class="sql"><span class="cap">app.pepper_rotation — the verify gate, enforced</span>  service_id           <span class="kw">text</span>     <span class="kw">COLLATE</span> <span class="cm">"C"</span> <span class="kw">NOT NULL</span>,
+  state                <span class="kw">text</span>     <span class="kw">COLLATE</span> <span class="cm">"C"</span> <span class="kw">NOT NULL DEFAULT</span> <span class="cm">'expand'</span>,
+  tokens_total         <span class="kw">bigint</span>   <span class="kw">NULL</span>,
+  tokens_reissued      <span class="kw">bigint</span>   <span class="kw">NOT NULL DEFAULT</span> 0,
+  last_token_cursor    <span class="kw">text</span>     <span class="kw">COLLATE</span> <span class="cm">"C"</span> <span class="kw">NULL</span>,   <span class="cm">-- resume point, ordered by token</span>
+  &hellip;
+  <span class="kw">CONSTRAINT</span> pepper_rotation_forward <span class="kw">CHECK</span> (to_pepper_version &gt; from_pepper_version),
+  <span class="kw">CONSTRAINT</span> pepper_rotation_counts <span class="kw">CHECK</span> (
+    tokens_reissued &gt;= 0 <span class="kw">AND</span> (tokens_total <span class="kw">IS NULL OR</span> tokens_reissued &lt;= tokens_total)),
+  <span class="cm">-- Step 4 is a gate, not a date: verification is what permits contraction.</span>
+  <span class="kw">CONSTRAINT</span> pepper_rotation_verify_before_contract <span class="kw">CHECK</span> (
+    contracted_at <span class="kw">IS NULL OR</span>
+    (verified_at <span class="kw">IS NOT NULL AND</span> contracted_at &gt;= verified_at))</pre>
+<p class="small"><span class="mono">last_token_cursor</span> orders by token rather than by a timestamp so that a restart resumes rather than restarts, and so that two workers cannot overlap. Verified: a backwards rotation is refused; contracting without verification is refused; contracting after verification is accepted.</p>
+
+<h2>Clearing the index on erasure</h2>
+<div class="rulebox"><div class="bt">The vault cannot null another service's column, so the clearing travels by event</div>A blind index is itself personal data — a stable value that anyone obtaining the pepper can test guesses against — so DM-00 §14 requires it cleared alongside the key destruction. But the index lives in the owning service's table, and D-02 makes a vault write into that database impossible rather than merely forbidden. So <span class="mono">ErasureCompleted</span> carries the affected tokens and each owning service nulls its own column on consumption, in its own transaction. Two consequences follow and both are accepted deliberately. First, clearing is <b>eventually consistent</b> — a few seconds during which an erased person's index still exists somewhere, which is a far smaller exposure than the alternative of a service that can write into nineteen databases. Second, <b>the event carries tokens and never the indexes themselves</b>: the topic archive is retained indefinitely (blueprint §09), so publishing an index would leave it in object storage after every database had correctly cleared it, and erasure would be complete everywhere and undone by a bucket.</div>
+</div>
+
+<!-- ============ 12 RETENTION ============ -->
+<div class="sec" id="s12">
+<div class="snum">1 2</div>
+<h1>Retention bindings and the statutory clock</h1>
+<p class="lede">A retention binding is one running clock over one <span class="mono">(principal, retention class)</span> pair. It is what turns a carve-out from a promise in a letter into a row a job will act on in 2033, and it is the reason an erasure with a seven-year residue can be honestly reported complete today.</p>
+
+<h2>T-01.20 · <span class="mono">retention_binding</span></h2>
+<pre class="sql"><span class="cap">app.retention_binding — a floor an admin cannot lower</span>  clock_started_at     <span class="kw">timestamptz</span> <span class="kw">NOT NULL</span>,
+  shred_not_before     <span class="kw">date</span>     <span class="kw">NOT NULL</span>,
+  origin               <span class="kw">text</span>     <span class="kw">COLLATE</span> <span class="cm">"C"</span> <span class="kw">NOT NULL</span>,
+  state                <span class="kw">text</span>     <span class="kw">COLLATE</span> <span class="cm">"C"</span> <span class="kw">NOT NULL DEFAULT</span> <span class="cm">'running'</span>,
+  &hellip;
+  <span class="kw">CONSTRAINT</span> retention_binding_scope_uq <span class="kw">UNIQUE</span> (principal_id, retention_class),
+  <span class="kw">CONSTRAINT</span> retention_binding_origin <span class="kw">CHECK</span> (origin <span class="kw">IN</span> (
+    <span class="cm">'first_token'</span>,<span class="cm">'order_closure'</span>,<span class="cm">'erasure_carve_out'</span>,<span class="cm">'consent_withdrawal'</span>)),
+  <span class="cm">-- The clock may only ever be extended. A floor that can be shortened is</span>
+  <span class="cm">-- not a floor.</span>
+  <span class="kw">CONSTRAINT</span> retention_binding_forward_only <span class="kw">CHECK</span> (
+    shred_not_before &gt;= (clock_started_at <span class="kw">AT TIME ZONE</span> <span class="cm">'Asia/Kolkata'</span>)::<span class="kw">date</span>)</pre>
+<p>The date is computed in IST, not UTC, per DM-00 §07 — a financial year and a statutory deadline are Indian civil dates, and a clock that rolled at UTC midnight would shred five and a half hours early on the boundary day. Verified: a shred date before the clock started is refused; a forward-dated floor is accepted.</p>
+
+<table class="t tight">
+<tr><th style="width:36mm">Origin</th><th>When a binding is created</th></tr>
+<tr><td class="k">first_token</td><td>The first time a principal has a value tokenised under that class. Clock starts at the record date.</td></tr>
+<tr><td class="k">order_closure</td><td>An order or ticket closes, extending the operational clock to three years from that closure. Extension only — a second order does not shorten the first one's floor. Since revision 1.1 the order's closure arrives as <span class="mono">OrderClosed</span> on <span class="mono">kalakar.demand.order.v1</span> (amendment 45, DM-18 §13); revision 1.0 named a fact no event carried.</td></tr>
+<tr><td class="k">erasure_carve_out</td><td>Created from a <span class="mono">shred_deferred</span> scope line at erasure. This is the row that fires in 2033.</td></tr>
+<tr><td class="k">consent_withdrawal</td><td>Marketing consent ends, and a binding due immediately schedules that key for the next sweep.</td></tr>
+</table>
+
+<div class="rulebox"><div class="bt">Retention is a floor, not a disposal schedule — and the sweep is what makes it real</div>DM-00 §14 states the principle; this is where it acquires a mechanism. A daily job reads <span class="mono">retention_binding_due_ix</span> for rows where <span class="mono">shred_not_before &lt;= today</span> and <span class="mono">state IN ('running','due')</span>, and for each destroys the corresponding DEK exactly as §07 specifies, with a tombstone. Two things make this trustworthy rather than aspirational. It is <b>one indexed query</b> against a partial index, so it costs nothing and cannot silently fall behind. And it is <b>the same code path as an erasure</b> — the deferred shred in 2033 is not a special annual routine that nobody has run since it was written, it is the ordinary shred with a later date. A separate path would be a path that is exercised once every seven years, which is a path that does not work.</div>
+</div>
+
+<!-- ============ 13 EVENTS ============ -->
+<div class="sec" id="s13">
+<div class="snum">1 3</div>
+<h1>Events published, and the outbox</h1>
+<p class="lede">SVC-20 owns <span class="mono">kalakar.platform.privacy.v1</span> and publishes five events. Every one of them is constrained by a single rule: a privacy event may carry tokens and may never carry a value or an index, because the topic archive is kept indefinitely and anything published is published for good.</p>
+
+<table class="t">
+<tr><th style="width:34mm">Event</th><th style="width:22mm">Key</th><th style="width:33mm">Consumers</th><th>Payload, and what is deliberately absent</th></tr>
+<tr><td class="k">ConsentRecorded</td><td class="k">principal_</td><td>SVC-02 Artisan, SVC-15 Notification, SVC-07 Media</td><td>Principal, purpose, notice version, decision, channel. Artisan updates the consented public projection; Notification updates its suppression state; Media stops serving a likeness consent no longer covers. <b>No notice text</b> — consumers hold the version and fetch the words if they need them.</td></tr>
+<tr><td class="k">ConsentWithdrawn</td><td class="k">principal_</td><td>As above</td><td>Same shape. A separate event type rather than a decision field on one type, because the consumers' handling genuinely differs — withdrawal nulls a public projection and triggers a marketing-key shred, granting does neither.</td></tr>
+<tr><td class="k">ErasureRequested</td><td class="k">principal_</td><td>None named</td><td>Published at intake, before approval. A rejected erasure is exactly the event a Data Protection Board would ask about, and it is on the record as the vault's own <span class="mono">AuditRecorded</span>, which Audit reads.</td></tr>
+<tr><td class="k">ErasureCompleted</td><td class="k">principal_</td><td>Every service holding tokens; SVC-07 Media by name</td><td>Principal, retention classes shredded, <b>the affected tokens</b>, and the carve-out summary. Each consumer nulls its own blind index columns and its own consented public projections for those tokens. <b>No blind index values</b> — see §11.</td></tr>
+<tr><td class="k">ExportCompleted</td><td class="k">principal_</td><td>SVC-17 Support</td><td>Request reference and artefact expiry. <b>Not the object key and not a download URL</b> — the link is minted on demand against a live permission check, so a signed URL in an indefinitely retained topic would be a permanent bearer token to one person's entire data export.</td></tr>
+</table>
+<p class="small">Consumers as DM-18 §13 settles them (revision 1.1). SVC-18 is removed from all four events it was named on: Audit reads <span class="mono">AuditRecorded</span> alone (DM-17 §03). SVC-07 is added to the two consent events and named on erasure, because &ldquo;every service holding tokens&rdquo; did not include the one holding a person's face (DM-15 §11). <b>The key.</b> DM-18 §13 keys all five by the principal, which had no display form; DM-00 2.4 §06 registers <span class="mono">principal_</span> for it, the Crockford base32 of the principal's own key, as DM-17 did for <span class="mono">audit_</span>. It is the vault's handle and nothing else: it names no subject in any other service and joins to nothing outside SVC-20. All five events about one principal share a partition and arrive in order, and a request covering two principals — §03's artisan who buys a gift — publishes one <span class="mono">ErasureCompleted</span> for each (R11–R13).</p>
+
+<div class="keep"><pre class="sql"><span class="cap">app.outbox — revision 1.1, the audit exception and the key</span><span class="kw">CREATE TABLE</span> app.outbox (
+  outbox_id            <span class="kw">bigint</span>   GENERATED ALWAYS AS IDENTITY,
+  aggregate_type       <span class="kw">text</span>     <span class="kw">COLLATE</span> <span class="cm">"C"</span> <span class="kw">NOT NULL</span>,
+  aggregate_id         <span class="kw">text</span>     <span class="kw">COLLATE</span> <span class="cm">"C"</span> <span class="kw">NOT NULL</span>,
+  event_id             <span class="kw">uuid</span>     <span class="kw">NOT NULL</span>,
+  event_type           <span class="kw">text</span>     <span class="kw">COLLATE</span> <span class="cm">"C"</span> <span class="kw">NOT NULL</span>,
+  topic                <span class="kw">text</span>     <span class="kw">COLLATE</span> <span class="cm">"C"</span> <span class="kw">NOT NULL</span>,
+  envelope             jsonb    <span class="kw">NOT NULL</span>,
+  status               <span class="kw">text</span>     <span class="kw">COLLATE</span> <span class="cm">"C"</span> <span class="kw">NOT NULL DEFAULT</span> <span class="cm">'unsent'</span>,
+  attempt_count        <span class="kw">integer</span>  <span class="kw">NOT NULL DEFAULT</span> 0,
+  last_error           <span class="kw">text</span>     <span class="kw">NULL</span>,
+  created_at           <span class="kw">timestamptz</span> <span class="kw">NOT NULL DEFAULT</span> clock_timestamp(),
+  sent_at              <span class="kw">timestamptz</span> <span class="kw">NULL</span>,
+  <span class="kw">CONSTRAINT</span> outbox_pk <span class="kw">PRIMARY KEY</span> (outbox_id),
+  <span class="kw">CONSTRAINT</span> outbox_event_uq <span class="kw">UNIQUE</span> (event_id),
+  <span class="kw">CONSTRAINT</span> outbox_status <span class="kw">CHECK</span> (status <span class="kw">IN</span> (<span class="cm">'unsent'</span>,<span class="cm">'sent'</span>,<span class="cm">'failed'</span>)),
+  <span class="cm">-- Its own topic, and the audit topic for AuditRecorded alone (DM-00 2.2</span>
+  <span class="cm">-- §15): the closed rule refused the one event every service must write.</span>
+  <span class="kw">CONSTRAINT</span> outbox_topic <span class="kw">CHECK</span> (
+    topic = <span class="cm">'kalakar.platform.privacy.v1'</span>
+    <span class="kw">OR</span> (topic = <span class="cm">'kalakar.platform.audit.v1'</span>
+        <span class="kw">AND</span> event_type = <span class="cm">'AuditRecorded'</span> <span class="kw">AND</span> aggregate_type = <span class="cm">'audit_record'</span>
+        <span class="kw">AND</span> aggregate_id ~ <span class="cm">'^audit_[0-7][0-9A-HJKMNP-TV-Z]{25}$'</span>)),
+  <span class="kw">CONSTRAINT</span> outbox_event_type <span class="kw">CHECK</span> (
+    topic &lt;&gt; <span class="cm">'kalakar.platform.privacy.v1'</span> <span class="kw">OR</span> event_type <span class="kw">IN</span> (
+    <span class="cm">'ConsentRecorded'</span>,<span class="cm">'ConsentWithdrawn'</span>,<span class="cm">'ErasureRequested'</span>,
+    <span class="cm">'ErasureCompleted'</span>,<span class="cm">'ExportCompleted'</span>)),
+  <span class="cm">-- Revision 1.1: the five are keyed by their principal (DM-18 §13), in the</span>
+  <span class="cm">-- display form DM-00 2.4 §06 registers. Never the person's own values.</span>
+  <span class="kw">CONSTRAINT</span> outbox_key_form <span class="kw">CHECK</span> (
+    event_type <span class="kw">NOT IN</span> (<span class="cm">'ConsentRecorded'</span>,<span class="cm">'ConsentWithdrawn'</span>,<span class="cm">'ErasureRequested'</span>,
+                       <span class="cm">'ErasureCompleted'</span>,<span class="cm">'ExportCompleted'</span>)
+    <span class="kw">OR</span> (aggregate_type = <span class="cm">'principal'</span>
+        <span class="kw">AND</span> aggregate_id ~ <span class="cm">'^principal_[0-7][0-9A-HJKMNP-TV-Z]{25}$'</span>)),
+  <span class="kw">CONSTRAINT</span> outbox_sent_pair <span class="kw">CHECK</span> ((status = <span class="cm">'sent'</span>) = (sent_at <span class="kw">IS NOT NULL</span>)),
+  <span class="kw">CONSTRAINT</span> outbox_attempts <span class="kw">CHECK</span> (attempt_count &gt;= 0)
+);</pre></div>
+<p class="small">Constraining the topic and the type list in the database means a service that is wrongly configured to publish onto someone else's topic fails at the insert rather than at the broker — inside the transaction, where the failure is visible and rolls back, rather than asynchronously in a relay where it becomes a retry loop. DM-00 §15's single-writer rule makes this checkable. <b>Revision 1.1 opens the rule by exactly one event</b>: blueprint 1.1 §09 and DM-00 2.2 §15 have every service write its own <span class="mono">AuditRecorded</span> to <span class="mono">kalakar.platform.audit.v1</span>, and revision 1.0's closed rule refused it — so an erasure, the act a regulator most wants recorded, could not be audited by the service that performed it. The audit topic is admitted for that event alone, on an <span class="mono">audit_</span> key (R08); a privacy event on the audit topic and an audit event on the privacy topic are each refused by the rule whose question it is (R09, R10). <span class="mono">outbox_key_form</span> declines events that are not the five, so an audit event is never refused twice.</p>
+<p>The outbox is explicitly exempt from the append-only grant matrix (DM-00 §11): the relay marks rows sent and purges at seven days, so the application role holds full DML on it and on nothing else that matters. Verified: the app role can purge the outbox and cannot delete a tombstone, update a consent record, delete a detokenisation partition, or truncate the token store.</p>
+
+<h2>Consumed — revision 1.1</h2>
+<table class="t tight">
+<tr><th style="width:52mm">Topic · event</th><th>What the vault does</th></tr>
+<tr><td><span class="mono">demand.order</span><br><span class="mono">OrderClosed</span></td><td>Starts or extends the operational clock for the order's principals: a <span class="mono">retention_binding</span> of origin <span class="mono">order_closure</span>, three years from closure, extension only (§12). Amendment 45; DM-12 publishes it when the return window ends.</td></tr>
+</table>
+<div class="rulebox"><div class="bt">Revision 1.1 · the dedup table that did not deduplicate</div>Revision 1.0 instantiated DM-00 §15 as it then stood: partitioned by <span class="mono">processed_at</span>, a <span class="mono">clock_timestamp()</span> default the partition rule forces into the primary key. A redelivered <span class="mono">OrderClosed</span> carried a new <span class="mono">processed_at</span>, never conflicted, and <span class="mono">ON CONFLICT DO NOTHING</span> inserted a second row and reported success. Here the second application was harmless — a binding may only extend, and an extension to the same date changes nothing — but the table claimed a guarantee it did not give, and the next event the vault consumes may not be idempotent by luck. DM-00 1.6 partitions by the event's own UUIDv7 time, so a redelivery lands on its first copy and is skipped: the key is the pair, a non-v7 event is refused, and seventeen monthly partitions from August 2026 are bounded by <span class="mono">app.uuidv7_floor</span> of IST midnight, each with its key renamed and its guard added in the statement that creates it (R04–R07, R23, R25).</div>
+</div>
+
+<!-- ============ 14 ACCESS ============ -->
+<div class="sec" id="s14">
+<div class="snum">1 4</div>
+<h1>Access control, isolation and lock ordering</h1>
+
+<h2>The role trio</h2>
+<pre class="sql"><span class="cap">Bootstrap — and the one line whose absence breaks everything</span><span class="kw">CREATE ROLE</span> kalakar_vault_owner    <span class="kw">NOLOGIN NOINHERIT</span>;
+<span class="kw">CREATE ROLE</span> kalakar_vault_migrator <span class="kw">LOGIN NOINHERIT IN ROLE</span> kalakar_vault_owner;
+<span class="kw">CREATE ROLE</span> kalakar_vault_app      <span class="kw">LOGIN NOINHERIT</span>;
+
+<span class="kw">CREATE SCHEMA</span> app <span class="kw">AUTHORIZATION</span> kalakar_vault_owner;
+<span class="kw">REVOKE ALL ON SCHEMA</span> app <span class="kw">FROM PUBLIC</span>;
+<span class="kw">GRANT USAGE ON SCHEMA</span> app <span class="kw">TO</span> kalakar_vault_app, kalakar_vault_migrator;
+
+<span class="kw">SET ROLE</span> kalakar_vault_owner;   <span class="cm">-- DM-00 §10: without this, every table is owned</span>
+                                <span class="cm">-- by the migrator, which can log in, and every</span>
+                                <span class="cm">-- append-only guarantee evaporates silently.</span></pre>
+<p class="small">Verified as a gate rather than a comment: the validation suite asserts that zero tables in <span class="mono">app</span> are owned by any role other than <span class="mono">kalakar_vault_owner</span>, which is DM-00 §11's Gate 2 run against this schema.</p>
+
+<h2>Permissions the vault guards</h2>
+<table class="t tight">
+<tr><th style="width:44mm">Permission</th><th style="width:22mm">Elevation</th><th>Held by</th></tr>
+<tr><td class="k">privacy.token.detokenize</td><td>step-up</td><td>Named operational roles only, scoped by <span class="mono">service_token_grant</span>. Never a system principal — see below.</td></tr>
+<tr><td class="k">privacy.rights.lodge</td><td>none</td><td>Support agents, and the principal themselves through the self-service path.</td></tr>
+<tr><td class="k">privacy.erasure.approve</td><td>dual control</td><td>A small named set. The constraint refuses the requester, so holding it is not enough to act alone.</td></tr>
+<tr><td class="k">privacy.budget.raise</td><td>step-up</td><td>Raising a bulk ceiling for a named actor and window.</td></tr>
+<tr><td class="k">privacy.notice.publish</td><td>step-up</td><td>Publishing a consent notice version. Changes what people are agreeing to.</td></tr>
+</table>
+
+<div class="rulebox"><div class="bt">No system principal holds a privacy permission, and the pull design is what makes that possible</div>DM-00 open item 1 proposes that no system principal may hold a step-up or dual-control permission — which is unarguable, since a system principal has no human to re-authenticate. Revision 1.0 of DM-00 §14 quietly contradicted it: the pepper rotation ran &ldquo;one detokenisation per row under a dedicated rotation principal&rdquo;, which is an unattended system actor performing bulk detokenisation of a step-up-gated resource. Three rules, and no arrangement satisfied all three. Making the rotation a pull of <b>hashes</b> rather than values dissolves it: nothing is detokenised, so the step-up gate has nothing to apply to, the bulk denial has nothing to apply to, and the rotation job needs no privacy permission at all. The feed is authenticated and rate-limited like any other vault surface and every page served is recorded — this is a legitimate operation, not an unaudited one. The result is that the permission table above contains no machine actor, which is what open item 1 asked for and what revision 1.0 could not deliver.</div>
+
+<h2>Isolation and lock ordering</h2>
+<table class="t tight">
+<tr><th style="width:44mm">Operation</th><th style="width:26mm">Isolation</th><th>Note</th></tr>
+<tr><td>Tokenise</td><td class="k">READ COMMITTED</td><td>One insert plus an idempotency probe. No cross-row invariant.</td></tr>
+<tr><td>Detokenise</td><td class="k">READ COMMITTED</td><td>Read plus the audit insert, one transaction. The insert is what enforces the gate (§10), so it cannot be deferred or batched.</td></tr>
+<tr><td>Erasure execution</td><td class="k">SERIALIZABLE</td><td>Reads the scope, destroys keys, writes tombstones, enqueues the event. The invariant — that the tombstone's <span class="mono">tokens_shredded</span> matches what was actually covered — spans rows, which is DM-00 §22's test for serialisable. The suppression command to SVC-15 runs before this transaction, and its success is already on the request (§07).</td></tr>
+<tr><td>Retention sweep</td><td class="k">SERIALIZABLE</td><td>Same path as erasure, so the same isolation. One binding at a time; a batch that failed halfway would need the reconciliation that per-binding transactions make unnecessary.</td></tr>
+</table>
+<p><b>Lock order within the vault:</b> <span class="mono">principal</span> → <span class="mono">principal_dek</span> → <span class="mono">token_mapping</span> → <span class="mono">retention_binding</span> → <span class="mono">erasure_tombstone</span> → <span class="mono">outbox</span>. Every writer takes them in that order and no other, which is the platform-wide convention of DM-00 §22 instantiated here. The order follows the dependency direction, so a transaction that reads a principal before its keys before its tokens is already compliant without thinking about it.</p>
+</div>
+
+<!-- ============ 15 MIGRATION ============ -->
+<div class="sec" id="s15">
+<div class="snum">1 5</div>
+<h1>Migration order, seed data and synthetic data</h1>
+
+<h2>Order, and why it is forced</h2>
+<table class="t tight">
+<tr><th style="width:12mm">#</th><th style="width:52mm">Migration</th><th>Depends on</th></tr>
+<tr><td class="c">1</td><td>Roles, schema, <span class="mono">SET ROLE</span>, <span class="mono">btree_gist</span>, <span class="mono">deny_mutation()</span></td><td>Nothing. The extension is needed by the consent notice exclusion constraint.</td></tr>
+<tr><td class="c">2</td><td><span class="mono">retention_class</span>, then <span class="mono">token_class</span>, then <span class="mono">service_token_grant</span></td><td>Strictly in that order — each references the previous.</td></tr>
+<tr><td class="c">3</td><td><span class="mono">principal</span>, <span class="mono">cmk_register</span>, <span class="mono">principal_dek</span></td><td>The DEK references all three of principal, retention class and CMK.</td></tr>
+<tr><td class="c">4</td><td><span class="mono">token_mapping</span> and its 16 partitions, guards, indexes</td><td>All 16 partitions created in the same migration as the parent — a hash-partitioned table with a missing partition rejects inserts whose key routes there, and the failure appears only when a real value hashes to the gap (DM-00 Appendix B).</td></tr>
+<tr><td class="c">5</td><td>Consent: purpose, notice, record and its 16 partitions</td><td>Same partition rule.</td></tr>
+<tr><td class="c">6</td><td>Rights: request, scope, export artefact</td><td>Scope and artefact reference the request.</td></tr>
+<tr><td class="c">7</td><td><span class="mono">erasure_tombstone</span></td><td>References both <span class="mono">principal_dek</span> and <span class="mono">rights_request</span>, so it must follow both.</td></tr>
+<tr><td class="c">8</td><td>Detokenisation log and budget, then the naming block over the three partitioned families; pepper and normaliser registers, rotation</td><td>Rotation references the pepper register. The naming block runs after every index on every parent exists (DM-00 §11).</td></tr>
+<tr><td class="c">9</td><td><span class="mono">retention_binding</span>, <span class="mono">outbox</span>, then <span class="mono">uuidv7_floor</span> and <span class="mono">processed_event</span> with seventeen monthly partitions</td><td>Last. Nothing references them. Each dedup partition's key is renamed and its guard added in the loop that creates it.</td></tr>
+</table>
+
+<h2>Seed data — what must exist before the first request</h2>
+<p>DM-00 §20's rule is that the system must come up working. For the vault that means five retention classes (the fifth, <span class="mono">pseudonymous</span>, since revision 1.2), eleven token classes, the service grants for every service that issues tokens on day one, one active CMK per retention class for the current vintage, one active pepper, and one active version of each of the three normalisers. Consent purposes and their notices in both locales are seeded as version 1 with an <span class="mono">effective_from</span> at go-live, because the first artisan cannot wait for someone to type a Hindi notice into a console.</p>
+<p class="small">The seed is idempotent and version-pinned. Re-running it against a populated database inserts nothing and changes nothing; a notice version 1 that already exists is left alone rather than overwritten, since overwriting it would break the hash pin on every consent record referencing it (§08).</p>
+
+<h2>Synthetic data</h2>
+<p>DM-00's synthetic convention applies: <span class="mono">is_synthetic</span> on <span class="mono">principal</span>, <span class="mono">principal_dek</span>, <span class="mono">token_mapping</span>, <span class="mono">consent_record</span>, <span class="mono">rights_request</span> and <span class="mono">erasure_tombstone</span>. Staging needs synthetic principals with synthetic tokens so that an order flow can be exercised end to end, and it needs at least one synthetic erasure so that the <span class="mono">withheld_erased</span> render path is exercised by something other than a real person's exercise of their rights.</p>
+<div class="rulebox"><div class="bt">One rule that is specific to this service</div>Synthetic and real principals must never share a DEK, and the constraint that makes that automatic already exists: keys are unique per <span class="mono">(principal, retention class)</span> and a synthetic principal is a distinct principal. What needs stating is the operational half — <b>a staging vault never holds production plaintext</b>, and the seeding path for staging generates values rather than copying them. A restore of a production database into staging would place real names and bank details in an environment with weaker access controls, which is the single most likely way this system leaks personal data, and it is a procedure rather than a schema. It is carried to §16 for that reason.</div>
+</div>
+
+<!-- ============ 15A GRAIN VOLUME FAILURE ============ -->
+<div class="sec" id="s15a">
+<div class="snum">1 6</div>
+<h1>Grain, volume and failure modes</h1>
+<p class="lede">DM-00 §3's template requires every table to state its grain, its expected volume, its access pattern and how it fails. Those blocks are gathered here rather than repeated per table, because for a service this tightly coupled the interesting comparisons are between tables — which one grows fastest, which one is read on every page load, which one nobody will notice breaking.</p>
+
+<h2>Grain — one row is</h2>
+<table class="t tight">
+<tr><th style="width:44mm">Table</th><th>One row is</th></tr>
+<tr><td class="k">principal</td><td>One human being, in one of their roles. A person who is both artisan and buyer has two rows (§03).</td></tr>
+<tr><td class="k">principal_dek</td><td>One encryption key, for one principal, under one retention class. Four maximum per principal.</td></tr>
+<tr><td class="k">cmk_register</td><td>One KMS master key, for one retention class, for one vintage year. Four per year.</td></tr>
+<tr><td class="k">token_mapping</td><td>One version of one token's encrypted value. A token corrected twice has three rows.</td></tr>
+<tr><td class="k">consent_record</td><td>One decision, by one principal, about one purpose, at one moment. Never updated — a withdrawal is a new row.</td></tr>
+<tr><td class="k">consent_notice</td><td>One version of one purpose's wording in one locale.</td></tr>
+<tr><td class="k">rights_request</td><td>One request by one person, covering every principal that person has (§03).</td></tr>
+<tr><td class="k">rights_request_scope</td><td>One retention class within one request, with its disposition.</td></tr>
+<tr><td class="k">erasure_tombstone</td><td>One key destroyed. An erasure with three shredded classes writes three rows.</td></tr>
+<tr><td class="k">detokenisation_log</td><td>One call, whatever its outcome — including every refusal.</td></tr>
+<tr><td class="k">retention_binding</td><td>One running clock over one <span class="mono">(principal, retention class)</span> pair.</td></tr>
+<tr><td class="k">pepper_rotation</td><td>One service's progress through one pepper transition.</td></tr>
+</table>
+
+<h2>Volume against the 100,000-piece design point</h2>
+<p>Blueprint's design point is 100,000 pieces, 5,000 artisans and 10,000 orders a day at the scale profile. The vault's volumes derive from that rather than being guessed.</p>
+<table class="t tight">
+<tr><th style="width:38mm">Table</th><th style="width:30mm">Order of magnitude</th><th>Derivation, and what dominates</th></tr>
+<tr><td class="k">principal</td><td>10<sup>5</sup>–10<sup>6</sup></td><td>5,000 artisans plus buyers. Buyers dominate and grow with orders; a few hundred thousand over several years.</td></tr>
+<tr><td class="k">principal_dek</td><td>≤ 4 × principals</td><td>Bounded by construction. A wrapped key is a few hundred bytes, so even at four million rows this is a small table.</td></tr>
+<tr><td class="k">token_mapping</td><td>10<sup>7</sup>–10<sup>8</sup></td><td><b>The one that dominates the vault, and not because of people.</b> Six to eight tokens per principal is a few million. <span class="mono">ip_address</span> is the driver: DM-00 §11 puts an <span class="mono">ip_token</span> on every audit record, and at 10,000 orders a day with many actions each that is tens of millions of rows a year even after the heavy dedup an idempotent tokeniser gives. Sixteen hash partitions is sized for this, not for the human values.</td></tr>
+<tr><td class="k">consent_record</td><td>10<sup>6</sup></td><td>A few decisions per principal, plus a re-consent whenever a notice version changes. A notice change across the whole buyer base is the single largest write burst this table will ever see.</td></tr>
+<tr><td class="k">detokenisation_log</td><td>10<sup>6</sup>–10<sup>7</sup> a year</td><td>Label printing, payout runs and support lookups. Range-partitioned monthly because it is the only vault table with a genuine period-disposal story.</td></tr>
+<tr><td class="k">rights_request</td><td>10<sup>2</sup>–10<sup>3</sup> a year</td><td>Small, and the smallness is the point: this table is queried by humans under a statutory deadline, so it is indexed for the deadline rather than for volume.</td></tr>
+<tr><td class="k">erasure_tombstone</td><td>10<sup>3</sup>–10<sup>4</sup></td><td>Up to four rows per erasure over the life of the platform. Small enough to read in full during a restore replay (§07), which is the property that matters more than the size.</td></tr>
+</table>
+
+<div class="rulebox"><div class="bt">The IP token deserves a decision, not an inheritance</div>Tokenising every IP address is what makes <span class="mono">token_mapping</span> two orders of magnitude larger than the human data it exists to protect, and it is worth stating plainly why it is kept. An IP address is personal data under DPDP and appears on every audit record; leaving it in plaintext would mean the audit store — the one database designed to be readable by investigators — is also a location log. Two properties keep the cost bounded. Idempotent tokenisation means one household on one connection produces one token however many times they act, so the row count tracks distinct endpoints rather than events. And the <span class="mono">operational</span> retention class means those tokens shred at three years alongside the orders they annotate, so the table has a ceiling rather than growing forever. If the mean rows per partition ever justifies revisiting the modulus of sixteen, this table is where it will show first — the same observable DM-00 open item 4 sets for provenance.</div>
+
+<h2>Access patterns</h2>
+<table class="t tight">
+<tr><th style="width:34mm">Path</th><th style="width:26mm">Frequency</th><th>Query</th></tr>
+<tr><td>Detokenise</td><td>Highest</td><td>Primary key on <span class="mono">(token, mapping_version DESC)</span>, limit one, partition-pruned to one of sixteen. Plus one insert into the log, same transaction.</td></tr>
+<tr><td>Tokenise</td><td>High</td><td>Idempotency probe on <span class="mono">token_mapping_bidx_ix</span> — sixteen index probes, since the probe is on <span class="mono">principal_id</span> and the table is partitioned on <span class="mono">token</span>. Acceptable because it is a write path at a few tens of thousands a day, not a read path at millions.</td></tr>
+<tr><td>Consent state</td><td>High</td><td><span class="mono">consent_record_current_ix</span> on <span class="mono">(principal_id, purpose_code, consent_seq DESC)</span>, pruned to one partition. Cacheable for the length of one request and no longer.</td></tr>
+<tr><td>Approval queue</td><td>Human</td><td>Partial index on <span class="mono">state = 'awaiting_approval'</span>. Small, and read by a person deciding something irreversible.</td></tr>
+<tr><td>Deadline sweep</td><td>Daily</td><td>Partial index on open requests by <span class="mono">due_at</span>. A statutory deadline missed because a query was slow is not a defensible failure.</td></tr>
+<tr><td>Retention sweep</td><td>Daily</td><td>Partial index on <span class="mono">shred_not_before</span> where the binding is still running. One indexed query, so it cannot silently fall behind (§12).</td></tr>
+</table>
+
+<h2>Failure modes</h2>
+<p>What breaks, what it looks like from outside, and what the design does about it.</p>
+<table class="t">
+<tr><th style="width:36mm">Failure</th><th style="width:38mm">Looks like</th><th>Design response</th></tr>
+<tr><td><b>Vault unavailable</b></td><td>Labels do not print; support sees blank names; the provenance page still renders.</td><td>The three-outcome contract means callers already handle a value they cannot read, so an outage degrades pages rather than failing requests. Anything genuinely public — an artisan's display name on a listing — comes from the consented projection and is unaffected.</td></tr>
+<tr><td><b>KMS unavailable</b></td><td>Tokenise and detokenise both fail; everything else works.</td><td>Fails closed. A vault that cached unwrapped DEKs to survive a KMS outage would be a vault holding usable key material in memory, which defeats the wrapping. Reads of tokens, consent state and rights requests do not touch KMS and continue.</td></tr>
+<tr><td><b>Half-shred</b></td><td>Would look like a completed erasure.</td><td>Unrepresentable. <span class="mono">principal_dek_destruction_is_real</span> refuses both halves (§04). The transaction fails and the request moves to <span class="mono">failed</span> with a reason code rather than to <span class="mono">completed</span>.</td></tr>
+<tr><td><b>Restore un-erases</b></td><td>Nothing. This is the dangerous one — the system looks correct.</td><td>The tombstone replay (§07). Carried as open item 2 because it is a runbook, not a constraint, and it is the failure most likely to actually happen.</td></tr>
+<tr><td><b>Normaliser drift</b></td><td>A person cannot log in. The ticket says &ldquo;wrong password&rdquo;.</td><td>One implementation since DM-00 revision 1.1, pinned by two hashes with a build gate (§11). Drift becomes a failed build rather than a support mystery.</td></tr>
+<tr><td><b>Rotation stalls</b></td><td>Nothing visible. The old pepper simply never gets destroyed.</td><td><span class="mono">pepper_rotation</span> carries per-service counts and a cursor, and the verify gate blocks contraction rather than a calendar date. A stalled rotation is a row with a stale cursor, which is a dashboard line rather than a discovery.</td></tr>
+<tr><td><b>Deadline missed</b></td><td>A statutory breach.</td><td><span class="mono">due_at</span> is computed at intake and constrained to be after receipt; the open-request index is ordered by it. The system can page on the deadline because the deadline is a column, not a policy in a runbook.</td></tr>
+<tr><td><b>Export link leaks</b></td><td>One person's full data export, readable by whoever holds the URL.</td><td>Bounded rather than prevented: a download count against a ceiling, an expiry, and no URL ever placed in an event (§13). The artefact is purged at expiry, so a leaked link stops working rather than working forever.</td></tr>
+</table>
+
+<h2>T-01.13 · <span class="mono">dsar_export_artifact</span> — the completing DDL</h2>
+<pre class="sql"><span class="cap">app.dsar_export_artifact</span><span class="kw">CREATE TABLE</span> app.dsar_export_artifact (
+  artifact_id          <span class="kw">uuid</span>     <span class="kw">NOT NULL</span>,
+  rights_request_id    <span class="kw">uuid</span>     <span class="kw">NOT NULL</span>,
+  object_key           <span class="kw">text</span>     <span class="kw">COLLATE</span> <span class="cm">"C"</span> <span class="kw">NOT NULL</span>,
+  content_hash         <span class="kw">bytea</span>    <span class="kw">NOT NULL</span>,
+  size_bytes           <span class="kw">bigint</span>   <span class="kw">NOT NULL</span>,
+  state                <span class="kw">text</span>     <span class="kw">COLLATE</span> <span class="cm">"C"</span> <span class="kw">NOT NULL DEFAULT</span> <span class="cm">'assembling'</span>,
+  state_reason_code    <span class="kw">text</span>     <span class="kw">COLLATE</span> <span class="cm">"C"</span> <span class="kw">NULL</span>,
+  download_count       <span class="kw">integer</span>  <span class="kw">NOT NULL DEFAULT</span> 0,
+  max_downloads        <span class="kw">integer</span>  <span class="kw">NOT NULL DEFAULT</span> 3,
+  available_from       <span class="kw">timestamptz</span> <span class="kw">NULL</span>,
+  expires_at           <span class="kw">timestamptz</span> <span class="kw">NULL</span>,
+  recorded_at          <span class="kw">timestamptz</span> <span class="kw">NOT NULL DEFAULT</span> clock_timestamp(),
+  <span class="kw">CONSTRAINT</span> dsar_export_artifact_pk <span class="kw">PRIMARY KEY</span> (artifact_id),
+  <span class="kw">CONSTRAINT</span> dsar_export_artifact_request_uq <span class="kw">UNIQUE</span> (rights_request_id),
+  <span class="kw">CONSTRAINT</span> dsar_export_artifact_request_fk <span class="kw">FOREIGN KEY</span> (rights_request_id)
+    <span class="kw">REFERENCES</span> app.rights_request (rights_request_id),
+  <span class="kw">CONSTRAINT</span> dsar_export_artifact_state <span class="kw">CHECK</span> (state <span class="kw">IN</span> (
+    <span class="cm">'assembling'</span>,<span class="cm">'available'</span>,<span class="cm">'expired'</span>,<span class="cm">'purged'</span>,<span class="cm">'failed'</span>)),
+  <span class="kw">CONSTRAINT</span> dsar_export_artifact_hash_len <span class="kw">CHECK</span> (octet_length(content_hash) = 32),
+  <span class="kw">CONSTRAINT</span> dsar_export_artifact_downloads <span class="kw">CHECK</span> (
+    download_count &gt;= 0 <span class="kw">AND</span> download_count &lt;= max_downloads),
+  <span class="cm">-- Anything past assembly must carry both ends of its window. An artefact</span>
+  <span class="cm">-- available with no expiry is a permanent download link.</span>
+  <span class="kw">CONSTRAINT</span> dsar_export_artifact_available_pair <span class="kw">CHECK</span> (
+    (state = <span class="cm">'assembling'</span>) <span class="kw">OR</span> (available_from <span class="kw">IS NOT NULL AND</span> expires_at <span class="kw">IS NOT NULL</span>)),
+  <span class="kw">CONSTRAINT</span> dsar_export_artifact_window <span class="kw">CHECK</span> (
+    expires_at <span class="kw">IS NULL OR</span> available_from <span class="kw">IS NULL OR</span> expires_at &gt; available_from)
+);</pre>
+<p class="small">The artefact carries its own small lifecycle precisely so that the request does not have to. A request completes when the export is delivered; the artefact then expires and is purged on its own schedule. Collapsing the two would mean a <span class="mono">rights_request</span> that reopens into an <span class="mono">expired</span> state weeks after it was answered, which would corrupt every deadline report that counts completed requests.</p>
+
+<h2>T-01.22 · <span class="mono">processed_event</span></h2>
+<div class="keep"><pre class="sql"><span class="cap">app.processed_event — DM-00 1.6: partitioned by the event, not the clock</span><span class="kw">CREATE TABLE</span> app.processed_event (
+  consumer_group       <span class="kw">text</span>     <span class="kw">COLLATE</span> <span class="cm">"C"</span> <span class="kw">NOT NULL</span>,
+  event_id             <span class="kw">uuid</span>     <span class="kw">NOT NULL</span>,
+  event_type           <span class="kw">text</span>     <span class="kw">COLLATE</span> <span class="cm">"C"</span> <span class="kw">NOT NULL</span>,
+  source_topic         <span class="kw">text</span>     <span class="kw">COLLATE</span> <span class="cm">"C"</span> <span class="kw">NOT NULL</span>,
+  processed_at         <span class="kw">timestamptz</span> <span class="kw">NOT NULL DEFAULT</span> clock_timestamp(),
+  <span class="kw">CONSTRAINT</span> processed_event_pk <span class="kw">PRIMARY KEY</span> (consumer_group, event_id),
+  <span class="kw">CONSTRAINT</span> processed_event_uuidv7 <span class="kw">CHECK</span> (substr(event_id::<span class="kw">text</span>, 15, 1) = <span class="cm">'7'</span>)
+) <span class="kw">PARTITION BY RANGE</span> (event_id);</pre></div>
+<p class="small">The vault consumes little — <span class="mono">OrderClosed</span>, to start the operational clock — but it consumes it exactly once. Revision 1.0's form put <span class="mono">processed_at</span> in the key, which made &ldquo;exactly once&rdquo; untrue; revision 1.1 keys the pair and partitions by the event (§13).</p>
+</div>
+
+<!-- ============ 16 OPEN ============ -->
+<div class="sec" id="s16">
+<div class="snum">1 7</div>
+<h1>Open items carried forward</h1>
+<p class="lede">Four items this document raises but does not have the authority to close, and what will close each — one replaced in revision 1.1 and closed in revision 1.2. Items resolved during authoring are not listed — the six amendments this document raised against DM-00 are recorded in DM-00 §26, where they belong.</p>
+
+<table class="t tight">
+<tr><th style="width:10mm">#</th><th style="width:42mm">Item</th><th style="width:26mm">Resolved by</th><th>Detail</th></tr>
+<tr><td class="c">1</td><td><b>Where the seven-year financial clock starts</b></td><td>Chartered accountant, then a DM-01 revision</td><td>Blueprint §17 sets a seven-year floor and this document implements it as <span class="mono">floor_months = 84</span> from <span class="mono">record_date</span>. The candidate statutory bases start their clocks differently — from the record date, from the end of the relevant financial year, or from the due date of the annual return — and those differ by up to twenty-one months. That is the difference between shredding a person in 2033 and 2035, and it is computed once at erasure and then acted on years later, so getting it wrong is not self-correcting. This pairs with DM-00 open item 3, which already needs the same person's opinion on the invoice number format: one conversation, two answers.</td></tr>
+<tr><td class="c">2</td><td><b>The restore replay, as an operational commitment</b></td><td>DM-00 §24 and the DR runbook</td><td>§07 specifies that no restored instance may serve traffic until every tombstone recorded after the backup's point-in-time has been re-applied. Without it, a routine restore silently un-erases everyone erased since the backup, and nothing in the system notices. This document can specify the rule and provide the ledger it needs; it cannot enforce a runbook, and a crypto-shredding design whose restore procedure is undocumented is a design that works until the first incident.</td></tr>
+<tr><td class="c">3</td><td><b>The pseudonymous class and the <span class="mono">_pid</span> mint</b><br><i>Replaces revision 1.0's item 3; closed in revision 1.2</i></td><td>DM-00 2.5 §14 — applied in §06</td><td>DM-00 2.2 §14 said &ldquo;one key per purpose&rdquo;, which disagreed with this vault's key scope and its tombstone. DM-00 2.5 §14 settled it as one key per <span class="mono">(principal, retention class)</span> and one HMAC derivation per purpose, and revision 1.2 applies it: the class is seeded, its key encrypts nothing, the stored form is sixteen bytes, and the mint is SVC-20's, because the key is never unwrapped in the database (§06). Revision 1.0's item 3, the suppression digest, is closed: DM-00 2.1 §14 and DM-16 specify it, blueprint 1.1 §17 says it is not a blind index, and §07 orders the command before the shred.</td></tr>
+<tr><td class="c">4</td><td><b>The staging vault never holds production plaintext</b></td><td>DM-00 §24, and the deployment pipeline</td><td>§15 states it. Enforcing it means the restore-to-staging path must scrub or regenerate the vault rather than copying it, which is a pipeline control rather than a constraint. It is listed because it is the single most likely route by which this system leaks personal data, and because it is invisible in every schema review.</td></tr>
+</table>
+
+<h2>What DM-01 has settled</h2>
+<p>The token format and its versioned mapping; the three-level key hierarchy and the proof that one key per principal cannot honour a statutory carve-out; the five retention classes on four clocks and their derivation from the calling service rather than the caller's choice; the <span class="mono">_pid</span>'s one key, its derivation per purpose and its stored form; crypto-shredding, the tombstone chain and the restore ledger; the consent registry with versioned bilingual notices and the paper-evidence requirement; the unified rights request with its single state machine, derived dual control and dated carve-outs; the detokenisation gate with step-up enforced by the shape of the audit record; the pepper and normaliser registers and the pull-based rotation; the retention bindings and the sweep that shares its code path with erasure; and the five events, none of which may carry a value or an index.</p>
+<p>Every table above appears in DM-00 §11's shape register or is explicitly mutable. Every DDL block in this document was executed against PostgreSQL 16.14, and in revisions 1.1 and 1.2 against 16.15, where ninety-two behavioural assertions prove that the constraints refuse what they claim to refuse rather than merely parsing.</p>
+
+<h2>Amendment record — revision 1.1</h2>
+<p>The errata assigned to this document by DM-00 1.6 and 2.2–2.4, DM-15, DM-16, DM-17 and DM-18, carried together so the document is opened once. Revision 1.0's suite was first run unchanged against the revised schema; then one or more assertions per change, each shown failing against 1.0's files and passing against 1.1's.</p>
+<table class="t tight">
+<tr><th style="width:9mm">#</th><th style="width:20mm">Section</th><th>Change</th><th style="width:36mm">Source · proof</th></tr>
+<tr><td class="c">1</td><td class="k">§13 · §16</td><td><span class="mono">processed_event</span> in DM-00 1.6's form, seventeen partitions named and guarded; <span class="mono">OrderClosed</span> consumed.</td><td>DM-00 1.6 §15; amendment 45 · R04–R07, R23, R25</td></tr>
+<tr><td class="c">2</td><td class="k">§13</td><td>The outbox admits <span class="mono">AuditRecorded</span> on the audit topic, and nothing else there.</td><td>DM-00 2.2 §15 · R08–R10</td></tr>
+<tr><td class="c">3</td><td class="k">§13</td><td>Every privacy event keyed <span class="mono">principal_</span>, held by <span class="mono">outbox_key_form</span>.</td><td>DM-18 §13; DM-00 2.4 §06 · R11–R13</td></tr>
+<tr><td class="c">4</td><td class="k">§05 · §15</td><td>The partition-naming block over the three families; Gate&nbsp;4 widened.</td><td>DM-00 2.3 §11 · R21, R22, R24</td></tr>
+<tr><td class="c">5</td><td class="k">§07</td><td>An erasure may not execute until the suppression digests are recorded in SVC-15.</td><td>Blueprint 1.1 §17; DM-16 §06 · R01–R03</td></tr>
+<tr><td class="c">6</td><td class="k">§06</td><td><span class="mono">message_body</span> and <span class="mono">user_agent</span>; the grants for SVC-01, SVC-15, SVC-17, ENG-06; an engine may hold a grant and issue a token. SVC-04 → SVC-10 for Payment.</td><td>DM-16, DM-17, DM-18 §11 · R14–R18</td></tr>
+<tr><td class="c">7</td><td class="k">§08</td><td>Buyer <span class="mono">lifecycle</span>; artisan marketing, social media and third-party reuse.</td><td>Blueprint 1.1 §17 · R19, R20</td></tr>
+<tr><td class="c">8</td><td class="k">§13</td><td>Consumers: − SVC-18 on four events; + SVC-07 on consent and erasure.</td><td>DM-18 §13; DM-17 §03; DM-15 §11</td></tr>
+<tr><td class="c">9</td><td class="k">§01 · §04</td><td>Media is SVC-07, not SVC-14; blueprint 1.1 now states the per-class key.</td><td>DM-15; amendment 3</td></tr>
+</table>
+<p class="small"><b>What the old suite showed.</b> Revision 1.0's cover reported sixty-two assertions; its file holds forty-seven, and all forty-seven pass against 1.0's schema. The sixty-two was never true of the delivered file. Against 1.1's schema forty-six pass unchanged; the forty-seventh executes an erasure with no suppression recorded, which erratum 5 forbids, and §07 says what was done about it. Revision 1.1's suite is seventy-two: the forty-seven, unchanged in text, and R01–R25. Its refusals use <span class="mono">must_fail_by</span>, which passes only when the named rule refused. Against 1.0's schema seventeen fail; eight pass on both — R09, R10, R16, R18 and R20 hold refusals that were already there under the same names, and R12, R14 and R19 accept rows 1.0 also accepts. Gate&nbsp;4 counted a hundred and seventy-four generated names on 1.0's schema — a hundred and twenty-two indexes, fifty-two of them also constraint names — and none on 1.1's.</p>
+<p class="small"><b>Not carried in 1.1.</b> The pseudonymous class (§17 item 3), for the reason given there; revision 1.2 carries it.</p>
+
+<h2>Amendment record — revision 1.2</h2>
+<p>Two changes: an outage DM-00 2.5 §11&rsquo;s month rule ends, and DM-00 2.5 §14&rsquo;s decision on the <span class="mono">_pid</span>. Revision 1.1&rsquo;s suite was first run unchanged against the revised schema; then twenty assertions, P01–P20, each run against 1.1&rsquo;s schema too.</p>
+<table class="t tight">
+<tr><th style="width:9mm">#</th><th style="width:20mm">Section</th><th>Change</th><th style="width:36mm">Source · proof</th></tr>
+<tr><td class="c">1</td><td class="k">§10</td><td><span class="mono">app.add_detokenisation_log_month</span>: owner, grant, guard <span class="mono">ALWAYS</span> and the four index names in one statement; months August 2026 to December 2027; the scheduled job calls it. The key kept, by decision, as DM-04&rsquo;s <span class="mono">gateway_event</span>. Revision 1.1&rsquo;s last month ended 30 September 2026.</td><td>DM-00 2.5 §11, §24 · P01–P11</td></tr>
+<tr><td class="c">2</td><td class="k">§05</td><td>The naming block covers the two fixed families; the log&rsquo;s months are named where they are made.</td><td>DM-00 §11 · R21, R22, R24</td></tr>
+<tr><td class="c">3</td><td class="k">§06 · §15</td><td>The <span class="mono">pseudonymous</span> class seeded (five classes, four clocks); <span class="mono">app.pid</span>, sixteen bytes; <span class="mono">service_token_grant_not_pseudonymous</span> and <span class="mono">token_mapping_not_pseudonymous</span>; the mint specified as SVC-20&rsquo;s operation with a known-answer vector.</td><td>DM-00 2.5 §14 · P12–P20</td></tr>
+<tr><td class="c">4</td><td class="k">§17</td><td>Item 3 closed.</td><td>DM-00 2.5 §14</td></tr>
+</table>
+<p class="small"><b>What the old suite showed.</b> Run unchanged on the revised schema, revision 1.1&rsquo;s seventy-two pass, and the lines they print are identical to their run on 1.1: the fixtures are August 2026 rows on an unchanged key, and each lands in a month of the same name. No departure. Of the twenty new assertions, fourteen fail on 1.1 — every one that writes after 30&nbsp;September or calls the function, and the four rules and the domain that 1.1 lacks. Six pass on both, each for a reason: P03, because January 2028 has a month in neither; P11, because 1.1&rsquo;s names already met Gate&nbsp;4; P12 and P13, because the class vocabulary was always open and one key per class was always the scope; P14, because that scope key is 1.1&rsquo;s own, which is the point of DM-00 2.5&rsquo;s decision — a key per purpose was refused before anyone tried it; and P20, which tests the stated arithmetic, not the schema. The seed has been, and stays, the deployment&rsquo;s idempotent script (§15); the suite seeds the class as that script will.</p>
+<p class="small"><b>Sole causes.</b> Each new refusal was rerun with its rule dropped, and each was then accepted: P14 without <span class="mono">principal_dek_scope_uq</span>, P15 and P16 without their two rules, P18 and P19 without <span class="mono">pid_is_16_bytes</span>. Four defects were planted in the month function, and each turned a gate red: no <span class="mono">OWNER TO</span> — P08 and P09; no <span class="mono">ENABLE ALWAYS</span> — P09 and Group&nbsp;9&rsquo;s guard gate; no partition grant — P09 alone, because a write through the parent is checked against the parent&rsquo;s grant; no index renames — R24, P10 and P11.</p>
+<div class="box"><div class="bt">After this revision</div>DM-01&rsquo;s errata are closed, and so is item 3. What remains waits on others: the financial clock&rsquo;s statute (item 1, the chartered accountant) and the restore replay and staging rules as operational commitments (items 2 and 4).</div>
+</div>
+</body></html>

@@ -1,0 +1,927 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>Kalakar — DM-14 Campaign &amp; Merchandising</title>
+
+<style>
+@page {
+  size: A4;
+  margin: 17mm 15mm 19mm 15mm;
+  @bottom-left { content: "KALAKAR · DM-14 CAMPAIGN & MERCHANDISING"; font-family: 'DejaVu Sans'; font-size: 6.4pt; color: #8a8177; letter-spacing: 0.06em; }
+  @bottom-right { content: "Page " counter(page) " of " counter(pages); font-family: 'DejaVu Sans'; font-size: 6.4pt; color: #8a8177; }
+}
+@page cover { margin: 0; @bottom-left { content: none; } @bottom-right { content: none; } }
+* { box-sizing: border-box; }
+html, body { margin: 0; padding: 0; }
+body { font-family: 'DejaVu Sans', sans-serif; font-size: 8.6pt; line-height: 1.42; color: #211d18; }
+p { margin: 0 0 5.5pt 0; text-align: justify; }
+strong { font-weight: bold; }
+em { font-style: italic; }
+code, .mono { font-family: 'DejaVu Sans Mono', monospace; font-size: 7.6pt; }
+a { color: inherit; text-decoration: none; }
+
+/* Cover */
+.cover { page: cover; width: 210mm; height: 296mm; background: #201a14; color: #f3ede4; padding: 26mm 22mm; position: relative; }
+.cover .brand { font-size: 30pt; letter-spacing: 0.30em; font-weight: bold; margin-bottom: 3mm; }
+.cover .rule { height: 1.2pt; background: #a6431f; width: 42mm; margin: 6mm 0 10mm 0; }
+.cover h1 { font-size: 34pt; line-height: 1.12; margin: 0 0 8mm 0; font-weight: bold; }
+.cover .sub { font-size: 10.5pt; color: #cfc4b4; max-width: 130mm; line-height: 1.5; }
+.cover .meta { position: absolute; bottom: 24mm; left: 22mm; right: 22mm; }
+.cover .meta table { width: 100%; border-collapse: collapse; }
+.cover .meta td { border-top: 0.5pt solid #4a4036; padding: 3.4mm 2mm 0 0; font-size: 7.4pt; color: #cfc4b4; vertical-align: top; }
+.cover .meta .k { color: #9c9184; font-size: 6.4pt; letter-spacing: 0.14em; }
+.cover .stats { margin-top: 10mm; font-size: 9pt; color: #e8dfd2; letter-spacing: 0.02em; }
+
+/* Sections */
+.sec { page-break-before: always; }
+.snum { display: inline-block; font-size: 8pt; color: #a6431f; font-weight: bold; letter-spacing: 0.22em; margin-bottom: 1.5mm; }
+h1 { font-size: 17pt; margin: 0 0 2.5mm 0; line-height: 1.15; }
+.lede { font-size: 9.6pt; color: #5d564d; margin: 0 0 5mm 0; max-width: 165mm; line-height: 1.45; }
+h2 { font-size: 10.6pt; margin: 6.5mm 0 2.2mm 0; }
+h3 { font-size: 9pt; margin: 4.5mm 0 1.6mm 0; }
+.small { font-size: 7.4pt; color: #6d6558; }
+
+/* Tables */
+table.t { width: 100%; border-collapse: collapse; table-layout: fixed; word-wrap: break-word; margin: 2.5mm 0 4mm 0; page-break-inside: auto; }
+table.t th { background: #efe9df; font-size: 6.6pt; letter-spacing: 0.10em; text-align: left; padding: 1.9mm 2.2mm; border: 0.5pt solid #d5cdc0; text-transform: uppercase; color: #4c4437; }
+table.t td { font-size: 8.1pt; padding: 1.9mm 2.2mm; border: 0.5pt solid #d9d2c6; vertical-align: top; }
+table.t tr { page-break-inside: avoid; }
+table.t td.k { font-family: 'DejaVu Sans Mono', monospace; font-size: 7.3pt; white-space: nowrap; }
+table.t td.c { text-align: center; }
+.tight td { padding: 1.4mm 2mm; font-size: 7.8pt; }
+
+/* Callouts and boxes */
+.box { border: 0.6pt solid #d5cdc0; background: #faf7f1; padding: 3mm 3.5mm; margin: 3mm 0 4mm 0; page-break-inside: avoid; }
+.box .bt { font-size: 7pt; letter-spacing: 0.14em; color: #a6431f; font-weight: bold; text-transform: uppercase; margin-bottom: 1.2mm; }
+.rulebox { border-left: 2.2pt solid #a6431f; background: #f8f2ea; padding: 2.8mm 3.5mm; margin: 3mm 0 4mm 0; page-break-inside: avoid; }
+.rulebox .bt { font-size: 7pt; letter-spacing: 0.14em; color: #a6431f; font-weight: bold; text-transform: uppercase; margin-bottom: 1mm; }
+
+/* Figures */
+.fig { border: 0.6pt solid #d5cdc0; padding: 3mm; margin: 3mm 0 1.5mm 0; page-break-inside: avoid; background: #ffffff; }
+.figcap { font-size: 7pt; color: #6d6558; margin: 0 0 4mm 0; font-style: italic; }
+
+/* Service pages */
+.svc { border: 0.6pt solid #d5cdc0; margin: 0 0 3.5mm 0; page-break-inside: avoid; }
+.svc .hd { background: #efe9df; padding: 2mm 3mm; }
+.svc .hd .id { font-family: 'DejaVu Sans Mono', monospace; font-size: 7.6pt; color: #a6431f; font-weight: bold; }
+.svc .hd .nm { font-size: 10pt; font-weight: bold; margin-left: 2mm; }
+.svc .hd .dom { float: right; font-size: 6.4pt; letter-spacing: 0.14em; color: #6d6558; text-transform: uppercase; padding-top: 1mm; }
+.svc .bd { padding: 2.4mm 3mm; }
+.svc .row { margin-bottom: 1.6mm; }
+.svc .lbl { display: inline-block; width: 22mm; font-size: 6.4pt; letter-spacing: 0.12em; color: #a6431f; font-weight: bold; text-transform: uppercase; vertical-align: top; }
+.svc .val { display: inline-block; width: 150mm; font-size: 8pt; vertical-align: top; }
+
+/* Flow tables */
+table.flow { width: 100%; border-collapse: separate; border-spacing: 1.6mm 1.2mm; margin: 1mm 0 1mm 0; }
+table.flow th { font-size: 6.6pt; letter-spacing: 0.12em; text-transform: uppercase; color: #4c4437; border-bottom: 1pt solid #a6431f; padding: 0 0 1mm 0; text-align: center; width: 25%; }
+table.flow td { vertical-align: top; padding: 0; }
+.step { border: 0.6pt solid #cfc7ba; background: #faf7f1; padding: 1.7mm 2mm; text-align: center; page-break-inside: avoid; }
+.step .st { font-size: 7.7pt; font-weight: bold; line-height: 1.2; }
+.step .sd { font-size: 6.7pt; color: #6d6558; line-height: 1.25; margin-top: 0.6mm; }
+.step.hot { border-color: #a6431f; background: #f6e9df; }
+.flowwrap { page-break-inside: avoid; }
+
+/* State chains */
+.chain { font-family: 'DejaVu Sans Mono', monospace; font-size: 7.4pt; background: #faf7f1; border: 0.6pt solid #d5cdc0; padding: 2.6mm 3mm; margin: 2mm 0 3mm 0; line-height: 1.7; page-break-inside: avoid; }
+.chain b { color: #a6431f; }
+
+ul.ls { margin: 1.5mm 0 4mm 0; padding-left: 4.5mm; }
+ul.ls li { margin-bottom: 1.4mm; text-align: justify; }
+
+/* TOC */
+.toc td { border: none !important; padding: 1.15mm 1mm !important; font-size: 8.6pt; }
+.toc .n { font-family: 'DejaVu Sans Mono', monospace; color: #a6431f; width: 9mm; font-weight: bold; }
+.toc .pg { text-align: right; font-family: 'DejaVu Sans Mono', monospace; color: #6d6558; width: 10mm; }
+.toc .pg a::after { content: target-counter(attr(href), page); }
+.keep { page-break-inside: avoid; }
+
+
+pre.sql { font-family:'DejaVu Sans Mono', monospace; font-size:6.95pt; line-height:1.43;
+  background:#faf7f1; border:0.6pt solid #d5cdc0; padding:2.2mm 3mm 2.4mm 3mm;
+  margin:1.8mm 0 3mm 0; white-space:pre-wrap; color:#211d18; orphans:4; widows:4; }
+pre.sql .kw  { color:#a6431f; }
+pre.sql .cm  { color:#8a8177; font-style:italic; }
+pre.sql .cap { display:block; font-family:'DejaVu Sans'; font-size:6.4pt; letter-spacing:0.13em;
+  text-transform:uppercase; color:#a6431f; font-weight:bold; margin-bottom:1.6mm; }
+h2 { margin: 5.4mm 0 2mm 0; break-after: avoid; page-break-after: avoid; }
+h3 { font-size: 9pt; margin: 4mm 0 1.5mm 0; break-after: avoid; page-break-after: avoid; }
+.figcap { break-before: avoid; page-break-before: avoid; }
+
+</style>
+<div class="cover">
+  <div class="brand">KALAKAR</div>
+  <div style="font-size:7.6pt; letter-spacing:0.30em; color:#b8ac9c;">HANDMADE OBJECTS FROM INDIA'S CRAFT TRADITIONS</div>
+  <div class="rule"></div>
+  <h1>Campaign &amp; Merchandising</h1>
+  <div class="sub">SVC-19. Two postures in one service. Coupons on the strong path: a discount that cannot be published without the margin evidence that passed, cannot be redeemed past its limit by any interleaving of checkouts, cannot touch an artisan's payout because no column here could hold one, and cannot lose track of the money it was granted under. Themes, banners and featuring on the eventual path: design tokens that cannot carry markup, windows that cannot overlap, and an edge cache that is allowed to be a little late.</div>
+  <div class="stats">13 sections &nbsp;·&nbsp; 16 tables &nbsp;·&nbsp; 5 events published on 1 topic &nbsp;·&nbsp; every DDL block executed against PostgreSQL&nbsp;16 &nbsp;·&nbsp; 361 behavioural assertions, all passing</div>
+  <div style="margin-top:3mm; font-size:7.4pt; color:#b8ac9c; letter-spacing:0.02em;">Revision 1.2 — the kill-switch is DM-00&nbsp;2.5 §19&rsquo;s primitive: its name rule is <span class="mono">kill_switch_known</span>, every change names a person and moves the clock, the guard holds even in a replica-mode session, and the seed names itself <span class="mono">seed:DM-14</span>. Revision 1.1&rsquo;s errata stand. Recorded in §13.</div>
+  <div class="meta">
+    <table>
+      <tr>
+        <td style="width:25%"><div class="k">DOCUMENT</div>DM-14 · Campaign &amp; Merchandising</td>
+        <td style="width:25%"><div class="k">STATUS</div>Final — locked for build · v1.2</td>
+        <td style="width:25%"><div class="k">DATE</div>October 2026 · rev. 1.2, November 2026</td>
+        <td style="width:25%"><div class="k">CLASSIFICATION</div>Internal — confidential</td>
+      </tr>
+      <tr>
+        <td colspan="4"><div class="k">GOVERNED BY</div>System Blueprint — D-20's guest-cart merge, D-22's margin-guarded, concurrency-safe coupons that never reduce an artisan payout, D-30's late-capture policy, D-36's Campaign on PostgreSQL, D-43's kill-switch, §09's topic map, §10's catalogue entry for SVC-19, §12's coupon redemption machine, §13's campaign permission group, §15's tax-follows-the-money rule, §16's types, scopes and festival theming, §17's retention schedule, and flows F-13 and F-16. Instantiates DM-11's reservation patterns, DM-12's order boundary, DM-10 §11's collection split, and DM-00 Foundations &amp; Conventions <b>revision 1.9</b>, shipped alongside this document; revision 1.1 instantiates <b>revision 2.4</b>, with DM-17 §03 for the audit event, DM-15 §11 for the media topic, and DM-18 §13 for every consumer list; revision 1.2 instantiates <b>revision 2.5</b>, whose §19 switch primitive this document's kill-switch now is.</td>
+      </tr>
+    </table>
+  </div>
+</div>
+
+<div class="sec" id="toc">
+<div class="snum">0 0</div>
+<h1>Contents</h1>
+<p class="lede">Thirteen sections. Sections 01–02 fix what SVC-19 is and what it refuses to hold; 03–07 specify the strong side — the machines and the kill-switch, the coupon, the margin evidence, the redemption machine and its limits under race; 08 specifies corporate volume tiers; 09 the eventual side; 10–13 close on events, access control, volume and what remains open.</p>
+<table class="t toc">
+<tr><td class="n">01</td><td>Purpose: two postures, one service</td><td class="pg"><a href="#s01"></a></td></tr>
+<tr><td class="n">02</td><td>What is deliberately not here — and the decisions this document made</td><td class="pg"><a href="#s02"></a></td></tr>
+<tr><td class="n">03</td><td>Machines as data, and a kill-switch that fails closed</td><td class="pg"><a href="#s03"></a></td></tr>
+<tr><td class="n">04</td><td>The coupon: what a discount is, frozen once shown</td><td class="pg"><a href="#s04"></a></td></tr>
+<tr><td class="n">05</td><td>The margin guard: evidence on the row, not advice</td><td class="pg"><a href="#s05"></a></td></tr>
+<tr><td class="n">06</td><td>The redemption machine, and the edge §12 left out</td><td class="pg"><a href="#s06"></a></td></tr>
+<tr><td class="n">07</td><td>Limits under race: two counters, one honest refusal</td><td class="pg"><a href="#s07"></a></td></tr>
+<tr><td class="n">08</td><td>Corporate volume tiers: a rule set with no figures yet</td><td class="pg"><a href="#s08"></a></td></tr>
+<tr><td class="n">09</td><td>The eventual side: themes, schedules, banners, featuring</td><td class="pg"><a href="#s09"></a></td></tr>
+<tr><td class="n">10</td><td>Events, and what this service consumes</td><td class="pg"><a href="#s10"></a></td></tr>
+<tr><td class="n">11</td><td>Access control, isolation, migration and gates</td><td class="pg"><a href="#s11"></a></td></tr>
+<tr><td class="n">12</td><td>Volume and failure modes</td><td class="pg"><a href="#s12"></a></td></tr>
+<tr><td class="n">13</td><td>Open items, amendments and errata</td><td class="pg"><a href="#s13"></a></td></tr>
+</table>
+
+<h2>The table register</h2>
+<table class="t tight">
+<tr><th style="width:16mm">Ref</th><th style="width:48mm">Table</th><th style="width:36mm">Shape</th><th style="width:9mm">§</th><th>What it is</th></tr>
+<tr><td class="k">T-14.01</td><td class="k">campaign_transition</td><td>Reference · seeded</td><td class="c">03</td><td>Seven machines, seventeen edges. Read, never written</td></tr>
+<tr><td class="k">T-14.02</td><td class="k">kill_switch</td><td>Mutable · seeded row</td><td class="c">03</td><td>D-43 for consumer coupons. A missing row reads as engaged</td></tr>
+<tr><td class="k">T-14.03</td><td class="k">coupon</td><td>Mutable · frozen by guard</td><td class="c">04</td><td>Benefit, eligibility, limits, window. Display ID <span class="mono">coupon_</span></td></tr>
+<tr><td class="k">T-14.04</td><td class="k">coupon_scope</td><td>Mutable · draft only</td><td class="c">04</td><td>Catalogue, category, craft, cluster, collection or piece</td></tr>
+<tr><td class="k">T-14.05</td><td class="k">margin_simulation</td><td>Append-only · §11</td><td class="c">05</td><td>ENG-03's verdict, with the numbers it must agree with</td></tr>
+<tr><td class="k">T-14.06</td><td class="k">coupon_counter</td><td>Derived · trigger-written</td><td class="c">07</td><td>One row per coupon: the per-coupon serialisation point</td></tr>
+<tr><td class="k">T-14.07</td><td class="k">coupon_customer_counter</td><td>Derived · trigger-written</td><td class="c">07</td><td>One row per coupon and buyer: the per-customer limit</td></tr>
+<tr><td class="k">T-14.08</td><td class="k">coupon_redemption</td><td>Mutable · state machine</td><td class="c">06</td><td>Reserve, bind, confirm, release; terms pinned by key</td></tr>
+<tr><td class="k">T-14.09</td><td class="k">rule_version</td><td>DM-00 §19 primitive</td><td class="c">08</td><td><span class="mono">campaign.volume_tiers</span>. Ships with no version</td></tr>
+<tr><td class="k">T-14.10</td><td class="k">theme</td><td>Mutable · eventual</td><td class="c">09</td><td>Design tokens that cannot carry markup. <span class="mono">theme_</span></td></tr>
+<tr><td class="k">T-14.11</td><td class="k">theme_schedule</td><td>Mutable · eventual</td><td class="c">09</td><td>One theme per surface at any instant</td></tr>
+<tr><td class="k">T-14.12</td><td class="k">banner</td><td>Mutable · eventual</td><td class="c">09</td><td>Copy, asset and link, in a slot and a window</td></tr>
+<tr><td class="k">T-14.13</td><td class="k">collection_feature</td><td>Mutable · eventual</td><td class="c">09</td><td>Which SVC-05 collection sits where, and when</td></tr>
+<tr><td class="k">T-14.14</td><td class="k">outbox</td><td>DM-00 §15 primitive</td><td class="c">10</td><td>One topic, five events, keyed by coupon or theme; and its own audit event</td></tr>
+<tr><td class="k">T-14.15</td><td class="k">processed_event</td><td>DM-00 §15, rev. 1.6</td><td class="c">10</td><td>Partitioned by the event's own time, so dedup is real; to December 2027</td></tr>
+<tr><td class="k">T-14.16</td><td class="k">banner_asset</td><td>Mutable · forward only</td><td class="c">09</td><td>Media's decision on a banner's image. New in revision 1.1</td></tr>
+</table>
+</div>
+
+<div class="sec" id="s01">
+<div class="snum">0 1</div>
+<h1>Purpose: two postures, one service</h1>
+<p class="lede">Blueprint §10 gives Campaign two consistency postures in one line — coupons strong, themes eventual — and D-36 gives it one database. The first job of this document is to say which table lives on which side, because a guarantee that is true of the coupon tables and false of the theme tables is only useful if nobody mistakes one for the other.</p>
+
+<div class="svc">
+  <div class="hd"><span class="id">SVC-19</span><span class="nm">Campaign &amp; Merchandising</span><span class="dom">DEMAND · POSTGRESQL (D-36) · COUPONS STRONG — THEMES EVENTUAL</span></div>
+  <div class="bd">
+    <div class="row"><span class="lbl">Owns</span><span class="val">Themes (design-token records in JSONB), collections, bundles, banners, coupon definitions, discount rules, redemption records with reserve/confirm/release state, schedules.</span></div>
+    <div class="row"><span class="lbl">Does</span><span class="val">Festival theming as configuration, not deployment. Curated collections and bundles. Coupon issue, validation and redemption — concurrency-safe; limits hold under race because redemption is a transactional reserve confirmed only on capture. Margin-checked discount rules that cannot be published below the floor. Corporate volume tiers, the main legitimate discount use at launch.</span></div>
+    <div class="row"><span class="lbl">Database</span><span class="val"><span class="mono">kalakar_campaign</span> on the platform cluster (DM-00 §10). Schema <span class="mono">app</span>; roles <span class="mono">kalakar_campaign_owner · _migrator · _app</span>.</span></div>
+    <div class="row"><span class="lbl">Topic</span><span class="val"><span class="mono">kalakar.demand.campaign.v1</span> — CouponPublished · RedemptionReserved · RedemptionConfirmed · RedemptionReleased · ThemeActivated</span></div>
+  </div>
+</div>
+
+<h2>What "owns" means, table by table</h2>
+<p>Blueprint §10's list of owned things is a list of nouns, and not every noun is a table. Each is placed below; where two nouns became one table, or a noun became a constraint, the reason is the one given in the section named.</p>
+<table class="t tight">
+<tr><th style="width:38mm">Blueprint noun</th><th style="width:44mm">Where it lives</th><th style="width:22mm">Posture</th><th>Why</th></tr>
+<tr><td>Coupon definitions</td><td><span class="mono">coupon</span>, <span class="mono">coupon_scope</span></td><td>Strong</td><td>A definition shown to a buyer is a price promise; it freezes at publication (§04).</td></tr>
+<tr><td>Discount rules</td><td>A coupon's benefit and scope; <span class="mono">rule_version</span> for tiers</td><td>Strong</td><td>A rule with no limit and no evidence is not a rule this service may hold (§04, §08).</td></tr>
+<tr><td>Redemption records</td><td><span class="mono">coupon_redemption</span> and two counters</td><td>Strong</td><td>Blueprint §12's machine, with the limits as rows (§06, §07).</td></tr>
+<tr><td>Bundles</td><td>An auto-applied <span class="mono">bundle_price</span> coupon</td><td>Strong</td><td>A bundle is a discount on a set of objects, so it passes the same margin guard (§04).</td></tr>
+<tr><td>Corporate volume tiers</td><td><span class="mono">rule_version</span>, <span class="mono">campaign.volume_tiers</span></td><td>Strong</td><td>Effective-dated, read by ENG-03 at an instant, pinned by the quote (§08).</td></tr>
+<tr><td>Themes</td><td><span class="mono">theme</span></td><td>Eventual</td><td>Edge-cached configuration; a stale theme costs a colour, not a rupee (§09).</td></tr>
+<tr><td>Schedules</td><td>Windows on <span class="mono">theme_schedule</span>, <span class="mono">banner</span>, <span class="mono">collection_feature</span>; and a coupon's own window</td><td>Both</td><td>A schedule is a <span class="mono">tstzrange</span> beside the thing scheduled, with an exclusion constraint where overlap is wrong.</td></tr>
+<tr><td>Banners</td><td><span class="mono">banner</span></td><td>Eventual</td><td>Words, an image Media approved for the banner, and a link (§09).</td></tr>
+<tr><td>Collections</td><td>Featuring only: <span class="mono">collection_feature</span></td><td>Eventual</td><td>DM-10 §11 split collections: identity, membership and words are SVC-05's; featuring is here (§02).</td></tr>
+</table>
+
+<h2>The strong side and the eventual side</h2>
+<p>The strong side is everything a checkout touches: the kill-switch, the coupon and its scope, the margin evidence, the redemption and its two counters, and the volume-tier rule set. Reads on this side go to the primary inside the checkout transaction; nothing on it is cached at the edge, because a cached "valid coupon" answer is how a killed coupon keeps being honoured for the length of a TTL. Coupon redemption runs <span class="mono">SERIALIZABLE</span> per DM-00 §22 — and, as §07 proves, the limits hold at <span class="mono">READ COMMITTED</span> too, because the guarantee belongs to rows rather than to an isolation level.</p>
+<p>The eventual side is everything a storefront renders and no checkout reads: themes, theme schedules, banners and collection featuring. These are served through the BFF and cached at the edge. Being late here costs a festival colour for a few minutes; it never changes what anyone pays. That asymmetry is the whole reason one service can hold both: no foreign key, trigger or read crosses from the eventual tables into the strong ones. A banner cannot name a coupon (§09 says why), and no coupon rule reads a theme.</p>
+
+<div class="rulebox"><div class="bt">The rule this document is built around</div>A discount never reduces an artisan's payout (D-22). In this database that is not a policy but an absence: no table here has a column that could hold a payout, an agreed rate or an artisan reference, and a CI gate fails the build if one appears (G20, shown a planted <span class="mono">artisan_payout_minor</span> in G21). The discount comes out of platform margin because this service can only ever describe a discount — it has nowhere to write anything else.</div>
+</div>
+
+<div class="sec" id="s02">
+<div class="snum">0 2</div>
+<h1>What is deliberately not here — and the decisions this document made</h1>
+<p class="lede">Campaign sits between Catalogue, Availability, Order and Payment. Each boundary below was drawn by an earlier document or by the blueprint; this section records where, so that the next reader does not draw it again.</p>
+
+<table class="t tight">
+<tr><th style="width:44mm">Not here</th><th style="width:28mm">Where it lives</th><th>Why</th></tr>
+<tr><td>A collection's identity, members and words</td><td>DM-10, SVC-05</td><td>DM-10 §11 split collections (amendment 17): SVC-05 owns <span class="mono">coll_</span> and <span class="mono">CollectionChanged</span>. This service references <span class="mono">collection_id</span> only, and never mints a collection.</td></tr>
+<tr><td>The discount on the order</td><td>DM-12, SVC-09</td><td>The order carries <span class="mono">discount_minor</span> and <span class="mono">coupon_redemption_id</span>, each requiring the other (DM-12 O06, O07). Campaign owns the machine; Order owns the money on the order.</td></tr>
+<tr><td>Tax on the discounted amount</td><td>DM-04, SVC-10</td><td>Tax follows the money charged (blueprint §15, DM-00 §05). A coupon reduces taxable value; this service computes no tax.</td></tr>
+<tr><td>The margin floor and headroom figures</td><td>ENG-03</td><td>The floor, the bands and discount headroom are ENG-03's rules (blueprint §11). This service records the figures ENG-03 applied; it holds none (§05).</td></tr>
+<tr><td>Availability, stock, "N left"</td><td>DM-11, SVC-08</td><td>DM-00 §12 rule 2. A banner may not say "only three left"; the column to hold it cannot exist (G22, G23).</td></tr>
+<tr><td>Hamper tiers</td><td>DM-13, SVC-14</td><td>DM-13's "three tiers" are hamper price points. Corporate <em>volume</em> tiers are discounts, and live here (§08).</td></tr>
+<tr><td>A shipping charge</td><td>Nowhere, in v1</td><td>DM-12's order has no shipping line: shipping is built into the price. A free-shipping coupon has nothing to discount (§04).</td></tr>
+<tr><td>Referral rewards to the referrer</td><td>Open item 3</td><td>Blueprint §16 names referral as a coupon type. What the referrer earns, and when, no source says.</td></tr>
+</table>
+
+<h2>Decisions made under the house method</h2>
+<p>Every call below was made without asking, in the order of preference the series uses: the blueprint first, then an earlier document's settled pattern, then the implementable reading with the discrepancy recorded, and only then the safe direction with an open item.</p>
+<table class="t tight">
+<tr><th style="width:8mm">#</th><th style="width:50mm">Question</th><th style="width:34mm">Answer</th><th>Settled by</th></tr>
+<tr><td class="c">1</td><td>Does confirm wait for capture or for <span class="mono">OrderPaid</span>?</td><td>Capture</td><td>Blueprint §12 says <span class="mono">PaymentCaptured</span>. And <span class="mono">OrderPaid</span> waits for every village allocation to be confirmed (DM-11 §09) — days, sometimes. A redemption the buyer has already paid under would sit unconfirmed for those days (§06).</td></tr>
+<tr><td class="c">2</td><td>Can a confirmed redemption be released?</td><td>Yes — on <span class="mono">OrderCancelled</span></td><td>DM-12 says Campaign releases on cancellation, and an order can be captured and then cancelled. §12 lacks the edge: amendment 29, the same gap amendment 24 found in DM-11.</td></tr>
+<tr><td class="c">3</td><td>What holds a redemption?</td><td>A cart <em>and</em> a principal</td><td>The per-customer limit needs a principal, and F-13 puts application at checkout, after D-20's login. So a guest cart never holds one, and D-20's merge never moves one (§06).</td></tr>
+<tr><td class="c">4</td><td>How long does an unbound redemption live?</td><td>Fifteen minutes</td><td>By analogy with §12's browsing hold, which the cart's pieces are on at the same moment. Once bound to an order it has no timer at all — §12's reasoning for <span class="mono">payment_pending</span>, applied to money already shown (§06).</td></tr>
+<tr><td class="c">5</td><td>What is the margin floor?</td><td>Not held here</td><td>ENG-03 owns it. Publication and bind both record ENG-03's headroom for the worst item and the discount it would take; the verdict must agree with them (§05).</td></tr>
+<tr><td class="c">6</td><td>Is a coupon without a limit allowed?</td><td>No</td><td>"Per-coupon limits hold under any concurrency" (§16) presumes a limit. An unlimited coupon is an unbounded claim on margin, and the counter needs a number to check (§04).</td></tr>
+<tr><td class="c">7</td><td>Free shipping?</td><td>One readiness CHECK</td><td>DM-12's order has no shipping charge. The type exists in the vocabulary and is refused by exactly one constraint whose removal is the whole change — DM-12's D-28 pattern (§04).</td></tr>
+<tr><td class="c">8</td><td>What is a bundle?</td><td>An auto-applied <span class="mono">bundle_price</span> coupon over pieces</td><td>So the margin guard, the limits and the redemption machine apply to it unchanged (§04).</td></tr>
+<tr><td class="c">9</td><td>Late capture after release (F-16)?</td><td>A new redemption born <span class="mono">confirmed</span></td><td>DM-11's pattern: born in a later state rather than revived. It consumes the limit like any other; if the limit is gone, DM-12's refund path runs (§06).</td></tr>
+<tr><td class="c">10</td><td>Volume-tier figures?</td><td>None shipped</td><td>No source gives one. A tier version needs a passing simulation and a second approver; until one exists, no corporate quote is volume-discounted (§08).</td></tr>
+<tr><td class="c">11</td><td>Must a banner's image be approved by Media? (revision 1.1)</td><td>Yes — for that banner</td><td>DM-15 §11 and DM-18 §13 ask Campaign to consume the media topic, and DM-06 revision 1.1 requires an approved photograph to list. A withdrawn image leaves its banner scheduled and unshown (§09).</td></tr>
+<tr><td class="c">12</td><td>Does Campaign consume <span class="mono">CollectionChanged</span>? (revision 1.1)</td><td>No</td><td>A retired collection's feature is omitted at read (§09); no write here follows the event. DM-10 and DM-18 §13 name SVC-19, and the consumer's document is the commitment (§13).</td></tr>
+</table>
+</div>
+
+<div class="sec" id="s03">
+<div class="snum">0 3</div>
+<h1>Machines as data, and a kill-switch that fails closed</h1>
+<p class="lede">Two small reference tables carry more weight than their size suggests: one holds the edges every guard obeys, the other the one switch an operator reaches for when a coupon is being abused at two in the morning.</p>
+
+<h2>T-14.01 · <span class="mono">campaign_transition</span></h2>
+<p>DM-13's pattern, and DM-06's and DM-11's before it: a state machine the obeying service could widen at runtime is not a state machine. The seven machines in this service — coupon, redemption, theme, theme schedule, banner, collection feature and, from revision 1.1, the banner's image (§09) — keep their seventeen edges here, and one helper, <span class="mono">app.assert_edge</span>, answers for every guard. An unlisted move is <span class="mono">KLK.&lt;MACHINE&gt;_TRANSITION</span>; any move out of a state with no outgoing edge is <span class="mono">KLK.&lt;MACHINE&gt;_TERMINAL</span>, so "terminal" is derived from the table rather than remembered by a guard. The app role holds SELECT only (G01); a statement trigger refuses writes even from the owner, so adding an edge is a migration that disables it on purpose, not an accident (G02).</p>
+<div class="keep"><pre class="sql"><span class="cap">app.assert_edge — terminal is derived, never listed</span><span class="kw">CREATE</span> <span class="kw">FUNCTION</span> app.assert_edge(p_machine <span class="kw">text</span>, p_from <span class="kw">text</span>, p_to <span class="kw">text</span>, p_ref <span class="kw">text</span>)
+<span class="kw">RETURNS</span> void <span class="kw">LANGUAGE</span> <span class="kw">plpgsql</span> <span class="kw">STABLE</span> <span class="kw">AS</span> $$
+<span class="kw">BEGIN</span>
+  <span class="kw">IF</span> p_from = p_to <span class="kw">THEN</span> <span class="kw">RETURN</span>; <span class="kw">END</span> <span class="kw">IF</span>;
+  <span class="kw">IF</span> <span class="kw">NOT</span> <span class="kw">EXISTS</span> (<span class="kw">SELECT</span> 1 <span class="kw">FROM</span> app.campaign_transition t
+                  <span class="kw">WHERE</span> t.machine = p_machine <span class="kw">AND</span> t.from_state = p_from) <span class="kw">THEN</span>
+    <span class="kw">RAISE</span> <span class="kw">EXCEPTION</span> <span class="cm">'KLK.%_TERMINAL: % is %'</span>, upper(p_machine), p_ref, p_from;
+  <span class="kw">END</span> <span class="kw">IF</span>;
+  <span class="kw">IF</span> <span class="kw">NOT</span> <span class="kw">EXISTS</span> (<span class="kw">SELECT</span> 1 <span class="kw">FROM</span> app.campaign_transition t
+                  <span class="kw">WHERE</span> t.machine = p_machine <span class="kw">AND</span> t.from_state = p_from
+                    <span class="kw">AND</span> t.to_state = p_to) <span class="kw">THEN</span>
+    <span class="kw">RAISE</span> <span class="kw">EXCEPTION</span> <span class="cm">'KLK.%_TRANSITION: % -&gt; % for %'</span>,
+      upper(p_machine), p_from, p_to, p_ref;
+  <span class="kw">END</span> <span class="kw">IF</span>;
+<span class="kw">END</span> $$;</pre></div>
+<p>Blocks 6–11: no index beyond the key; no machine of its own; no personal data; retained with the schema; no events. Example: <span class="mono">('coupon_redemption', 'confirmed', 'released')</span> is the row amendment 29 asks the blueprint to add.</p>
+
+<h2>T-14.02 · <span class="mono">kill_switch</span></h2>
+<p>D-43 names standing kill-switches, one of them for consumer coupons, and blueprint §21 says they live in per-service flag tables edited behind <span class="mono">system: flags.edit</span> with step-up. This is Campaign's. It has one row, seeded by the migration, and the app role may update only the four columns that describe engaging or disengaging it — never insert a row, never delete one, never rename the key (G09–G11, K09). <b>Revision 1.2:</b> DM-00 2.5 §19 took this table as the shape of every service's switch and named it once; this is now that primitive, verbatim. Its name rule is <span class="mono">kill_switch_known</span>, which refuses an unknown switch even to the migrator (K09, W10); the changer is a person's display ID or the seeding migration, <span class="mono">seed:DM-NN</span>, and nothing else (W08, W09) — revision 1.1 seeded <span class="mono">system:migration</span> and checked no changer at all.</p>
+<div class="keep"><pre class="sql"><span class="cap">app.kill_switch — DM-00 2.5 §19's primitive, its guard and its seed</span><span class="kw">CREATE</span> <span class="kw">TABLE</span> app.kill_switch (
+  switch_key     <span class="kw">text</span>        <span class="kw">COLLATE</span> "C" <span class="kw">NOT NULL</span>,
+  is_engaged     <span class="kw">boolean</span>     <span class="kw">NOT NULL</span>,
+  engaged_reason <span class="kw">text</span>        <span class="kw">NULL</span>,
+  changed_by     <span class="kw">text</span>        <span class="kw">COLLATE</span> "C" <span class="kw">NOT NULL</span>,
+  changed_at     <span class="kw">timestamptz</span> <span class="kw">NOT NULL</span> <span class="kw">DEFAULT</span> clock_timestamp(),
+  <span class="kw">CONSTRAINT</span> kill_switch_pk <span class="kw">PRIMARY KEY</span> (switch_key),
+  <span class="cm">-- The service's own switches, by name; a new one is a migration.</span>
+  <span class="kw">CONSTRAINT</span> kill_switch_known <span class="kw">CHECK</span> (switch_key <span class="kw">IN</span> (<span class="cm">'consumer_coupons'</span>)),
+  <span class="kw">CONSTRAINT</span> kill_switch_engaged_says_why
+    <span class="kw">CHECK</span> (<span class="kw">NOT</span> is_engaged <span class="kw">OR</span> length(btrim(engaged_reason)) &gt; 0),
+  <span class="kw">CONSTRAINT</span> kill_switch_engaged_reason_present
+    <span class="kw">CHECK</span> (<span class="kw">NOT</span> is_engaged <span class="kw">OR</span> engaged_reason <span class="kw">IS</span> <span class="kw">NOT NULL</span>),
+  <span class="kw">CONSTRAINT</span> kill_switch_disengaged_is_silent
+    <span class="kw">CHECK</span> (is_engaged <span class="kw">OR</span> engaged_reason <span class="kw">IS</span> <span class="kw">NULL</span>),
+  <span class="cm">-- A person (flags.edit, step-up) or the migration that seeded it.</span>
+  <span class="kw">CONSTRAINT</span> kill_switch_changer_format <span class="kw">CHECK</span> (changed_by
+    ~ <span class="cm">'^(user_[0-7][0-9A-HJKMNP-TV-Z]{25}|seed:DM-[0-9]{2})$'</span>)
+);
+
+<span class="cm">-- A change is a person's, and moves the clock; a seed never re-runs over one.</span>
+<span class="kw">CREATE</span> <span class="kw">FUNCTION</span> app.kill_switch_guard() <span class="kw">RETURNS</span> trigger <span class="kw">LANGUAGE</span> <span class="kw">plpgsql</span> <span class="kw">AS</span> $$
+<span class="kw">BEGIN</span>
+  <span class="kw">IF</span> NEW.switch_key <span class="kw">IS</span> DISTINCT <span class="kw">FROM</span> OLD.switch_key <span class="kw">THEN</span>
+    <span class="kw">RAISE</span> <span class="kw">EXCEPTION</span> <span class="cm">'KLK.SWITCH_RENAMED: %'</span>, OLD.switch_key;
+  <span class="kw">END</span> <span class="kw">IF</span>;
+  <span class="kw">IF</span> NEW.changed_by !~ <span class="cm">'^user_'</span> <span class="kw">OR</span> NEW.changed_at &lt;= OLD.changed_at <span class="kw">THEN</span>
+    <span class="kw">RAISE</span> <span class="kw">EXCEPTION</span> <span class="cm">'KLK.SWITCH_CHANGE_UNATTRIBUTED: %'</span>, OLD.switch_key;
+  <span class="kw">END</span> <span class="kw">IF</span>;
+  <span class="kw">RETURN</span> NEW;
+<span class="kw">END</span> $$;
+<span class="kw">CREATE</span> TRIGGER kill_switch_guard BEFORE <span class="kw">UPDATE</span> <span class="kw">ON</span> app.kill_switch
+  FOR EACH ROW EXECUTE <span class="kw">FUNCTION</span> app.kill_switch_guard();
+
+<span class="kw">INSERT</span> <span class="kw">INTO</span> app.kill_switch (switch_key, is_engaged, engaged_reason, changed_by)
+VALUES (<span class="cm">'consumer_coupons'</span>, false, <span class="kw">NULL</span>, <span class="cm">'seed:DM-14'</span>)
+<span class="kw">ON</span> <span class="kw">CONFLICT</span> (switch_key) <span class="kw">DO</span> NOTHING;
+<span class="kw">ALTER</span> <span class="kw">TABLE</span> app.kill_switch ENABLE ALWAYS TRIGGER kill_switch_guard;</pre></div>
+<p>"An engaged switch says why" needed two constraints, and the series has paid for that lesson once already. <span class="mono">length(btrim(engaged_reason)) &gt; 0</span> evaluates to NULL when there is no reason at all, and a CHECK that evaluates to NULL passes — DM-12's decorative reasoning rule. So presence is its own constraint (K01) and non-blankness another (K02), and a disengaged switch carries no stale reason (K03).</p>
+<p><b>A person, and the clock.</b> The guard is the primitive's: a change names a <span class="mono">user_</span> and moves <span class="mono">changed_at</span>, or it is refused <span class="mono">KLK.SWITCH_CHANGE_UNATTRIBUTED</span> (W06, W07); a rename is refused <span class="mono">KLK.SWITCH_RENAMED</span> even to the owner (W11). It is <span class="mono">ENABLE ALWAYS</span>, so a replica-mode session cannot switch it off (W15, W16). The clock is <span class="mono">clock_timestamp()</span>, not <span class="mono">now()</span>: an operator who engages and disengages in one transaction moves the clock twice (W13), and one who writes <span class="mono">now()</span> twice is refused the second time (W14). The guard fires before any <span class="mono">CHECK</span>, so the refusals K01–K03 prove are asked with the change attributed. A seed re-run never undoes a person: <span class="mono">ON CONFLICT (switch_key) DO NOTHING</span>, so a migration run during an incident cannot switch coupons back on (W12).</p>
+<div class="keep"><pre class="sql"><span class="cap">app.coupons_suspended — fail closed; DM-00 §19's switch_engaged, under the name the guards call</span><span class="kw">CREATE</span> <span class="kw">FUNCTION</span> app.coupons_suspended() <span class="kw">RETURNS</span> <span class="kw">boolean</span>
+<span class="kw">LANGUAGE</span> sql <span class="kw">STABLE</span> <span class="kw">AS</span> $$
+  <span class="kw">SELECT</span> COALESCE((<span class="kw">SELECT</span> is_engaged <span class="kw">FROM</span> app.kill_switch
+                    <span class="kw">WHERE</span> switch_key = <span class="cm">'consumer_coupons'</span>), true)
+$$;</pre></div>
+<p>The redemption guard reads this function at reserve and at bind (K04, K05); it does not read it at confirm or release (K06, K07). That split is the point of the switch. Engaging it stops new discounts from being granted and stops an unbound reservation from becoming part of an order — the buyer sees the undiscounted price before paying, which is honest. It does not stop a capture from confirming, because by then the buyer has paid the discounted price and refusing to record it would make the books disagree with the bank. And a missing row reads as engaged (K08): an operator who deletes the switch has switched coupons off, not on.</p>
+<p>Blocks 6–11: no machine — a flag with a reason, not a state; no personal data (<span class="mono">changed_by</span> is a principal's display ID); retained; no events on this service's topic — every change is audited by this service's own <span class="mono">AuditRecorded</span> on <span class="mono">kalakar.platform.audit.v1</span>, like any other mutating action (§10). Example: <span class="mono">('consumer_coupons', true, 'referral code shared on a deal forum', 'user_01J…', …)</span>.</p>
+</div>
+
+<div class="sec" id="s04">
+<div class="snum">0 4</div>
+<h1>The coupon: what a discount is, frozen once shown</h1>
+<p class="lede">Blueprint §16 lists seven coupon types — percentage, fixed amount, free shipping, bundle price, first-order, referral and corporate volume tiers. They are not seven of one thing. Four say what the buyer gets; two say who may get it; one is not a coupon at all.</p>
+
+<h2>Benefit and eligibility are two columns</h2>
+<p>A first-order coupon still has to give something — ten per cent, or ₹200 — and a referral coupon likewise. Modelling the seven as one vocabulary would make "first-order ₹200 off" either impossible or a combinatorial list. So the coupon carries a <span class="mono">benefit_kind</span> (percentage, fixed amount, bundle price, free shipping) and an independent <span class="mono">eligibility</span> (open, first order, referral). Corporate volume tiers are neither: they are quantity breaks on a quote, applied by ENG-03 at pricing time, and are a rule set rather than a code a buyer types (§08).</p>
+
+<h2>T-14.03 · <span class="mono">coupon</span></h2>
+<table class="t tight">
+<tr><th style="width:52mm">Field</th><th style="width:21mm">Type</th><th style="width:14mm">Null</th><th>Meaning</th></tr>
+<tr><td><span class="mono">coupon_id · coupon_ref</span></td><td>uuid · text C</td><td class="c">no</td><td>UUIDv7 and the <span class="mono">coupon_</span> display ID, the topic's partition key for coupon and redemption events (DM-00 §06), whose first symbol is 0–7 so that it decodes to a UUID (revision 1.1, A11).</td></tr>
+<tr><td class="k">code</td><td>text C</td><td class="c">no</td><td>What a buyer types. Upper-case alphanumerics, four to thirty-two; unique for ever, so a code on last year's flyer never resolves to this year's coupon (C02, C03).</td></tr>
+<tr><td><span class="mono">benefit_kind · benefit_value</span></td><td>text C · bigint</td><td class="c">no</td><td>Basis points for a percentage, minor units for a fixed amount or a bundle price. One number, read by kind.</td></tr>
+<tr><td><span class="mono">eligibility · referrer_principal_id</span></td><td>text C · uuid</td><td class="c">no · yes</td><td>Open, first order, or referral. A referral coupon names its referrer (SVC-01, no FK); no other coupon may.</td></tr>
+<tr><td class="k">is_auto_applied</td><td>boolean</td><td class="c">no</td><td>Applied at checkout without a code. Bundles are; a referral code never is (C13).</td></tr>
+<tr><td><span class="mono">max_redemptions · per_customer_limit</span></td><td>int</td><td class="c">no</td><td>Both at least one; the per-customer figure no larger than the total; a first-order coupon once per buyer (C14–C16).</td></tr>
+<tr><td><span class="mono">valid_from · valid_to</span></td><td>timestamptz</td><td class="c">no</td><td>The date window. Both required: a coupon with no end is a coupon nobody remembers to end.</td></tr>
+<tr><td><span class="mono">scope_count · definition_version</span></td><td>int</td><td class="c">no</td><td>Derived by the guard on every write, whatever the writer supplies (C28, C31, C32).</td></tr>
+<tr><td><span class="mono">margin_simulation_id · margin_verdict</span></td><td>uuid · text C</td><td class="c">yes</td><td>The evidence a publication cites, pinned by a composite key to this coupon's current version (§05).</td></tr>
+<tr><td><span class="mono">state · created_by · published_by · published_at</span></td><td>text C · tstz</td><td class="c">— · yes</td><td>The machine below, and who published when.</td></tr>
+<tr><td><span class="mono">closed_at · close_reason_code</span></td><td>tstz · text C</td><td class="c">yes</td><td>Set together on discard or end, with a <span class="mono">CPN.</span> reason; absent otherwise.</td></tr>
+<tr><td><span class="mono">currency_code · is_synthetic · created_at</span></td><td>text C · bool · tstz</td><td class="c">no</td><td>INR only in v1; the checkout canary's test coupon is synthetic (blueprint §20).</td></tr>
+</table>
+<div class="keep"><pre class="sql"><span class="cap">app.coupon — the benefit, the readiness constraint, the limits</span>  <span class="kw">CONSTRAINT</span> coupon_benefit_kind <span class="kw">CHECK</span> (benefit_kind <span class="kw">IN</span>
+    (<span class="cm">'percentage'</span>, <span class="cm">'fixed_amount'</span>, <span class="cm">'bundle_price'</span>, <span class="cm">'free_shipping'</span>)),
+  <span class="cm">-- DM-12's order has no shipping charge to discount. Free shipping is this</span>
+  <span class="cm">-- one constraint, dropped, on the day an order can carry one.</span>
+  <span class="kw">CONSTRAINT</span> coupon_v1_no_free_shipping <span class="kw">CHECK</span> (benefit_kind &lt;&gt; <span class="cm">'free_shipping'</span>),
+  <span class="kw">CONSTRAINT</span> coupon_percentage_range <span class="kw">CHECK</span> (benefit_kind &lt;&gt; <span class="cm">'percentage'</span>
+    <span class="kw">OR</span> (benefit_value &gt; 0 <span class="kw">AND</span> benefit_value &lt; 10000)),
+  <span class="kw">CONSTRAINT</span> coupon_amount_whole_rupees
+    <span class="kw">CHECK</span> (benefit_kind <span class="kw">NOT</span> <span class="kw">IN</span> (<span class="cm">'fixed_amount'</span>, <span class="cm">'bundle_price'</span>)
+    <span class="kw">OR</span> (benefit_value &gt; 0 <span class="kw">AND</span> benefit_value % 100 = 0)),
+  <span class="kw">CONSTRAINT</span> coupon_eligibility
+    <span class="kw">CHECK</span> (eligibility <span class="kw">IN</span> (<span class="cm">'open'</span>, <span class="cm">'first_order'</span>, <span class="cm">'referral'</span>)),
+  <span class="kw">CONSTRAINT</span> coupon_referral_names_referrer
+    <span class="kw">CHECK</span> (eligibility &lt;&gt; <span class="cm">'referral'</span> <span class="kw">OR</span> referrer_principal_id <span class="kw">IS</span> <span class="kw">NOT NULL</span>),
+  <span class="kw">CONSTRAINT</span> coupon_referrer_only_on_referral
+    <span class="kw">CHECK</span> (referrer_principal_id <span class="kw">IS</span> <span class="kw">NULL</span> <span class="kw">OR</span> eligibility = <span class="cm">'referral'</span>),
+  <span class="kw">CONSTRAINT</span> coupon_referral_is_typed
+    <span class="kw">CHECK</span> (<span class="kw">NOT</span> is_auto_applied <span class="kw">OR</span> eligibility &lt;&gt; <span class="cm">'referral'</span>),
+  <span class="kw">CONSTRAINT</span> coupon_limits_positive
+    <span class="kw">CHECK</span> (max_redemptions &gt;= 1 <span class="kw">AND</span> per_customer_limit &gt;= 1),
+  <span class="kw">CONSTRAINT</span> coupon_customer_within_coupon
+    <span class="kw">CHECK</span> (per_customer_limit &lt;= max_redemptions),
+  <span class="kw">CONSTRAINT</span> coupon_first_order_once
+    <span class="kw">CHECK</span> (eligibility &lt;&gt; <span class="cm">'first_order'</span> <span class="kw">OR</span> per_customer_limit = 1),</pre></div>
+<p>Fixed amounts and bundle prices are whole rupees (C08, C09), as DM-00 §05 requires of every negotiated money value; a percentage lies strictly between nothing and everything (C06, C07). Free shipping is refused by exactly one constraint, <span class="mono">coupon_v1_no_free_shipping</span> (C05). DM-12's order has items, a discount and a payable, and no shipping line — the cost model builds shipping into the price — so a free-shipping coupon would discount nothing. On the day an order carries a shipping charge, that constraint is dropped and nothing else changes: the D-28 readiness pattern DM-12 used for multi-address shipping.</p>
+<p>No coupon is unlimited. Blueprint §16 says per-coupon limits hold under any concurrency, which presumes there is one, and the counter in §07 needs a number to check against. A coupon with no limit is a claim on platform margin with no upper bound, and the one place that bound could be enforced would have nothing to enforce.</p>
+
+<h2>Frozen once shown, versioned while drafted</h2>
+<p>A published coupon is a promise already made to buyers who may be mid-checkout. Its definition — code, benefit, eligibility, limits, window and scope — is frozen by the guard (C25, C26), and so is the evidence and the publisher it cites (C29). The identity columns are frozen from birth (C27). A coupon is born <span class="mono">draft</span> (C18) and moves only along its three edges:</p>
+<div class="chain">draft → published → ended &nbsp;&nbsp;·&nbsp;&nbsp; draft → discarded &nbsp;&nbsp;·&nbsp;&nbsp; <b>ended and discarded are terminal; the window lapsing needs no write</b></div>
+<table class="t tight">
+<tr><th style="width:21mm">From state</th><th style="width:24mm">Event</th><th style="width:48mm">Guard</th><th style="width:21mm">To state</th><th style="width:31mm">Emits</th><th>Reason</th></tr>
+<tr><td>— (insert)</td><td>Create <i>(cmd)</i></td><td>born draft; derived fields reset</td><td>draft</td><td>— (none on the topic)</td><td>—</td></tr>
+<tr><td>draft</td><td>Publish <i>(cmd)</i></td><td>window not passed; scoped; scope shape legal; passing simulation of this version pinned; publisher named</td><td>published</td><td>CouponPublished</td><td>—</td></tr>
+<tr><td>draft</td><td>Discard <i>(cmd)</i></td><td>—</td><td>discarded</td><td>— (none on the topic)</td><td><span class="mono">CPN.</span></td></tr>
+<tr><td>published</td><td>End <i>(cmd)</i></td><td>—</td><td>ended</td><td>— (none on the topic)</td><td><span class="mono">CPN.</span></td></tr>
+</table>
+<p>A draft is edited freely, and each edit is a new version. The guard compares the definition before and after; if anything changed, it sets <span class="mono">definition_version</span> to the next number and clears any simulation pinned to the old one, because evidence about yesterday's ten per cent says nothing about today's fifteen. An app that writes the version itself is refused (C28). C31 proves the sequence end to end: a pinned simulation, an edit, a scope added and removed and a deliberate lie about <span class="mono">scope_count</span> leave the coupon at version five, unpinned, with the true scope count of one.</p>
+<p>"Ended" is an operator's decision. The window ending is not a state change at all: the redemption guard checks the window arithmetically at reserve, so a coupon whose <span class="mono">valid_to</span> has passed is unredeemable without anything writing to it. Making the window's end a transition would need a sweeper, and a sweeper that falls behind would leave an expired coupon redeemable.</p>
+
+<h2>T-14.04 · <span class="mono">coupon_scope</span></h2>
+<p>Blueprint §16 scopes a coupon "by category, craft, cluster, collection or piece". Each row names one target, cross-service and unconstrained (DM-10's category, craft and collection; the cluster list; DM-06's piece). Two additions were needed and are argued here. <span class="mono">catalogue</span> is a scope with no target, for the first-order or referral coupon that applies to everything — listing every category instead would silently exclude the next category created. It must stand alone (P12), and has no target (S03) where every other kind has one (S02). And a scope row is unique per coupon even when its target is null, which needs <span class="mono">UNIQUE NULLS NOT DISTINCT</span>: the default treats two nulls as different, and a coupon could hold the catalogue scope twice (S04).</p>
+<p>Scope rows exist only while the coupon is a draft: inserting or deleting one on a published coupon is refused by the guard (S05, S06), there is no UPDATE grant (S07), and even the owner cannot update one (S08). A scope row for a coupon that does not exist is not the guard's question — it declines, and the foreign key answers (S09). Each insert or delete touches the coupon so its guard re-derives the count and the version.</p>
+
+<h2>Bundles, first orders and referrals</h2>
+<p>A bundle is "these objects together for ₹X". Here it is a <span class="mono">bundle_price</span> coupon, auto-applied, scoped to at least two pieces and nothing else (P10, P11), whose discount is the eligible total less the bundle price — so the margin guard, the limits and the redemption machine cover bundles without a second implementation. The redemption pins the scope count, and a bind that names fewer lines than the bundle has members is refused (§06, R19).</p>
+<p>First-order eligibility is a fact about the buyer's history, and that history is SVC-09's. The bind carries <span class="mono">buyer_prior_order_count</span> from Order as evidence on the row, and a first-order redemption with any prior order is refused (R22) — evidence on the row, the series pattern, rather than a cross-service read inside this database. Referral coupons name their referrer; the redemption pins it by key and refuses a referrer redeeming their own code (R06–R08).</p>
+<p>Blocks 6–11 for both tables: <span class="mono">coupon_auto_applied_live</span> answers "which bundles might apply to this cart now?"; <span class="mono">coupon_scope_by_target</span> answers "which coupons name this craft?". No personal data beyond the referrer, a principal ID. Retention: a coupon is retained as long as any redemption citing it (§06). Events: <span class="mono">CouponPublished</span>. Example: <span class="mono">coupon_01J…</span>, <span class="mono">DIWALI10</span>, percentage 1000 bp, open, 500 total, 1 per buyer, scope catalogue, window the festival fortnight.</p>
+</div>
+
+<div class="sec" id="s05">
+<div class="snum">0 5</div>
+<h1>The margin guard: evidence on the row, not advice</h1>
+<p class="lede">D-22: every discount is simulated against the margin floor before publication, and below the floor publication is blocked — "a check, not advice". The question this section answers is what a database can check about a simulation it did not run, using a floor it does not hold.</p>
+
+<h2>Headroom, not a floor</h2>
+<p>The floor belongs to ENG-03. Blueprint §11 lists its rules — multiplier bands, the ₹800 floor, rounding, channel adjustments and discount headroom — and DM-00 §20 seeds <span class="mono">pricing.bands</span> version 1 from §16. Copying a floor figure into this database would create a second copy that drifts. Inventing one would be worse. But ENG-03 already computes the quantity a coupon needs: blueprint §16's workbench shows "discount headroom per item, feeding coupon design directly". Headroom is how much discount an item can take before it breaches ENG-03's rules, under a named rule version. So the evidence this service records is the worst item's headroom and the discount the coupon would give that item — and the verdict must agree with those two numbers.</p>
+
+<h2>T-14.05 · <span class="mono">margin_simulation</span></h2>
+<div class="keep"><pre class="sql"><span class="cap">app.margin_simulation — the verdict must agree with its own numbers</span>  <span class="kw">CONSTRAINT</span> margin_simulation_rule_ref_format
+    <span class="kw">CHECK</span> (pricing_rule_ref ~ <span class="cm">'^pricing\.bands@[1-9][0-9]*$'</span>),
+  <span class="kw">CONSTRAINT</span> margin_simulation_covers_items <span class="kw">CHECK</span> (items_simulated &gt;= 1),
+  <span class="kw">CONSTRAINT</span> margin_simulation_worst_item_format
+    <span class="kw">CHECK</span> (worst_item_ref ~ <span class="cm">'^(listing|piece)_[0-7][0-9A-HJKMNP-TV-Z]{25}$'</span>),
+  <span class="kw">CONSTRAINT</span> margin_simulation_headroom_nonnegative
+    <span class="kw">CHECK</span> (worst_item_headroom_minor &gt;= 0),
+  <span class="kw">CONSTRAINT</span> margin_simulation_discount_positive
+    <span class="kw">CHECK</span> (worst_item_discount_minor &gt; 0),
+  <span class="kw">CONSTRAINT</span> margin_simulation_verdict <span class="kw">CHECK</span> (verdict <span class="kw">IN</span> (<span class="cm">'pass'</span>, <span class="cm">'fail'</span>)),
+  <span class="cm">-- The verdict must agree with its own numbers: one direction each.</span>
+  <span class="kw">CONSTRAINT</span> margin_simulation_pass_is_within_headroom <span class="kw">CHECK</span> (verdict &lt;&gt; <span class="cm">'pass'</span>
+    <span class="kw">OR</span> worst_item_discount_minor &lt;= worst_item_headroom_minor),
+  <span class="kw">CONSTRAINT</span> margin_simulation_fail_is_beyond_headroom <span class="kw">CHECK</span> (verdict &lt;&gt; <span class="cm">'fail'</span>
+    <span class="kw">OR</span> worst_item_discount_minor &gt; worst_item_headroom_minor),</pre></div>
+<p>A pass whose discount exceeds the headroom is refused (M01), and so is a fail whose discount is within it (M02) — DM-03's trial balance and DM-09's QC verdict, again: a verdict that disagrees with its own evidence is what commercial pressure looks like in a database. The two directions are two constraints rather than one biconditional, the series rule since DM-08. The rule version is named in ENG-03's form (M06); the worst item is a listing or piece display ID (M07), whose first symbol is 0–7 (A13); a simulation covers at least one item (M05). A simulation is about a coupon at a definition version, or about a volume-tier rule version, never both (M08, M09, M13).</p>
+<p>The table is append-only. A simulation is evidence that a guard was satisfied, and evidence that can be edited after the publication it justified is not evidence. The app holds SELECT and INSERT only (G05, G13); the owner is refused by an <span class="mono">ENABLE ALWAYS</span> statement trigger (G06); nobody holds TRUNCATE (G12). It is unpartitioned — a few rows per coupon — and DM-00 revision 1.9 adds it to §11's register as the eighteenth table, an extension argued there.</p>
+
+<h2>Publication cites the pass</h2>
+<div class="keep"><pre class="sql"><span class="cap">app.coupon — the simulation pinned by a four-column key</span><span class="kw">ALTER</span> <span class="kw">TABLE</span> app.coupon <span class="kw">ADD</span> <span class="kw">CONSTRAINT</span> coupon_simulation_fk
+  <span class="kw">FOREIGN KEY</span> (margin_simulation_id, coupon_id, definition_version, margin_verdict)
+  <span class="kw">REFERENCES</span> app.margin_simulation (margin_simulation_id, coupon_id,
+    definition_version, verdict);</pre></div>
+<p>The coupon's key to its evidence has four columns: the simulation, the coupon, the coupon's current definition version, and the verdict. Publishing with no simulation is refused (P01); with a failing one, refused (P02); with a pass for an earlier version of this coupon, refused by the key (P03); with another coupon's pass, refused by the key (P04). A half-pinned row — a simulation with no verdict, or a verdict with no simulation — is refused by two one-directional CHECKs (P06, P07), because <span class="mono">MATCH SIMPLE</span> skips a composite key with any null column and would otherwise accept it. The publisher is named (P05), and a draft names nobody (P14).</p>
+
+<h2>And again at bind</h2>
+<p>A simulation covers the items in scope when it ran. A craft-scoped coupon published in October meets a listing created in November that no simulation saw. So the guard is applied twice: at publication across the scope, and at bind for the lines actually in the order. The redemption records ENG-03's rule version, the worst line's headroom and the discount allocated to that line, and is refused if the allocation exceeds the headroom (R24) or exceeds the whole discount (R25). The second check is what makes "every affected item" true of items that did not exist at publication.</p>
+<p>Blocks 6–11: indexes answer "which simulations cover this coupon version?" and "which cover this tier version?". No machine — a verdict is a column of a record that never changes. No personal data. Retention: with the coupon or rule version it justifies. No events. Example: <span class="mono">pricing.bands@1</span>, 42 items, worst <span class="mono">listing_01J…</span>, headroom ₹500, discount ₹185, pass.</p>
+</div>
+
+<div class="sec" id="s06">
+<div class="snum">0 6</div>
+<h1>The redemption machine, and the edge §12 left out</h1>
+<p class="lede">Blueprint §12: applied → reserved (transactional; limits enforced here) → confirmed (on <span class="mono">PaymentCaptured</span>) | released (payment failed, cart abandoned, sweeper on expiry). Executing it against DM-11 and DM-12 found one missing edge, one missing birth, and a timer that must stop.</p>
+
+<div class="fig">
+<svg viewBox="0 0 680 236" width="100%" xmlns="http://www.w3.org/2000/svg" font-family="DejaVu Sans" font-size="9">
+  <defs><marker id="ar" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 z" fill="#4c4437"/></marker>
+  <marker id="at" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 z" fill="#a6431f"/></marker></defs>
+  <rect x="8" y="44" width="78" height="36" fill="#ffffff" stroke="#8a8177" stroke-dasharray="4 3"/>
+  <text x="47" y="59" text-anchor="middle" font-weight="bold">Apply</text>
+  <text x="47" y="72" text-anchor="middle" font-size="8" fill="#6d6558">(cmd)</text>
+  <rect x="116" y="40" width="140" height="44" fill="#ffffff" stroke="#4c4437"/>
+  <text x="186" y="58" text-anchor="middle" font-weight="bold">reserved</text>
+  <text x="186" y="73" text-anchor="middle" font-size="8" fill="#6d6558">unbound · expires +15 min</text>
+  <rect x="300" y="40" width="140" height="44" fill="#ffffff" stroke="#4c4437"/>
+  <text x="370" y="58" text-anchor="middle" font-weight="bold">reserved</text>
+  <text x="370" y="73" text-anchor="middle" font-size="8" fill="#6d6558">bound to order · no timer</text>
+  <rect x="500" y="40" width="140" height="44" fill="#f6e9df" stroke="#a6431f"/>
+  <text x="570" y="58" text-anchor="middle" font-weight="bold">confirmed</text>
+  <text x="570" y="73" text-anchor="middle" font-size="8" fill="#6d6558">capture recorded</text>
+  <rect x="290" y="176" width="160" height="44" fill="#efe9df" stroke="#4c4437"/>
+  <text x="370" y="194" text-anchor="middle" font-weight="bold">released</text>
+  <text x="370" y="209" text-anchor="middle" font-size="8" fill="#6d6558">terminal · REDEEM.* reason</text>
+  <rect x="540" y="176" width="132" height="44" fill="#ffffff" stroke="#8a8177" stroke-dasharray="4 3"/>
+  <text x="606" y="194" text-anchor="middle" font-weight="bold">Late capture</text>
+  <text x="606" y="209" text-anchor="middle" font-size="8" fill="#6d6558">(cmd, F-16) born here</text>
+  <line x1="86" y1="62" x2="114" y2="62" stroke="#4c4437" marker-end="url(#ar)"/>
+  <line x1="256" y1="62" x2="298" y2="62" stroke="#4c4437" marker-end="url(#ar)"/>
+  <text x="278" y="33" text-anchor="middle" font-size="8">Bind (cmd)</text>
+  <line x1="440" y1="62" x2="498" y2="62" stroke="#4c4437" marker-end="url(#ar)"/>
+  <text x="470" y="33" text-anchor="middle" font-size="8">PaymentCaptured</text>
+  <line x1="186" y1="84" x2="318" y2="174" stroke="#4c4437" marker-end="url(#ar)"/>
+  <text x="236" y="128" text-anchor="end" font-size="8">EXPIRED</text>
+  <text x="240" y="140" text-anchor="end" font-size="8">REMOVED_FROM_CART</text>
+  <line x1="370" y1="84" x2="370" y2="174" stroke="#4c4437" marker-end="url(#ar)"/>
+  <text x="376" y="118" font-size="8">PAYMENT_FAILED</text>
+  <text x="376" y="130" font-size="8">ORDER_CANCELLED</text>
+  <line x1="540" y1="84" x2="430" y2="174" stroke="#a6431f" stroke-width="1.4" marker-end="url(#at)"/>
+  <text x="506" y="146" font-size="8" fill="#a6431f">ORDER_CANCELLED</text>
+  <text x="506" y="158" font-size="8" fill="#a6431f">amendment 29</text>
+  <line x1="620" y1="176" x2="620" y2="86" stroke="#8a8177" stroke-dasharray="4 3" marker-end="url(#ar)"/>
+</svg>
+</div>
+<p class="figcap">Figure 06.1 — The redemption machine as built. Three stored states; "reserved" has two shapes, told apart by whether an order is named, and only the unbound shape has a timer. The terracotta edge and the dashed birth are what DM-14 adds to blueprint §12.</p>
+
+<h2>Who holds a redemption</h2>
+<p>DM-11 holds a reservation by a cart, because a guest has no principal and the hold is made before login. A redemption is different in one respect that decides everything: it has a per-customer limit, and a limit per customer needs a customer. F-13 puts application at checkout — "applies at checkout, code or auto-applied" — and D-20 puts login before checkout. So a redemption is held by a signed-in cart and names its buyer, both cross-service; a guest cart never holds one, and D-20's merge, which always merges <em>into</em> the signed-in cart, never needs to move one. A guest who types a code before signing in can be told whether it is valid; nothing is reserved until there is someone to count it against. One live redemption per cart (R09) and per order is a partial unique index, because DM-12's order carries exactly one <span class="mono">coupon_redemption_id</span>.</p>
+
+<h2>T-14.08 · <span class="mono">coupon_redemption</span></h2>
+<table class="t tight">
+<tr><th style="width:56mm">Field</th><th style="width:21mm">Type</th><th style="width:14mm">Null</th><th>Meaning</th></tr>
+<tr><td class="k">coupon_redemption_id</td><td>uuid</td><td class="c">no</td><td>UUIDv7. DM-12's <span class="mono">customer_order.coupon_redemption_id</span> holds it.</td></tr>
+<tr><td><span class="mono">coupon_id · benefit_kind · benefit_value · eligibility · scope_count</span></td><td>uuid · text C · bigint · int</td><td class="c">no</td><td>The terms, pinned by a five-column key to the coupon, so the discount can be recomputed by CHECK without reading another table (R05).</td></tr>
+<tr><td class="k">referrer_principal_id</td><td>uuid</td><td class="c">yes</td><td>Pinned by a second key; required on a referral by a CHECK, because the key skips nulls.</td></tr>
+<tr><td><span class="mono">buyer_principal_id · cart_id</span></td><td>uuid</td><td class="c">no</td><td>SVC-01 and SVC-09, no FK. The holder, fixed for life (R33).</td></tr>
+<tr><td><span class="mono">origin · rebinds_redemption_id</span></td><td>text C · uuid</td><td class="c">— · yes</td><td><span class="mono">applied</span>, or <span class="mono">late_capture_rebind</span> naming the redemption it replaces.</td></tr>
+<tr><td><span class="mono">state · reserved_at · expires_at</span></td><td>text C · tstz</td><td class="c">— · — · yes</td><td>Reserved time from the server clock; expiry fifteen minutes later while unbound, absent once bound.</td></tr>
+<tr><td><span class="mono">order_id · bound_at</span></td><td>uuid · tstz</td><td class="c">yes</td><td>SVC-09's order, named at checkout. Written once (R32).</td></tr>
+<tr><td><span class="mono">eligible_total_minor · eligible_line_count · discount_minor</span></td><td>bigint · int</td><td class="c">yes</td><td>The lines the coupon applies to, and the discount — recomputed by CHECK from the pinned terms.</td></tr>
+<tr><td class="k">buyer_prior_order_count</td><td>int</td><td class="c">yes</td><td>Order's attestation at bind; zero for a first-order coupon.</td></tr>
+<tr><td><span class="mono">bind_pricing_rule_ref · bind_worst_headroom_minor · bind_worst_discount_minor</span></td><td>text C · bigint</td><td class="c">yes</td><td>D-22 again, for the lines in this order (§05).</td></tr>
+<tr><td><span class="mono">payment_intent_id · confirmed_at</span></td><td>uuid · tstz</td><td class="c">yes</td><td>SVC-10's intent from <span class="mono">PaymentCaptured</span>. Set together, once (R35, R59, R61).</td></tr>
+<tr><td><span class="mono">released_at · release_reason_code · payment_failure_class</span></td><td>tstz · text C</td><td class="c">yes</td><td>Why it ended; DM-04's failure class on a payment-side release.</td></tr>
+</table>
+
+<h2>The matrix</h2>
+<table class="t tight">
+<tr><th style="width:21mm">From state</th><th style="width:32mm">Event</th><th style="width:50mm">Guard</th><th style="width:21mm">To state</th><th style="width:38mm">Emits</th><th>Reason</th></tr>
+<tr><td>— (insert)</td><td>Apply <i>(cmd)</i></td><td>switch off; coupon published; inside its window; limits not reached</td><td>reserved</td><td>RedemptionReserved</td><td>—</td></tr>
+<tr><td>reserved</td><td>Bind <i>(cmd)</i></td><td>unbound; before expiry; switch off; coupon still published; discount and margin agree</td><td>reserved</td><td>— (none on the topic)</td><td>—</td></tr>
+<tr><td>reserved</td><td>PaymentCaptured</td><td>bound; capture names the order</td><td>confirmed</td><td>RedemptionConfirmed</td><td>—</td></tr>
+<tr><td>reserved</td><td>Sweep · Remove <i>(cmd)</i></td><td>unbound; the sweep only at or after expiry</td><td>released</td><td>RedemptionReleased</td><td><span class="mono">REDEEM.</span></td></tr>
+<tr><td>reserved</td><td>PaymentFailed</td><td>bound; uncaptured; terminal class, never <span class="mono">gateway_timeout</span></td><td>released</td><td>RedemptionReleased</td><td><span class="mono">REDEEM.</span></td></tr>
+<tr><td>reserved · confirmed</td><td>OrderCancelled</td><td>bound</td><td>released</td><td>RedemptionReleased</td><td><span class="mono">REDEEM.</span></td></tr>
+<tr><td>— (insert)</td><td>Late capture <i>(cmd)</i></td><td>original released on a payment failure; same coupon, buyer, cart and order; limits not reached</td><td>confirmed</td><td>RedemptionConfirmed</td><td>—</td></tr>
+</table>
+<p>The release rows' codes, in order: <span class="mono">REDEEM.EXPIRED</span> from the sweep and <span class="mono">REDEEM.REMOVED_FROM_CART</span> when the buyer removes the code; <span class="mono">REDEEM.PAYMENT_FAILED</span> with DM-04's failure class; <span class="mono">REDEEM.ORDER_CANCELLED</span> from either live state.</p>
+
+<h2>The timer stops at checkout</h2>
+<p>Blueprint §12 gives the reservation machine no timer once payment starts: "a hold that lapses mid-payment turns a rare compensation path into a routine one". The same argument is stronger here. If a redemption could expire while the buyer's UPI webhook took twenty minutes, the sweeper would return the use to the pool and a second buyer could take it — and the first would then be captured at a discount whose use had been given away, breaching the limit §16 says can never be breached. So the bind removes the timer. An unbound redemption must have an expiry and a bound one must not, two CHECKs (R13, R14); the expiry is exactly fifteen minutes after reservation (R12); and the sweeper's index, <span class="mono">coupon_redemption_expiry</span>, is partial on unbound rows — a bound redemption is not in the index the sweeper reads, so no sweep can find it. DM-11's D04, made physical the same way.</p>
+<p>The guard sets the reserved time from the server clock and the expiry from it, so neither is the client's claim. A bind after expiry, even one the sweeper has not reached yet, is refused (R27); the sweeper cannot release early (R40); and an unbound timer cannot be extended (R34). Bind is its own step: binding and confirming in one statement is refused (R29), and a confirm without a bind is refused (R30).</p>
+<div class="keep"><pre class="sql"><span class="cap">app.coupon_redemption — the discount recomputed from pinned terms</span>  <span class="kw">CONSTRAINT</span> coupon_redemption_discount_positive
+    <span class="kw">CHECK</span> (discount_minor <span class="kw">IS</span> <span class="kw">NULL</span> <span class="kw">OR</span> discount_minor &gt; 0),
+  <span class="kw">CONSTRAINT</span> coupon_redemption_discount_within_eligible
+    <span class="kw">CHECK</span> (discount_minor <span class="kw">IS</span> <span class="kw">NULL</span> <span class="kw">OR</span> discount_minor &lt;= eligible_total_minor),
+  <span class="kw">CONSTRAINT</span> coupon_redemption_percentage_recomputed
+    <span class="kw">CHECK</span> (benefit_kind &lt;&gt; <span class="cm">'percentage'</span> <span class="kw">OR</span> discount_minor <span class="kw">IS</span> <span class="kw">NULL</span>
+    <span class="kw">OR</span> discount_minor = eligible_total_minor * benefit_value / 10000),
+  <span class="kw">CONSTRAINT</span> coupon_redemption_fixed_recomputed
+    <span class="kw">CHECK</span> (benefit_kind &lt;&gt; <span class="cm">'fixed_amount'</span> <span class="kw">OR</span> discount_minor <span class="kw">IS</span> <span class="kw">NULL</span>
+    <span class="kw">OR</span> discount_minor = <span class="kw">least</span>(benefit_value, eligible_total_minor)),
+  <span class="kw">CONSTRAINT</span> coupon_redemption_bundle_recomputed
+    <span class="kw">CHECK</span> (benefit_kind &lt;&gt; <span class="cm">'bundle_price'</span> <span class="kw">OR</span> discount_minor <span class="kw">IS</span> <span class="kw">NULL</span>
+    <span class="kw">OR</span> discount_minor = eligible_total_minor - benefit_value),
+  <span class="kw">CONSTRAINT</span> coupon_redemption_bundle_complete
+    <span class="kw">CHECK</span> (benefit_kind &lt;&gt; <span class="cm">'bundle_price'</span> <span class="kw">OR</span> eligible_line_count <span class="kw">IS</span> <span class="kw">NULL</span>
+    <span class="kw">OR</span> eligible_line_count = scope_count),</pre></div>
+<p>The discount is not trusted; it is recomputed. A percentage is the eligible total times the basis points, divided by ten thousand and truncated — so "10% off" never gives 10.004% (R16); a fixed amount is the lesser of the amount and the eligible total (R17); a bundle is the eligible total less the bundle price, with every member present (R18, R19). The discount is positive (R21) and no larger than what it discounts (R20). The bound facts arrive together or not at all (R15, R60). Truncation is this document's choice: no source names a rounding rule for discounts, DM-00 §07's half-up rule is about tax, and rounding a discount up would give away paise the advertised figure did not promise.</p>
+
+<h2>Confirm on capture, not on <span class="mono">OrderPaid</span></h2>
+<p>DM-12's <span class="mono">OrderPaid</span> means capture <em>and</em> every allocation confirmed — for a village-held piece, after the artisan confirms within SLA, which can be days. Waiting for it would leave a redemption the buyer has already paid under in the reserved state for those days, distinguishable from an abandoned one only by a column. Capture is the moment the discount became money, and blueprint §12 names it. So the redemption confirms on <span class="mono">PaymentCaptured</span>, found by the order the capture names, and an order that is captured but never becomes paid — DM-12's <span class="mono">LATE_CAPTURE_REFUND</span>, or a buyer who cancels before fulfilment — releases it on <span class="mono">OrderCancelled</span>.</p>
+<p>That release is the edge blueprint §12 does not have: <span class="mono">confirmed → released</span> (R51). It is amendment 29, the exact shape of amendment 24 for reservations. A release from confirmed gives the use back, because a cancelled order consumed nothing. A <em>return</em> does not: the order was fulfilled and the use was spent; F-14 refunds what was paid, by credit note, and the redemption stays confirmed.</p>
+
+<h2>Releases that cite their cause</h2>
+<p>Each reason has a shape. Expiry and removal are for unbound redemptions only (R41, R42) — an order's redemption cannot quietly expire. A payment failure is for a bound, uncaptured redemption (R43, R44), cites DM-04's failure class (R45) in DM-04's words (R47), and never <span class="mono">gateway_timeout</span>, "the one failure that may have succeeded" (R48) — DM-11's R21, word for word in intent. A class appears only on a payment failure (R46); a cancellation needs an order (R49); a live redemption carries no release at all (R50); and a released redemption is terminal (R36).</p>
+
+<h2>Late capture: born confirmed</h2>
+<p>D-30 and F-16 describe a capture arriving after a terminal payment failure was reported and then reversed. The original redemption was released on that failure and its use returned. Reviving it would be the move DM-11 refused for reservations; instead a new redemption is born <span class="mono">confirmed</span>, naming the original (F01). It must name a redemption released on a payment failure, for the same coupon, buyer, cart and order (F02, F03, F07); it is born confirmed and nothing else (F05); a released redemption is rebound at most once (F04). The window, the coupon's state and the kill-switch do not apply — they governed the bind, which was valid — but the limits do (F06). If the last use has gone to someone else in the meantime, the rebind is refused and DM-12's F-16 refund path runs, because a limit that a late webhook could breach is not a limit. The birth is the second half of amendment 29, and its CHECKs are proved with the guard disabled, the only state in which they are observable (F08–F10).</p>
+<p>Blocks 6–11: indexes answer "which unbound reservations have expired?", "what does this order's capture confirm?", "this coupon's redemptions over time", and enforce one live redemption per cart and per order. Privacy: the buyer and referrer are principal IDs — pseudonymous, no vault token needed; nothing here names a person. Retention: a confirmed redemption is part of the order's financial record — its discount reduced a taxable value — and is retained seven years from the order (blueprint §17's financial floor); a released one never touched money and follows the order's three years after closure. Events: three, §10. Example: §07.</p>
+</div>
+
+<div class="sec" id="s07">
+<div class="snum">0 7</div>
+<h1>Limits under race: two counters, one honest refusal</h1>
+<p class="lede">F-13: "two checkouts racing the last redemption — one holds, one is refused with the true count." DM-11's lesson is that the guarantee must belong to the row, not to the isolation level, so it holds for the write paths nobody has written yet.</p>
+
+<h2>T-14.06 · <span class="mono">coupon_counter</span> and T-14.07 · <span class="mono">coupon_customer_counter</span></h2>
+<p>Counting live redemptions at reserve time is a race: two transactions count four, both insert the fifth. A single row per coupon, updated in the reserving transaction, is a serialisation point — DM-02's SUPER_ADMIN floor and DM-03's reserve, a third time. The second updater waits for the first's lock, re-reads the committed count, and its own CHECK refuses the row it would write.</p>
+<div class="keep"><pre class="sql"><span class="cap">app.coupon_counter — a CHECK on a row everyone must update</span><span class="kw">CREATE</span> <span class="kw">TABLE</span> app.coupon_counter (
+  coupon_id        <span class="kw">uuid</span>    <span class="kw">NOT NULL</span>,
+  max_redemptions  <span class="kw">integer</span> <span class="kw">NOT NULL</span>,
+  active_count     <span class="kw">integer</span> <span class="kw">NOT NULL</span>,
+  <span class="kw">CONSTRAINT</span> coupon_counter_pk <span class="kw">PRIMARY KEY</span> (coupon_id),
+  <span class="kw">CONSTRAINT</span> coupon_counter_coupon_fk <span class="kw">FOREIGN KEY</span> (coupon_id, max_redemptions)
+    <span class="kw">REFERENCES</span> app.coupon (coupon_id, max_redemptions) <span class="kw">ON UPDATE CASCADE</span>,
+  <span class="kw">CONSTRAINT</span> coupon_counter_not_negative <span class="kw">CHECK</span> (active_count &gt;= 0),
+  <span class="kw">CONSTRAINT</span> coupon_counter_within_limit <span class="kw">CHECK</span> (active_count &lt;= max_redemptions)</pre></div>
+<p>The limit is pinned onto the counter by a composite key to the coupon that cascades on update, so a draft whose limit is edited carries the counter with it (L08) and the counter can never be given its own figure (L09). The per-customer counter is the same shape keyed by coupon and buyer, with the per-customer limit pinned the same way.</p>
+
+<h2>Derived, with one write path</h2>
+<p>DM-09 declared a counter derived and then let a second write path create stock — every refusal passed and the total sat at zero. These counters have exactly one writer: an AFTER trigger on the redemption, <span class="mono">SECURITY DEFINER</span>, because the app holds SELECT on both counters and nothing else (G03, G04). The coupon's counter row is born with the coupon by its own trigger, so the increment's UPDATE always finds a row — DM-02's trap, where a counter that could not be seeded made the invariant inert, cannot occur here (Z03).</p>
+<div class="keep"><pre class="sql"><span class="cap">app.coupon_redemption_count — increments upsert, decrements must find a row</span><span class="kw">CREATE</span> <span class="kw">FUNCTION</span> app.coupon_redemption_count() <span class="kw">RETURNS</span> trigger
+<span class="kw">LANGUAGE</span> <span class="kw">plpgsql</span> <span class="kw">SECURITY</span> <span class="kw">DEFINER</span> <span class="kw">SET</span> search_path = app, pg_catalog <span class="kw">AS</span> $$
+<span class="kw">DECLARE</span> n int;
+<span class="kw">BEGIN</span>
+  <span class="kw">IF</span> TG_OP = <span class="cm">'INSERT'</span> <span class="kw">AND</span> NEW.state <span class="kw">IN</span> (<span class="cm">'reserved'</span>, <span class="cm">'confirmed'</span>) <span class="kw">THEN</span>
+    <span class="kw">UPDATE</span> app.coupon_counter <span class="kw">SET</span> active_count = active_count + 1
+     <span class="kw">WHERE</span> coupon_id = NEW.coupon_id;
+    <span class="kw">GET</span> <span class="kw">DIAGNOSTICS</span> n = ROW_COUNT;
+    <span class="kw">IF</span> n &lt;&gt; 1 <span class="kw">THEN</span>
+      <span class="kw">RAISE</span> <span class="kw">EXCEPTION</span> <span class="cm">'KLK.COUNTER_MISSING: coupon %'</span>, NEW.coupon_id;
+    <span class="kw">END</span> <span class="kw">IF</span>;
+    <span class="kw">INSERT</span> <span class="kw">INTO</span> app.coupon_customer_counter <span class="kw">AS</span> k
+      (coupon_id, buyer_principal_id, per_customer_limit, active_count)
+    <span class="kw">SELECT</span> NEW.coupon_id, NEW.buyer_principal_id, c.per_customer_limit, 1
+      <span class="kw">FROM</span> app.coupon c <span class="kw">WHERE</span> c.coupon_id = NEW.coupon_id
+    <span class="kw">ON</span> <span class="kw">CONFLICT</span> (coupon_id, buyer_principal_id)
+      <span class="kw">DO</span> <span class="kw">UPDATE</span> <span class="kw">SET</span> active_count = k.active_count + 1;
+  <span class="kw">ELSIF</span> TG_OP = <span class="cm">'UPDATE'</span> <span class="kw">AND</span> OLD.state &lt;&gt; <span class="cm">'released'</span> <span class="kw">AND</span> NEW.state = <span class="cm">'released'</span> <span class="kw">THEN</span>
+    <span class="kw">UPDATE</span> app.coupon_counter <span class="kw">SET</span> active_count = active_count - 1
+     <span class="kw">WHERE</span> coupon_id = OLD.coupon_id;
+    <span class="kw">GET</span> <span class="kw">DIAGNOSTICS</span> n = ROW_COUNT;
+    <span class="kw">IF</span> n &lt;&gt; 1 <span class="kw">THEN</span>
+      <span class="kw">RAISE</span> <span class="kw">EXCEPTION</span> <span class="cm">'KLK.COUNTER_MISSING: coupon %'</span>, OLD.coupon_id;
+    <span class="kw">END</span> <span class="kw">IF</span>;
+    <span class="kw">UPDATE</span> app.coupon_customer_counter <span class="kw">SET</span> active_count = active_count - 1
+     <span class="kw">WHERE</span> coupon_id = OLD.coupon_id <span class="kw">AND</span> buyer_principal_id = OLD.buyer_principal_id;
+    <span class="kw">GET</span> <span class="kw">DIAGNOSTICS</span> n = ROW_COUNT;
+    <span class="kw">IF</span> n &lt;&gt; 1 <span class="kw">THEN</span>
+      <span class="kw">RAISE</span> <span class="kw">EXCEPTION</span> <span class="cm">'KLK.COUNTER_MISSING: buyer row, coupon %'</span>, OLD.coupon_id;
+    <span class="kw">END</span> <span class="kw">IF</span>;
+  <span class="kw">END</span> <span class="kw">IF</span>;
+  <span class="kw">RETURN</span> <span class="kw">NULL</span>;
+<span class="kw">END</span> $$;</pre></div>
+<p>Increments to the per-customer counter upsert, because a buyer's first use creates the row. Decrements update and assert that a row was found (L05): <span class="mono">INSERT … ON CONFLICT DO UPDATE</span> validates its proposed insert tuple against CHECK before resolving the conflict, so an upsert of minus one would be refused on a row that would never have existed. Neither counter can go negative (L06, L07). The acceptances that matter are the ones that read the derived values after a sequence of operations: after every assertion in the suite has run, both counters equal the count of live redemptions for every coupon and every buyer (Z01, Z02), and every coupon's scope count equals its scope rows (Z04).</p>
+
+<h2>The race, run</h2>
+<p>Per-customer limits refuse a third live use by one buyer (L01) and a second first-order use (L04); the coupon's limit refuses the use after the last (L02); a release returns a use (L03). Then two real sessions race the last use of a one-use coupon, through <span class="mono">dblink</span>, at both isolation levels DM-00 §22 matters for:</p>
+<table class="t tight">
+<tr><th style="width:12mm">Step</th><th style="width:76mm">Session A</th><th>Session B</th></tr>
+<tr><td class="c">1</td><td>BEGIN; takes no snapshot yet</td><td>BEGIN; takes a snapshot</td></tr>
+<tr><td class="c">2</td><td>Reserves: counter 0 → 1, row locked</td><td>—</td></tr>
+<tr><td class="c">3</td><td>—</td><td>Reserves: waits on the counter row's lock</td></tr>
+<tr><td class="c">4</td><td>COMMIT</td><td>Wakes. Under <span class="mono">READ COMMITTED</span>: re-reads 1, writes 2, refused by <span class="mono">coupon_counter_within_limit</span> (L10). Under <span class="mono">SERIALIZABLE</span>: refused with 40001 (L12)</td></tr>
+</table>
+<p>The second result proves the transaction; the first proves the schema. A support script, a backfill or a bulk import that forgets to ask for <span class="mono">SERIALIZABLE</span> still cannot exceed the limit, and its error names the constraint. After each round exactly one live redemption exists and the counter reads one (L11, L13). The rounds were reset by the application's own release path, never by bypassing a guard — DM-11's lesson about a superuser reset that disabled foreign keys and looked like a schema failure. The refusal is an answer, not a fault: DM-00 §22 does not retry it, and the buyer is shown the true remaining count, read from the counter.</p>
+
+<h2>A worked example</h2>
+<table class="t tight">
+<tr><th style="width:12mm">#</th><th style="width:68mm">What happens</th><th>Rows</th></tr>
+<tr><td class="c">1</td><td>Buyer signs in, cart <span class="mono">c</span>, types <span class="mono">DIWALI10</span></td><td>Redemption <span class="mono">r</span> reserved, unbound, expires 10:15. Counter 37/500; buyer 0/1 → 1/1. <span class="mono">RedemptionReserved</span></td></tr>
+<tr><td class="c">2</td><td>Checkout: order <span class="mono">o</span>, two eligible lines totalling ₹4,000</td><td>Bound: discount ₹400; worst line headroom ₹520, allocated ₹220; prior orders 1; no timer</td></tr>
+<tr><td class="c">3</td><td>UPI webhook, 24 minutes later</td><td>Nothing — the sweeper cannot see a bound row</td></tr>
+<tr><td class="c">4</td><td><span class="mono">PaymentCaptured</span> names <span class="mono">o</span></td><td>Confirmed with the intent. <span class="mono">RedemptionConfirmed</span></td></tr>
+<tr><td class="c">5</td><td>Buyer cancels before dispatch; <span class="mono">OrderCancelled</span></td><td>Released, <span class="mono">REDEEM.ORDER_CANCELLED</span>; counter 37; buyer 0/1. <span class="mono">RedemptionReleased</span></td></tr>
+</table>
+<p>The artisan's payout appears nowhere in the five rows, because it could not.</p>
+</div>
+
+<div class="sec" id="s08">
+<div class="snum">0 8</div>
+<h1>Corporate volume tiers: a rule set with no figures yet</h1>
+<p class="lede">Blueprint §10 and §16 call corporate volume tiers "the main legitimate discount use at launch". DM-13 left them here. They are not coupons: nobody types a code, there is no redemption to race, and the question is not "is there a use left?" but "what discount applies to 150 hampers on 12 August?" — which is DM-00 §19's question exactly.</p>
+
+<h2>T-14.09 · <span class="mono">rule_version</span>, as <span class="mono">campaign.volume_tiers</span></h2>
+<p>The primitive is instantiated verbatim, with its exclusion constraint that makes two active versions overlapping in time impossible (V15), and three local constraints added beside it. The rule set is constrained to this service's namespace (V01), the series pattern since DM-08. The approver is not the author (V02) — requester ≠ approver on the row, because a discount schedule for corporate buyers is a standing margin decision. And the body has one shape, checked by an immutable function: a non-empty list of tiers, each exactly a minimum count of units and a discount in basis points, both integers, both strictly increasing, the first tier above one unit and no tier at a hundred per cent (V03–V08).</p>
+<div class="keep"><pre class="sql"><span class="cap">app.rule_version — three local rules beside the primitive</span><span class="kw">ALTER</span> <span class="kw">TABLE</span> app.rule_version
+  <span class="kw">ADD</span> <span class="kw">CONSTRAINT</span> rule_version_campaign_namespace
+    <span class="kw">CHECK</span> (rule_set = <span class="cm">'campaign.volume_tiers'</span>),
+  <span class="kw">ADD</span> <span class="kw">CONSTRAINT</span> rule_version_approver_is_not_author
+    <span class="kw">CHECK</span> (approved_by <span class="kw">IS</span> <span class="kw">NULL</span> <span class="kw">OR</span> approved_by &lt;&gt; created_by),
+  <span class="kw">ADD</span> <span class="kw">CONSTRAINT</span> rule_version_tiers_shape
+    <span class="kw">CHECK</span> (app.volume_tiers_well_formed(body));</pre></div>
+<p>Activation needs margin evidence, as publication does: the guard refuses to make a version active unless a passing simulation of it exists (V09, V10), and a failing one is not enough (V09 runs against a recorded fail). The primitive's own approval CHECK still answers when the evidence is present and the approver is not (V13). A version is born a draft (V12), and once active it is frozen (V14) and cannot return to draft (V16).</p>
+
+<h2>Ships with no version</h2>
+<p>No source gives a tier. The blueprint names the use and no figure; the cost model says "never discount", and the startup plan describes a no-discounts position, which is a reason for caution and not a schedule. A seeded tier would be an invented figure that reads as policy. The consequence is the safe direction, DM-13's for its ceiling: until an operator writes a version, ENG-03 finds no active tier at a quote's instant and applies no volume discount (B08). Turning tiers on is a row inserted under <span class="mono">campaign.discount.rule.edit</span>, simulated, and approved by a second person — not a migration.</p>
+<p>ENG-03 reads the rule set by explicit instant, never "the latest" (DM-00 §19), and the quote that used it must pin which version it was priced under. DM-13's <span class="mono">quote_version</span> pinned <span class="mono">pricing_rule_ref</span> and had no column for a tier version; DM-13 revision 1.1 added <span class="mono">volume_tier_rule_version_id</span>, a UUIDv7, at this document's request (§13). Unlike DM-13's ceiling, which the corporate service obeys and therefore must not be able to widen, the tier schedule is this service's own content, edited through its own permission; the app may write it, and the guards hold whoever writes.</p>
+<p>Blocks 6–11: the primitive's exclusion index answers "which version applied at this instant?". Machine: draft → active → superseded, the primitive's. No personal data. Retention: retained, because a quote seven years old must still say what discount it was priced under. No events. Example: <span class="mono">{"tiers":[{"min_units":50,"discount_bp":300},{"min_units":200,"discount_bp":600}]}</span> — a fixture shape in the tests, not a figure.</p>
+</div>
+
+<div class="sec" id="s09">
+<div class="snum">0 9</div>
+<h1>The eventual side: themes, schedules, banners, featuring</h1>
+<p class="lede">"Festival theming costs no margin at all: themes are design-token records with scheduled activation and preview — a Diwali theme is a configuration record, not a deployment" (blueprint §16). The constraints on this side protect two things: that configuration stays configuration, and that two things never claim one place at one time.</p>
+
+<h2>T-14.10 · <span class="mono">theme</span></h2>
+<p>A theme is a name, a JSON object of design tokens with a schema version, and a state. It is born a draft (T10), becomes <span class="mono">ready</span> when a second step names who readied it (T07, T11), and is frozen from then on (T08); ready is terminal (T09), because a ready theme may already sit in a schedule, and the way to change a design is a new theme. Preview needs no table: an operator holding <span class="mono">campaign.view</span> renders a draft by ID.</p>
+<div class="keep"><pre class="sql"><span class="cap">app.tokens_are_inert — configuration, not deployment</span><span class="kw">CREATE</span> <span class="kw">FUNCTION</span> app.tokens_are_inert(t <span class="kw">jsonb</span>) <span class="kw">RETURNS</span> <span class="kw">boolean</span>
+<span class="kw">LANGUAGE</span> sql <span class="kw">IMMUTABLE</span> <span class="kw">AS</span> $$
+  <span class="kw">SELECT</span> jsonb_typeof(t) = <span class="cm">'object'</span>
+     <span class="kw">AND</span> <span class="kw">NOT</span> <span class="kw">EXISTS</span> (
+       <span class="kw">SELECT</span> 1 <span class="kw">FROM</span> jsonb_path_query(t, <span class="cm">'strict $.**'</span>) v
+        <span class="kw">WHERE</span> jsonb_typeof(v) <span class="kw">NOT</span> <span class="kw">IN</span> (<span class="cm">'object'</span>, <span class="cm">'string'</span>, <span class="cm">'number'</span>)
+           <span class="kw">OR</span> (jsonb_typeof(v) = <span class="cm">'string'</span>
+               <span class="kw">AND</span> (v #&gt;&gt; <span class="cm">'{}'</span>) !~ <span class="cm">'^[#A-Za-z0-9 .,%()_-]{0,120}$'</span>)
+           <span class="kw">OR</span> (jsonb_typeof(v) = <span class="cm">'string'</span> <span class="kw">AND</span> (v #&gt;&gt; <span class="cm">'{}'</span>) ~* <span class="cm">'url|expression'</span>))
+$$;</pre></div>
+<p>"Not a deployment" is a property the tokens must have, and a CHECK can enforce it. A theme is pushed to every buyer's page through the edge; a token value that can carry markup, a <span class="mono">url(…)</span> or a CSS <span class="mono">expression(…)</span> is a deployment by another name, written by anyone holding <span class="mono">campaign.create</span>. So every leaf is a string or a number, every string is from a short inert alphabet — colours, sizes, font names, percentages — and arrays and booleans are refused (T03–T05, T12). Images are SVC-07 assets referenced by banners, never URLs inside tokens. An empty theme is refused (T06); a theme with nested groups is accepted (T01).</p>
+
+<h2>T-14.11 · <span class="mono">theme_schedule</span></h2>
+<p>Scheduled activation is a window per surface — the storefront or the corporate portal (H14) — and one theme per surface at any instant is an exclusion constraint over the window, ignoring cancelled rows (H04–H06). The theme is pinned as <span class="mono">ready</span> by a composite key that cascades, so a draft cannot be scheduled (H02, H03). A window is created in the future or not at all (H12), ends after it starts (H15), and is fixed once scheduled (H11).</p>
+<div class="chain">scheduled → active → cancelled &nbsp;&nbsp;·&nbsp;&nbsp; scheduled → cancelled &nbsp;&nbsp;·&nbsp;&nbsp; <b>a window's end needs no write</b></div>
+<p><span class="mono">ThemeActivated</span> is an event about a moment, so something must be present at the moment: <span class="mono">system:campaign.theme_activator</span>, a system principal added to DM-00 §20 in revision 1.9. It moves a schedule to <span class="mono">active</span> only inside the window (H08, H09, H17), and is the only actor that may (H07); the event it publishes tells the BFF to purge its edge cache. An active schedule records its activation (H18), cannot go back (H13), and can be pulled early with a <span class="mono">SCHED.</span> reason (H10, H16). The end of a window is not an event: the edge's TTL expires and the next read finds nothing current. That is what "eventual" means here, and it is acceptable only because nothing on this side has a price in it.</p>
+
+<h2>T-14.12 · <span class="mono">banner</span> and T-14.13 · <span class="mono">collection_feature</span></h2>
+<p>A banner is a headline, an optional body (null for a headline-only banner, never empty; N12), an optional SVC-07 image asset, and a link to a collection, category, craft or listing — never an arbitrary URL (N05), because a banner that links anywhere is an open redirect with the platform's name on it. It sits in a slot and a locale for a window; slots are the storefront's vocabulary, so this database checks their form and not their names (N02, N03). Drafts may overlap and be edited (N07); scheduled banners may not share a slot, locale and instant (N06), and are fixed once scheduled (N08). Cancellation is terminal (N10).</p>
+<p>A banner's image is a Media asset uploaded with usage <span class="mono">banner</span> and the banner as its subject (DM-15 §06). Revision 1.1 records Media's decision about it in T-14.16, below, and a banner may be scheduled with an image only if Media approved that image for that banner.</p>
+<p>A banner cannot name a coupon, deliberately. A banner advertising a code is a price claim on the eventual side: it would outlive a kill-switch by the length of the edge TTL. A promotion that needs a code shown is a banner linking to a collection, with the code applied at checkout where the strong side decides.</p>
+<p>Collection featuring is DM-10 §11's split made concrete: SVC-05's <span class="mono">collection_id</span>, a slot, a position and a window. Two exclusion constraints say one collection per position (Q03) and one appearance per collection per slot (Q04) at any instant; a cancelled feature frees its position (Q05). Featuring a collection SVC-05 has since retired is DM-00 §09's dangling reference: the buyer-facing read omits the block.</p>
+<p>Blocks 6–11 for all four: the schedule's index answers "what is due to activate?"; the exclusion indexes answer the overlap questions. No personal data — <span class="mono">*_by</span> columns are principal display IDs. Retention: retained for the life of the platform; they are small and they are the record of what buyers were shown. Events: <span class="mono">ThemeActivated</span> only. Example: the Diwali theme, ready, scheduled on the storefront from Dhanteras to Bhai Dooj; a hero banner in English and in Hindi; three featured collections in positions one to three.</p>
+
+<h2>T-14.16 · <span class="mono">banner_asset</span> — the image is Media's</h2>
+<p>DM-15 §11 publishes four events about every asset on <span class="mono">kalakar.platform.media.v1</span>, and DM-18 §13 names this service as a reader of three: <span class="mono">AssetApproved</span> for the banner usage, <span class="mono">AssetWithdrawn</span> and <span class="mono">AssetErased</span>. Revision 1.0 held <span class="mono">image_asset_id</span> as a bare cross-service reference, so a banner could be scheduled with a photograph nobody had reviewed, and one Media later withdrew would go on being asked for at the edge after its public copies were deleted. Revision 1.1 keeps one row per approved banner image, keyed by the asset and naming the banner Media approved it for, and moves it only forward as Media speaks.</p>
+<div class="chain">approved → withdrawn → erased &nbsp;&nbsp;·&nbsp;&nbsp; approved → erased &nbsp;&nbsp;·&nbsp;&nbsp; <b>each later state cites the event that moved it</b></div>
+<table class="t tight">
+<tr><th style="width:22mm">From state</th><th style="width:30mm">Event</th><th style="width:44mm">Guard</th><th style="width:20mm">To state</th><th style="width:30mm">Emits</th><th>Reason</th></tr>
+<tr><td>— (insert)</td><td>AssetApproved</td><td>usage banner; its subject a banner here</td><td>approved</td><td>— (none on the topic)</td><td>—</td></tr>
+<tr><td>approved</td><td>AssetWithdrawn</td><td>—</td><td>withdrawn</td><td>— (none on the topic)</td><td>— (Media's)</td></tr>
+<tr><td>approved · withdrawn</td><td>AssetErased</td><td>—</td><td>erased</td><td>— (none on the topic)</td><td>— (Media's)</td></tr>
+</table>
+<div class="keep"><pre class="sql"><span class="cap">app.banner_asset — Media's decisions, forward only</span><span class="kw">CREATE</span> <span class="kw">TABLE</span> app.banner_asset (
+  asset_id            <span class="kw">uuid</span>        <span class="kw">NOT NULL</span>,   <span class="cm">-- SVC-07's asset _id, no FK</span>
+  banner_id           <span class="kw">uuid</span>        <span class="kw">NOT NULL</span>,   <span class="cm">-- the subject Media approved it for</span>
+  state               <span class="kw">text</span> <span class="kw">COLLATE</span> "C" <span class="kw">NOT NULL</span> <span class="kw">DEFAULT</span> <span class="cm">'approved'</span>,
+  approved_event_id   <span class="kw">uuid</span>        <span class="kw">NOT NULL</span>,
+  approved_at         <span class="kw">timestamptz</span> <span class="kw">NOT NULL</span>,
+  withdrawn_event_id  <span class="kw">uuid</span>        <span class="kw">NULL</span>,
+  withdrawn_at        <span class="kw">timestamptz</span> <span class="kw">NULL</span>,
+  erased_event_id     <span class="kw">uuid</span>        <span class="kw">NULL</span>,
+  erased_at           <span class="kw">timestamptz</span> <span class="kw">NULL</span>,
+  <span class="kw">CONSTRAINT</span> banner_asset_pk <span class="kw">PRIMARY KEY</span> (asset_id),
+  <span class="kw">CONSTRAINT</span> banner_asset_banner_fk <span class="kw">FOREIGN KEY</span> (banner_id)
+    <span class="kw">REFERENCES</span> app.banner (banner_id),
+  <span class="kw">CONSTRAINT</span> banner_asset_state <span class="kw">CHECK</span> (state <span class="kw">IN</span> (<span class="cm">'approved'</span>, <span class="cm">'withdrawn'</span>, <span class="cm">'erased'</span>)),
+  <span class="kw">CONSTRAINT</span> banner_asset_events_are_v7 <span class="kw">CHECK</span> (
+    substr(approved_event_id::<span class="kw">text</span>, 15, 1) = <span class="cm">'7'</span>
+    <span class="kw">AND</span> (withdrawn_event_id <span class="kw">IS</span> <span class="kw">NULL</span> <span class="kw">OR</span> substr(withdrawn_event_id::<span class="kw">text</span>, 15, 1) = <span class="cm">'7'</span>)
+    <span class="kw">AND</span> (erased_event_id <span class="kw">IS</span> <span class="kw">NULL</span> <span class="kw">OR</span> substr(erased_event_id::<span class="kw">text</span>, 15, 1) = <span class="cm">'7'</span>)),
+  <span class="cm">-- Each later state cites the event that moved it, one direction each.</span>
+  <span class="kw">CONSTRAINT</span> banner_asset_withdrawn_cites_event
+    <span class="kw">CHECK</span> (state &lt;&gt; <span class="cm">'withdrawn'</span> <span class="kw">OR</span> withdrawn_event_id <span class="kw">IS</span> <span class="kw">NOT NULL</span>),
+  <span class="kw">CONSTRAINT</span> banner_asset_erased_cites_event
+    <span class="kw">CHECK</span> (state &lt;&gt; <span class="cm">'erased'</span> <span class="kw">OR</span> erased_event_id <span class="kw">IS</span> <span class="kw">NOT NULL</span>),
+  <span class="kw">CONSTRAINT</span> banner_asset_approved_is_bare <span class="kw">CHECK</span> (state &lt;&gt; <span class="cm">'approved'</span>
+    <span class="kw">OR</span> (withdrawn_event_id <span class="kw">IS</span> <span class="kw">NULL</span> <span class="kw">AND</span> erased_event_id <span class="kw">IS</span> <span class="kw">NULL</span>)),
+  <span class="kw">CONSTRAINT</span> banner_asset_erasure_only_when_erased
+    <span class="kw">CHECK</span> (erased_event_id <span class="kw">IS</span> <span class="kw">NULL</span> <span class="kw">OR</span> state = <span class="cm">'erased'</span>),
+  <span class="kw">CONSTRAINT</span> banner_asset_withdrawal_has_time
+    <span class="kw">CHECK</span> ((withdrawn_event_id <span class="kw">IS</span> <span class="kw">NULL</span>) = (withdrawn_at <span class="kw">IS</span> <span class="kw">NULL</span>)),
+  <span class="kw">CONSTRAINT</span> banner_asset_erasure_has_time
+    <span class="kw">CHECK</span> ((erased_event_id <span class="kw">IS</span> <span class="kw">NULL</span>) = (erased_at <span class="kw">IS</span> <span class="kw">NULL</span>))
+);</pre></div>
+<p>A row is born approved (A18) for a banner that exists (A19), every event it cites is a UUIDv7 (A20), and each later state cites the event and the time that moved it, one direction at a time (A32–A37). The guard fixes the asset, its banner and each recorded decision (A29) and moves the state only along <span class="mono">campaign_transition</span>: a withdrawn image is never approved again (A26) and an erased one is terminal (A28). The app holds no DELETE (A31). The reason for a withdrawal is Media's and stays on Media's asset; this row records only that it happened.</p>
+<div class="keep"><pre class="sql"><span class="cap">app.schedule_guard — an image is scheduled only if Media approved it here</span>  <span class="cm">-- Revision 1.1: a banner is scheduled with an image only if Media approved</span>
+  <span class="cm">-- that image for this banner and has not since withdrawn or erased it.</span>
+  <span class="kw">IF</span> m = <span class="cm">'banner'</span> <span class="kw">AND</span> o -&gt;&gt; <span class="cm">'state'</span> = <span class="cm">'draft'</span> <span class="kw">AND</span> n -&gt;&gt; <span class="cm">'state'</span> = <span class="cm">'scheduled'</span>
+     <span class="kw">AND</span> n -&gt;&gt; <span class="cm">'image_asset_id'</span> <span class="kw">IS</span> <span class="kw">NOT NULL</span>
+     <span class="kw">AND</span> <span class="kw">NOT</span> <span class="kw">EXISTS</span> (<span class="kw">SELECT</span> 1 <span class="kw">FROM</span> app.banner_asset a
+                      <span class="kw">WHERE</span> a.asset_id = (n -&gt;&gt; <span class="cm">'image_asset_id'</span>)::<span class="kw">uuid</span>
+                        <span class="kw">AND</span> a.banner_id = (n -&gt;&gt; <span class="cm">'banner_id'</span>)::<span class="kw">uuid</span>
+                        <span class="kw">AND</span> a.state = <span class="cm">'approved'</span>) <span class="kw">THEN</span>
+    <span class="kw">RAISE</span> <span class="kw">EXCEPTION</span> <span class="cm">'KLK.BANNER_IMAGE_NOT_APPROVED: % for banner %'</span>,
+      n -&gt;&gt; <span class="cm">'image_asset_id'</span>, n -&gt;&gt; <span class="cm">'banner_id'</span>;
+  <span class="kw">END</span> <span class="kw">IF</span>;</pre></div>
+<p>Scheduling asks the question at the one moment it matters. An image approved for another banner is refused (A21), so is one Media has never approved (A22) and one it has since withdrawn (A25), and the image approved for this banner is accepted (A23, A40). A draft may name any image while it is being written; nothing reaches a buyer until it is scheduled.</p>
+<p>A withdrawal after scheduling does not move the banner. Its words and its link are still true, and the eventual side has no write that should fail because Media spoke: the banner stays scheduled and the storefront read joins <span class="mono">banner_asset</span> and omits an image that is no longer approved (A30) — DM-07 revision 1.1's pattern for a withheld photograph. Cancelling the banner instead would let a review decision about a picture take down a campaign's words; cascading the state onto the banner would make the consumer's write fail on a frozen row. Blocks 6–11: <span class="mono">banner_asset_by_banner</span> answers "which images were approved for this banner?"; no personal data — Media refuses a person in a banner image without consent, and erases it with them; retained with the banner; no events. Example: the hero banner's photograph, approved on 2 October, withdrawn on 5 October with Media's <span class="mono">MEDIA.REPLACED</span>, and the banner rendering headline-only until a replacement banner is scheduled.</p>
+</div>
+
+<div class="sec" id="s10">
+<div class="snum">1 0</div>
+<h1>Events, and what this service consumes</h1>
+<p class="lede">Blueprint §09's campaign topic carries five events. Four are about coupons and their redemptions and are keyed by the coupon; one is about a theme and is keyed by the theme.</p>
+
+<h2>Published on <span class="mono">kalakar.demand.campaign.v1</span></h2>
+<table class="t tight">
+<tr><th style="width:36mm">Event</th><th style="width:30mm">Aggregate · key</th><th style="width:36mm">Consumers</th><th>Payload</th></tr>
+<tr><td class="k">CouponPublished</td><td>coupon · <span class="mono">coupon_</span></td><td>BFF</td><td>Code, benefit, eligibility, window, auto-applied flag, scope. Never the margin evidence.</td></tr>
+<tr><td class="k">RedemptionReserved</td><td>coupon · <span class="mono">coupon_</span></td><td>None named</td><td>Redemption ID, cart, expiry. Not the buyer.</td></tr>
+<tr><td class="k">RedemptionConfirmed</td><td>coupon · <span class="mono">coupon_</span></td><td>None named</td><td>Redemption ID, order, discount as a string, payment intent; origin when a rebind.</td></tr>
+<tr><td class="k">RedemptionReleased</td><td>coupon · <span class="mono">coupon_</span></td><td>None named</td><td>Redemption ID, reason code, failure class where one applies.</td></tr>
+<tr><td class="k">ThemeActivated</td><td>theme · <span class="mono">theme_</span></td><td>BFF (edge purge)</td><td>Theme, surface, window. Tokens are fetched, not carried.</td></tr>
+</table>
+<p>Keying redemption events by the coupon puts one redemption's three events on one partition, in order, and keeps a coupon's history readable as one stream; DM-00 §06 needs no prefix for the redemption, which publishes nothing about itself that is not also about its coupon. The theme needs one: <span class="mono">ThemeActivated</span> is an event about a theme, §16 requires the aggregate ID to be a display ID, and DM-00 revision 1.9 adds <span class="mono">theme_</span> as the thirty-first prefix. No event carries the buyer's principal ID; analytics counts redemptions per coupon, and Order already knows whose order it is.</p>
+<p>Revision 1.1 takes these lists from DM-18 §13. Analytics projects no coupon event — DM-17 §14's nine projections include none — so SVC-16 is removed from all four, until a metric needs a redemption and DM-17's revision adds the consumer group. SVC-18 is removed from <span class="mono">RedemptionConfirmed</span>: Audit reads no domain event, because every service writes its own <span class="mono">AuditRecorded</span> (DM-17 §03).</p>
+<div class="keep"><pre class="sql"><span class="cap">app.outbox — one topic, five events, the right key for each, and the audit event</span><span class="cm">-- Revision 1.1: and the audit topic, for AuditRecorded alone (DM-00 2.2 §15);</span>
+<span class="cm">-- revision 1.0's closed rule refused the one event every service must write.</span>
+<span class="kw">ALTER</span> <span class="kw">TABLE</span> app.outbox
+  <span class="kw">ADD</span> <span class="kw">CONSTRAINT</span> outbox_campaign_topic <span class="kw">CHECK</span> (
+    topic = <span class="cm">'kalakar.demand.campaign.v1'</span>
+    <span class="kw">OR</span> (topic = <span class="cm">'kalakar.platform.audit.v1'</span>
+        <span class="kw">AND</span> event_type = <span class="cm">'AuditRecorded'</span> <span class="kw">AND</span> aggregate_type = <span class="cm">'audit_record'</span>
+        <span class="kw">AND</span> aggregate_id ~ <span class="cm">'^audit_[0-7][0-9A-HJKMNP-TV-Z]{25}$'</span>)),
+  <span class="cm">-- The audit topic is outbox_campaign_topic's question; the next two decline it.</span>
+  <span class="kw">ADD</span> <span class="kw">CONSTRAINT</span> outbox_event_vocabulary <span class="kw">CHECK</span> (
+    topic &lt;&gt; <span class="cm">'kalakar.demand.campaign.v1'</span>
+    <span class="kw">OR</span> event_type <span class="kw">IN</span> (<span class="cm">'CouponPublished'</span>,
+    <span class="cm">'RedemptionReserved'</span>, <span class="cm">'RedemptionConfirmed'</span>, <span class="cm">'RedemptionReleased'</span>,
+    <span class="cm">'ThemeActivated'</span>)),
+  <span class="kw">ADD</span> <span class="kw">CONSTRAINT</span> outbox_coupon_events_keyed_by_coupon
+    <span class="kw">CHECK</span> (topic &lt;&gt; <span class="cm">'kalakar.demand.campaign.v1'</span> <span class="kw">OR</span> event_type = <span class="cm">'ThemeActivated'</span>
+    <span class="kw">OR</span> (aggregate_type = <span class="cm">'coupon'</span>
+        <span class="kw">AND</span> aggregate_id ~ <span class="cm">'^coupon_[0-7][0-9A-HJKMNP-TV-Z]{25}$'</span>)),
+  <span class="kw">ADD</span> <span class="kw">CONSTRAINT</span> outbox_theme_events_keyed_by_theme
+    <span class="kw">CHECK</span> (event_type &lt;&gt; <span class="cm">'ThemeActivated'</span>
+    <span class="kw">OR</span> (aggregate_type = <span class="cm">'theme'</span>
+        <span class="kw">AND</span> aggregate_id ~ <span class="cm">'^theme_[0-7][0-9A-HJKMNP-TV-Z]{25}$'</span>));</pre></div>
+<p>The outbox is DM-00 §15's, verbatim, with four local CHECKs: the topic is this service's (E03), the event is one of five (E04), coupon events are keyed by a coupon display ID (E05) and the theme's by a theme display ID (E06). E01 and E02 accept one of each. Revision 1.1 widens the first to admit this service's own <span class="mono">AuditRecorded</span> on <span class="mono">kalakar.platform.audit.v1</span>, keyed by an <span class="mono">audit_</span> ID whose first symbol is 0–7 (A05, A07), and nothing else there (A06). The event and coupon-keying rules decline the audit topic's question, so a bad audit row has one cause (A08), and every key decodes to a UUID (A09, A10).</p>
+
+<h2>Consumed</h2>
+<table class="t tight">
+<tr><th style="width:32mm">Event</th><th style="width:46mm">Topic</th><th style="width:31mm">Consumer group</th><th>Effect</th></tr>
+<tr><td class="k">PaymentCaptured</td><td class="k">kalakar.money.payment.v1</td><td class="k">campaign.payment</td><td>Confirms the live redemption bound to the order the capture names, recording the intent.</td></tr>
+<tr><td class="k">PaymentFailed</td><td class="k">kalakar.money.payment.v1</td><td class="k">campaign.payment</td><td>Releases a bound, uncaptured redemption with DM-04's failure class — never on <span class="mono">gateway_timeout</span>.</td></tr>
+<tr><td class="k">OrderCancelled</td><td class="k">kalakar.demand.order.v1</td><td class="k">campaign.order</td><td>Releases the order's live redemption, reserved or confirmed (amendment 29), named by the event's <span class="mono">coupon_redemption_id</span> (DM-12 revision 1.1).</td></tr>
+<tr><td class="k">AssetApproved</td><td class="k">kalakar.platform.media.v1</td><td class="k">campaign.media</td><td>For the banner usage only: records the approval for the banner that is its subject (§09).</td></tr>
+<tr><td class="k">AssetWithdrawn</td><td class="k">kalakar.platform.media.v1</td><td class="k">campaign.media</td><td>Moves a recorded banner image to withdrawn; an asset with no row is not a banner's, and nothing is written.</td></tr>
+<tr><td class="k">AssetErased</td><td class="k">kalakar.platform.media.v1</td><td class="k">campaign.media</td><td>Moves it to erased, from approved or withdrawn.</td></tr>
+</table>
+<p>Each consumer writes <span class="mono">processed_event</span> in the same transaction as the state change, in DM-00 revision 1.6's form: partitioned by the event's own UUIDv7 time, keyed by consumer group and event ID, so a redelivery conflicts and changes nothing (G26). A duplicate's error names the partition's key, <span class="mono">processed_event_2026_10_pk</span> (G27), and a non-v7 ID is refused (G25). Revision 1.1 runs the partitions from July 2026 to December 2027 — revision 1.0's ended in June 2027, after which every consumer insert would have failed (A01, A02) — and names the three consumed topics in a CHECK, so a subscription to a misnamed topic fails at its first event (A03, A04). The service consumes nothing from Catalogue: a scope's target is cross-service and read at simulation and bind, where ENG-03 resolves it, and a dangling one is DM-00 §09's case. DM-10 lists SVC-19 as a consumer of <span class="mono">CollectionChanged</span> and DM-18 §13 keeps it; this document declines it, because a retired collection's feature is omitted at read (§09) and no write here would follow the event (§13).</p>
+<p>DM-04 revision 1.1 lists SVC-19 for both payment events, and DM-12 revision 1.1's <span class="mono">OrderCancelled</span> carries the order's <span class="mono">coupon_redemption_id</span>, which the consumer above reads; the two errata §13 raised on them are carried.</p>
+</div>
+
+<div class="sec" id="s11">
+<div class="snum">1 1</div>
+<h1>Access control, isolation, migration and gates</h1>
+<p class="lede">Blueprint §13's campaign group has six permissions. The database cannot see a permission, so this section says which grant serves which, and which rule the rows enforce whoever holds them.</p>
+
+<h2>Grants</h2>
+<table class="t tight">
+<tr><th style="width:56mm">Table</th><th style="width:44mm">App role</th><th>Why</th></tr>
+<tr><td class="k">campaign_transition</td><td>SELECT</td><td>A machine the obeying service could widen is not one (G01).</td></tr>
+<tr><td class="k">kill_switch</td><td>SELECT · UPDATE of four columns</td><td>Engage and disengage; never add, remove or rename (G09–G11).</td></tr>
+<tr><td><span class="mono">coupon · coupon_redemption · rule_version</span></td><td>SELECT INSERT UPDATE</td><td>No DELETE: a discarded or ended coupon is a state with a reason (G07, G08).</td></tr>
+<tr><td class="k">coupon_scope</td><td>SELECT INSERT DELETE</td><td>A draft's scope is edited by replacing rows (S07).</td></tr>
+<tr><td><span class="mono">coupon_counter · coupon_customer_counter</span></td><td>SELECT</td><td>Derived; written only by the redemption trigger (G03, G04).</td></tr>
+<tr><td class="k">margin_simulation</td><td>SELECT INSERT</td><td>Append-only, DM-00 §11 (G05, G12, G13).</td></tr>
+<tr><td>theme, schedule, banner, feature, banner image</td><td>SELECT INSERT UPDATE</td><td>Lifecycle by state, never by delete (A31).</td></tr>
+<tr><td><span class="mono">outbox · processed_event</span></td><td>DM-00 §11's classes</td><td>Outbox exempt; dedup insert-only (G14).</td></tr>
+</table>
+
+<h2>Permissions and the rows that back them</h2>
+<table class="t tight">
+<tr><th style="width:48mm">Permission</th><th>Path, and what holds regardless of who holds it</th></tr>
+<tr><td class="k">campaign.view</td><td>Reads, and theme preview by ID.</td></tr>
+<tr><td class="k">campaign.create</td><td>Themes, schedules, banners and features as drafts. Tokens are inert whoever writes them.</td></tr>
+<tr><td class="k">campaign.publish</td><td>Readying a theme, scheduling a banner. Windows cannot overlap whoever schedules them.</td></tr>
+<tr><td class="k">campaign.coupon.create</td><td>Drafts, scopes and simulations. A simulation's verdict must agree with its numbers.</td></tr>
+<tr><td class="k">campaign.coupon.publish</td><td>Publishing and ending. Publication needs a passing simulation of this exact version.</td></tr>
+<tr><td class="k">campaign.discount.rule.edit</td><td>Volume-tier versions. Activation needs a passing simulation and an approver who is not the author.</td></tr>
+<tr><td class="k">system: flags.edit</td><td>The kill-switch, with step-up (blueprint §21). An engaged switch says why.</td></tr>
+</table>
+<p>System principals: <span class="mono">system:campaign.redemption_sweeper</span> (DM-00 §20) releases unbound redemptions at expiry and can do nothing else — a bound redemption is invisible to its index and an early release is refused by the guard. <span class="mono">system:campaign.theme_activator</span>, new in revision 1.9, is the only actor that can activate a theme schedule (H07). Neither holds a step-up or dual-control permission.</p>
+
+<h2>Isolation and locks</h2>
+<p>Coupon redemption — reserve, bind, confirm, release, rebind — runs <span class="mono">SERIALIZABLE</span> with DM-00 §22's retry on 40001 and 40P01; a limit refusal is a business answer and never retried. Lock order is fixed by the trigger: the coupon row is share-locked, then the coupon's counter, then the buyer's counter, always in that order, so two reservations cannot deadlock against each other. No network call is made inside the transaction: ENG-03's headroom and Order's prior-order count are computed before it and arrive as evidence on the row, which the CHECKs then test.</p>
+
+<h2>Migration</h2>
+<p>One migration, in this order: 1 roles, <span class="mono">btree_gist</span>, schema, <span class="mono">SET ROLE</span> · 2 <span class="mono">campaign_transition</span> and its seed, <span class="mono">assert_edge</span>, <span class="mono">deny_mutation</span> · 3 <span class="mono">kill_switch</span>, its guard and its seeded row · 4 coupon, scope, margin simulation, the simulation key · 5 the two counters · 6 the redemption · 7 <span class="mono">rule_version</span> (no seed) and its local constraints · 8 themes, schedules, banners, banner images, features · 9 guards and triggers · 10 outbox, <span class="mono">processed_event</span>, eighteen partitions, DM-00 §11's naming block · 11 indexes · 12 fifteen triggers <span class="mono">ENABLE ALWAYS</span> · 13 grants · <span class="mono">RESET ROLE</span>. Seeds are insert-if-absent.</p>
+
+<h2>Gates</h2>
+<table class="t tight">
+<tr><th style="width:18mm">Gate</th><th>What it proves, and how it was shown able to fail</th></tr>
+<tr><td>G15 · G16</td><td>DM-00 §11's gate 4: no PostgreSQL-chosen name. Shown a planted <span class="mono">UNIQUE</span>, it names <span class="mono">planted_a_key</span> twice — constraint and index. On its first run against this schema it named <span class="mono">kill_switch_key</span>: a hand-chosen name that happened to end in a reserved suffix, renamed <span class="mono">kill_switch_known_switch</span>. Revision 1.1 adds DM-00 2.3's pattern, which allows PostgreSQL's numbering (A14), and shows it a planted reference to a two-partition table, whose second clone, <span class="mono">_fkey1</span>, only the widened pattern names (A15).</td></tr>
+<tr><td class="k">G17</td><td>All fifteen triggers <span class="mono">ENABLE ALWAYS</span>, so a replica-mode session cannot switch a guard off. Thirteen in revision 1.0; the fourteenth is <span class="mono">banner_asset_guard</span> (A16), the fifteenth, in revision 1.2, <span class="mono">kill_switch_guard</span>.</td></tr>
+<tr><td>G18 · G19</td><td>No login role holds UPDATE, DELETE or TRUNCATE on evidence, edges or counters; nothing is owned by a login role.</td></tr>
+<tr><td>G20 · G21</td><td>D-22 as an absence: no column named for a payout, an artisan or an agreed rate. Shown a planted <span class="mono">artisan_payout_minor</span>, it names it.</td></tr>
+<tr><td>G22 · G23</td><td>DM-00 §12 rule 2: no availability, stock or quantity column. Shown a planted <span class="mono">banner.only_available_count</span>, it names it.</td></tr>
+<tr><td class="k">G24</td><td>No floating point, no <span class="mono">varchar(n)</span>, no timestamp without zone.</td></tr>
+</table>
+
+<h2>The suite</h2>
+<p>Revision 1.0 held two hundred and seventy-three assertions: two hundred and eighteen refusals answered by one hundred and seventy-two distinct constraints, guards, codes and grants, each passing only if the one it names fired; thirty acceptances, run as the application role; twenty-three checks of derived values and gates; and two races between real sessions. Every refusal fixture makes every other clause true; CHECKs that a guard shadows are proved with the guard disabled in a rolled-back transaction, and G17 then proves every guard is <span class="mono">ENABLE ALWAYS</span> again. The first full run passed 269. Three of the four failures were fixtures and one was an expectation miscounted; the one worth recording is that the test helper minting event IDs read <span class="mono">clock_timestamp()</span> into the UUID, so each call produced a new event and the dedup assertion counted two rows — DM-00 §15's own defect, reproduced in a fixture and caught by an acceptance that counted.</p>
+<p>Revision 1.1 holds three hundred and forty-five: the two hundred and seventy-three with one departure, forty errata assertions A01–A40, and thirty-two coverage assertions U01–U32, each U a sole cause on its first run. A new series could not reuse R, which revision 1.0 already gives to the redemption machine. The A and U refusals are audited inside the assertion: the named rule is dropped and the statement rerun, and it must then be accepted. Rules a guard answers first are asked as the owner with the table's triggers off inside the statement, so the rerun turns them off too.</p>
+<p>Revision 1.2 holds three hundred and sixty-one: the three hundred and forty-five with three departures (§13), and sixteen W assertions for the switch, inserted before the report.</p>
+</div>
+
+<div class="sec" id="s12">
+<div class="snum">1 2</div>
+<h1>Volume and failure modes</h1>
+<p class="lede">Campaign's volume is bounded by orders: at most one redemption per order, and a handful of reservations per checkout attempt. Nothing here needs partitioning in v1.</p>
+<table class="t tight">
+<tr><th style="width:42mm">Failure</th><th style="width:48mm">What happens</th><th>Why that is right</th></tr>
+<tr><td>A popular code at launch</td><td>Every reservation updates one counter row; they queue on its lock</td><td>The queue is the limit working. The lock is held for the length of one short transaction with no network call inside it.</td></tr>
+<tr><td>Abuse of a code</td><td>An operator engages the kill-switch</td><td>New reservations and binds stop at once; captures still confirm. No deploy, no cache to wait for.</td></tr>
+<tr><td>The sweeper falls behind</td><td>Unbound redemptions outlive their expiry</td><td>They cannot be bound (R27), so nobody pays under one; the uses return when the sweeper catches up.</td></tr>
+<tr><td>A UPI webhook takes an hour</td><td>The redemption waits, bound, with no timer</td><td>Order's abandonment path ends it with <span class="mono">OrderCancelled</span>, never a timer here.</td></tr>
+<tr><td>Payment reported failed, then captured</td><td>Rebind born confirmed if a use remains</td><td>Otherwise refused, and DM-12's F-16 refund path runs. A limit holds against late webhooks too.</td></tr>
+<tr><td>ENG-03 bands change</td><td>Published coupons keep their evidence</td><td>The bind-time check uses the bands in force at bind; open item 2 asks whether a band change should also end coupons.</td></tr>
+<tr><td>Edge serves a stale theme</td><td>A buyer sees last week's colours</td><td>Bounded by the edge TTL; nothing priced is on this side.</td></tr>
+</table>
+</div>
+
+<div class="sec" id="s13">
+<div class="snum">1 3</div>
+<h1>Open items, amendments and errata</h1>
+<p class="lede">What this document raises and cannot close, what it changes, and what it found in documents already shipped.</p>
+<table class="t tight">
+<tr><th style="width:40mm">Open item</th><th style="width:44mm">Resolved by</th><th>Detail</th></tr>
+<tr><td>1 · Volume-tier figures</td><td>Operations, then a <span class="mono">campaign.volume_tiers</span> version</td><td>No source gives a tier. Until one is simulated and approved, no corporate quote is volume-discounted (§08).</td></tr>
+<tr><td>2 · Coupons across a band change</td><td>ENG-03's owner, then a rule here</td><td>Blueprint §11 recomputes listings visibly on a band change. Whether a published coupon is also re-simulated or ended is not said; bind-time evidence covers each order meanwhile (§05).</td></tr>
+<tr><td>3 · Referral rewards</td><td>Blueprint §16</td><td>What a referrer earns, and when, is unstated. The referral coupon and its self-use refusal are built; the reward is not.</td></tr>
+<tr><td>4 · Velocity and device flags</td><td>Blueprint §18, then SVC-16</td><td>§18 names per-customer and per-device velocity flags against coupon abuse. A device identifier is personal data SVC-20 would tokenise; this document holds none and does not decide where the flag is computed.</td></tr>
+<tr><td>5 · A flags primitive<br><i>Closed in revision 1.2</i></td><td>DM-00 2.5 §19 — applied in §03</td><td>DM-00 2.5 §19 adopted this table's shape as the switch primitive, with a changer rule and a guard it lacked; revision 1.2 conforms to it.</td></tr>
+<tr><td>6 · Reason-code namespaces</td><td>Operations, then packages/events</td><td><span class="mono">REDEEM.</span>, <span class="mono">CPN.</span> and <span class="mono">SCHED.</span> are new and unregistered.</td></tr>
+</table>
+
+<h2>Pending blueprint amendment raised here (29) — applied in blueprint revision 1.1</h2>
+<table class="t tight">
+<tr><th style="width:10mm">#</th><th style="width:18mm">Target</th><th>Change</th></tr>
+<tr><td class="c">29</td><td>§12</td><td>Coupon redemption machine: <span class="mono">confirmed → released</span> on <span class="mono">OrderCancelled</span> (a captured order cancelled before fulfilment, including DM-12's late-capture refund); and a birth in <span class="mono">confirmed</span> for F-16's late capture, naming the redemption a payment failure released. The same two shapes amendment 24 added to the reservation machine.</td></tr>
+</table>
+
+<h2>DM-00 revision 1.9, shipped with this document</h2>
+<p>Four changes, recorded in DM-00 §26. §06 gains <span class="mono">theme_</span>, because a theme publishes <span class="mono">ThemeActivated</span> about itself — thirty-one prefixes. §11's register gains <span class="mono">margin_simulation</span>, unpartitioned, an extension argued in its row: it is the evidence D-22's guard was satisfied. §19 gains <span class="mono">campaign.volume_tiers</span> (SVC-19, read by ENG-03 by instant, pinned by the quote; ships with no version). §20 gains <span class="mono">system:campaign.theme_activator</span>.</p>
+
+<h2>Errata for documents already shipped</h2>
+<table class="t tight">
+<tr><th style="width:24mm">Document</th><th>Erratum, for its next revision — all four carried by that document's revision 1.1</th></tr>
+<tr><td>DM-13 §05</td><td><span class="mono">quote_version</span> pins ENG-03's <span class="mono">pricing_rule_ref</span> and nothing for volume tiers. Add a nullable <span class="mono">volume_tier_rule_version_id</span>, so a quote says which tier schedule it was priced under.</td></tr>
+<tr><td>DM-04 §11</td><td>Add SVC-19 as a consumer of <span class="mono">PaymentCaptured</span> (confirm) and <span class="mono">PaymentFailed</span> (release); the failure class it copies is DM-04's vocabulary.</td></tr>
+<tr><td>DM-12 §04 · F-16</td><td>A late capture's re-bind has a second question: whether the redemption can be re-bound. If Campaign refuses (the limit is gone), the refund path runs as for an unavailable piece.</td></tr>
+<tr><td>DM-12 §10</td><td><span class="mono">OrderCancelled</span> must carry the order's <span class="mono">coupon_redemption_id</span> or Campaign resolves it by order ID — either works, the payload should say which.</td></tr>
+</table>
+
+<h2>Errata raised by revision 1.1</h2>
+<table class="t tight">
+<tr><th style="width:30mm">Document</th><th>Erratum, for its next revision</th></tr>
+<tr><td>DM-10 §13 · DM-18 §13</td><td>− SVC-19 on <span class="mono">CollectionChanged</span>: declined (§10).</td></tr>
+</table>
+
+<h2>What DM-14 has settled</h2>
+<p>Two postures in one database, with the line between them drawn table by table and crossed by nothing. A coupon that separates what a buyer gets from who may get it, that is frozen once shown and versioned while drafted, that cannot be unlimited, and whose bundles and first orders and referrals ride the same machine. A margin guard that holds no floor and invents none, checked as evidence that must agree with itself, at publication and again for the lines in each order. A redemption machine with the edge the blueprint left out, a timer that stops at checkout, releases that cite their causes, and a late capture that is born rather than revived. Limits held by two counters with one writer, proved against two real sessions at two isolation levels. Volume tiers as an effective-dated rule set with no invented figure. Themes that cannot carry markup and schedules that cannot overlap. And an artisan's payout that this service cannot touch because it has nowhere to write one.</p>
+<p>Every DDL block was executed against PostgreSQL 16, and three hundred and sixty-one behavioural assertions prove the constraints refuse what they claim — two hundred and eighty-eight refusals answered by two hundred and twenty-three distinct constraints, guards, codes and grants, each passing only if the one it names fired, fifty-one of them proved sole causes inside the assertion and seven more beside the suite in revision 1.2; forty-one acceptances; thirty checks of derived values and gates; and two races between real sessions.</p>
+<h2>Amendment record — revision 1.1</h2>
+<p>Revision 1.0's file held the two hundred and seventy-three assertions its cover claimed, and on 16 November 2026 all of them passed — but its dedup table's partitions ended in June 2027, after which every consumer insert would have failed. Run unchanged against revision 1.1, the old suite gives two hundred and seventy-two: G17 counts the triggers, and revision 1.1 adds a fourteenth, <span class="mono">banner_asset_guard</span>. So the file has <b>one departure</b>, that count and nothing else, its text otherwise byte-identical; with it all two hundred and seventy-three pass. Run against revision 1.0's schema behind its unchanged suite, thirty-three of the forty A assertions fail. The seven that pass on both are explained: A04, A23 and A40 accept rows both revisions accept, A06 and A08 hold refusals revision 1.0 already made by the same constraint, and A14 and A15 are gate proofs. The U assertions name revision 1.0's own rules and pass on both.</p>
+<table class="t tight">
+<tr><th style="width:10mm">#</th><th style="width:16mm">§</th><th>Change</th><th style="width:46mm">Source · proved by</th></tr>
+<tr><td class="c">1</td><td>§10 §11</td><td><span class="mono">processed_event</span> runs July 2026 to December 2027, and names the three topics this service consumes in a CHECK.</td><td>DM-00 1.6 §15; DM-07 1.1's topic rule · A01–A04</td></tr>
+<tr><td class="c">2</td><td>§10</td><td>The outbox admits <span class="mono">AuditRecorded</span> on <span class="mono">kalakar.platform.audit.v1</span>; the event and coupon-keying rules decline its question; every key a whole display ID beginning 0–7.</td><td>DM-00 2.2 §15, §06; DM-17 §03 · A05–A10</td></tr>
+<tr><td class="c">3</td><td>§04 §05 §09</td><td>The coupon's and theme's display IDs, and a simulation's worst item, begin 0–7.</td><td>DM-00 2.2 §06 · A11–A13</td></tr>
+<tr><td class="c">4</td><td>§09 §10</td><td>A banner's image is Media's approved asset for that banner, recorded in T-14.16 with Media's later withdrawal or erasure; <span class="mono">AssetApproved</span>, <span class="mono">AssetWithdrawn</span> and <span class="mono">AssetErased</span> consumed.</td><td>DM-15 §11, §15; DM-18 §13 · A16–A40</td></tr>
+<tr><td class="c">5</td><td>§10</td><td>Readers as DM-18 §13 lists them: SVC-16 removed from the four coupon events and SVC-18 from <span class="mono">RedemptionConfirmed</span>; <span class="mono">CollectionChanged</span> declined.</td><td>DM-18 §13; DM-17 §03, §14 · prose</td></tr>
+<tr><td class="c">6</td><td>§11</td><td>Gate 4 with the numbered pattern.</td><td>DM-00 2.3 §11 · A14, A15</td></tr>
+<tr><td class="c">7</td><td>§08 §10 §13</td><td>The errata this document raised are carried by their documents' revisions 1.1 — DM-13's tier pin, DM-04's consumers, DM-12's late-capture question and <span class="mono">OrderCancelled</span>'s redemption ID — and amendment 29 by blueprint revision 1.1.</td><td>Those revisions · prose</td></tr>
+<tr><td class="c">8</td><td>—</td><td>Thirty-two rules no assertion named, each now a sole cause. Twenty-three names remain in no assertion and are not rules: fifteen primary keys, six pin keys that exist only to be referenced, and the two templated <span class="mono">KLK.%_</span> codes.</td><td>The coverage check · U01–U32</td></tr>
+<tr><td class="c">9</td><td>§13</td><td>One mid-token break inherited from revision 1.0, <span class="mono">campaign.volume_tiers</span> in the open items, fixed by width.</td><td>The text-layer scan</td></tr>
+</table>
+<h2>Amendment record — revision 1.2</h2>
+<p>One change, assigned by DM-00 2.5 §19&rsquo;s standing table: conform <span class="mono">consumer_coupons</span>&rsquo;s switch to the primitive. Revision 1.1&rsquo;s suite was first run unchanged against the revised schema; then sixteen W assertions, each run against 1.1&rsquo;s schema too.</p>
+<table class="t tight">
+<tr><th style="width:10mm">#</th><th style="width:16mm">§</th><th>Change</th><th style="width:46mm">Source · proved by</th></tr>
+<tr><td class="c">1</td><td>§03</td><td><span class="mono">kill_switch_known_switch</span> renamed <span class="mono">kill_switch_known</span>; <span class="mono">kill_switch_changer_format</span> added.</td><td>DM-00 2.5 §19 · K09, W08–W10, W16</td></tr>
+<tr><td class="c">2</td><td>§03 §11</td><td><span class="mono">app.kill_switch_guard()</span> and its trigger, verbatim, then <span class="mono">ENABLE ALWAYS</span>: a change is a person&rsquo;s and moves the clock; no rename.</td><td>DM-00 2.5 §19 · W06, W07, W11, W13–W16, G17</td></tr>
+<tr><td class="c">3</td><td>§03</td><td>The seed&rsquo;s changer <span class="mono">seed:DM-14</span>, insert-if-absent on the key.</td><td>DM-00 2.5 §19, §20 · W01, W12</td></tr>
+<tr><td class="c">4</td><td>§12</td><td>Item 5 closed.</td><td>DM-00 2.5 §19</td></tr>
+</table>
+<p class="small"><b>What the old suite showed.</b> Run unchanged on 1.2, revision 1.1&rsquo;s three hundred and forty-five gave three hundred and thirty-six and nine, each foreseen. K01–K07 change the switch without naming a person or moving the clock, so the guard — a <span class="mono">BEFORE</span> trigger, consulted before any <span class="mono">CHECK</span> — answered all seven <span class="mono">KLK.SWITCH_CHANGE_UNATTRIBUTED</span>, K01 having also written <span class="mono">user_ops</span>, which is not a display ID. K09 expected the old name and seeded a changer <span class="mono">u</span>, which the new format refused first. G17 counted fourteen triggers. Three departures, each one rule applied mechanically: <b>(1)</b> every K01–K07 <span class="mono">UPDATE</span> of the switch sets a valid <span class="mono">user_</span> ID and <span class="mono">changed_at = clock_timestamp()</span>, and K01&rsquo;s <span class="mono">user_ops</span> goes; <b>(2)</b> K09 expects <span class="mono">kill_switch_known</span> and seeds with <span class="mono">seed:DM-14</span>, so the unknown name is all that is wrong with its row; <b>(3)</b> G17 counts fifteen. With them all three hundred and forty-five pass on 1.2; on 1.1 the departed file fails only G17 and K09, the two facts that changed. Of the sixteen W assertions, ten fail on 1.1. Six pass on both, each for a reason: W03, W04 and W05 are 1.1&rsquo;s own three <span class="mono">CHECK</span>s under unchanged names; W02 and W13 are attributed changes 1.1 also accepts; and W12, because 1.1&rsquo;s seed already did nothing on conflict.</p>
+<p class="small"><b>Sole causes.</b> Each new refusal was rerun with its rule dropped. Without the guard, W06, W07 and W14 are accepted; without <span class="mono">kill_switch_changer_format</span>, W08 and W09; without <span class="mono">kill_switch_known</span>, W10. W11 has a second line of defence: without the guard the rename is refused by <span class="mono">kill_switch_known</span>, because the new name is unknown; with both dropped it is accepted. A planted defect — the guard without <span class="mono">ENABLE ALWAYS</span> — turned G17, W15 and W16 red.</p>
+<div class="box"><div class="bt">After this revision</div>DM-14&rsquo;s errata are closed, and so is item 5. What remains waits on others: the volume-tier figures (item 1, Operations), coupons across a band change (item 2, ENG-03&rsquo;s owner), referral rewards (item 3), velocity and device flags (item 4), and the reason-code registry (item 6).</div>
+</div>

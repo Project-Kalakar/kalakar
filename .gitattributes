@@ -1,0 +1,27 @@
+# Line endings (CLAUDE.md rule 3; decision 0006).
+# Our own files are stored and checked out as LF. Data-model files are kept byte for byte
+# (CRLF as delivered) so their md5 in docs/data-model/MANIFEST.md always matches.
+* text=auto eol=lf
+kalakar-reference/** -text
+DM-*_schema.* -text
+DM-*_behavioural_tests.* -text
+DM-*_migration_*.sql -text
+DM-00_switch_primitive.sql -text
+*.pdf binary
+
+# Decision 0006: files the lines above do not match.
+DM-17_analytics_tests.py -text
+DM-17_merkle_verify.py -text
+DM-17_analytics_users.xml -text
+DM-00_DIGEST.md -text
+0001_dm-*_schema.* -text
+
+# Other binary files.
+*.docx binary
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.webp binary
+*.ico binary
+*.woff binary
+*.woff2 binary

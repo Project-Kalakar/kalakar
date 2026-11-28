@@ -1,0 +1,684 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>Kalakar — DM-05 Artisan</title>
+<style>
+@page {
+  size: A4;
+  margin: 17mm 15mm 19mm 15mm;
+  @bottom-left { content: "KALAKAR · DM-05 ARTISAN"; font-family: 'DejaVu Sans'; font-size: 6.4pt; color: #8a8177; letter-spacing: 0.06em; }
+  @bottom-right { content: "Page " counter(page) " of " counter(pages); font-family: 'DejaVu Sans'; font-size: 6.4pt; color: #8a8177; }
+}
+@page cover { margin: 0; @bottom-left { content: none; } @bottom-right { content: none; } }
+* { box-sizing: border-box; }
+html, body { margin: 0; padding: 0; }
+body { font-family: 'DejaVu Sans', sans-serif; font-size: 8.6pt; line-height: 1.42; color: #211d18; }
+p { margin: 0 0 5.5pt 0; text-align: justify; }
+strong { font-weight: bold; }
+em { font-style: italic; }
+code, .mono { font-family: 'DejaVu Sans Mono', monospace; font-size: 7.6pt; }
+a { color: inherit; text-decoration: none; }
+
+/* Cover */
+.cover { page: cover; width: 210mm; height: 296mm; background: #201a14; color: #f3ede4; padding: 26mm 22mm; position: relative; }
+.cover .brand { font-size: 30pt; letter-spacing: 0.30em; font-weight: bold; margin-bottom: 3mm; }
+.cover .rule { height: 1.2pt; background: #a6431f; width: 42mm; margin: 6mm 0 10mm 0; }
+.cover h1 { font-size: 34pt; line-height: 1.12; margin: 0 0 8mm 0; font-weight: bold; }
+.cover .sub { font-size: 10.5pt; color: #cfc4b4; max-width: 130mm; line-height: 1.5; }
+.cover .meta { position: absolute; bottom: 24mm; left: 22mm; right: 22mm; }
+.cover .meta table { width: 100%; border-collapse: collapse; }
+.cover .meta td { border-top: 0.5pt solid #4a4036; padding: 3.4mm 2mm 0 0; font-size: 7.4pt; color: #cfc4b4; vertical-align: top; }
+.cover .meta .k { color: #9c9184; font-size: 6.4pt; letter-spacing: 0.14em; }
+.cover .stats { margin-top: 10mm; font-size: 9pt; color: #e8dfd2; letter-spacing: 0.02em; }
+
+/* Sections */
+.sec { page-break-before: always; }
+.snum { display: inline-block; font-size: 8pt; color: #a6431f; font-weight: bold; letter-spacing: 0.22em; margin-bottom: 1.5mm; }
+h1 { font-size: 17pt; margin: 0 0 2.5mm 0; line-height: 1.15; }
+.lede { font-size: 9.6pt; color: #5d564d; margin: 0 0 5mm 0; max-width: 165mm; line-height: 1.45; }
+h2 { font-size: 10.6pt; margin: 6.5mm 0 2.2mm 0; }
+h3 { font-size: 9pt; margin: 4.5mm 0 1.6mm 0; }
+.small { font-size: 7.4pt; color: #6d6558; }
+
+/* Tables */
+table.t { width: 100%; border-collapse: collapse; table-layout: fixed; word-wrap: break-word; margin: 2.5mm 0 4mm 0; page-break-inside: auto; }
+table.t th { background: #efe9df; font-size: 6.6pt; letter-spacing: 0.10em; text-align: left; padding: 1.9mm 2.2mm; border: 0.5pt solid #d5cdc0; text-transform: uppercase; color: #4c4437; }
+table.t td { font-size: 8.1pt; padding: 1.9mm 2.2mm; border: 0.5pt solid #d9d2c6; vertical-align: top; }
+table.t tr { page-break-inside: avoid; }
+table.t td.k { font-family: 'DejaVu Sans Mono', monospace; font-size: 7.3pt; white-space: nowrap; }
+table.t td.c { text-align: center; }
+.tight td { padding: 1.4mm 2mm; font-size: 7.8pt; }
+
+/* Callouts and boxes */
+.box { border: 0.6pt solid #d5cdc0; background: #faf7f1; padding: 3mm 3.5mm; margin: 3mm 0 4mm 0; page-break-inside: avoid; }
+.box .bt { font-size: 7pt; letter-spacing: 0.14em; color: #a6431f; font-weight: bold; text-transform: uppercase; margin-bottom: 1.2mm; }
+.rulebox { border-left: 2.2pt solid #a6431f; background: #f8f2ea; padding: 2.8mm 3.5mm; margin: 3mm 0 4mm 0; page-break-inside: avoid; }
+.rulebox .bt { font-size: 7pt; letter-spacing: 0.14em; color: #a6431f; font-weight: bold; text-transform: uppercase; margin-bottom: 1mm; }
+
+/* Figures */
+.fig { border: 0.6pt solid #d5cdc0; padding: 3mm; margin: 3mm 0 1.5mm 0; page-break-inside: avoid; background: #ffffff; }
+.figcap { font-size: 7pt; color: #6d6558; margin: 0 0 4mm 0; font-style: italic; }
+
+/* Service pages */
+.svc { border: 0.6pt solid #d5cdc0; margin: 0 0 3.5mm 0; page-break-inside: avoid; }
+.svc .hd { background: #efe9df; padding: 2mm 3mm; }
+.svc .hd .id { font-family: 'DejaVu Sans Mono', monospace; font-size: 7.6pt; color: #a6431f; font-weight: bold; }
+.svc .hd .nm { font-size: 10pt; font-weight: bold; margin-left: 2mm; }
+.svc .hd .dom { float: right; font-size: 6.4pt; letter-spacing: 0.14em; color: #6d6558; text-transform: uppercase; padding-top: 1mm; }
+.svc .bd { padding: 2.4mm 3mm; }
+.svc .row { margin-bottom: 1.6mm; }
+.svc .lbl { display: inline-block; width: 22mm; font-size: 6.4pt; letter-spacing: 0.12em; color: #a6431f; font-weight: bold; text-transform: uppercase; vertical-align: top; }
+.svc .val { display: inline-block; width: 150mm; font-size: 8pt; vertical-align: top; }
+
+/* Flow tables */
+table.flow { width: 100%; border-collapse: separate; border-spacing: 1.6mm 1.2mm; margin: 1mm 0 1mm 0; }
+table.flow th { font-size: 6.6pt; letter-spacing: 0.12em; text-transform: uppercase; color: #4c4437; border-bottom: 1pt solid #a6431f; padding: 0 0 1mm 0; text-align: center; width: 25%; }
+table.flow td { vertical-align: top; padding: 0; }
+.step { border: 0.6pt solid #cfc7ba; background: #faf7f1; padding: 1.7mm 2mm; text-align: center; page-break-inside: avoid; }
+.step .st { font-size: 7.7pt; font-weight: bold; line-height: 1.2; }
+.step .sd { font-size: 6.7pt; color: #6d6558; line-height: 1.25; margin-top: 0.6mm; }
+.step.hot { border-color: #a6431f; background: #f6e9df; }
+.flowwrap { page-break-inside: avoid; }
+
+/* State chains */
+.chain { font-family: 'DejaVu Sans Mono', monospace; font-size: 7.4pt; background: #faf7f1; border: 0.6pt solid #d5cdc0; padding: 2.6mm 3mm; margin: 2mm 0 3mm 0; line-height: 1.7; page-break-inside: avoid; }
+.chain b { color: #a6431f; }
+
+ul.ls { margin: 1.5mm 0 4mm 0; padding-left: 4.5mm; }
+ul.ls li { margin-bottom: 1.4mm; text-align: justify; }
+
+/* TOC */
+.toc td { border: none !important; padding: 1.15mm 1mm !important; font-size: 8.6pt; }
+.toc .n { font-family: 'DejaVu Sans Mono', monospace; color: #a6431f; width: 9mm; font-weight: bold; }
+.toc .pg { text-align: right; font-family: 'DejaVu Sans Mono', monospace; color: #6d6558; width: 10mm; }
+.toc .pg a::after { content: target-counter(attr(href), page); }
+.keep { page-break-inside: avoid; }
+
+
+pre.sql { font-family:'DejaVu Sans Mono', monospace; font-size:6.95pt; line-height:1.43;
+  background:#faf7f1; border:0.6pt solid #d5cdc0; padding:2.2mm 3mm 2.4mm 3mm;
+  margin:1.8mm 0 3mm 0; white-space:pre-wrap; color:#211d18; orphans:4; widows:4; }
+pre.sql .kw  { color:#a6431f; }
+pre.sql .cm  { color:#8a8177; font-style:italic; }
+pre.sql .cap { display:block; font-family:'DejaVu Sans'; font-size:6.4pt; letter-spacing:0.13em;
+  text-transform:uppercase; color:#a6431f; font-weight:bold; margin-bottom:1.6mm; }
+h2 { margin: 5.4mm 0 2mm 0; break-after: avoid; page-break-after: avoid; }
+h3 { font-size: 9pt; margin: 4mm 0 1.5mm 0; break-after: avoid; page-break-after: avoid; }
+.figcap { break-before: avoid; page-break-before: avoid; }
+
+</style><div class="cover">
+  <div class="brand">KALAKAR</div>
+  <div style="font-size:7.6pt; letter-spacing:0.30em; color:#b8ac9c;">HANDMADE OBJECTS FROM INDIA'S CRAFT TRADITIONS</div>
+  <div class="rule"></div>
+  <h1>Artisan</h1>
+  <div class="sub">SVC-02. Applicants and the verification gate, the artisan record and its vault tokens, clusters and villages, geolocation with a privacy toggle, crafts, agreed payout rates with an immutable change history, signed agreements, reliability metrics, and the consented public projection. The first domain entity, and the one holding the most sensitive personal and financial data in the platform — so it gets its own security boundary, its own keys and its own audit trail.</div>
+  <div class="stats">13 sections &nbsp;·&nbsp; 11 tables &nbsp;·&nbsp; 6 events published &nbsp;·&nbsp; every DDL block executed against PostgreSQL&nbsp;16 &nbsp;·&nbsp; 84 behavioural assertions, all passing</div>
+  <div style="margin-top:3mm; font-size:7.4pt; color:#b8ac9c; letter-spacing:0.02em;">Revision 1.2 — blueprint §21&rsquo;s <span class="mono">artisan_self_registration</span> kill-switch, DM-00&nbsp;2.5 §19&rsquo;s primitive: engaged, F-05 stops and F-04 goes on; a change names a person and a reason; a missing row reads engaged. Revision 1.1&rsquo;s errata stand. Recorded in §13.</div>
+  <div class="meta">
+    <table>
+      <tr>
+        <td style="width:25%"><div class="k">DOCUMENT</div>DM-05 · Artisan</td>
+        <td style="width:25%"><div class="k">STATUS</div>Final — locked for build · v1.2</td>
+        <td style="width:25%"><div class="k">DATE</div>August 2026 · rev. 1.2, November 2026</td>
+        <td style="width:25%"><div class="k">CLASSIFICATION</div>Internal — confidential</td>
+      </tr>
+      <tr>
+        <td colspan="4"><div class="k">GOVERNED BY</div>System Blueprint — D-18, F-04, F-05, §13's dual-control list. Blueprint revision 1.1. DM-00 revision 2.5 — the conventions, with 1.6's <span class="mono">processed_event</span>, 2.2's outbox audit exception, 2.3's Gate&nbsp;4 and 2.5's switch primitive (§19). DM-10 §07 for a retired craft; DM-18 §13 for every consumer list and key. DM-01 for every token here, DM-02 for the two people on every verification, DM-03 for the payout that reads these rates. Where this document appears to state something they state differently, they govern.</td>
+      </tr>
+    </table>
+  </div>
+</div>
+
+<div class="sec" id="toc">
+<div class="snum">0 0</div>
+<h1>Contents</h1>
+<p class="lede">Thirteen sections. Sections 01–02 fix what SVC-02 is and the one gate everything passes through; 03–06 specify applicants, the artisan record, geolocation and crafts; 07–09 specify payout rates, agreements and reliability; 10–13 close on the public projection, events, isolation and what remains open.</p>
+<table class="t toc">
+<tr><td class="n">01</td><td>Purpose, and the two-path, one-gate design</td><td class="pg"><a href="#s01"></a></td></tr>
+<tr><td class="n">02</td><td>Identity is not authority</td><td class="pg"><a href="#s02"></a></td></tr>
+<tr><td class="n">03</td><td>Applicants, and the verification gate</td><td class="pg"><a href="#s03"></a></td></tr>
+<tr><td class="n">04</td><td>The artisan record</td><td class="pg"><a href="#s04"></a></td></tr>
+<tr><td class="n">05</td><td>Geolocation, and the privacy toggle</td><td class="pg"><a href="#s05"></a></td></tr>
+<tr><td class="n">06</td><td>Clusters and crafts</td><td class="pg"><a href="#s06"></a></td></tr>
+<tr><td class="n">07</td><td>Payout rates, and the dual-controlled decrease</td><td class="pg"><a href="#s07"></a></td></tr>
+<tr><td class="n">08</td><td>Agreements</td><td class="pg"><a href="#s08"></a></td></tr>
+<tr><td class="n">09</td><td>Reliability</td><td class="pg"><a href="#s09"></a></td></tr>
+<tr><td class="n">10</td><td>The consented public projection</td><td class="pg"><a href="#s10"></a></td></tr>
+<tr><td class="n">11</td><td>Events published, and the outbox</td><td class="pg"><a href="#s11"></a></td></tr>
+<tr><td class="n">12</td><td>Access control, migration, volume and failure modes</td><td class="pg"><a href="#s12"></a></td></tr>
+<tr><td class="n">13</td><td>Open items carried forward</td><td class="pg"><a href="#s13"></a></td></tr>
+</table>
+
+<h2>The table register</h2>
+<table class="t tight">
+<tr><th style="width:16mm">Ref</th><th style="width:40mm">Table</th><th style="width:30mm">Shape</th><th style="width:12mm">§</th><th>What it is</th></tr>
+<tr><td class="k">T-05.01</td><td class="k">cluster</td><td>Reference · seeded</td><td class="c">06</td><td>Village clusters and their batch weekday (D-27)</td></tr>
+<tr><td class="k">T-05.02</td><td class="k">applicant</td><td>Mutable · state machine</td><td class="c">03</td><td>Both onboarding paths, before the gate</td></tr>
+<tr><td class="k">T-05.03</td><td class="k">artisan</td><td>Mutable</td><td class="c">04</td><td>The verified maker. Tokens, never raw data</td></tr>
+<tr><td class="k">T-05.04</td><td class="k">artisan_craft</td><td>Mutable</td><td class="c">06</td><td>What they make, one primary; a craft DM-10 retired, recorded</td></tr>
+<tr><td class="k">T-05.05</td><td class="k">payout_rate</td><td>Shape A · hash on artisan</td><td class="c">07</td><td>Immutable rate history, in rupees</td></tr>
+<tr><td class="k">T-05.06</td><td class="k">agreement</td><td>Mutable · versioned</td><td class="c">08</td><td>Signed terms, witnessed and explained</td></tr>
+<tr><td class="k">T-05.07</td><td class="k">reliability_metric</td><td>Mutable · windowed</td><td class="c">09</td><td>On-time, QC pass, response latency</td></tr>
+<tr><td class="k">T-05.08</td><td class="k">consent_reference</td><td>Mutable · projection</td><td class="c">10</td><td>Local mirror of the vault's consent state</td></tr>
+<tr><td class="k">T-05.09</td><td class="k">outbox</td><td>Outbox · exempt</td><td class="c">11</td><td>The artisan topic, keyed by <span class="mono">artisan_</span>, and this service's audit event</td></tr>
+<tr><td class="k">T-05.10</td><td class="k">processed_event</td><td>Dedup · monthly range</td><td class="c">11</td><td>Consumer-side idempotency, partitioned by the event's UUIDv7 time</td></tr>
+<tr><td class="k">T-05.11</td><td class="k">kill_switch</td><td>Mutable · seeded row</td><td class="c">03</td><td>Blueprint §21's <span class="mono">artisan_self_registration</span>. A missing row reads as engaged</td></tr>
+</table>
+</div>
+
+<!-- 01 -->
+<div class="sec" id="s01">
+<div class="snum">0 1</div>
+<h1>Purpose, and the two-path, one-gate design</h1>
+<p class="lede">Blueprint §10 gives SVC-02 its own security boundary because it holds the most sensitive personal and financial data in the platform. D-18 gives it the rule that shapes everything else: two onboarding paths, one verification gate.</p>
+
+<h2>Two paths</h2>
+<table class="t tight">
+<tr><th style="width:36mm">F-04 · field-verified</th><th>F-05 · self-registration</th></tr>
+<tr><td>A cluster visit; work seen in progress; an offline-capable form that syncs idempotently; the trader benchmark price recorded on the spot; personal data tokenised from the first record; the agreement signed in Hindi and explained verbally, two copies.</td><td>The artisan registers online with phone, craft, cluster and work photographs. That creates an <b>applicant</b>. Nothing can be listed. The application is queued by cluster so visits batch efficiently, and then the same physical visit happens to the same standard.</td></tr>
+</table>
+<p>The blueprint's own summary is the important sentence: <i>self-registration changes who initiates the conversation, not what has to be true before a piece goes on the site.</i> Both paths converge on a physical visit and a second person's approval, and this document's job is to make that convergence structural rather than procedural.</p>
+
+<div class="rulebox"><div class="bt">Why the gate cannot be a code path</div>The pressure to skip a visit is real and will arrive early: a cluster is far away, a coordinator vouches for someone they know, a launch date is close, and the applicant is plainly genuine. Every one of those is a reasonable argument, and the platform's entire proposition — that a named maker really made this object — rests on refusing all of them. A verification implemented as an <span class="mono">if</span> in a service is a verification that a well-meaning engineer removes during a release crunch, with a comment explaining why it was safe this once. So <span class="mono">applicant_approved_was_visited</span> refuses an approval with no recorded visit, and <span class="mono">applicant_reviewer_differs</span> refuses one where the visitor and the decider are the same person. Both are <span class="mono">CHECK</span> constraints, both were tested against a live database, and neither can be bypassed by any code path in any service.</div>
+</div>
+
+<!-- 02 -->
+<div class="sec" id="s02">
+<div class="snum">0 2</div>
+<h1>Identity is not authority</h1>
+<p class="lede">DM-02 §08 stated this from the identity side; this is the other half, and it is the reason this document has an <span class="mono">applicant</span> table and no <span class="mono">applicant</span> user kind.</p>
+<table class="t tight">
+<tr><th style="width:26mm">Moment</th><th style="width:34mm">DM-02 · Identity</th><th>DM-05 · Artisan (this document)</th></tr>
+<tr><td>Self-registration</td><td>A <span class="mono">user_account</span> of kind <span class="mono">artisan</span> exists. They can log in by phone and OTP.</td><td>An <span class="mono">applicant</span> row. No artisan record. Nothing listable.</td></tr>
+<tr><td>Queued</td><td>Unchanged. They log in and see their application status.</td><td><span class="mono">state = 'queued'</span>, ordered by cluster so visits batch.</td></tr>
+<tr><td>Visited</td><td>Unchanged.</td><td><span class="mono">visited_at</span> and <span class="mono">visited_by</span> recorded.</td></tr>
+<tr><td>Approved</td><td>The <span class="mono">ARTISAN</span> role is granted, on <span class="mono">ArtisanVerified</span>.</td><td>The <span class="mono">artisan</span> row is created and linked back to the applicant.</td></tr>
+</table>
+<p>Splitting them this way means a person can hold an account, see their own application, upload a photograph and receive messages throughout — without holding any authority to list. A design that conflated the two would need a half-artisan state defended in every downstream query, and DM-06's piece service would have to ask &ldquo;is this artisan actually verified?&rdquo; on every listing rather than relying on the artisan row existing at all.</p>
+<p class="small">The applicant carries its own vault tokens for phone and name, issued at registration. It does not borrow the artisan's, because at that point there is no artisan — and if the application is rejected there never will be, while the tokens and the record of the rejection remain, under the vault's <span class="mono">identity</span> retention class.</p>
+</div>
+
+<!-- 03 -->
+<div class="sec" id="s03">
+<div class="snum">0 3</div>
+<h1>Applicants, and the verification gate</h1>
+<pre class="sql"><span class="cap">app.applicant — the two constraints that are the gate</span>  state                <span class="kw">text</span>     <span class="kw">COLLATE</span> <span class="cm">"C"</span> <span class="kw">NOT NULL DEFAULT</span> <span class="cm">'received'</span>,
+  visited_at           <span class="kw">timestamptz</span> <span class="kw">NULL</span>,
+  visited_by           <span class="kw">uuid</span>     <span class="kw">NULL</span>,
+  decided_at           <span class="kw">timestamptz</span> <span class="kw">NULL</span>,
+  decided_by           <span class="kw">uuid</span>     <span class="kw">NULL</span>,
+  &hellip;
+  <span class="cm">-- F-04/F-05: the visit is the gate. Approval without a recorded physical</span>
+  <span class="cm">-- visit is the one shortcut that would make the verification claim false.</span>
+  <span class="kw">CONSTRAINT</span> applicant_approved_was_visited <span class="kw">CHECK</span> (
+    state &lt;&gt; <span class="cm">'approved' OR</span> (visited_at <span class="kw">IS NOT NULL AND</span> visited_by <span class="kw">IS NOT NULL</span>)),
+  <span class="cm">-- D-18: nobody verifies their own intake. Two sets of eyes, enforced.</span>
+  <span class="kw">CONSTRAINT</span> applicant_reviewer_differs <span class="kw">CHECK</span> (
+    decided_by <span class="kw">IS NULL OR</span> visited_by <span class="kw">IS NULL OR</span> decided_by &lt;&gt; visited_by),
+  <span class="kw">CONSTRAINT</span> applicant_terminal_reason <span class="kw">CHECK</span> (
+    state <span class="kw">NOT IN</span> (<span class="cm">'rejected'</span>,<span class="cm">'withdrawn'</span>,<span class="cm">'duplicate'</span>)
+    <span class="kw">OR</span> state_reason_code <span class="kw">IS NOT NULL</span>)
+
+<span class="cm">-- One live application per phone: a person re-registering while queued should</span>
+<span class="cm">-- join the existing queue, not create a second visit.</span>
+<span class="kw">CREATE UNIQUE INDEX</span> applicant_one_live_uq <span class="kw">ON</span> app.applicant (phone_bidx_v1)
+  <span class="kw">WHERE</span> state <span class="kw">IN</span> (<span class="cm">'received'</span>,<span class="cm">'queued'</span>,<span class="cm">'visited'</span>);</pre>
+
+<p>The partial unique index matters operationally rather than cryptographically. An artisan on a weak connection who taps <i>register</i> twice, or who registers again three weeks later because nothing has happened, should not generate two visits to the same village for the same person — visits are the expensive resource in this business, and the queue is what makes them efficient. The index is partial so that a rejected applicant may reapply later, which they should be able to do.</p>
+
+<p class="small"><span class="mono">state_reason_code</span> is mandatory on rejection because F-04 says &ldquo;verified — or rejected with reason&rdquo;, and because a rejection with no recorded reason is one nobody can review, appeal or learn from. Verified: an approval with no visit is refused; the visitor cannot be the decider; a rejection with no reason is refused; re-registering while queued is refused.</p>
+
+<h2>T-05.11 · <span class="mono">kill_switch</span> — stopping F-05 without stopping F-04</h2>
+<p>Blueprint §21 names <span class="mono">artisan_self_registration</span> among its five standing kill-switches, and DM-00 2.5 §19 gives every switch one shape. This is that primitive, verbatim; only the switch&rsquo;s name, the seeding document and the service&rsquo;s role are this document&rsquo;s. <b>Where it is read:</b> SVC-02 calls <span class="mono">app.switch_engaged(&#x27;artisan_self_registration&#x27;)</span> before it writes an <span class="mono">applicant</span> whose <span class="mono">source</span> is <span class="mono">self_registration</span>, and refuses the registration when the switch is engaged. F-04&rsquo;s field intake, whose applicants arrive with a coordinator who has seen the work, does not read it. Engaging it is what an operator does when the online form is being abused — a run of fake applications from one district, a scraped phone list — and it stops new self-registrations without touching anyone already queued or the visits already planned. As with DM-14&rsquo;s switch, the database holds the switch and its rules; the read is the service&rsquo;s, at that one point.</p>
+<p>It is seeded <b>disengaged</b>, by <span class="mono">seed:DM-05</span>: DM-00 §19&rsquo;s standing table names no launch state for this switch, and F-05 is one of the two launch paths. A seed re-run never reopens a form a person has closed: <span class="mono">ON CONFLICT (switch_key) DO NOTHING</span>. A missing row reads engaged — a migration that did not run has stopped self-registration, not opened it.</p>
+<pre class="sql"><span class="cap">app.kill_switch — DM-00 2.5 §19's primitive, for artisan_self_registration</span><span class="cm">-- ---------- T-05.11  kill_switch ----------</span>
+<span class="cm">-- Revision 1.2. Blueprint §21's artisan_self_registration switch, DM-00 2.5</span>
+<span class="cm">-- §19's primitive verbatim. Engaged, F-05 stops: SVC-02 reads</span>
+<span class="cm">-- app.switch_engaged('artisan_self_registration') before it writes an</span>
+<span class="cm">-- applicant whose source is self_registration, and refuses the registration</span>
+<span class="cm">-- if it is engaged. F-04's field intake does not read it. Seeded disengaged:</span>
+<span class="cm">-- DM-00 §19 names no launch state for it, and F-05 is a launch flow.</span>
+CREATE TABLE app.kill_switch (
+  switch_key     <span class="kw">text</span>        <span class="kw">COLLATE</span> "C" <span class="kw">NOT NULL</span>,
+  is_engaged     <span class="kw">boolean</span>     <span class="kw">NOT NULL</span>,
+  engaged_reason <span class="kw">text</span>        <span class="kw">NULL</span>,
+  changed_by     <span class="kw">text</span>        <span class="kw">COLLATE</span> "C" <span class="kw">NOT NULL</span>,
+  changed_at     <span class="kw">timestamptz</span> <span class="kw">NOT NULL DEFAULT</span> clock_timestamp(),
+  <span class="kw">CONSTRAINT</span> kill_switch_pk PRIMARY KEY (switch_key),
+  <span class="cm">-- The service's own switches, by name; a new one is a migration.</span>
+  <span class="kw">CONSTRAINT</span> kill_switch_known <span class="kw">CHECK</span> (switch_key <span class="kw">IN</span> (<span class="cm">'artisan_self_registration'</span>)),
+  <span class="kw">CONSTRAINT</span> kill_switch_engaged_says_why
+    <span class="kw">CHECK</span> (<span class="kw">NOT</span> is_engaged <span class="kw">OR</span> length(btrim(engaged_reason)) &gt; 0),
+  <span class="kw">CONSTRAINT</span> kill_switch_engaged_reason_present
+    <span class="kw">CHECK</span> (<span class="kw">NOT</span> is_engaged <span class="kw">OR</span> engaged_reason <span class="kw">IS NOT NULL</span>),
+  <span class="kw">CONSTRAINT</span> kill_switch_disengaged_is_silent
+    <span class="kw">CHECK</span> (is_engaged <span class="kw">OR</span> engaged_reason <span class="kw">IS NULL</span>),
+  <span class="cm">-- A person (flags.edit, step-up) or the migration that seeded it.</span>
+  <span class="kw">CONSTRAINT</span> kill_switch_changer_format <span class="kw">CHECK</span> (changed_by
+    ~ <span class="cm">'^(user_[0-7][0-9A-HJKMNP-TV-Z]{25}|seed:DM-[0-9]{2})$'</span>)
+);
+
+<span class="cm">-- A change is a person's, and moves the clock; a seed never re-runs over one.</span>
+CREATE FUNCTION app.kill_switch_guard() RETURNS trigger LANGUAGE plpgsql AS $$
+BEGIN
+  IF NEW.switch_key IS DISTINCT FROM OLD.switch_key THEN
+    RAISE EXCEPTION <span class="cm">'KLK.SWITCH_RENAMED: %'</span>, OLD.switch_key;
+  END IF;
+  IF NEW.changed_by !~ <span class="cm">'^user_'</span> <span class="kw">OR</span> NEW.changed_at &lt;= OLD.changed_at THEN
+    RAISE EXCEPTION <span class="cm">'KLK.SWITCH_CHANGE_UNATTRIBUTED: %'</span>, OLD.switch_key;
+  END IF;
+  RETURN NEW;
+END $$;
+CREATE TRIGGER kill_switch_guard BEFORE UPDATE <span class="kw">ON</span> app.kill_switch
+  FOR EACH ROW EXECUTE FUNCTION app.kill_switch_guard();
+ALTER TABLE app.kill_switch ENABLE ALWAYS TRIGGER kill_switch_guard;
+
+INSERT INTO app.kill_switch (switch_key, is_engaged, engaged_reason, changed_by)
+VALUES (<span class="cm">'artisan_self_registration'</span>, false, <span class="kw">NULL</span>, <span class="cm">'seed:DM-05'</span>)
+<span class="kw">ON</span> CONFLICT (switch_key) DO NOTHING;
+
+<span class="cm">-- Fail closed: a switch with no row reads as engaged.</span>
+CREATE FUNCTION app.switch_engaged(k <span class="kw">text</span>) RETURNS <span class="kw">boolean</span>
+LANGUAGE sql STABLE AS $$
+  SELECT COALESCE((SELECT is_engaged FROM app.kill_switch
+                    <span class="kw">WHERE</span> switch_key = k), true)
+$$;
+
+<span class="cm">-- Flipped, never created or removed, by the service.</span>
+GRANT SELECT <span class="kw">ON</span> app.kill_switch TO kalakar_artisan_app;
+GRANT UPDATE (is_engaged, engaged_reason, changed_by, changed_at)
+  <span class="kw">ON</span> app.kill_switch TO kalakar_artisan_app;</pre>
+<p class="small">Verified: seeded disengaged by <span class="mono">seed:DM-05</span> (W01); a switch with no row reads engaged (W02); a person engages it with a reason (W03), and an engaged switch with no reason or a blank one is refused (W04, W05), as is a disengaged one that keeps its reason (W06); a change that names no person or does not move the clock is refused <span class="mono">KLK.SWITCH_CHANGE_UNATTRIBUTED</span> (W07, W08), and a changer that is no display ID by <span class="mono">kill_switch_changer_format</span> (W09); the service cannot add, remove or rename a switch (W10–W12), and the owner cannot rename one either (W13); an unknown switch is refused even to a migration (W14), as is a seed that names no document (W15); a seed re-run during an incident does not reopen self-registration (W16); a person disengages it and the service reads it open (W17); the guard holds in a replica-mode session (W18) and is <span class="mono">ENABLE ALWAYS</span>, with the service&rsquo;s grants exactly select and four columns of update (W19); and the table is the eleventh (W20).</p>
+</div>
+
+<!-- 04 -->
+<div class="sec" id="s04">
+<div class="snum">0 4</div>
+<h1>The artisan record</h1>
+<pre class="sql"><span class="cap">app.artisan — tokens, and the guarantee that outlives the applicant</span>  full_name_token      <span class="kw">text</span>     <span class="kw">COLLATE</span> <span class="cm">"C"</span> <span class="kw">NOT NULL</span>,   <span class="cm">-- DM-01</span>
+  phone_token          <span class="kw">text</span>     <span class="kw">COLLATE</span> <span class="cm">"C"</span> <span class="kw">NOT NULL</span>,
+  address_token        <span class="kw">text</span>     <span class="kw">COLLATE</span> <span class="cm">"C"</span> <span class="kw">NULL</span>,
+  bank_account_token   <span class="kw">text</span>     <span class="kw">COLLATE</span> <span class="cm">"C"</span> <span class="kw">NULL</span>,
+  upi_vpa_token        <span class="kw">text</span>     <span class="kw">COLLATE</span> <span class="cm">"C"</span> <span class="kw">NULL</span>,
+  govt_registration_token <span class="kw">text</span>  <span class="kw">COLLATE</span> <span class="cm">"C"</span> <span class="kw">NULL</span>,
+  verified_by          <span class="kw">uuid</span>     <span class="kw">NOT NULL</span>,
+  intake_by            <span class="kw">uuid</span>     <span class="kw">NOT NULL</span>,
+  &hellip;
+  <span class="cm">-- D-18: two sets of eyes on every artisan that EXISTS, not merely on the</span>
+  <span class="cm">-- application. Copied onto this row so the guarantee survives an applicant</span>
+  <span class="cm">-- record that a retention sweep later shreds.</span>
+  <span class="kw">CONSTRAINT</span> artisan_verifier_differs <span class="kw">CHECK</span> (verified_by &lt;&gt; intake_by),
+  <span class="cm">-- A payout needs somewhere to send money.</span>
+  <span class="kw">CONSTRAINT</span> artisan_payable_if_commission_capable <span class="kw">CHECK</span> (
+    <span class="kw">NOT</span> commission_capable
+    <span class="kw">OR</span> bank_account_token <span class="kw">IS NOT NULL OR</span> upi_vpa_token <span class="kw">IS NOT NULL</span>)</pre>
+
+<div class="rulebox"><div class="bt">Why the two-eyes guarantee is duplicated onto the artisan row</div><span class="mono">applicant_id</span> is nullable here, and that is not laxity. A field-verified intake (F-04) may create the artisan directly without ever having created an applicant row, and — more importantly — the applicant record is subject to the vault's <span class="mono">identity</span> retention class and may eventually be shredded or deleted while the artisan record persists for as long as the commercial relationship does. If the only evidence of two-person verification lived on the applicant, that evidence would evaporate on exactly the timescale over which somebody might want to check it. Copying <span class="mono">intake_by</span> and <span class="mono">verified_by</span> onto the artisan makes the guarantee a property of the row that matters, permanently, and the <span class="mono">CHECK</span> means an artisan whose two names are the same cannot be written at all. Verified: an artisan verified by their own intake worker is refused.</div>
+
+<p><span class="mono">commission_capable</span> gates made-to-order work (D-26's ~20% path), and the constraint ties it to having somewhere to send money. Requiring bank details at creation would be wrong — a field intake records them after the visit, sometimes days later once a passbook is located — but allowing a commission to be accepted from someone with no payout route would produce a completed piece and an unpayable artisan.</p>
+<p class="small">Every personal value is a vault token whose format is checked here, so a token that arrived from the wrong service or was truncated in a migration fails at the write. The government registration is tokenised too, because an artisan's registration number identifies them in public records and is not a business fact about the platform.</p>
+</div>
+
+<!-- 05 -->
+<div class="sec" id="s05">
+<div class="snum">0 5</div>
+<h1>Geolocation, and the privacy toggle</h1>
+<p class="lede">Blueprint §10 lists &ldquo;geolocation with privacy toggle&rdquo; in one phrase. It deserves a section because a maker's home coordinates are among the most consequential data the platform holds, and because the obvious implementation of a toggle leaves the data behind.</p>
+
+<pre class="sql"><span class="cap">app.artisan — integer microdegrees, and a precision that means something</span>  latitude_e6          <span class="kw">integer</span>  <span class="kw">NULL</span>,
+  longitude_e6         <span class="kw">integer</span>  <span class="kw">NULL</span>,
+  geo_precision        <span class="kw">text</span>     <span class="kw">COLLATE</span> <span class="cm">"C"</span> <span class="kw">NOT NULL DEFAULT</span> <span class="cm">'village'</span>,
+  &hellip;
+  <span class="kw">CONSTRAINT</span> artisan_geo_precision <span class="kw">CHECK</span> (
+    geo_precision <span class="kw">IN</span> (<span class="cm">'exact'</span>,<span class="cm">'village'</span>,<span class="cm">'cluster'</span>,<span class="cm">'withheld'</span>)),
+  <span class="kw">CONSTRAINT</span> artisan_geo_pair <span class="kw">CHECK</span> (
+    (latitude_e6 <span class="kw">IS NULL</span>) = (longitude_e6 <span class="kw">IS NULL</span>)),
+  <span class="cm">-- A toggle that hides coordinates while keeping them is not a privacy</span>
+  <span class="cm">-- control; it is a rendering preference over retained personal data.</span>
+  <span class="kw">CONSTRAINT</span> artisan_geo_withheld_is_empty <span class="kw">CHECK</span> (
+    geo_precision &lt;&gt; <span class="cm">'withheld' OR</span> latitude_e6 <span class="kw">IS NULL</span>),
+  <span class="kw">CONSTRAINT</span> artisan_lat_range <span class="kw">CHECK</span> (
+    latitude_e6 <span class="kw">IS NULL OR</span> latitude_e6 <span class="kw">BETWEEN</span> -90000000 <span class="kw">AND</span> 90000000)</pre>
+
+<div class="rulebox"><div class="bt">The toggle deletes; it does not hide</div>The usual implementation of a privacy toggle is a boolean that the rendering layer consults. It is worse than useless here. The coordinates remain in the database, in backups, in analytics extracts and in whatever CSV somebody exported last quarter — so the artisan who asked not to have their home located is located in every one of those, and the only thing that changed is one page. <span class="mono">artisan_geo_withheld_is_empty</span> makes the schema refuse that arrangement: setting precision to <span class="mono">withheld</span> while retaining coordinates is a rejected write, so the only way to honour the request is to clear the values. Verified both ways — withholding while keeping the coordinates is refused; withholding and clearing them is accepted.<br><br>The four precision levels exist because the honest answer is usually not binary. <span class="mono">exact</span> is a home, and few artisans should ever be at it. <span class="mono">village</span> is the default and is what the provenance page shows. <span class="mono">cluster</span> is for a maker who does not want their village named — a real request in small communities. <span class="mono">withheld</span> is nothing at all.</div>
+
+<p class="small">Microdegrees as integers rather than floating-point coordinates applies D-07's discipline to geography: <span class="mono">32100000</span> is 32.1°N exactly, forever, and cannot drift by a rounding error into a neighbouring field. It also makes the range check meaningful — a latitude of 99° is refused, which catches the commonest data-entry error of all, longitude and latitude swapped.</p>
+</div>
+
+<!-- 06 -->
+<div class="sec" id="s06">
+<div class="snum">0 6</div>
+<h1>Clusters and crafts</h1>
+<pre class="sql"><span class="cap">app.cluster — D-27's weekly batch, as a column</span>  batch_weekday        <span class="kw">integer</span>  <span class="kw">NOT NULL</span>,
+  <span class="cm">-- D-27: a weekly batch per cluster. ISO weekday, so 2 is Tuesday and</span>
+  <span class="cm">-- "Kullu leaves Tuesday" is a value rather than a comment in a scheduler.</span>
+  <span class="kw">CONSTRAINT</span> cluster_batch_weekday <span class="kw">CHECK</span> (batch_weekday <span class="kw">BETWEEN</span> 1 <span class="kw">AND</span> 7)</pre>
+<p>The batch weekday lives here rather than in DM-08's logistics service because it is a property of the cluster's working rhythm — market day, the bus that runs, when the coordinator visits — and DM-08 consumes it to build calendars. F-02's honest seven-day promise depends on this number being right, so it belongs where the person who knows the village records it.</p>
+
+<pre class="sql"><span class="cap">app.artisan_craft — one primary, enforced</span><span class="kw">CREATE UNIQUE INDEX</span> artisan_craft_one_primary_uq <span class="kw">ON</span> app.artisan_craft (artisan_id)
+  <span class="kw">WHERE</span> is_primary;</pre>
+<p>An artisan may practise several crafts and exactly one is primary — it drives the default QC checklist, the pricing band and how they are described on a listing. A partial unique index makes &ldquo;primary&rdquo; mean something; without it the flag is advisory and the application picks whichever row it read first. Verified: a second primary craft is refused; a secondary is accepted.</p>
+<p class="small"><span class="mono">craft_ref</span> is a cross-service reference into DM-10's craft taxonomy with no foreign key, per D-02 and DM-00 §09. The taxonomy follows this document in the order because craft identifiers are pinned by QC checklists and pricing bands, which are specified after the entities that use them.</p>
+
+<h2>When DM-10 retires a craft</h2>
+<p>DM-10 retires a craft by merging it into a survivor or splitting it into new crafts, and publishes <span class="mono">CraftMerged</span> or <span class="mono">CraftSplit</span>; the retired ID stays resolvable forever through DM-10's alias, and is never reissued. Revision 1.0 left open what that means here (its open item 1). DM-10 §07 settled the direction and <b>revision 1.1 builds it</b>. The rate history keyed by the retired craft is evidence behind payouts already made, so it is untouched — it keeps the ID it was agreed under, as provenance does. A rate for future pieces under a successor is agreed through §07's ordinary path, by the people who agree rates, and is never migrated by a consumer: D-35's &ldquo;never merged automatically&rdquo; applied to money, because a merge says two crafts are one in the taxonomy and says nothing about what one maker is paid for either.</p>
+<p>What this service must add is that a craft which no longer exists cannot take a new rate. The consumer of the two events records the retirement on every artisan's tie to the craft, naming the event that carried it; a tie that records a retirement cannot have it removed; and §07's guard refuses a rate on it.</p>
+<div class="keep"><pre class="sql"><span class="cap">app.artisan_craft — revision 1.1, a retirement recorded and final</span><span class="cm">-- Revision 1.1. DM-10 §07: when a craft is merged or split, the rate history</span>
+<span class="cm">-- keyed by it is evidence and is untouched, and a rate under a successor is</span>
+<span class="cm">-- agreed through the ordinary path, never migrated. The consumer of CraftMerged</span>
+<span class="cm">-- and CraftSplit records the retirement on every artisan's tie to the craft,</span>
+<span class="cm">-- naming the event; added last so the column order of revision 1.0 is</span>
+<span class="cm">-- unchanged. Two one-directional rules, never one biconditional (DM-08).</span>
+ALTER TABLE app.artisan_craft
+  ADD COLUMN craft_retired_at       <span class="kw">timestamptz</span> <span class="kw">NULL</span>,
+  ADD COLUMN craft_retired_event_id <span class="kw">uuid</span>        <span class="kw">NULL</span>,
+  ADD <span class="kw">CONSTRAINT</span> artisan_craft_retired_has_event <span class="kw">CHECK</span> (
+    craft_retired_at <span class="kw">IS NULL OR</span> craft_retired_event_id <span class="kw">IS NOT NULL</span>),
+  ADD <span class="kw">CONSTRAINT</span> artisan_craft_event_has_retired <span class="kw">CHECK</span> (
+    craft_retired_event_id <span class="kw">IS NULL OR</span> craft_retired_at <span class="kw">IS NOT NULL</span>);
+
+<span class="cm">-- A retired craft is never active again (DM-10 §06), so neither is the tie.</span>
+CREATE FUNCTION app.keep_craft_retirement() RETURNS trigger
+LANGUAGE plpgsql AS $$
+BEGIN
+  IF OLD.craft_retired_at <span class="kw">IS NOT NULL</span>
+     <span class="kw">AND</span> (NEW.craft_retired_at IS DISTINCT FROM OLD.craft_retired_at
+          <span class="kw">OR</span> NEW.craft_retired_event_id IS DISTINCT FROM OLD.craft_retired_event_id)
+  THEN
+    RAISE EXCEPTION <span class="cm">'KLK.CRAFT_RETIREMENT_FINAL: craft % was retired by event %'</span>,
+      OLD.craft_ref, OLD.craft_retired_event_id USING ERRCODE = <span class="cm">'check_violation'</span>;
+  END IF;
+  RETURN NEW;
+END $$;
+CREATE TRIGGER artisan_craft_retirement_final BEFORE UPDATE <span class="kw">ON</span> app.artisan_craft
+  FOR EACH ROW EXECUTE FUNCTION app.keep_craft_retirement();
+ALTER TABLE app.artisan_craft ENABLE ALWAYS TRIGGER artisan_craft_retirement_final;</pre></div>
+<p class="small">The pair is two one-directional rules, never one biconditional (DM-08's lesson): a retirement with no event (R14) and an event with no retirement (R15) are each refused by the rule whose question it is. The consumer records it (R16); undoing it raises <span class="mono">KLK.CRAFT_RETIREMENT_FINAL</span> (R18), because DM-10 never revives a retired craft. A retired craft may remain an artisan's primary until a person moves the primary to a successor — choosing which child of a split a maker's main work belongs to is a judgement, not an event's side effect.</p>
+</div>
+
+<!-- 07 -->
+<div class="sec" id="s07">
+<div class="snum">0 7</div>
+<h1>Payout rates, and the dual-controlled decrease</h1>
+<p class="lede">This is the table the whole series has been building toward: DM-00 §11's Shape A and blueprint §13's dual-control list meet here for the first time. It is also the table where a bug takes money from someone who cannot easily notice.</p>
+
+<pre class="sql"><span class="cap">app.payout_rate — Shape A, hash-partitioned on the artisan</span>  rate_seq             <span class="kw">integer</span>  <span class="kw">NOT NULL</span>,
+  rate_minor           <span class="kw">bigint</span>   <span class="kw">NOT NULL</span>,
+  trader_benchmark_minor <span class="kw">bigint</span> <span class="kw">NULL</span>,
+  change_kind          <span class="kw">text</span>     <span class="kw">COLLATE</span> <span class="cm">"C"</span> <span class="kw">NOT NULL</span>,
+  agreed_by            <span class="kw">uuid</span>     <span class="kw">NOT NULL</span>,
+  approved_by          <span class="kw">uuid</span>     <span class="kw">NULL</span>,
+  prev_row_hash        <span class="kw">bytea</span>    <span class="kw">NULL</span>,
+  row_hash             <span class="kw">bytea</span>    <span class="kw">NOT NULL</span>,
+  &hellip;
+  <span class="kw">CONSTRAINT</span> payout_rate_chain_uq <span class="kw">UNIQUE</span> (artisan_id, craft_ref, rate_seq),
+  <span class="cm">-- Blueprint §10: rates in rupees, never percentages. §15: whole rupees.</span>
+  <span class="kw">CONSTRAINT</span> payout_rate_whole_rupees <span class="kw">CHECK</span> (rate_minor % 100 = 0),
+  <span class="cm">-- Blueprint §13: reducing an agreed payout rate is DUAL CONTROL.</span>
+  <span class="kw">CONSTRAINT</span> payout_rate_decrease_is_dual_controlled <span class="kw">CHECK</span> (
+    change_kind &lt;&gt; <span class="cm">'decrease'</span>
+    <span class="kw">OR</span> (approved_by <span class="kw">IS NOT NULL AND</span> approved_by &lt;&gt; agreed_by
+        <span class="kw">AND</span> change_reason_code <span class="kw">IS NOT NULL</span>))
+) <span class="kw">PARTITION BY HASH</span> (artisan_id);</pre>
+
+<div class="rulebox"><div class="bt">The asymmetry is the design — an increase needs nobody's approval</div>Dual control is expensive: it needs a second person available, it slows a coordinator standing in a courtyard, and every unnecessary approval trains people to approve without reading. So it is applied in exactly one direction. A <b>decrease</b> requires a second approver and a reason code, because it takes money from a maker who agreed to something else and who may not be in a position to argue. An <b>increase</b> requires neither — nobody is harmed by being paid more, and putting friction on a rate rise is how rate rises stop happening. The constraint encodes the asymmetry directly, and it is enforced on the row rather than in the console, so a bulk import, a data-fix script and an admin screen all obey it identically. Verified across four assertions: a decrease with no approver is refused; a self-approved decrease is refused; a decrease approved by a second person but with no reason is refused; a decrease with a distinct approver and a reason is accepted.</div>
+
+<h2>Why the history is append-only</h2>
+<p>Blueprint §10 says &ldquo;agreed payout rates with immutable change history&rdquo;. An <span class="mono">UPDATE</span>-able rate column would satisfy the first half and destroy the second, and the loss is not abstract: DM-03 §06's <span class="mono">payout_line</span> records <span class="mono">rate_version_ref</span> so that an earnings statement can show what was agreed at the time each piece was paid. If the rate row could be edited, that reference would resolve to whatever the rate is now, and a rate reduced in October would appear to have applied to a piece paid in August. Append-only, hash-chained per <span class="mono">(artisan, craft)</span>, means the payout points at a row that cannot change.</p>
+<p class="small"><span class="mono">trader_benchmark_minor</span> is carried on the rate rather than on the artisan because it is the comparison that justifies the rate — F-04 records the trader price on the visit, and it drives payout, shop price and margin together. Keeping them on one row means the answer to &ldquo;what was this maker getting before us?&rdquo; is preserved beside the rate it justified, at the moment it was agreed. Verified: a sub-rupee rate is refused; a second row calling itself <span class="mono">initial</span> is refused; a historical rate cannot be edited or deleted, including through a partition.</p>
+
+<h2>No new rate on a retired craft</h2>
+<div class="keep"><pre class="sql"><span class="cap">app.payout_rate — revision 1.1, the guard</span><span class="cm">-- Revision 1.1: no new rate on a craft this artisan's tie records as retired.</span>
+<span class="cm">-- Declines when there is no tie or the tie is live: those are not its question.</span>
+CREATE FUNCTION app.refuse_rate_on_retired_craft() RETURNS trigger
+LANGUAGE plpgsql AS $$
+BEGIN
+  IF EXISTS (SELECT 1 FROM app.artisan_craft ac
+              <span class="kw">WHERE</span> ac.artisan_id = NEW.artisan_id <span class="kw">AND</span> ac.craft_ref = NEW.craft_ref
+                <span class="kw">AND</span> ac.craft_retired_at <span class="kw">IS NOT NULL</span>) THEN
+    RAISE EXCEPTION <span class="cm">'KLK.RATE_ON_RETIRED_CRAFT: craft % is retired; agree a rate '</span>
+      <span class="cm">'under its successor'</span>, NEW.craft_ref USING ERRCODE = <span class="cm">'check_violation'</span>;
+  END IF;
+  RETURN NEW;
+END $$;
+CREATE TRIGGER payout_rate_craft_live BEFORE INSERT <span class="kw">ON</span> app.payout_rate
+  FOR EACH ROW EXECUTE FUNCTION app.refuse_rate_on_retired_craft();
+ALTER TABLE app.payout_rate ENABLE ALWAYS TRIGGER payout_rate_craft_live;</pre></div>
+<p class="small">A <span class="mono">CHECK</span> cannot read another table, so this is a row trigger, cloned by PostgreSQL to all sixteen partitions and enabled always on every one (R26). It refuses with <span class="mono">KLK.RATE_ON_RETIRED_CRAFT</span> (R17, and as the application role R23), and it <b>declines</b> every row whose tie is live or absent, so it never answers a question the rate's own <span class="mono">CHECK</span>s exist for — DM-07's lesson that a narrower rule must not shadow the ones beside it. A first rate under the successor is accepted (R19). It is the one write path that adds a rate; a backfill that bypassed it would have to disable an <span class="mono">ENABLE ALWAYS</span> trigger, which is a DDL statement a review sees.</p>
+
+<h2>Partition names a developer can read</h2>
+<p style="text-align:left">Declaring the primary key, the chain's <span class="mono">UNIQUE</span> and an index on the parent does not name the sixteen partitions' copies of them. PostgreSQL creates each copy and names it itself — <span class="mono">payout_rate_p07_pkey</span>, <span class="mono">payout_rate_p07_artisan_id_craft_ref_rate_seq_key</span> — and that is the name in the error, because that is the relation the row landed in. Revision 1.0 shipped forty-eight such names; DM-00 §04 forbids them. Revision 1.1 runs DM-00 §11's block after the last parent index exists: each copy becomes the partition's name plus the parent index's suffix, so a second rate at one sequence now names <span class="mono">payout_rate_p<i>NN</i>_chain_uq</span> (R20). Renaming an index renames the constraint it backs.</p>
+<div class="keep"><pre class="sql"><span class="cap">The naming block — DM-00 §11, for the rate history</span><span class="cm">-- ---------- partition names (DM-00 §11) ----------</span>
+<span class="cm">-- Revision 1.1. PostgreSQL names each partition's copy of a parent index</span>
+<span class="cm">-- itself (payout_rate_p00_pkey, ..._artisan_id_craft_ref_rate_seq_key), so the</span>
+<span class="cm">-- error a developer meets names nothing this document declares. Each copy</span>
+<span class="cm">-- becomes &lt;partition&gt;&lt;the parent index's own suffix&gt;: payout_rate_p00_pk,</span>
+<span class="cm">-- payout_rate_p00_chain_uq. Renaming an index renames the constraint it backs.</span>
+DO $nm$ DECLARE p record; BEGIN
+  FOR p <span class="kw">IN</span>
+    SELECT ci.relname AS child_index, cp.relname AS parent_index,
+           ct.relname AS child_table, pt.relname AS parent_table
+      FROM pg_inherits ix
+      JOIN pg_class ci <span class="kw">ON</span> ci.oid = ix.inhrelid
+      JOIN pg_class cp <span class="kw">ON</span> cp.oid = ix.inhparent
+      JOIN pg_index i  <span class="kw">ON</span> i.indexrelid = ci.oid
+      JOIN pg_class ct <span class="kw">ON</span> ct.oid = i.indrelid
+      JOIN pg_index pi <span class="kw">ON</span> pi.indexrelid = cp.oid
+      JOIN pg_class pt <span class="kw">ON</span> pt.oid = pi.indrelid
+     <span class="kw">WHERE</span> cp.relnamespace = <span class="cm">'app'</span>::regnamespace
+       <span class="kw">AND</span> pt.relname <span class="kw">IN</span> (<span class="cm">'payout_rate'</span>)
+  LOOP
+    IF left(p.parent_index, length(p.parent_table) + 1)
+       &lt;&gt; p.parent_table || <span class="cm">'_'</span> THEN
+      RAISE EXCEPTION <span class="cm">'index % is not named for its table'</span>, p.parent_index;
+    END IF;
+    EXECUTE format(<span class="cm">'ALTER INDEX app.%I RENAME TO %I'</span>, p.child_index,
+      p.child_table || substr(p.parent_index, length(p.parent_table) + 1));
+  END LOOP;
+END $nm$;</pre></div>
+</div>
+
+<!-- 08 -->
+<div class="sec" id="s08">
+<div class="snum">0 8</div>
+<h1>Agreements</h1>
+<pre class="sql"><span class="cap">app.agreement — the constraint about how it was signed</span>  signed_form          <span class="kw">text</span>     <span class="kw">COLLATE</span> <span class="cm">"C"</span> <span class="kw">NOT NULL</span>,
+  witnessed_by         <span class="kw">uuid</span>     <span class="kw">NULL</span>,
+  explained_verbally   <span class="kw">boolean</span>  <span class="kw">NOT NULL</span>,
+  copies_left_with_artisan <span class="kw">integer</span> <span class="kw">NOT NULL DEFAULT</span> 1,
+  &hellip;
+  <span class="cm">-- Blueprint §10: Hindi, explained verbally, two copies. A paper agreement</span>
+  <span class="cm">-- signed by someone who may not read fluently, with no witness and no verbal</span>
+  <span class="cm">-- explanation recorded, is not informed consent to a commercial term.</span>
+  <span class="kw">CONSTRAINT</span> agreement_paper_needs_witness <span class="kw">CHECK</span> (
+    signed_form &lt;&gt; <span class="cm">'paper' OR</span> (witnessed_by <span class="kw">IS NOT NULL AND</span> explained_verbally))
+
+<span class="kw">CREATE UNIQUE INDEX</span> agreement_one_active_uq <span class="kw">ON</span> app.agreement (artisan_id)
+  <span class="kw">WHERE</span> status = <span class="cm">'active'</span>;</pre>
+<p>The witness requirement is the same species of constraint as DM-01 §08's evidence requirement on paper consent, and it exists for the same reason: a signature collected in a village from someone whose literacy the platform has explicitly designed around is only meaningful if somebody explained what was being signed and can say so. Making it a constraint rather than a field-guide instruction means an agreement recorded without those facts does not exist.</p>
+<p class="small">Four locales are permitted rather than two, because the clusters will not all be Hindi-speaking and an agreement in a language the signatory does not read is the failure this constraint exists to prevent. <span class="mono">document_hash</span> pins the exact rendered PDF, so a template edited later cannot silently change what an artisan is held to. Verified: an unwitnessed paper agreement is refused; a witnessed and explained one is accepted; a second active agreement is refused.</p>
+</div>
+
+<!-- 09 -->
+<div class="sec" id="s09">
+<div class="snum">0 9</div>
+<h1>Reliability</h1>
+<pre class="sql"><span class="cap">app.reliability_metric</span>  on_time_rate_bp      <span class="kw">integer</span>  <span class="kw">NOT NULL</span>,
+  qc_pass_rate_bp      <span class="kw">integer</span>  <span class="kw">NOT NULL</span>,
+  response_latency_hours <span class="kw">numeric</span>(6,2) <span class="kw">NULL</span>,
+  pieces_in_window     <span class="kw">integer</span>  <span class="kw">NOT NULL</span>,
+  reliability_score_bp <span class="kw">integer</span>  <span class="kw">NOT NULL</span>,
+  &hellip;
+  <span class="cm">-- A score computed from no pieces is noise presented as judgement, and it</span>
+  <span class="cm">-- would rank a new artisan below one with a genuine record.</span>
+  <span class="kw">CONSTRAINT</span> reliability_metric_needs_evidence <span class="kw">CHECK</span> (
+    pieces_in_window &gt; 0 <span class="kw">OR</span> reliability_score_bp = 0)</pre>
+<p>Blueprint §10 derives reliability from on-time rate, QC pass rate and response latency. All three are stored alongside the composite so the weighting can change without losing the inputs — a score whose components were not kept is a number nobody can re-derive or argue with.</p>
+<div class="rulebox"><div class="bt">A score with no evidence behind it is worse than no score</div>The constraint above looks pedantic and is the one that protects new artisans. A reliability score computed over a window containing zero pieces is arithmetically undefined, and every implementation resolves it silently — usually to zero, occasionally to 100%. Zero ranks a maker who has done nothing wrong below one with a genuine poor record; 100% does the opposite and is worse, because it puts an unproven maker at the front of a promise engine. Forcing the two to move together means a zero score is explicitly &ldquo;no evidence&rdquo; and any consumer of this table can tell the difference. What the platform does with a no-evidence artisan — a starting allocation, a shorter promise, a manual review — is a policy decision that DM-08's promise engine makes, and it can only make it if this table tells the truth.</div>
+<p class="small">Rates in basis points, consistent with the rest of the series. Verified: a score from zero pieces is refused; a score backed by fourteen pieces is accepted; an on-time rate above 100% is refused.</p>
+</div>
+
+<!-- 10 -->
+<div class="sec" id="s10">
+<div class="snum">1 0</div>
+<h1>The consented public projection</h1>
+<p class="lede">DM-00 §14 fixes the pattern: the columns a maker has consented to show are stored un-tokenised, because they are legitimately public, and nulled when consent is withdrawn. Three columns here, and one table that mirrors the vault.</p>
+<pre class="sql"><span class="cap">Not tokenised — and that is the point</span>  public_display_name  <span class="kw">text</span>     <span class="kw">NULL</span>,   <span class="cm">-- consented; rendered on the provenance page</span>
+  public_village       <span class="kw">text</span>     <span class="kw">NULL</span>,
+  public_story         <span class="kw">text</span>     <span class="kw">NULL</span>,
+
+<span class="kw">CREATE INDEX</span> artisan_public_ix <span class="kw">ON</span> app.artisan (cluster_id)
+  <span class="kw">WHERE</span> public_display_name <span class="kw">IS NOT NULL AND</span> status = <span class="cm">'active'</span>;</pre>
+<p>Tokenising these would mean a detokenisation call on every listing render and every provenance page — the highest-volume read path in the platform — for data the artisan has explicitly agreed to publish. DM-01 §01 names this as one of the two structural mitigations that keep the vault's latency cost bounded, and this is where it is instantiated.</p>
+<p>The public name is separate from <span class="mono">full_name_token</span> rather than derived from it, because they are genuinely different: a maker may publish as &ldquo;Devi&rdquo; while their legal name on a bank account and an invoice is longer. Conflating them would either publish a legal name or make the invoice wrong.</p>
+
+<pre class="sql"><span class="cap">app.consent_reference — a projection, not a second source of truth</span>  purpose_code         <span class="kw">text</span>     <span class="kw">COLLATE</span> <span class="cm">"C"</span> <span class="kw">NOT NULL</span>,
+  decision             <span class="kw">text</span>     <span class="kw">COLLATE</span> <span class="cm">"C"</span> <span class="kw">NOT NULL</span>,
+  notice_version       <span class="kw">integer</span>  <span class="kw">NOT NULL</span>,
+  vault_consent_seq    <span class="kw">integer</span>  <span class="kw">NOT NULL</span>,
+  <span class="kw">CONSTRAINT</span> consent_reference_purpose <span class="kw">CHECK</span> (
+    purpose_code <span class="kw">IN</span> (<span class="cm">'platform_display'</span>,<span class="cm">'press'</span>,<span class="cm">'likeness'</span>))</pre>
+<p class="small">SVC-20 owns consent; this is a read model updated on <span class="mono">ConsentRecorded</span> and <span class="mono">ConsentWithdrawn</span>. <span class="mono">vault_consent_seq</span> is carried so a stale projection is detectable — a sequence lower than the vault's means an event was missed, which is a reconciliation job rather than a mystery. On withdrawal of <span class="mono">platform_display</span> the three public columns are nulled in the same transaction that records the withdrawal, and the provenance page renders DM-01 §02's withheld state: <i>maker identity withheld at the artisan's request</i>. The piece, its provenance chain and the order all survive; only the person disappears.</p>
+</div>
+
+<!-- 11 -->
+<div class="sec" id="s11">
+<div class="snum">1 1</div>
+<h1>Events published, and the outbox</h1>
+<table class="t">
+<tr><th style="width:36mm">Event</th><th style="width:32mm">Consumers</th><th>Payload</th></tr>
+<tr><td class="k">ArtisanVerified</td><td>SVC-01 Identity, SVC-03 Piece, SVC-11 Batch</td><td>Artisan reference, cluster, primary craft. Identity grants the <span class="mono">ARTISAN</span> role on this event and not before (§02).</td></tr>
+<tr><td class="k">ArtisanStatusChanged</td><td>SVC-03, SVC-11 Batch, SVC-15</td><td>Status and reason. A paused artisan's pieces stop being offered; a suspended one's stop being listed.</td></tr>
+<tr><td class="k">PayoutRateChanged</td><td>SVC-13 Ledger</td><td>New rate, change kind, the rate version reference. <b>Carries the approver on a decrease</b>, so the audit trail records the dual control without a second lookup.</td></tr>
+<tr><td class="k">AgreementSigned</td><td>None named</td><td>Version and document hash. Not the document.</td></tr>
+<tr><td class="k">PublicProfileChanged</td><td>SVC-05 Catalogue, SVC-04 Provenance, SVC-06 Search</td><td>The consented fields, or their absence. This is how a withdrawal reaches the provenance page.</td></tr>
+<tr><td class="k">ReliabilityRecomputed</td><td>SVC-11, SVC-08 Availability, SVC-16 Analytics</td><td>Score and the piece count behind it, so a consumer can apply its own no-evidence policy (§09).</td></tr>
+</table>
+<p class="small">No event carries a name, a phone number, an address, a bank account or a coordinate. The consented public fields travel on <span class="mono">PublicProfileChanged</span> and nowhere else, which is correct — they are public by the artisan's own decision — but they are still omitted from every other event so that a consumer cannot come to depend on them arriving with something unrelated.</p>
+<p class="small"><b>Revision 1.1 — the consumer list DM-18 settled.</b> SVC-18 is named on none: every service writes its own <span class="mono">AuditRecorded</span> (DM-17 §03), so an audit record is the producer's own statement, not a projection of its domain events. SVC-11 batches only verified makers (DM-08); SVC-08 reads reliability into availability confidence (DM-11) and SVC-16 into its metrics (DM-17); Search indexes the consented profile (DM-15). &ldquo;The promise engine&rdquo; is removed: ENG-04 reads what it needs at computation rather than mirroring it (DM-18 §09). All six are keyed by the maker's display ID, so one maker's events share a partition and arrive in the order written.</p>
+<div class="keep"><pre class="sql"><span class="cap">app.outbox — revision 1.1, the audit exception and the key</span>CREATE TABLE app.outbox (
+  outbox_id            <span class="kw">bigint</span>   GENERATED ALWAYS AS IDENTITY,
+  aggregate_type       <span class="kw">text</span>     <span class="kw">COLLATE</span> <span class="cm">"C"</span> <span class="kw">NOT NULL</span>,
+  aggregate_id         <span class="kw">text</span>     <span class="kw">COLLATE</span> <span class="cm">"C"</span> <span class="kw">NOT NULL</span>,
+  event_id             <span class="kw">uuid</span>     <span class="kw">NOT NULL</span>,
+  event_type           <span class="kw">text</span>     <span class="kw">COLLATE</span> <span class="cm">"C"</span> <span class="kw">NOT NULL</span>,
+  topic                <span class="kw">text</span>     <span class="kw">COLLATE</span> <span class="cm">"C"</span> <span class="kw">NOT NULL</span>,
+  envelope             jsonb    <span class="kw">NOT NULL</span>,
+  status               <span class="kw">text</span>     <span class="kw">COLLATE</span> <span class="cm">"C"</span> <span class="kw">NOT NULL DEFAULT</span> <span class="cm">'unsent'</span>,
+  attempt_count        <span class="kw">integer</span>  <span class="kw">NOT NULL DEFAULT</span> 0,
+  last_error           <span class="kw">text</span>     <span class="kw">NULL</span>,
+  created_at           <span class="kw">timestamptz</span> <span class="kw">NOT NULL DEFAULT</span> clock_timestamp(),
+  sent_at              <span class="kw">timestamptz</span> <span class="kw">NULL</span>,
+  <span class="kw">CONSTRAINT</span> outbox_pk PRIMARY KEY (outbox_id),
+  <span class="kw">CONSTRAINT</span> outbox_event_uq <span class="kw">UNIQUE</span> (event_id),
+  <span class="kw">CONSTRAINT</span> outbox_status <span class="kw">CHECK</span> (status <span class="kw">IN</span> (<span class="cm">'unsent'</span>,<span class="cm">'sent'</span>,<span class="cm">'failed'</span>)),
+  <span class="cm">-- Its own topic, and the audit topic for AuditRecorded alone (DM-00 2.2</span>
+  <span class="cm">-- §15): the closed rule refused the one event every service must write.</span>
+  <span class="kw">CONSTRAINT</span> outbox_topic <span class="kw">CHECK</span> (
+    topic = <span class="cm">'kalakar.supply.artisan.v1'</span>
+    <span class="kw">OR</span> (topic = <span class="cm">'kalakar.platform.audit.v1'</span>
+        <span class="kw">AND</span> event_type = <span class="cm">'AuditRecorded'</span> <span class="kw">AND</span> aggregate_type = <span class="cm">'audit_record'</span>
+        <span class="kw">AND</span> aggregate_id ~ <span class="cm">'^audit_[0-7][0-9A-HJKMNP-TV-Z]{25}$'</span>)),
+  <span class="kw">CONSTRAINT</span> outbox_event_type <span class="kw">CHECK</span> (
+    topic &lt;&gt; <span class="cm">'kalakar.supply.artisan.v1'</span> <span class="kw">OR</span> event_type <span class="kw">IN</span> (
+    <span class="cm">'ArtisanVerified'</span>,<span class="cm">'ArtisanStatusChanged'</span>,<span class="cm">'PayoutRateChanged'</span>,
+    <span class="cm">'AgreementSigned'</span>,<span class="cm">'PublicProfileChanged'</span>,<span class="cm">'ReliabilityRecomputed'</span>)),
+  <span class="cm">-- Revision 1.1: the six are keyed by the artisan's display ID (DM-18 §13),</span>
+  <span class="cm">-- so one maker's events are one partition and arrive in the order written.</span>
+  <span class="kw">CONSTRAINT</span> outbox_key_form <span class="kw">CHECK</span> (
+    event_type <span class="kw">NOT IN</span> (<span class="cm">'ArtisanVerified'</span>,<span class="cm">'ArtisanStatusChanged'</span>,
+      <span class="cm">'PayoutRateChanged'</span>,<span class="cm">'AgreementSigned'</span>,<span class="cm">'PublicProfileChanged'</span>,
+      <span class="cm">'ReliabilityRecomputed'</span>)
+    <span class="kw">OR</span> (aggregate_type = <span class="cm">'artisan'</span>
+        <span class="kw">AND</span> aggregate_id ~ <span class="cm">'^artisan_[0-7][0-9A-HJKMNP-TV-Z]{25}$'</span>)),
+  <span class="kw">CONSTRAINT</span> outbox_sent_pair <span class="kw">CHECK</span> ((status = <span class="cm">'sent'</span>) = (sent_at <span class="kw">IS NOT NULL</span>)),
+  <span class="kw">CONSTRAINT</span> outbox_attempts <span class="kw">CHECK</span> (attempt_count &gt;= 0)
+);</pre></div>
+<p class="small">Revision 1.0's topic rule was closed to <span class="mono">kalakar.supply.artisan.v1</span>, so the one event every service must write — <span class="mono">AuditRecorded</span>, on <span class="mono">kalakar.platform.audit.v1</span> (blueprint 1.1 §09, DM-00 2.2 §15) — was refused, and a decreased rate, the act blueprint §13 puts under dual control, could not be audited by the service that recorded it. The audit topic is admitted for that event alone, on an <span class="mono">audit_</span> key whose first character is 0–7, since twenty-six base-32 characters carry 130 bits (R05, R08). An artisan event on the audit topic and an audit event on the artisan topic are each refused by the rule whose question it is (R06, R07); <span class="mono">outbox_key_form</span> holds the six to an <span class="mono">artisan_</span> key on the maker's aggregate (R09–R12) and declines every other event.</p>
+
+<h2>Consumed, exactly once</h2>
+<table class="t tight">
+<tr><th style="width:42mm">Event</th><th style="width:58mm">Topic</th><th>Writes</th></tr>
+<tr><td><span class="mono">ConsentRecorded · ConsentWithdrawn</span></td><td><span class="mono">kalakar.platform.privacy.v1</span></td><td>The consent mirror and its sequence (§10).</td></tr>
+<tr><td><span class="mono">CraftMerged · CraftSplit</span></td><td><span class="mono">kalakar.demand.catalogue.v1</span></td><td>The retirement on every tie to the craft (§06). New in revision 1.1; DM-18 §13 names SVC-02 for both.</td></tr>
+</table>
+<p>Revision 1.0's dedup table could not keep the promise its name makes. It was DM-00 §15's form before revision 1.6: partitioned by <span class="mono">processed_at</span>, with that column — a <span class="mono">clock_timestamp()</span> default — inside the primary key, so a redelivery carried a new timestamp, never conflicted, and <span class="mono">ON CONFLICT DO NOTHING</span> inserted a second row and reported success. A consent mirror applied twice is harmless only by luck; a craft retirement applied twice would be refused by the finality rule and dead-lettered.</p>
+<div class="keep"><pre class="sql"><span class="cap">app.processed_event — DM-00 1.6: partitioned by the event, not the clock</span>CREATE TABLE app.processed_event (
+  consumer_group       <span class="kw">text</span>     <span class="kw">COLLATE</span> <span class="cm">"C"</span> <span class="kw">NOT NULL</span>,
+  event_id             <span class="kw">uuid</span>     <span class="kw">NOT NULL</span>,
+  event_type           <span class="kw">text</span>     <span class="kw">COLLATE</span> <span class="cm">"C"</span> <span class="kw">NOT NULL</span>,
+  source_topic         <span class="kw">text</span>     <span class="kw">COLLATE</span> <span class="cm">"C"</span> <span class="kw">NOT NULL</span>,
+  processed_at         <span class="kw">timestamptz</span> <span class="kw">NOT NULL DEFAULT</span> clock_timestamp(),
+  <span class="kw">CONSTRAINT</span> processed_event_pk PRIMARY KEY (consumer_group, event_id),
+  <span class="kw">CONSTRAINT</span> processed_event_uuidv7 <span class="kw">CHECK</span> (substr(event_id::<span class="kw">text</span>, 15, 1) = <span class="cm">'7'</span>)
+) PARTITION BY RANGE (event_id);</pre></div>
+<p class="small">The key is <span class="mono">(consumer_group, event_id)</span> and the table is partitioned by the event's UUIDv7 time, so a redelivery lands in the partition holding its first copy and conflicts with it, even one stamped seven seconds later (R01, R02, R22). A version-4 ID carries no time and is refused (R03). Seventeen monthly partitions, August 2026 to December 2027, each bounded by the first UUIDv7 of an IST midnight, are renamed and guarded by the loop that creates them (R04, R21, R25).</p>
+</div>
+
+<!-- 12 -->
+<div class="sec" id="s12">
+<div class="snum">1 2</div>
+<h1>Access control, migration, volume and failure modes</h1>
+<p>The application role holds <span class="mono">SELECT</span> and an <span class="mono">UPDATE</span> of four columns on <span class="mono">kill_switch</span> — it flips the switch, never adds, removes or renames one — and <span class="mono">SELECT</span> only on <span class="mono">cluster</span> — a batch weekday changed by an application would silently move every promise in that cluster — and no <span class="mono">UPDATE</span> or <span class="mono">DELETE</span> on <span class="mono">payout_rate</span> anywhere, including its sixteen partitions.</p>
+<p><b>Migration order:</b> <b>1</b> roles, schema, <span class="mono">SET ROLE</span>, <span class="mono">deny_mutation()</span> · <b>2</b> <span class="mono">cluster</span> and its seed · <b>3</b> <span class="mono">applicant</span> · <b>4</b> <span class="mono">artisan</span>, which references both · <b>5</b> <span class="mono">artisan_craft</span> · <b>6</b> <span class="mono">payout_rate</span> with all sixteen partitions in the same migration as the parent (DM-00 Appendix B) · <b>7</b> <span class="mono">agreement</span>, <span class="mono">reliability_metric</span>, <span class="mono">consent_reference</span> · <b>8</b> <span class="mono">outbox</span>, then <span class="mono">uuidv7_floor</span> and <span class="mono">processed_event</span> with seventeen monthly partitions, each renamed and guarded as it is created. Revision 1.1 adds the retirement columns and their trigger at step 5 and, at step 6, the rate guard and DM-00 §11's naming block after the last index on the parent. Revision 1.2 adds <b>9</b> <span class="mono">kill_switch</span>, its guard <span class="mono">ENABLE ALWAYS</span>, its seeded row, <span class="mono">switch_engaged</span> and its grants, before the mutable grants.</p>
+
+<table class="t tight">
+<tr><th style="width:34mm">Table</th><th style="width:24mm">Volume</th><th>Derivation</th></tr>
+<tr><td class="k">artisan</td><td>5 × 10<sup>3</sup></td><td>The blueprint's design point. Small — which is why this document can afford hash partitioning on rates without worrying about it, and why the partitioning is about write isolation rather than size.</td></tr>
+<tr><td class="k">applicant</td><td>10<sup>4</sup></td><td>More applications than artisans, since some are rejected and some lapse.</td></tr>
+<tr><td class="k">payout_rate</td><td>10<sup>4</sup></td><td>Two to five rows per artisan per craft over the platform's life. Genuinely small; Shape A is used for its append-only discipline and its chain, not for volume.</td></tr>
+<tr><td class="k">reliability_metric</td><td>6 × 10<sup>4</sup> a year</td><td>One row per artisan per monthly window.</td></tr>
+</table>
+
+<table class="t">
+<tr><th style="width:32mm">Failure</th><th style="width:32mm">Looks like</th><th>Design response</th></tr>
+<tr><td><b>Unverified artisan listed</b></td><td>The platform's central claim becomes false.</td><td>Two <span class="mono">CHECK</span> constraints on the applicant, plus <span class="mono">artisan_verifier_differs</span> on the artisan itself so the guarantee outlives the applicant record (§03, §04).</td></tr>
+<tr><td><b>Silent rate cut</b></td><td>An artisan paid less than agreed, noticed months later or never.</td><td>Append-only history; a decrease needs a second approver and a reason; the payout line references the exact rate version (§07).</td></tr>
+<tr><td><b>Coordinates survive a privacy request</b></td><td>A maker who asked not to be located, still located in a backup.</td><td>The toggle deletes rather than hides, and the schema refuses the other arrangement (§05).</td></tr>
+<tr><td><b>Stale consent projection</b></td><td>A withdrawn name still on the public page.</td><td><span class="mono">vault_consent_seq</span> makes staleness detectable and reconcilable rather than invisible (§10).</td></tr>
+<tr><td><b>The online form abused</b></td><td>A run of fake applications, each one a visit planned for nobody.</td><td>An operator engages <span class="mono">artisan_self_registration</span>; F-05 stops at once, F-04 and the existing queue go on (§03).</td></tr>
+<tr><td><b>Duplicate visits</b></td><td>Field time wasted; the scarcest resource in the business.</td><td>One live application per phone, partial so a rejected applicant may reapply (§03).</td></tr>
+</table>
+</div>
+
+<!-- 13 -->
+<div class="sec" id="s13">
+<div class="snum">1 3</div>
+<h1>Open items carried forward</h1>
+<table class="t tight">
+<tr><th style="width:8mm">#</th><th style="width:38mm">Item</th><th style="width:24mm">Resolved by</th><th>Detail</th></tr>
+<tr><td class="c">1</td><td><b>What happens to an artisan's rates when a craft is retired</b><br><i>Closed in revision 1.1</i></td><td>DM-10 §07, then this revision</td><td>Rates are keyed by <span class="mono">(artisan, craft)</span>. DM-10 owns the craft taxonomy and a craft may be merged or retired as the taxonomy matures. The rate history must survive that — it is the evidence behind past payouts — but the current rate for a retired craft has no meaning. Neither document had decided whether the rate chain migrates, is closed with an <span class="mono">effective_to</span>, or is left dangling with a retired reference. <b>Closed:</b> it is left as evidence under the retired ID, which DM-10's alias keeps resolvable; it is not migrated; a rate under a successor is agreed through §07's ordinary path; and §06's tie and §07's guard make a new rate on the retired craft impossible (R13–R19, R23).</td></tr>
+<tr><td class="c">2</td><td><b>The reliability weighting</b></td><td>Operations, then rule configuration</td><td>Blueprint §10 names the three inputs and not their weights. The schema stores all three plus the composite so the weighting can change without data loss, but the weighting itself is a rule-configuration value (DM-00 §19) that nobody has set. Until it is, <span class="mono">reliability_score_bp</span> should not drive anything customer-visible.</td></tr>
+<tr><td class="c">3</td><td><b>Applicant retention</b></td><td>Blueprint §17, and DM-01 §12</td><td>A rejected applicant's tokens sit under the vault's <span class="mono">identity</span> class, which shreds on erasure request and otherwise persists. Blueprint §17's retention table does not name applicants, so there is no clock on a record of someone who is not a user, was refused, and may never interact with the platform again. It is a small table and a real DPDP question.</td></tr>
+<tr><td class="c">4</td><td><b>The maker's portrait</b><br><i>Added in revision 1.1</i></td><td>Product, then DM-05 and DM-15</td><td>DM-18 §13 has DM-15 publish <span class="mono">AssetApproved</span> and <span class="mono">AssetErased</span> to SVC-02 for an artisan's portrait, each consumer to declare its need. This document holds no column that names a media asset — the consented projection (§10) carries a name and a village, not a likeness — so a consumer would have nothing to write, and declaring one would be a consumer list with no reader. It is declared when the public profile carries a portrait, which is a product decision under the <span class="mono">likeness</span> purpose §10 already records.</td></tr>
+</table>
+
+<h2>What DM-05 has settled</h2>
+<p>Two onboarding paths converging on one gate, with the visit and the second reviewer enforced as constraints rather than code; the separation of identity from authority, so an applicant can log in and hold no power to list; the artisan record carrying vault tokens for every personal value and carrying its own two-eyes evidence so the guarantee outlives the application; a geolocation toggle that deletes rather than hides, with four honest precision levels; clusters with the batch weekday that makes the seven-day promise real; one primary craft, enforced; an append-only rate history in whole rupees where a decrease needs a second approver and a reason while an increase needs neither; agreements that cannot exist without a witness and a verbal explanation; a reliability score that cannot claim evidence it does not have; and a consented public projection stored in the clear precisely because it is consented.</p>
+<p>Every DDL block was executed against PostgreSQL 16.14, and in revisions 1.1 and 1.2 against 16.15, where eighty-four behavioural assertions prove the constraints refuse what they claim to refuse.</p>
+<h2>Amendment record — revision 1.1</h2>
+<p>The errata assigned to this document by DM-00 1.6 and 2.2–2.3, DM-10, DM-17 and DM-18, carried together so the document is opened once. Revision 1.0's suite was first run unchanged against the revised schema; then one or more assertions per change, each shown failing against 1.0's files and passing against 1.1's.</p>
+<div class="keep"><table class="t tight">
+<tr><th style="width:9mm">#</th><th style="width:22mm">Section</th><th>Change</th><th style="width:38mm">Source · proof</th></tr>
+<tr><td class="c">1</td><td class="k">§11</td><td><span class="mono">processed_event</span> in DM-00 1.6's form, seventeen partitions named and guarded.</td><td>DM-00 1.6 §15 · R01–R04, R21, R22, R25</td></tr>
+<tr><td class="c">2</td><td class="k">§11</td><td>The outbox admits <span class="mono">AuditRecorded</span> on the audit topic, and nothing else there. Revision 1.0's rule was closed, not exempt.</td><td>DM-00 2.2 §15 · R05–R08</td></tr>
+<tr><td class="c">3</td><td class="k">§11</td><td>Every artisan event keyed <span class="mono">artisan_</span> on the maker's aggregate, held by <span class="mono">outbox_key_form</span>.</td><td>DM-18 §13 · R09–R12</td></tr>
+<tr><td class="c">4</td><td class="k">§07 · §12</td><td>The partition-naming block over the rate history; Gate&nbsp;4 widened.</td><td>DM-00 2.3 §11 · R20, R24</td></tr>
+<tr><td class="c">5</td><td class="k">§06 · §07</td><td><span class="mono">CraftMerged</span> and <span class="mono">CraftSplit</span> consumed; the retirement recorded on the tie and final; no new rate on a retired craft. Open item 1 closed.</td><td>DM-10 §07; DM-18 §13 · R13–R19, R23, R26</td></tr>
+<tr><td class="c">6</td><td class="k">§11</td><td>Consumers: − SVC-18 on three; + SVC-11, SVC-08, SVC-16, SVC-06; − the promise engine.</td><td>DM-18 §13; DM-17 §03</td></tr>
+<tr><td class="c">7</td><td class="k">§13</td><td>Item 4, the portrait the media topic offers and nothing here holds, added.</td><td>DM-18 §13; DM-15 §11</td></tr>
+</table></div>
+<p class="small"><b>What the old suite showed.</b> Revision 1.0's cover reported fifty-one assertions; its file holds thirty-eight — thirty-five calls and three structural gates — and all thirty-eight pass against 1.0's schema and, unchanged, against 1.1's. The fifty-one was never true of the delivered file. Revision 1.1's suite is sixty-four: the thirty-eight, unchanged in text, and R01–R26. Its refusals use <span class="mono">must_fail_by</span>, which passes only when the named rule refused, and each <span class="mono">CHECK</span> refusal was rerun with its constraint dropped to confirm it is the sole cause. Against 1.0's schema twenty-one fail; five pass on both — R06 and R07 hold refusals already there under the same names, and R10, R13 and R19 accept rows 1.0 also accepts. Gate&nbsp;4 counted eighty-four generated names on 1.0's schema — fifty partition indexes, thirty-four of them also the names of the keys they back — and none on 1.1's.</p>
+
+<h2>Amendment record — revision 1.2</h2>
+<p>One change, assigned by DM-00 2.5 §19&rsquo;s standing table: instantiate blueprint §21&rsquo;s <span class="mono">artisan_self_registration</span> switch. Revision 1.1&rsquo;s suite was first run unchanged against the revised schema; then twenty W assertions, inserted after its last, each run against 1.1&rsquo;s schema too.</p>
+<table class="t tight">
+<tr><th style="width:9mm">#</th><th style="width:22mm">Section</th><th>Change</th><th style="width:38mm">Source · proof</th></tr>
+<tr><td class="c">1</td><td class="k">§03</td><td>T-05.11 <span class="mono">kill_switch</span>: DM-00 2.5 §19&rsquo;s primitive verbatim — the four state rules, <span class="mono">kill_switch_known</span>, <span class="mono">kill_switch_changer_format</span>, the guard <span class="mono">ENABLE ALWAYS</span>, <span class="mono">switch_engaged</span> reading a missing row as engaged, and the grants. Seeded disengaged by <span class="mono">seed:DM-05</span>.</td><td>Blueprint §21; DM-00 2.5 §19 · W01–W20</td></tr>
+<tr><td class="c">2</td><td class="k">§03</td><td>Where SVC-02 reads it: before writing a <span class="mono">self_registration</span> applicant, and nowhere else.</td><td>F-05; DM-14 §03&rsquo;s rule · prose</td></tr>
+<tr><td class="c">3</td><td class="k">§12</td><td>Access, migration order and a failure mode for the switch; tables ten to eleven.</td><td>DM-00 §11 · W19, W20</td></tr>
+</table>
+<p class="small"><b>What the old suite showed.</b> Run unchanged on 1.2, revision 1.1&rsquo;s sixty-four pass, and the lines they print are identical to their run on 1.1: the switch is a new table nothing old reads, and no gate enumerates tables. No departure. Against 1.1&rsquo;s schema all twenty W assertions fail — seventeen by their checks and three by error, the table and its function not existing.</p>
+<p class="small"><b>Sole causes.</b> Each <span class="mono">CHECK</span> and guard refusal was rerun with its rule dropped, and each was then accepted: W04, W05 and W06 without their three state rules, W07, W08 and W18 without the guard, W09 and W15 without <span class="mono">kill_switch_changer_format</span>, W14 without <span class="mono">kill_switch_known</span>. W13 has a second line of defence: without the guard, the rename is refused by <span class="mono">kill_switch_known</span>, the new name being unknown; with both dropped it is accepted. W10–W12 are grants. A planted defect — the guard without <span class="mono">ENABLE ALWAYS</span> — turned W18 and W19 red.</p>
+<div class="box"><div class="bt">After this revision</div>DM-05&rsquo;s errata are closed, and blueprint §21&rsquo;s switch for it stands. What remains waits on others: the reliability weighting (item 2, Operations), applicant retention (item 3, blueprint §17 and DM-01), and whether the public profile carries a portrait (item 4, Product).</div>
+</div>
+</body></html>

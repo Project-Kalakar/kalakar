@@ -1,0 +1,1444 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>Kalakar — DM-09 Hub Operations &amp; Stock</title>
+
+<style>
+@page {
+  size: A4;
+  margin: 17mm 15mm 19mm 15mm;
+  @bottom-left { content: "KALAKAR · DM-09 HUB OPERATIONS & STOCK"; font-family: 'DejaVu Sans'; font-size: 6.4pt; color: #8a8177; letter-spacing: 0.06em; }
+  @bottom-right { content: "Page " counter(page) " of " counter(pages); font-family: 'DejaVu Sans'; font-size: 6.4pt; color: #8a8177; }
+}
+@page cover { margin: 0; @bottom-left { content: none; } @bottom-right { content: none; } }
+* { box-sizing: border-box; }
+html, body { margin: 0; padding: 0; }
+body { font-family: 'DejaVu Sans', sans-serif; font-size: 8.6pt; line-height: 1.42; color: #211d18; }
+p { margin: 0 0 5.5pt 0; text-align: justify; }
+strong { font-weight: bold; }
+em { font-style: italic; }
+code, .mono { font-family: 'DejaVu Sans Mono', monospace; font-size: 7.6pt; }
+a { color: inherit; text-decoration: none; }
+
+/* Cover */
+.cover { page: cover; width: 210mm; height: 296mm; background: #201a14; color: #f3ede4; padding: 26mm 22mm; position: relative; }
+.cover .brand { font-size: 30pt; letter-spacing: 0.30em; font-weight: bold; margin-bottom: 3mm; }
+.cover .rule { height: 1.2pt; background: #a6431f; width: 42mm; margin: 6mm 0 10mm 0; }
+.cover h1 { font-size: 34pt; line-height: 1.12; margin: 0 0 8mm 0; font-weight: bold; }
+.cover .sub { font-size: 10.5pt; color: #cfc4b4; max-width: 130mm; line-height: 1.5; }
+.cover .meta { position: absolute; bottom: 24mm; left: 22mm; right: 22mm; }
+.cover .meta table { width: 100%; border-collapse: collapse; }
+.cover .meta td { border-top: 0.5pt solid #4a4036; padding: 3.4mm 2mm 0 0; font-size: 7.4pt; color: #cfc4b4; vertical-align: top; }
+.cover .meta .k { color: #9c9184; font-size: 6.4pt; letter-spacing: 0.14em; }
+.cover .stats { margin-top: 10mm; font-size: 9pt; color: #e8dfd2; letter-spacing: 0.02em; }
+
+/* Sections */
+.sec { page-break-before: always; }
+.snum { display: inline-block; font-size: 8pt; color: #a6431f; font-weight: bold; letter-spacing: 0.22em; margin-bottom: 1.5mm; }
+h1 { font-size: 17pt; margin: 0 0 2.5mm 0; line-height: 1.15; }
+.lede { font-size: 9.6pt; color: #5d564d; margin: 0 0 5mm 0; max-width: 165mm; line-height: 1.45; }
+h2 { font-size: 10.6pt; margin: 6.5mm 0 2.2mm 0; }
+h3 { font-size: 9pt; margin: 4.5mm 0 1.6mm 0; }
+.small { font-size: 7.4pt; color: #6d6558; }
+
+/* Tables */
+table.t { width: 100%; border-collapse: collapse; table-layout: fixed; word-wrap: break-word; margin: 2.5mm 0 4mm 0; page-break-inside: auto; }
+table.t th { background: #efe9df; font-size: 6.6pt; letter-spacing: 0.10em; text-align: left; padding: 1.9mm 2.2mm; border: 0.5pt solid #d5cdc0; text-transform: uppercase; color: #4c4437; }
+table.t td { font-size: 8.1pt; padding: 1.9mm 2.2mm; border: 0.5pt solid #d9d2c6; vertical-align: top; }
+table.t tr { page-break-inside: avoid; }
+table.t td.k { font-family: 'DejaVu Sans Mono', monospace; font-size: 7.3pt; white-space: nowrap; }
+table.t td.c { text-align: center; }
+.tight td { padding: 1.4mm 2mm; font-size: 7.8pt; }
+
+/* Callouts and boxes */
+.box { border: 0.6pt solid #d5cdc0; background: #faf7f1; padding: 3mm 3.5mm; margin: 3mm 0 4mm 0; page-break-inside: avoid; }
+.box .bt { font-size: 7pt; letter-spacing: 0.14em; color: #a6431f; font-weight: bold; text-transform: uppercase; margin-bottom: 1.2mm; }
+.rulebox { border-left: 2.2pt solid #a6431f; background: #f8f2ea; padding: 2.8mm 3.5mm; margin: 3mm 0 4mm 0; page-break-inside: avoid; }
+.rulebox .bt { font-size: 7pt; letter-spacing: 0.14em; color: #a6431f; font-weight: bold; text-transform: uppercase; margin-bottom: 1mm; }
+
+/* Figures */
+.fig { border: 0.6pt solid #d5cdc0; padding: 3mm; margin: 3mm 0 1.5mm 0; page-break-inside: avoid; background: #ffffff; }
+.figcap { font-size: 7pt; color: #6d6558; margin: 0 0 4mm 0; font-style: italic; }
+
+/* Service pages */
+.svc { border: 0.6pt solid #d5cdc0; margin: 0 0 3.5mm 0; page-break-inside: avoid; }
+.svc .hd { background: #efe9df; padding: 2mm 3mm; }
+.svc .hd .id { font-family: 'DejaVu Sans Mono', monospace; font-size: 7.6pt; color: #a6431f; font-weight: bold; }
+.svc .hd .nm { font-size: 10pt; font-weight: bold; margin-left: 2mm; }
+.svc .hd .dom { float: right; font-size: 6.4pt; letter-spacing: 0.14em; color: #6d6558; text-transform: uppercase; padding-top: 1mm; }
+.svc .bd { padding: 2.4mm 3mm; }
+.svc .row { margin-bottom: 1.6mm; }
+.svc .lbl { display: inline-block; width: 22mm; font-size: 6.4pt; letter-spacing: 0.12em; color: #a6431f; font-weight: bold; text-transform: uppercase; vertical-align: top; }
+.svc .val { display: inline-block; width: 150mm; font-size: 8pt; vertical-align: top; }
+
+/* Flow tables */
+table.flow { width: 100%; border-collapse: separate; border-spacing: 1.6mm 1.2mm; margin: 1mm 0 1mm 0; }
+table.flow th { font-size: 6.6pt; letter-spacing: 0.12em; text-transform: uppercase; color: #4c4437; border-bottom: 1pt solid #a6431f; padding: 0 0 1mm 0; text-align: center; width: 25%; }
+table.flow td { vertical-align: top; padding: 0; }
+.step { border: 0.6pt solid #cfc7ba; background: #faf7f1; padding: 1.7mm 2mm; text-align: center; page-break-inside: avoid; }
+.step .st { font-size: 7.7pt; font-weight: bold; line-height: 1.2; }
+.step .sd { font-size: 6.7pt; color: #6d6558; line-height: 1.25; margin-top: 0.6mm; }
+.step.hot { border-color: #a6431f; background: #f6e9df; }
+.flowwrap { page-break-inside: avoid; }
+
+/* State chains */
+.chain { font-family: 'DejaVu Sans Mono', monospace; font-size: 7.4pt; background: #faf7f1; border: 0.6pt solid #d5cdc0; padding: 2.6mm 3mm; margin: 2mm 0 3mm 0; line-height: 1.7; page-break-inside: avoid; }
+.chain b { color: #a6431f; }
+
+ul.ls { margin: 1.5mm 0 4mm 0; padding-left: 4.5mm; }
+ul.ls li { margin-bottom: 1.4mm; text-align: justify; }
+
+/* TOC */
+.toc td { border: none !important; padding: 1.15mm 1mm !important; font-size: 8.6pt; }
+.toc .n { font-family: 'DejaVu Sans Mono', monospace; color: #a6431f; width: 9mm; font-weight: bold; }
+.toc .pg { text-align: right; font-family: 'DejaVu Sans Mono', monospace; color: #6d6558; width: 10mm; }
+.toc .pg a::after { content: target-counter(attr(href), page); }
+.keep { page-break-inside: avoid; }
+
+
+pre.sql { font-family:'DejaVu Sans Mono', monospace; font-size:6.95pt; line-height:1.43;
+  background:#faf7f1; border:0.6pt solid #d5cdc0; padding:2.2mm 3mm 2.4mm 3mm;
+  margin:1.8mm 0 3mm 0; white-space:pre-wrap; color:#211d18; orphans:4; widows:4; }
+pre.sql .kw  { color:#a6431f; }
+pre.sql .cm  { color:#8a8177; font-style:italic; }
+pre.sql .cap { display:block; font-family:'DejaVu Sans'; font-size:6.4pt; letter-spacing:0.13em;
+  text-transform:uppercase; color:#a6431f; font-weight:bold; margin-bottom:1.6mm; }
+h2 { margin: 5.4mm 0 2mm 0; break-after: avoid; page-break-after: avoid; }
+h3 { font-size: 9pt; margin: 4mm 0 1.5mm 0; break-after: avoid; page-break-after: avoid; }
+.figcap { break-before: avoid; page-break-before: avoid; }
+
+</style>
+<div class="cover">
+  <div class="brand">KALAKAR</div>
+  <div style="font-size:7.6pt; letter-spacing:0.30em; color:#b8ac9c;">HANDMADE OBJECTS FROM INDIA'S CRAFT TRADITIONS</div>
+  <div class="rule"></div>
+  <h1>Hub Operations<br>&amp; Stock</h1>
+  <div class="sub">SVC-12. What happens after a batch arrives: intake scanned against the manifest DM-08 froze, per-craft versioned QC checklists whose failures are structured codes and never free text, a verdict that must agree with its own findings, packing that refuses anything which did not pass, first-expiry-first-out enforced rather than assumed, and a stock ledger that is the only thing in this service allowed to write a quantity. The authenticity claim made operational — these are the records a corporate buyer's due diligence would examine.</div>
+  <div class="stats">15 sections &nbsp;·&nbsp; 15 tables &nbsp;·&nbsp; 11 events published across 2 topics &nbsp;·&nbsp; every DDL block executed against PostgreSQL&nbsp;16 &nbsp;·&nbsp; 175 behavioural assertions, all passing</div>
+  <div style="margin-top:3mm; font-size:7.4pt; color:#b8ac9c; letter-spacing:0.02em;">Revision 1.1 — the errata: a redelivered event is now suppressed (DM-00&nbsp;1.6&rsquo;s <span class="mono">processed_event</span>), the outbox can write this service&rsquo;s own audit event, a lot can hold stock for a corporate order so two orders cannot earmark the same tin, the QC photograph is SVC-07&rsquo;s asset, and the consumer lists are DM-18&rsquo;s. Revision 1.2 — the stock ledger is keyed and partitioned by its own UUIDv7, so a retried movement meets its first copy instead of posting twice, and its months run to December 2027 through one function the scheduled job also calls: revision 1.1&rsquo;s last month ended on 30 September 2026. Recorded in §15.</div>
+  <div class="meta">
+    <table>
+      <tr>
+        <td style="width:25%"><div class="k">DOCUMENT</div>DM-09 · Hub Operations &amp; Stock</td>
+        <td style="width:25%"><div class="k">STATUS</div>Final — locked for build · v1.2</td>
+        <td style="width:25%"><div class="k">DATE</div>August 2026 · rev. October, November 2026</td>
+        <td style="width:25%"><div class="k">CLASSIFICATION</div>Internal — confidential</td>
+      </tr>
+      <tr>
+        <td colspan="4"><div class="k">GOVERNED BY</div>System Blueprint — D-05's item-level inventory model and its two homes for quantity, D-06's database-level append-only history, D-25's no-exceptions hub transit, D-35's single owner for the craft taxonomy, §05's piece state and location axes, §09's topic map and identifier classes, §10's service catalogue, §13's permission groups and scoped assignments, §17's alert tiers, F-03's ranked resolution when QC fails after payment, F-08's reconciliation outcomes, F-09's corporate bulk QC. DM-00 revision 2.5 — 1.4's conventions, with 1.6's <span class="mono">processed_event</span>, 2.2's outbox audit exception, 2.3's widened Gate 4 and 2.5's producer key for the stock ledger, moved by §24's expand, backfill and contract — including §06's prefix registry and the <span class="mono">supply_</span> prefix this document requires, §07's field-observed allowlist and skew window, §11's Shape A and Shape B and the three append-only tables this document adds to its register, §15's outbox, §19's effective-dated configuration and the two rule sets this document adds. DM-06 for the piece whose state axis this service does not write. DM-07 for the provenance the QC result feeds. DM-08 for the manifest intake reconciles against. DM-13 §07 for the corporate earmark the commitment serves, DM-15 for the photograph's asset, DM-18 §13 for every consumer list. Where this document appears to state something they state differently, they govern.</td>
+      </tr>
+    </table>
+  </div>
+</div>
+
+<div class="sec" id="toc">
+<div class="snum">0 0</div>
+<h1>Contents</h1>
+<p class="lede">Fifteen sections. Sections 01–02 fix what SVC-12 is and the facts it refuses to hold; 03–07 specify intake, the checklist vocabulary, the QC record and what may be packed; 08–11 specify the stock ledger, FEFO, dispatch and the exception queue; 12–15 close on events, access control, volume and what remains open.</p>
+<table class="t toc">
+<tr><td class="n">01</td><td>Purpose, and the claim these records have to survive</td><td class="pg"><a href="#s01"></a></td></tr>
+<tr><td class="n">02</td><td>What is deliberately not here</td><td class="pg"><a href="#s02"></a></td></tr>
+<tr><td class="n">03</td><td>The hub, its bins, and intake against a frozen manifest</td><td class="pg"><a href="#s03"></a></td></tr>
+<tr><td class="n">04</td><td>Checklists by craft and version, and the code that is never prose</td><td class="pg"><a href="#s04"></a></td></tr>
+<tr><td class="n">05</td><td>The QC attempt, and a state machine that lives across rows</td><td class="pg"><a href="#s05"></a></td></tr>
+<tr><td class="n">06</td><td>Findings, and the verdict that must agree with them</td><td class="pg"><a href="#s06"></a></td></tr>
+<tr><td class="n">07</td><td>Packing, and what may never go in a box</td><td class="pg"><a href="#s07"></a></td></tr>
+<tr><td class="n">08</td><td>Supply items and lots, D-05's second home for quantity</td><td class="pg"><a href="#s08"></a></td></tr>
+<tr><td class="n">09</td><td>The stock ledger, and the only writer of a count</td><td class="pg"><a href="#s09"></a></td></tr>
+<tr><td class="n">10</td><td>First expiry, first out — enforced, not assumed</td><td class="pg"><a href="#s10"></a></td></tr>
+<tr><td class="n">11</td><td>Dispatch, and the exception queue as a screen</td><td class="pg"><a href="#s11"></a></td></tr>
+<tr><td class="n">12</td><td>Events published and consumed, and two topics from one service</td><td class="pg"><a href="#s12"></a></td></tr>
+<tr><td class="n">13</td><td>Access control, isolation and migration</td><td class="pg"><a href="#s13"></a></td></tr>
+<tr><td class="n">14</td><td>Volume, scaling and failure modes</td><td class="pg"><a href="#s14"></a></td></tr>
+<tr><td class="n">15</td><td>Open items carried forward</td><td class="pg"><a href="#s15"></a></td></tr>
+</table>
+
+<h2>The table register</h2>
+<table class="t tight">
+<tr><th style="width:16mm">Ref</th><th style="width:42mm">Table</th><th style="width:38mm">Shape</th><th style="width:9mm">§</th><th>What it is</th></tr>
+<tr><td class="k">T-09.01</td><td class="k">hub</td><td>Reference · seeded</td><td class="c">03</td><td>One row per physical hub. The app reads it and cannot add one</td></tr>
+<tr><td class="k">T-09.02</td><td class="k">bin</td><td>Mutable · strong</td><td class="c">03</td><td>Shelf and pallet positions, zoned, with quarantine kept away from packing</td></tr>
+<tr><td class="k">T-09.03</td><td class="k">rule_version</td><td>DM-00 §19 primitive</td><td class="c">04</td><td>QC checklists per craft, and the packing spec. Pinned, never read live</td></tr>
+<tr><td class="k">T-09.04</td><td class="k">intake_record</td><td>Mutable · strong</td><td class="c">03</td><td>What was physically received, once per piece, reconciled to a manifest line</td></tr>
+<tr><td class="k">T-09.05</td><td class="k">qc_finding_code</td><td>Reference · seeded</td><td class="c">04</td><td>The structured vocabulary. Severity is a property of the code</td></tr>
+<tr><td class="k">T-09.06</td><td class="k">qc_attempt</td><td>Append-only · Shape A, hash on piece</td><td class="c">05</td><td>One completed inspection. The state machine is the sequence of these</td></tr>
+<tr><td class="k">T-09.07</td><td class="k">qc_finding</td><td>Append-only</td><td class="c">06</td><td>What was wrong, as codes. The verdict is checked against them</td></tr>
+<tr><td class="k">T-09.08</td><td class="k">supply_item</td><td>Mutable · strong</td><td class="c">08</td><td>D-05's fungible half. Carries a count, and a derived one</td></tr>
+<tr><td class="k">T-09.09</td><td class="k">supply_lot</td><td>Mutable · strong</td><td class="c">08</td><td>A delivery with an expiry date. Born empty; the ledger fills it and holds what is committed</td></tr>
+<tr><td class="k">T-09.10</td><td class="k">stock_movement</td><td>Append-only · Shape B, monthly by its UUIDv7</td><td class="c">09</td><td>The only thing in this service that may change a quantity</td></tr>
+<tr><td class="k">T-09.11</td><td class="k">packing_record</td><td>Mutable · strong</td><td class="c">07</td><td>Fragility class, pinned spec, and the box the courier will price</td></tr>
+<tr><td class="k">T-09.12</td><td class="k">dispatch_record</td><td>Mutable · strong</td><td class="c">11</td><td>Handover to the carrier, carrying SVC-11's AWB</td></tr>
+<tr><td class="k">T-09.13</td><td class="k">hub_exception</td><td>Mutable · strong</td><td class="c">11</td><td>The queue. A first-class screen and the morning routine</td></tr>
+<tr><td class="k">T-09.14</td><td class="k">outbox</td><td>DM-00 §15 primitive</td><td class="c">12</td><td>Two topics and the audit exception; one CHECK refuses anybody else's</td></tr>
+<tr><td class="k">T-09.15</td><td class="k">processed_event</td><td>DM-00 §15 primitive</td><td class="c">12</td><td>Keyed by consumer group and event, partitioned by the event's own UUIDv7 time</td></tr>
+</table>
+</div>
+
+<div class="sec" id="s01">
+<div class="snum">0 1</div>
+<h1>Purpose, and the claim these records have to survive</h1>
+<p class="lede">Blueprint §10's reason for making this a separate service is not isolation or load. It is that these records are the ones somebody else will read adversarially.</p>
+
+<div class="svc">
+  <div class="hd"><span class="id">SVC-12</span><span class="nm">Hub Operations</span><span class="dom">SUPPLY · POSTGRESQL · STRONG — REFUSE</span></div>
+  <div class="bd">
+    <div class="row"><span class="lbl">Owns</span><span class="val">QC checklists by craft and version, QC results (append-only), intake records, packing records, dispatch records, the exception queue, hub bin and shelf positions, and the SupplyItem stock ledger: items, lots with expiry, movements, reorder points (D-05).</span></div>
+    <div class="row"><span class="lbl">Does</span><span class="val">Intake scanning and reconciliation against the manifest. Per-craft versioned QC checklists with structured failure reason codes, never free text — patterns become visible over months. Packing specification by object type and fragility, issuing packaging SupplyItems by lot. Gourmet stock on FEFO. Damage recording with photographic evidence. Exception escalation.</span></div>
+    <div class="row"><span class="lbl">Topics</span><span class="val"><span class="mono">kalakar.supply.hub.v1</span> — ItemReceived · QCPassed · QCFailed · ItemPacked · ItemDispatched · DamageRecorded<br><span class="mono">kalakar.supply.stock.v1</span> — StockReceived · StockIssued · StockAdjusted · LotExpired · ReorderPointBreached</span></div>
+    <div class="row"><span class="lbl">Why separate</span><span class="val">&ldquo;This service is the authenticity claim made operational: its records are what a corporate buyer's due diligence would examine.&rdquo;</span></div>
+  </div>
+</div>
+
+<p>That last sentence is the design constraint, and it is a sharper one than it looks. A corporate buyer conducting due diligence does not read the marketing page; they ask for the QC records on a sample of items and look for the shapes that indicate a process is real. Are the failure reasons consistent, or does everything say &ldquo;minor issue&rdquo;? Is there a rejection rate at all, or does every piece pass? Can a verdict be re-opened? Did anybody ever inspect something before it arrived? Every one of those is a question about whether the data could have been produced by an honest process, and every one of them is answerable from a schema — or unanswerable, if the schema was built to be convenient.</p>
+
+<div class="rulebox"><div class="bt">The generating rule for this service</div>Every judgement recorded here must carry, on the same row, <b>the evidence that justified it and the version of the standard it was judged against</b>. A verdict with no findings, a failure with no photograph, a checklist that cannot be reconstructed as it stood in March — each is a record that looks like a control and is not one. The schema's job is to make the incomplete forms unwritable, so that the completeness of what is there is a property of the database rather than a claim about the people using it.</div>
+
+<h2>Where this service picks up</h2>
+<p>DM-08 ends at the hub door. Its reconciliation answers &ldquo;did what we expected arrive&rdquo;, item by item against a manifest frozen at seal, and its last act is to publish <span class="mono">BatchArrived</span> and then <span class="mono">BatchReconciled</span>. This service begins on the first of those. The two own different axes of the same object and therefore cannot disagree: DM-08 owns the journey, SVC-12 owns the disposition, and neither writes the piece's state, which is SVC-03's.</p>
+
+<p>The join between them is deliberately narrow. An intake record carries the manifest line it reconciles against as a cross-service reference with no foreign key, per DM-00 §09, and §03 explains why that reference is mandatory for a batch arrival and forbidden for anything else. What it does not carry is the manifest's contents: this service does not hold a copy of what was expected, because a second copy of a frozen list is a second thing that can drift from it.</p>
+
+<h2>Three claims this schema has to make checkable</h2>
+<table class="t">
+<tr><th style="width:34mm">Claim</th><th style="width:38mm">Made enforceable by</th><th>Failure it prevents</th></tr>
+<tr><td><b>Every piece was physically inspected, at the hub, after it arrived</b></td><td>A trigger refusing a QC attempt for a piece with no intake record (§05), and a unique constraint making intake once-per-piece (§03)</td><td>A backfill or a well-meant script writing QC results for a batch of pieces that were never unpacked — which is exactly what a due-diligence sample would find, and exactly what nothing in an application layer would object to.</td></tr>
+<tr><td><b>The standard is knowable as it stood at the time</b></td><td>The checklist version pinned onto the attempt row (§04), never read live</td><td>A checklist tightened in October making every September pass look like it met the newer standard, and a checklist loosened making a historic failure inexplicable. D-35 requires pieces in flight to complete on the version they started with; pinning is how that survives contact with a report written a year later.</td></tr>
+<tr><td><b>A verdict is supported by its own evidence</b></td><td>A trigger comparing the verdict against the severity of its findings (§06)</td><td>A minor verdict carrying a major finding — the single most useful thing to look for in a QC dataset, because it is what pressure to ship looks like in a database. It is refused rather than reported.</td></tr>
+</table>
+</div>
+
+<div class="sec" id="s02">
+<div class="snum">0 2</div>
+<h1>What is deliberately not here</h1>
+<p class="lede">Six things a reader will expect in a hub service and will not find. Each is somewhere specific, and the reason is a rule rather than a preference.</p>
+
+<table class="t">
+<tr><th style="width:42mm">Not here</th><th style="width:30mm">Where it lives</th><th>Why</th></tr>
+<tr><td><b>The piece's state and location</b></td><td>DM-06 §04, SVC-03</td><td>Blueprint §05 is explicit that the two axes are independent and that a piece's commercial state is SVC-03's. A QC failure does not <em>set</em> a piece to rejected here; it publishes <span class="mono">QCFailed</span>, and SVC-03 moves the piece. Writing the state from two services is the shortcut D-05's single-writer rule exists to forbid.</td></tr>
+<tr><td><b>The craft taxonomy</b></td><td>DM-10, SVC-05</td><td>D-35 gives canonical craft IDs one owner and requires QC checklists to <em>pin</em> the ID. This service holds the ID inside a rule-set name and on the attempt row, and owns neither. A merge or a split is a migration policy SVC-05 executes and this service observes.</td></tr>
+<tr><td><b>The manifest and its expected set</b></td><td>DM-08 §05</td><td>Frozen at seal in SVC-11. An intake record references the line it reconciles against and never copies it, because a second copy is a second thing that can drift.</td></tr>
+<tr><td><b>Photographs</b></td><td>SVC-07, media (DM-15)</td><td>A major failure must carry a photographic reference and the reference is an asset ID. Blob storage in a transactional database is DM-00 §05's problem, not a convenience; and the media pipeline already handles variants, retention and access.</td></tr>
+<tr><td><b>Quantity on anything but a supply item</b></td><td>D-05, and §08 here</td><td>The register in §00 is the whole answer: three tables carry a count and twelve do not. Assertion N07 scans every column in the service and fails if a quantity appears anywhere else, which is the same shape as DM-08's gate against coordinate columns.</td></tr>
+<tr><td><b>The corporate hamper's allocation plan</b></td><td>ENG-03, then DM-13</td><td>F-09 makes a 150-hamper order an allocation plan rather than a quantity, resolved against hub-held pieces, sibling sets and production runs. This service supplies two of its inputs — whether a specific piece is at the hub and passed, and whether a supply lot has stock — and holds no plan.</td></tr>
+</table>
+
+<div class="box"><div class="bt">A note on what &ldquo;append-only&rdquo; buys here, and what it does not</div>D-06 puts QC results in the same class as provenance, audit and the ledger: inserts only, enforced at the grant level. That prevents a verdict being edited after the fact. It does not by itself prevent a <em>second</em> verdict being appended that contradicts the first, which would be the same dishonesty with a better audit trail. §05's sequence guard is what closes that, and it is the reason the QC state machine lives across rows rather than in a status column.</div>
+</div>
+
+<div class="sec" id="s03">
+<div class="snum">0 3</div>
+<h1>The hub, its bins, and intake against a frozen manifest</h1>
+<p class="lede">Three tables, and one constraint that is the operational half of D-25.</p>
+
+<h2>T-09.01 · <span class="mono">hub</span> and T-09.02 · <span class="mono">bin</span></h2>
+<pre class="sql"><span class="cap">app.bin — zones, and the one that must not feed packing</span><span class="kw">CREATE TABLE</span> app.bin (
+  bin_id        <span class="kw">uuid</span> <span class="kw">NOT NULL</span>,
+  hub_id        <span class="kw">uuid</span> <span class="kw">NOT NULL</span>,
+  bin_code      <span class="kw">text</span> <span class="kw">COLLATE</span> "C" <span class="kw">NOT NULL</span>,
+  zone          <span class="kw">text</span> <span class="kw">COLLATE</span> "C" <span class="kw">NOT NULL</span>,
+  bin_kind      <span class="kw">text</span> <span class="kw">COLLATE</span> "C" <span class="kw">NOT NULL</span>,
+  capacity      <span class="kw">integer</span> <span class="kw">NOT NULL</span>,
+  is_active     <span class="kw">boolean</span> <span class="kw">NOT NULL</span> <span class="kw">DEFAULT</span> true,
+  recorded_at   <span class="kw">timestamptz</span> <span class="kw">NOT NULL</span> <span class="kw">DEFAULT</span> clock_timestamp(),
+  <span class="kw">CONSTRAINT</span> bin_pk <span class="kw">PRIMARY KEY</span> (bin_id),
+  <span class="kw">CONSTRAINT</span> bin_code_uq <span class="kw">UNIQUE</span> (hub_id, bin_code),
+  <span class="kw">CONSTRAINT</span> bin_hub_fk <span class="kw">FOREIGN KEY</span> (hub_id) <span class="kw">REFERENCES</span> app.hub (hub_id),
+  <span class="kw">CONSTRAINT</span> bin_code_shape <span class="kw">CHECK</span> (bin_code ~ <span class="cm">'^[A-Z]{1,3}-[0-9]{2}-[0-9]{2}$'</span>),
+  <span class="kw">CONSTRAINT</span> bin_zone <span class="kw">CHECK</span> (zone <span class="kw">IN</span> (<span class="cm">'intake'</span>,<span class="cm">'qc'</span>,<span class="cm">'ready'</span>,<span class="cm">'packing'</span>,<span class="cm">'dispatch'</span>,
+                                      <span class="cm">'quarantine'</span>,<span class="cm">'supply'</span>)),
+  <span class="kw">CONSTRAINT</span> bin_kind <span class="kw">CHECK</span> (bin_kind <span class="kw">IN</span> (<span class="cm">'shelf'</span>,<span class="cm">'pallet'</span>,<span class="cm">'cage'</span>,<span class="cm">'cabinet'</span>)),
+  <span class="kw">CONSTRAINT</span> bin_capacity <span class="kw">CHECK</span> (capacity &gt; 0),
+  <span class="cm">-- A quarantine bin is where a rejected or damaged object goes and it must</span>
+  <span class="cm">-- never be in a zone that feeds packing. Enforced rather than trusted to the</span>
+  <span class="cm">-- naming convention, because bins are created by hub staff, not engineers.</span>
+  <span class="kw">CONSTRAINT</span> bin_quarantine_zone
+    <span class="kw">CHECK</span> (bin_kind &lt;&gt; <span class="cm">'cabinet'</span> <span class="kw">OR</span> zone <span class="kw">IN</span> (<span class="cm">'quarantine'</span>,<span class="cm">'supply'</span>))
+);</pre>
+
+<p>The bin code shape is a small constraint with a specific operational purpose. Hub staff read these off labels and type them into a tablet standing up, and the format <span class="mono">QR-01-01</span> — zone prefix, aisle, position — is scannable and sayable across a room. Allowing free text would let &ldquo;shelf 3&rdquo; and &ldquo;Shelf 3&rdquo; and &ldquo;third shelf&rdquo; coexist, and the stock count that follows would be three counts. Five assertions cover the bin rules, including that two bins cannot share a code within one hub and that a locked cabinet cannot be placed where packing draws from.</p>
+
+<h2>T-09.04 · <span class="mono">intake_record</span></h2>
+<h3>Blocks 1–2 · Entity header and purpose</h3>
+<table class="t tight">
+<tr><td class="k" style="width:34mm">T-09.04</td><td><span class="mono">app.intake_record</span> · SVC-12 · PostgreSQL · <b>strong — refuse</b> · mutable · <span class="mono">ItemReceived</span> is field-observed (DM-00 §07)</td></tr>
+</table>
+<p>To record that a named person physically received a specific object at a specific hub, put it somewhere, and said what condition it was in — once, and only once.</p>
+
+<h3>Block 3 · Fields, and Block 5 · DDL</h3>
+<pre class="sql"><span class="cap">app.intake_record — D-25, as a unique constraint</span><span class="kw">CREATE TABLE</span> app.intake_record (
+  intake_record_id <span class="kw">uuid</span> <span class="kw">NOT NULL</span>,
+  hub_id           <span class="kw">uuid</span> <span class="kw">NOT NULL</span>,
+  piece_id         <span class="kw">uuid</span> <span class="kw">NOT NULL</span>,           <span class="cm">-- cross-service ref -> SVC-03, no FK</span>
+  piece_ref        <span class="kw">text</span> <span class="kw">COLLATE</span> "C" <span class="kw">NOT NULL</span>,
+  batch_id         <span class="kw">uuid</span> <span class="kw">NULL</span>,               <span class="cm">-- cross-service ref -> SVC-11, no FK</span>
+  batch_ref        <span class="kw">text</span> <span class="kw">COLLATE</span> "C" <span class="kw">NULL</span>,
+  manifest_line_id <span class="kw">uuid</span> <span class="kw">NULL</span>,               <span class="cm">-- cross-service ref -> SVC-11, no FK</span>
+  arrival_kind     <span class="kw">text</span> <span class="kw">COLLATE</span> "C" <span class="kw">NOT NULL</span>,
+  bin_id           <span class="kw">uuid</span> <span class="kw">NOT NULL</span>,
+  condition_on_arrival <span class="kw">text</span> <span class="kw">COLLATE</span> "C" <span class="kw">NOT NULL</span>,
+  condition_note   <span class="kw">text</span> <span class="kw">NULL</span>,
+  tag_applied      <span class="kw">boolean</span> <span class="kw">NOT NULL</span>,
+  received_by      <span class="kw">text</span> <span class="kw">COLLATE</span> "C" <span class="kw">NOT NULL</span>,
+  received_at      <span class="kw">timestamptz</span> <span class="kw">NOT NULL</span>,
+  client_occurred_at <span class="kw">timestamptz</span> <span class="kw">NULL</span>,      <span class="cm">-- field-observed (DM-00 §07)</span>
+  clock_offset_ms  <span class="kw">bigint</span> <span class="kw">NULL</span>,
+  observation_confidence <span class="kw">text</span> <span class="kw">COLLATE</span> "C" <span class="kw">NOT NULL</span> <span class="kw">DEFAULT</span> <span class="cm">'confirmed'</span>,
+  recorded_at      <span class="kw">timestamptz</span> <span class="kw">NOT NULL</span> <span class="kw">DEFAULT</span> clock_timestamp(),
+  <span class="kw">CONSTRAINT</span> intake_record_pk <span class="kw">PRIMARY KEY</span> (intake_record_id),
+  <span class="cm">-- D-25: a piece passes through the hub, and it is received exactly once.</span>
+  <span class="cm">-- A second intake for one piece is a scan error or a duplicate object.</span>
+  <span class="kw">CONSTRAINT</span> intake_record_piece_uq <span class="kw">UNIQUE</span> (piece_id),
+  <span class="kw">CONSTRAINT</span> intake_record_hub_fk <span class="kw">FOREIGN KEY</span> (hub_id) <span class="kw">REFERENCES</span> app.hub (hub_id),
+  <span class="kw">CONSTRAINT</span> intake_record_bin_fk <span class="kw">FOREIGN KEY</span> (bin_id) <span class="kw">REFERENCES</span> app.bin (bin_id),
+  <span class="kw">CONSTRAINT</span> intake_record_piece_ref_shape
+    <span class="kw">CHECK</span> (piece_ref ~ <span class="cm">'^piece_[0-9ABCDEFGHJKMNPQRSTVWXYZ]{26}$'</span>),
+  <span class="kw">CONSTRAINT</span> intake_record_arrival_kind
+    <span class="kw">CHECK</span> (arrival_kind <span class="kw">IN</span> (<span class="cm">'cluster_batch'</span>,<span class="cm">'direct_drop'</span>,<span class="cm">'courier_return'</span>,
+                            <span class="cm">'corporate_component'</span>)),
+  <span class="cm">-- An object that arrived on a cluster batch names the batch and the manifest</span>
+  <span class="cm">-- line it reconciles against; one that did not must name neither, so that</span>
+  <span class="cm">-- "no batch" cannot mean "we did not record which".</span>
+  <span class="kw">CONSTRAINT</span> intake_record_batch_presence
+    <span class="kw">CHECK</span> ((arrival_kind = <span class="cm">'cluster_batch'</span>)
+           = (batch_id <span class="kw">IS NOT</span> <span class="kw">NULL</span> <span class="kw">AND</span> batch_ref <span class="kw">IS NOT</span> <span class="kw">NULL</span>
+              <span class="kw">AND</span> manifest_line_id <span class="kw">IS NOT</span> <span class="kw">NULL</span>)),
+  <span class="kw">CONSTRAINT</span> intake_record_condition
+    <span class="kw">CHECK</span> (condition_on_arrival <span class="kw">IN</span> (<span class="cm">'sound'</span>,<span class="cm">'damaged'</span>,<span class="cm">'wrong_item'</span>)),
+  <span class="kw">CONSTRAINT</span> intake_record_condition_note
+    <span class="kw">CHECK</span> (condition_on_arrival = <span class="cm">'sound'</span> <span class="kw">OR</span> condition_note <span class="kw">IS NOT</span> <span class="kw">NULL</span>),
+  <span class="kw">CONSTRAINT</span> intake_record_observation
+    <span class="kw">CHECK</span> ((client_occurred_at <span class="kw">IS NOT</span> <span class="kw">NULL</span>)
+           = (observation_confidence = <span class="cm">'reported'</span>)),
+  <span class="kw">CONSTRAINT</span> intake_record_offset
+    <span class="kw">CHECK</span> ((client_occurred_at <span class="kw">IS</span> <span class="kw">NULL</span>) = (clock_offset_ms <span class="kw">IS</span> <span class="kw">NULL</span>)),
+  <span class="cm">-- +/- 72 h skew window (DM-00 §07). Refused to the exception queue with</span>
+  <span class="cm">-- TIME.SKEW_EXCEEDED, never clamped.</span>
+  <span class="kw">CONSTRAINT</span> intake_record_skew_window
+    <span class="kw">CHECK</span> (client_occurred_at <span class="kw">IS</span> <span class="kw">NULL</span>
+           <span class="kw">OR</span> (client_occurred_at &gt; recorded_at - <span class="kw">interval</span> <span class="cm">'72 hours'</span>
+           <span class="kw">AND</span> client_occurred_at &lt; recorded_at + <span class="kw">interval</span> <span class="cm">'72 hours'</span>))
+);</pre>
+
+<div class="rulebox"><div class="bt">One piece, one intake — and why the constraint is on the piece rather than the pair</div>The obvious key is <span class="mono">(batch_id, piece_id)</span>, which would allow a piece to be received once per batch. That is wrong, and the way it is wrong is instructive. A piece that failed QC and went back to its maker for rework returns on a later batch — but it returns as a <em>different journey of the same object</em>, and the record that says &ldquo;this object entered the hub&rdquo; should not fire twice, because D-25's claim is about the object having been held and verified, not about how many buses it caught. Keying on the piece alone means the second arrival has to be recorded as what it is: a new QC attempt against an object already known, which §05 numbers and sequences. The alternative would let the rejection-and-rework loop quietly manufacture a fresh, clean intake history for an object that has failed twice.</div>
+
+<p>The batch-presence biconditional is DM-00 §08's rule that null never means zero, applied where it matters most. A batch arrival with a null manifest line would be indistinguishable from a batch arrival somebody forgot to reconcile — and the reconciliation report would show it as complete. Two assertions cover the two directions: a cluster-batch arrival with no manifest line is refused, and a direct drop carrying a batch reference is refused.</p>
+
+<p><span class="mono">condition_on_arrival</span> is not the QC verdict and must not be confused with it. It is what a receiving assistant sees while unwrapping — the DM-08 discrepancy's counterpart on this side of the door — and its <span class="mono">damaged</span> value is what raises a <span class="mono">damage_on_arrival</span> exception and publishes <span class="mono">DamageRecorded</span>. Inspection happens afterwards, against a checklist, by somebody whose job it is. Collapsing the two would mean a busy afternoon at the goods-in bench producing QC verdicts.</p>
+
+<h3>Block 7 · Field-observed intake</h3>
+<p>DM-00 §07 keeps a closed allowlist of events whose timestamp may come from a device rather than a server, and <span class="mono">ItemReceived</span> is on it for the same reason <span class="mono">BatchDispatched</span> is: the tablet at the goods-in bench works offline when the hub's connection drops, and a queue of intakes that all claim to have happened at reconnect time is worse than a queue that admits what it is. Three assertions cover the mechanism — a device claim recorded as <span class="mono">confirmed</span> is refused, a claim eight days out is refused with the row going to the exception queue rather than being clamped, and a claim forty minutes out is accepted and marked <span class="mono">reported</span>.</p>
+
+<h3>Blocks 4, 6, 8–11</h3>
+<table class="t tight">
+<tr><td class="k" style="width:44mm">intake_record_by_batch</td><td>Partial on a non-null batch. &ldquo;What from Tuesday's Kullu batch have we booked in&rdquo; — the reconciliation screen.</td></tr>
+<tr><td class="k">intake_record_by_bin</td><td>What is physically in a bin, newest first. The stock count's working list.</td></tr>
+</table>
+<p>No state machine: an intake is a single completed observation, and everything that follows it happens on other tables. No personal data — <span class="mono">received_by</span> is a principal identifier per DM-00 §20, which §14 classes as not personal. Retention three financial years, disposition <span class="mono">retain</span>: an intake record supports a provenance claim and blueprint §17's floor for that is not the order's clock. <span class="mono">ItemReceived</span> is published on <span class="mono">kalakar.supply.hub.v1</span> with the piece's display ID as the partition key. The worked example runs through this document: <span class="mono">piece_…V01</span>, a Kangra miniature, received 19 August at 11:40 off batch <span class="mono">batch_…V0W</span>, sound, tagged, into bin <span class="mono">IN-01-01</span>.</p>
+</div>
+
+<div class="sec" id="s04">
+<div class="snum">0 4</div>
+<h1>Checklists by craft and version, and the code that is never prose</h1>
+<p class="lede">Blueprint §10 asks for &ldquo;per-craft versioned QC checklists with structured failure reason codes, never free text — patterns become visible over months&rdquo;. That sentence contains three separate requirements and they need two tables.</p>
+
+<h2>T-09.03 · <span class="mono">rule_version</span></h2>
+<pre class="sql"><span class="cap">app.rule_version — the craft ID lives inside the rule-set name</span><span class="kw">CREATE TABLE</span> app.rule_version (
+  rule_version_id <span class="kw">uuid</span>        <span class="kw">NOT NULL</span>,
+  rule_set        <span class="kw">text</span> <span class="kw">COLLATE</span> "C" <span class="kw">NOT NULL</span>,
+  version_no      <span class="kw">integer</span>     <span class="kw">NOT NULL</span>,
+  effective_from  <span class="kw">timestamptz</span> <span class="kw">NOT NULL</span>,
+  effective_to    <span class="kw">timestamptz</span> <span class="kw">NULL</span>,
+  body            <span class="kw">jsonb</span>       <span class="kw">NOT NULL</span>,
+  status          <span class="kw">text</span> <span class="kw">COLLATE</span> "C" <span class="kw">NOT NULL</span> <span class="kw">DEFAULT</span> <span class="cm">'draft'</span>,
+  created_by      <span class="kw">text</span> <span class="kw">COLLATE</span> "C" <span class="kw">NOT NULL</span>,
+  approved_by     <span class="kw">text</span> <span class="kw">COLLATE</span> "C" <span class="kw">NULL</span>,
+  created_at      <span class="kw">timestamptz</span> <span class="kw">NOT NULL</span> <span class="kw">DEFAULT</span> clock_timestamp(),
+  <span class="kw">CONSTRAINT</span> rule_version_pk <span class="kw">PRIMARY KEY</span> (rule_version_id),
+  <span class="kw">CONSTRAINT</span> rule_version_no_uq <span class="kw">UNIQUE</span> (rule_set, version_no),
+  <span class="kw">CONSTRAINT</span> rule_version_status
+    <span class="kw">CHECK</span> (status <span class="kw">IN</span> (<span class="cm">'draft'</span>,<span class="cm">'active'</span>,<span class="cm">'superseded'</span>)),
+  <span class="kw">CONSTRAINT</span> rule_version_window
+    <span class="kw">CHECK</span> (effective_to <span class="kw">IS</span> <span class="kw">NULL</span> <span class="kw">OR</span> effective_to &gt; effective_from),
+  <span class="kw">CONSTRAINT</span> rule_version_approval
+    <span class="kw">CHECK</span> (status &lt;&gt; <span class="cm">'active'</span> <span class="kw">OR</span> approved_by <span class="kw">IS NOT</span> <span class="kw">NULL</span>),
+  <span class="cm">-- Only this service's two rule sets. A checklist belongs to a craft ID that</span>
+  <span class="cm">-- SVC-05 owns (D-35), and the craft ID is part of the rule-set name so that</span>
+  <span class="cm">-- a merge or split of the taxonomy is visible here as a new rule set.</span>
+  <span class="kw">CONSTRAINT</span> rule_version_rule_set
+    <span class="kw">CHECK</span> (rule_set ~ <span class="cm">'^(qc\.checklist\.[a-z0-9_]+|packing\.spec)$'</span>),
+  <span class="kw">CONSTRAINT</span> rule_version_no_overlap_ex <span class="kw">EXCLUDE USING gist</span> (
+    rule_set <span class="kw">WITH</span> =,
+    <span class="kw">tstzrange</span>(effective_from, effective_to) <span class="kw">WITH</span> &amp;&amp;
+  ) <span class="kw">WHERE</span> (status &lt;&gt; <span class="cm">'draft'</span>)
+);</pre>
+
+<table class="t">
+<tr><th style="width:44mm">Rule set</th><th style="width:26mm">Pinned by</th><th>Behaviour on change</th></tr>
+<tr><td class="k">qc.checklist.&lt;craft&gt;</td><td><span class="mono">qc_attempt</span>, at inspection</td><td>D-35: a piece already in flight completes on the version it started with. The attempt row records which version it was judged against, so a checklist tightened in October leaves September's passes legible as what they were.</td></tr>
+<tr><td class="k">packing.spec</td><td><span class="mono">packing_record</span>, at packing</td><td>Layers, corner blocks and void fill by fragility class. Pinned so that a damage claim eighteen months later can be answered with what the spec required at the time rather than what it requires now.</td></tr>
+</table>
+
+<div class="box"><div class="bt">Why the craft ID is inside the name rather than in a column</div>A <span class="mono">craft_id</span> column beside <span class="mono">rule_set</span> would be the ordinary modelling choice, and it would break DM-00 §19's exclusion constraint. That constraint says one rule set has at most one non-draft version in force at any instant; with a separate craft column the constraint would have to be over the pair, and the primitive would no longer be the primitive — every service instantiating §19 would need to know that this one has an extra key column. Putting the craft into the name keeps the shape identical everywhere and makes the D-35 consequence visible: when SVC-05 splits a craft, the new craft gets a <em>new rule set</em>, starting at version 1, and the retired one is superseded rather than edited. That is exactly the migration policy D-35 describes, expressed in the shape of a key.</div>
+
+<p>Four assertions cover the rule table: a rule set belonging to another service is refused (<span class="mono">logistics.rate_card.bluedart</span> has no business here, and DM-08's instance refuses <span class="mono">qc.checklist.kangra</span> symmetrically); two active versions overlapping in time are refused; two <em>drafts</em> over the same window are accepted, because drafts are excluded deliberately so several proposals can sit side by side; and a checklist cannot become active without a named approver.</p>
+
+<h2>T-09.05 · <span class="mono">qc_finding_code</span></h2>
+<pre class="sql"><span class="cap">app.qc_finding_code — severity is a property of the code</span><span class="kw">CREATE TABLE</span> app.qc_finding_code (
+  qc_finding_code_id <span class="kw">uuid</span> <span class="kw">NOT NULL</span>,
+  code           <span class="kw">text</span> <span class="kw">COLLATE</span> "C" <span class="kw">NOT NULL</span>,
+  craft_id       <span class="kw">uuid</span> <span class="kw">NULL</span>,                 <span class="cm">-- null = applies to every craft</span>
+  severity       <span class="kw">text</span> <span class="kw">COLLATE</span> "C" <span class="kw">NOT NULL</span>,
+  display_label  <span class="kw">text</span> <span class="kw">NOT NULL</span>,
+  is_active      <span class="kw">boolean</span> <span class="kw">NOT NULL</span> <span class="kw">DEFAULT</span> true,
+  recorded_at    <span class="kw">timestamptz</span> <span class="kw">NOT NULL</span> <span class="kw">DEFAULT</span> clock_timestamp(),
+  <span class="kw">CONSTRAINT</span> qc_finding_code_pk <span class="kw">PRIMARY KEY</span> (qc_finding_code_id),
+  <span class="kw">CONSTRAINT</span> qc_finding_code_uq <span class="kw">UNIQUE</span> (code),
+  <span class="kw">CONSTRAINT</span> qc_finding_code_shape <span class="kw">CHECK</span> (code ~ <span class="cm">'^QC\.[A-Z_]+$'</span>),
+  <span class="cm">-- Severity is a property of the code, not of the inspector's mood. This is</span>
+  <span class="cm">-- what makes "elevated QC failure rate on one craft" (blueprint §17, P3) a</span>
+  <span class="cm">-- query rather than a reading exercise.</span>
+  <span class="kw">CONSTRAINT</span> qc_finding_code_severity <span class="kw">CHECK</span> (severity <span class="kw">IN</span> (<span class="cm">'minor'</span>,<span class="cm">'major'</span>))
+);</pre>
+
+<p>Severity living on the code rather than on the finding is the load-bearing decision in this table, and it is worth being explicit about what it costs and what it buys. It costs flexibility: an inspector who thinks a particular pigment bleed is bad enough to reject the piece cannot mark that finding as major. What it buys is that <span class="mono">QC.STRUCTURAL_CRACK</span> means the same thing in March and in November, on a busy Friday and on a quiet Tuesday, to a new assistant and to the person who wrote the checklist. Blueprint §17 lists &ldquo;elevated QC failure rate on one craft&rdquo; as a P3 alert; that alert is a <span class="mono">GROUP BY</span> if severity is fixed and a research project if it is not.</p>
+
+<p>The inspector is not left without a way to say that something is worse than usual — §06's finding row carries a free-text note, and §05's verdict carries its own reason code. What they cannot do is change what a code means, which is the thing that would make two years of data incomparable. Two assertions hold the vocabulary: a code outside the <span class="mono">QC.</span> namespace is refused, and a third severity is refused.</p>
+
+<p><span class="mono">craft_id</span> is nullable and null means &ldquo;applies to every craft&rdquo; — which looks like DM-00 §08's forbidden pattern and is not, because the alternative is a row per craft per universal code and a maintenance burden every time SVC-05 adds a craft. The distinction §08 draws is between a null that hides a fact and a null that <em>is</em> the fact; &ldquo;this code is not craft-specific&rdquo; is a fact, and it is stated in the column's comment rather than left to be inferred. Codes such as <span class="mono">QC.STRUCTURAL_CRACK</span> are universal; <span class="mono">QC.PIGMENT_BLEED</span> is not meaningful for a copper vessel.</p>
+</div>
+
+<div class="sec" id="s05">
+<div class="snum">0 5</div>
+<h1>The QC attempt, and a state machine that lives across rows</h1>
+<p class="lede">D-06 puts QC results in the append-only class. That decision has a consequence most append-only tables do not face: the thing being recorded has a lifecycle, and a lifecycle cannot be a status column on a row nobody may update.</p>
+
+<h2>T-09.06 · <span class="mono">qc_attempt</span></h2>
+<h3>Blocks 1–2 · Entity header and purpose</h3>
+<table class="t tight">
+<tr><td class="k" style="width:34mm">T-09.06</td><td><span class="mono">app.qc_attempt</span> · SVC-12 · PostgreSQL · <b>strong — refuse</b> · append-only, DM-00 §11 <b>Shape A</b>, hash on <span class="mono">piece_id</span>, modulus 8 · register, added in revision 1.4</td></tr>
+</table>
+<p>One completed inspection of one object against one version of one checklist, by one named person, with a verdict that will never change.</p>
+
+<div class="rulebox"><div class="bt">The row is the result, not the process</div>A table called <span class="mono">qc_attempt</span> invites a status column: queued, checklist loaded, inspecting, decided. Every one of those would be an update to an append-only row, and working around that would mean either dropping the append-only guarantee or building a second mutable table shadowing this one — at which point the mutable table is the truth and the append-only one is a log.<br><br>So a row is written <b>once, complete, when the inspection has finished</b>. The queue is a query — pieces with an intake record and no passing attempt — and the sequence of attempts <em>is</em> the state machine. Attempt 1 fails minor; the piece goes back for rework; attempt 2 passes. Two rows, no updates, and the history is not reconstructable from the current state because it <em>is</em> the current state.</div>
+
+<h3>Block 3 · Fields</h3>
+<table class="t tight">
+<tr><th style="width:46mm">Field</th><th style="width:20mm">Type</th><th style="width:8mm">Null</th><th>Meaning</th></tr>
+<tr><td class="k">qc_attempt_id</td><td>uuid</td><td class="c">no</td><td>UUIDv7, application-generated. Part of the composite key with the partition key.</td></tr>
+<tr><td class="k">piece_id</td><td>uuid</td><td class="c">no</td><td>Cross-service ref → SVC-03, no FK. The partition key.</td></tr>
+<tr><td class="k">qc_ref</td><td>text C</td><td class="c">no</td><td>Display ID, <span class="mono">qc_</span> + 26 Crockford characters. Already in DM-00 §06's registry.</td></tr>
+<tr><td class="k">attempt_no</td><td>integer</td><td class="c">no</td><td>1, then 2, then 3. Contiguous, enforced by trigger.</td></tr>
+<tr><td class="k">craft_id</td><td>uuid</td><td class="c">no</td><td>Cross-service ref → SVC-05, no FK. Recorded as it was at inspection (D-35).</td></tr>
+<tr><td class="k">checklist_rule_version_id</td><td>uuid</td><td class="c">no</td><td>The version pinned. Never read live.</td></tr>
+<tr><td class="k">verdict</td><td>text C</td><td class="c">no</td><td>Three values, and the difference between two of them decides whether an artisan is paid.</td></tr>
+<tr><td class="k">verdict_reason</td><td>text C</td><td class="c">no</td><td><span class="mono">QC.</span> namespace, mandatory on a pass as well as a failure.</td></tr>
+<tr><td class="k">items_checked</td><td>integer</td><td class="c">no</td><td>How many checklist items were actually walked. A pass with one item checked is a different fact from a pass with twelve.</td></tr>
+<tr><td class="k">inspector</td><td>text C</td><td class="c">no</td><td>Principal identifier.</td></tr>
+<tr><td class="k">photo_asset_id</td><td>uuid</td><td class="c">yes</td><td>Cross-service ref → SVC-07, no FK: the media asset DM-15 owns. Mandatory on a major failure. Revision 1.0 typed it <span class="mono">photo_asset_ref text</span> and named SVC-15.</td></tr>
+<tr><td class="k">inspected_at</td><td>timestamptz</td><td class="c">no</td><td>When the inspection happened.</td></tr>
+</table>
+
+<h3>Block 5 · DDL</h3>
+<pre class="sql"><span class="cap">app.qc_attempt — hash on the piece, so the sequence is readable in one partition</span><span class="kw">CREATE TABLE</span> app.qc_attempt (
+  qc_attempt_id   <span class="kw">uuid</span> <span class="kw">NOT NULL</span>,
+  piece_id        <span class="kw">uuid</span> <span class="kw">NOT NULL</span>,            <span class="cm">-- cross-service ref -> SVC-03, no FK</span>
+  qc_ref          <span class="kw">text</span> <span class="kw">COLLATE</span> "C" <span class="kw">NOT NULL</span>,
+  attempt_no      <span class="kw">integer</span> <span class="kw">NOT NULL</span>,
+  hub_id          <span class="kw">uuid</span> <span class="kw">NOT NULL</span>,
+  craft_id        <span class="kw">uuid</span> <span class="kw">NOT NULL</span>,            <span class="cm">-- cross-service ref -> SVC-05, no FK</span>
+  checklist_rule_version_id <span class="kw">uuid</span> <span class="kw">NOT NULL</span>,  <span class="cm">-- pinned (D-35)</span>
+  verdict         <span class="kw">text</span> <span class="kw">COLLATE</span> "C" <span class="kw">NOT NULL</span>,
+  verdict_reason  <span class="kw">text</span> <span class="kw">COLLATE</span> "C" <span class="kw">NOT NULL</span>,
+  items_checked   <span class="kw">integer</span> <span class="kw">NOT NULL</span>,
+  inspector       <span class="kw">text</span> <span class="kw">COLLATE</span> "C" <span class="kw">NOT NULL</span>,
+  photo_asset_id  <span class="kw">uuid</span> <span class="kw">NULL</span>,                <span class="cm">-- cross-service ref -> SVC-07, no FK</span>
+  inspected_at    <span class="kw">timestamptz</span> <span class="kw">NOT NULL</span>,
+  recorded_at     <span class="kw">timestamptz</span> <span class="kw">NOT NULL</span> <span class="kw">DEFAULT</span> clock_timestamp(),
+  <span class="kw">CONSTRAINT</span> qc_attempt_pk <span class="kw">PRIMARY KEY</span> (piece_id, qc_attempt_id),
+  <span class="kw">CONSTRAINT</span> qc_attempt_ref_uq <span class="kw">UNIQUE</span> (piece_id, qc_ref),
+  <span class="kw">CONSTRAINT</span> qc_attempt_no_uq <span class="kw">UNIQUE</span> (piece_id, attempt_no),
+  <span class="kw">CONSTRAINT</span> qc_attempt_ref_shape
+    <span class="kw">CHECK</span> (qc_ref ~ <span class="cm">'^qc_[0-9ABCDEFGHJKMNPQRSTVWXYZ]{26}$'</span>),
+  <span class="kw">CONSTRAINT</span> qc_attempt_no <span class="kw">CHECK</span> (attempt_no &gt;= 1),
+  <span class="kw">CONSTRAINT</span> qc_attempt_items <span class="kw">CHECK</span> (items_checked &gt; 0),
+  <span class="kw">CONSTRAINT</span> qc_attempt_verdict
+    <span class="kw">CHECK</span> (verdict <span class="kw">IN</span> (<span class="cm">'passed'</span>,<span class="cm">'failed_minor'</span>,<span class="cm">'failed_major'</span>)),
+  <span class="kw">CONSTRAINT</span> qc_attempt_verdict_reason_shape
+    <span class="kw">CHECK</span> (verdict_reason ~ <span class="cm">'^QC\.[A-Z_]+$'</span>),
+  <span class="cm">-- Blueprint: damage recording with photographic evidence. A major failure</span>
+  <span class="cm">-- rejects a piece somebody made and expects to be paid for, so the evidence</span>
+  <span class="cm">-- is mandatory on the row rather than requested by a screen.</span>
+  <span class="kw">CONSTRAINT</span> qc_attempt_photo_on_major
+    <span class="kw">CHECK</span> (verdict &lt;&gt; <span class="cm">'failed_major'</span> <span class="kw">OR</span> photo_asset_id <span class="kw">IS NOT</span> <span class="kw">NULL</span>)
+) <span class="kw">PARTITION BY</span> HASH (piece_id);</pre>
+
+<div class="box"><div class="bt">Why Shape A, and why the partition key is not a date</div>DM-00 §11 gives two shapes: hash on the aggregate key where the read pattern is &ldquo;everything about one thing&rdquo; and there is no period disposal, and range on time where it is a genuine time series that ages out. QC results are the first. Every read is &ldquo;every attempt for this piece&rdquo;, in order, and the sequence guard below has to read exactly that set — which under hash partitioning is one partition, and under monthly range partitioning would be a scan across however many months a rework loop spans. And there is no disposal story: a QC record supports a provenance claim, which blueprint §17 does not put on the order's clock.<br><br>The pleasant consequence is the one DM-08's tracking table could not have. Because the partition key <em>is</em> the aggregate key, the unique constraints keep their exact meaning — <span class="mono">(piece_id, attempt_no)</span> means one attempt number per piece, globally, not per month. DM-08 §11 had to accept a widened constraint and say so; here the shape gives it back.</div>
+
+<h3>Block 7 · The state machine, held across rows</h3>
+<pre class="sql"><span class="cap">app.qc_attempt_sequence — the whole lifecycle, as an insert guard</span><span class="kw">CREATE FUNCTION</span> app.qc_attempt_sequence() RETURNS trigger
+<span class="kw">LANGUAGE plpgsql</span> AS $$
+<span class="kw">DECLARE</span> last_verdict <span class="kw">text</span>; last_no <span class="kw">integer</span>;
+<span class="kw">BEGIN</span>
+  <span class="kw">SELECT</span> verdict, attempt_no INTO last_verdict, last_no
+    <span class="kw">FROM</span> app.qc_attempt
+   <span class="kw">WHERE</span> piece_id = NEW.piece_id
+   <span class="kw">ORDER BY</span> attempt_no DESC <span class="kw">LIMIT</span> 1;
+
+  <span class="kw">IF</span> last_no <span class="kw">IS</span> <span class="kw">NULL</span> <span class="kw">THEN</span>
+    <span class="kw">IF</span> NEW.attempt_no &lt;&gt; 1 <span class="kw">THEN</span>
+      <span class="kw">RAISE EXCEPTION</span> <span class="cm">'KLK.QC_SEQUENCE: first attempt must be number 1, got %'</span>,
+        NEW.attempt_no <span class="kw">USING ERRCODE</span> = <span class="cm">'23514'</span>;
+    <span class="kw">END IF</span>;
+    <span class="kw">RETURN</span> NEW;
+  <span class="kw">END IF</span>;
+
+  <span class="kw">IF</span> NEW.attempt_no &lt;&gt; last_no + 1 <span class="kw">THEN</span>
+    <span class="kw">RAISE EXCEPTION</span> <span class="cm">'KLK.QC_SEQUENCE: attempt % follows %, expected %'</span>,
+      NEW.attempt_no, last_no, last_no + 1 <span class="kw">USING ERRCODE</span> = <span class="cm">'23514'</span>;
+  <span class="kw">END IF</span>;
+
+  <span class="cm">-- A passed piece is finished. Re-inspecting it could only ever be used to</span>
+  <span class="cm">-- overwrite a pass with a fail or the reverse, which is what append-only</span>
+  <span class="cm">-- exists to prevent.</span>
+  <span class="kw">IF</span> last_verdict = <span class="cm">'passed'</span> <span class="kw">THEN</span>
+    <span class="kw">RAISE EXCEPTION</span> <span class="cm">'KLK.QC_SETTLED: piece already passed at attempt %'</span>, last_no
+      <span class="kw">USING ERRCODE</span> = <span class="cm">'23514'</span>;
+  <span class="kw">END IF</span>;
+
+  <span class="cm">-- F-03: a major failure rejects the piece. There is no rework path from it,</span>
+  <span class="cm">-- and a second attempt would be somebody trying to find a better answer.</span>
+  <span class="kw">IF</span> last_verdict = <span class="cm">'failed_major'</span> <span class="kw">THEN</span>
+    <span class="kw">RAISE EXCEPTION</span> <span class="cm">'KLK.QC_SETTLED: piece was rejected at attempt %'</span>, last_no
+      <span class="kw">USING ERRCODE</span> = <span class="cm">'23514'</span>;
+  <span class="kw">END IF</span>;
+
+  <span class="kw">RETURN</span> NEW;
+<span class="kw">END</span> $$;</pre>
+
+<table class="t tight">
+<tr><th style="width:28mm">From state</th><th style="width:30mm">Event</th><th style="width:42mm">Guard</th><th style="width:26mm">To state</th><th style="width:26mm">Emits</th><th>Reason</th></tr>
+<tr><td class="k">— (no attempt)</td><td class="k">QCRecorded</td><td>intake exists; <span class="mono">attempt_no = 1</span></td><td class="k">attempt 1 written</td><td class="k">QCPassed / QCFailed</td><td><span class="mono">QC.</span> required</td></tr>
+<tr><td class="k">failed_minor</td><td class="k">QCRecorded</td><td><span class="mono">attempt_no = last + 1</span></td><td class="k">attempt n written</td><td class="k">QCPassed / QCFailed</td><td><span class="mono">QC.</span> required</td></tr>
+<tr><td class="k">failed_minor</td><td class="k">ReworkRequested</td><td class="c">—</td><td class="k">no row written</td><td class="c">—</td><td>SVC-03's axis</td></tr>
+<tr><td class="k">passed</td><td class="k">QCRecorded</td><td><b>refused</b> — <span class="mono">KLK.QC_SETTLED</span></td><td class="k">—</td><td class="c">—</td><td class="c">—</td></tr>
+<tr><td class="k">failed_major</td><td class="k">QCRecorded</td><td><b>refused</b> — <span class="mono">KLK.QC_SETTLED</span></td><td class="k">—</td><td class="c">—</td><td class="c">—</td></tr>
+</table>
+
+<div class="fig">
+<svg viewBox="0 0 640 190" xmlns="http://www.w3.org/2000/svg" width="100%">
+  <defs>
+    <marker id="ah9" markerWidth="7" markerHeight="7" refX="6" refY="2.6" orient="auto">
+      <path d="M0,0 L6,2.6 L0,5.2 z" fill="#8a8177"/>
+    </marker>
+    <marker id="ax9" markerWidth="7" markerHeight="7" refX="6" refY="2.6" orient="auto">
+      <path d="M0,0 L6,2.6 L0,5.2 z" fill="#a6431f"/>
+    </marker>
+  </defs>
+  <g font-family="DejaVu Sans" font-size="8">
+    <rect x="6" y="58" width="70" height="22" fill="#faf7f1" stroke="#cfc7ba" stroke-width="0.6"/>
+    <text x="41" y="72" text-anchor="middle" fill="#211d18">received</text>
+    <rect x="106" y="58" width="76" height="22" fill="#faf7f1" stroke="#cfc7ba" stroke-width="0.6"/>
+    <text x="144" y="72" text-anchor="middle" fill="#211d18">attempt 1</text>
+
+    <rect x="222" y="14" width="82" height="22" fill="#f6e9df" stroke="#a6431f" stroke-width="0.9"/>
+    <text x="263" y="28" text-anchor="middle" fill="#211d18">passed</text>
+    <rect x="222" y="58" width="82" height="22" fill="#faf7f1" stroke="#cfc7ba" stroke-width="0.6"/>
+    <text x="263" y="72" text-anchor="middle" fill="#211d18">failed_minor</text>
+    <rect x="222" y="102" width="82" height="22" fill="#f6e9df" stroke="#a6431f" stroke-width="0.9"/>
+    <text x="263" y="116" text-anchor="middle" fill="#211d18">failed_major</text>
+
+    <rect x="352" y="58" width="76" height="22" fill="#faf7f1" stroke="#cfc7ba" stroke-width="0.6"/>
+    <text x="390" y="72" text-anchor="middle" fill="#211d18">rework</text>
+    <rect x="352" y="14" width="76" height="22" fill="#faf7f1" stroke="#cfc7ba" stroke-width="0.6"/>
+    <text x="390" y="28" text-anchor="middle" fill="#211d18">packing</text>
+    <rect x="352" y="102" width="76" height="22" fill="#faf7f1" stroke="#cfc7ba" stroke-width="0.6"/>
+    <text x="390" y="116" text-anchor="middle" fill="#211d18">quarantine</text>
+
+    <rect x="470" y="102" width="164" height="22" fill="#faf7f1" stroke="#cfc7ba" stroke-width="0.6"/>
+    <text x="552" y="116" text-anchor="middle" fill="#211d18">F-03 · told, then asked</text>
+    <rect x="470" y="58" width="164" height="22" fill="#faf7f1" stroke="#cfc7ba" stroke-width="0.6"/>
+    <text x="552" y="72" text-anchor="middle" fill="#211d18">attempt 2 … n</text>
+
+    <g stroke="#8a8177" stroke-width="0.7" fill="none" marker-end="url(#ah9)">
+      <path d="M76,69 L103,69"/>
+      <path d="M182,69 L200,69 L200,25 L219,25"/>
+      <path d="M182,69 L219,69"/>
+      <path d="M182,69 L200,69 L200,113 L219,113"/>
+      <path d="M304,25 L349,25"/>
+      <path d="M304,69 L349,69"/>
+      <path d="M304,113 L349,113"/>
+      <path d="M428,69 L467,69"/>
+      <path d="M428,113 L467,113"/>
+      <path d="M552,58 L552,44 L263,44 L263,56"/>
+    </g>
+    <g stroke="#a6431f" stroke-width="0.8" fill="none" stroke-dasharray="2.4,1.8" marker-end="url(#ax9)">
+      <path d="M263,36 L263,14 L200,14"/>
+      <path d="M263,124 L263,142 L200,142"/>
+    </g>
+    <text x="196" y="12" font-size="6.2" fill="#a6431f" text-anchor="end">KLK.QC_SETTLED</text>
+    <text x="196" y="145" font-size="6.2" fill="#a6431f" text-anchor="end">KLK.QC_SETTLED</text>
+    <text x="330" y="168" font-size="6.4" fill="#6d6558">no attempt without an intake record — D-25</text>
+    <text x="41" y="98" font-size="6.4" fill="#6d6558" text-anchor="middle">§03</text>
+  </g>
+</svg>
+</div>
+<div class="figcap">Figure 05.1 — The QC lifecycle, which is a sequence of rows rather than a column. Only <span class="mono">failed_minor</span> has an onward edge; the two filled states are settled, and a further attempt against either is refused with <span class="mono">KLK.QC_SETTLED</span> — the dashed edges. Four assertions cover the guard: the first attempt must be numbered one, a skipped number is refused, a passed piece cannot be re-inspected, and a rejected one gets no second opinion.</div>
+
+<h3>D-25, made unavoidable</h3>
+<pre class="sql"><span class="cap">app.qc_needs_intake — nothing is inspected that was never received</span><span class="kw">CREATE FUNCTION</span> app.qc_needs_intake() RETURNS trigger
+<span class="kw">LANGUAGE plpgsql</span> AS $$
+<span class="kw">BEGIN</span>
+  <span class="kw">IF</span> NOT EXISTS (<span class="kw">SELECT</span> 1 <span class="kw">FROM</span> app.intake_record
+                  <span class="kw">WHERE</span> piece_id = NEW.piece_id) <span class="kw">THEN</span>
+    <span class="kw">RAISE EXCEPTION</span>
+      <span class="cm">'KLK.QC_WITHOUT_INTAKE: no intake <span class="kw">record</span> for this piece (D-25)'</span>
+      <span class="kw">USING ERRCODE</span> = <span class="cm">'23503'</span>;
+  <span class="kw">END IF</span>;
+  <span class="kw">RETURN</span> NEW;
+<span class="kw">END</span> $$;</pre>
+
+<p>This is the operational half of D-25 and it is three lines long, which is a good indication that the hard part was deciding it rather than writing it. DM-06 made the claim enforceable from the piece's side with a set-once boolean; DM-08 supplied the custody evidence for how the object travelled; this refuses to record an inspection of something the hub never received. The three together are what makes &ldquo;every piece passed through the hub, no exceptions&rdquo; a property of the system rather than a sentence in a document.</p>
+
+<h3>Blocks 8–11 · Privacy, retention, events, worked example</h3>
+<p>No personal data: <span class="mono">inspector</span> is a principal identifier, and the artisan is not named on this row at all — the link runs through the piece. Retention: for the life of the provenance claim, disposition <span class="mono">retain</span>. Blueprint §14's verification page renders the QC result, so disposing of it would break a public URL. Two events, both on <span class="mono">kalakar.supply.hub.v1</span> and both partitioned on the piece's display ID: <span class="mono">QCPassed</span> and <span class="mono">QCFailed</span>, the second carrying the verdict, the structured reason and the findings, because ENG-01's F-03 path branches on the severity.</p>
+
+<p>The worked example: <span class="mono">piece_…V01</span> is inspected on 19 August against <span class="mono">qc.checklist.kangra_miniature</span> version 2, four items checked, and fails minor with <span class="mono">QC.PIGMENT_BLEED</span>. It goes back for rework and passes on attempt 2 the following morning. <span class="mono">piece_…V02</span> — the one that arrived chipped on DM-08's batch — fails major with <span class="mono">QC.STRUCTURAL_CRACK</span>, carries a photograph, and is the F-03 case: the order is already paid, and §11's exception queue is where the customer conversation starts.</p>
+</div>
+
+<div class="sec" id="s06">
+<div class="snum">0 6</div>
+<h1>Findings, and the verdict that must agree with them</h1>
+<p class="lede">A verdict is a conclusion. A finding is the evidence. The interesting constraint is the one that stops them contradicting each other.</p>
+
+<h2>T-09.07 · <span class="mono">qc_finding</span></h2>
+<pre class="sql"><span class="cap">app.qc_finding — one code, one checklist item, once</span><span class="kw">CREATE TABLE</span> app.qc_finding (
+  qc_finding_id   <span class="kw">uuid</span> <span class="kw">NOT NULL</span>,
+  piece_id        <span class="kw">uuid</span> <span class="kw">NOT NULL</span>,
+  qc_attempt_id   <span class="kw">uuid</span> <span class="kw">NOT NULL</span>,
+  qc_finding_code_id <span class="kw">uuid</span> <span class="kw">NOT NULL</span>,
+  checklist_item  <span class="kw">text</span> <span class="kw">COLLATE</span> "C" <span class="kw">NOT NULL</span>,
+  note            <span class="kw">text</span> <span class="kw">NULL</span>,
+  recorded_at     <span class="kw">timestamptz</span> <span class="kw">NOT NULL</span> <span class="kw">DEFAULT</span> clock_timestamp(),
+  <span class="kw">CONSTRAINT</span> qc_finding_pk <span class="kw">PRIMARY KEY</span> (qc_finding_id),
+  <span class="kw">CONSTRAINT</span> qc_finding_uq <span class="kw">UNIQUE</span> (qc_attempt_id, qc_finding_code_id,
+                                   checklist_item),
+  <span class="kw">CONSTRAINT</span> qc_finding_attempt_fk
+    <span class="kw">FOREIGN KEY</span> (piece_id, qc_attempt_id)
+    <span class="kw">REFERENCES</span> app.qc_attempt (piece_id, qc_attempt_id),
+  <span class="kw">CONSTRAINT</span> qc_finding_code_fk
+    <span class="kw">FOREIGN KEY</span> (qc_finding_code_id)
+    <span class="kw">REFERENCES</span> app.qc_finding_code (qc_finding_code_id),
+  <span class="kw">CONSTRAINT</span> qc_finding_item_shape <span class="kw">CHECK</span> (checklist_item ~ <span class="cm">'^[a-z0-9_.]{2,64}$'</span>)
+);</pre>
+
+<p>The foreign key is composite — <span class="mono">(piece_id, qc_attempt_id)</span> — because the parent is hash-partitioned on <span class="mono">piece_id</span> and a reference to a partitioned table must carry its partition key. That is DM-00 §11's rule and it has a second-order benefit worth naming: a finding physically cannot be attached to an attempt on a different piece, because the piece is part of the reference rather than a column beside it.</p>
+
+<p>It also produced a defect worth recording. A foreign key referencing a partitioned table is enforced by <em>one constraint per referenced partition</em>, and PostgreSQL names those itself regardless of what the declared constraint is called — so eight constraints appear beside the one called <span class="mono">qc_finding_attempt_fk</span>. §04 of DM-00 forbids the generated form, and §13's gate caught them. They are renamed in the same migration.</p>
+
+<p><b>Revision 1.1 corrects how.</b> PostgreSQL names the first clone <span class="mono">qc_finding_piece_id_qc_attempt_id_fkey</span> and the other seven <span class="mono">…_fkey1</span> to <span class="mono">…_fkey7</span>. Revision 1.0's loop matched <span class="mono">_fkey$</span>, renamed the first and left seven, and its Gate 4 had the same blind spot, so both passed. DM-00 2.3 widens the pattern to <span class="mono">(_check|_key|_pkey|_fkey)[0-9]*$</span>; the loop now sees the number and names each clone for the partition it references, <span class="mono">qc_finding_attempt_fk_p0</span> to <span class="mono">_p7</span>, so the name says which one fired (R08).</p>
+<div class="keep"><pre class="sql"><span class="cap">the FK clone rename — the pattern sees the number</span>DO $$ <span class="kw">DECLARE</span> c <span class="kw">record</span>; i <span class="kw">integer</span> := 0; <span class="kw">BEGIN</span>
+  FOR c <span class="kw">IN</span>
+    <span class="kw">SELECT</span> con.conname <span class="kw">FROM</span> pg_constraint con
+      JOIN pg_class t ON t.oid = con.conrelid
+     <span class="kw">WHERE</span> t.relname = <span class="cm">'qc_finding'</span> <span class="kw">AND</span> con.contype = <span class="cm">'f'</span>
+       <span class="kw">AND</span> con.conname ~ <span class="cm">'_fkey[0-9]*$'</span>
+     <span class="kw">ORDER BY</span> con.conname
+  LOOP
+    <span class="cm">-- PostgreSQL names the first clone _fkey and the rest _fkey1, _fkey2...;</span>
+    <span class="cm">-- the pattern must see a number (DM-00 2.3 §11). Each clone is named for</span>
+    <span class="cm">-- the partition it references, so the name says which one fired.</span>
+    EXECUTE format(<span class="cm">'ALTER TABLE app.qc_finding RENAME CONSTRAINT %I TO %I'</span>,
+      c.conname, <span class="cm">'qc_finding_attempt_fk_'</span>
+        || (<span class="kw">SELECT</span> regexp_replace(r.relname, <span class="cm">'^qc_attempt_'</span>, <span class="cm">''</span>)
+              <span class="kw">FROM</span> pg_constraint k JOIN pg_class r ON r.oid = k.confrelid
+             <span class="kw">WHERE</span> k.conname = c.conname
+               <span class="kw">AND</span> k.conrelid = <span class="cm">'app.qc_finding'</span>::regclass));
+    i := i + 1;
+  <span class="kw">END</span> LOOP; <span class="kw">END</span> $$;</pre></div>
+
+<h3>The trial balance, in a third setting</h3>
+<pre class="sql"><span class="cap">app.qc_verdict_agrees — a conclusion checked against its own evidence</span><span class="kw">CREATE FUNCTION</span> app.qc_verdict_agrees() RETURNS trigger
+<span class="kw">LANGUAGE plpgsql</span> AS $$
+<span class="kw">DECLARE</span> v <span class="kw">text</span>; n_major <span class="kw">integer</span>;
+<span class="kw">BEGIN</span>
+  <span class="kw">SELECT</span> verdict INTO v <span class="kw">FROM</span> app.qc_attempt
+   <span class="kw">WHERE</span> piece_id = NEW.piece_id <span class="kw">AND</span> qc_attempt_id = NEW.qc_attempt_id;
+
+  <span class="kw">IF</span> v = <span class="cm">'passed'</span> <span class="kw">THEN</span>
+    <span class="kw">RAISE EXCEPTION</span>
+      <span class="cm">'KLK.QC_VERDICT_DISAGREES: a passed attempt cannot carry a finding'</span>
+      <span class="kw">USING ERRCODE</span> = <span class="cm">'23514'</span>;
+  <span class="kw">END IF</span>;
+
+  <span class="kw">SELECT</span> count(*) INTO n_major
+    <span class="kw">FROM</span> app.qc_finding f
+    JOIN app.qc_finding_code c
+      ON c.qc_finding_code_id = f.qc_finding_code_id
+   <span class="kw">WHERE</span> f.qc_attempt_id = NEW.qc_attempt_id <span class="kw">AND</span> c.severity = <span class="cm">'major'</span>;
+
+  <span class="kw">IF</span> v = <span class="cm">'failed_minor'</span> <span class="kw">AND</span> n_major &gt; 0 <span class="kw">THEN</span>
+    <span class="kw">RAISE EXCEPTION</span>
+      <span class="cm">'KLK.QC_VERDICT_DISAGREES: % major finding(s) under a minor verdict'</span>,
+      n_major <span class="kw">USING ERRCODE</span> = <span class="cm">'23514'</span>;
+  <span class="kw">END IF</span>;
+  <span class="kw">RETURN</span> NEW;
+<span class="kw">END</span> $$;</pre>
+
+<div class="rulebox"><div class="bt">The single most useful thing to look for in a QC dataset</div>A minor verdict carrying a major finding is what commercial pressure looks like in a database. The piece is sold, the customer is waiting, the crack is small, and the inspector records the finding honestly and softens the verdict. Nothing in an application objects, the piece ships, and the record is internally inconsistent in a way that only shows up if somebody thinks to join two tables and compare.<br><br>This trigger refuses the row instead. The inspector who genuinely believes the crack is cosmetic has an honest path — do not record <span class="mono">QC.STRUCTURAL_CRACK</span>, record the cosmetic code that fits — and that decision is now visible as a code choice rather than hidden as a verdict override. This is DM-03's trial-balance pattern and DM-08's freight-allocation CHECK in a third setting: the verdict has to agree with its own numbers.</div>
+
+<p>The mirror constraint — a passed attempt cannot carry a finding at all — is the same rule in the other direction. A pass with three findings attached is either a mis-entered verdict or a habit of recording observations that do not affect the outcome, and the second is how a findings table becomes noise that nobody can compute a failure rate from. Six assertions cover this table, including that the same code cannot be recorded twice on one checklist item and that a finding must cite a registered code rather than an arbitrary UUID.</p>
+
+<h3>Blocks 6–11</h3>
+<table class="t tight">
+<tr><td class="k" style="width:42mm">qc_finding_by_code</td><td>&ldquo;How often has pigment bleed appeared this quarter, and on whose work&rdquo; — blueprint §16's QC-failure-rate-by-craft-and-artisan report, and §17's P3 alert.</td></tr>
+</table>
+<p>Append-only, with a statement-level guard. No state machine — a finding is an observation. No personal data. Retention follows the attempt. No events of its own: findings travel inside <span class="mono">QCFailed</span>, because a consumer branching on severity needs them in the same message as the verdict rather than assembling them from a second topic.</p>
+</div>
+
+<div class="sec" id="s07">
+<div class="snum">0 7</div>
+<h1>Packing, and what may never go in a box</h1>
+<p class="lede">One table, one trigger, and a set of dimensions that SVC-11 will price a courier label from.</p>
+
+<h2>T-09.11 · <span class="mono">packing_record</span></h2>
+<pre class="sql"><span class="cap">app.packing_record — the spec is pinned, and the box is measured</span><span class="kw">CREATE TABLE</span> app.packing_record (
+  packing_record_id <span class="kw">uuid</span> <span class="kw">NOT NULL</span>,
+  piece_id        <span class="kw">uuid</span> <span class="kw">NOT NULL</span>,            <span class="cm">-- cross-service ref -> SVC-03, no FK</span>
+  piece_ref       <span class="kw">text</span> <span class="kw">COLLATE</span> "C" <span class="kw">NOT NULL</span>,
+  hub_id          <span class="kw">uuid</span> <span class="kw">NOT NULL</span>,
+  order_id        <span class="kw">uuid</span> <span class="kw">NULL</span>,                <span class="cm">-- cross-service ref -> SVC-09, no FK</span>
+  fragility_class <span class="kw">text</span> <span class="kw">COLLATE</span> "C" <span class="kw">NOT NULL</span>,
+  spec_rule_version_id <span class="kw">uuid</span> <span class="kw">NOT NULL</span>,       <span class="cm">-- pinned</span>
+  gross_weight_g  <span class="kw">integer</span> <span class="kw">NOT NULL</span>,
+  length_mm       <span class="kw">integer</span> <span class="kw">NOT NULL</span>,
+  width_mm        <span class="kw">integer</span> <span class="kw">NOT NULL</span>,
+  height_mm       <span class="kw">integer</span> <span class="kw">NOT NULL</span>,
+  packed_by       <span class="kw">text</span> <span class="kw">COLLATE</span> "C" <span class="kw">NOT NULL</span>,
+  packed_at       <span class="kw">timestamptz</span> <span class="kw">NOT NULL</span>,
+  recorded_at     <span class="kw">timestamptz</span> <span class="kw">NOT NULL</span> <span class="kw">DEFAULT</span> clock_timestamp(),
+  <span class="kw">CONSTRAINT</span> packing_record_pk <span class="kw">PRIMARY KEY</span> (packing_record_id),
+  <span class="kw">CONSTRAINT</span> packing_record_piece_uq <span class="kw">UNIQUE</span> (piece_id),
+  <span class="kw">CONSTRAINT</span> packing_record_hub_fk <span class="kw">FOREIGN KEY</span> (hub_id) <span class="kw">REFERENCES</span> app.hub (hub_id),
+  <span class="kw">CONSTRAINT</span> packing_record_spec_fk
+    <span class="kw">FOREIGN KEY</span> (spec_rule_version_id)
+    <span class="kw">REFERENCES</span> app.rule_version (rule_version_id),
+  <span class="kw">CONSTRAINT</span> packing_record_piece_ref_shape
+    <span class="kw">CHECK</span> (piece_ref ~ <span class="cm">'^piece_[0-9ABCDEFGHJKMNPQRSTVWXYZ]{26}$'</span>),
+  <span class="kw">CONSTRAINT</span> packing_record_fragility
+    <span class="kw">CHECK</span> (fragility_class <span class="kw">IN</span> (<span class="cm">'robust'</span>,<span class="cm">'moderate'</span>,<span class="cm">'fragile'</span>,<span class="cm">'very_fragile'</span>)),
+  <span class="kw">CONSTRAINT</span> packing_record_weight <span class="kw">CHECK</span> (gross_weight_g &gt; 0),
+  <span class="kw">CONSTRAINT</span> packing_record_dims
+    <span class="kw">CHECK</span> (length_mm &gt; 0 <span class="kw">AND</span> width_mm &gt; 0 <span class="kw">AND</span> height_mm &gt; 0)
+);</pre>
+
+<pre class="sql"><span class="cap">app.packing_needs_pass — nothing that failed inspection goes in a box</span><span class="kw">CREATE FUNCTION</span> app.packing_needs_pass() RETURNS trigger
+<span class="kw">LANGUAGE plpgsql</span> AS $$
+<span class="kw">DECLARE</span> v <span class="kw">text</span>;
+<span class="kw">BEGIN</span>
+  <span class="kw">SELECT</span> verdict INTO v <span class="kw">FROM</span> app.qc_attempt
+   <span class="kw">WHERE</span> piece_id = NEW.piece_id <span class="kw">ORDER BY</span> attempt_no DESC <span class="kw">LIMIT</span> 1;
+  <span class="kw">IF</span> v <span class="kw">IS</span> <span class="kw">NULL</span> <span class="kw">THEN</span>
+    <span class="kw">RAISE EXCEPTION</span> <span class="cm">'KLK.PACK_WITHOUT_QC: no QC attempt for this piece'</span>
+      <span class="kw">USING ERRCODE</span> = <span class="cm">'23503'</span>;
+  <span class="kw">END IF</span>;
+  <span class="kw">IF</span> v &lt;&gt; <span class="cm">'passed'</span> <span class="kw">THEN</span>
+    <span class="kw">RAISE EXCEPTION</span> <span class="cm">'KLK.PACK_WITHOUT_PASS: latest QC verdict is %'</span>, v
+      <span class="kw">USING ERRCODE</span> = <span class="cm">'23514'</span>;
+  <span class="kw">END IF</span>;
+  <span class="kw">RETURN</span> NEW;
+<span class="kw">END</span> $$;</pre>
+
+<p>Two error codes rather than one, because the two situations need different responses. <span class="mono">PACK_WITHOUT_QC</span> means somebody is packing an object nobody has looked at — a process failure, usually a queue that was skipped. <span class="mono">PACK_WITHOUT_PASS</span> means somebody is packing an object that was examined and found wanting — which is either a mis-scan or, occasionally, pressure. They belong in different runbooks, and a single &ldquo;not packable&rdquo; error would have put them in the same one. Three assertions cover the guard, including that a rejected piece is refused with the verdict named in the message.</p>
+
+<p>The dimensions are millimetres and the weight is grams, matching DM-08 §08 exactly, and that is not a coincidence — this row is where SVC-11's volumetric calculation gets its inputs. Keeping the units identical across the service boundary means the conversion that would otherwise sit in an integration layer does not exist, and neither does the class of bug where one side thinks in centimetres. DM-00 §05's rule against floating point is what makes both sides integer in the first place.</p>
+
+<p><span class="mono">order_id</span> is nullable because a piece can be packed before it is sold — corporate components are assembled ahead of a hamper's dispatch, and F-09's bulk QC and packing step happens against an allocation plan rather than an order line. The nullability is a fact rather than a gap, and it is stated here as DM-00 §08 requires.</p>
+
+<h3>Blocks 6–11</h3>
+<p>Index <span class="mono">packing_record_by_order</span>, partial on a non-null order, which is the fulfilment saga's question. No state machine — a piece is packed once, and repacking after a damaged label is a correction to the row rather than a transition. No personal data. Retention three financial years, disposition <span class="mono">retain</span>: a damage claim reads this row against the spec version it names. <span class="mono">ItemPacked</span> is published, carrying the dimensions and gross weight, and SVC-11 consumes it to generate the consignment.</p>
+</div>
+
+<div class="sec" id="s08">
+<div class="snum">0 8</div>
+<h1>Supply items and lots, D-05's second home for quantity</h1>
+<p class="lede">D-05 allows quantity in exactly two places. This is the second, and everything in this half of the service exists to keep the count honest.</p>
+
+<h2>T-09.08 · <span class="mono">supply_item</span></h2>
+<pre class="sql"><span class="cap">app.supply_item — a count, and a derived one</span><span class="kw">CREATE TABLE</span> app.supply_item (
+  supply_item_id  <span class="kw">uuid</span> <span class="kw">NOT NULL</span>,
+  supply_ref      <span class="kw">text</span> <span class="kw">COLLATE</span> "C" <span class="kw">NOT NULL</span>,   <span class="cm">-- display ID, DM-00 §06 rev 1.4</span>
+  item_kind       <span class="kw">text</span> <span class="kw">COLLATE</span> "C" <span class="kw">NOT NULL</span>,
+  display_name    <span class="kw">text</span> <span class="kw">NOT NULL</span>,
+  uom             <span class="kw">text</span> <span class="kw">COLLATE</span> "C" <span class="kw">NOT NULL</span>,
+  hsn_code        <span class="kw">text</span> <span class="kw">COLLATE</span> "C" <span class="kw">NOT NULL</span>,
+  gst_rate_bp     <span class="kw">integer</span> <span class="kw">NOT NULL</span>,
+  is_perishable   <span class="kw">boolean</span> <span class="kw">NOT NULL</span>,
+  shelf_life_days <span class="kw">integer</span> <span class="kw">NULL</span>,
+  reorder_point   <span class="kw">integer</span> <span class="kw">NOT NULL</span>,
+  reorder_qty     <span class="kw">integer</span> <span class="kw">NOT NULL</span>,
+  lead_time_days  <span class="kw">integer</span> <span class="kw">NOT NULL</span>,
+  on_hand_qty     <span class="kw">integer</span> <span class="kw">NOT NULL</span> <span class="kw">DEFAULT</span> 0,  <span class="cm">-- trigger-maintained</span>
+  is_active       <span class="kw">boolean</span> <span class="kw">NOT NULL</span> <span class="kw">DEFAULT</span> true,
+  recorded_at     <span class="kw">timestamptz</span> <span class="kw">NOT NULL</span> <span class="kw">DEFAULT</span> clock_timestamp(),
+  <span class="kw">CONSTRAINT</span> supply_item_pk <span class="kw">PRIMARY KEY</span> (supply_item_id),
+  <span class="kw">CONSTRAINT</span> supply_item_ref_uq <span class="kw">UNIQUE</span> (supply_ref),
+  <span class="kw">CONSTRAINT</span> supply_item_ref_shape
+    <span class="kw">CHECK</span> (supply_ref ~ <span class="cm">'^supply_[0-9ABCDEFGHJKMNPQRSTVWXYZ]{26}$'</span>),
+  <span class="kw">CONSTRAINT</span> supply_item_kind
+    <span class="kw">CHECK</span> (item_kind <span class="kw">IN</span> (<span class="cm">'packaging'</span>,<span class="cm">'branding_insert'</span>,<span class="cm">'gourmet'</span>,<span class="cm">'consumable'</span>)),
+  <span class="kw">CONSTRAINT</span> supply_item_uom <span class="kw">CHECK</span> (uom <span class="kw">IN</span> (<span class="cm">'each'</span>,<span class="cm">'gram'</span>,<span class="cm">'metre'</span>,<span class="cm">'sheet'</span>)),
+  <span class="kw">CONSTRAINT</span> supply_item_hsn_shape <span class="kw">CHECK</span> (hsn_code ~ <span class="cm">'^[0-9]{4,8}$'</span>),
+  <span class="cm">-- Rates in basis points, integer (DM-00 §05). 5% is 500, not 0.05.</span>
+  <span class="kw">CONSTRAINT</span> supply_item_gst_rate
+    <span class="kw">CHECK</span> (gst_rate_bp <span class="kw">IN</span> (0, 500, 1200, 1800, 2800)),
+  <span class="cm">-- A perishable item has a shelf life; a non-perishable one must not carry a</span>
+  <span class="cm">-- number that a FEFO rule could accidentally read.</span>
+  <span class="kw">CONSTRAINT</span> supply_item_shelf_life
+    <span class="kw">CHECK</span> (is_perishable = (shelf_life_days <span class="kw">IS NOT</span> <span class="kw">NULL</span>)),
+  <span class="kw">CONSTRAINT</span> supply_item_shelf_life_positive
+    <span class="kw">CHECK</span> (shelf_life_days <span class="kw">IS</span> <span class="kw">NULL</span> <span class="kw">OR</span> shelf_life_days &gt; 0),
+  <span class="kw">CONSTRAINT</span> supply_item_reorder
+    <span class="kw">CHECK</span> (reorder_point &gt;= 0 <span class="kw">AND</span> reorder_qty &gt; 0 <span class="kw">AND</span> lead_time_days &gt;= 0),
+  <span class="kw">CONSTRAINT</span> supply_item_on_hand <span class="kw">CHECK</span> (on_hand_qty &gt;= 0)
+);</pre>
+
+<div class="box"><div class="bt">This document requires a display prefix that DM-00 §06 does not have</div>§06's registry names <span class="mono">qc_</span> for a QC attempt and <span class="mono">lot_</span> for a supply lot, both attributed to DM-09 — the registry anticipated this document. It has no prefix for the SupplyItem itself, and this document needs one, because <span class="mono">ReorderPointBreached</span> is an event about an <em>item</em> rather than a lot and DM-00 §16 requires an aggregate ID that is a display ID. §06 says exactly how the registry grows: a later document may require a prefix that is not yet there, and the registry is edited in that section in the same change that the requiring document ships. So <b>DM-00 revision 1.4 adds <span class="mono">supply_</span> · SupplyItem · DM-09</b>, taking the registry to twenty-eight.</div>
+
+<p>The GST rate is in basis points and constrained to the statutory slabs, which is DM-04's pattern rather than a new one — 12% is 1200 and there is no 15% in Indian GST, so a typo is refused rather than invoiced. The HSN code is mandatory because blueprint §16's hamper BOM shows HSN per item: a corporate invoice has to carry it, and an item without one cannot be sold in a hamper. Three assertions cover the item table, including both directions of the perishability rule.</p>
+
+<h2>T-09.09 · <span class="mono">supply_lot</span></h2>
+<pre class="sql"><span class="cap">app.supply_lot — born empty, and holding no more than remains</span><span class="kw">CREATE TABLE</span> app.supply_lot (
+  supply_lot_id   <span class="kw">uuid</span> <span class="kw">NOT NULL</span>,
+  lot_ref         <span class="kw">text</span> <span class="kw">COLLATE</span> "C" <span class="kw">NOT NULL</span>,   <span class="cm">-- display ID, DM-00 §06</span>
+  supply_item_id  <span class="kw">uuid</span> <span class="kw">NOT NULL</span>,
+  hub_id          <span class="kw">uuid</span> <span class="kw">NOT NULL</span>,
+  bin_id          <span class="kw">uuid</span> <span class="kw">NOT NULL</span>,
+  supplier_lot_code <span class="kw">text</span> <span class="kw">COLLATE</span> "C" <span class="kw">NOT NULL</span>,
+  received_qty    <span class="kw">integer</span> <span class="kw">NOT NULL</span>,
+  remaining_qty   <span class="kw">integer</span> <span class="kw">NOT NULL</span>,
+  <span class="cm">-- Held for a corporate order's earmark (DM-13 §07): still on hand, no longer</span>
+  <span class="cm">-- free. Trigger-maintained from the ledger, like remaining_qty.</span>
+  committed_qty   <span class="kw">integer</span> <span class="kw">NOT NULL</span> <span class="kw">DEFAULT</span> 0,
+  unit_cost_minor <span class="kw">bigint</span> <span class="kw">NOT NULL</span>,
+  currency_code   <span class="kw">text</span> <span class="kw">COLLATE</span> "C" <span class="kw">NOT NULL</span> <span class="kw">DEFAULT</span> <span class="cm">'INR'</span>,
+  expires_on      <span class="kw">date</span> <span class="kw">NULL</span>,
+  status          <span class="kw">text</span> <span class="kw">COLLATE</span> "C" <span class="kw">NOT NULL</span> <span class="kw">DEFAULT</span> <span class="cm">'available'</span>,
+  terminal_reason <span class="kw">text</span> <span class="kw">COLLATE</span> "C" <span class="kw">NULL</span>,
+  received_at     <span class="kw">timestamptz</span> <span class="kw">NOT NULL</span>,
+  recorded_at     <span class="kw">timestamptz</span> <span class="kw">NOT NULL</span> <span class="kw">DEFAULT</span> clock_timestamp(),
+  <span class="kw">CONSTRAINT</span> supply_lot_pk <span class="kw">PRIMARY KEY</span> (supply_lot_id),
+  <span class="kw">CONSTRAINT</span> supply_lot_ref_uq <span class="kw">UNIQUE</span> (lot_ref),
+  <span class="kw">CONSTRAINT</span> supply_lot_supplier_uq
+    <span class="kw">UNIQUE</span> (supply_item_id, supplier_lot_code),
+  <span class="kw">CONSTRAINT</span> supply_lot_item_fk
+    <span class="kw">FOREIGN KEY</span> (supply_item_id) <span class="kw">REFERENCES</span> app.supply_item (supply_item_id),
+  <span class="kw">CONSTRAINT</span> supply_lot_hub_fk <span class="kw">FOREIGN KEY</span> (hub_id) <span class="kw">REFERENCES</span> app.hub (hub_id),
+  <span class="kw">CONSTRAINT</span> supply_lot_bin_fk <span class="kw">FOREIGN KEY</span> (bin_id) <span class="kw">REFERENCES</span> app.bin (bin_id),
+  <span class="kw">CONSTRAINT</span> supply_lot_ref_shape
+    <span class="kw">CHECK</span> (lot_ref ~ <span class="cm">'^lot_[0-9ABCDEFGHJKMNPQRSTVWXYZ]{26}$'</span>),
+  <span class="kw">CONSTRAINT</span> supply_lot_qty
+    <span class="kw">CHECK</span> (received_qty &gt; 0 <span class="kw">AND</span> remaining_qty &gt;= 0
+           <span class="kw">AND</span> remaining_qty &lt;= received_qty),
+  <span class="cm">-- Two orders cannot both hold the same tin: what is committed is covered by</span>
+  <span class="cm">-- what remains, so an over-commitment and an issue that would eat into a</span>
+  <span class="cm">-- commitment are both refused here, by the counter the ledger maintains.</span>
+  <span class="kw">CONSTRAINT</span> supply_lot_commitment_covered
+    <span class="kw">CHECK</span> (committed_qty &gt;= 0 <span class="kw">AND</span> committed_qty &lt;= remaining_qty),
+  <span class="kw">CONSTRAINT</span> supply_lot_cost <span class="kw">CHECK</span> (unit_cost_minor &gt;= 0),
+  <span class="kw">CONSTRAINT</span> supply_lot_currency <span class="kw">CHECK</span> (currency_code = <span class="cm">'INR'</span>),
+  <span class="kw">CONSTRAINT</span> supply_lot_status
+    <span class="kw">CHECK</span> (status <span class="kw">IN</span> (<span class="cm">'available'</span>,<span class="cm">'depleted'</span>,<span class="cm">'expired'</span>,<span class="cm">'written_off'</span>)),
+  <span class="kw">CONSTRAINT</span> supply_lot_terminal_reason
+    <span class="kw">CHECK</span> ((status <span class="kw">IN</span> (<span class="cm">'expired'</span>,<span class="cm">'written_off'</span>)) = (terminal_reason <span class="kw">IS NOT</span> <span class="kw">NULL</span>)),
+  <span class="kw">CONSTRAINT</span> supply_lot_terminal_reason_shape
+    <span class="kw">CHECK</span> (terminal_reason <span class="kw">IS</span> <span class="kw">NULL</span> <span class="kw">OR</span> terminal_reason ~ <span class="cm">'^STOCK\.[A-Z_]+$'</span>),
+  <span class="cm">-- A lot is depleted exactly when nothing is left. Two states meaning "empty"</span>
+  <span class="cm">-- would let the FEFO sweep skip a lot that still had stock in it.</span>
+  <span class="kw">CONSTRAINT</span> supply_lot_depleted
+    <span class="kw">CHECK</span> ((status = <span class="cm">'depleted'</span>) = (remaining_qty = 0 <span class="kw">AND</span> status &lt;&gt; <span class="cm">'available'</span>))
+);</pre>
+
+<p><b>Revision 1.1 adds <span class="mono">committed_qty</span></b>, the third counter on the lot and the second the ledger alone writes: how many of what remains are held for a corporate order (§09). <span class="mono">supply_lot_commitment_covered</span> keeps it between nought and <span class="mono">remaining_qty</span>, so the lot itself refuses both an over-commitment and an uncommitted issue that would eat into a hold. <span class="mono">supply_lot_starts_empty</span> now requires it to be born zero as well.</p>
+
+<p>The expiry rule is a trigger rather than a CHECK because the fact it depends on — whether the item is perishable — lives on the parent row. Both directions are enforced and both are asserted: a perishable item's lot must carry an expiry, and a non-perishable item's lot must not. The second is the one that matters for §10, because a gift box with an accidental expiry date would enter the FEFO ordering and start blocking issues of tea.</p>
+
+<p><span class="mono">(supply_item_id, supplier_lot_code)</span> is unique, which stops the same delivery being booked in twice under the supplier's own reference — the ordinary double-entry that happens when two people are catching up on goods-in paperwork. The lot's own <span class="mono">lot_ref</span> is the platform's identifier and the supplier's code is theirs; both are needed, because a recall notice arrives quoting the supplier's.</p>
+</div>
+
+<div class="sec" id="s09">
+<div class="snum">0 9</div>
+<h1>The stock ledger, and the only writer of a count</h1>
+<p class="lede">Two counters in this service are declared derived. A counter is only derived if nothing else can write it, and getting that wrong is how a stock system starts lying quietly.</p>
+
+<h2>T-09.10 · <span class="mono">stock_movement</span></h2>
+<h3>Blocks 1–2 · Entity header and purpose</h3>
+<table class="t tight">
+<tr><td class="k" style="width:34mm">T-09.10</td><td><span class="mono">app.stock_movement</span> · SVC-12 · PostgreSQL · <b>strong — refuse</b> · append-only, DM-00 §11 <b>Shape B</b>, range monthly by its own UUIDv7, bounded at IST midnight · register, added in revision 1.4; keyed by the producer since revision 1.2 (DM-00 2.5 §11)</td></tr>
+</table>
+<p>Every change to a quantity anywhere in this service, with its direction derived from its kind, its authoriser named where authorisation is needed, and no way to take it back.</p>
+
+<pre class="sql"><span class="cap">app.stock_movement — keyed by its own UUIDv7; the sign derived from the kind</span><span class="kw">CREATE TABLE</span> app.stock_movement (
+  stock_movement_id <span class="kw">uuid</span> <span class="kw">NOT NULL</span>,  <span class="cm">-- UUIDv7, minted before the write, reused</span>
+  occurred_at     <span class="kw">timestamptz</span> <span class="kw">NOT NULL</span>,  <span class="cm">-- the movement: the ID's millisecond</span>
+  supply_item_id  <span class="kw">uuid</span> <span class="kw">NOT NULL</span>,
+  supply_lot_id   <span class="kw">uuid</span> <span class="kw">NOT NULL</span>,
+  movement_kind   <span class="kw">text</span> <span class="kw">COLLATE</span> "C" <span class="kw">NOT NULL</span>,
+  qty_delta       <span class="kw">integer</span> <span class="kw">NOT NULL</span>,
+  reason_code     <span class="kw">text</span> <span class="kw">COLLATE</span> "C" <span class="kw">NOT NULL</span>,
+  packing_record_id <span class="kw">uuid</span> <span class="kw">NULL</span>,
+  commitment_id   <span class="kw">uuid</span> <span class="kw">NULL</span>,     <span class="cm">-- cross-service ref -&gt; SVC-14 supply_commitment</span>
+  moved_by        <span class="kw">text</span> <span class="kw">COLLATE</span> "C" <span class="kw">NOT NULL</span>,
+  approved_by     <span class="kw">text</span> <span class="kw">COLLATE</span> "C" <span class="kw">NULL</span>,
+  note            <span class="kw">text</span> <span class="kw">NULL</span>,
+  <span class="cm">-- Until v1.2 the key was (occurred_at, stock_movement_id) with occurred_at</span>
+  <span class="cm">-- read from the clock: a retry that did not repeat its instant was a second</span>
+  <span class="cm">-- row, and a second posting on a seven-year ledger. The ID alone is the key,</span>
+  <span class="cm">-- and the partition key, so a retry always meets its first copy.</span>
+  <span class="kw">CONSTRAINT</span> stock_movement_pk <span class="kw">PRIMARY KEY</span> (stock_movement_id),
+  <span class="kw">CONSTRAINT</span> stock_movement_id_is_v7
+    <span class="kw">CHECK</span> (substr(stock_movement_id::<span class="kw">text</span>, 15, 1) = <span class="cm">'7'</span>),
+  <span class="cm">-- One instant, not two clocks (DM-17's audit_record_id_is_occurrence).</span>
+  <span class="kw">CONSTRAINT</span> stock_movement_id_is_occurrence
+    <span class="kw">CHECK</span> (app.uuidv7_ms(stock_movement_id)
+           = floor(extract(epoch <span class="kw">FROM</span> occurred_at) * 1000)::<span class="kw">bigint</span>),
+  <span class="kw">CONSTRAINT</span> stock_movement_kind <span class="kw">CHECK</span> (movement_kind <span class="kw">IN</span>
+    (<span class="cm">'receipt'</span>,<span class="cm">'issue'</span>,<span class="cm">'adjustment_up'</span>,<span class="cm">'adjustment_down'</span>,<span class="cm">'expiry_write_off'</span>,
+     <span class="cm">'commit'</span>,<span class="cm">'commit_release'</span>)),
+  <span class="kw">CONSTRAINT</span> stock_movement_reason_shape
+    <span class="kw">CHECK</span> (reason_code ~ <span class="cm">'^STOCK\.[A-Z_]+$'</span>),
+  <span class="kw">CONSTRAINT</span> stock_movement_qty_nonzero <span class="kw">CHECK</span> (qty_delta &lt;&gt; 0),
+  <span class="cm">-- The sign is derived from the kind rather than trusted to the caller. A</span>
+  <span class="cm">-- receipt that decremented would be invisible in every report that sums.</span>
+  <span class="cm">-- A commitment's delta is the change to what is held, not to what is on</span>
+  <span class="cm">-- hand: commit holds more, a release holds less, and neither moves a tin.</span>
+  <span class="kw">CONSTRAINT</span> stock_movement_sign_agrees <span class="kw">CHECK</span> (
+    (movement_kind <span class="kw">IN</span> (<span class="cm">'receipt'</span>,<span class="cm">'adjustment_up'</span>,<span class="cm">'commit'</span>) <span class="kw">AND</span> qty_delta &gt; 0)
+    <span class="kw">OR</span> (movement_kind <span class="kw">IN</span> (<span class="cm">'issue'</span>,<span class="cm">'adjustment_down'</span>,<span class="cm">'expiry_write_off'</span>,
+                          <span class="cm">'commit_release'</span>) <span class="kw">AND</span> qty_delta &lt; 0)),
+  <span class="cm">-- An adjustment is somebody asserting that the count is wrong. It needs a</span>
+  <span class="cm">-- second name and a sentence; an issue against a packing record does not.</span>
+  <span class="kw">CONSTRAINT</span> stock_movement_adjustment_approval <span class="kw">CHECK</span> (
+    movement_kind NOT <span class="kw">IN</span> (<span class="cm">'adjustment_up'</span>,<span class="cm">'adjustment_down'</span>)
+    <span class="kw">OR</span> (approved_by <span class="kw">IS NOT</span> <span class="kw">NULL</span> <span class="kw">AND</span> approved_by &lt;&gt; moved_by
+        <span class="kw">AND</span> note <span class="kw">IS NOT</span> <span class="kw">NULL</span>)),
+  <span class="kw">CONSTRAINT</span> stock_movement_issue_context
+    <span class="kw">CHECK</span> (movement_kind &lt;&gt; <span class="cm">'issue'</span> <span class="kw">OR</span> packing_record_id <span class="kw">IS NOT</span> <span class="kw">NULL</span>),
+  <span class="cm">-- A commitment names the earmark it serves; nothing else names one but an</span>
+  <span class="cm">-- issue drawing on it.</span>
+  <span class="kw">CONSTRAINT</span> stock_movement_commitment_named
+    <span class="kw">CHECK</span> (movement_kind NOT <span class="kw">IN</span> (<span class="cm">'commit'</span>,<span class="cm">'commit_release'</span>)
+           <span class="kw">OR</span> commitment_id <span class="kw">IS NOT</span> <span class="kw">NULL</span>),
+  <span class="kw">CONSTRAINT</span> stock_movement_commitment_only_to_hold_or_draw
+    <span class="kw">CHECK</span> (commitment_id <span class="kw">IS</span> <span class="kw">NULL</span>
+           <span class="kw">OR</span> movement_kind <span class="kw">IN</span> (<span class="cm">'commit'</span>,<span class="cm">'commit_release'</span>,<span class="cm">'issue'</span>)),
+  <span class="kw">CONSTRAINT</span> stock_movement_commitment_packs_nothing
+    <span class="kw">CHECK</span> (movement_kind NOT <span class="kw">IN</span> (<span class="cm">'commit'</span>,<span class="cm">'commit_release'</span>)
+           <span class="kw">OR</span> packing_record_id <span class="kw">IS</span> <span class="kw">NULL</span>)
+) <span class="kw">PARTITION BY</span> RANGE (stock_movement_id);</pre>
+
+<div class="rulebox"><div class="bt">A defect the test suite found: a derived counter with a second writer</div>The first version of this schema let a lot be created with its stock already in it — <span class="mono">received_qty 240, remaining_qty 240</span> — and posted movements only for what happened afterwards. Every constraint passed. The fixtures loaded. And the item's <span class="mono">on_hand_qty</span>, which the schema comments described as maintained from the ledger, sat at zero while its lots held 950 units, because nothing had ever moved through the ledger to raise it.<br><br>The assertion that caught it was not a refusal but an <em>acceptance</em>: a check that after an adjustment of −4 the lot read 406 and the item read the same. It failed on the lot, and then the next issue failed the item's <span class="mono">on_hand_qty &gt;= 0</span> CHECK — the count going negative because stock was leaving that had never arrived.<br><br>The repair is the rule the design had implied and not enforced: <b>a lot is born empty and its receipt is a ledger row like every other change</b>. Two triggers, <span class="mono">supply_lot_starts_empty</span> and <span class="mono">receipt_matches_lot</span>, and the ledger becomes what it claimed to be — the only writer of both counters. Three assertions hold it: a lot created with stock is refused, a lot cannot be received twice, and a receipt for a quantity other than the lot's declared size is refused.</div>
+
+<p>The wider lesson is worth stating because it will recur. Declaring a column derived is a claim about <em>every</em> write path, not about the one the author had in mind, and the paths that break it are usually the ones that look like setup rather than like transactions — fixtures, seeds, backfills, imports. This is the same failure as DM-02's inert SUPER_ADMIN floor, where the counter row did not exist and the guard silently did nothing; both were found only because an assertion checked the derived value rather than the operation that maintained it.</p>
+
+<h3>The key the producer mints (revision 1.2)</h3>
+<p>Until revision 1.2 the key was <span class="mono">(occurred_at, stock_movement_id)</span> with <span class="mono">occurred_at</span> read from the clock — the shape DM-00 1.6 removed from <span class="mono">processed_event</span>, kept here on a seven-year financial ledger. A writer that retried a movement without repeating its instant presented a new key, nothing conflicted, and the same movement posted twice: two issues for one box, a lot short by what was never taken. DM-00 2.5 §11 applies 2.2's rule to this table: <b>partitioned by the row's UUIDv7, the ID alone as the key, the instant held to the ID's millisecond</b>. The service mints the ID before the write and reuses it — and its millisecond as <span class="mono">occurred_at</span> — on every retry, so a retry always lands in the month and on the key of its first copy.</p>
+<p><span class="mono">occurred_at</span> keeps its meaning — when the movement happened — and loses its default: a movement that does not state its instant is refused (S10), because a clock read at insert is exactly what made the retry a second row. <span class="mono">stock_movement_id_is_occurrence</span> compares the ID's millisecond with the <em>floor</em> of the instant's, as DM-17's <span class="mono">audit_record_id_is_occurrence</span> does: an instant 0.6 ms into a millisecond belongs to it (S12), an ID one millisecond off is refused (S13), and the ID is a UUIDv7 or nothing (<span class="mono">stock_movement_id_is_v7</span>, S11). The CHECK on the ID's millisecond means every row's partition is its instant's IST month, so the three indexes on <span class="mono">occurred_at</span> serve a lot's history as before; a period read adds the month's ID bounds to prune.</p>
+
+<div class="rulebox"><div class="bt">The key alone was not enough: three guards judged the retry first</div>PostgreSQL fires every <span class="mono">BEFORE ROW</span> trigger before it consults a unique key — even under <span class="mono">ON CONFLICT … DO NOTHING</span>. Built and run, a retried receipt with the right ID and the right instant was refused by <span class="mono">KLK.LOT_ALREADY_RECEIVED</span>: <span class="mono">receipt_matches_lot</span> saw the first copy's receipt and answered a question that was not its own. <span class="mono">commitment_guard</span> does the same to a retried commitment (<span class="mono">COMMITMENT_ALREADY_MADE</span>), and FEFO would judge a retried issue against a lot its first copy had already drawn down. Each now declines a row whose ID is already posted, and the key answers: a plain <span class="mono">INSERT</span> is refused by the month's key (S03, S09), and under <span class="mono">ON CONFLICT (stock_movement_id) DO NOTHING</span> nothing happens at all (S04) — and S07 reads the lots and the item afterwards to show nothing posted twice. DM-07's lesson, a narrower rule declining the question that is not its own, met in a trigger rather than a CHECK.<br><br>The refusal names the partition's key — <span class="mono">stock_movement_2026_11_pk</span>, not <span class="mono">stock_movement_pk</span> — because the error names the relation the row landed in (DM-00 §11). A retry handler that reads &ldquo;already posted&rdquo; from the error must match the prefix <span class="mono">stock_movement_</span> and the suffix <span class="mono">_pk</span>, never the literal.</div>
+<div class="keep"><pre class="sql"><span class="cap">app.stock_movement_posted — a posted ID is a retry, and the key answers it</span><span class="kw">CREATE FUNCTION</span> app.stock_movement_posted(id <span class="kw">uuid</span>) RETURNS <span class="kw">boolean</span>
+LANGUAGE sql STABLE STRICT AS $$
+  <span class="kw">SELECT</span> EXISTS (<span class="kw">SELECT</span> 1 <span class="kw">FROM</span> app.stock_movement <span class="kw">WHERE</span> stock_movement_id = id)
+$$;</pre></div>
+<p>Dropping the key and rerunning each retry shows what stands behind it. A retried receipt is still refused, by the lot's own <span class="mono">supply_lot_qty</span>: sixty would exceed the thirty received. A retried commitment is accepted — a double hold, two orders promised one tin — so for a commitment the key is the only guard. A retry that re-read the clock (S06) has two answers in order: the instant rule, then the key.</p>
+
+<h3>Months, made by one function (revision 1.2)</h3>
+<p>Revision 1.1 typed three months by hand, July to September 2026, and relied on DM-00 §24's scheduled job for the rest — a job no document specified. From 1 October 2026 no stock could move: every receipt, issue and commitment raised &ldquo;no partition of relation found for row&rdquo;. Revision 1.2 creates every month through one function that does everything a month needs in one statement — bounds at the first UUIDv7 of each IST midnight, the owner (whoever runs the job: a month created by a login role is a month its owner cannot guard, S23), the append-only guard <span class="mono">ENABLE ALWAYS</span>, the application's grant, and every index named for its partition. The schema calls it for July 2026 to December 2027; the scheduled job calls the same function for each later month and DM-00 §24's alert fires when the next one does not exist three days out, so a month made by the job cannot differ from a month made here.</p>
+<div class="keep"><pre class="sql"><span class="cap">app.add_stock_movement_month — one month, complete, for the schema and the job alike</span><span class="kw">CREATE FUNCTION</span> app.add_stock_movement_month(m <span class="kw">date</span>) RETURNS <span class="kw">text</span>
+<span class="kw">LANGUAGE plpgsql</span> AS $$
+<span class="kw">DECLARE</span> p <span class="kw">text</span> := <span class="cm">'stock_movement_'</span> || to_char(m, <span class="cm">'YYYY_MM'</span>); r <span class="kw">record</span>;
+<span class="kw">BEGIN</span>
+  <span class="kw">IF</span> m &lt;&gt; date_trunc(<span class="cm">'month'</span>, m)::<span class="kw">date</span> <span class="kw">THEN</span>
+    <span class="kw">RAISE EXCEPTION</span> <span class="cm">'KLK.PARTITION_NOT_A_MONTH: % is not the first of a month'</span>, m
+      <span class="kw">USING ERRCODE</span> = <span class="cm">'22023'</span>;
+  <span class="kw">END IF</span>;
+  EXECUTE format(<span class="cm">'CREATE TABLE app.%I PARTITION OF app.stock_movement '</span>
+    <span class="cm">'FOR VALUES FROM (%L) TO (%L)'</span>, p,
+    app.uuidv7_floor(m::timestamp AT TIME ZONE <span class="cm">'Asia/Kolkata'</span>),
+    app.uuidv7_floor((m + <span class="kw">interval</span> <span class="cm">'1 month'</span>)::timestamp
+                     AT TIME ZONE <span class="cm">'Asia/Kolkata'</span>));
+  <span class="cm">-- Whoever runs the job, the month belongs to the owner (DM-00 §11 Gate 2): a</span>
+  <span class="cm">-- month created by a login role would be a month its owner cannot guard.</span>
+  EXECUTE format(<span class="cm">'ALTER TABLE app.%I OWNER TO kalakar_hub_owner'</span>, p);
+  EXECUTE format(<span class="cm">'CREATE TRIGGER %I BEFORE UPDATE OR DELETE ON app.%I '</span>
+    <span class="cm">'FOR EACH STATEMENT EXECUTE FUNCTION app.deny_mutation()'</span>, p || <span class="cm">'_ao'</span>, p);
+  EXECUTE format(<span class="cm">'ALTER TABLE app.%I ENABLE ALWAYS TRIGGER %I'</span>, p, p || <span class="cm">'_ao'</span>);
+  EXECUTE format(<span class="cm">'GRANT SELECT, INSERT ON app.%I TO kalakar_hub_app'</span>, p);
+  FOR r <span class="kw">IN</span>
+    <span class="kw">SELECT</span> ci.relname AS child_index, cp.relname AS parent_index
+      <span class="kw">FROM</span> pg_inherits ix
+      JOIN pg_class ci ON ci.oid = ix.inhrelid
+      JOIN pg_class cp ON cp.oid = ix.inhparent
+      JOIN pg_index i  ON i.indexrelid = ci.oid
+     <span class="kw">WHERE</span> i.indrelid = format(<span class="cm">'app.%I'</span>, p)::regclass
+  LOOP
+    EXECUTE format(<span class="cm">'ALTER INDEX app.%I RENAME TO %I'</span>, r.child_index,
+      p || <span class="cm">'_'</span> || regexp_replace(r.parent_index, <span class="cm">'^stock_movement_'</span>, <span class="cm">''</span>));
+  <span class="kw">END</span> LOOP;
+  <span class="kw">RETURN</span> p;
+<span class="kw">END</span> $$;
+REVOKE EXECUTE ON FUNCTION app.add_stock_movement_month(<span class="kw">date</span>) <span class="kw">FROM</span> PUBLIC;</pre></div>
+<pre class="sql"><span class="cap">The factory: July 2026 to December 2027</span><span class="kw">SELECT</span> app.add_stock_movement_month(m::<span class="kw">date</span>)
+  <span class="kw">FROM</span> generate_series(<span class="kw">date</span> <span class="cm">'2026-07-01'</span>, <span class="kw">date</span> <span class="cm">'2027-12-01'</span>, <span class="kw">interval</span> <span class="cm">'1 month'</span>) m;</pre>
+<p>Nine assertions hold it: a movement today and in December 2027 is accepted (S02, S14); January 2028 is refused until the job makes it (S15); the job is given a month, never a day (<span class="mono">KLK.PARTITION_NOT_A_MONTH</span>, S16), and the application cannot call it (S17); the job's month takes the application's movement (S19) and refuses its owner's delete (S20); the months are contiguous and complete (S21); and every month, the job's included, is owned by the owner, guarded and granted (S23). A planted defect — the function without its owner line, run as the superuser — turns S20 and S23 red.</p>
+
+<h3>The two levels of authorisation</h3>
+<p><span class="mono">stock_movement_adjustment_approval</span> distinguishes the two things that can change a count. An <em>issue</em> is a consequence — a packing record exists, a box was made, material left the shelf — and requiring a second signature for each one would put a supervisor beside the packing bench all day for no gain. An <em>adjustment</em> is an assertion that the recorded count was wrong, which is the movement kind that can make a shortfall disappear, and it carries requester ≠ approver and a mandatory sentence. Three assertions cover it: an adjustment with one name is refused, an adjustment approved by its own author is refused, and an adjustment with no explanation is refused.</p>
+
+<p><span class="mono">stock_movement_issue_context</span> is the other half: an issue must name the packing record it was for. An issue with no context is a quantity leaving the building with no account of where it went, which is precisely the shape of shrinkage. Together the two constraints mean every unit that leaves is either attached to a box or attached to two names and a reason.</p>
+
+<h3>Applying a movement, and DM-00 §18's first trap</h3>
+<pre class="sql"><span class="cap">app.stock_apply_movement — every update asserts that it matched a row</span><span class="kw">CREATE FUNCTION</span> app.stock_apply_movement() RETURNS trigger
+<span class="kw">LANGUAGE plpgsql</span> AS $$
+<span class="kw">DECLARE</span> n <span class="kw">integer</span>; rem <span class="kw">integer</span>;
+<span class="kw">BEGIN</span>
+  <span class="cm">-- A commitment moves what is held and nothing that is on hand.</span>
+  <span class="kw">IF</span> NEW.movement_kind <span class="kw">IN</span> (<span class="cm">'commit'</span>,<span class="cm">'commit_release'</span>) <span class="kw">THEN</span>
+    <span class="kw">UPDATE</span> app.supply_lot SET committed_qty = committed_qty + NEW.qty_delta
+     <span class="kw">WHERE</span> supply_lot_id = NEW.supply_lot_id;
+    <span class="kw">GET DIAGNOSTICS</span> n = ROW_COUNT;
+    <span class="kw">IF</span> n = 0 <span class="kw">THEN</span>
+      <span class="kw">RAISE EXCEPTION</span> <span class="cm">'KLK.COUNTER_MISSING: no lot row for movement'</span>
+        <span class="kw">USING ERRCODE</span> = <span class="cm">'23503'</span>;
+    <span class="kw">END IF</span>;
+    <span class="kw">RETURN</span> NEW;
+  <span class="kw">END IF</span>;
+
+  <span class="cm">-- An issue drawing on a commitment consumes the hold with the stock.</span>
+  <span class="kw">UPDATE</span> app.supply_lot
+     SET remaining_qty = remaining_qty + NEW.qty_delta,
+         committed_qty = committed_qty
+           + CASE WHEN NEW.commitment_id <span class="kw">IS</span> <span class="kw">NULL</span> <span class="kw">THEN</span> 0 ELSE NEW.qty_delta <span class="kw">END</span>
+   <span class="kw">WHERE</span> supply_lot_id = NEW.supply_lot_id
+  RETURNING remaining_qty INTO rem;
+  <span class="kw">GET DIAGNOSTICS</span> n = ROW_COUNT;
+  <span class="kw">IF</span> n = 0 <span class="kw">THEN</span>
+    <span class="kw">RAISE EXCEPTION</span> <span class="cm">'KLK.COUNTER_MISSING: no lot row for movement'</span>
+      <span class="kw">USING ERRCODE</span> = <span class="cm">'23503'</span>;
+  <span class="kw">END IF</span>;
+
+  <span class="kw">UPDATE</span> app.supply_item
+     SET on_hand_qty = on_hand_qty + NEW.qty_delta
+   <span class="kw">WHERE</span> supply_item_id = NEW.supply_item_id;
+  <span class="kw">GET DIAGNOSTICS</span> n = ROW_COUNT;
+  <span class="kw">IF</span> n = 0 <span class="kw">THEN</span>
+    <span class="kw">RAISE EXCEPTION</span> <span class="cm">'KLK.COUNTER_MISSING: no item row for movement'</span>
+      <span class="kw">USING ERRCODE</span> = <span class="cm">'23503'</span>;
+  <span class="kw">END IF</span>;
+
+  <span class="kw">IF</span> rem = 0 <span class="kw">THEN</span>
+    <span class="kw">UPDATE</span> app.supply_lot SET status = <span class="cm">'depleted'</span>
+     <span class="kw">WHERE</span> supply_lot_id = NEW.supply_lot_id <span class="kw">AND</span> status = <span class="cm">'available'</span>;
+  <span class="kw">END IF</span>;
+  <span class="kw">RETURN</span> NEW;
+<span class="kw">END</span> $$;</pre>
+
+<p>Both updates assert their row count, per DM-00 §18's first trap, and the second is the one that would otherwise go wrong: <span class="mono">supply_item_id</span> is carried on the movement rather than joined through the lot, so a movement citing the wrong item would decrement a lot and a different item's total without objecting. Assertion P08 proves the shape by posting a movement against a lot that does not exist. The lot marks itself depleted at zero rather than leaving that to the application, because the FEFO guard in §10 reads <span class="mono">status = 'available'</span> and a lot stuck at <span class="mono">available</span> with nothing in it would block every issue of that item forever.</p>
+
+<h3>Holding stock for an order — the commitment (revision 1.1)</h3>
+<p>Blueprint §05 earmarks lots for a corporate order at confirmation, and DM-13 §07 built the earmark — a lot, a quantity, the lot's expiry against the order's deadline — and said plainly what it was not: SVC-12's ledger had no notion of a committed quantity, so two corporate orders could earmark the same 240 tins. Its open item 3 asked for exactly this: a commitment movement in the stock ledger, which the earmark then cites.</p>
+<p>Two movement kinds carry it. A <span class="mono">commit</span> holds stock for an earmark and a <span class="mono">commit_release</span> lets some or all of it go; each names the earmark in <span class="mono">commitment_id</span> (a cross-service reference to SVC-14's <span class="mono">supply_commitment</span>, no FK) and changes <span class="mono">committed_qty</span> only — nothing leaves the shelf and <span class="mono">on_hand_qty</span> does not move (R11). When the hamper is packed, the issue that takes the stock names the same earmark and draws down both counters at once (R25). The rest is held by four rules:</p>
+<table class="t tight">
+<tr><td class="k" style="width:52mm">supply_lot_commitment_covered</td><td>What is held never exceeds what remains: a second order cannot hold the last tins twice (R12), and an issue for anyone else cannot take them (R13).</td></tr>
+<tr><td class="k">stock_movement_commitment_named</td><td>A commit or release names its earmark (R16); only those and an issue may name one (R18), and a commitment packs nothing (R17).</td></tr>
+<tr><td class="k">commitment_guard, ENABLE ALWAYS</td><td>One earmark, one lot, one commit: committed once (R21), on an available lot (R23), never drawn from another lot (R22), and never released or issued beyond what it holds (R19, R26).</td></tr>
+<tr><td class="k">fefo_guard</td><td>Counts <i>free</i> stock, remaining less committed, and lets a committed issue take its own lot — §10 (R14, R15, R24).</td></tr>
+</table>
+<div class="keep"><pre class="sql"><span class="cap">app.commitment_guard — one earmark, one lot, one hold</span><span class="kw">CREATE FUNCTION</span> app.commitment_guard() RETURNS trigger
+<span class="kw">LANGUAGE plpgsql</span> AS $$
+<span class="kw">DECLARE</span> held <span class="kw">bigint</span>; other <span class="kw">uuid</span>; st <span class="kw">text</span>;
+<span class="kw">BEGIN</span>
+  <span class="kw">IF</span> NEW.commitment_id <span class="kw">IS</span> <span class="kw">NULL</span> <span class="kw">THEN</span> <span class="kw">RETURN</span> NEW; <span class="kw">END IF</span>;
+  <span class="kw">IF</span> app.stock_movement_posted(NEW.stock_movement_id) <span class="kw">THEN</span> <span class="kw">RETURN</span> NEW; <span class="kw">END IF</span>;
+  <span class="kw">SELECT</span> m.supply_lot_id INTO other <span class="kw">FROM</span> app.stock_movement m
+   <span class="kw">WHERE</span> m.commitment_id = NEW.commitment_id
+     <span class="kw">AND</span> m.supply_lot_id &lt;&gt; NEW.supply_lot_id <span class="kw">LIMIT</span> 1;
+  <span class="kw">IF</span> FOUND <span class="kw">THEN</span>
+    <span class="kw">RAISE EXCEPTION</span> <span class="cm">'KLK.COMMITMENT_OTHER_LOT: % holds lot %'</span>,
+      NEW.commitment_id, other <span class="kw">USING ERRCODE</span> = <span class="cm">'23514'</span>;
+  <span class="kw">END IF</span>;
+  <span class="kw">SELECT</span> coalesce(sum(m.qty_delta), 0) INTO held <span class="kw">FROM</span> app.stock_movement m
+   <span class="kw">WHERE</span> m.commitment_id = NEW.commitment_id;
+  <span class="kw">IF</span> NEW.movement_kind = <span class="cm">'commit'</span> <span class="kw">THEN</span>
+    <span class="kw">IF</span> EXISTS (<span class="kw">SELECT</span> 1 <span class="kw">FROM</span> app.stock_movement m
+                <span class="kw">WHERE</span> m.commitment_id = NEW.commitment_id
+                  <span class="kw">AND</span> m.movement_kind = <span class="cm">'commit'</span>) <span class="kw">THEN</span>
+      <span class="kw">RAISE EXCEPTION</span> <span class="cm">'KLK.COMMITMENT_ALREADY_MADE: %'</span>, NEW.commitment_id
+        <span class="kw">USING ERRCODE</span> = <span class="cm">'23514'</span>;
+    <span class="kw">END IF</span>;
+    <span class="kw">SELECT</span> status INTO st <span class="kw">FROM</span> app.supply_lot
+     <span class="kw">WHERE</span> supply_lot_id = NEW.supply_lot_id;
+    <span class="kw">IF</span> st <span class="kw">IS</span> DISTINCT <span class="kw">FROM</span> <span class="cm">'available'</span> <span class="kw">THEN</span>
+      <span class="kw">RAISE EXCEPTION</span> <span class="cm">'KLK.COMMITMENT_LOT_UNAVAILABLE: lot is %'</span>, st
+        <span class="kw">USING ERRCODE</span> = <span class="cm">'23514'</span>;
+    <span class="kw">END IF</span>;
+  ELSIF held + NEW.qty_delta &lt; 0 <span class="kw">THEN</span>
+    <span class="kw">RAISE EXCEPTION</span> <span class="cm">'KLK.COMMITMENT_EXCEEDED: % holds % and % was drawn'</span>,
+      NEW.commitment_id, held, -NEW.qty_delta <span class="kw">USING ERRCODE</span> = <span class="cm">'23514'</span>;
+  <span class="kw">END IF</span>;
+  <span class="kw">RETURN</span> NEW;
+<span class="kw">END</span> $$;</pre></div>
+<p>A commitment publishes nothing. DM-18 §13's catalogue has no commitment event, SVC-14 is the writer of the earmark and asked for the hold, and the stock that finally leaves does so as a <span class="mono">StockIssued</span> like any other. The reason codes are <span class="mono">STOCK.CORPORATE_COMMIT</span>, <span class="mono">STOCK.CORPORATE_RELEASE</span> and <span class="mono">STOCK.CORPORATE_ISSUE</span>, in the namespace §15's second item has not yet registered.</p>
+
+<h3>Blocks 6–11</h3>
+<table class="t tight">
+<tr><td class="k" style="width:58mm">stock_movement_by_commitment</td><td>An earmark's hold, releases and issues — what the commitment guard sums. Partial: only rows naming one. Revision 1.1.</td></tr>
+<tr><td class="k">stock_movement_by_lot</td><td>A lot's full history, newest first — what a recall notice needs.</td></tr>
+<tr><td class="k">stock_movement_by_item</td><td>Consumption over a period, which is what a reorder point is calculated from.</td></tr>
+</table>
+<p>Append-only with a statement guard on the parent and every partition; nineteen relations at build — the parent and eighteen months — each with its guard, and each month the job adds brings its own. No personal data. Retention seven years, disposition <span class="mono">delete</span> by partition drop under dual control — a stock ledger is a financial record and blueprint §17's floor applies. Three events on <span class="mono">kalakar.supply.stock.v1</span> originate here: <span class="mono">StockReceived</span>, <span class="mono">StockIssued</span> and <span class="mono">StockAdjusted</span>, all keyed on the lot's display ID. A commit or release publishes nothing (above).</p>
+</div>
+
+<div class="sec" id="s10">
+<div class="snum">1 0</div>
+<h1>First expiry, first out — enforced, not assumed</h1>
+<p class="lede">Blueprint §10: gourmet stock on FEFO. That is one clause, and the difference between it being a sort order in a query and a property of the data is the difference between a rule and a habit.</p>
+
+<pre class="sql"><span class="cap">app.fefo_guard — the earliest-expiring lot goes first, or nothing goes</span><span class="kw">CREATE FUNCTION</span> app.fefo_guard() RETURNS trigger
+<span class="kw">LANGUAGE plpgsql</span> AS $$
+<span class="kw">DECLARE</span> this_expiry <span class="kw">date</span>; earlier <span class="kw">record</span>;
+<span class="kw">BEGIN</span>
+  <span class="kw">IF</span> NEW.movement_kind &lt;&gt; <span class="cm">'issue'</span> <span class="kw">THEN</span> <span class="kw">RETURN</span> NEW; <span class="kw">END IF</span>;
+  <span class="kw">IF</span> app.stock_movement_posted(NEW.stock_movement_id) <span class="kw">THEN</span> <span class="kw">RETURN</span> NEW; <span class="kw">END IF</span>;
+  <span class="cm">-- An issue drawing on a commitment takes the lot that was committed: the</span>
+  <span class="cm">-- lot was chosen against the order's deadline when it was held (DM-13 §07).</span>
+  <span class="kw">IF</span> NEW.commitment_id <span class="kw">IS NOT</span> <span class="kw">NULL</span> <span class="kw">THEN</span> <span class="kw">RETURN</span> NEW; <span class="kw">END IF</span>;
+
+  <span class="kw">SELECT</span> expires_on INTO this_expiry <span class="kw">FROM</span> app.supply_lot
+   <span class="kw">WHERE</span> supply_lot_id = NEW.supply_lot_id;
+
+  <span class="cm">-- Non-perishable items have no expiry and therefore no FEFO order.</span>
+  <span class="kw">IF</span> this_expiry <span class="kw">IS</span> <span class="kw">NULL</span> <span class="kw">THEN</span> <span class="kw">RETURN</span> NEW; <span class="kw">END IF</span>;
+
+  <span class="kw">SELECT</span> l.lot_ref, l.expires_on INTO earlier
+    <span class="kw">FROM</span> app.supply_lot l
+   <span class="kw">WHERE</span> l.supply_item_id = NEW.supply_item_id
+     <span class="kw">AND</span> l.status = <span class="cm">'available'</span>
+     <span class="kw">AND</span> l.remaining_qty - l.committed_qty &gt; 0   <span class="cm">-- free, not merely on hand</span>
+     <span class="kw">AND</span> l.expires_on <span class="kw">IS NOT</span> <span class="kw">NULL</span>
+     <span class="kw">AND</span> l.expires_on &lt; this_expiry
+   <span class="kw">ORDER BY</span> l.expires_on <span class="kw">LIMIT</span> 1;
+
+  <span class="kw">IF</span> FOUND <span class="kw">THEN</span>
+    <span class="kw">RAISE EXCEPTION</span>
+      <span class="cm">'KLK.FEFO_VIOLATION: lot % expires % and must be issued first'</span>,
+      earlier.lot_ref, earlier.expires_on <span class="kw">USING ERRCODE</span> = <span class="cm">'23514'</span>;
+  <span class="kw">END IF</span>;
+  <span class="kw">RETURN</span> NEW;
+<span class="kw">END</span> $$;</pre>
+
+<div class="rulebox"><div class="bt">Why this is a guard and not an ORDER BY</div>The ordinary implementation of FEFO is a query in the picking application: <span class="mono">ORDER BY expires_on</span>, take the first lot with stock. It works, and it fails in exactly one way — <b>any other write path</b>. A stock correction that names a lot by hand. A corporate assembly job written by somebody who knew the item but not the rule. A support script fixing a mis-picked hamper. Each takes stock from whichever lot the author had in mind, and the consequence is not visible for months: the earliest-expiring lot quietly stops being drawn down, and one day it is written off. The loss is small, recurring, and looks like ordinary wastage.<br><br>As a guard, FEFO holds for every path including the ones nobody has written yet, and the error names the lot that should have been used — which is what the person at the shelf needs. Three assertions: the later-expiring lot cannot be issued first; the earliest-expiring lot is accepted; and once the first lot is emptied, the second becomes issuable without anybody changing a status by hand.</div>
+
+<p><b>Two changes in revision 1.1, both from the commitment.</b> The guard compares against <i>free</i> stock — <span class="mono">remaining_qty - committed_qty</span> — because stock held for an order is not stock a picker may take: once all of the earliest lot is held, the next lot issues without anybody changing a status (R14, R15). And an issue that names a commitment takes the lot that was committed, whatever its expiry: the lot was chosen against the order's deadline when it was held (DM-13 §07), and refusing it at packing would make the earmark worthless (R24).</p>
+
+<p>The guard is deliberately silent for non-perishable items, and the reason is that a FEFO ordering over lots with no expiry dates has no meaning — it would collapse to received-date order, which is FIFO, and imposing FIFO on gift boxes would block a picker who reached for the nearer pallet. That is a real cost with no corresponding benefit, so the rule applies where expiry exists and nowhere else. The <span class="mono">expires_on IS NULL</span> early return is that decision, stated in one line.</p>
+
+<p>One property of this design is worth naming because it is a limitation rather than a feature. The guard compares against lots that are <span class="mono">available</span> with stock remaining, which means a lot in <span class="mono">quarantine</span> — a recall, a damaged pallet — is correctly skipped, but only because quarantining a lot is modelled as a write-off with a <span class="mono">STOCK.</span> reason rather than as a separate status. A future recall workflow that wanted to hold stock without writing it off would need a fifth lot status, and it would need to be added to the guard's predicate in the same change. That is recorded in §15.</p>
+
+<h2>Expiry, and the event that fires before the loss</h2>
+<p><span class="mono">LotExpired</span> is published when a lot passes its expiry date with stock remaining, and it is worth being clear that the event is a record of a loss rather than a warning. The warning is <span class="mono">ReorderPointBreached</span> and the operational discipline that prevents expiry is buying in quantities the hub can turn over within the shelf life — <span class="mono">lead_time_days</span> and <span class="mono">reorder_qty</span> on the item exist so that calculation is possible. A hub that expires Kangra tea is a hub that ordered 400 units of a 540-day product for a hamper season that needed 240, and no schema can prevent that. What the schema does is make it visible in a row rather than in a bin.</p>
+</div>
+
+<div class="sec" id="s11">
+<div class="snum">1 1</div>
+<h1>Dispatch, and the exception queue as a screen</h1>
+<p class="lede">Blueprint §10 calls the exception queue &ldquo;a first-class screen and the morning routine&rdquo;. That is a statement about a table's index as much as about a user interface.</p>
+
+<h2>T-09.12 · <span class="mono">dispatch_record</span></h2>
+<pre class="sql"><span class="cap">app.dispatch_record — the AWB and the courier travel together</span><span class="kw">CREATE TABLE</span> app.dispatch_record (
+  dispatch_record_id <span class="kw">uuid</span> <span class="kw">NOT NULL</span>,
+  piece_id        <span class="kw">uuid</span> <span class="kw">NOT NULL</span>,
+  piece_ref       <span class="kw">text</span> <span class="kw">COLLATE</span> "C" <span class="kw">NOT NULL</span>,
+  packing_record_id <span class="kw">uuid</span> <span class="kw">NOT NULL</span>,
+  hub_id          <span class="kw">uuid</span> <span class="kw">NOT NULL</span>,
+  consignment_awb <span class="kw">text</span> <span class="kw">COLLATE</span> "C" <span class="kw">NULL</span>,    <span class="cm">-- cross-service ref -> SVC-11</span>
+  courier_code    <span class="kw">text</span> <span class="kw">COLLATE</span> "C" <span class="kw">NULL</span>,
+  handed_over_to  <span class="kw">text</span> <span class="kw">NOT NULL</span>,
+  dispatched_by   <span class="kw">text</span> <span class="kw">COLLATE</span> "C" <span class="kw">NOT NULL</span>,
+  dispatched_at   <span class="kw">timestamptz</span> <span class="kw">NOT NULL</span>,
+  recorded_at     <span class="kw">timestamptz</span> <span class="kw">NOT NULL</span> <span class="kw">DEFAULT</span> clock_timestamp(),
+  <span class="kw">CONSTRAINT</span> dispatch_record_pk <span class="kw">PRIMARY KEY</span> (dispatch_record_id),
+  <span class="kw">CONSTRAINT</span> dispatch_record_piece_uq <span class="kw">UNIQUE</span> (piece_id),
+  <span class="kw">CONSTRAINT</span> dispatch_record_packing_uq <span class="kw">UNIQUE</span> (packing_record_id),
+  <span class="kw">CONSTRAINT</span> dispatch_record_packing_fk
+    <span class="kw">FOREIGN KEY</span> (packing_record_id)
+    <span class="kw">REFERENCES</span> app.packing_record (packing_record_id),
+  <span class="kw">CONSTRAINT</span> dispatch_record_piece_ref_shape
+    <span class="kw">CHECK</span> (piece_ref ~ <span class="cm">'^piece_[0-9ABCDEFGHJKMNPQRSTVWXYZ]{26}$'</span>),
+  <span class="cm">-- An AWB and a courier travel together or not at all. A dispatch with one</span>
+  <span class="cm">-- and not the other cannot be reconciled against SVC-11's consignment.</span>
+  <span class="kw">CONSTRAINT</span> dispatch_record_carrier_pair
+    <span class="kw">CHECK</span> ((consignment_awb <span class="kw">IS</span> <span class="kw">NULL</span>) = (courier_code <span class="kw">IS</span> <span class="kw">NULL</span>)),
+  <span class="kw">CONSTRAINT</span> dispatch_record_awb_shape
+    <span class="kw">CHECK</span> (consignment_awb <span class="kw">IS</span> <span class="kw">NULL</span> <span class="kw">OR</span> consignment_awb ~ <span class="cm">'^[A-Z0-9-]{6,24}$'</span>)
+);</pre>
+
+<p>The AWB pair is nullable together because not every dispatch goes by courier: a corporate hamper collected by the buyer's own logistics, or a piece handed to a gallery for an exhibition, leaves the hub without a consignment. What is refused is <em>half</em> a carrier reference, because DM-08 §10 keys a consignment on <span class="mono">(courier_id, awb)</span> and an AWB without its courier cannot be resolved to a row — two carriers reusing a string is ordinary. Two assertions cover it.</p>
+
+<p>The dispatch record cites the packing record rather than the piece alone, and both are unique. That is a deliberate double lock: one packing record produces one dispatch, and one piece is dispatched once. The second is what stops a re-send after a return being recorded as though it were the original — a return that is re-dispatched is a new packing record, because it was physically repacked, and the two dispatches are then legible as two events rather than one row edited twice.</p>
+
+<h2>T-09.13 · <span class="mono">hub_exception</span></h2>
+<pre class="sql"><span class="cap">app.hub_exception — the queue, with two directions rather than one</span><span class="kw">CREATE TABLE</span> app.hub_exception (
+  hub_exception_id <span class="kw">uuid</span> <span class="kw">NOT NULL</span>,
+  hub_id          <span class="kw">uuid</span> <span class="kw">NOT NULL</span>,
+  kind            <span class="kw">text</span> <span class="kw">COLLATE</span> "C" <span class="kw">NOT NULL</span>,
+  subject_kind    <span class="kw">text</span> <span class="kw">COLLATE</span> "C" <span class="kw">NOT NULL</span>,
+  subject_ref     <span class="kw">text</span> <span class="kw">COLLATE</span> "C" <span class="kw">NOT NULL</span>,
+  raised_reason   <span class="kw">text</span> <span class="kw">COLLATE</span> "C" <span class="kw">NOT NULL</span>,
+  detail          <span class="kw">text</span> <span class="kw">NOT NULL</span>,
+  owner_principal <span class="kw">text</span> <span class="kw">COLLATE</span> "C" <span class="kw">NOT NULL</span>,
+  sla_due_at      <span class="kw">timestamptz</span> <span class="kw">NOT NULL</span>,
+  status          <span class="kw">text</span> <span class="kw">COLLATE</span> "C" <span class="kw">NOT NULL</span> <span class="kw">DEFAULT</span> <span class="cm">'open'</span>,
+  resolution_reason <span class="kw">text</span> <span class="kw">COLLATE</span> "C" <span class="kw">NULL</span>,
+  resolved_by     <span class="kw">text</span> <span class="kw">COLLATE</span> "C" <span class="kw">NULL</span>,
+  resolved_at     <span class="kw">timestamptz</span> <span class="kw">NULL</span>,
+  raised_at       <span class="kw">timestamptz</span> <span class="kw">NOT NULL</span> <span class="kw">DEFAULT</span> clock_timestamp(),
+  <span class="kw">CONSTRAINT</span> hub_exception_pk <span class="kw">PRIMARY KEY</span> (hub_exception_id),
+  <span class="kw">CONSTRAINT</span> hub_exception_kind <span class="kw">CHECK</span> (kind <span class="kw">IN</span>
+    (<span class="cm">'intake_mismatch'</span>,<span class="cm">'qc_major_failure'</span>,<span class="cm">'stock_shortfall'</span>,<span class="cm">'lot_expiring'</span>,
+     <span class="cm">'clock_skew'</span>,<span class="cm">'damage_on_arrival'</span>,<span class="cm">'unscannable_tag'</span>)),
+  <span class="kw">CONSTRAINT</span> hub_exception_reason_shape
+    <span class="kw">CHECK</span> (raised_reason ~ <span class="cm">'^HUB\.[A-Z_]+$'</span>),
+  <span class="kw">CONSTRAINT</span> hub_exception_status
+    <span class="kw">CHECK</span> (status <span class="kw">IN</span> (<span class="cm">'open'</span>,<span class="cm">'in_progress'</span>,<span class="cm">'resolved'</span>,<span class="cm">'escalated'</span>)),
+  <span class="cm">-- Two directions rather than one biconditional: a single one passes a row</span>
+  <span class="cm">-- that is two-thirds resolved (DM-08 §06 found this the hard way).</span>
+  <span class="kw">CONSTRAINT</span> hub_exception_unresolved_carries_nothing
+    <span class="kw">CHECK</span> (status <span class="kw">IN</span> (<span class="cm">'resolved'</span>) <span class="kw">OR</span> (resolution_reason <span class="kw">IS</span> <span class="kw">NULL</span>
+           <span class="kw">AND</span> resolved_by <span class="kw">IS</span> <span class="kw">NULL</span> <span class="kw">AND</span> resolved_at <span class="kw">IS</span> <span class="kw">NULL</span>)),
+  <span class="kw">CONSTRAINT</span> hub_exception_resolution_complete
+    <span class="kw">CHECK</span> (status &lt;&gt; <span class="cm">'resolved'</span> <span class="kw">OR</span> (resolution_reason <span class="kw">IS NOT</span> <span class="kw">NULL</span>
+           <span class="kw">AND</span> resolved_by <span class="kw">IS NOT</span> <span class="kw">NULL</span> <span class="kw">AND</span> resolved_at <span class="kw">IS NOT</span> <span class="kw">NULL</span>)),
+  <span class="kw">CONSTRAINT</span> hub_exception_resolver_differs
+    <span class="kw">CHECK</span> (resolved_by <span class="kw">IS</span> <span class="kw">NULL</span> <span class="kw">OR</span> resolved_by &lt;&gt; owner_principal)
+);
+
+<span class="kw">CREATE INDEX</span> hub_exception_queue
+  ON app.hub_exception (hub_id, sla_due_at)
+  <span class="kw">WHERE</span> status <span class="kw">IN</span> (<span class="cm">'open'</span>,<span class="cm">'in_progress'</span>,<span class="cm">'escalated'</span>);</pre>
+
+<p>The two one-directional constraints are DM-08 §06's finding applied before it could recur. Written as one biconditional over three nullable columns, a row with a resolver and a time but no reason satisfies the constraint, because both sides evaluate false. Splitting it means each direction can be refused on its own and each has a reachable error message. Three assertions cover the pair here, and one more covers requester ≠ approver — which matters because closing a <span class="mono">qc_major_failure</span> exception starts F-03's customer conversation, and the person who raised it is the inspector who failed the piece.</p>
+
+<p>The partial index is the screen. It covers the three states that still need somebody, ordered by SLA within a hub, so the morning routine is one index scan and the question &ldquo;what is late&rdquo; does not degrade as the resolved rows accumulate. <span class="mono">escalated</span> is included deliberately: an escalated exception is more urgent, not less, and dropping it from the queue index would make escalation a way of making something disappear from the screen.</p>
+
+<div class="box"><div class="bt">Why the queue is one table rather than seven</div>Each exception kind has a different owner, a different runbook and a different SLA, and the obvious design is a table per workflow. The reason it is one table is the morning routine: the person opening the hub needs a single ordered list of everything that needs a human today, and seven tables means seven queries and a union that has to agree on column names. Blueprint §17's alert tiers already differentiate urgency; the queue differentiates ownership through <span class="mono">owner_principal</span> and <span class="mono">sla_due_at</span>, which is what the screen sorts by. The cost is a <span class="mono">subject_ref</span> that is a display ID as text rather than a typed foreign key, and that cost is stated rather than hidden — <span class="mono">subject_kind</span> says which registry the reference belongs to.</div>
+
+<h3>Blocks 7–11</h3>
+<table class="t tight">
+<tr><th style="width:26mm">From state</th><th style="width:32mm">Event</th><th style="width:40mm">Guard</th><th style="width:24mm">To state</th><th style="width:24mm">Emits</th><th>Reason</th></tr>
+<tr><td class="k">—</td><td class="k">ExceptionRaised</td><td class="c">—</td><td class="k">open</td><td class="c">—</td><td><span class="mono">HUB.</span> required</td></tr>
+<tr><td class="k">open</td><td class="k">ExceptionClaimed</td><td class="c">—</td><td class="k">in_progress</td><td class="c">—</td><td class="c">—</td></tr>
+<tr><td class="k">open · in_progress</td><td class="k">ExceptionEscalated</td><td class="c">—</td><td class="k">escalated</td><td class="c">—</td><td class="c">—</td></tr>
+<tr><td class="k">open · in_progress · escalated</td><td class="k">ExceptionResolved</td><td><span class="mono">resolved_by &lt;&gt; owner</span></td><td class="k">resolved</td><td class="c">—</td><td><span class="mono">HUB.</span> required</td></tr>
+</table>
+<p>No personal data. Retention three financial years, disposition <span class="mono">retain</span>. No events published — an exception is an internal work item, and the customer-facing consequences travel on <span class="mono">QCFailed</span> and <span class="mono">DamageRecorded</span>, which carry what ENG-01 needs. The worked example: <span class="mono">piece_…V02</span>'s major failure raises <span class="mono">HUB.QC_MAJOR_REJECT</span> against the inspector, SLA 21 August noon, and is resolved by a second principal with <span class="mono">HUB.SUBSTITUTED_FROM_SET</span> — F-03's first-ranked resolution, which the blueprint is emphatic is offered to the customer and never applied silently.</p>
+</div>
+
+<div class="sec" id="s12">
+<div class="snum">1 2</div>
+<h1>Events published and consumed, and two topics from one service</h1>
+<p class="lede">Eleven event types across two topics. Blueprint §09 gives both to Hub Ops, and the reason they are two rather than one is worth a paragraph.</p>
+
+<h2>Published · <span class="mono">kalakar.supply.hub.v1</span></h2>
+<table class="t">
+<tr><th style="width:30mm">Event</th><th style="width:42mm">Consumers</th><th>Payload, beyond the DM-00 §16 envelope</th></tr>
+<tr><td class="k">ItemReceived</td><td>SVC-03 · SVC-11 · ENG-01 · SVC-04 · SVC-14 · SVC-16</td><td>Piece ref, hub, bin, condition, and the manifest line where there is one. SVC-03 sets <span class="mono">has_been_at_hub</span> — D-25's set-once boolean — on this message.</td></tr>
+<tr><td class="k">QCPassed</td><td>SVC-03 · SVC-04 · ENG-01 · SVC-13 · SVC-09 · SVC-16</td><td>Verdict, checklist version, items checked, inspector. Blueprint §09 names this alongside <span class="mono">PaymentCaptured</span> and <span class="mono">PayoutReleased</span> as one of the platform's three example Kafka events, which is a fair indication of how much hangs off it.</td></tr>
+<tr><td class="k">QCFailed</td><td>ENG-01 · SVC-03 · SVC-15 · SVC-16 · SVC-04 · SVC-09 · SVC-14</td><td>Verdict, structured reason, <b>and the findings</b>. ENG-01 branches on severity: minor means rework, major starts F-03's ranked resolution. The findings travel in this message rather than being fetched, because a consumer that has to call back for them has a window in which it can act on half the fact.</td></tr>
+<tr><td class="k">ItemPacked</td><td>SVC-11 · ENG-01 · SVC-09 · SVC-14 · SVC-16</td><td>Fragility class, gross weight, dimensions in millimetres. SVC-11's consignment is generated from this and prices the label from these numbers.</td></tr>
+<tr><td class="k">ItemDispatched</td><td>SVC-03 · SVC-09 · SVC-04 · ENG-01 · SVC-16</td><td>AWB and courier where present, handover time. SVC-03 moves the piece to <span class="mono">with_courier</span>, and the payout clock that F-10 runs on delivery-plus-seven starts its journey here.</td></tr>
+<tr><td class="k">DamageRecorded</td><td>ENG-01 · SVC-11 · SVC-15 · SVC-13 · SVC-16</td><td>What was damaged, when it was noticed, the photograph. Raised from intake condition or from a major failure whose code is a damage code; SVC-11 correlates it with the batch discrepancy on its side of the door.</td></tr>
+</table>
+
+<h2>Published · <span class="mono">kalakar.supply.stock.v1</span></h2>
+<table class="t">
+<tr><th style="width:30mm">Event</th><th style="width:42mm">Consumers</th><th>Payload, beyond the envelope</th></tr>
+<tr><td class="k">StockReceived</td><td>SVC-16 · SVC-13</td><td>Lot, item, quantity, unit cost, expiry. SVC-13 posts inventory at cost from it (blueprint §15).</td></tr>
+<tr><td class="k">StockIssued</td><td>SVC-16 · SVC-13</td><td>Lot, quantity, and the packing record it went to — so cost of goods can be attributed per parcel.</td></tr>
+<tr><td class="k">StockAdjusted</td><td>SVC-16</td><td>Direction, quantity, both principals and the sentence. An adjustment is a privileged act, so it is audited — by this service's own <span class="mono">AuditRecorded</span>, not by Audit reading a domain topic (DM-17 §03).</td></tr>
+<tr><td class="k">LotExpired</td><td>SVC-16</td><td>Lot, remaining quantity written off, cost. A loss, recorded as one.</td></tr>
+<tr><td class="k">ReorderPointBreached</td><td>SVC-15 · SVC-16</td><td>Item, on-hand quantity, reorder point and quantity, lead time. Keyed on the <b>item's</b> display ID, which is the prefix §08 requires DM-00 to add.</td></tr>
+</table>
+
+<p class="small">Consumer lists as DM-18 §13 settles them (revision 1.1). Revision 1.0 named ENG-03, which is Pricing, on four stock events for &ldquo;the corporate engine&rsquo;s component availability&rdquo;; the corporate engine is ENG-02 and reads stock by command at feasibility, so neither consumes them. SVC-17 is gone from <span class="mono">StockAdjusted</span>, SVC-13 posts receipts, issues and damage, ENG-01 follows dispatch, and SVC-16 is named wherever DM-17 projects.</p>
+
+<div class="rulebox"><div class="bt">Why two topics rather than one, and what that costs</div>The two halves have different aggregates and different consumers, and DM-00 §16's partition key is per-aggregate: hub events key on the piece, stock events key on the lot or the item. One topic would mean two unrelated key spaces sharing partitions, so a consumer interested only in stock would read and discard every QC event, and ordering guarantees would be per-partition across two things that never interact.<br><br>The cost is that one relay sweeps an outbox holding rows for two topics, and a stall on one topic's broker partition blocks the other's rows behind it in <span class="mono">outbox_id</span> order. That is accepted here because the volumes are small enough that the sweep never backs up meaningfully — and because the alternative, two outbox tables, would break DM-00 §15's primitive for a problem this service does not have. It is recorded in §14 as the observable to watch.</div>
+
+<p>The outbox carries a CHECK on <span class="mono">topic</span> restricting it to the two this service owns. That is a small addition to §15's primitive and it earns its place: an outbox is the one table where a copy-pasted event handler from another service will happily insert a row for somebody else's topic, and the relay will publish it. A row on <span class="mono">kalakar.supply.piece.v1</span> emitted by SVC-12 would make this service a second writer of SVC-03's aggregate, which is D-05's single-writer rule broken by an accident of code reuse. An assertion proves the refusal.</p>
+
+<p><b>Revision 1.1 opens it by exactly one event.</b> Blueprint 1.1 and DM-00 2.2 §15 have every service write its own <span class="mono">AuditRecorded</span> to <span class="mono">kalakar.platform.audit.v1</span>, and revision 1.0's closed rule refused it — so an approved stock adjustment, the act most worth auditing here, could not be. The CHECK now admits that topic for that event alone, on an <span class="mono">audit_record</span> aggregate whose ID is an <span class="mono">audit_</span> display ID (R04); a domain event on the audit topic (R05) and a malformed audit ID (R06) are still refused by name.</p>
+
+<h2>Consumed</h2>
+<table class="t">
+<tr><th style="width:38mm">Topic and event</th><th style="width:32mm">Consumer group</th><th>What it does here</th></tr>
+<tr><td class="k">kalakar.supply.batch.v1<br>BatchArrived</td><td class="k">hub.batch_projection</td><td>Builds the intake queue for a batch. This is the message that connects DM-08 to this document.</td></tr>
+<tr><td class="k">kalakar.supply.batch.v1<br>BatchReconciled</td><td class="k">hub.batch_projection</td><td>Closes the intake queue and raises an <span class="mono">intake_mismatch</span> exception for any line the hub never booked in.</td></tr>
+<tr><td class="k">kalakar.demand.catalogue.v1<br>CraftMerged · CraftSplit</td><td class="k">hub.taxonomy</td><td>D-35's migration policy. A split creates a new checklist rule set at version 1; pieces already queued complete on the version they started with, which is what pinning made possible.</td></tr>
+</table>
+<p>All three run through DM-00 §15's <span class="mono">processed_event</span>: keyed <span class="mono">(consumer_group, event_id)</span>, inserted in the same transaction as the state change with <span class="mono">ON CONFLICT DO NOTHING</span>, rowcount zero meaning already handled.</p>
+
+<div class="rulebox"><div class="bt">Revision 1.1 · the dedup table that did not deduplicate</div>Revision 1.0 instantiated §15 as it then stood: partitioned by <span class="mono">processed_at</span>, a <span class="mono">clock_timestamp()</span> default, which the partition rule forces into the primary key. A redelivery carries a new <span class="mono">processed_at</span>, never conflicts, and is applied twice — a second intake queue for the same batch. M14 did not see it, because it wrote the same explicit <span class="mono">processed_at</span> twice; no consumer does. DM-00 1.6 partitions by the event's own UUIDv7 time instead, so a redelivery always lands on its first copy: the key is the pair, a non-v7 event is refused, and the seventeen monthly partitions from August 2026 are bounded by <span class="mono">app.uuidv7_floor</span> of IST midnight with their keys renamed. R01 proves a redelivery with no <span class="mono">processed_at</span> is suppressed, R02 one stamped seven seconds later, R03 the v7 rule.</div>
+<div class="keep"><pre class="sql"><span class="cap">app.processed_event — DM-00 1.6: partitioned by the event, not the clock</span><span class="kw">CREATE TABLE</span> app.processed_event (
+  consumer_group <span class="kw">text</span>        <span class="kw">COLLATE</span> "C" <span class="kw">NOT NULL</span>,
+  event_id       <span class="kw">uuid</span>        <span class="kw">NOT NULL</span>,
+  topic          <span class="kw">text</span>        <span class="kw">COLLATE</span> "C" <span class="kw">NOT NULL</span>,
+  processed_at   <span class="kw">timestamptz</span> <span class="kw">NOT NULL</span> <span class="kw">DEFAULT</span> clock_timestamp(),
+  <span class="kw">CONSTRAINT</span> processed_event_pk <span class="kw">PRIMARY KEY</span> (consumer_group, event_id),
+  <span class="kw">CONSTRAINT</span> processed_event_uuidv7 <span class="kw">CHECK</span> (substr(event_id::<span class="kw">text</span>, 15, 1) = <span class="cm">'7'</span>)
+) <span class="kw">PARTITION BY</span> RANGE (event_id);</pre></div>
+</div>
+
+<div class="sec" id="s13">
+<div class="snum">1 3</div>
+<h1>Access control, isolation and migration</h1>
+<p class="lede">Three tables the app reads and cannot write; three it appends and cannot change; seven it owns outright. The matrix follows §01's rule about evidence rather than restating it.</p>
+
+<h2>The grant matrix</h2>
+<table class="t">
+<tr><th style="width:50mm">Table</th><th style="width:34mm">app role</th><th style="width:26mm">migrator</th><th>Why this class</th></tr>
+<tr><td><span class="mono">bin · intake_record · supply_item</span><br><span class="mono">supply_lot · packing_record</span><br><span class="mono">dispatch_record · hub_exception</span></td><td>SELECT INSERT UPDATE DELETE</td><td>DDL + backfill</td><td>Ordinary mutable service tables. Note that <span class="mono">supply_lot</span> and <span class="mono">supply_item</span> hold counters the app must not set directly — that is enforced by triggers, not by the grant, because the app legitimately writes every other column on those rows.</td></tr>
+<tr><td><span class="mono">hub · qc_finding_code</span><br><span class="mono">rule_version</span></td><td><b>SELECT only</b></td><td>DDL + seed</td><td>Reference and configuration. A vocabulary the obeying service can widen at runtime is not a vocabulary, and a checklist the application can write is a standard the application can lower. An exception handler that &ldquo;learns&rdquo; unknown finding codes would empty the exception queue and hollow out the report.</td></tr>
+<tr><td><span class="mono">qc_attempt (and 8 partitions)</span><br><span class="mono">qc_finding</span><br><span class="mono">stock_movement (and 18 partitions)</span></td><td>SELECT INSERT</td><td>DDL only</td><td>Append-only, per D-06. No UPDATE, no DELETE, no TRUNCATE, on parent or partition.</td></tr>
+<tr><td><span class="mono">outbox</span></td><td>SELECT INSERT UPDATE DELETE</td><td>DDL only</td><td>Explicitly exempt from §11's revocation — marking rows sent and purging at seven days is its entire purpose.</td></tr>
+<tr><td><span class="mono">processed_event (and 17 partitions)</span></td><td>SELECT INSERT</td><td>DDL only</td><td>Dedup rows are never updated and the thirty-day purge is a partition drop.</td></tr>
+</table>
+
+<p>Nineteen assertions cover this from both sides. Seven prove refusals — the app cannot update a QC attempt, delete a stock movement, widen the finding vocabulary, write a checklist, add a hub, truncate the QC table, or update a dedup row. Seven prove it can still do its job: read the active checklist it must pin, record an intake, append a QC attempt with its finding, append a stock receipt, sweep and mark and purge the outbox, and dedup a redelivered event with the duplicate correctly suppressed. That balance is deliberate, because a grant matrix that refused everything would pass every refusal test in this suite. Revision 1.1 adds R27, the app role committing and releasing stock — and found that in revision 1.0 none of the fourteen M-series rows had been recorded at all (§15, amendment record).</p>
+
+<h2>Thirteen CI gates</h2>
+<table class="t tight">
+<tr><td class="k" style="width:19mm">N01</td><td>DM-00 §11 Gate 1 — no role that can authenticate holds UPDATE, DELETE or TRUNCATE on any append-only relation, parent or partition.</td></tr>
+<tr><td class="k">N02</td><td>Gate 2 — no append-only table is owned by a role that can log in.</td></tr>
+<tr><td class="k">N03 · N04</td><td>Gate 3 — every relation in the <span class="mono">qc_attempt</span> family (nine) and the <span class="mono">stock_movement</span> family (nineteen at build; S23 holds every later month to it) carries a guard with <span class="mono">tgenabled = 'A'</span>. A statement trigger fires only for DML naming the relation it sits on, so parent and partitions each need one.</td></tr>
+<tr><td class="k">N05 · N06</td><td>The QC sequence guard and the FEFO guard are <span class="mono">ENABLE ALWAYS</span>, not merely enabled.</td></tr>
+<tr><td class="k">N07</td><td>D-05 — no column matching a quantity pattern exists outside <span class="mono">supply_item</span>, <span class="mono">supply_lot</span> and <span class="mono">stock_movement</span>. The gate names the offenders rather than counting them, so a failure is actionable.</td></tr>
+<tr><td class="k">N08–N12</td><td>No floating point, no <span class="mono">varchar(n)</span>, no naive timestamp, no generated constraint name, no generated index name.</td></tr>
+<tr><td class="k">R08</td><td>Gate 4 as DM-00 2.3 states it: <span class="mono">(_check|_key|_pkey|_fkey)[0-9]*$</span>, so a numbered partition clone is a generated name too. Against revision 1.0 it names seven. Revision 1.1.</td></tr>
+</table>
+
+<div class="rulebox"><div class="bt">N11 caught a third way for a partitioned parent to produce a name nobody chose</div>DM-08 §13 found two: the primary key on a range-partitioned parent, and every index declared on it. This document found a third. A <b>foreign key referencing a partitioned table</b> is enforced by one constraint per referenced partition, each named by PostgreSQL — so eight copies of <span class="mono">qc_finding_piece_id_qc_attempt_id_fkey</span> exist beside the <span class="mono">qc_finding_attempt_fk</span> that was actually declared. And a <b>UNIQUE declared on a hash-partitioned parent</b> produces <span class="mono">qc_attempt_p0_piece_id_qc_ref_key</span> on each partition, which DM-00 revision 1.3's correction did not cover because that correction addressed only the primary key.<br><br>(Revision 1.1: N11 matched only an unnumbered suffix, and seven of the eight FK clones carried a number — §06.) All three are repaired the same way: a loop written against <span class="mono">pg_inherits</span> and <span class="mono">pg_constraint</span> rather than against a list of names, in the same migration, so that adding a ninth partition or a fourth unique constraint cannot forget it. DM-00 revision 1.4 carries the general form into both shapes and into the §15 primitive.</div>
+
+<h2>Isolation</h2>
+<table class="t tight">
+<tr><td class="k" style="width:44mm">READ COMMITTED</td><td>Intake, QC, packing, dispatch. Each is a single-row insert under a unique constraint; concurrency is handled by the constraint rather than by the level.</td></tr>
+<tr><td class="k">READ COMMITTED + FOR UPDATE</td><td>Every stock movement. The lot row is locked before the FEFO predicate is evaluated, because two pickers issuing from the same item concurrently would otherwise both see an earlier lot with stock and both pass the guard while one of them empties it.</td></tr>
+<tr><td class="k">REPEATABLE READ, replica</td><td>Stock counts, the QC failure-rate report, and every export. DM-00 §22.</td></tr>
+</table>
+<p>Lock ordering per DM-00 §22: where several lots of one item are touched in one operation — a corporate assembly issuing from three lots — they are locked in ascending <span class="mono">supply_lot_id</span> order, always. No lock is held across a media upload; the photograph is uploaded first and its asset reference is written with the attempt, which is why <span class="mono">photo_asset_id</span> is a reference rather than a blob.</p>
+
+<h2>Migration order</h2>
+<p>1 roles, extension, schema, <span class="mono">SET ROLE</span>, <span class="mono">deny_mutation()</span> · 2 <span class="mono">hub</span> and its seed, then <span class="mono">bin</span> · 3 <span class="mono">rule_version</span> · 4 <span class="mono">intake_record</span> · 5 <span class="mono">qc_finding_code</span> and its seed · 6 <span class="mono">qc_attempt</span> with all eight partitions, nine guards and the index rename loop in the same migration · 7 <span class="mono">qc_finding</span>, then its FK-constraint rename loop · 8 <span class="mono">supply_item</span>, then <span class="mono">supply_lot</span> · 9 <span class="mono">uuidv7_floor</span> and <span class="mono">uuidv7_ms</span>, <span class="mono">stock_movement</span> with its indexes and parent guard, then <span class="mono">add_stock_movement_month</span> and July 2026 to December 2027 through it · 10 <span class="mono">packing_record</span>, then the deferred FK from <span class="mono">stock_movement</span> to it · 11 <span class="mono">dispatch_record</span> · 12 <span class="mono">hub_exception</span> · 13 <span class="mono">outbox</span>, then <span class="mono">processed_event</span> with its seventeen partitions and their key rename · 14 the behavioural triggers, last. Every migration begins <span class="mono">SET ROLE kalakar_hub_owner;</span> and ends <span class="mono">RESET ROLE;</span>.</p>
+
+<p>Step 10's deferral is worth noting because it is the one circularity in the schema. <span class="mono">stock_movement.packing_record_id</span> references <span class="mono">packing_record</span>, and packing issues supply through <span class="mono">stock_movement</span> — so one of the two constraints has to be added after both tables exist. The foreign key is added by <span class="mono">ALTER TABLE</span> rather than the tables being merged or the reference being dropped, because the reference is what makes cost-of-goods attributable per parcel and losing it to a migration-ordering inconvenience would be the wrong trade.</p>
+
+<h2>Moving a live ledger to its own key (revision 1.2)</h2>
+<p>The schema above is a new database's. A ledger already holding rows cannot change its partition key in place, and DM-00 2.5 §11 names the route: §24's expand, backfill and contract, every row under the ID it already has, and the instant's rule added <span class="mono">NOT VALID</span> so history is not rewritten and every new row is held to it. <span class="mono">DM-09_migration_v1_2.sql</span> is that route, executed against a v1.1 database holding the old suite's rows and two written the way v1.1 wrote them — the ID minted, the instant read from the clock seven milliseconds later. The application changes once, in release N, before the expand: it mints the ID first and writes that ID's millisecond as <span class="mono">occurred_at</span>, which v1.1 accepts.</p>
+<table class="t tight">
+<tr><th style="width:30mm">Release</th><th>What runs</th><th style="width:28mm">Held by</th></tr>
+<tr><td><b>N · expand</b></td><td>A new parent partitioned by the ID, eighteen months, every v1.1 rule under its own name, guards and grants — and no behavioural trigger, because v1.1's have already judged each movement and applied it to the counters. A dual-write trigger copies every new v1.1 row across. A precheck names any v1.1 ID whose millisecond falls outside the months; the backfill copies every row; only then are the two instant rules added <span class="mono">NOT VALID</span>: added first, they would refuse the history they exist to exempt.</td><td>V01–V04</td></tr>
+<tr><td><b>N+1 · swap</b></td><td>One transaction. The v1.1 family is renamed <span class="mono">stock_movement_retired</span> and loses its insert grant; the new family takes the ledger's names; the four behavioural triggers move across with the retry decline; the month function arrives. The application is not redeployed: the name it writes goes on meaning &ldquo;the ledger&rdquo;, and a cached plan is re-analysed by name on the DDL.</td><td>V05–V06</td></tr>
+<tr><td><b>N+2 · contract</b></td><td>Every retired row is checked to be in the ledger, field for field, in the same transaction that drops the retired family — a DDL act on append-only rows, under dual control (DM-00 §11).</td><td>V07–V08</td></tr>
+</table>
+<p>V09 compares the migrated ledger's catalogue with a fresh build of the schema above — every constraint, index, trigger, partition bound, owner, grant, function body and column, 664 rows — and requires them equal, <span class="mono">NOT VALID</span> the one difference. Its first run found a real defect in the migration: renaming a foreign key on a partitioned parent does not rename its clones, so all eighteen months kept <span class="mono">stock_movement_packing_fk_next</span>. The swap now renames each clone where it lives. It is DM-00 §11's third naming case, met in a rename rather than a create.</p>
+
+<h2>Permissions this service needs from blueprint §13</h2>
+<p>§13's permission model is a good fit here, and its scoping mechanism is the part that matters: it gives the example &ldquo;approve QC&rdquo; against &ldquo;approve QC for Kullu pieces under ₹5,000&rdquo; and says scoping exists from the start because it is very hard to add later. This schema needs three powers §13 does not currently enumerate — recording a QC verdict, approving a stock adjustment, and resolving a hub exception — and the second and third are enforced here as requester ≠ approver on the row. As in DM-08, a control enforced in a schema and undeclared in the catalogue is one nobody knows they hold. Carried to §15.</p>
+</div>
+
+<div class="sec" id="s14">
+<div class="snum">1 4</div>
+<h1>Volume, scaling and failure modes</h1>
+<p class="lede">Every number below is derived from the blueprint's §03 design point rather than from an intuition about what feels large.</p>
+
+<table class="t">
+<tr><th style="width:42mm">Table</th><th style="width:34mm">At the design point</th><th>Shape of the load</th></tr>
+<tr><td class="k">intake_record</td><td>≈ 100,000 rows/year</td><td>One per piece, and the catalogue turns over roughly once a year at 100,000 live pieces. Bursty: a batch arrival books in fifty items in an hour.</td></tr>
+<tr><td class="k">qc_attempt</td><td>≈ 110,000 rows/year</td><td>One per piece plus the rework loop. Eight hash partitions is ample for a decade; the modulus is chosen so that a piece's whole history is one partition rather than for size.</td></tr>
+<tr><td class="k">qc_finding</td><td>≈ 25,000 rows/year</td><td>Only failures carry findings, and most failures carry one or two. This is the table the failure-rate reports read.</td></tr>
+<tr><td class="k">packing_record</td><td>≈ 3.6 M rows/year</td><td>10,000 orders/day. Larger than the piece tables because corporate hampers pack components individually.</td></tr>
+<tr><td class="k">stock_movement</td><td>≈ 8 M rows/year</td><td>Two or three supply issues per parcel. Monthly partitions of roughly 700,000 rows, dropped at seven years under dual control.</td></tr>
+<tr><td class="k">hub_exception</td><td>Low thousands/year</td><td>Volume is not the concern; the partial index staying small is, and it does, because resolved rows leave it.</td></tr>
+</table>
+
+<p>The observable that would justify moving <span class="mono">kalakar_hub</span> onto its own instance is the stock ledger's write rate against the QC tables' read pattern — 8 M appends a year is not large, but every one of them fires two counter updates and a FEFO lookup, so a movement is four statements rather than one. The measurement to watch is the p99 latency of a packing issue during the afternoon dispatch window. If it degrades, the split to make is the stock half onto its own instance rather than the service as a whole, because the two halves share no transaction — a packing record is written, committed, and then its supply issues are posted, which is why <span class="mono">packing_record_id</span> is nullable on the movement's parent constraint but mandatory for issues.</p>
+
+<p>The second observable is the one §12 named: the outbox relay sweeps rows for two topics in <span class="mono">outbox_id</span> order, so a stalled partition on the hub topic delays stock rows behind it. At these volumes the sweep never backs up meaningfully, and the alert that would say otherwise is outbox age — oldest <span class="mono">unsent</span> row older than sixty seconds, which is DM-00 §15's standard alert rather than a new one.</p>
+
+<h2>Failure modes</h2>
+<table class="t">
+<tr><th style="width:36mm">Failure</th><th style="width:54mm">Detection</th><th>Response</th></tr>
+<tr><td>A manifest line was never booked in</td><td><span class="mono">BatchReconciled</span> consumer, against the intake projection</td><td>Raise an <span class="mono">intake_mismatch</span> exception owned by the hub lead. The corresponding discrepancy already exists on DM-08's side; the two are correlated by the manifest line, and neither service resolves the other's.</td></tr>
+<tr><td>An elevated failure rate on one craft</td><td><span class="mono">qc_finding_by_code</span>, weekly</td><td>P3 per blueprint §17 — next business day. Usually one of three things: a checklist version that tightened, a new artisan finding the standard, or a genuine materials problem upstream. The structured codes are what make the three distinguishable; free text would make this a reading exercise.</td></tr>
+<tr><td>An intake arrives outside the ±72 h skew window</td><td><span class="mono">intake_record_skew_window</span></td><td>Exception queue with <span class="mono">TIME.SKEW_EXCEEDED</span>. Never clamped (DM-00 §07). A tablet a week out of time is a device problem, and clamping would put a false arrival instant on a custody record.</td></tr>
+<tr><td>A picker tries to issue from the wrong lot</td><td><span class="mono">KLK.FEFO_VIOLATION</span></td><td>The error names the lot that should have been used, so the person at the shelf can act on it. This is a refusal working, not an incident — the incident is the one it prevents, which is a lot quietly ageing out.</td></tr>
+<tr><td>Two corporate orders want the last of a lot</td><td><span class="mono">supply_lot_commitment_covered</span></td><td>The second commitment is refused the moment it is made, so SVC-14 earmarks another lot or tells the buyer while there is time — not at assembly, the week of the festival. Revision 1.1; until then the earmark was a promise nothing kept.</td></tr>
+<tr><td>A stock movement is retried</td><td><span class="mono">stock_movement_<i>yyyy_mm</i>_pk</span></td><td>Refused by the month's key, or nothing under <span class="mono">ON CONFLICT DO NOTHING</span>; the guards decline a posted ID so the key answers. Revision 1.1 posted it twice when the retry re-read the clock.</td></tr>
+<tr><td>Next month's partition does not exist</td><td>DM-00 §24's alert, three days out; S21 in CI</td><td>The job calls <span class="mono">add_stock_movement_month</span>. Until revision 1.2 nothing did, and the last month ended in September 2026.</td></tr>
+<tr><td>A consumed event is redelivered</td><td><span class="mono">processed_event_pk</span></td><td>Suppressed: the second insert conflicts and the handler does nothing. Revision 1.0 applied it twice (§12).</td></tr>
+<tr><td>A lot passes its expiry with stock in it</td><td>Nightly sweep against <span class="mono">expires_on</span></td><td>Write off with <span class="mono">STOCK.EXPIRED</span>, publish <span class="mono">LotExpired</span>, and raise a <span class="mono">lot_expiring</span> exception <em>before</em> the date rather than after — the warning is the reorder calculation, not the loss.</td></tr>
+<tr><td>QC fails after payment</td><td><span class="mono">QCFailed</span>, severity major</td><td>Not a system failure but the case F-03 exists for, and the schema's job is to make the message complete: verdict, structured reason, findings and photograph, all in one event, so ENG-01 can check for a sibling and start the customer conversation without a callback. The blueprint is emphatic that a substitution is offered and never silent.</td></tr>
+<tr><td>A craft is split in the taxonomy</td><td><span class="mono">CraftSplit</span> consumer</td><td>A new checklist rule set at version 1 for the new craft; the retired one is superseded, never deleted. Pieces already queued complete on the version pinned to their attempt, which is D-35's requirement and the reason pinning is not optional.</td></tr>
+</table>
+</div>
+
+<div class="sec" id="s15">
+<div class="snum">1 5</div>
+<h1>Open items carried forward</h1>
+<p class="lede">Five things revision 1.0 raised and does not have the authority to close, one answered since, and two raised by revision 1.1, of which revision 1.2 closes one.</p>
+
+<table class="t">
+<tr><th style="width:42mm">Item</th><th style="width:30mm">Resolved by</th><th>Detail</th></tr>
+<tr><td><b>DM-00 §06 has no prefix for a SupplyItem</b></td><td>DM-00 revision 1.4, shipping with this document</td><td>The registry already names <span class="mono">qc_</span> and <span class="mono">lot_</span> against DM-09, so it anticipated this document — but <span class="mono">ReorderPointBreached</span> is an event about an item rather than a lot, and DM-00 §16 requires the aggregate ID to be a display ID. §06 says the registry grows by a later document requiring a prefix and the registry being edited in the same change. <span class="mono">supply_</span> · SupplyItem · DM-09 takes it to twenty-eight.</td></tr>
+<tr><td><b>Three reason-code namespaces are assumed and none is registered</b></td><td>Operations, then packages/events</td><td><span class="mono">QC.</span>, <span class="mono">STOCK.</span> and <span class="mono">HUB.</span>. DM-08 §15 raised the same gap for <span class="mono">CAL.</span> and <span class="mono">DISC.</span> and asked specifically that the QC failure codes be written alongside the discrepancy codes, so that &ldquo;arrived damaged&rdquo; and &ldquo;failed inspection for damage&rdquo; do not become two unrelated vocabularies describing one chipped bowl. That request stands and this document makes it concrete: <span class="mono">DISC.TRANSIT_DAMAGE</span> and <span class="mono">QC.STRUCTURAL_CRACK</span> can describe the same object on the same afternoon, and whether they should be one code or two is a question for the people who will read the report. The codes should be enumerated by hub assistants, not engineers.</td></tr>
+<tr><td><b>Three powers are enforced in this schema and absent from §13</b></td><td>Blueprint §13, then packages/permissions</td><td>Recording a QC verdict, approving a stock adjustment, and resolving a hub exception. The last two are enforced as requester ≠ approver on the row and neither appears in §13's sensitivity table. §13's own scoping example is about QC — &ldquo;approve QC&rdquo; against &ldquo;approve QC for Kullu pieces under ₹5,000&rdquo; — which suggests the permission was intended and simply not written down.</td></tr>
+<tr><td><b>A recall needs a lot status the FEFO guard does not know about</b></td><td>Operations, then a DM-09 revision</td><td>§10's guard skips lots that are not <span class="mono">available</span>, which handles a written-off lot correctly. What it does not handle is holding stock without writing it off — the position a supplier recall notice puts a hub in, where the stock may yet be cleared. Adding a fifth status is a small change to the enum and a one-line change to the guard's predicate, and both must happen together, which is exactly why it is recorded rather than left to be discovered. It is not invented here because the recall workflow has other parts — customer notification, provenance annotation — that belong to a document that can see all of them.</td></tr>
+<tr><td><b>Corporate assembly issues supply against no packing record</b><br><i>Answered</i></td><td>DM-13 §07 · ENG-02</td><td><span class="mono">stock_movement_issue_context</span> requires an issue to name a packing record, which is right for a single parcel and awkward for F-09's bulk assembly, where a hundred hampers are built from shared lots before any individual parcel exists. The reading taken here is that each hamper is a packing record and assembly issues against them individually, which is defensible and possibly wrong at volume — the alternative is an assembly-run identifier that the constraint would accept in place of a packing record. The corporate engine owns the shape of a bulk run, so it owns this question; what this document guarantees is that no unit leaves without <em>some</em> named context, and widening what counts as context is a constraint change rather than a redesign. <b>Answered by DM-13 §07</b>: each hamper is a packing record, the reading taken here. The engine is ENG-02, not ENG-03 as revision 1.0 named it. Its stock is now held by a commitment from confirmation (§09).</td></tr>
+<tr><td><b>The ledger's key lets a retried movement in twice</b><br><i>Raised by revision 1.1 · closed by revision 1.2</i></td><td>DM-00 2.5 §11, then this revision</td><td><span class="mono">stock_movement_pk</span> is <span class="mono">(occurred_at, stock_movement_id)</span>, and <span class="mono">occurred_at</span> defaults to <span class="mono">clock_timestamp()</span> — the shape DM-00 1.6 removed from <span class="mono">processed_event</span>. A writer that retries a movement without stating <span class="mono">occurred_at</span> gets a new key, and the same <span class="mono">stock_movement_id</span> posts twice: two issues for one box. Nothing in the suite does it, because every fixture states the instant. The likely repair is 1.6's: partition by the movement ID's own UUIDv7 time. That changes the partition key of a seven-year financial ledger, so it is recorded rather than done here. <b>Closed by revision 1.2</b>: DM-00 2.5 decided it, and §09 and §13 carry it — the ID alone as key and partition key, the instant its millisecond, and the expand, backfill and contract that moves a live ledger.</td></tr>
+<tr><td><b>DM-13's earmark should cite its commitment</b><br><i>Raised by revision 1.1</i></td><td>A DM-13 revision</td><td>DM-13 open item 3 closes on its side when <span class="mono">supply_commitment</span> carries the <span class="mono">commit</span> movement it caused and SVC-14 makes the hold by command at earmarking. This revision supplies the movement; the citation is DM-13's change.</td></tr>
+</table>
+
+<h2>What DM-09 has settled</h2>
+<p>An intake record that is unique per piece rather than per journey, so that a rework loop cannot manufacture a clean arrival history for an object that has failed twice — and a trigger that refuses to record an inspection of something the hub never received, which is the operational half of D-25. Checklists versioned per craft with the craft ID inside the rule-set name, so that DM-00 §19's primitive keeps its exact shape and D-35's split-and-merge policy is visible as a new rule set rather than an edited row. A finding vocabulary where severity belongs to the code rather than to the inspector, which is what turns &ldquo;elevated QC failure rate on one craft&rdquo; from a reading exercise into a <span class="mono">GROUP BY</span>. A QC record that is append-only in the strong sense: written once and complete, with the state machine held across rows, so that a passed piece cannot be re-inspected and a rejected one gets no second opinion. A verdict checked against its own findings, refusing the row that is the single most useful thing to look for in a QC dataset — a minor verdict carrying a major finding. Packing that refuses anything which has not passed, with two error codes because the two failures need different runbooks. First-expiry-first-out as a guard rather than an <span class="mono">ORDER BY</span>, so that it holds for the write paths nobody has written yet. And a stock ledger that is genuinely the only writer of a count, because the test suite proved that it was not — which since revision 1.1 also holds what is committed, so two corporate orders cannot both be promised the same tin.</p>
+
+<p>Every DDL block was executed against PostgreSQL 16.14, and in revisions 1.1 and 1.2 against 16.15, where one hundred and seventy-five behavioural assertions prove the constraints refuse what they claim to refuse — including nineteen that prove the application role can still do its job, eight that disable a guard to show the CHECK layer underneath is observable in the one state where its intent can be seen, and one acceptance test that found a derived counter with a second writer that every refusal test in the suite had happily passed over. Nine more, in revision 1.2's migration, prove the move of a live ledger from its clock to its own key.</p>
+
+<h2>Amendment record — revision 1.1</h2>
+<p>The errata raised against this document, from DM-00 1.6 and 2.2–2.3, DM-13, DM-15 and DM-18. Revision 1.0's suite was first run unchanged against the revised schema; then one or more assertions per change, each shown failing against 1.0's files and passing against 1.1's.</p>
+<table class="t tight">
+<tr><th style="width:9mm">#</th><th style="width:25mm">Section</th><th>Change</th><th style="width:32mm">Source · proof</th></tr>
+<tr><td class="c">1</td><td class="k">§12</td><td><span class="mono">processed_event</span> in DM-00 1.6's form: partitioned by the event's UUIDv7 time, keyed by the pair, a v7 CHECK, seventeen named partitions.</td><td>DM-00 1.6 §15 · R01–R03</td></tr>
+<tr><td class="c">2</td><td class="k">§12</td><td>The outbox admits <span class="mono">AuditRecorded</span> on the audit topic, and nothing else there.</td><td>DM-00 2.2 §15 · R04–R06</td></tr>
+<tr><td class="c">3</td><td class="k">§08–§10</td><td>The lot commitment: <span class="mono">committed_qty</span>, <span class="mono">commit</span> and <span class="mono">commit_release</span>, <span class="mono">commitment_id</span>, the commitment guard, FEFO over free stock.</td><td>DM-13 open item 3 · R09–R28</td></tr>
+<tr><td class="c">4</td><td class="k">§02 · §05</td><td><span class="mono">photo_asset_ref text</span> → SVC-15 becomes <span class="mono">photo_asset_id uuid</span> → SVC-07.</td><td>DM-15 · R07</td></tr>
+<tr><td class="c">5</td><td class="k">§06 · §13</td><td>Gate 4 widened; the seven numbered FK clones revision 1.0 left are named for their partitions.</td><td>DM-00 2.3 §11 · R08</td></tr>
+<tr><td class="c">6</td><td class="k">§12</td><td>Consumer lists as DM-18 §13 settles them: − ENG-03 (four), − SVC-17, + SVC-13 (three), + ENG-01, + SVC-04/09/14/16 where those documents consume.</td><td>DM-18 §13, §15</td></tr>
+<tr><td class="c">7</td><td class="k">§15</td><td>Open item 5 answered by DM-13 §07; two items raised.</td><td>DM-13 §07</td></tr>
+</table>
+<p class="small"><b>What the old suite showed.</b> Revision 1.0's suite reported 108 assertions; its file holds 122. Its results table was a <span class="mono">TEMP</span> table the app role could not write after <span class="mono">SET SESSION AUTHORIZATION</span>, so every M-series assertion failed to record and the report counted only what was left — fourteen tests of the grant matrix that had never run. With one <span class="mono">GRANT</span> they run: 121 pass, and M11 fails, because it receives a lot the fixtures had already received. Against the revised schema four fixtures had to change, each because what they wrote is now refused for the reason the erratum gives: D10 and D11 write <span class="mono">photo_asset_id</span> as a <span class="mono">uuid</span> (E03 follows D11), M11 receives the unreceived lot 5009, and M14 writes a v7 event ID inside the partitioned range with no <span class="mono">processed_at</span>. Revision 1.1's suite is 150: the 122, and R01–R28. All pass; against 1.0's schema the twenty-six that test an erratum fail, and R05 and R06, which hold refusals where they were, pass on both.</p>
+
+<div class="box"><div class="bt">After this revision</div>DM-09's errata are closed. What remains here waits on others: the reason-code namespaces and the three powers (items 2 and 3), the recall status (item 4), DM-13's citation of the commitment, and a decision on the ledger's key (the two items raised above).</div>
+
+<h2>Amendment record — revision 1.2</h2>
+<p>Raised by DM-00 2.5 §11 (the key), and by the horizon check that opened this revision: every shipped schema was executed and each range-partitioned table's last bound read from the catalogue, and this ledger's last month was September 2026. Revision 1.1's suite was first run unchanged against the revised schema; then twenty-five assertions, eighteen of them failing against 1.1's files and every one passing against 1.2's.</p>
+<table class="t tight">
+<tr><th style="width:9mm">#</th><th style="width:25mm">Section</th><th>Change</th><th style="width:32mm">Source · proof</th></tr>
+<tr><td class="c">1</td><td class="k">§09</td><td><span class="mono">stock_movement</span> partitioned by its ID, the ID alone its key, a v7 CHECK, the instant held to the ID's millisecond, and no clock default.</td><td>DM-00 2.5 §11 · S03, S06, S10–S13, S22</td></tr>
+<tr><td class="c">2</td><td class="k">§09 · §13</td><td><span class="mono">add_stock_movement_month</span>: months July 2026 to December 2027 at build, each owned, guarded, granted and named in one statement; the job calls it for each later month.</td><td>DM-00 §24 · S02, S14–S21, S23</td></tr>
+<tr><td class="c">3</td><td class="k">§09</td><td>The receipt, FEFO and commitment guards decline a posted ID, so a retry is answered by the key.</td><td>Found building S03 · S03, S04, S07, S09</td></tr>
+<tr><td class="c">4</td><td class="k">§13</td><td><span class="mono">DM-09_migration_v1_2.sql</span>: expand, backfill and contract for a ledger holding rows.</td><td>DM-00 2.5 §11, §24 · V01–V09</td></tr>
+<tr><td class="c">5</td><td class="k">§13 · §14</td><td>The grant matrix, Gate 3's count, the migration order and two failure modes; Gate 4 over the whole schema. Four layout defects revision 1.1 shipped: three grant-matrix cells and two gate IDs ran under their neighbours, and §14 broke <span class="mono">supply_lot_commitment_covered</span> mid-token.</td><td>S24</td></tr>
+<tr><td class="c">6</td><td class="k">§15</td><td>The ledger-key item closed; revision 1.1's record no longer cites a working note for its errata.</td><td>DM-00 2.5 §11</td></tr>
+</table>
+<p class="small"><b>What the old suite showed.</b> Run unchanged on the revised schema, revision 1.1's 150 gave 124 and 26 — and fourteen of the 124 were refusals answered by &ldquo;no partition of relation found for row&rdquo; rather than by the rule each names: the old fixtures' movement IDs begin <span class="mono">01920000</span>, a UUIDv7 of September 2024, and the harness's <span class="mono">refuses</span> counts any refusal. It is DM-08's invalid-UUID story with a valid UUID. Two departures, each one rule applied mechanically and nothing else: <b>(1)</b> every movement fixture ID is re-minted as the UUIDv7 of its own row's instant, the last twelve digits kept — 43 IDs at 45 sites, the two outside an insert being H15 and H16's <span class="mono">WHERE stock_movement_id</span>; <b>(2)</b> N07 excludes the ledger's months by pattern, not by three names. With them the 150 pass on both schemas, and the refusal audit's 99 messages are byte-identical between 1.1 and 1.2 — each re-minted row lands in the month, and so the partition, its old row did. Of the twenty-five S assertions, seven pass on 1.1 too, each for a reason: S01 and S05 accept August movements 1.1 also accepts; S12 accepts an instant 1.1 has no rule to refuse; S15's January 2028 exists in neither; S23, S24 and S25 are gates 1.1's three months also meet. The sole-cause audit dropped each refusal's rule and reran it as written. S09, S10, S11, S13 and S20 were then accepted — sole causes, and S09's acceptance is a double hold, so for a commitment the key is the only guard. S03 met a second line of defence (<span class="mono">supply_lot_qty</span>), and S06 met the key.</p>
+<div class="box"><div class="bt">After this revision</div>DM-09's errata are closed. What remains here waits on others: the reason-code namespaces and the three powers (items 2 and 3), the recall status (item 4), and DM-13's citation of the commitment.</div>
+</div>
+
+</html>

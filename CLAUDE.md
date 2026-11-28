@@ -1,0 +1,211 @@
+# CLAUDE.md — Kalakar e-commerce
+
+Claude Code reads this file at the start of every session. **Update it at the end of every
+session** (see "End of session" below). It is the one place that says where the build stands.
+
+## The project
+
+Kalakar sells handmade objects from India's craft traditions, with each piece's maker and
+provenance shown to the buyer. Corporate gifting is the channel that funds the business. The
+founder is Swayam; the build follows a written plan on a fully specified data model.
+
+- Repository: `D:\Project Kalakar E-commerce` (Windows laptop, Docker Desktop on WSL 2).
+- Build materials: `kalakar-reference/` (read its `README.md` for the index and versions).
+- **The plan:** `kalakar-reference/01_build-plan/KALAKAR_SEED_BUILD_PLAN_v2.md`, Part B. Follow it
+  stage by stage. When this file and the plan disagree, the plan wins; note the disagreement in
+  the session entry.
+- Conventions: `kalakar-reference/02_data-models/DM-00/DM-00_DIGEST.md`.
+- Business context: `kalakar-reference/04_business/`. The final business documents are the
+  Startup Plan v2.0 FINAL and the Cost & Revenue Model v2.0 FINAL; Business Review v2 is what
+  they are based on.
+- **Checklist, in two places with the same 276 tasks and IDs (like `0.14`):**
+  - `BUILD_CHECKLIST.md` in the repository root. Tick by changing `[ ]` to `[x]`.
+  - https://claude.ai/artifact/U8rUmrDE5tV5NquhUE5qR8, a page with clickable boxes. Its ticks are
+    saved in the page's database, collection `ticks`, one document per task ID; list it with the
+    ArtifactData tool.
+  - The founder ticks tasks. At the end of each session: tell the founder which task IDs were
+    finished, make the two lists match (a task ticked in either is ticked in both), and update the
+    Done column of the Progress table in `BUILD_CHECKLIST.md`.
+  - To add or change a task, change both: the Markdown file, and the page's `STAGES` list (read the
+    artifact with the Artifact tool's `action: "read"`, edit, republish to the same URL).
+  - Never renumber a task: its ID is the key of its saved tick. A new task takes the next free
+    number in its stage.
+
+## Working with the founder
+
+- **Do not make decisions on your own.** When the plan says to ask (§B14), or anything would
+  change scope, cost, a data model or something visible to buyers or artisans, stop and ask one
+  short question. Record the answer in `docs/decisions/NNNN-title.md`.
+- Explain in plain language. Say what you are about to do before doing anything large.
+- A stage is done only when its exit test passes in CI and the founder has seen it demonstrated.
+
+## Rules that are never broken
+
+These are in the plan (§B0, §B1). The ones most easily broken by accident:
+
+1. **Never edit anything in `kalakar-reference/`.** It is the source of truth. Copies used by the
+   code live in the services, with their md5 in `docs/data-model/MANIFEST.md`.
+2. **Never edit a schema or test file.** If the code needs something a schema lacks, write it in
+   `docs/data-model/REQUESTS.md`, tell the founder, and work on something else.
+3. **Line endings.** Copies of the schema and test files must stay byte-identical to the
+   reference, and their md5 is checked. The files are CRLF as delivered (see Lessons); never
+   convert them. `.gitattributes` (in the repository since the first commit) contains these
+   lines, plus five more approved in decision 0006 (DM-17's three extra files, the digest copy,
+   and the renamed `0001_dm-*_schema.*` copies):
+   ```
+   * text=auto eol=lf
+   kalakar-reference/** -text
+   DM-*_schema.* -text
+   DM-*_behavioural_tests.* -text
+   DM-*_migration_*.sql -text
+   DM-00_switch_primitive.sql -text
+   *.pdf binary
+   ```
+   A new copied file whose name no line matches needs its own `-text` line before it is
+   committed.
+   Then confirm, after a fresh checkout, that every md5 in `MANIFEST.md` still matches.
+4. If a test suite reports a different total from the plan's table, stop and report it. Don't
+   change the count or the test.
+5. Never invent a real-world figure (prices, GST rates, rule versions). Use labelled synthetic
+   values in tests only (§B14).
+6. Never commit secrets. `.env` files stay out of git.
+
+## Start of session
+
+1. Read this file, then the plan's section for the current stage.
+2. Read the last entry in "Session history" and its `docs/build-log/` file.
+3. Tell the founder in two or three lines where things stand and what you will do in this
+   session, and wait for a go-ahead if the work is large or a decision is pending.
+
+## End of session
+
+Before the session ends, always do both of these:
+
+1. Write `docs/build-log/YYYY-MM-DD.md` (plan §B0.5): the full detail of what was built, the
+   commands run, test results, and problems met.
+2. Update this file:
+   - Rewrite **Current state** so it is true now.
+   - Add a new entry at the **top** of **Session history**, using the template below.
+   - Move answered questions out of **Open questions** and add new ones.
+   - Add anything a future session must know to **Lessons and gotchas**.
+   - Keep the last ten session entries in full. Shorten older ones to one line each; their detail
+     stays in `docs/build-log/`.
+
+---
+
+## Current state
+
+_Updated: 28 Nov 2026, after the business documents were replaced._
+
+- **Stage:** 0 (Skeleton), not started. The reference folder has been analysed; findings are in
+  `docs/build-log/2026-11-27.md`.
+- **Repository:** `kalakar-reference/` (92 files; business documents now v2.0 FINAL),
+  `CLAUDE.md`, `BUILD_CHECKLIST.md`, `docs/build-log/`. No code, no `git init` yet.
+- **Checklist:** 276 tasks, none ticked.
+- **CI:** none yet.
+- **Suites passing:** none run yet in this repository. All 18 passed when the data model was
+  closed (Handoff v35).
+- **Laptop:** Node 24.14.1, pnpm 10.34.9, Git 2.50, Docker Desktop installed but not running.
+- **Pending outside Claude Code:** DM-15 v1.2 (video), a data-model revision done in a separate
+  session (plan §B15). Stage 0 doesn't need it. At stage 1, write the request in
+  `docs/data-model/REQUESTS.md` and build images first.
+- **Next step:** ask the founder the stage-0 questions below, record the answers in
+  `docs/decisions/`, then task `0.01`: `.gitattributes`, then `git init`.
+
+## Open questions for the founder
+
+| Raised | Question | Needed by |
+|---|---|---|
+| Plan | Hosting provider and region (founder: leave until stage 1) | Deploy (stage 1, task 1.65) |
+| 28 Nov 2026 | Founder: create the **private** GitHub repository, add the remote, push. CI counts as passing only once GitHub Actions has run it | Stage 0, tasks 0.02, 0.22–0.28, exit |
+| 28 Nov 2026 | Founder: create the Atlas cluster (Free or Flex, MongoDB 8.0, region) and give the connection details for `.env`; confirm multi-document transactions work on it | Stage 1, catalogue and media |
+| 28 Nov 2026 | Data-model session: an Atlas form of DM-10/15/16's user and role setup (Atlas refuses `createUser`/`createRole`); request in `REQUESTS.md` | Stage 1, before any MongoDB schema goes on Atlas |
+| 28 Nov 2026 | Key management in development: the vault needs KMS, and AWS is connected only at deploy | Stage 1, privacy vault |
+
+## Decisions made
+
+| # | Date | Decision | Record |
+|---|---|---|---|
+| — | 27 Nov 2026 | Code lives in `D:\Project Kalakar E-commerce` | Plan §B14, stage 0 |
+| — | 27 Nov 2026 | Video (artisans at work, pieces) is a launch feature; needs DM-15 v1.2 | Plan §A2 item 8, §B15 |
+| — | 27 Nov 2026 | The printed story card goes in every parcel | Plan stage 2, packing |
+| 0001 | 28 Nov 2026 | Founder manages GitHub (repo, remote, pushes); Claude commits locally after each task, never pushes; repo private | `docs/decisions/0001-github-and-commits.md` |
+| 0002 | 28 Nov 2026 | `kalakar-reference/` committed in full, business documents included | `docs/decisions/0002-reference-folder-committed.md` |
+| 0003 | 28 Nov 2026 | Latest stable versions, pinned: Node 26 LTS, PostgreSQL 19, pnpm 12, current npm packages (plan: Node 22, PostgreSQL 16) | `docs/decisions/0003-latest-stable-versions.md` |
+| 0004 | 28 Nov 2026 | MongoDB on Atlas (8.0) for the app, no local MongoDB; the three suites run unchanged in throwaway 8.0 containers (4.4 shell applies schemas, 3.6 shell runs suites) | `docs/decisions/0004-mongodb-atlas-and-test-containers.md` |
+| 0005 | 28 Nov 2026 | Monorepo directly in the project root | `docs/decisions/0005-monorepo-in-project-root.md` |
+| 0006 | 28 Nov 2026 | Five extra `-text` lines in `.gitattributes` | `docs/decisions/0006-gitattributes-extra-lines.md` |
+| 0007 | 28 Nov 2026 | Log DM-09's missing `NOINHERIT` in `REQUESTS.md` | `docs/decisions/0007-dm-09-noinherit-request.md` |
+| 0008 | 28 Nov 2026 | Chainguard's MinIO image as local S3; real AWS services at deploy | `docs/decisions/0008-local-s3-chainguard-minio.md` |
+
+## Lessons and gotchas
+
+- The PostgreSQL test suites need the `dblink` extension.
+- DM-18 runs against the `postgres` database and creates its own six `kalakar_eng_*` databases.
+- Create databases with `TEMPLATE template0 ENCODING 'UTF8' LC_COLLATE 'C' LC_CTYPE 'C'` (§B4).
+- DM-02's and DM-09's `migration_v1_2.sql` files upgrade a 1.1 database only. Don't apply them
+  to a fresh build.
+- Hand-built month partitions end in December 2027. The §B9 alarm fires from 1 Sept 2027.
+- `kalakar-reference/05_data-model-history/KALAKAR_REFERENCE_v33.md` is large. Grep it; never
+  read it whole.
+- **Every text file in `kalakar-reference/` is CRLF**, and so are the OneDrive originals. Git for
+  Windows here has `core.autocrlf=true` system-wide; `.gitattributes` overrides it. Copy files
+  byte for byte. If a suite fails because of CR characters, stop and report; never convert.
+- **The suites need the sandbox's environment, exactly:** PostgreSQL at `host=/tmp port=5433` with
+  password-less app logins (DM-14, DM-17, DM-18 use `dblink`); MongoDB at `127.0.0.1:27018` with
+  admin `root`/`rootpw` (DM-15, DM-16); Linux only (`/dev/null`, `/tmp`).
+- Each suite prints its total its own way (five formats). DM-18 prints six `RESULT` lines to add.
+- The DM-00 switch-primitive test creates DM-14's role names. Run it only in its own container.
+- DM-16 hard-codes its MongoDB users' passwords and DM-15 has defaults: reset them after
+  bootstrap, like DM-08's and DM-09's PostgreSQL ones.
+- DM-07's suite also needs `pgcrypto`; DM-17's also needs `dblink` (plan §B4.3 lists neither).
+- The "clock one year ahead" test needs a fake-time library in the containers.
+
+---
+
+## Session history
+
+<!-- Newest first. Copy this template for each session:
+
+### YYYY-MM-DD · Stage N · one-line summary
+- **Done:** what was built or changed, with the main files or folders.
+- **Tests:** what ran and the result (suite totals, CI status).
+- **Decisions:** asked and answered, with links to `docs/decisions/`.
+- **Requests:** anything written to `docs/data-model/REQUESTS.md`.
+- **Problems:** what went wrong and how it was fixed, or what is still broken.
+- **Next:** the first thing the next session should do.
+- **Log:** `docs/build-log/YYYY-MM-DD.md`
+-->
+
+### 2026-11-28 · Before stage 0 · final business documents in place
+- **Done:** at the founder's request, moved `03_Kalakar_Startup_Plan_v2.0_FINAL.pdf` and
+  `04_Kalakar_Cost_Revenue_Model_v2.0_FINAL.pdf` into `kalakar-reference/04_business/` and
+  removed the superseded July Startup Plan (full and short) and Cost & Revenue Model. Updated
+  `kalakar-reference/README.md` and the business-context pointer above.
+- **Tests:** none.
+- **Decisions:** the founder named the two v2.0 FINAL documents as final.
+- **Problems:** none. The new documents agree with the build plan; nothing in the plan or the
+  checklist changes.
+- **Next:** unchanged, the stage-0 questions, then task `0.01`.
+- **Log:** `docs/build-log/2026-11-28.md`
+
+### 2026-11-27 · Before stage 0 · reference analysed, checklist made
+- **Done:** read the plan, digest, business review, handoff and key blueprint sections, and
+  checked every schema and suite by script. Made the build checklist: `BUILD_CHECKLIST.md` and a
+  tick-box page (https://claude.ai/artifact/U8rUmrDE5tV5NquhUE5qR8), 276 tasks with the same IDs.
+- **Tests:** none (no code yet).
+- **Decisions:** none answered. Three new questions added to Open questions (Node version, four
+  `.gitattributes` lines, DM-09 request).
+- **Requests:** none written yet (DM-09 `NOINHERIT` proposed).
+- **Problems:** this file said the schema and test files use LF; they are CRLF. Rule 3 corrected.
+  Docker Desktop not running.
+- **Next:** ask the stage-0 questions, then task `0.01`.
+- **Log:** `docs/build-log/2026-11-27.md`
+
+### 2026-11-27 · Before stage 0 · build materials set up
+- **Done:** created `kalakar-reference/` with the build plan, the 19 data models (DM-00 to
+  DM-18), the System Blueprint 1.2, the business documents and the data-model history. All 92
+  copied files match their originals by md5. Wrote this `CLAUDE.md`. Updated the build plan:
+  video added (needs DM-15 v1.2) and the story card added to packing.
+- **Tests:** none (no code yet).
+- **Next:** stage 0, step 1.
