@@ -98,7 +98,7 @@ Before the session ends, always do both of these:
 _Updated: 28 Nov 2026, end of session 2 (stage 0 started)._
 
 - **Stage:** 0 (Skeleton), in progress: 10 of 71 tasks done (0.01, 0.03–0.09, 0.11, 0.13).
-- **Repository:** git, branch `main`, local commits only (`ec50007` … `d4cb311`); the founder adds
+- **Repository:** git, branch `main`, local commits only (`ec50007` … `365d027`); the founder adds
   the private GitHub remote and pushes (decision 0001). pnpm workspace in the root (decision
   0005) with README-only top-level folders and placeholder folders; strict TypeScript configs;
   ESLint + Prettier; the folder-boundary rule and its self-test; `infra/compose/compose.yaml`
@@ -221,7 +221,7 @@ _Updated: 28 Nov 2026, end of session 2 (stage 0 started)._
   founder's answers (decisions 0001–0009); built tasks 0.01, 0.03, 0.04, 0.05, 0.06, 0.07, 0.08,
   0.09, 0.11, 0.13: `.gitattributes`, `git init`, the pnpm workspace, strict TypeScript, ESLint and
   Prettier, the folder-boundary rule with a self-test, placeholder folders, Node 26 / pnpm 12
-  pins, Docker Compose with PostgreSQL 19 and MinIO, `.env.example`. Nine local commits.
+  pins, Docker Compose with PostgreSQL 19 and MinIO, `.env.example`. Eight local commits.
 - **Tests:** MongoDB probe outside the repository: DM-10 179/179, DM-15 304/304, DM-16 575/575
   on 8.0.38 and 9.0.8 (4.4 shell schemas, 3.6 shell suites). Repository checks all pass. No
   data-model suite run in the repository yet.
