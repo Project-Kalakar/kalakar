@@ -95,22 +95,33 @@ Before the session ends, always do both of these:
 
 ## Current state
 
-_Updated: 28 Nov 2026, after the business documents were replaced._
+_Updated: 28 Nov 2026, end of session 2 (stage 0 started)._
 
-- **Stage:** 0 (Skeleton), not started. The reference folder has been analysed; findings are in
-  `docs/build-log/2026-11-27.md`.
-- **Repository:** `kalakar-reference/` (92 files; business documents now v2.0 FINAL),
-  `CLAUDE.md`, `BUILD_CHECKLIST.md`, `docs/build-log/`. No code, no `git init` yet.
-- **Checklist:** 276 tasks, none ticked.
-- **CI:** none yet.
-- **Suites passing:** none run yet in this repository. All 18 passed when the data model was
-  closed (Handoff v35).
-- **Laptop:** Node 24.14.1, pnpm 10.34.9, Git 2.50, Docker Desktop installed but not running.
-- **Pending outside Claude Code:** DM-15 v1.2 (video), a data-model revision done in a separate
-  session (plan §B15). Stage 0 doesn't need it. At stage 1, write the request in
-  `docs/data-model/REQUESTS.md` and build images first.
-- **Next step:** ask the founder the stage-0 questions below, record the answers in
-  `docs/decisions/`, then task `0.01`: `.gitattributes`, then `git init`.
+- **Stage:** 0 (Skeleton), in progress: 10 of 71 tasks done (0.01, 0.03–0.09, 0.11, 0.13).
+- **Repository:** git, branch `main`, local commits only (`ec50007` … `d4cb311`); the founder adds
+  the private GitHub remote and pushes (decision 0001). pnpm workspace in the root (decision
+  0005) with README-only top-level folders and placeholder folders; strict TypeScript configs;
+  ESLint + Prettier; the folder-boundary rule and its self-test; `infra/compose/compose.yaml`
+  (PostgreSQL 19.0 and Chainguard MinIO, pinned by digest); `.env.example`. No service,
+  engine, package or host code yet; no schema copied yet.
+- **Versions** (decisions 0003, 0009): Node 26.13.1 and pnpm 12.23.0, pinned in `package.json`
+  and fetched by pnpm for this project only (the laptop keeps Node 24, pnpm 10); TypeScript
+  6.0.3; ESLint 10.15.0; PostgreSQL 19.0; MongoDB 8.0 on Atlas, 8.0 test containers.
+- **Checks passing locally:** `pnpm lint`, `pnpm format:check`, `pnpm typecheck`,
+  `pnpm boundaries`, `pnpm boundaries:selftest` (13 of 13 planted violations).
+- **CI:** none yet (no remote; workflow files come with tasks 0.22–0.28).
+- **Suites passing:** none run yet in this repository. Outside it, the MongoDB probe passed
+  DM-10, DM-15 and DM-16 at their totals on MongoDB 8.0 and 9.0 (decision 0004). The PostgreSQL
+  suites were proven on 16 and have not met 19 yet.
+- **Laptop:** Docker Desktop running (7.6 GiB); `.env` with random development passwords exists
+  (git-ignored); dev containers stopped (`pnpm dev:up` starts them). Images kept for tests:
+  mongo 3.6, 4.4, 8.0; postgres 19.0-trixie; chainguard minio.
+- **Pending outside Claude Code:** DM-15 v1.2 (video, plan §B15); the Atlas form of the MongoDB
+  user/role setup (decision 0004). Neither blocks stage 0.
+- **Next step:** tasks 0.14–0.16 (copy the 18 schemas and suites into their services; DM-16's
+  file once into `notification`, DM-18's once for the engines; `MANIFEST.md`), 0.18
+  (`REQUESTS.md`), then 0.19 (`bootstrap-pg.sh`, the first run of every schema on PostgreSQL
+  19). Skip 0.10 (Atlas cluster) and 0.12 (no programs yet) until they can be done.
 
 ## Open questions for the founder
 
@@ -164,6 +175,30 @@ _Updated: 28 Nov 2026, after the business documents were replaced._
   bootstrap, like DM-08's and DM-09's PostgreSQL ones.
 - DM-07's suite also needs `pgcrypto`; DM-17's also needs `dblink` (plan §B4.3 lists neither).
 - The "clock one year ahead" test needs a fake-time library in the containers.
+- **MongoDB suites:** apply each schema with the **4.4** legacy shell and run each suite with the
+  **3.6** legacy shell (decision 0004). The 3.6 shell's `createUser` helper hashes on the client
+  and MongoDB 8+ then refuses the login; the 4.4/5.0 shells return grant refusals as a
+  `WriteCommandError` that DM-16's `codeOf` reads as success (27 false failures). Never port to
+  `mongosh` (int vs double).
+- **Atlas** refuses `createUser`/`createRole` from a shell; Free/Flex clusters run MongoDB 8.0.
+- **Run tools through pnpm** (`pnpm exec`, `pnpm run`): that is where Node 26 applies. A bare
+  `node` in the shell is the laptop's Node 24. **`npm` refuses to run inside the repository**
+  (`EBADDEVENGINES`); run `npm view` from another folder.
+- **pnpm adds `minimumReleaseAgeExclude` entries by itself** when an exact version under a day
+  old is requested. Check `pnpm-workspace.yaml` after every `pnpm add`; remove any and use the
+  previous release (decision 0003).
+- **Git Bash rewrites Linux paths** like `/tmp` in command arguments: set `MSYS_NO_PATHCONV=1`
+  for `docker … exec psql -h /tmp` and similar.
+- Inside the PostgreSQL container, socket connections are `trust` (what the suites need); from
+  the laptop over TCP a password is required.
+- dependency-cruiser maps TypeScript's `.js` imports to `.ts` itself; it rejects
+  `extensionAlias` and does not export its `package.json`.
+- typescript-eslint does not see JSDoc casts in `.mjs` files: parse JSON into `unknown` and check
+  its shape.
+- The checklist page's source is the 27 Nov file
+  `…\da64eccd-6fd3-40a9-a2e9-e336eb2296ad\scratchpad\kalakar-checklist.html`, copied and edited
+  this session into this session's scratchpad. Always compare with the live page
+  (`Artifact read` with `path: "index.html"`) before republishing from a saved copy.
 
 ---
 
@@ -180,6 +215,27 @@ _Updated: 28 Nov 2026, after the business documents were replaced._
 - **Next:** the first thing the next session should do.
 - **Log:** `docs/build-log/YYYY-MM-DD.md`
 -->
+
+### 2026-11-28 · Stage 0 · questions answered, repository and tooling built
+- **Done:** checked the laptop; probed the MongoDB suites on current servers; recorded the
+  founder's answers (decisions 0001–0009); built tasks 0.01, 0.03, 0.04, 0.05, 0.06, 0.07, 0.08,
+  0.09, 0.11, 0.13: `.gitattributes`, `git init`, the pnpm workspace, strict TypeScript, ESLint and
+  Prettier, the folder-boundary rule with a self-test, placeholder folders, Node 26 / pnpm 12
+  pins, Docker Compose with PostgreSQL 19 and MinIO, `.env.example`. Nine local commits.
+- **Tests:** MongoDB probe outside the repository: DM-10 179/179, DM-15 304/304, DM-16 575/575
+  on 8.0.38 and 9.0.8 (4.4 shell schemas, 3.6 shell suites). Repository checks all pass. No
+  data-model suite run in the repository yet.
+- **Decisions:** 0001 GitHub by the founder, local commits · 0002 reference committed in full ·
+  0003 latest stable, pinned, at least a day old · 0004 MongoDB on Atlas 8.0, test containers ·
+  0005 monorepo in root · 0006 `.gitattributes` lines · 0007 DM-09 request · 0008 Chainguard
+  MinIO · 0009 TypeScript 6.0.3. **Plan disagreements** (founder's choices): Node 26 and
+  PostgreSQL 19 (plan: 22, 16); MongoDB on Atlas (plan: on our server); MinIO image source;
+  no `kalakar/` folder.
+- **Requests:** none written yet; two due at task 0.18 (DM-09 `NOINHERIT`; Atlas user/role form).
+- **Problems:** the 27 Nov CRLF finding was wrong (files are LF; grep misled); corrected here.
+  pnpm silently bypassed its release-age guard for ESLint 10.16.0; reverted to 10.15.0.
+- **Next:** tasks 0.14–0.16, 0.18, 0.19.
+- **Log:** `docs/build-log/2026-11-28.md` (session 2)
 
 ### 2026-11-28 · Before stage 0 · final business documents in place
 - **Done:** at the founder's request, moved `03_Kalakar_Startup_Plan_v2.0_FINAL.pdf` and

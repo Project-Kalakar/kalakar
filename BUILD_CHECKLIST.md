@@ -12,14 +12,14 @@ Every development task in the Seed Build Plan v2 (Part B), stage by stage.
 
 | Stage | Tasks | Done |
 |---|---:|---:|
-| 0 · Skeleton | 71 | 0 |
+| 0 · Skeleton | 71 | 10 |
 | 1 · Supply and showroom | 72 | 0 |
 | 2 · Fulfilment spine | 49 | 0 |
 | 3 · Consumer checkout | 33 | 0 |
 | 4 · Hardening and launch | 20 | 0 |
 | 5 · Corporate desk | 20 | 0 |
 | After launch | 11 | 0 |
-| **Stages 0–5** | **265** | **0** |
+| **Stages 0–5** | **265** | **10** |
 
 _Claude updates the Done column at the end of each session._
 
@@ -31,22 +31,22 @@ _Claude updates the Done column at the end of each session._
 
 ### Repository and tooling
 
-- [ ] 0.01 · `.gitattributes` for line endings, then `git init`
-- [ ] 0.02 · GitHub remote connected — *waits for: your answer on GitHub*
-- [ ] 0.03 · pnpm workspace with the plan’s folders: apps, services, engines, packages, hosts, infra, docs
-- [ ] 0.04 · Strict TypeScript base config shared by every package
-- [ ] 0.05 · ESLint and Prettier
-- [ ] 0.06 · Folder-boundary rule: a service imports only from `packages/`
-- [ ] 0.07 · Placeholder folders (README, contract stub, schema copy) for the parts built later
-- [ ] 0.08 · Node version pinned for the whole repository — *waits for: your answer: Node 22 or 24*
+- [x] 0.01 · `.gitattributes` for line endings, then `git init`
+- [ ] 0.02 · GitHub remote connected (private repository, set up and pushed by you) — *waits for: you: GitHub repository*
+- [x] 0.03 · pnpm workspace with the plan’s folders: apps, services, engines, packages, hosts, infra, docs
+- [x] 0.04 · Strict TypeScript base config shared by every package
+- [x] 0.05 · ESLint and Prettier
+- [x] 0.06 · Folder-boundary rule: a service imports only from `packages/`
+- [x] 0.07 · Placeholder folders (README, contract stub, schema copy) for the parts built later
+- [x] 0.08 · Node version pinned for the whole repository (Node 26)
 
 ### Local environment (Docker Compose)
 
-- [ ] 0.09 · PostgreSQL 16, one server for every database
-- [ ] 0.10 · MongoDB, a replica set of one — *waits for: MongoDB version*
-- [ ] 0.11 · MinIO as the local S3
+- [x] 0.09 · PostgreSQL 19, one server for every database
+- [ ] 0.10 · MongoDB: Atlas for the app, no local container; throwaway 8.0 containers for the suites — *waits for: your Atlas cluster*
+- [x] 0.11 · MinIO (Chainguard’s image) as the local S3
 - [ ] 0.12 · Containers for the seed host and the three apps
-- [ ] 0.13 · `.env.example` written; the real `.env` kept out of git
+- [x] 0.13 · `.env.example` written; the real `.env` kept out of git
 
 ### Data-model files
 
@@ -80,13 +80,13 @@ _Claude updates the Done column at the end of each session._
 - [ ] 0.35 · DM-07 Provenance — 212 checks
 - [ ] 0.36 · DM-08 Batch & Logistics — 176 checks
 - [ ] 0.37 · DM-09 Hub Operations & Stock — 175 checks
-- [ ] 0.38 · DM-10 Catalogue & Craft Taxonomy (MongoDB) — 179 checks — *waits for: MongoDB version*
+- [ ] 0.38 · DM-10 Catalogue & Craft Taxonomy (MongoDB) — 179 checks
 - [ ] 0.39 · DM-11 Availability & Reservation — 202 checks
 - [ ] 0.40 · DM-12 Order — 239 checks
 - [ ] 0.41 · DM-13 Corporate — 385 checks
 - [ ] 0.42 · DM-14 Campaign & Merchandising — 361 checks
-- [ ] 0.43 · DM-15 Media & Search (MongoDB) — 304 checks — *waits for: MongoDB version*
-- [ ] 0.44 · DM-16 Notification & Support (MongoDB) — 575 checks — *waits for: MongoDB version*
+- [ ] 0.43 · DM-15 Media & Search (MongoDB) — 304 checks
+- [ ] 0.44 · DM-16 Notification & Support (MongoDB) — 575 checks
 - [ ] 0.45 · DM-17 Audit, PostgreSQL part (record the count it reports) — 307 checks (307 includes the ClickHouse suite, which runs later)
 - [ ] 0.46 · DM-18 Engines, six databases — 488 checks
 - [ ] 0.47 · DM-00 switch primitive, in its own container — 14 checks
