@@ -21,6 +21,7 @@
     "format:check": "prettier --check .",
     "boundaries": "depcruise apps services engines packages hosts --config .dependency-cruiser.mjs",
     "boundaries:selftest": "node infra/tools/boundaries-selftest.mjs",
+    "manifest:check": "node infra/tools/check-manifest.mjs",
     "dev:up": "docker compose --env-file .env -f infra/compose/compose.yaml up -d --wait",
     "dev:down": "docker compose --env-file .env -f infra/compose/compose.yaml down",
     "dev:ps": "docker compose --env-file .env -f infra/compose/compose.yaml ps",
