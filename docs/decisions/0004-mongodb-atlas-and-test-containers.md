@@ -55,7 +55,9 @@ Throwaway containers; `kalakar-reference/` mounted read-only; nothing copied or 
   the legacy shell stores a double, and the suites test exactly that difference (DM-00 digest,
   traps 10 and 20).
 - The probe ran a standalone server. The CI containers are checked again as a replica set of
-  one, which the app's transactions need.
+  one, which the app's transactions need. **Done 28 Nov 2026 (session 3):** on MongoDB 8.0.38
+  as a one-node replica set (`infra/scripts/bootstrap-mongo.sh`), DM-10 179/179, DM-15 304/304,
+  DM-16 575/575; the same with the shells' clock one year ahead.
 
 ## Consequences
 

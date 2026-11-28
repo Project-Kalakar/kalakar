@@ -3,6 +3,8 @@
 - **Date:** 28 November 2026
 - **Decided by:** the founder
 - **Asked for:** stage 0, tasks 0.08–0.10 (plan §B2)
+- **Changed by:** decision 0011 (28 Nov 2026) for PostgreSQL only: 16.16 until a data-model
+  revision lets the schemas pass on 18+. Everything else here stands.
 
 ## Question
 

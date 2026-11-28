@@ -5,6 +5,10 @@ is the service's migration `0001`, copied byte for byte from `kalakar-reference/
 md5 in `docs/data-model/MANIFEST.md`. Its behavioural suite is copied into
 `tests/integration/` unchanged.
 
+Exceptions (decision 0010): DM-16's one file is in `notification/` only (it also creates
+`kalakar_support`); DM-17 is split, its PostgreSQL schema, suite and Merkle verifier in
+`audit/` and its ClickHouse files in `analytics/`; DM-18 is in `engines/_dm-18/`.
+
 | Folder | Service | Data model | Database | Stage |
 |---|---|---|---|---|
 | `gateway/` | HTTP edge | — | — | 0 |

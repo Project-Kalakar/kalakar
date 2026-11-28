@@ -149,7 +149,7 @@ _Updated: 28 Nov 2026, end of session 3._
 | — | 27 Nov 2026 | The printed story card goes in every parcel | Plan stage 2, packing |
 | 0001 | 28 Nov 2026 | Founder manages GitHub (repo, remote, pushes); Claude commits locally after each task, never pushes; repo private | `docs/decisions/0001-github-and-commits.md` |
 | 0002 | 28 Nov 2026 | `kalakar-reference/` committed in full, business documents included | `docs/decisions/0002-reference-folder-committed.md` |
-| 0003 | 28 Nov 2026 | Latest stable versions, pinned: Node 26 LTS, PostgreSQL 19, pnpm 12, current npm packages (plan: Node 22, PostgreSQL 16) | `docs/decisions/0003-latest-stable-versions.md` |
+| 0003 | 28 Nov 2026 | Latest stable versions, pinned: Node 26 LTS, PostgreSQL 19, pnpm 12, current npm packages (plan: Node 22, PostgreSQL 16). **PostgreSQL part replaced by 0011** | `docs/decisions/0003-latest-stable-versions.md` |
 | 0004 | 28 Nov 2026 | MongoDB on Atlas (8.0) for the app, no local MongoDB; the three suites run unchanged in throwaway 8.0 containers (4.4 shell applies schemas, 3.6 shell runs suites) | `docs/decisions/0004-mongodb-atlas-and-test-containers.md` |
 | 0005 | 28 Nov 2026 | Monorepo directly in the project root | `docs/decisions/0005-monorepo-in-project-root.md` |
 | 0006 | 28 Nov 2026 | Five extra `-text` lines in `.gitattributes` | `docs/decisions/0006-gitattributes-extra-lines.md` |
@@ -183,7 +183,8 @@ _Updated: 28 Nov 2026, end of session 3._
 - DM-16 hard-codes its MongoDB users' passwords and DM-15 has defaults: reset them after
   bootstrap, like DM-08's and DM-09's PostgreSQL ones.
 - DM-07's suite also needs `pgcrypto`; DM-17's also needs `dblink` (plan §B4.3 lists neither).
-- The "clock one year ahead" test needs a fake-time library in the containers.
+- The "clock one year ahead" test uses libfaketime, installed in `infra/test-images/` and
+  switched on by `run-suites.sh --clock-ahead` (see the libfaketime lesson below).
 - **MongoDB suites:** apply each schema with the **4.4** legacy shell and run each suite with the
   **3.6** legacy shell (decision 0004). The 3.6 shell's `createUser` helper hashes on the client
   and MongoDB 8+ then refuses the login; the 4.4/5.0 shells return grant refusals as a
