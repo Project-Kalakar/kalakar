@@ -23,4 +23,4 @@ Yes. Added beyond the planned lines:
 ## Consequences
 
 Every reference file, and every copy whose md5 is in `docs/data-model/MANIFEST.md`, is stored
-and checked out byte for byte (CRLF as delivered). Everything else is LF.
+and checked out byte for byte (as delivered; they are LF, see CLAUDE.md Lessons). Everything else is LF.

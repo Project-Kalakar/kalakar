@@ -1,6 +1,6 @@
 # Line endings (CLAUDE.md rule 3; decision 0006).
 # Our own files are stored and checked out as LF. Data-model files are kept byte for byte
-# (CRLF as delivered) so their md5 in docs/data-model/MANIFEST.md always matches.
+# (LF as delivered; never converted) so their md5 in docs/data-model/MANIFEST.md always matches.
 * text=auto eol=lf
 kalakar-reference/** -text
 DM-*_schema.* -text
