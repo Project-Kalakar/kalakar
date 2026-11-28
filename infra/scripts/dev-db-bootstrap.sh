@@ -21,7 +21,7 @@ ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
 ROOT_MOUNT="$( (cd "$ROOT" && pwd -W) 2>/dev/null || printf '%s' "$ROOT")"
 ENV_FILE="$ROOT/.env"
 # The same image as the server (infra/compose/compose.yaml), for its psql.
-IMAGE="postgres:19.0-trixie@sha256:4ea94de574c17f0372722806c949757050fbb1cd7648410fe45d6bba275cc00e"
+IMAGE="postgres:16.16-trixie@sha256:ce81150802644ddfac1db4da9e63be6f2a3818aa6ee98a7a28838aeea65dc37a"
 NETWORK="kalakar_default"
 
 [ -f "$ENV_FILE" ] || { echo "no .env (copy .env.example and fill it in)" >&2; exit 1; }

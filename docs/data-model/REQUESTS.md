@@ -13,6 +13,8 @@ needed by.
 |---|---|---|---|---|---|
 | R-0001 | 28 Nov 2026 | DM-09 1.2 | `NOINHERIT` on the two hub login roles | DM-09's next revision | Open |
 | R-0002 | 28 Nov 2026 | DM-10 1.1, DM-15 1.1, DM-16 1.2 | An Atlas form of the user and role setup | Stage 1, before catalogue or media goes on Atlas | Open |
+| R-0003 | 28 Nov 2026 | DM-00 2.5, DM-07 1.1, DM-13 1.1, DM-14 1.2, DM-18 1.2 | Work with PostgreSQL 18+'s names for foreign-key clones (`_fkey_1`) | The move to PostgreSQL 19 (decision 0011) | Open |
+| R-0004 | 28 Nov 2026 | DM-12 1.2 (also DM-11, DM-14) | `t.gate_shape()` must sort its result; `ORDER BY 1` sorts by a constant | DM-12's next revision; before any move to PostgreSQL 17 | Open |
 
 ---
 
@@ -108,5 +110,90 @@ blocked.
 
 **Needed by:** stage 1, before the catalogue (DM-10) or media (DM-15) service is first deployed
 to Atlas; DM-16 by stage 2.
+
+**Status:** open.
+
+---
+
+## R-0003 · PostgreSQL 18+ names foreign-key clones `<name>_1`, not `<name>1`
+
+- **Raised:** 28 November 2026, task 0.19. Founder's approval to log it, and the choice of
+  PostgreSQL 16 until it is resolved: decision 0011.
+- **Data models:** DM-00 Foundations 2.5 (Gate 4, §11); DM-07 Provenance 1.1
+  (`DM-07_schema.sql`, md5 `1ca2882d3c7ba73f178f33c7838a88ba`; suite md5
+  `53861b6c5c81662fbd57e72a04f8dd9e`); the Gate 4 checks in DM-13 1.1 (suite md5
+  `c191929c12278af88909c2235d4da407`), DM-14 1.2 (`892e0bf7fc1e06028071999025490511`) and
+  DM-18 1.2 (`262f81375c53411d7fecde4e264609a4`).
+
+**What changed in PostgreSQL.** A foreign key that references a partitioned table is cloned
+once per referenced partition. PostgreSQL 16 and 17 name the clones by appending a number;
+PostgreSQL 18 and 19 append `_` and a number. Shown directly on 28 Nov 2026 with
+`CREATE TABLE pc (a int REFERENCES pp)`, `pp` having two partitions:
+
+| Server | Parent | Clones |
+|---|---|---|
+| 16.16 | `pc_a_fkey` | `pc_a_fkey1`, `pc_a_fkey2` |
+| 19.0 | `pc_a_fkey` | `pc_a_fkey_1`, `pc_a_fkey_2` |
+
+**What fails on 18.7 and 19.0** (each suite in its own fresh container, files unchanged; all
+pass on 16.16 and 17.12):
+
+| Suite | Check | On 18/19 | Why |
+|---|---|---|---|
+| DM-07 | R20 sixteen supersession clones, each named for its partition | `false` | The rename loop (`DM-07_schema.sql` lines 472–483) selects `con.conname ~ '_fkey[0-9]*$'`, which misses `…_fk_5`, so the clones keep PostgreSQL's names |
+| DM-07 | R21 deleting a superseded event names its partition's key | refused by `provenance_event_supersedes_fk_5`, expected `provenance_event_supersedes_fk_p…` | the same |
+| DM-13 | R26 (planted FK to a two-partition table; Gate 4 must see the generated names) | `T.CHECK_FALSE` | Gate 4's `(_check\|_key\|_pkey\|_fkey)[0-9]*$` does not match `_fkey_1` |
+| DM-14 | A15 (the same plant) | `false` | the same |
+| DM-18 | G5 (the same plant, `kalakar_eng_promise`) | `1\|1`, expected `1\|2` | the same |
+
+**Why it matters.** On 18+ the schemas still apply and behave; what breaks is naming. DM-07's
+refusals would name a constraint that DM-07 does not document, and Gate 4 (run in CI by every
+document with partitioned tables) would let a generated name through. The other suites' own
+Gate 4 checks over the shipped schemas still pass on 19, so no other shipped schema is known to
+carry such a name; the gate simply can no longer prove it.
+
+**Asked for.** A data-model revision that:
+
+1. extends DM-00 §11's Gate 4 pattern to both forms, for example
+   `(_check|_key|_pkey|_fkey)(_?[0-9]+)?$`, and the three naming cases' text with it;
+2. makes DM-07's rename loop match both forms (and checks for any other such loop in the
+   series);
+3. updates the planted checks in DM-13 (R26), DM-14 (A15) and DM-18 (G5), and DM-07's R20/R21,
+   so each passes on 16, 17, 18 and 19;
+4. states in each document which PostgreSQL versions it was executed against (16 and 19 at
+   least).
+
+**Meanwhile.** PostgreSQL 16.16 everywhere (decision 0011); every suite passes there.
+
+**Status:** open.
+
+---
+
+## R-0004 · DM-12: `t.gate_shape()` returns its names in no particular order
+
+- **Raised:** 28 November 2026, task 0.19. Founder's approval to log it: decision 0011.
+- **Data model:** DM-12 Order 1.2, `DM-12_behavioural_tests.sql` (md5
+  `cf030214e82c5f2a73ef542d6ba87e04`).
+
+**What is wrong.** The helper builds its array with `array_agg(table_name || '.' ||
+column_name ORDER BY 1)`. Inside an aggregate, `ORDER BY 1` orders by the constant `1`, not by
+the first column, so the array comes out in whatever order the catalogue returns. N04 then
+compares it with a fixed value, `'{address.latitude,allocation.quantity}'`.
+
+**Evidence.** Three runs each, fresh containers: 16.16 and 19.0 pass N04 every time (239/239);
+17.12 fails it every time (238/239) with `T.FAIL {allocation.quantity,address.latitude}`, the
+same two names in the other order. The schema is not involved.
+
+**The same construct elsewhere** (found by a scan of every suite, 28 Nov 2026): DM-11's
+`t.gate_counts()` (line 739) and DM-14's `t.cols_matching()` (line 239). Both are compared
+only with an empty or one-element array today, so neither fails, but a second planted name
+would make them order-dependent too.
+
+**Asked for.** At DM-12's next revision: order by the expression itself (`ORDER BY
+table_name, column_name`, or `ORDER BY 1` replaced by the concatenation). The same change in
+DM-11 and DM-14 at theirs.
+
+**Meanwhile.** Nothing; PostgreSQL 16 passes N04 (decision 0011). It must be fixed before any
+move to PostgreSQL 17.
 
 **Status:** open.

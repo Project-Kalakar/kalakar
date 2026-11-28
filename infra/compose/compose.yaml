@@ -10,9 +10,10 @@ name: kalakar
 
 services:
   postgres:
-    # PostgreSQL 19.0, one server for every database (plan §B4). Includes btree_gist, dblink
+    # PostgreSQL 16.16, one server for every database (plan §B4; decision 0011: 19 waits for a
+    # data-model revision). Includes btree_gist, dblink
     # and pgcrypto, which the schemas and suites need.
-    image: postgres:19.0-trixie@sha256:4ea94de574c17f0372722806c949757050fbb1cd7648410fe45d6bba275cc00e
+    image: postgres:16.16-trixie@sha256:ce81150802644ddfac1db4da9e63be6f2a3818aa6ee98a7a28838aeea65dc37a
     environment:
       POSTGRES_PASSWORD: ${POSTGRES_SUPERUSER_PASSWORD:?set POSTGRES_SUPERUSER_PASSWORD in .env}
     # Port 5433 and a socket in /tmp, as the data-model suites expect (host=/tmp port=5433).
@@ -21,7 +22,7 @@ services:
     ports:
       - '127.0.0.1:5433:5433'
     volumes:
-      - pgdata:/var/lib/postgresql
+      - pgdata:/var/lib/postgresql/data
     healthcheck:
       test: ['CMD', 'pg_isready', '-h', '/tmp', '-p', '5433', '-U', 'postgres']
       interval: 5s
