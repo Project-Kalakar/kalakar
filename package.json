@@ -1,6 +1,7 @@
 {
   "name": "kalakar",
   "private": true,
+  "type": "module",
   "description": "Kalakar: handmade objects from India's craft traditions. Monorepo (Seed Build Plan v2, §B3).",
   "packageManager": "pnpm@12.23.0",
   "devEngines": {
@@ -13,5 +14,11 @@
   "engines": {
     "node": "26.13.1"
   },
-  "scripts": {}
+  "scripts": {
+    "typecheck": "tsc -p tsconfig.json && pnpm -r --if-present run typecheck"
+  },
+  "devDependencies": {
+    "@types/node": "26.6.11",
+    "typescript": "6.0.3"
+  }
 }

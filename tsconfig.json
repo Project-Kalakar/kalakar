@@ -1,0 +1,11 @@
+{
+  "$schema": "https://json.schemastore.org/tsconfig",
+  "//": "Root-level files only (tool configs, repository scripts). Each workspace package has its own tsconfig.json.",
+  "extends": "./tsconfig.node.json",
+  "compilerOptions": {
+    "noEmit": true,
+    "allowJs": true,
+    "checkJs": true
+  },
+  "include": ["*.ts", "*.mts", "*.mjs", "infra/tools/**/*.ts", "infra/tools/**/*.mjs"]
+}
