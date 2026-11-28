@@ -14,3 +14,5 @@ databases; it runs against the `postgres` database (plan §B4.2).
 
 Package names: `@kalakar/eng-<folder>`, for example `@kalakar/eng-pricing`.
 An engine imports nothing from another engine's or service's folder, only from `packages/`.
+
+The schema and its suite are copied once, into `_dm-18/` (decision 0010), not into each engine.

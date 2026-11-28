@@ -1,0 +1,75 @@
+<?xml version="1.0"?>
+<!--
+  DM-17 · SVC-16 Analytics · users and profiles · ClickHouse 18.16.1
+  18.16 has no SQL access control: its users, their databases and their
+  settings live here. Three credentials (DM-17 §12):
+    kalakar_analytics_migrator  DDL in both databases; runs the schema
+    kalakar_analytics_app       the ingest credential: inserts, no DDL
+    kalakar_analytics_reader    dashboards: read-only, analytics database only
+  The hashes below are of the build sandbox's passwords and of nothing else;
+  production issues its own from the secrets manager (DM-00 §20).
+  On 18.16 the ingest credential must also reach kalakar_analytics, because a
+  materialized view writes with its caller's rights (§12, F01). The production
+  form grants it the landing tables only.
+-->
+<yandex>
+  <profiles>
+    <default>
+      <max_memory_usage>4000000000</max_memory_usage>
+      <load_balancing>random</load_balancing>
+    </default>
+    <kalakar_migrator>
+      <readonly>0</readonly>
+      <allow_ddl>1</allow_ddl>
+    </kalakar_migrator>
+    <kalakar_ingest>
+      <readonly>0</readonly>
+      <allow_ddl>0</allow_ddl>
+      <!-- A field the landing table does not declare is refused, not dropped. -->
+      <input_format_skip_unknown_fields>0</input_format_skip_unknown_fields>
+    </kalakar_ingest>
+    <kalakar_dashboard>
+      <!-- 2: no writes and no DDL; settings that do not loosen this may change. -->
+      <readonly>2</readonly>
+      <allow_ddl>0</allow_ddl>
+    </kalakar_dashboard>
+  </profiles>
+
+  <users>
+    <kalakar_analytics_migrator>
+      <password_sha256_hex>2a4dd57e31df8b44176d63ee9506203cc911060e6d783e17d7bc671016a5ab63</password_sha256_hex>
+      <networks><ip>::1</ip><ip>127.0.0.1</ip></networks>
+      <profile>kalakar_migrator</profile>
+      <quota>default</quota>
+    </kalakar_analytics_migrator>
+    <kalakar_analytics_app>
+      <password_sha256_hex>0c303cfda0718930cc2a74cfa9ee3b2c9a2d6effc4a8ad0262e99158ef588dc4</password_sha256_hex>
+      <networks><ip>::1</ip><ip>127.0.0.1</ip></networks>
+      <profile>kalakar_ingest</profile>
+      <quota>default</quota>
+      <allow_databases>
+        <database>kalakar_analytics_landing</database>
+        <database>kalakar_analytics</database>
+      </allow_databases>
+    </kalakar_analytics_app>
+    <kalakar_analytics_reader>
+      <password_sha256_hex>b6ffb00e1de4790c2568721447bdd4c1285462bddb8e9c37cb628c470f70edb1</password_sha256_hex>
+      <networks><ip>::1</ip><ip>127.0.0.1</ip></networks>
+      <profile>kalakar_dashboard</profile>
+      <quota>default</quota>
+      <allow_databases>
+        <database>kalakar_analytics</database>
+      </allow_databases>
+    </kalakar_analytics_reader>
+  </users>
+
+  <quotas>
+    <default>
+      <interval>
+        <duration>3600</duration>
+        <queries>0</queries><errors>0</errors><result_rows>0</result_rows>
+        <read_rows>0</read_rows><execution_time>0</execution_time>
+      </interval>
+    </default>
+  </quotas>
+</yandex>
