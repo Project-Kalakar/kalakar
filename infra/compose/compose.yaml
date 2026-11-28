@@ -1,0 +1,52 @@
+# Development environment (plan §B8 stage 0 step 3; checklist 0.09–0.13).
+#
+#   pnpm dev:up     start            pnpm dev:down   stop (data kept)
+#   pnpm dev:ps     status           pnpm dev:reset  stop and delete all data
+#
+# Secrets come from the repository's .env (copy .env.example; .env is never committed).
+# Ports are bound to 127.0.0.1 only. MongoDB is not here: the app uses Atlas (decision 0004).
+# Images are pinned by digest (decision 0003).
+name: kalakar
+
+services:
+  postgres:
+    # PostgreSQL 19.0, one server for every database (plan §B4). Includes btree_gist, dblink
+    # and pgcrypto, which the schemas and suites need.
+    image: postgres:19.0-trixie@sha256:4ea94de574c17f0372722806c949757050fbb1cd7648410fe45d6bba275cc00e
+    environment:
+      POSTGRES_PASSWORD: ${POSTGRES_SUPERUSER_PASSWORD:?set POSTGRES_SUPERUSER_PASSWORD in .env}
+    # Port 5433 and a socket in /tmp, as the data-model suites expect (host=/tmp port=5433).
+    command:
+      ['postgres', '-c', 'port=5433', '-c', 'unix_socket_directories=/tmp,/var/run/postgresql']
+    ports:
+      - '127.0.0.1:5433:5433'
+    volumes:
+      - pgdata:/var/lib/postgresql
+    healthcheck:
+      test: ['CMD', 'pg_isready', '-h', '/tmp', '-p', '5433', '-U', 'postgres']
+      interval: 5s
+      timeout: 5s
+      retries: 20
+    restart: unless-stopped
+
+  minio:
+    # Local S3 (decision 0008): Chainguard's build of MinIO RELEASE.2026-11-23.
+    # Event archive, media, and later Object Lock evidence; real AWS S3 at deploy.
+    image: cgr.dev/chainguard/minio@sha256:37919418497f2f8ac6ef5c18760fcd01d1c8f2d17d36723fae0cb2fae67d8093
+    command: ['server', '/data', '--address', ':9000', '--console-address', ':9001']
+    environment:
+      MINIO_ROOT_USER: ${MINIO_ROOT_USER:?set MINIO_ROOT_USER in .env}
+      MINIO_ROOT_PASSWORD: ${MINIO_ROOT_PASSWORD:?set MINIO_ROOT_PASSWORD in .env}
+    ports:
+      - '127.0.0.1:9000:9000'
+      - '127.0.0.1:9001:9001'
+    volumes:
+      - minio-data:/data
+    restart: unless-stopped
+
+  # The seed host and the three apps (checklist 0.12) are added when they exist:
+  # hosts/seed at task 0.58, web-buyer and web-admin at stage 1, web-ops at stage 2.
+
+volumes:
+  pgdata:
+  minio-data:
