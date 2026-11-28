@@ -5,3 +5,7 @@ packages:
   - engines/*
   - packages/*
   - hosts/*
+
+# Supply-chain safety (decision 0003): never install a release less than a day old.
+# This is pnpm's default, written out so it is visible. Do not add exceptions.
+minimumReleaseAge: 1440

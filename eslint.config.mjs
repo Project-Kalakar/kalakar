@@ -1,0 +1,49 @@
+// ESLint for the whole repository (checklist 0.05).
+// Type-aware strict rules from typescript-eslint; formatting is left to Prettier.
+import eslint from '@eslint/js';
+import prettier from 'eslint-config-prettier';
+import { defineConfig, globalIgnores } from 'eslint/config';
+import globals from 'globals';
+import tseslint from 'typescript-eslint';
+
+export default defineConfig([
+  globalIgnores([
+    // The source of truth is never linted or touched (CLAUDE.md rule 1).
+    'kalakar-reference/**',
+    // Data-model copies are byte-exact and never edited (rule 2). The MongoDB ones are
+    // legacy-shell scripts, not modules.
+    '**/DM-*',
+    '**/0001_dm-*',
+    '**/node_modules/**',
+    '**/dist/**',
+    '**/build/**',
+    '**/out/**',
+    '**/.next/**',
+    '**/coverage/**',
+  ]),
+  eslint.configs.recommended,
+  tseslint.configs.strictTypeChecked,
+  tseslint.configs.stylisticTypeChecked,
+  {
+    languageOptions: {
+      parserOptions: {
+        projectService: true,
+        tsconfigRootDir: import.meta.dirname,
+      },
+      globals: { ...globals.node },
+    },
+    linterOptions: {
+      reportUnusedDisableDirectives: 'error',
+    },
+    rules: {
+      // Money and state changes must never be fire-and-forget.
+      '@typescript-eslint/no-floating-promises': 'error',
+      '@typescript-eslint/no-misused-promises': 'error',
+      '@typescript-eslint/switch-exhaustiveness-check': 'error',
+      '@typescript-eslint/consistent-type-imports': 'error',
+      eqeqeq: ['error', 'always'],
+      'no-console': 'error',
+    },
+  },
+  prettier,
+]);

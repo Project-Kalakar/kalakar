@@ -1,0 +1,22 @@
+# Editor settings. Data-model files are left exactly as delivered: an editor must not trim
+# whitespace, add a final newline or change line endings when one is opened and saved.
+root = true
+
+[*]
+charset = utf-8
+end_of_line = lf
+indent_style = space
+indent_size = 2
+insert_final_newline = true
+trim_trailing_whitespace = true
+
+[*.md]
+trim_trailing_whitespace = false
+
+[{kalakar-reference/**,**/DM-*,**/0001_dm-*}]
+charset = unset
+end_of_line = unset
+indent_style = unset
+indent_size = unset
+insert_final_newline = unset
+trim_trailing_whitespace = unset

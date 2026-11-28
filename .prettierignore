@@ -1,0 +1,19 @@
+# The source of truth is never reformatted (CLAUDE.md rule 1).
+kalakar-reference/
+
+# Data-model copies are byte-exact (rules 2 and 3).
+**/DM-*
+**/0001_dm-*
+*.sql
+
+# Hand-written documents keep their own layout (the checklist is kept in step with a web page).
+*.md
+
+# Generated or third-party.
+pnpm-lock.yaml
+node_modules/
+dist/
+build/
+out/
+.next/
+coverage/

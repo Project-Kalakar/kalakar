@@ -18,6 +18,12 @@ exactly**, and upgrade only on purpose.
   "Current" Node lines.
 - Pinned means exact versions in `package.json` and the lockfile, `.node-version`, and exact
   image tags in Docker Compose and CI, so nothing changes unless we change it.
+- **At least one day old.** pnpm refuses a release less than a day old (`minimumReleaseAge:
+  1440`, its default, written out in `pnpm-workspace.yaml`), a guard against hijacked package
+  releases. No exceptions are added: when the newest release is under a day old, the one before
+  it is used and the upgrade waits. First case: ESLint 10.16.0 (published 27 Nov 2026, 16:23
+  UTC) was skipped for 10.15.0 (13 Nov 2026). Added by Claude Code on 28 Nov 2026, within the
+  founder's "latest stable" answer.
 
 As of 28 November 2026 this means:
 
