@@ -5,6 +5,8 @@
 #   bootstrap-pg.sh                 the 13 service databases, then DM-18's six engine databases
 #   bootstrap-pg.sh --with-campaign also kalakar_campaign (DM-14): CI and tests only, never
 #                                   production (plan §B4.7)
+#   bootstrap-pg.sh --only DM-nn    one data model only (DM-14 and DM-18 included), for a
+#                                   suite's own fresh server (plan §B8 stage 0 step 6)
 #
 # Connects as a superuser through libpq's environment: PGHOST, PGPORT, PGUSER (a superuser),
 # PGPASSWORD if needed. The schemas need superuser: they create roles and CREATE EXTENSION
@@ -21,12 +23,20 @@ LOG_DIR="${KLK_LOG_DIR:-$(mktemp -d)}"
 mkdir -p "$LOG_DIR"
 
 WITH_CAMPAIGN=0
-for arg in "$@"; do
-  case "$arg" in
+ONLY=""
+while [ "$#" -gt 0 ]; do
+  case "$1" in
     --with-campaign) WITH_CAMPAIGN=1 ;;
-    *) echo "unknown argument: $arg" >&2; exit 2 ;;
+    --only)
+      [[ "${2:-}" =~ ^DM-[0-9]{2}$ ]] || { echo "--only needs DM-nn" >&2; exit 2; }
+      ONLY="${2#DM-}"
+      shift
+      ;;
+    *) echo "unknown argument: $1" >&2; exit 2 ;;
   esac
+  shift
 done
+[ -z "$ONLY" ] || [ "$ONLY" != 14 ] || WITH_CAMPAIGN=1
 
 # database name (after kalakar_) | service folder | DM number — plan §B4.7, in its order.
 SERVICE_DATABASES=(
@@ -65,6 +75,7 @@ echo "bootstrap-pg: PostgreSQL $server, logs in $LOG_DIR"
 # §B4.1: each service database from template0, UTF8, C collation; then its schema as superuser.
 for entry in "${SERVICE_DATABASES[@]}"; do
   IFS='|' read -r name folder dm <<<"$entry"
+  if [ -n "$ONLY" ] && [ "$dm" != "$ONLY" ]; then continue; fi
   db="kalakar_$name"
   schema="services/$folder/src/infrastructure/migrations/0001_dm-${dm}_schema.sql"
   [ -f "$ROOT/$schema" ] || { echo "missing schema: $schema" >&2; exit 1; }
@@ -75,9 +86,11 @@ for entry in "${SERVICE_DATABASES[@]}"; do
 done
 
 # §B4.2: DM-18 runs against the postgres database; it creates and \connects its six databases.
-[ -f "$ROOT/$ENGINE_SCHEMA" ] || { echo "missing schema: $ENGINE_SCHEMA" >&2; exit 1; }
-psql_run "dm-18-engines" -d postgres -f "$ROOT/$ENGINE_SCHEMA"
-echo "  ok  kalakar_eng_{order,corporate,pricing,promise,payout,commission}  DM-18"
+if [ -z "$ONLY" ] || [ "$ONLY" = 18 ]; then
+  [ -f "$ROOT/$ENGINE_SCHEMA" ] || { echo "missing schema: $ENGINE_SCHEMA" >&2; exit 1; }
+  psql_run "dm-18-engines" -d postgres -f "$ROOT/$ENGINE_SCHEMA"
+  echo "  ok  kalakar_eng_{order,corporate,pricing,promise,payout,commission}  DM-18"
+fi
 
 count="$(psql -X -At -d postgres -c "SELECT count(*) FROM pg_database WHERE datname LIKE 'kalakar\_%'")"
 echo "bootstrap-pg: done, $count kalakar_ databases"
