@@ -1,0 +1,7 @@
+# Workspace packages (plan §B3; decision 0005: the monorepo is the project root).
+packages:
+  - apps/*
+  - services/*
+  - engines/*
+  - packages/*
+  - hosts/*

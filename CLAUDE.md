@@ -48,8 +48,8 @@ These are in the plan (§B0, §B1). The ones most easily broken by accident:
 2. **Never edit a schema or test file.** If the code needs something a schema lacks, write it in
    `docs/data-model/REQUESTS.md`, tell the founder, and work on something else.
 3. **Line endings.** Copies of the schema and test files must stay byte-identical to the
-   reference, and their md5 is checked. The files are CRLF as delivered (see Lessons); never
-   convert them. `.gitattributes` (in the repository since the first commit) contains these
+   reference, and their md5 is checked. The files are LF as delivered (checked by byte count on
+   28 Nov 2026; see Lessons); never convert them. `.gitattributes` (in the repository since the first commit) contains these
    lines, plus five more approved in decision 0006 (DM-17's three extra files, the digest copy,
    and the renamed `0001_dm-*_schema.*` copies):
    ```
@@ -137,6 +137,7 @@ _Updated: 28 Nov 2026, after the business documents were replaced._
 | 0006 | 28 Nov 2026 | Five extra `-text` lines in `.gitattributes` | `docs/decisions/0006-gitattributes-extra-lines.md` |
 | 0007 | 28 Nov 2026 | Log DM-09's missing `NOINHERIT` in `REQUESTS.md` | `docs/decisions/0007-dm-09-noinherit-request.md` |
 | 0008 | 28 Nov 2026 | Chainguard's MinIO image as local S3; real AWS services at deploy | `docs/decisions/0008-local-s3-chainguard-minio.md` |
+| 0009 | 28 Nov 2026 | TypeScript 6.0.3, not 7 (lint and test tools don't support 7 yet) | `docs/decisions/0009-typescript-6.md` |
 
 ## Lessons and gotchas
 
@@ -148,9 +149,12 @@ _Updated: 28 Nov 2026, after the business documents were replaced._
 - Hand-built month partitions end in December 2027. The §B9 alarm fires from 1 Sept 2027.
 - `kalakar-reference/05_data-model-history/KALAKAR_REFERENCE_v33.md` is large. Grep it; never
   read it whole.
-- **Every text file in `kalakar-reference/` is CRLF**, and so are the OneDrive originals. Git for
+- **Every text file in `kalakar-reference/` is LF**, and so are the OneDrive originals (69 text
+  files, zero CR bytes, 28 Nov 2026). The 27 Nov "all CRLF" finding was wrong: in this Git Bash,
+  `grep -c $'\r$'` can count every line of a file with no CR at all. **Check line endings by
+  byte count** (`tr -cd '\r' < f | wc -c`) or `git ls-files --eol`, never with grep. Git for
   Windows here has `core.autocrlf=true` system-wide; `.gitattributes` overrides it. Copy files
-  byte for byte. If a suite fails because of CR characters, stop and report; never convert.
+  byte for byte; never convert.
 - **The suites need the sandbox's environment, exactly:** PostgreSQL at `host=/tmp port=5433` with
   password-less app logins (DM-14, DM-17, DM-18 use `dblink`); MongoDB at `127.0.0.1:27018` with
   admin `root`/`rootpw` (DM-15, DM-16); Linux only (`/dev/null`, `/tmp`).
