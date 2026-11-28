@@ -18,11 +18,14 @@
     "typecheck": "tsc -p tsconfig.json && pnpm -r --if-present run typecheck",
     "lint": "eslint .",
     "format": "prettier --write .",
-    "format:check": "prettier --check ."
+    "format:check": "prettier --check .",
+    "boundaries": "depcruise apps services engines packages hosts --config .dependency-cruiser.mjs",
+    "boundaries:selftest": "node infra/tools/boundaries-selftest.mjs"
   },
   "devDependencies": {
     "@eslint/js": "10.0.1",
     "@types/node": "26.6.11",
+    "dependency-cruiser": "18.9.0",
     "eslint": "10.15.0",
     "eslint-config-prettier": "10.1.9",
     "globals": "17.14.0",

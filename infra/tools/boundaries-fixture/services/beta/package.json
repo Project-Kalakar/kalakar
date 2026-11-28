@@ -1,0 +1,7 @@
+{
+  "name": "@kalakar/svc-beta",
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  }
+}

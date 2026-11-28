@@ -7,5 +7,13 @@
     "allowJs": true,
     "checkJs": true
   },
-  "include": ["*.ts", "*.mts", "*.mjs", "infra/tools/**/*.ts", "infra/tools/**/*.mjs"]
+  "include": [
+    "*.ts",
+    "*.mts",
+    "*.mjs",
+    ".dependency-cruiser.mjs",
+    "infra/tools/**/*.ts",
+    "infra/tools/**/*.mjs"
+  ],
+  "exclude": ["infra/tools/boundaries-fixture/**"]
 }

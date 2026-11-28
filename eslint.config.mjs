@@ -14,6 +14,8 @@ export default defineConfig([
     // legacy-shell scripts, not modules.
     '**/DM-*',
     '**/0001_dm-*',
+    // Planted violations for the boundary self-test; never real code.
+    'infra/tools/boundaries-fixture/**',
     '**/node_modules/**',
     '**/dist/**',
     '**/build/**',
