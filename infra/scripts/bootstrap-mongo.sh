@@ -14,6 +14,7 @@
 #   bootstrap-mongo.sh suite NAME DM-nn      run one behavioural suite with the 3.6 shell
 #   bootstrap-mongo.sh check NAME            replica-set state, kalakar_ databases, users, roles
 #   bootstrap-mongo.sh down NAME             delete the container
+#   bootstrap-mongo.sh clock NAME            epoch seconds seen by the suite shell, then the server
 #   bootstrap-mongo.sh all NAME              up, apply all three, check (the four databases)
 #
 # Fixed by the data-model files, not secrets: the administrator root/rootpw and port 27018
@@ -25,10 +26,23 @@ set -euo pipefail
 export MSYS_NO_PATHCONV=1 # Git Bash: do not rewrite /repo, /etc, ... in docker arguments
 
 # Pinned by digest (decision 0003). Versions: server 8.0.38, shells 4.4.30 and 3.6.23.
+# run-suites.sh replaces them with the infra/test-images builds of the same bases.
 SERVER_IMAGE="${KLK_MONGO_SERVER_IMAGE:-mongo:8.0@sha256:479e85ced54ffb8a40dade1dcde2da2a9ae858515b9415e9cc54bfb8f0575d01}"
-SCHEMA_SHELL_IMAGE="mongo:4.4@sha256:4be76f674fc4b27859816811b8baa3c51830eb1dbf4ca81a51e26b79edd662ef"
-SUITE_SHELL_IMAGE="mongo:3.6@sha256:146c1fd999a660e697aac40bc6da842b005c7868232eb0b7d8996c8f3545b05d"
+SCHEMA_SHELL_IMAGE="${KLK_MONGO_SCHEMA_SHELL_IMAGE:-mongo:4.4@sha256:4be76f674fc4b27859816811b8baa3c51830eb1dbf4ca81a51e26b79edd662ef}"
+SUITE_SHELL_IMAGE="${KLK_MONGO_SUITE_SHELL_IMAGE:-mongo:3.6@sha256:146c1fd999a660e697aac40bc6da842b005c7868232eb0b7d8996c8f3545b05d}"
 PORT=27018
+
+# KLK_SHELL_FAKETIME=+365d runs both legacy shells with their clock moved (checklist 0.28; needs
+# the test images, which carry libfaketime). Every date the MongoDB files use is the shell's
+# (`new Date()`; none reads $$NOW or $currentDate). mongod's own clock cannot be moved: it hangs
+# at start under libfaketime (tried 28 Nov 2026). Only `apply`, `suite` and `clock` use the moved
+# clock (they set FAKE_CLOCK); `up` does not: the 4.4 shell hangs under libfaketime while it
+# initiates the replica set, and setting up is no fixture.
+SHELL_ENV=()
+if [ -n "${KLK_SHELL_FAKETIME:-}" ]; then
+  SHELL_ENV=(-e LD_PRELOAD=/usr/lib/x86_64-linux-gnu/faketime/libfaketime.so.1
+    -e "FAKETIME=$KLK_SHELL_FAKETIME" -e FAKETIME_DONT_FAKE_MONOTONIC=1)
+fi
 
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
 # Docker Desktop on Windows needs D:/... for a bind mount; Linux uses the path as it is.
@@ -52,8 +66,10 @@ suite_of() { echo "$(folder_of "$1")/tests/integration/$1_behavioural_tests.js";
 legacy_shell() { # image, name, then mongo arguments
   local image="$1" name="$2"
   shift 2
-  docker run --rm --network "container:$name" -v "$ROOT_MOUNT:/repo:ro" -w /repo "$image" \
-    mongo --quiet --port "$PORT" "$@"
+  local -a env=()
+  if [ -n "${FAKE_CLOCK:-}" ] && [ "${#SHELL_ENV[@]}" -gt 0 ]; then env=("${SHELL_ENV[@]}"); fi
+  docker run --rm --network "container:$name" -v "$ROOT_MOUNT:/repo:ro" -w /repo \
+    ${env[@]+"${env[@]}"} "$image" timeout "${KLK_SHELL_TIMEOUT:-900}" mongo --quiet --port "$PORT" "$@"
 }
 as_root() { # image, name, then mongo arguments
   local image="$1" name="$2"
@@ -90,10 +106,12 @@ cmd_up() {
       exec docker-entrypoint.sh mongod --replSet rs0 --keyFile /etc/klk-keyfile \
         --port '"$PORT"' --bind_ip_all' >/dev/null
 
-  # Wait for the image's first-run setup (root user) and the restart that follows it.
+  # Wait for the image's first-run setup (root user, on a temporary server) to finish: PID 1
+  # becomes mongod itself only after it; then for the root login.
   local i
   for i in $(seq 1 90); do
-    if as_root "$SCHEMA_SHELL_IMAGE" "$name" admin --eval 'db.adminCommand({ ping: 1 }).ok' 2>/dev/null | grep -qx 1; then
+    if [ "$(docker exec "$name" cat /proc/1/comm 2>/dev/null)" = mongod ] &&
+      as_root "$SCHEMA_SHELL_IMAGE" "$name" admin --eval 'db.adminCommand({ ping: 1 }).ok' 2>/dev/null | grep -qx 1; then
       break
     fi
     [ "$i" = 90 ] && { echo "server $name did not start" >&2; docker logs --tail 30 "$name" >&2; exit 1; }
@@ -113,6 +131,7 @@ cmd_up() {
 
 cmd_apply() {
   local name="$1" dm schema ev
+  local FAKE_CLOCK=1
   shift
   [ "$#" -gt 0 ] || usage
   for dm in "$@"; do
@@ -133,6 +152,7 @@ cmd_apply() {
 
 cmd_suite() {
   local name="$1" dm="$2" suite ev
+  local FAKE_CLOCK=1
   suite="$(suite_of "$dm")"
   [ -f "$ROOT/$suite" ] || { echo "missing suite: $suite" >&2; exit 1; }
   ev="$(eval_for "$name" "$dm")"
@@ -165,6 +185,13 @@ cmd_check() {
 
 cmd_down() { docker rm -f "$1" >/dev/null 2>&1 || true; echo "bootstrap-mongo: $1 removed"; }
 
+# Epoch seconds as the suite shell sees them, then as the server sees them.
+cmd_clock() {
+  local FAKE_CLOCK=1
+  as_root "$SUITE_SHELL_IMAGE" "$1" admin --eval \
+    'print(Math.floor(new Date().getTime() / 1000) + " " + Math.floor(db.adminCommand({ isMaster: 1 }).localTime.getTime() / 1000))'
+}
+
 [ "$#" -ge 2 ] || usage
 command="$1"
 shift
@@ -174,6 +201,7 @@ case "$command" in
   suite) [ "$#" = 2 ] || usage; cmd_suite "$1" "$2" ;;
   check) cmd_check "$1" ;;
   down) cmd_down "$1" ;;
+  clock) cmd_clock "$1" ;;
   all) cmd_up "$1"; cmd_apply "$1" DM-10 DM-15 DM-16; cmd_check "$1" ;;
   *) usage ;;
 esac

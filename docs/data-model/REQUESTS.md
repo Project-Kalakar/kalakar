@@ -15,6 +15,7 @@ needed by.
 | R-0002 | 28 Nov 2026 | DM-10 1.1, DM-15 1.1, DM-16 1.2 | An Atlas form of the user and role setup | Stage 1, before catalogue or media goes on Atlas | Open |
 | R-0003 | 28 Nov 2026 | DM-00 2.5, DM-07 1.1, DM-13 1.1, DM-14 1.2, DM-18 1.2 | Work with PostgreSQL 18+'s names for foreign-key clones (`_fkey_1`) | The move to PostgreSQL 19 (decision 0011) | Open |
 | R-0004 | 28 Nov 2026 | DM-12 1.2 (also DM-11, DM-14) | `t.gate_shape()` must sort its result; `ORDER BY 1` sorts by a constant | DM-12's next revision; before any move to PostgreSQL 17 | Open |
+| R-0005 | 28 Nov 2026 | DM-18 1.2 | T15's fixture is dated 2026-12-01: the suite fails from 1 December 2026 | Now: DM-18 fails on the real clock from 1 Dec 2026 | Open |
 
 ---
 
@@ -197,3 +198,42 @@ DM-11 and DM-14 at theirs.
 move to PostgreSQL 17.
 
 **Status:** open.
+
+---
+
+## R-0005 · DM-18: T15's fixture is dated, so the suite fails from 1 December 2026
+
+- **Raised:** 28 November 2026, task 0.28 (every suite with the clock one year ahead).
+- **Data model:** DM-18 Engines & Event Catalogue 1.2, `DM-18_behavioural_tests.sql` (md5
+  `262f81375c53411d7fecde4e264609a4`), section `kalakar_eng_order`.
+
+**What is wrong.** T15 checks that a pending saga step cannot carry an end time:
+
+```sql
+SELECT t.no('T15', 'saga_step_pending_has_no_end', t.step(1, 2,
+  'confirm_reservations', 1, '{"ended_at": "2026-12-01T00:00Z"}'));
+```
+
+The step's `started_at` is the current time. While the clock reads before 1 December 2026, only
+`saga_step_pending_has_no_end` refuses the row, as T15 expects. From 1 December 2026,
+`ended_at` is also before `started_at`, so `saga_step_end_after_start` refuses it too, and
+PostgreSQL reports that one (it checks constraints in name order). T15 then fails: the refusal
+is right, but its named cause is not the one the test names.
+
+**Evidence.** With the clock one year ahead (libfaketime, `FAKETIME=+365d`, server and client),
+on PostgreSQL 16.16: `FAIL T15 · refused by saga_step_end_after_start`, `RESULT kalakar_eng_order
+pass=162 fail=1`, DM-18 487/488. With the real clock (28 Nov 2026) it passes 488/488. Every
+other suite passes with the clock one year ahead.
+
+**Effect.** From 1 December 2026, DM-18's suite reports 487/488 **on the real clock**, so CI
+fails and stage 0's exit test ("every suite passes in CI with its expected total") cannot pass.
+
+**Asked for.** At DM-18's next revision: a fixture relative to the step's own start (for
+example an `ended_at` one second after `started_at`, or a fixed `started_at` with a later
+`ended_at`), so that only `saga_step_pending_has_no_end` can refuse it on any date; and a scan
+of the series' suites for other literal dates near the present.
+
+**Meanwhile.** None possible: the file is never edited (rule 2). CI will report DM-18 as
+failing from 1 December 2026, naming this request.
+
+**Status:** open. **Urgent:** the founder decides whether to arrange the revision now.
