@@ -12,14 +12,14 @@ Every development task in the Seed Build Plan v2 (Part B), stage by stage.
 
 | Stage | Tasks | Done |
 |---|---:|---:|
-| 0 · Skeleton | 71 | 10 |
+| 0 · Skeleton | 71 | 19 |
 | 1 · Supply and showroom | 72 | 0 |
 | 2 · Fulfilment spine | 49 | 0 |
 | 3 · Consumer checkout | 33 | 0 |
 | 4 · Hardening and launch | 20 | 0 |
 | 5 · Corporate desk | 20 | 0 |
 | After launch | 11 | 0 |
-| **Stages 0–5** | **265** | **10** |
+| **Stages 0–5** | **265** | **19** |
 
 _Claude updates the Done column at the end of each session._
 
@@ -42,7 +42,7 @@ _Claude updates the Done column at the end of each session._
 
 ### Local environment (Docker Compose)
 
-- [x] 0.09 · PostgreSQL 19, one server for every database
+- [x] 0.09 · PostgreSQL 16.16, one server for every database (19 after a data-model revision)
 - [ ] 0.10 · MongoDB: Atlas for the app, no local container; throwaway 8.0 containers for the suites — *waits for: your Atlas cluster*
 - [x] 0.11 · MinIO (Chainguard’s image) as the local S3
 - [ ] 0.12 · Containers for the seed host and the three apps
@@ -50,14 +50,14 @@ _Claude updates the Done column at the end of each session._
 
 ### Data-model files
 
-- [ ] 0.14 · Each schema copied into its service as migration `0001`
-- [ ] 0.15 · Each test suite copied into its service’s `tests/integration`
-- [ ] 0.16 · `MANIFEST.md` lists the path, version and md5 of every copy
-- [ ] 0.17 · Every md5 still matches after a fresh checkout
-- [ ] 0.18 · `REQUESTS.md` started, with the DM-09 `NOINHERIT` note
-- [ ] 0.19 · `bootstrap-pg.sh`: the 13 service databases created as the suites expect, schemas applied, DM-18 run against `postgres`
-- [ ] 0.20 · `bootstrap-mongo.sh`: DM-10, DM-15 and DM-16 applied, creating four databases
-- [ ] 0.21 · Every login password reset from the secret store after setup, PostgreSQL and MongoDB
+- [x] 0.14 · Each schema copied into its service as migration `0001`
+- [x] 0.15 · Each test suite copied into its service’s `tests/integration`
+- [x] 0.16 · `MANIFEST.md` lists the path, version and md5 of every copy
+- [x] 0.17 · Every md5 still matches after a fresh checkout
+- [x] 0.18 · `REQUESTS.md` started, with the DM-09 `NOINHERIT` note
+- [x] 0.19 · `bootstrap-pg.sh`: the 13 service databases created as the suites expect, schemas applied, DM-18 run against `postgres`
+- [x] 0.20 · `bootstrap-mongo.sh`: DM-10, DM-15 and DM-16 applied, creating four databases
+- [ ] 0.21 · Every login password reset from the secret store after setup, PostgreSQL and MongoDB — *waits for: the Atlas user setup, for MongoDB (request R-0002)*
 
 ### CI on GitHub Actions
 
@@ -65,9 +65,9 @@ _Claude updates the Done column at the end of each session._
 - [ ] 0.23 · md5 check against `MANIFEST.md`
 - [ ] 0.24 · Folder-boundary check
 - [ ] 0.25 · Unit tests
-- [ ] 0.26 · Test containers set up the way the suites expect (PostgreSQL on 5433, MongoDB on 27018)
-- [ ] 0.27 · A result reader for each suite’s own output format
-- [ ] 0.28 · Every suite also run with the clock set one year ahead
+- [x] 0.26 · Test containers set up the way the suites expect (PostgreSQL on 5433, MongoDB on 27018)
+- [x] 0.27 · A result reader for each suite’s own output format
+- [ ] 0.28 · Every suite also run with the clock set one year ahead — *waits for: DM-18 revision (request R-0005)*
 
 ### Data-model test suites passing in CI
 
@@ -88,7 +88,7 @@ _Claude updates the Done column at the end of each session._
 - [ ] 0.43 · DM-15 Media & Search (MongoDB) — 304 checks
 - [ ] 0.44 · DM-16 Notification & Support (MongoDB) — 575 checks
 - [ ] 0.45 · DM-17 Audit, PostgreSQL part (record the count it reports) — 307 checks (307 includes the ClickHouse suite, which runs later)
-- [ ] 0.46 · DM-18 Engines, six databases — 488 checks
+- [ ] 0.46 · DM-18 Engines, six databases — 488 checks — *waits for: DM-18 revision, from 1 Dec 2026 (request R-0005)*
 - [ ] 0.47 · DM-00 switch primitive, in its own container — 14 checks
 
 ### Shared packages

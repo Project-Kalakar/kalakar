@@ -95,33 +95,38 @@ Before the session ends, always do both of these:
 
 ## Current state
 
-_Updated: 28 Nov 2026, end of session 2 (stage 0 started)._
+_Updated: 28 Nov 2026, end of session 3._
 
-- **Stage:** 0 (Skeleton), in progress: 10 of 71 tasks done (0.01, 0.03–0.09, 0.11, 0.13).
-- **Repository:** git, branch `main`, local commits only (`ec50007` … `365d027`); the founder adds
-  the private GitHub remote and pushes (decision 0001). pnpm workspace in the root (decision
-  0005) with README-only top-level folders and placeholder folders; strict TypeScript configs;
-  ESLint + Prettier; the folder-boundary rule and its self-test; `infra/compose/compose.yaml`
-  (PostgreSQL 19.0 and Chainguard MinIO, pinned by digest); `.env.example`. No service,
-  engine, package or host code yet; no schema copied yet.
-- **Versions** (decisions 0003, 0009): Node 26.13.1 and pnpm 12.23.0, pinned in `package.json`
-  and fetched by pnpm for this project only (the laptop keeps Node 24, pnpm 10); TypeScript
-  6.0.3; ESLint 10.15.0; PostgreSQL 19.0; MongoDB 8.0 on Atlas, 8.0 test containers.
-- **Checks passing locally:** `pnpm lint`, `pnpm format:check`, `pnpm typecheck`,
-  `pnpm boundaries`, `pnpm boundaries:selftest` (13 of 13 planted violations).
-- **CI:** none yet (no remote; workflow files come with tasks 0.22–0.28).
-- **Suites passing:** none run yet in this repository. Outside it, the MongoDB probe passed
-  DM-10, DM-15 and DM-16 at their totals on MongoDB 8.0 and 9.0 (decision 0004). The PostgreSQL
-  suites were proven on 16 and have not met 19 yet.
-- **Laptop:** Docker Desktop running (7.6 GiB); `.env` with random development passwords exists
-  (git-ignored); dev containers stopped (`pnpm dev:up` starts them). Images kept for tests:
-  mongo 3.6, 4.4, 8.0; postgres 19.0-trixie; chainguard minio.
-- **Pending outside Claude Code:** DM-15 v1.2 (video, plan §B15); the Atlas form of the MongoDB
-  user/role setup (decision 0004). Neither blocks stage 0.
-- **Next step:** tasks 0.14–0.16 (copy the 18 schemas and suites into their services; DM-16's
-  file once into `notification`, DM-18's once for the engines; `MANIFEST.md`), 0.18
-  (`REQUESTS.md`), then 0.19 (`bootstrap-pg.sh`, the first run of every schema on PostgreSQL
-  19). Skip 0.10 (Atlas cluster) and 0.12 (no programs yet) until they can be done.
+- **Stage:** 0 (Skeleton), in progress: 19 of 71 tasks done (0.01, 0.03–0.09, 0.11, 0.13–0.20,
+  0.26, 0.27). Written and run locally but not ticked: 0.21 (MongoDB half waits for R-0002),
+  0.22–0.25 and 0.28 (count only once GitHub runs them; 0.28 also waits for R-0005).
+- **Repository:** git, branch `main`, local commits only (`ec50007` … this session's records
+  commit); the founder adds the private GitHub remote and pushes (decision 0001). Every
+  data-model file copied (paths in `docs/data-model/MANIFEST.md`, destinations in decision
+  0010); `REQUESTS.md` has R-0001 to R-0005. `infra/scripts/`: `bootstrap-pg.sh`,
+  `bootstrap-mongo.sh`, `set-pg-passwords.sh`, `dev-db-bootstrap.sh`, `run-suites.sh`,
+  `build-test-images.sh`; `infra/tools/`: `check-manifest.mjs`, `read-suite-results.mjs`;
+  `infra/test-images/` (four images); `.github/workflows/ci.yml` and `data-models.yml`. No
+  service, engine, package or host code yet.
+- **Versions** (decisions 0003, 0009, 0011): Node 26.13.1, pnpm 12.23.0 (project only; the
+  laptop keeps Node 24, pnpm 10); TypeScript 6.0.3; ESLint 10.15.0; **PostgreSQL 16.16**
+  (19 waits for R-0003); MongoDB 8.0 on Atlas, 8.0.38 test containers (shells 4.4.30, 3.6.23).
+- **Checks passing locally:** `pnpm lint`, `format:check`, `typecheck`, `boundaries`,
+  `boundaries:selftest`, `manifest:check` (42 copies).
+- **CI:** both workflows written, `actionlint` clean, never run (no remote).
+- **Suites (local, 28 Nov 2026):** all 20 pass at their stated totals with the real clock
+  (DM-17 PostgreSQL count 230 = 202 + Merkle 28). With the clock one year ahead all pass
+  except **DM-18 T15 (487/488), a fixture dated 2026-12-01: from 1 Dec 2026 DM-18 fails on the
+  real clock too** (R-0005). On PostgreSQL 18/19 five checks fail (R-0003); on 17, DM-12 N04
+  (R-0004).
+- **Laptop:** dev server bootstrapped on 16.16 (19 databases, 38 login passwords in `.env`);
+  dev containers stopped (`pnpm dev:up` starts them). Test images built locally
+  (`kalakar-test/*`). C: is 95% full (16 GB free).
+- **Pending outside Claude Code:** DM-15 v1.2 (video); data-model revisions for R-0001 to
+  R-0005, **R-0005 urgent** (blocks stage 0's exit); the founder's push to GitHub.
+- **Next step:** after the push, check both workflows on GitHub and tick what passes. Then the
+  stage-0 packages, 0.48–0.57 (`ids`, `money` first; Jest, plan §B2). Skip 0.10 (Atlas
+  cluster) and 0.12 (no programs yet) until they can be done.
 
 ## Open questions for the founder
 
@@ -130,8 +135,10 @@ _Updated: 28 Nov 2026, end of session 2 (stage 0 started)._
 | Plan | Hosting provider and region (founder: leave until stage 1) | Deploy (stage 1, task 1.65) |
 | 28 Nov 2026 | Founder: create the **private** GitHub repository, add the remote, push. CI counts as passing only once GitHub Actions has run it | Stage 0, tasks 0.02, 0.22–0.28, exit |
 | 28 Nov 2026 | Founder: create the Atlas cluster (Free or Flex, MongoDB 8.0, region) and give the connection details for `.env`; confirm multi-document transactions work on it | Stage 1, catalogue and media |
-| 28 Nov 2026 | Data-model session: an Atlas form of DM-10/15/16's user and role setup (Atlas refuses `createUser`/`createRole`); request in `REQUESTS.md` | Stage 1, before any MongoDB schema goes on Atlas |
+| 28 Nov 2026 | Data-model session: an Atlas form of DM-10/15/16's user and role setup (Atlas refuses `createUser`/`createRole`); request R-0002 in `REQUESTS.md` | Stage 1, before any MongoDB schema goes on Atlas |
 | 28 Nov 2026 | Key management in development: the vault needs KMS, and AWS is connected only at deploy | Stage 1, privacy vault |
+| 28 Nov 2026 | **Urgent.** Arrange the DM-18 revision for R-0005 (T15's fixture dated 2026-12-01; DM-18 fails from 1 Dec 2026), and with it R-0003 (PostgreSQL 18+ naming), R-0004 (DM-12 sort), R-0001 (DM-09) | Stage 0 exit |
+| 28 Nov 2026 | Confirm the MongoDB "clock one year ahead" method: only the two legacy shells are shifted (mongod hangs under libfaketime; no MongoDB file reads the server clock) | Stage 0, task 0.28 |
 
 ## Decisions made
 
@@ -149,6 +156,8 @@ _Updated: 28 Nov 2026, end of session 2 (stage 0 started)._
 | 0007 | 28 Nov 2026 | Log DM-09's missing `NOINHERIT` in `REQUESTS.md` | `docs/decisions/0007-dm-09-noinherit-request.md` |
 | 0008 | 28 Nov 2026 | Chainguard's MinIO image as local S3; real AWS services at deploy | `docs/decisions/0008-local-s3-chainguard-minio.md` |
 | 0009 | 28 Nov 2026 | TypeScript 6.0.3, not 7 (lint and test tools don't support 7 yet) | `docs/decisions/0009-typescript-6.md` |
+| 0010 | 28 Nov 2026 | DM-18 once in `engines/_dm-18/`; upgrade-only migrations not copied; switch primitive in `packages/flags/tests/integration/` | `docs/decisions/0010-data-model-file-destinations.md` |
+| 0011 | 28 Nov 2026 | PostgreSQL 16.16 now; 19 after a data-model revision (5 checks fail on 18+) | `docs/decisions/0011-postgresql-16-until-revision.md` |
 
 ## Lessons and gotchas
 
@@ -194,9 +203,33 @@ _Updated: 28 Nov 2026, end of session 2 (stage 0 started)._
 - dependency-cruiser maps TypeScript's `.js` imports to `.ts` itself; it rejects
   `extensionAlias` and does not export its `package.json`.
 - typescript-eslint does not see JSDoc casts in `.mjs` files: parse JSON into `unknown` and check
-  its shape.
-- **The checklist page's current source** (version 2, 28 Nov 2026) is
-  `C:\Users\swayam\AppData\Local\Temp\claude\e99b67d781302981\78ecfaa9-5639-4250-af3a-e88a421885f7\scratchpad\kalakar-checklist.html`.
+  its shape. ESLint forbids `console`: write with `process.stdout.write`.
+- **Running the suites:** `bash infra/scripts/build-test-images.sh` once, then
+  `bash infra/scripts/run-suites.sh --out DIR --all [--clock-ahead]` and
+  `pnpm suites:read DIR --all`. About 2 minutes for all 20. Raw outputs are the evidence; keep
+  them in the build log's terms, never edit a count.
+- **PostgreSQL 18+ renames foreign-key clones** (`_fkey1` became `_fkey_1`): DM-07 R20/R21, DM-13
+  R26, DM-14 A15, DM-18 G5 fail there (R-0003). Stay on 16.16 (decision 0011) until revised.
+- **Date-bound fixture:** DM-18 T15 fails from 1 Dec 2026 on the real clock (R-0005). A red
+  DM-18 in CI from that date is this, not a regression; say so, never "fix" it.
+- **libfaketime:** works for PostgreSQL with `FAKETIME_DISABLE_SHM=1` (the entrypoint switches
+  user). mongod 8.0 hangs under it, and so does the 4.4 shell during `rs.initiate`: only the
+  shells' `apply`/`suite`/`clock` steps are shifted.
+- DM-15's suite re-`load()`s its schema by name; pass `var SCHEMA_PATH='…'` (the runner does).
+- DM-03's suite prints one `ERROR:` on purpose (a deferred check at COMMIT): never treat
+  `ERROR:` lines as failures; read each suite's own summary.
+- The postgres and mongo images briefly accept connections during first-run setup, then
+  restart: wait until PID 1 is `postgres`/`mongod` (`/proc/1/comm`).
+- **Docker from Git Bash** needs `D:/...` paths for `-v`, `--env-file` and `docker build`
+  contexts (`pwd -W`); scripts fall back to the plain path on Linux.
+- **On Windows the first `bash` on PATH is WSL's**, so never make a shell script a pnpm script;
+  run it from Git Bash with `bash infra/scripts/...`.
+- psql's `\getenv` reads a secret from the environment into a variable, so it never appears
+  on a command line (used by `set-pg-passwords.sh`).
+- **The checklist page's current source** (version 3, 28 Nov 2026, session 3) is
+  `C:\Users\swayam\AppData\Local\Temp\claude\e99b67d781302981\52dd5871-d436-43ed-9bae-16ee12000353\scratchpad\kalakar-checklist.html`.
+  A publish from a new session is refused once ("not viewed"); it hands back the live page.
+  If that matches the source, resend the same file twice more: the tool then accepts it.
   Scratchpads can be cleared: if it is gone, download the live page (`Artifact` `read` with
   `path: "index.html"`); the page source is everything from its `<title>` line to just before
   the closing `</body></html>` the publisher adds. Always compare a saved copy with the live
@@ -218,6 +251,27 @@ _Updated: 28 Nov 2026, end of session 2 (stage 0 started)._
 - **Next:** the first thing the next session should do.
 - **Log:** `docs/build-log/YYYY-MM-DD.md`
 -->
+
+### 2026-11-28 · Stage 0 · data-model files copied, bootstraps, every suite run, CI written
+- **Done:** 0.14–0.20, 0.26, 0.27: every schema and suite copied byte for byte; `MANIFEST.md`
+  and its check (fresh clone, planted faults); `REQUESTS.md`; `bootstrap-pg.sh`,
+  `bootstrap-mongo.sh` (8.0 replica set); a suite runner in fresh containers and a result
+  reader for every format; four test images. Also written and run locally, not ticked: 0.21
+  PostgreSQL half (dev passwords from `.env`), 0.22–0.25 and 0.28 (workflows, clock one year
+  ahead). Dev server rebuilt on PostgreSQL 16.16. Thirteen commits plus the records.
+- **Tests:** all 20 suite runs at their stated totals on the real clock (DM-17's PostgreSQL
+  count 230). Clock +1 year: all pass except DM-18 T15 (487/488). PostgreSQL 19.0 and 18.7:
+  5 checks fail; 17.12: DM-12 N04 fails; 16.16: everything passes.
+- **Decisions:** 0010 file destinations; 0011 PostgreSQL 16.16 until a revision (founder).
+  **Plan disagreements:** none new; PostgreSQL is back on the plan's 16.
+- **Requests:** R-0001 DM-09 `NOINHERIT`; R-0002 Atlas user/role form; R-0003 PostgreSQL 18+
+  FK-clone names; R-0004 DM-12 sort by a constant; **R-0005 DM-18 T15 dated 2026-12-01
+  (urgent)**.
+- **Problems:** the PostgreSQL 18+ naming change; DM-18's dated fixture; mongod and the 4.4 shell
+  hang under libfaketime (only the shells' suite steps are shifted, to confirm); DM-15's
+  suite re-loads its schema by name (`SCHEMA_PATH`).
+- **Next:** founder pushes; check both workflows on GitHub; then packages 0.48–0.57.
+- **Log:** `docs/build-log/2026-11-28.md` (session 3)
 
 ### 2026-11-28 · Stage 0 · questions answered, repository and tooling built
 - **Done:** checked the laptop; probed the MongoDB suites on current servers; recorded the
