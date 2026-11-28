@@ -1,0 +1,46 @@
+# Repository checks on every push and pull request (plan §B8 stage 0 step 6; checklist
+# 0.22–0.25). One job, so a run costs one job's minutes (decision 0001). The data-model suites
+# are in data-models.yml. Actions are pinned to a release's commit (decision 0003).
+name: ci
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  checks:
+    name: Lint, typecheck, md5, boundaries, unit tests
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1, pnpm from packageManager
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version-file: .node-version
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - name: Lint (0.22)
+        run: pnpm lint
+      - name: Formatting (0.22)
+        run: pnpm format:check
+      - name: Typecheck (0.22)
+        run: pnpm typecheck
+      - name: md5 of every data-model copy against MANIFEST.md (0.23)
+        run: pnpm manifest:check
+      - name: Folder boundaries (0.24)
+        run: pnpm boundaries
+      - name: Folder-boundary self-test, 13 planted violations (0.24)
+        run: pnpm boundaries:selftest
+      - name: Unit tests (0.25)
+        # Each package's `test` script; none exists yet (the packages come at 0.48–0.57).
+        run: pnpm -r --if-present run test

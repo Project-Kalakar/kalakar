@@ -1,0 +1,80 @@
+# The data-model behavioural suites (plan §B8 stage 0 step 6; checklist 0.26–0.47).
+#
+# Every suite in its own fresh container, twice: with the real clock, and with the clock one
+# year ahead (0.28). A suite passes only at its stated total with no failure
+# (infra/tools/read-suite-results.mjs; CLAUDE.md rule 4). Raw output is kept as an artifact.
+#
+# Runs only when data-model files or the test infrastructure change, or by hand (Actions tab,
+# "Run workflow"), to keep within the plan's Actions minutes (decision 0001).
+name: data-models
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'services/*/src/infrastructure/migrations/**'
+      - 'services/*/src/infrastructure/clickhouse/**'
+      - 'services/*/tests/integration/**'
+      - 'engines/_dm-18/**'
+      - 'packages/flags/tests/integration/**'
+      - 'docs/data-model/MANIFEST.md'
+      - 'infra/scripts/**'
+      - 'infra/test-images/**'
+      - 'infra/tools/read-suite-results.mjs'
+      - 'infra/tools/check-manifest.mjs'
+      - '.gitattributes'
+      - '.github/workflows/data-models.yml'
+  pull_request:
+    paths:
+      - 'services/*/src/infrastructure/migrations/**'
+      - 'services/*/src/infrastructure/clickhouse/**'
+      - 'services/*/tests/integration/**'
+      - 'engines/_dm-18/**'
+      - 'packages/flags/tests/integration/**'
+      - 'docs/data-model/MANIFEST.md'
+      - 'infra/scripts/**'
+      - 'infra/test-images/**'
+      - 'infra/tools/read-suite-results.mjs'
+      - 'infra/tools/check-manifest.mjs'
+      - '.gitattributes'
+      - '.github/workflows/data-models.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: data-models-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  suites:
+    name: Data-model suites, clock ${{ matrix.clock }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        clock: [real, one-year-ahead]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version-file: .node-version
+      - name: md5 of every data-model copy, before anything runs (rule 4)
+        run: node infra/tools/check-manifest.mjs
+      - name: Build the test images (infra/test-images)
+        run: bash infra/scripts/build-test-images.sh
+      - name: Run every suite, each in a fresh container (0.26, 0.28)
+        run: >-
+          bash infra/scripts/run-suites.sh --out suite-output --jobs 3 --all
+          ${{ matrix.clock == 'one-year-ahead' && '--clock-ahead' || '' }}
+      - name: Read each suite's result against its stated total (0.27)
+        run: node infra/tools/read-suite-results.mjs suite-output --all
+      - name: Keep the raw output
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: suite-output-${{ matrix.clock }}
+          path: suite-output
+          retention-days: 30
