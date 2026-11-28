@@ -195,10 +195,13 @@ _Updated: 28 Nov 2026, end of session 2 (stage 0 started)._
   `extensionAlias` and does not export its `package.json`.
 - typescript-eslint does not see JSDoc casts in `.mjs` files: parse JSON into `unknown` and check
   its shape.
-- The checklist page's source is the 27 Nov file
-  `…\da64eccd-6fd3-40a9-a2e9-e336eb2296ad\scratchpad\kalakar-checklist.html`, copied and edited
-  this session into this session's scratchpad. Always compare with the live page
-  (`Artifact read` with `path: "index.html"`) before republishing from a saved copy.
+- **The checklist page's current source** (version 2, 28 Nov 2026) is
+  `C:\Users\swayam\AppData\Local\Temp\claude\e99b67d781302981\78ecfaa9-5639-4250-af3a-e88a421885f7\scratchpad\kalakar-checklist.html`.
+  Scratchpads can be cleared: if it is gone, download the live page (`Artifact` `read` with
+  `path: "index.html"`); the page source is everything from its `<title>` line to just before
+  the closing `</body></html>` the publisher adds. Always compare a saved copy with the live
+  page before republishing, then publish to the same URL. Ticks are documents in collection
+  `ticks`, id = task ID, `{ "done": true, "at": "<ISO time>" }`.
 
 ---
 
