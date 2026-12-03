@@ -19,7 +19,7 @@
     "build": "pnpm -r --if-present run build",
     "test": "pnpm -r --if-present run test",
     "test:integration": "pnpm -r --if-present --workspace-concurrency=1 run test:integration",
-    "lint": "eslint .",
+    "lint": "node --max-old-space-size=6144 node_modules/eslint/bin/eslint.js .",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "boundaries": "depcruise apps services engines packages hosts --config .dependency-cruiser.mjs",
