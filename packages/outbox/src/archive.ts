@@ -1,5 +1,8 @@
 import {
+  CreateBucketCommand,
   GetObjectCommand,
+  HeadBucketCommand,
+  NotFound,
   NoSuchKey,
   PutObjectCommand,
   S3Client,
@@ -11,6 +14,15 @@ import type { Envelope } from '@kalakar/events';
 export interface EventArchive {
   /** Adds the events that are not there yet. Safe to call again with the same events. */
   readonly append: (topic: string, events: readonly Envelope[]) => Promise<void>;
+}
+
+/** The archive on S3, with what a host needs to run it. */
+export interface S3Archive extends EventArchive {
+  /** Resolves when the bucket can be reached. */
+  readonly check: () => Promise<void>;
+  /** Development only; in production the bucket is made with its retention settings. */
+  readonly createBucketIfMissing: () => Promise<void>;
+  readonly close: () => void;
 }
 
 export interface S3ArchiveConfig {
@@ -41,7 +53,7 @@ export function archiveKey(topic: string, day: string): string {
  * other's lines: the loser reads again. An event already there is not added twice. Nothing here
  * can delete.
  */
-export function s3Archive(config: S3ArchiveConfig): EventArchive {
+export function s3Archive(config: S3ArchiveConfig): S3Archive {
   const s3 = new S3Client({
     region: config.region,
     ...(config.endpoint === undefined ? {} : { endpoint: config.endpoint, forcePathStyle: true }),
@@ -87,6 +99,20 @@ export function s3Archive(config: S3ArchiveConfig): EventArchive {
     async append(topic, events) {
       const days = Map.groupBy(events, (event) => istDay(event.recorded_at));
       for (const [day, ofDay] of days) await appendDay(archiveKey(topic, day), ofDay);
+    },
+    async check() {
+      await s3.send(new HeadBucketCommand({ Bucket: config.bucket }));
+    },
+    async createBucketIfMissing() {
+      try {
+        await s3.send(new HeadBucketCommand({ Bucket: config.bucket }));
+      } catch (error) {
+        if (!(error instanceof NotFound)) throw error;
+        await s3.send(new CreateBucketCommand({ Bucket: config.bucket }));
+      }
+    },
+    close() {
+      s3.destroy();
     },
   };
 }

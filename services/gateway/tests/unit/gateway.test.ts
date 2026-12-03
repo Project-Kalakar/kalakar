@@ -1,0 +1,166 @@
+import 'reflect-metadata';
+import { afterAll, beforeAll, describe, expect, it } from '@jest/globals';
+import type { AccessTokenVerifier, Bff, BffRequest, CallerIdentity } from '@kalakar/contracts';
+import { newId, toDisplayId } from '@kalakar/ids';
+import type { INestApplication } from '@nestjs/common';
+import { Test } from '@nestjs/testing';
+import supertest from 'supertest';
+import type { App } from 'supertest/types.js';
+import { Gateway, GatewayModule } from '../../src/index.js';
+
+const caller: CallerIdentity = {
+  actor: toDisplayId('user', newId('user')),
+  onBehalfOf: null,
+  sessionId: newId('user'),
+};
+const verifier: AccessTokenVerifier = {
+  verify: (token) => {
+    if (token === 'broken') return Promise.reject(new Error('key store down'));
+    return Promise.resolve(token === 'good' ? caller : null);
+  },
+};
+const seen: BffRequest[] = [];
+const errors: string[] = [];
+const buyer: Bff = {
+  name: 'buyer',
+  isPublic: (method, path) => method === 'GET' && path === '/open',
+  handle: (request) => {
+    seen.push(request);
+    if (request.path === '/throws') throw new Error('secret detail');
+    if (request.path === '/empty') return Promise.resolve({ status: 204 });
+    return Promise.resolve({ status: 200, body: { path: request.path }, headers: { etag: 'x' } });
+  },
+};
+
+let app: INestApplication<App>;
+beforeAll(async () => {
+  const module = await Test.createTestingModule({
+    imports: [
+      GatewayModule.with({
+        bffs: [buyer],
+        verifier,
+        onError: (bff, id, error) => errors.push(`${bff} ${id} ${String(error)}`),
+      }),
+    ],
+  }).compile();
+  app = module.createNestApplication();
+  await app.init();
+});
+afterAll(() => app.close());
+
+const http = () => supertest(app.getHttpServer());
+const last = () => seen.at(-1);
+
+describe('auth check', () => {
+  it('lets a verified caller through, and tells the BFF who it is', async () => {
+    const response = await http()
+      .get('/api/buyer/orders?a=1&a=2')
+      .set('authorization', 'Bearer good');
+    expect(response.status).toBe(200);
+    expect(last()).toMatchObject({ path: '/orders', caller, query: { a: ['1', '2'] } });
+  });
+
+  it('refuses a route without a caller unless the BFF declares it public', async () => {
+    expect((await http().get('/api/buyer/orders')).status).toBe(401);
+    expect((await http().post('/api/buyer/open')).status).toBe(401);
+    expect((await http().get('/api/buyer/open')).status).toBe(200);
+    expect(last()?.caller).toBeNull();
+  });
+
+  it.each([
+    ['an unknown token', 'Bearer nope'],
+    ['another scheme', 'Basic Z29vZA=='],
+    ['no token', 'Bearer '],
+    ['two tokens', 'Bearer good good'],
+    ['a verifier that cannot decide', 'Bearer broken'],
+  ])('refuses %s, on a public route too', async (_name, authorization) => {
+    const before = seen.length;
+    for (const path of ['/api/buyer/orders', '/api/buyer/open']) {
+      const response = await http().get(path).set('authorization', authorization);
+      expect(response.status).toBe(401);
+      expect(response.headers['www-authenticate']).toBe('Bearer');
+    }
+    expect(seen).toHaveLength(before);
+  });
+
+  it('refuses every token until SVC-01 provides a verifier', async () => {
+    const gateway = new Gateway({ bffs: [buyer] });
+    const response = await gateway.handle({
+      method: 'GET',
+      path: '/buyer/orders',
+      query: {},
+      body: undefined,
+      authorization: 'Bearer good',
+      correlationId: undefined,
+    });
+    expect(response.status).toBe(401);
+  });
+});
+
+describe('routing', () => {
+  it('passes the method and body, and returns the BFF’s answer', async () => {
+    const response = await http()
+      .post('/api/buyer/cart/lines')
+      .set('authorization', 'Bearer good')
+      .send({ qty: 1 });
+    expect(last()).toMatchObject({ method: 'POST', path: '/cart/lines', body: { qty: 1 } });
+    expect(response.headers['etag']).toBe('x');
+    expect(response.headers['cache-control']).toBe('no-store');
+    expect(response.body).toEqual({ path: '/cart/lines' });
+  });
+
+  it('answers 204 with no body', async () => {
+    const response = await http().get('/api/buyer/empty').set('authorization', 'Bearer good');
+    expect([response.status, response.text]).toEqual([204, '']);
+  });
+
+  it.each(['/api/unknown/x', '/api/constructor/x', '/api/'])('does not find %s', async (path) => {
+    expect((await http().get(path).set('authorization', 'Bearer good')).status).toBe(404);
+  });
+
+  it.each([
+    '/buyer/open/../orders',
+    '/buyer//open',
+    '/buyer/a%2fb',
+    '/buyer/a%5Cb',
+    '/buyer/./open',
+  ])('refuses the ambiguous path %s', async (path) => {
+    const gateway = new Gateway({ bffs: [buyer], verifier });
+    const before = seen.length;
+    const response = await gateway.handle({
+      method: 'GET',
+      path,
+      query: {},
+      body: undefined,
+      authorization: 'Bearer good',
+      correlationId: undefined,
+    });
+    expect(response.status).toBe(400);
+    expect(seen).toHaveLength(before);
+  });
+
+  it('shows nothing of an error but the correlation ID', async () => {
+    const response = await http().get('/api/buyer/throws').set('authorization', 'Bearer good');
+    expect(response.status).toBe(500);
+    expect(response.text).not.toContain('secret');
+    expect(errors.at(-1)).toContain(response.headers['x-correlation-id']);
+  });
+
+  it('refuses two BFFs with one name', () => {
+    expect(() => new Gateway({ bffs: [buyer, buyer] })).toThrow('share a name');
+  });
+});
+
+describe('correlation', () => {
+  it('keeps a well-formed ID and replaces anything else', async () => {
+    const id = toDisplayId('req', newId('req'));
+    const kept = await http().get('/api/buyer/open').set('x-correlation-id', id);
+    expect(kept.headers['x-correlation-id']).toBe(id);
+    expect(last()?.correlationId).toBe(id);
+    for (const bad of ['x', 'req_short', caller.actor]) {
+      const response = await http().get('/api/buyer/open').set('x-correlation-id', bad);
+      expect(response.headers['x-correlation-id']).toMatch(/^req_[0-7][0-9A-HJKMNP-TV-Z]{25}$/);
+      expect(response.headers['x-correlation-id']).not.toBe(bad);
+    }
+  });
+});

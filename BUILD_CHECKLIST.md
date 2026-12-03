@@ -106,14 +106,14 @@ _Claude updates the Done column at the end of each session._
 
 ### Seed host and gateway
 
-- [ ] 0.58 · Module loader for every built service and engine
-- [ ] 0.59 · Event relay: sweeps outboxes about every second, delivers in-process, retries, parks repeated failures
-- [ ] 0.60 · Event archive: every delivered event saved as daily JSONL per topic, never deleted
-- [ ] 0.61 · Job scheduler
-- [ ] 0.62 · Health endpoint
-- [ ] 0.63 · Gateway: auth check and routing to the BFFs
-- [ ] 0.64 · Monthly partition jobs scheduled, and each run once
-- [ ] 0.65 · Partition-horizon check that alarms from 1 Sept 2027
+- [x] 0.58 · Module loader for every built service and engine
+- [x] 0.59 · Event relay: sweeps outboxes about every second, delivers in-process, retries, parks repeated failures
+- [x] 0.60 · Event archive: every delivered event saved as daily JSONL per topic, never deleted
+- [x] 0.61 · Job scheduler
+- [x] 0.62 · Health endpoint
+- [x] 0.63 · Gateway: auth check and routing to the BFFs
+- [x] 0.64 · Monthly partition jobs scheduled, and each run once
+- [x] 0.65 · Partition-horizon check that alarms from 1 Sept 2027
 - [ ] 0.66 · Decision D-47 (the seed profile) written in `docs/decisions/`
 
 ### Exit test

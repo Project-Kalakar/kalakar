@@ -4,6 +4,7 @@ export {
   istDay,
   s3Archive,
   type EventArchive,
+  type S3Archive,
   type S3ArchiveConfig,
 } from './archive.js';
 export { consumer, type Consumer, type Outcome } from './consume.js';

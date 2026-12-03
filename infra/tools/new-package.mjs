@@ -14,7 +14,13 @@ const [folder, ...deps] = args.filter((a) => a !== '--integration');
 if (folder === undefined)
   throw new Error('usage: new-package.mjs [--integration] <folder> [dependency ...]');
 const up = path.posix.relative(folder, '.');
-const name = `@kalakar/${path.posix.basename(folder)}`;
+const kind = folder.split('/')[0];
+const base = path.posix.basename(folder);
+// services/README.md and hosts/README.md fix these names.
+const prefixes = { services: 'svc-', engines: 'eng-', hosts: 'host-' };
+const prefix = Object.entries(prefixes).find(([k]) => k === kind)?.[1] ?? '';
+const name = `@kalakar/${prefix}${base}`;
+const nest = kind !== 'packages';
 const jest = `node --experimental-vm-modules ${up}/node_modules/jest/bin/jest.js`;
 
 /** @type {Record<string, unknown>} */
@@ -42,13 +48,17 @@ const files = {
       : { dependencies: Object.fromEntries(deps.map((d) => [`@kalakar/${d}`, 'workspace:*'])) }),
   },
   'tsconfig.json': {
-    extends: `${up}/tsconfig.node.json`,
+    extends: `${up}/${nest ? 'tsconfig.nest.json' : 'tsconfig.node.json'}`,
     compilerOptions: { noEmit: true, allowJs: true },
     include: ['src', 'tests', 'jest.config.mjs'],
   },
   'tsconfig.build.json': {
     extends: `${up}/tsconfig.build.json`,
-    compilerOptions: { rootDir: 'src', outDir: 'dist' },
+    compilerOptions: {
+      rootDir: 'src',
+      outDir: 'dist',
+      ...(nest ? { experimentalDecorators: true, emitDecoratorMetadata: true } : {}),
+    },
     include: ['src'],
     references: deps.map((d) => ({ path: `${up}/packages/${d}/tsconfig.build.json` })),
   },

@@ -1,0 +1,78 @@
+import 'reflect-metadata';
+import { NestFactory } from '@nestjs/core';
+import type { NestExpressApplication } from '@nestjs/platform-express';
+import { ConfigError, readConfig, type HostConfig } from './config.js';
+import { Host } from './host.js';
+import { HttpModule } from './http.js';
+import { errorFields, writeLog } from './log.js';
+import { MODULES } from './modules.js';
+
+// The seed host.
+//   node dist/main.js                    serve: HTTP, the relay, the jobs
+//   node dist/main.js --add-months       add the partitions that are due, whatever the day, and exit
+//   node dist/main.js --run-job <name>   run one job once, and exit
+const [flag, jobName] = process.argv.slice(2);
+
+const newHost = (config: HostConfig): Host => new Host({ config, modules: MODULES, log: writeLog });
+
+async function once(work: (host: Host) => Promise<boolean>): Promise<void> {
+  const host = newHost(readConfig(process.env));
+  await host.load();
+  try {
+    process.exitCode = (await work(host)) ? 0 : 1;
+  } finally {
+    await host.stop();
+  }
+}
+
+async function serve(): Promise<void> {
+  const config = readConfig(process.env);
+  const host = newHost(config);
+  await host.load();
+  const app = await NestFactory.create<NestExpressApplication>(
+    HttpModule.with({ gateway: host.gateway(), health: () => host.health() }),
+  );
+  app.useLogger(['error', 'warn']);
+  app.disable('x-powered-by');
+  await app.listen(config.http.port, config.http.host);
+  host.run();
+  writeLog('info', 'host.listening', { ...config.http });
+
+  let stopping = false;
+  const stop = (signal: string): void => {
+    if (stopping) return;
+    stopping = true;
+    writeLog('info', 'host.stopping', { signal });
+    // Stop taking requests first, then let the running sweep and jobs finish.
+    app
+      .close()
+      .then(() => host.stop())
+      .then(
+        () => process.exit(0),
+        (error: unknown) => {
+          writeLog('error', 'host.stop_failed', errorFields(error));
+          process.exit(1);
+        },
+      );
+  };
+  process.on('SIGTERM', stop);
+  process.on('SIGINT', stop);
+}
+
+try {
+  if (flag === undefined) await serve();
+  else if (flag === '--add-months') {
+    await once(async (host) => {
+      await host.addMonthsNow();
+      return true;
+    });
+  } else if (flag === '--run-job' && jobName !== undefined) {
+    await once((host) => host.runJob(jobName));
+  } else throw new Error(`unknown arguments: ${process.argv.slice(2).join(' ')}`);
+} catch (error) {
+  writeLog('error', 'host.failed', {
+    ...errorFields(error),
+    ...(error instanceof ConfigError ? { detail: error.message } : {}),
+  });
+  process.exitCode = 1;
+}

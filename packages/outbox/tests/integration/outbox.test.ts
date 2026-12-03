@@ -1,4 +1,4 @@
-import { GetObjectCommand, CreateBucketCommand, S3Client } from '@aws-sdk/client-s3';
+import { GetObjectCommand, S3Client } from '@aws-sdk/client-s3';
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from '@jest/globals';
 import { createPool, transaction, type Pool, type Tx } from '@kalakar/db';
 import { buildEnvelope, parseEnvelope, type Envelope, type Topic } from '@kalakar/events';
@@ -22,6 +22,7 @@ import {
   writeOutbox,
   type Consumer,
   type EventArchive,
+  type S3Archive,
   type RelayOptions,
 } from '../../src/index.js';
 
@@ -33,7 +34,7 @@ const IDENTITY = 'kalakar_identity';
 let server: TestPostgres;
 let minio: TestMinio;
 let s3: S3Client;
-let archive: EventArchive;
+let archive: S3Archive;
 const pools = new Map<string, Pool>();
 
 const pool = (database: string): Pool => {
@@ -49,8 +50,11 @@ beforeAll(async () => {
   const credentials = { accessKeyId: minio.accessKeyId, secretAccessKey: minio.secretAccessKey };
   const config = { region: 'ap-south-1', endpoint: minio.endpoint, credentials };
   s3 = new S3Client({ ...config, forcePathStyle: true });
-  await s3.send(new CreateBucketCommand({ Bucket: BUCKET }));
   archive = s3Archive({ bucket: BUCKET, ...config });
+  await expect(archive.check()).rejects.toThrow();
+  await archive.createBucketIfMissing();
+  await archive.createBucketIfMissing();
+  await archive.check();
   // A synthetic effect table beside each consumer's shipped schema, for the tests only.
   for (const database of [PIECE, IDENTITY]) {
     await server.asSuperuser(
@@ -64,6 +68,7 @@ beforeAll(async () => {
 afterAll(async () => {
   await Promise.all([...pools.values()].map((p) => p.end()));
   s3.destroy();
+  archive.close();
   await Promise.all([server.stop(), minio.stop()]);
 });
 
