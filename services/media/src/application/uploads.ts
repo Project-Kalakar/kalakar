@@ -255,18 +255,22 @@ export function uploads({ mongo, storage, access }: UploadDeps): Pick<
     },
     async expire() {
       const now = new Date();
-      const overdue = await sessions
+      const overdue = sessions
         .find({ state: 'open', expires_at: { $lte: now } })
-        .sort({ expires_at: 1 })
-        .limit(50)
-        .toArray();
-      for (const row of overdue) {
+        .sort({ expires_at: 1 });
+      let failed = 0;
+      for await (const row of overdue) {
         const authority = systemAuthority('system:media.upload_expiry', 'media.upload.expire', {
           correlationId: toDisplayId('req', newId('req')),
           isSynthetic: row.is_synthetic,
         });
-        await reconcile(row, authority, now);
+        try {
+          await reconcile(row, authority, now);
+        } catch {
+          failed += 1; // the others still end; this one is tried again at the next run
+        }
       }
+      if (failed > 0) throw new MediaError('MEDIA.EXPIRY_INCOMPLETE');
     },
   };
 }

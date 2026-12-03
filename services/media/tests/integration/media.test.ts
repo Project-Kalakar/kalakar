@@ -338,6 +338,19 @@ describe('the expiry job', () => {
       await root.db.collection<{ _id: string }>('asset').countDocuments({ _id: asset_id }),
     ).toBe(0);
   });
+
+  it('goes on past one it cannot read, and still reports it', async () => {
+    const [unreadable, fine] = [draft(), draft()];
+    for (const each of [unreadable, fine]) await desk().openUpload(uploader, each);
+    files.set((await sessionOf(unreadable.uploadId)).asset_id, new Error('storage is down'));
+    await past(1500);
+    await expect(desk().expire()).rejects.toThrow('MEDIA.EXPIRY_INCOMPLETE');
+    expect((await sessionOf(fine.uploadId)).state).toBe('expired');
+    expect((await sessionOf(unreadable.uploadId)).state).toBe('open');
+    files.clear();
+    await desk().expire();
+    expect((await sessionOf(unreadable.uploadId)).state).toBe('expired');
+  });
 });
 
 describe('the quarantine bucket', () => {
