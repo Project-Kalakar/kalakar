@@ -1,0 +1,44 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+    "craft_ref": {
+      "type": "string",
+      "pattern": "^craft_[0-7][0-9A-HJKMNP-TV-Z]{25}$"
+    },
+    "rate_version_ref": {
+      "type": "string"
+    },
+    "rate_minor": {
+      "type": "string",
+      "pattern": "^[1-9][0-9]*00$"
+    },
+    "currency_code": {
+      "type": "string",
+      "const": "INR"
+    },
+    "change_kind": {
+      "type": "string",
+      "enum": ["initial", "increase", "decrease", "correction"]
+    },
+    "approved_by": {
+      "anyOf": [
+        {
+          "type": "string",
+          "pattern": "^user_[0-7][0-9A-HJKMNP-TV-Z]{25}$"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    }
+  },
+  "required": [
+    "craft_ref",
+    "rate_version_ref",
+    "rate_minor",
+    "currency_code",
+    "change_kind",
+    "approved_by"
+  ]
+}

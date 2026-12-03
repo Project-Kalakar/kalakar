@@ -16,7 +16,7 @@ export async function artisanAuthority(
   ref: string,
   permission: Permission,
   scope?: Pick<ActionScope, 'craft' | 'valueMinor'>,
-): Promise<{ id: Id<'artisan'>; authority: Authority }> {
+): Promise<{ id: Id<'artisan'>; clusterId: string; authority: Authority }> {
   if (!isDisplayId('artisan', ref)) throw new Error('ARTISAN.UNKNOWN');
   const id = fromDisplayId('artisan', ref);
   const { rows } = await deps.pool.query<{ cluster_id: string; is_synthetic: boolean }>(
@@ -31,7 +31,7 @@ export async function artisanAuthority(
     scope: { ...scope, cluster: row.cluster_id },
   });
   if (row.is_synthetic !== authority.context.isSynthetic) throw new Error('ARTISAN.UNKNOWN');
-  return { id, authority };
+  return { id, clusterId: row.cluster_id, authority };
 }
 
 /** One maker's craft and commercial changes use the same row lock. */

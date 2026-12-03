@@ -25,6 +25,7 @@
   "dependencies": {
     "@kalakar/db": "workspace:*",
     "@kalakar/events": "workspace:*",
+    "@kalakar/money": "workspace:*",
     "@kalakar/outbox": "workspace:*",
     "@kalakar/permissions": "workspace:*",
     "@kalakar/privacy": "workspace:*",

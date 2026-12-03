@@ -39,3 +39,21 @@ export const PublicProfileChanged = defineEvent({
     public_story: z.string().nullable(),
   },
 });
+
+export const PayoutRateChanged = defineEvent({
+  topic: ARTISAN_TOPIC,
+  eventType: 'PayoutRateChanged',
+  eventVersion: 1,
+  aggregateType: 'artisan',
+  payload: {
+    craft_ref: z.string().regex(/^craft_[0-7][0-9A-HJKMNP-TV-Z]{25}$/),
+    rate_version_ref: z.string().refine(isUuidV7),
+    rate_minor: z.string().regex(/^[1-9][0-9]*00$/),
+    currency_code: z.literal('INR'),
+    change_kind: z.enum(['initial', 'increase', 'decrease', 'correction']),
+    approved_by: z
+      .string()
+      .regex(/^user_[0-7][0-9A-HJKMNP-TV-Z]{25}$/)
+      .nullable(),
+  },
+});

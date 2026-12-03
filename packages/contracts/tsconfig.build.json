@@ -13,6 +13,9 @@
       "path": "../../packages/events/tsconfig.build.json"
     },
     {
+      "path": "../../packages/money/tsconfig.build.json"
+    },
+    {
       "path": "../../packages/outbox/tsconfig.build.json"
     },
     {

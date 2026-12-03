@@ -47,5 +47,6 @@ export {
   ARTISAN_TOPIC,
   AgreementSigned,
   ArtisanVerified,
+  PayoutRateChanged,
   PublicProfileChanged,
 } from './artisan.js';

@@ -58,4 +58,13 @@ export const AUDIT_ACTIONS: readonly AuditAction[] = [
     changeKind: 'update',
     description: "Apply the Privacy Vault's consent decision to the artisan profile",
   },
+  {
+    entityType: 'artisan_payout_rate',
+    serviceId: SERVICE,
+    entityIdPattern: applicant.entityIdPattern,
+    action: 'agreed',
+    changeKind: 'create',
+    retentionClass: 'financial',
+    description: 'Record the terms, benchmark and authority for a payout rate',
+  },
 ];

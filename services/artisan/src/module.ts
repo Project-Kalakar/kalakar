@@ -1,4 +1,11 @@
-import { ACCESS, ARTISAN_DESK, PRIVACY_DESK, VAULT, type KalakarModule } from '@kalakar/contracts';
+import {
+  ACCESS,
+  ARTISAN_DESK,
+  PRIVACY_DESK,
+  STAFF,
+  VAULT,
+  type KalakarModule,
+} from '@kalakar/contracts';
 import { createPool, databaseSettings } from '@kalakar/db';
 import { authorise } from '@kalakar/permissions';
 import { postgresSource } from '@kalakar/outbox';
@@ -9,6 +16,7 @@ import { consents } from './application/consents.js';
 import { artisanCrafts } from './application/crafts.js';
 import { DATABASE, FORM, SERVICE } from './application/deps.js';
 import { fieldOnboarding } from './application/onboarding.js';
+import { payoutRates } from './application/payout-rates.js';
 import { AUDIT_ACTIONS } from './events/audit-actions.js';
 import { consentProjection } from './events/privacy.js';
 import { seedClusters } from './infrastructure/seed.js';
@@ -27,6 +35,7 @@ export const ARTISAN: KalakarModule = {
       ...artisanCrafts(deps),
       ...agreements(deps),
       ...consents(deps, () => contracts.resolve(PRIVACY_DESK)),
+      ...payoutRates(deps, () => contracts.resolve(STAFF)),
       async listClusters(caller) {
         await authorise(contracts.resolve(ACCESS), { caller, permission: 'artisan.view' });
         return listClusters(pool);

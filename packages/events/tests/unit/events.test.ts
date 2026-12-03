@@ -295,6 +295,7 @@ describe('event definitions', () => {
       'ArtisanVerified',
       'AgreementSigned',
       'PublicProfileChanged',
+      'PayoutRateChanged',
     ]);
     for (const { topic, eventType } of ALL_EVENTS.all()) {
       expect(keyPrefixes(topic, eventType)).toBeDefined();

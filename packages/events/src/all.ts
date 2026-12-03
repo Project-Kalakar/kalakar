@@ -1,4 +1,9 @@
-import { AgreementSigned, ArtisanVerified, PublicProfileChanged } from './artisan.js';
+import {
+  AgreementSigned,
+  ArtisanVerified,
+  PayoutRateChanged,
+  PublicProfileChanged,
+} from './artisan.js';
 import { AuditRecorded } from './audit-recorded.js';
 import { EventRegistry } from './define.js';
 import {
@@ -33,4 +38,5 @@ export const ALL_EVENTS = new EventRegistry()
   .add(StepUpPerformed)
   .add(ArtisanVerified)
   .add(AgreementSigned)
-  .add(PublicProfileChanged);
+  .add(PublicProfileChanged)
+  .add(PayoutRateChanged);

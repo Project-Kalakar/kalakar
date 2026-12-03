@@ -3,13 +3,16 @@ import { afterAll, beforeAll, describe, expect, it } from '@jest/globals';
 import {
   ACCESS,
   ARTISAN_DESK,
+  STAFF,
   VAULT,
   ContractRegistry,
   type RunningModule,
+  type StaffContract,
 } from '@kalakar/contracts';
 import { ConsentRecorded, ConsentWithdrawn, rfc3339 } from '@kalakar/events';
 import { isUuidV7, newId, newUuidV7, toDisplayId } from '@kalakar/ids';
-import type { Caller } from '@kalakar/permissions';
+import { INR, fromMinor } from '@kalakar/money';
+import { needsElevation, type Caller, type Decision, type Elevation } from '@kalakar/permissions';
 import { Personal, type Subject } from '@kalakar/privacy';
 import { startPostgres, type TestPostgres } from '@kalakar/testing';
 import { ARTISAN } from '../../src/index.js';
@@ -37,6 +40,10 @@ let env: Readonly<Record<string, string>>;
 const contracts = new ContractRegistry();
 const issuedTo: Subject[] = [];
 const phoneIndex = (value: Personal) => createHash('sha256').update(value.reveal()).digest();
+const approvals = new Map<
+  string,
+  { subjectRef: string; requestedBy: string; approvedBy: string | null }
+>();
 
 beforeAll(async () => {
   database = await startPostgres(['DM-05']);
@@ -47,25 +54,56 @@ beforeAll(async () => {
     KLK_PG_TRUST: 'true',
   };
   contracts.bind(ACCESS, {
-    evaluate: ({ caller: actor, permission }) =>
-      Promise.resolve(
-        [caller.actor, reviewer.actor].includes(actor.actor) && permission.startsWith('artisan.')
-          ? {
-              kind: 'permit',
-              authority: {
-                context: {
-                  actor: actor.actor,
-                  correlationId: actor.correlationId,
-                  isSynthetic: true,
-                },
-                permissionUsed: permission,
-                granted: { via: 'direct_grant' },
-                elevation: { kind: 'none' },
-              },
-            }
-          : { kind: 'deny', reason: 'ACCESS.NOT_HELD' },
-      ),
+    evaluate: (request) => {
+      const { caller: actor, permission, dualControl } = request;
+      const known = [caller.actor, reviewer.actor].includes(actor.actor);
+      if (!known || (!permission.startsWith('artisan.') && permission !== 'payout.view')) {
+        return Promise.resolve<Decision>({ kind: 'deny', reason: 'ACCESS.NOT_HELD' });
+      }
+      let elevation: Elevation = needsElevation(request)
+        ? { kind: 'step_up', elevationId: actor.sessionId }
+        : { kind: 'none' };
+      if (permission === 'artisan.payout_rate.decrease') {
+        if (dualControl === undefined || dualControl === 'own_row') {
+          return Promise.resolve<Decision>({ kind: 'approval_required', permission });
+        }
+        const approval = approvals.get(dualControl.requestId);
+        if (
+          approval?.requestedBy !== actor.actor ||
+          approval.subjectRef !== dualControl.subjectRef ||
+          approval.approvedBy === null ||
+          approval.approvedBy === actor.actor
+        ) {
+          return Promise.resolve<Decision>({ kind: 'deny', reason: 'ACCESS.NO_APPROVAL' });
+        }
+        elevation = {
+          kind: 'dual_control',
+          elevationId: dualControl.requestId,
+          approvedBy: approval.approvedBy,
+        };
+        approvals.delete(dualControl.requestId);
+      }
+      return Promise.resolve<Decision>({
+        kind: 'permit',
+        authority: {
+          context: { actor: actor.actor, correlationId: actor.correlationId, isSynthetic: true },
+          permissionUsed: permission,
+          granted: { via: 'direct_grant' },
+          elevation,
+        },
+      });
+    },
   });
+  const staff: Pick<StaffContract, 'requestApproval'> = {
+    requestApproval: ({ actor }, { permission, subjectRef }) => {
+      if (permission !== 'artisan.payout_rate.decrease')
+        throw new Error('Unexpected fixture permission');
+      const requestId = newUuidV7();
+      approvals.set(requestId, { subjectRef, requestedBy: actor, approvedBy: null });
+      return Promise.resolve({ requestId, expiresAt: new Date() });
+    },
+  };
+  contracts.bind(STAFF, staff as StaffContract);
   contracts.bind(VAULT, {
     tokenise: (_service, { subject, tokenClass, value }) => {
       issuedTo.push(subject);
@@ -325,6 +363,77 @@ describe('field onboarding', () => {
         [artisan],
       ),
     ).toEqual([{ count: 1 }]);
+  });
+
+  it('pins a decrease to its approval and keeps the benchmark and rate chain', async () => {
+    const { desk, input, artisan } = await verified('+919876500006');
+    const first = {
+      artisan,
+      craft: input.craft,
+      rateId: newUuidV7(),
+      rate: fromMinor(80000n, INR),
+      traderBenchmark: fromMinor(60000n, INR),
+      agreementId: null,
+      effectiveFrom: '2026-12-01',
+      effectiveTo: null,
+      reasonCode: null,
+    };
+    expect(await desk.recordPayoutRate(caller, first)).toMatchObject({
+      sequence: 1,
+      changeKind: 'initial',
+    });
+    const increase = { ...first, rateId: newUuidV7(), rate: fromMinor(90000n, INR) };
+    expect(await desk.recordPayoutRate(caller, increase)).toMatchObject({
+      sequence: 2,
+      changeKind: 'increase',
+    });
+    const decreased = {
+      ...first,
+      rateId: newUuidV7(),
+      rate: fromMinor(85000n, INR),
+      reasonCode: 'RATE.SYNTHETIC',
+    };
+    await expect(desk.recordPayoutRate(caller, decreased)).rejects.toThrow(
+      'ARTISAN.RATE_APPROVAL_REQUIRED',
+    );
+    const { requestId } = await desk.requestPayoutDecrease(
+      caller,
+      decreased,
+      'Synthetic rate proposal',
+    );
+    const approval = approvals.get(requestId);
+    if (approval === undefined) throw new Error('Expected the approval request');
+    await expect(desk.recordPayoutRate(caller, decreased, requestId)).rejects.toMatchObject({
+      decision: { kind: 'deny', reason: 'ACCESS.NO_APPROVAL' },
+    });
+    approval.approvedBy = reviewer.actor;
+    await expect(
+      desk.recordPayoutRate(
+        caller,
+        { ...decreased, traderBenchmark: fromMinor(61000n, INR) },
+        requestId,
+      ),
+    ).rejects.toMatchObject({ decision: { kind: 'deny', reason: 'ACCESS.NO_APPROVAL' } });
+    const saved = await desk.recordPayoutRate(caller, decreased, requestId);
+    expect(saved).toMatchObject({
+      sequence: 3,
+      changeKind: 'decrease',
+      approvedBy: reviewer.actor,
+    });
+    expect(await desk.recordPayoutRate(caller, decreased, requestId)).toEqual(saved);
+    expect(await desk.listPayoutRates(reviewer, { artisan, craft: input.craft })).toMatchObject([
+      { rate: decreased.rate, traderBenchmark: first.traderBenchmark },
+      { rate: increase.rate },
+      { rate: first.rate },
+    ]);
+    const rows = await database?.asSuperuser(
+      DATABASE,
+      `SELECT prev_row_hash, row_hash FROM app.payout_rate WHERE artisan_id = $1 ORDER BY rate_seq`,
+      [input.applicantId],
+    );
+    expect(rows?.[0]?.['prev_row_hash']).toBeNull();
+    expect(rows?.[1]?.['prev_row_hash']).toEqual(rows?.[0]?.['row_hash']);
+    expect(rows?.[2]?.['prev_row_hash']).toEqual(rows?.[1]?.['row_hash']);
   });
 });
 

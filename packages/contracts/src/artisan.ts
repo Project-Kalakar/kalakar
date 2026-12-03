@@ -1,3 +1,4 @@
+import type { Money } from '@kalakar/money';
 import type { Caller } from '@kalakar/permissions';
 import type { ConsentInput, ConsentState, Personal } from '@kalakar/privacy';
 import { contract } from './registry.js';
@@ -50,6 +51,38 @@ export interface ArtisanContract {
     caller: Caller,
     artisan: string,
   ) => Promise<readonly ArtisanConsentReference[]>;
+  readonly listPayoutRates: (
+    caller: Caller,
+    input: { readonly artisan: string; readonly craft: string },
+  ) => Promise<readonly PayoutRate[]>;
+  readonly requestPayoutDecrease: (
+    caller: Caller,
+    input: PayoutRateTerms,
+    justification: string,
+  ) => Promise<{ readonly requestId: string; readonly expiresAt: Date }>;
+  readonly recordPayoutRate: (
+    caller: Caller,
+    input: PayoutRateTerms,
+    approvalId?: string,
+  ) => Promise<PayoutRate>;
+}
+
+export interface PayoutRateTerms {
+  readonly artisan: string;
+  readonly craft: string;
+  readonly rateId: string;
+  readonly rate: Money;
+  readonly traderBenchmark: Money | null;
+  readonly agreementId: string | null;
+  readonly effectiveFrom: string;
+  readonly effectiveTo: string | null;
+  readonly reasonCode: string | null;
+}
+
+export interface PayoutRate extends PayoutRateTerms {
+  readonly sequence: number;
+  readonly changeKind: 'initial' | 'increase' | 'decrease' | 'correction';
+  readonly approvedBy: string | null;
 }
 
 export const ARTISAN_CONSENT_PURPOSES = ['platform_display', 'press', 'likeness'] as const;

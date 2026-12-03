@@ -11,6 +11,7 @@
     { "path": "../../packages/db/tsconfig.build.json" },
     { "path": "../../packages/events/tsconfig.build.json" },
     { "path": "../../packages/ids/tsconfig.build.json" },
+    { "path": "../../packages/money/tsconfig.build.json" },
     { "path": "../../packages/outbox/tsconfig.build.json" },
     { "path": "../../packages/permissions/tsconfig.build.json" },
     { "path": "../../packages/privacy/tsconfig.build.json" }

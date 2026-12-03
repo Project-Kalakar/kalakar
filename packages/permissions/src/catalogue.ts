@@ -26,7 +26,7 @@ export interface PermissionSpec {
  * A change here needs a new `CATALOGUE_VERSION` and its fixture in `catalogue/`; a key that is
  * removed is retired in the mirror, never deleted.
  */
-export const CATALOGUE_VERSION = 2;
+export const CATALOGUE_VERSION = 3;
 
 export const PERMISSIONS = {
   'account.self.manage': {
@@ -53,6 +53,10 @@ export const PERMISSIONS = {
   'artisan.payout_rate.edit': {
     sensitivity: 'step_up',
     description: 'Set an agreed payout rate (lowering one needs a second person)',
+  },
+  'artisan.payout_rate.decrease': {
+    sensitivity: 'dual_control',
+    description: 'Approve and apply a decrease of an agreed artisan payout rate',
   },
   'artisan.agreement.manage': {
     sensitivity: 'standard',

@@ -21,6 +21,7 @@
     "@kalakar/db": "workspace:*",
     "@kalakar/events": "workspace:*",
     "@kalakar/ids": "workspace:*",
+    "@kalakar/money": "workspace:*",
     "@kalakar/outbox": "workspace:*",
     "@kalakar/permissions": "workspace:*",
     "@kalakar/privacy": "workspace:*",

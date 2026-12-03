@@ -12,6 +12,8 @@ export {
   type ArtisanCraft,
   type Cluster,
   type FieldApplicant,
+  type PayoutRate,
+  type PayoutRateTerms,
   type SetArtisanCraft,
   type SignedAgreement,
 } from './artisan.js';
