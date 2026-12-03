@@ -14,11 +14,11 @@ export interface PermissionSpec {
  * SVC-01 holds a mirror of it and refuses to start if the two differ (DM-02 §06).
  *
  * DM-02 §06's twelve groups, with what blueprint 1.2 §13 and DM-01 §14 add and the sensitivity the
- * blueprint gives where it is later (a batch discrepancy needs two people). Three keys are not in
+ * blueprint gives where it is later (a batch discrepancy needs two people). Four keys are not in
  * those lists (decision 0021): `account.self.manage` (every audit record must cite a permission, and
  * people act on their own accounts), `system.super_admin.grant` (granting SUPER_ADMIN is dual
- * control, and DM-02's request row accepts only a dual-control key) and
- * `privacy.principal.register` (what the vault's consumer of `UserRegistered` acts under).
+ * control, and DM-02's request row accepts only a dual-control key), and the two that machines act
+ * under, `privacy.principal.register` and `account.erasure.apply`.
  *
  * Four things have no key and never will: editing or deleting an audit or provenance record,
  * altering a posted ledger entry, changing a QC result.
@@ -33,6 +33,11 @@ export const PERMISSIONS = {
     sensitivity: 'standard',
     description:
       "Look after one's own account: password, second factor, own sessions, own consents",
+  },
+  'account.erasure.apply': {
+    sensitivity: 'standard',
+    description: "Clear an erased person's account (system only)",
+    machineOnly: true,
   },
   'artisan.view': { sensitivity: 'standard', description: 'See artisans and applicants' },
   'artisan.create': { sensitivity: 'standard', description: 'Add an applicant and record a visit' },

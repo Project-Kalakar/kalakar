@@ -3,6 +3,7 @@ import { NestFactory } from '@nestjs/core';
 import type { NestExpressApplication } from '@nestjs/platform-express';
 import { ConfigError, readConfig, type HostConfig } from './config.js';
 import { Host } from './host.js';
+import { firstAdmin } from '@kalakar/svc-identity';
 import { HttpModule } from './http.js';
 import { errorFields, writeLog } from './log.js';
 import { MODULES } from './modules.js';
@@ -11,6 +12,8 @@ import { MODULES } from './modules.js';
 //   node dist/main.js                    serve: HTTP, the relay, the jobs
 //   node dist/main.js --add-months       add the partitions that are due, whatever the day, and exit
 //   node dist/main.js --seed             put in place what must exist before the first request, and exit
+//   node dist/main.js --first-admin      make the first SUPER_ADMIN, once: reads the email, full name and
+//                                        a one-time password from standard input, a line each
 //   node dist/main.js --run-job <name>   run one job once, and exit
 const [flag, jobName] = process.argv.slice(2);
 
@@ -21,6 +24,28 @@ async function once(work: (host: Host) => Promise<boolean>): Promise<void> {
   await host.load();
   try {
     process.exitCode = (await work(host)) ? 0 : 1;
+  } finally {
+    await host.stop();
+  }
+}
+
+/**
+ * Standard input, so that nothing personal is on a command line or in a shell's history. What it
+ * prints is shown once, to be scanned by an authenticator: it is not a log line.
+ */
+async function makeFirstAdmin(): Promise<void> {
+  let text = '';
+  for await (const chunk of process.stdin) text += String(chunk);
+  const [email = '', fullName = '', password = ''] = text.split(/\r?\n/);
+  const host = newHost(readConfig(process.env));
+  await host.load();
+  try {
+    const { userRef, otpauthUri } = await firstAdmin(process.env, host.contracts(), {
+      email,
+      fullName,
+      password,
+    });
+    process.stdout.write(`${userRef}\n${otpauthUri}\n`);
   } finally {
     await host.stop();
   }
@@ -63,6 +88,7 @@ async function serve(): Promise<void> {
 try {
   if (flag === undefined) await serve();
   else if (flag === '--seed') await newHost(readConfig(process.env)).seed();
+  else if (flag === '--first-admin') await makeFirstAdmin();
   else if (flag === '--add-months') {
     await once(async (host) => {
       await host.addMonthsNow();

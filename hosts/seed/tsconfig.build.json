@@ -28,6 +28,12 @@
     },
     {
       "path": "../../services/privacy-vault/tsconfig.build.json"
+    },
+    {
+      "path": "../../services/identity/tsconfig.build.json"
+    },
+    {
+      "path": "../../services/audit/tsconfig.build.json"
     }
   ]
 }

@@ -1,8 +1,10 @@
 import type { KalakarModule } from '@kalakar/contracts';
+import { AUDIT } from '@kalakar/svc-audit';
+import { IDENTITY } from '@kalakar/svc-identity';
 import { PRIVACY_VAULT } from '@kalakar/svc-privacy-vault';
 
 /**
  * Every built service and engine, in the order they start. A test checks that a service or engine
  * folder with code is listed here. The gateway is not a module: it is the host's HTTP edge.
  */
-export const MODULES: readonly KalakarModule[] = [PRIVACY_VAULT];
+export const MODULES: readonly KalakarModule[] = [PRIVACY_VAULT, IDENTITY, AUDIT];

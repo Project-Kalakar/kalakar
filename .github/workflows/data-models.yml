@@ -14,7 +14,7 @@ on:
     paths:
       - 'services/*/src/infrastructure/migrations/**'
       - 'services/*/src/infrastructure/clickhouse/**'
-      - 'services/*/tests/integration/**'
+      - 'services/*/tests/integration/DM-*'
       - 'engines/_dm-18/**'
       - 'packages/flags/tests/integration/*.sql'
       - 'docs/data-model/MANIFEST.md'
@@ -28,7 +28,7 @@ on:
     paths:
       - 'services/*/src/infrastructure/migrations/**'
       - 'services/*/src/infrastructure/clickhouse/**'
-      - 'services/*/tests/integration/**'
+      - 'services/*/tests/integration/DM-*'
       - 'engines/_dm-18/**'
       - 'packages/flags/tests/integration/*.sql'
       - 'docs/data-model/MANIFEST.md'

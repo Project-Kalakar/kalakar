@@ -1,7 +1,14 @@
 {
   "version": 1,
-  "hash": "748a84bf269185ba6e90dcaad289a3f0edcc16558d39a713a8530154400839fe",
+  "hash": "cc9cd6de9af22f734c227198e452281e163da319744b5118ac21369312d03a23",
   "rows": [
+    {
+      "key": "account.erasure.apply",
+      "group": "account",
+      "sensitivity": "standard",
+      "machineEligible": true,
+      "description": "Clear an erased person's account (system only)"
+    },
     {
       "key": "account.self.manage",
       "group": "account",

@@ -64,6 +64,8 @@ services:
       KLK_PG_PORT: '5433'
       KALAKAR_ENV: development
       VAULT_KEYS: local
+      IDENTITY_SECRETS: local
+      IDENTITY_LOCAL_SECRETS_DIR: /var/lib/kalakar/secrets
       HOST_HTTP_HOST: 0.0.0.0
       HOST_HTTP_PORT: '3000'
       ARCHIVE_ENDPOINT: http://minio:9000
@@ -79,6 +81,9 @@ services:
         condition: service_healthy
       minio:
         condition: service_started
+    # The development stand-in for AWS Secrets Manager (decision 0023): encrypted files.
+    volumes:
+      - dev-secrets:/var/lib/kalakar/secrets
     init: true
     read_only: true
     cap_drop: [ALL]
@@ -93,3 +98,4 @@ services:
 volumes:
   pgdata:
   minio-data:
+  dev-secrets:

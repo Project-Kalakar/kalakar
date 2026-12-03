@@ -3,7 +3,7 @@ import type { EventContext } from '@kalakar/events';
 import type { Permission } from './catalogue.js';
 
 /**
- * The machines that act without a person (DM-00 ง20): real rows in SVC-01, each with one role of its
+ * The machines that act without a person (DM-00 ยง20): real rows in SVC-01, each with one role of its
  * own that holds only what its job needs. They have no credentials and can hold no step-up or
  * dual-control permission. The IDs are fixed so that every service can cite them.
  */
@@ -14,6 +14,13 @@ export const SYSTEM_PRINCIPALS = {
     roleName: 'SYS_PRINCIPAL_REGISTRAR',
     description: 'Registers a person in the vault when SVC-01 announces their account',
     permissions: ['privacy.principal.register'],
+  },
+  'system:identity.erasure_applier': {
+    userId: '019aa000-0000-7000-8000-000000000002',
+    roleId: '019aa000-0000-7000-8000-000000000102',
+    roleName: 'SYS_ERASURE_APPLIER',
+    description: "Clears an erased person's account when the vault announces the erasure",
+    permissions: ['account.erasure.apply'],
   },
 } as const satisfies Readonly<
   Record<

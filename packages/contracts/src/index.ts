@@ -2,6 +2,13 @@
 // contract here when it is built.
 export { runAlone } from './alone.js';
 export {
+  AUDIT_TRAIL,
+  type AuditLine,
+  type AuditPage,
+  type AuditTrail,
+  type PageRequest,
+} from './audit.js';
+export {
   refuseEveryToken,
   type AccessTokenVerifier,
   type Bff,
@@ -10,6 +17,16 @@ export {
   type CallerIdentity,
 } from './bff.js';
 export { environment, type Environment } from './environment.js';
+export {
+  ACCESS_TOKENS,
+  STAFF,
+  type ApprovalRequest,
+  type ClientInfo,
+  type Enrolment,
+  type StaffContract,
+  type StaffMember,
+  type TokenPair,
+} from './identity.js';
 export type {
   AuditAction,
   HealthCheck,

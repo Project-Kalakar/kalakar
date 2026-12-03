@@ -4,6 +4,8 @@ export interface CallerIdentity {
   readonly actor: string;
   readonly onBehalfOf: string | null;
   readonly sessionId: string | null;
+  /** The vault token of their browser, for the audit record. */
+  readonly userAgentToken?: string | null;
 }
 
 export interface BffRequest {

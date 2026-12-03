@@ -8,6 +8,8 @@ export interface Caller {
   readonly onBehalfOf: string | null;
   readonly sessionId: string;
   readonly correlationId: string;
+  /** The vault token of their browser, from the verified access token. */
+  readonly userAgentToken?: string | null;
 }
 
 /** What the action touches, for a permission held only within a scope (DM-02 §08). */

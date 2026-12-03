@@ -21,6 +21,8 @@ FROM node:26.13.1-trixie-slim@sha256:abe7e5a82b61a8ef67b315b85497c9e65173387ccf2
 ENV NODE_ENV=production
 WORKDIR /app/hosts/seed
 COPY --from=build --chown=root:root /app /app
+# The development secret store's folder (decision 0023), mounted over by Compose.
+RUN install -d -o node -g node /var/lib/kalakar/secrets
 # Not root: the program writes nothing to its own image.
 USER node
 EXPOSE 3000

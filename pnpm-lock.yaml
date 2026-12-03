@@ -245,9 +245,15 @@ importers:
       '@kalakar/privacy':
         specifier: workspace:*
         version: link:../../packages/privacy
+      '@kalakar/svc-audit':
+        specifier: workspace:*
+        version: link:../../services/audit
       '@kalakar/svc-gateway':
         specifier: workspace:*
         version: link:../../services/gateway
+      '@kalakar/svc-identity':
+        specifier: workspace:*
+        version: link:../../services/identity
       '@kalakar/svc-privacy-vault':
         specifier: workspace:*
         version: link:../../services/privacy-vault
@@ -270,6 +276,9 @@ importers:
       '@aws-sdk/client-s3':
         specifier: 3.1183.0
         version: 3.1183.0
+      '@kalakar/permissions':
+        specifier: workspace:*
+        version: link:../../packages/permissions
       '@kalakar/testing':
         specifier: workspace:*
         version: link:../../packages/testing
@@ -444,6 +453,34 @@ importers:
         specifier: 8.23.1
         version: 8.23.1
 
+  services/audit:
+    dependencies:
+      '@kalakar/contracts':
+        specifier: workspace:*
+        version: link:../../packages/contracts
+      '@kalakar/db':
+        specifier: workspace:*
+        version: link:../../packages/db
+      '@kalakar/events':
+        specifier: workspace:*
+        version: link:../../packages/events
+      '@kalakar/ids':
+        specifier: workspace:*
+        version: link:../../packages/ids
+      '@kalakar/outbox':
+        specifier: workspace:*
+        version: link:../../packages/outbox
+      '@kalakar/permissions':
+        specifier: workspace:*
+        version: link:../../packages/permissions
+    devDependencies:
+      '@kalakar/audit':
+        specifier: workspace:*
+        version: link:../../packages/audit
+      '@kalakar/testing':
+        specifier: workspace:*
+        version: link:../../packages/testing
+
   services/gateway:
     dependencies:
       '@kalakar/contracts':
@@ -480,6 +517,43 @@ importers:
       supertest:
         specifier: 7.3.2
         version: 7.3.2(supports-color@8.1.1)
+
+  services/identity:
+    dependencies:
+      '@aws-sdk/client-secrets-manager':
+        specifier: 3.1183.0
+        version: 3.1183.0
+      '@kalakar/audit':
+        specifier: workspace:*
+        version: link:../../packages/audit
+      '@kalakar/contracts':
+        specifier: workspace:*
+        version: link:../../packages/contracts
+      '@kalakar/db':
+        specifier: workspace:*
+        version: link:../../packages/db
+      '@kalakar/events':
+        specifier: workspace:*
+        version: link:../../packages/events
+      '@kalakar/ids':
+        specifier: workspace:*
+        version: link:../../packages/ids
+      '@kalakar/outbox':
+        specifier: workspace:*
+        version: link:../../packages/outbox
+      '@kalakar/permissions':
+        specifier: workspace:*
+        version: link:../../packages/permissions
+      '@kalakar/privacy':
+        specifier: workspace:*
+        version: link:../../packages/privacy
+      jose:
+        specifier: 6.2.19
+        version: 6.2.19
+    devDependencies:
+      '@kalakar/testing':
+        specifier: workspace:*
+        version: link:../../packages/testing
 
   services/privacy-vault:
     dependencies:
@@ -527,6 +601,10 @@ packages:
 
   '@aws-sdk/client-s3@3.1183.0':
     resolution: {integrity: sha512-xKt74HAAMmqsQxLZVkQTwH55+ctLWsrpoKp05SPM2ZEBK5s3splXrUUQlwBpM+KMlxk1JktPdMy3e4N2rGz49A==}
+    engines: {node: '>=20.0.0'}
+
+  '@aws-sdk/client-secrets-manager@3.1183.0':
+    resolution: {integrity: sha512-NXbfMQ9IKTWdzvLe2QIO5UiSn8kMy/8ItAu12IiBrrQucw4jQhS3VBGnYqahgfN0YUtFUcZ3cDBK4mXecGAIIA==}
     engines: {node: '>=20.0.0'}
 
   '@aws-sdk/core@3.981.2':
@@ -2466,6 +2544,9 @@ packages:
       node-notifier:
         optional: true
 
+  jose@6.2.19:
+    resolution: {integrity: sha512-NnThKzdK4dJTUQOBoMB0bF3Xmw4EtbFTo4xzeLaoBwcuOdBVDQcKB3/86DUTWjVMXkZOdaqZVo2OU6DllhS+9Q==}
+
   js-tokens@4.0.0:
     resolution: {integrity: sha512-RdJUflcE3cUzKiMqQgsCu06FPu9UdIJO0beYbPhHN4k6apgJtifcoCtT9bcxOpYBtpD2kCM6Sbzg4CausW/PKQ==}
 
@@ -3575,6 +3656,17 @@ snapshots:
       '@aws-sdk/credential-provider-node': 3.972.100
       '@aws-sdk/middleware-sdk-s3': 3.972.92
       '@aws-sdk/signature-v4-multi-region': 3.996.52
+      '@aws-sdk/types': 3.975.1
+      '@smithy/core': 3.41.1
+      '@smithy/fetch-http-handler': 5.8.1
+      '@smithy/node-http-handler': 4.14.2
+      '@smithy/types': 4.20.0
+      tslib: 2.9.1
+
+  '@aws-sdk/client-secrets-manager@3.1183.0':
+    dependencies:
+      '@aws-sdk/core': 3.981.2
+      '@aws-sdk/credential-provider-node': 3.972.100
       '@aws-sdk/types': 3.975.1
       '@smithy/core': 3.41.1
       '@smithy/fetch-http-handler': 5.8.1
@@ -5958,6 +6050,8 @@ snapshots:
       - esbuild-register
       - supports-color
       - ts-node
+
+  jose@6.2.19: {}
 
   js-tokens@4.0.0: {}
 

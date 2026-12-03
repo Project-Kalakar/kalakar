@@ -40,6 +40,10 @@ export class ContractRegistry implements ContractResolver {
     this.#bound.set(token.name, implementation);
   }
 
+  /** The implementation, or undefined if no loaded module provides it. */
+  find = <T>(token: ContractToken<T>): T | undefined =>
+    this.#bound.get(token.name) as T | undefined;
+
   resolve = <T>(token: ContractToken<T>): T => {
     if (!this.#bound.has(token.name)) throw new ContractError(token.name, 'not bound');
     return this.#bound.get(token.name) as T;

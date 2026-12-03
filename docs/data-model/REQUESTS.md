@@ -21,6 +21,11 @@ needed by.
 | R-0008 | 3 Dec 2026 | DM-01 1.2 | Tell the suppression pepper from the search pepper | Stage 2, with SVC-15 | Open |
 | R-0009 | 3 Dec 2026 | DM-01 1.2 | How a message sent by the system may read its address | Stage 2, before any message | Open |
 | R-0010 | 3 Dec 2026 | DM-01 1.2 | A tombstone for a key destroyed by a clock; one request for a person's several principals | Before any marketing consent (stage 3) | Open |
+| R-0011 | 3 Dec 2026 | DM-02 1.2 | `user_agent_token` on the session | DM-02's next revision | Open |
+| R-0012 | 3 Dec 2026 | DM-01 1.2, DM-02 1.2 | An address for a sign-in tried against no account | DM-02's next revision | Open |
+| R-0013 | 3 Dec 2026 | DM-02 1.2 | An invitation's search code must be clearable | DM-02's next revision | Open |
+| R-0014 | 3 Dec 2026 | DM-02 1.2 | A mark that an approval has been used | DM-02's next revision | Open |
+| R-0015 | 3 Dec 2026 | DM-05 1.2 | The user reference on `ArtisanVerified` | 1.30 | Open |
 
 ---
 
@@ -406,3 +411,88 @@ is destroyed on a clock. Lodging a request names the person's other principals, 
 request.
 
 **Needed by.** Before any buyer's marketing consent is recorded (stage 3). **Status:** open.
+
+---
+
+## R-0011 · DM-02: the browser's vault token has no column on the session
+
+- **Raised:** 3 December 2026, task 1.13. **Data models:** DM-02 v1.2 (`session`, T-02.05), DM-17 v1.2 §09.
+
+**What is missing.** DM-17 §09 has SVC-01 mint two vault tokens per session, the address and the user
+agent, which every service copies into its audit records (`audit_record.user_agent_token`). DM-02's
+`session` has `ip_token` and `user_agent_hash`, and no `user_agent_token`.
+
+**Asked for.** `user_agent_token` on `session`, in the token form.
+
+**Meanwhile.** The token is carried in the access token (a claim), and minted again at each refresh: the
+vault gives the same token for the same value. It is a random string that only the vault can open.
+
+**Status:** open.
+
+---
+
+## R-0012 · DM-01, DM-02: a sign-in tried against no account has nowhere to keep its address
+
+- **Raised:** 3 December 2026, task 1.16. **Data models:** DM-01 v1.2 (`token_mapping.principal_id` NOT
+  NULL), DM-02 v1.2 §12.
+
+**What is wrong.** DM-02 §12 says an attacker's spray "shows up as a rising failure count from one IP
+token". A vault token belongs to a principal, and a try against an address with no account has none.
+
+**Asked for.** A ruling: a principal kind for an unknown caller (with its own short clock), or the text
+of §12 changed.
+
+**Meanwhile.** `auth_event.ip_token` is null for a try at no account; for a known account the token is
+minted under that account. The count of `AUTH.UNKNOWN_ACCOUNT` rows still shows a spray, not its source.
+The gateway's rate limits (checklist 4.05) see the address itself.
+
+**Status:** open.
+
+---
+
+## R-0013 · DM-02: an invitation's search code cannot be cleared
+
+- **Raised:** 3 December 2026, task 1.17. **Data model:** DM-02 v1.2, `invitation.email_bidx_v1 NOT NULL`.
+
+**What is wrong.** DM-01 §11 has every service null its own blind index columns on `ErasureCompleted`.
+`invitation.email_bidx_v1` is NOT NULL.
+
+**Asked for.** Nullable, with a rule that a `pending` invitation has one.
+
+**Meanwhile.** On an erasure the code is overwritten with 32 random bytes, which match nothing.
+
+**Status:** open.
+
+---
+
+## R-0014 · DM-02: an approved request has no mark that it has been used
+
+- **Raised:** 3 December 2026, task 1.15. **Data model:** DM-02 v1.2, `dual_control_request` (T-02.17).
+
+**What is missing.** An approval authorises one action. The states are `pending`, `approved`, `rejected`
+and `expired`; nothing records that an approved request has been spent, and moving it to another state
+would clear `decided_at` (`dual_control_request_decided_pair`).
+
+**Asked for.** `used_at`, set once, only when approved.
+
+**Meanwhile.** `state_reason_code = 'ACCESS.USED'` on the approved row, set by one conditional update
+when the permit is given (tested under a race), and audited.
+
+**Status:** open.
+
+---
+
+## R-0015 · DM-05: `ArtisanVerified` does not name the account to give the role to
+
+- **Raised:** 3 December 2026, task 1.17. **Data models:** DM-05 v1.2 §11, DM-02 v1.2 §13.
+
+**What is missing.** DM-02 consumes `ArtisanVerified` and grants ARTISAN to the artisan's account. The
+payload is "artisan reference, cluster, primary craft"; the account is `applicant.user_ref` in SVC-02,
+which is null for an artisan onboarded in the field.
+
+**Asked for.** The user reference in the payload, null when there is no account.
+
+**Meanwhile.** The consumer is wired with SVC-02 (1.25, 1.30): plan §B6 wires a consumption once both
+sides are built.
+
+**Needed by.** 1.30. **Status:** open.

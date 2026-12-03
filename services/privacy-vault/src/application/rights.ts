@@ -169,8 +169,8 @@ export async function approve(
     );
     await auditRequest(tx, authority, requestRef, 'approved', {
       kind: 'update',
-      before: { approved_by: null },
-      after: { approved_by: authority.context.actor },
+      before: { approved_by_id: null },
+      after: { approved_by_id: authority.context.actor },
     });
   });
 }

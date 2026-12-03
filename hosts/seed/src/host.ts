@@ -1,4 +1,10 @@
-import type { HealthCheck, Job, KalakarModule } from '@kalakar/contracts';
+import {
+  ACCESS_TOKENS,
+  type ContractResolver,
+  type HealthCheck,
+  type Job,
+  type KalakarModule,
+} from '@kalakar/contracts';
 import { createPool, type Pool } from '@kalakar/db';
 import {
   Relay,
@@ -105,12 +111,21 @@ export class Host {
   /** What the gateway routes to. */
   gateway(): GatewayOptions {
     const { log } = this.#options;
+    const verifier = this.#loaded?.contracts.find(ACCESS_TOKENS);
     return {
+      // Without SVC-01 every token is refused.
+      ...(verifier === undefined ? {} : { verifier }),
       bffs: this.#loaded?.modules.flatMap((m) => m.running.bffs ?? []) ?? [],
       onError: (bff, correlationId, error) => {
         log('error', 'bff.failed', { bff, correlationId, ...errorFields(error) });
       },
     };
+  }
+
+  /** The contracts of the loaded modules, for a command run by hand. */
+  contracts(): ContractResolver {
+    if (this.#loaded === undefined) throw new Error('the host is not loaded');
+    return { resolve: this.#loaded.contracts.resolve };
   }
 
   health(): HealthCheck[] {
