@@ -1384,6 +1384,76 @@ describe('a second person', () => {
   });
 });
 
+describe('what the console lists', () => {
+  it('is the caller’s own invitations and requests, and nobody else’s', async () => {
+    const founder = await join('FOUNDER', await enter(boss));
+    const mine = await staff.invite(await enter(boss), {
+      email: Personal.of('listed@example.test'),
+      roleName: 'ADMIN',
+    });
+    const ids = async (who: Person) =>
+      (await staff.pendingInvitations(await enter(who))).map(({ invitationId }) => invitationId);
+    expect(await ids(boss)).toContain(mine.invitationId);
+    expect(await ids(founder)).toEqual([]);
+    const subject = await join('ADMIN', await enter(boss));
+    const { requestId } = await staff.requestApproval(await elevated(boss), {
+      permission: 'system.super_admin.grant',
+      subjectRef: subject.userRef,
+      justification: 'a synthetic reason for approval',
+    });
+    const asked = async (who: Person) =>
+      (await staff.ownApprovals(await enter(who))).map((request) => request.requestId);
+    expect(await asked(boss)).toContain(requestId);
+    expect(await asked(founder)).toEqual([]);
+    expect(await refusedAs(staff.pendingInvitations(await enter(subject)))).toMatchObject({
+      kind: 'deny',
+    });
+  });
+
+  it('offers no role beyond the caller’s own authority, and none to those who may not look', async () => {
+    const founder = await join('FOUNDER', await enter(boss));
+    const plain = await join('ADMIN', await enter(boss));
+    const offered = async (who: Person) =>
+      Object.fromEntries(
+        (await staff.listRoles(await enter(who))).map((role) => [
+          role.name,
+          [role.invitable, role.assignable],
+        ]),
+      );
+    expect(await offered(boss)).toMatchObject({
+      SUPER_ADMIN: [false, true],
+      FOUNDER: [true, true],
+      ADMIN: [true, true],
+      SYS_ERASURE_APPLIER: [false, false],
+    });
+    expect(await offered(founder)).toMatchObject({
+      SUPER_ADMIN: [false, false],
+      ADMIN: [true, true],
+    });
+    expect(await refusedAs(staff.listRoles(await enter(plain)))).toMatchObject({ kind: 'deny' });
+  });
+});
+
+describe('an account that is not staff’s', () => {
+  it('has no console session, and no name to show', async () => {
+    const other = await join('ADMIN', await enter(boss));
+    const caller = await enter(other);
+    await sql(`UPDATE app.user_account SET user_kind = 'buyer' WHERE user_id = $1`, [other.userId]);
+    try {
+      await expect(staff.consoleSession(caller)).rejects.toMatchObject({
+        code: 'AUTH.SESSION_OVER',
+      });
+      await expect(staff.staffName(await elevated(boss), other.userRef)).rejects.toMatchObject({
+        code: 'USER.UNKNOWN',
+      });
+    } finally {
+      await sql(`UPDATE app.user_account SET user_kind = 'staff' WHERE user_id = $1`, [
+        other.userId,
+      ]);
+    }
+  });
+});
+
 describe('the console session', () => {
   it('says who may decide two-person requests, whichever permission makes them one', async () => {
     const plain = await join('ADMIN', await enter(boss));

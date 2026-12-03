@@ -1,6 +1,15 @@
 import { describe, expect, it } from '@jest/globals';
-import { ContractRegistry, PRIVACY_DESK, type BffRequest } from '@kalakar/contracts';
-import type { PrivacyDesk } from '@kalakar/privacy';
+import {
+  ContractRegistry,
+  MEDIA_DESK,
+  PRIVACY_DESK,
+  STAFF,
+  type BffRequest,
+  type BrowserRequest,
+  type MediaContract,
+  type StaffContract,
+} from '@kalakar/contracts';
+import { Personal, type PrivacyDesk } from '@kalakar/privacy';
 import {
   ADMIN_ACCESS_COOKIE,
   ADMIN_REFRESH_COOKIE,
@@ -42,6 +51,216 @@ const signedIn = (path: string, body: unknown, method = 'POST'): BffRequest => (
     ip: null,
     userAgent: null,
   },
+});
+
+describe('where a request comes from', () => {
+  const ask = (browser: Partial<BrowserRequest>, over: Partial<BffRequest> = {}) => {
+    const request = signedIn('/auth/refresh', null);
+    if (request.browser === undefined) throw new Error('Expected a browser');
+    return bff.handle({ ...request, browser: { ...request.browser, ...browser }, ...over });
+  };
+  const ORIGIN_REFUSED = { status: 403, body: { code: 'ADMIN.ORIGIN_REFUSED' } };
+
+  it('must be the console itself, by every sign of it', async () => {
+    // Each alone is enough to be refused, the others being right.
+    await expect(ask({ adminRequest: false })).resolves.toMatchObject(ORIGIN_REFUSED);
+    for (const fetchSite of ['cross-site', 'same-site', 'none']) {
+      await expect(ask({ fetchSite })).resolves.toMatchObject(ORIGIN_REFUSED);
+      await expect(ask({ fetchSite, origin: undefined })).resolves.toMatchObject(ORIGIN_REFUSED);
+    }
+    for (const origin of [
+      'http://localhost:4319',
+      'null',
+      'http://localhost:4318/x',
+      'not a url',
+    ]) {
+      await expect(ask({ origin })).resolves.toMatchObject(ORIGIN_REFUSED);
+    }
+    await expect(ask({})).resolves.toMatchObject({ status: 401 }); // only the cookie is missing
+  });
+
+  it('must be a member of staff, with a session of their own', async () => {
+    const STAFF_REQUIRED = { status: 403, body: { code: 'ADMIN.STAFF_REQUIRED' } };
+    const caller = { actor: person.displayId, onBehalfOf: null, sessionId: person.id };
+    for (const path of ['/staff/suspend', '/auth/sign-out', '/media/uploads/open']) {
+      for (const accountKind of ['buyer', 'artisan', 'corporate_contact', undefined] as const) {
+        await expect(
+          bff.handle({
+            ...signedIn(path, {}),
+            caller: accountKind === undefined ? caller : { ...caller, accountKind },
+          }),
+        ).resolves.toMatchObject(STAFF_REQUIRED);
+      }
+      await expect(
+        bff.handle({
+          ...signedIn(path, {}),
+          caller: { ...caller, accountKind: 'staff', sessionId: null },
+        }),
+      ).resolves.toMatchObject(STAFF_REQUIRED);
+      await expect(bff.handle({ ...signedIn(path, {}), caller: null })).resolves.toMatchObject(
+        STAFF_REQUIRED,
+      );
+    }
+  });
+});
+
+describe('a refused refresh', () => {
+  const over = Object.assign(new Error('AUTH.SESSION_OVER'), { code: 'AUTH.SESSION_OVER' });
+  const refreshWith = (cookie: string | undefined) => {
+    const contracts = new ContractRegistry();
+    const staff: Pick<StaffContract, 'refresh'> = { refresh: () => Promise.reject(over) };
+    contracts.bind(STAFF, staff as StaffContract);
+    const request = signedIn('/auth/refresh', null);
+    if (request.browser === undefined) throw new Error('Expected a browser');
+    return adminBff(contracts).handle({ ...request, browser: { ...request.browser, cookie } });
+  };
+
+  it.each([
+    undefined,
+    ADMIN_REFRESH_COOKIE + '=short',
+    ADMIN_REFRESH_COOKIE + '=' + 'a'.repeat(43),
+  ])('takes both cookies away: %s', async (cookie) => {
+    const response = await refreshWith(cookie);
+    expect(response.status).toBe(401);
+    expect(response.headers).toEqual(clearSession({ status: 401 }).headers);
+  });
+});
+
+describe('each route', () => {
+  const user = person.displayId;
+  const uuid = person.id;
+  const instant = new Date('2026-12-04T10:00:00Z');
+  const reasonCode = 'STAFF.SYNTHETIC';
+  const calls: { method: string; input: unknown }[] = [];
+  /** A service that answers `answer` to everything, and remembers what it was asked. */
+  const recorder = (answers: Readonly<Record<string, unknown>>) =>
+    new Proxy(
+      {},
+      {
+        get: (_target, method: string) => (_caller: unknown, input: unknown) => {
+          calls.push({ method, input });
+          return Promise.resolve(answers[method]);
+        },
+      },
+    );
+  const contracts = new ContractRegistry();
+  contracts.bind(
+    STAFF,
+    recorder({
+      invite: { invitationId: uuid, expiresAt: instant, token: 'a'.repeat(43) },
+      requestApproval: { requestId: uuid, expiresAt: instant },
+      staffName: Personal.of('Synthetic Name'),
+      invitationEmail: null,
+    }) as StaffContract,
+  );
+  contracts.bind(
+    PRIVACY_DESK,
+    recorder({
+      lodge: { requestRef: mint('dsar').displayId, alsoHeldAs: [] },
+    }) as unknown as PrivacyDesk,
+  );
+  const ticket = {
+    uploadId: uuid,
+    assetRef: mint('asset').displayId,
+    state: 'open',
+    ruleVersion: 1,
+    expiresAt: instant.toISOString(),
+  };
+  contracts.bind(
+    MEDIA_DESK,
+    recorder({ openUpload: { ...ticket, upload: null }, confirmUpload: ticket }) as MediaContract,
+  );
+  const desk = adminBff(contracts);
+  const requestRef = mint('dsar').displayId;
+
+  it.each<[string, object, string, unknown]>([
+    ['/staff/suspend', { userRef: user, reasonCode }, 'suspend', { userRef: user, reasonCode }],
+    ['/staff/reinstate', { userRef: user }, 'reinstate', user],
+    [
+      '/roles/grant',
+      { userRef: user, roleName: 'ADMIN' },
+      'grantRole',
+      { userRef: user, roleName: 'ADMIN' },
+    ],
+    [
+      '/roles/grant',
+      { userRef: user, roleName: 'SUPER_ADMIN', approvalId: uuid },
+      'grantRole',
+      { userRef: user, roleName: 'SUPER_ADMIN', approvalId: uuid },
+    ],
+    [
+      '/roles/revoke',
+      { userRef: user, roleName: 'ADMIN', reasonCode },
+      'revokeRole',
+      { userRef: user, roleName: 'ADMIN', reasonCode },
+    ],
+    ['/invitations/revoke', { invitationId: uuid }, 'revokeInvitation', uuid],
+    ['/invitations/email', { invitationId: uuid }, 'invitationEmail', uuid],
+    ['/staff/name', { userRef: user }, 'staffName', user],
+    [
+      '/approvals/decide',
+      { requestId: uuid, decision: 'approved' },
+      'decideApproval',
+      { requestId: uuid, decision: 'approved' },
+    ],
+    [
+      '/approvals/decide',
+      { requestId: uuid, decision: 'rejected', reasonCode },
+      'decideApproval',
+      { requestId: uuid, decision: 'rejected', reasonCode },
+    ],
+    [
+      '/approvals/super-admin',
+      { userRef: user, justification: 'A synthetic reason' },
+      'requestApproval',
+      {
+        subjectRef: user,
+        justification: 'A synthetic reason',
+        permission: 'system.super_admin.grant',
+      },
+    ],
+    ['/rights/action', { action: 'scope', requestRef }, 'assessScope', requestRef],
+    ['/rights/action', { action: 'approve', requestRef }, 'approve', requestRef],
+    ['/rights/action', { action: 'execute', requestRef }, 'execute', requestRef],
+    ['/rights/action', { action: 'complete', requestRef }, 'complete', requestRef],
+    [
+      '/rights/action',
+      { action: 'close', requestRef, outcome: 'withdrawn', reasonCode },
+      'close',
+      { requestRef, outcome: 'withdrawn', reasonCode },
+    ],
+    ['/media/uploads/confirm', { uploadId: uuid }, 'confirmUpload', uuid],
+  ])('%s %j asks for exactly that', async (path, body, method, input) => {
+    calls.length = 0;
+    const response = await desk.handle(signedIn(path, body));
+    expect([200, 204]).toContain(response.status);
+    expect(calls).toEqual([{ method, input }]);
+  });
+
+  it('refuses a body that is not what it takes, before anything is asked', async () => {
+    calls.length = 0;
+    for (const [path, body] of [
+      ['/staff/suspend', { userRef: user, reasonCode, also: 'this' }],
+      ['/staff/suspend', { userRef: 'user_x', reasonCode }],
+      ['/approvals/decide', { requestId: uuid, decision: 'maybe' }],
+      ['/roles/grant', null],
+    ] as const) {
+      await expect(desk.handle(signedIn(path, body))).resolves.toMatchObject({
+        status: 400,
+        body: { code: 'ADMIN.BAD_INPUT' },
+      });
+    }
+    expect(calls).toEqual([]);
+  });
+
+  it('shows a name or an address only as the one thing asked for', async () => {
+    expect((await desk.handle(signedIn('/staff/name', { userRef: user }))).body).toEqual({
+      fullName: 'Synthetic Name',
+    });
+    expect(
+      (await desk.handle(signedIn('/invitations/email', { invitationId: uuid }))).body,
+    ).toEqual({ email: null });
+  });
 });
 
 describe('what a service refuses', () => {

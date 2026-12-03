@@ -86,6 +86,12 @@ describe('admin over the seed host and real schemas', () => {
     expect((await session('')).status).toBe(401);
     expect((await session(access)).status).toBe(200);
     expect((await session(access + '; ' + access)).status).toBe(401);
+    // The console's own cookie, and nothing else, is a session here.
+    const bearer = 'Bearer ' + access.slice(access.indexOf('=') + 1);
+    expect(
+      (await fetch(app.origin + '/api/admin/session', { headers: { authorization: bearer } }))
+        .status,
+    ).toBe(401);
 
     const staff = await fetch(app.origin + '/api/admin/staff', { headers: { cookie: access } });
     expect(staff.status).toBe(200);
