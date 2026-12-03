@@ -17,6 +17,7 @@ needed by.
 | R-0004 | 28 Nov 2026 | DM-12 1.2 (also DM-11, DM-14) | `t.gate_shape()` must sort its result; `ORDER BY 1` sorts by a constant | DM-12's next revision; before any move to PostgreSQL 17 | Open |
 | R-0005 | 28 Nov 2026 | DM-18 1.2 | T15's fixture is dated 2026-12-01: the suite fails from 1 December 2026 | Done | **Closed 3 Dec 2026** (decision 0020) |
 | R-0006 | 3 Dec 2026 | DM-15 1.1 → 1.2 (checks in DM-06, DM-07) | Video: kind, usages, gates, renditions, metadata removal, review codes | Stage 1 item 12; live by stage 4 | Open |
+| R-0007 | 3 Dec 2026 | DM-01 1.2 | Name the search-code (blind index) operation in §02 | DM-01's next revision | Open |
 
 ---
 
@@ -307,5 +308,24 @@ limit:
 schema is edited here.
 
 **Needed by.** Stage 1 item 12; live by stage 4 (plan §B15).
+
+**Status:** open.
+
+---
+
+## R-0007 · DM-01: name the search-code operation
+
+- **Raised:** 3 December 2026, task 1.06. The founder's approval to build it: decision 0022.
+- **Data model:** DM-01 Privacy Vault v1.2. Text only; no table changes.
+
+**What is missing.** DM-01 §02 fixes five operations and "nothing else crosses the boundary". DM-00 §14
+and DM-02 §01 both say buyers sign in by email and artisans by phone, found through the blind index,
+and that only SVC-20 computes one. None of the five gives the code of a typed value without storing it
+under a principal: `tokenise` needs a principal, and at sign-in the value may belong to nobody.
+
+**Asked for.** At DM-01's next revision, a sixth operation in §02: the blind index of a value, for
+SVC-01 and the classes `email` and `phone` only, which stores nothing and returns 32 bytes.
+
+**Meanwhile.** Built as decision 0022 says.
 
 **Status:** open.

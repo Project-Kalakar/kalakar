@@ -15,7 +15,7 @@ import {
   nextDaily,
 } from '../../src/ist.js';
 import { loadModules } from '../../src/loader.js';
-import { errorFields } from '../../src/log.js';
+import { errorFields, logLine } from '../../src/log.js';
 import { monthRunDue, targetMonth } from '../../src/partitions.js';
 import { Scheduler } from '../../src/scheduler.js';
 
@@ -354,5 +354,24 @@ describe('logging', () => {
     const odd = Object.assign(new Error('x'), { code: 'a secret' });
     expect(errorFields(odd)).toEqual({ error: 'Error' });
     expect(errorFields('secret')).toEqual({ error: 'unknown' });
+  });
+
+  it('runs the redactor on every line', () => {
+    const line = logLine(
+      'info',
+      'module.note',
+      { note: 'from someone@example.test', email: 'x', rows: 3, host: '127.0.0.1', port: 3000 },
+      at('2026-12-03T10:00:00Z'),
+    );
+    expect(JSON.parse(line)).toEqual({
+      at: '2026-12-03T10:00:00.000Z',
+      level: 'info',
+      event: 'module.note',
+      note: 'from [redacted]',
+      email: '[redacted]',
+      rows: 3,
+      host: '[redacted]',
+      port: 3000,
+    });
   });
 });

@@ -242,6 +242,9 @@ importers:
       '@kalakar/outbox':
         specifier: workspace:*
         version: link:../../packages/outbox
+      '@kalakar/privacy':
+        specifier: workspace:*
+        version: link:../../packages/privacy
       '@kalakar/svc-gateway':
         specifier: workspace:*
         version: link:../../services/gateway
@@ -310,6 +313,9 @@ importers:
       '@kalakar/outbox':
         specifier: workspace:*
         version: link:../outbox
+      '@kalakar/privacy':
+        specifier: workspace:*
+        version: link:../privacy
 
   packages/db:
     dependencies:
@@ -378,6 +384,15 @@ importers:
       '@kalakar/testing':
         specifier: workspace:*
         version: link:../testing
+
+  packages/privacy:
+    dependencies:
+      '@kalakar/events':
+        specifier: workspace:*
+        version: link:../events
+      '@kalakar/ids':
+        specifier: workspace:*
+        version: link:../ids
 
   packages/rules:
     dependencies:

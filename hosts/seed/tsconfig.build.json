@@ -22,6 +22,9 @@
     },
     {
       "path": "../../packages/outbox/tsconfig.build.json"
+    },
+    {
+      "path": "../../packages/privacy/tsconfig.build.json"
     }
   ]
 }

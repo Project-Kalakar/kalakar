@@ -23,3 +23,4 @@ export {
   type ContractResolver,
   type ContractToken,
 } from './registry.js';
+export { VAULT } from './vault.js';

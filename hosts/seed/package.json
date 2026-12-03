@@ -22,6 +22,7 @@
     "@kalakar/events": "workspace:*",
     "@kalakar/ids": "workspace:*",
     "@kalakar/outbox": "workspace:*",
+    "@kalakar/privacy": "workspace:*",
     "@kalakar/svc-gateway": "workspace:*",
     "@nestjs/common": "12.6.3",
     "@nestjs/core": "12.6.3",
