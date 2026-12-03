@@ -8,6 +8,11 @@
       "kalakar-source": "./src/index.ts",
       "types": "./dist/index.d.ts",
       "default": "./dist/index.js"
+    },
+    "./admin": {
+      "kalakar-source": "./src/admin.ts",
+      "types": "./dist/admin.d.ts",
+      "default": "./dist/admin.js"
     }
   },
   "scripts": {
@@ -20,6 +25,7 @@
     "@kalakar/events": "workspace:*",
     "@kalakar/outbox": "workspace:*",
     "@kalakar/permissions": "workspace:*",
-    "@kalakar/privacy": "workspace:*"
+    "@kalakar/privacy": "workspace:*",
+    "zod": "4.6.7"
   }
 }

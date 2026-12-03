@@ -9,7 +9,9 @@ export {
   type PageRequest,
 } from './audit.js';
 export {
+  cookieValue,
   refuseEveryToken,
+  type BrowserRequest,
   type AccessTokenVerifier,
   type Bff,
   type BffRequest,
@@ -22,6 +24,7 @@ export {
   STAFF,
   type ApprovalRequest,
   type ClientInfo,
+  type ConsoleSession,
   type Enrolment,
   type StaffContract,
   type StaffMember,

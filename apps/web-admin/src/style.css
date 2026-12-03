@@ -1,0 +1,40 @@
+@import 'tailwindcss';
+@source '../../../packages/ui/src';
+
+:root {
+  font-family: Inter, 'Segoe UI', system-ui, sans-serif;
+  color: #222e28;
+  background: #f5f5f0;
+  font-synthesis: none;
+}
+
+body {
+  min-width: 320px;
+}
+
+:where(input:not([type='checkbox']), select, textarea) {
+  width: 100%;
+  min-height: 2.55rem;
+  border: 1px solid #cdd5cc;
+  border-radius: 0.375rem;
+  background: white;
+  color: inherit;
+  padding: 0.48rem 0.65rem;
+  font-size: 0.9rem;
+}
+
+:where(a, input, select, textarea, button):focus-visible {
+  outline: 2px solid #52754f;
+  outline-offset: 2px;
+}
+
+:where(input[type='checkbox']) {
+  accent-color: #263e33;
+}
+
+.auth-panel {
+  border: 1px solid #dce1d8;
+  border-radius: 0.75rem;
+  background: #fff;
+  box-shadow: 0 4px 24px rgb(37 52 42 / 5%);
+}

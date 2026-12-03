@@ -34,6 +34,9 @@
     },
     {
       "path": "../../services/audit/tsconfig.build.json"
+    },
+    {
+      "path": "../../services/bff-admin/tsconfig.build.json"
     }
   ]
 }

@@ -1,5 +1,7 @@
 import {
+  cookieValue,
   refuseEveryToken,
+  type BrowserRequest,
   type AccessTokenVerifier,
   type Bff,
   type BffResponse,
@@ -14,6 +16,7 @@ export interface GatewayRequest {
   readonly query: Readonly<Record<string, string | readonly string[]>>;
   readonly body: unknown;
   readonly authorization: string | undefined;
+  readonly browser?: BrowserRequest;
   readonly correlationId: string | undefined;
 }
 
@@ -64,16 +67,35 @@ export class Gateway {
     // checked for being public is what is handled.
     if (/(^|\/)\.\.?(\/|$)|\/\/|%2f|%5c|\\/i.test(path)) return problem(400, 'bad path');
 
-    const caller = await this.#caller(request.authorization);
-    // A bad token is refused everywhere, so a client learns at once that it has expired.
-    if (caller === 'refused')
-      return problem(401, 'invalid token', { 'www-authenticate': 'Bearer' });
     try {
-      if (caller === null && !bff.isPublic(request.method, path)) {
+      const publicRoute = bff.isPublic(request.method, path);
+      const cookie =
+        bff.accessCookie === undefined || publicRoute
+          ? undefined
+          : cookieValue(request.browser?.cookie, bff.accessCookie);
+      const authorization =
+        bff.accessCookie === undefined
+          ? request.authorization
+          : cookie === undefined
+            ? undefined
+            : 'Bearer ' + cookie;
+      const caller = await this.#caller(authorization);
+      // A bad token is refused everywhere, so a client learns at once that it has expired.
+      if (caller === 'refused')
+        return problem(401, 'invalid token', { 'www-authenticate': 'Bearer' });
+      if (caller === null && !publicRoute) {
         return problem(401, 'authentication required', { 'www-authenticate': 'Bearer' });
       }
-      const { method, query, body } = request;
-      return await bff.handle({ method, path, query, body, caller, correlationId });
+      const { method, query, body, browser } = request;
+      return await bff.handle({
+        method,
+        path,
+        query,
+        body,
+        caller,
+        correlationId,
+        ...(browser === undefined ? {} : { browser }),
+      });
     } catch (error) {
       this.#onError(name, correlationId, error);
       return problem(500, 'internal error');

@@ -1,5 +1,5 @@
 import type { AccessTokenVerifier, StaffContract } from '@kalakar/contracts';
-import { authorise, guarded, type AccessContract } from '@kalakar/permissions';
+import { authorise, guarded, isPermission, type AccessContract } from '@kalakar/permissions';
 import {
   acceptInvitation,
   completeEnrolment,
@@ -10,8 +10,9 @@ import {
   suspend,
 } from './accounts.js';
 import { decideApproval, pendingApprovals, requestApproval } from './approvals.js';
+import { IdentityError } from '../domain/errors.js';
 import { nowOf, type IdentityDeps } from './deps.js';
-import { evaluate, liveSession } from './evaluate.js';
+import { evaluate, liveSession, permissionsOf } from './evaluate.js';
 import { grantRole, revokeRole } from './roles.js';
 import { changePassword, refresh, signIn, signOut, stepUp } from './sign-in.js';
 
@@ -24,6 +25,21 @@ export function staffContract(deps: IdentityDeps): StaffContract {
   const contract = accessContract(deps);
   const access = () => contract;
   return {
+    async consoleSession(caller) {
+      const session = await liveSession(deps, caller);
+      if (session === 'over' || session === 'not_active' || session.accountKind !== 'staff') {
+        throw new IdentityError('AUTH.SESSION_OVER');
+      }
+      const held = await permissionsOf(deps, session.userId);
+      const elevated = session.elevatedUntil;
+      return {
+        userRef: session.actor,
+        isSynthetic: session.isSynthetic,
+        elevatedUntil: elevated !== null && elevated > nowOf(deps) ? elevated : null,
+        sessionExpiresAt: session.expiresAt,
+        permissions: [...held].filter(isPermission).sort(),
+      };
+    },
     invite: guarded(access, 'system.user.invite', (authority, input) =>
       invite(deps, authority, input),
     ),
@@ -70,6 +86,7 @@ export function tokenVerifier(deps: IdentityDeps): AccessTokenVerifier {
         onBehalfOf: claims.onBehalfOf,
         sessionId: claims.sessionId,
         userAgentToken: claims.userAgentToken,
+        accountKind: session.accountKind,
       };
     },
   };

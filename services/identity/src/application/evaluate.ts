@@ -23,6 +23,8 @@ export interface LiveSession {
   readonly userAgentToken: string | null;
   readonly elevatedUntil: Date | null;
   readonly isSynthetic: boolean;
+  readonly accountKind: 'staff' | 'buyer' | 'artisan' | 'corporate_contact';
+  readonly expiresAt: Date;
 }
 
 /**
@@ -43,12 +45,13 @@ export async function liveSession(
     ip_token: string | null;
     on_behalf_ref: string | null;
     user_status: string;
+    user_kind: LiveSession['accountKind'];
     is_system_principal: boolean;
     is_synthetic: boolean;
   }>(
     `SELECT s.status, s.absolute_expiry, s.elevated_until, s.ip_token,
             b.display_id AS on_behalf_ref, u.status AS user_status, u.is_system_principal,
-            u.is_synthetic
+            u.is_synthetic, u.user_kind
        FROM app.session s
        JOIN app.user_account u USING (user_id)
        LEFT JOIN app.user_account b ON b.user_id = s.on_behalf_of
@@ -67,6 +70,8 @@ export async function liveSession(
     ipToken: row.ip_token,
     userAgentToken: caller.userAgentToken ?? null,
     elevatedUntil: row.elevated_until,
+    accountKind: row.user_kind,
+    expiresAt: row.absolute_expiry,
     isSynthetic: row.is_synthetic,
   };
 }

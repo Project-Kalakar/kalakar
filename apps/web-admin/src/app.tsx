@@ -1,0 +1,217 @@
+import { Button, Notice } from '@kalakar/ui';
+import { useEffect, useState } from 'react';
+import { call, errorMessage, expired, restoreSession, type Session } from './api.js';
+import { Activate, AuthenticatorCode, Enrol, SignIn, type Invitation } from './auth.js';
+import { useForm, value } from './forms.js';
+
+export function App({ invitation }: { readonly invitation: Invitation | null }) {
+  const [screen, setScreen] = useState(invitation === null ? 'loading' : 'invite');
+  const [session, setSession] = useState<Session>();
+  const [loadError, setLoadError] = useState<string>();
+  const [activated, setActivated] = useState(false);
+  useEffect(() => {
+    if (invitation !== null) return;
+    let gone = false;
+    void restoreSession()
+      .then((current) => {
+        if (!gone) setSession(current);
+      })
+      .catch((error: unknown) => {
+        if (!gone && !expired(error)) setLoadError(errorMessage(error));
+      })
+      .finally(() => {
+        if (!gone) setScreen('sign-in');
+      });
+    return () => {
+      gone = true;
+    };
+  }, [invitation]);
+
+  function signIn() {
+    window.history.replaceState(null, '', '/');
+    setScreen('sign-in');
+  }
+  function finishEnrolment() {
+    setActivated(true);
+    signIn();
+  }
+  if (session !== undefined) {
+    return (
+      <Console
+        session={session}
+        onSession={setSession}
+        onSignedOut={() => {
+          setSession(undefined);
+          setActivated(false);
+          signIn();
+        }}
+      />
+    );
+  }
+  if (screen === 'loading')
+    return (
+      <main className="p-6" aria-busy="true">
+        Opening console…
+      </main>
+    );
+  if (screen === 'invite' && invitation !== null) {
+    return <Enrol invite={invitation} onDone={finishEnrolment} onBack={signIn} />;
+  }
+  if (screen === 'first-admin') return <Activate first onDone={finishEnrolment} onBack={signIn} />;
+  return (
+    <>
+      {loadError !== undefined && (
+        <div className="mx-auto max-w-md px-5 pt-5">
+          <Notice error>{loadError}</Notice>
+        </div>
+      )}
+      <SignIn
+        activated={activated}
+        onSignedIn={(current) => {
+          setLoadError(undefined);
+          setSession(current);
+        }}
+        onSetUp={() => {
+          setScreen('first-admin');
+        }}
+      />
+    </>
+  );
+}
+
+function Console({
+  session,
+  onSession,
+  onSignedOut,
+}: {
+  readonly session: Session;
+  readonly onSession: (session: Session) => void;
+  readonly onSignedOut: () => void;
+}) {
+  const [verification, setVerification] = useState(false);
+  const [now, setNow] = useState(Date.now);
+  const [logoutError, setLogoutError] = useState<string>();
+  const [signingOut, setSigningOut] = useState(false);
+
+  useEffect(() => {
+    const timer = window.setInterval(() => {
+      setNow(Date.now());
+    }, 1000);
+    return () => {
+      window.clearInterval(timer);
+    };
+  }, []);
+
+  const elevated =
+    session.elevatedUntil !== null && Date.parse(session.elevatedUntil) > now
+      ? session.elevatedUntil
+      : null;
+
+  function signOut() {
+    setSigningOut(true);
+    setLogoutError(undefined);
+    void call('signOut', null)
+      .then(onSignedOut)
+      .catch((error: unknown) => {
+        if (expired(error)) onSignedOut();
+        else setLogoutError(errorMessage(error));
+      })
+      .finally(() => {
+        setSigningOut(false);
+      });
+  }
+
+  return (
+    <div className="min-h-screen">
+      <header className="flex flex-wrap items-center justify-between gap-3 border-b border-[#dce1d8] bg-white px-5 py-3 sm:px-9">
+        <div className="flex items-center gap-3">
+          <span
+            aria-hidden="true"
+            className="grid size-8 place-items-center rounded-md bg-[#263e33] font-serif text-xl text-white"
+          >
+            K
+          </span>
+          <span className="font-serif text-xl font-semibold">Kalakar</span>
+          <span className="border-l border-[#dce1d8] pl-3 text-sm">Admin</span>
+          {session.isSynthetic && (
+            <span className="rounded border border-[#dce1d8] bg-[#f4f6f2] px-2 py-0.5 text-xs">
+              Synthetic session
+            </span>
+          )}
+        </div>
+        <div className="flex items-center gap-2">
+          <Button
+            variant="secondary"
+            onClick={() => {
+              setVerification((current) => !current);
+            }}
+          >
+            Verify identity
+          </Button>
+          <Button variant="secondary" onClick={signOut} disabled={signingOut}>
+            Sign out
+          </Button>
+        </div>
+      </header>
+      <main className="mx-auto grid max-w-7xl gap-5 px-5 py-7 sm:px-9">
+        {logoutError !== undefined && <Notice error>{logoutError}</Notice>}
+        {elevated !== null && (
+          <Notice>
+            Identity verified until{' '}
+            {new Date(elevated).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}.
+          </Notice>
+        )}
+        {verification && (
+          <StepUp
+            onDone={(until) => {
+              onSession({ ...session, elevatedUntil: until });
+              setNow(Date.now());
+              setVerification(false);
+            }}
+            onCancel={() => {
+              setVerification(false);
+            }}
+          />
+        )}
+        <section aria-labelledby="admin-title">
+          <h1 id="admin-title" className="text-2xl font-semibold">
+            Admin console
+          </h1>
+          <p className="mt-2 break-all font-mono text-xs text-[#57665d]">{session.userRef}</p>
+        </section>
+      </main>
+    </div>
+  );
+}
+
+function StepUp({
+  onDone,
+  onCancel,
+}: {
+  readonly onDone: (until: string) => void;
+  readonly onCancel: () => void;
+}) {
+  const form = useForm(async (data) => {
+    const result = await call('stepUp', { code: value(data, 'code') });
+    onDone(result.elevatedUntil);
+  });
+  return (
+    <section className="auth-panel grid max-w-md gap-3 p-5" aria-labelledby="verify-heading">
+      <h2 id="verify-heading" className="font-semibold">
+        Verify with your authenticator
+      </h2>
+      {form.feedback !== undefined && <Notice error>{form.feedback}</Notice>}
+      <form onSubmit={form.submit} className="grid gap-4">
+        <AuthenticatorCode />
+        <div className="flex gap-2">
+          <Button type="submit" disabled={form.busy}>
+            Verify
+          </Button>
+          <Button variant="secondary" onClick={onCancel}>
+            Cancel
+          </Button>
+        </div>
+      </form>
+    </section>
+  );
+}

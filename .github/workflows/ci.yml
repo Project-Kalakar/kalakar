@@ -48,3 +48,7 @@ jobs:
       # Each package's own tests on throwaway servers (Testcontainers, plan §B2).
       - name: Integration tests
         run: pnpm test:integration
+      - name: Install Playwright Chromium
+        run: pnpm --filter @kalakar/host-seed exec playwright install --with-deps chromium
+      - name: Admin console journey
+        run: pnpm --filter @kalakar/host-seed test:journey

@@ -44,8 +44,17 @@ export interface ApprovalRequest {
   readonly expiresAt: Date;
 }
 
+export interface ConsoleSession {
+  readonly userRef: string;
+  readonly isSynthetic: boolean;
+  readonly elevatedUntil: Date | null;
+  readonly sessionExpiresAt: Date;
+  readonly permissions: readonly Permission[];
+}
+
 /** SVC-01 for the consoles: how staff come in, sign in and act (DM-02 §03 to §11). */
 export interface StaffContract {
+  readonly consoleSession: (caller: Caller) => Promise<ConsoleSession>;
   /** The invitation's link secret, returned once; it is sent to that address and nowhere else. */
   readonly invite: (
     caller: Caller,

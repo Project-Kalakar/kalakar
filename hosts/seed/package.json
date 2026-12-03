@@ -14,7 +14,8 @@
     "build": "tsc -b tsconfig.build.json",
     "typecheck": "tsc -p tsconfig.json",
     "test": "node --experimental-vm-modules ../../node_modules/jest/bin/jest.js tests/unit",
-    "test:integration": "node --experimental-vm-modules ../../node_modules/jest/bin/jest.js --runInBand tests/integration"
+    "test:integration": "node --experimental-vm-modules ../../node_modules/jest/bin/jest.js --runInBand tests/integration",
+    "test:journey": "playwright test"
   },
   "dependencies": {
     "@kalakar/contracts": "workspace:*",
@@ -24,6 +25,7 @@
     "@kalakar/outbox": "workspace:*",
     "@kalakar/privacy": "workspace:*",
     "@kalakar/svc-audit": "workspace:*",
+    "@kalakar/svc-bff-admin": "workspace:*",
     "@kalakar/svc-gateway": "workspace:*",
     "@kalakar/svc-identity": "workspace:*",
     "@kalakar/svc-privacy-vault": "workspace:*",
@@ -38,6 +40,7 @@
     "@kalakar/permissions": "workspace:*",
     "@kalakar/testing": "workspace:*",
     "@nestjs/testing": "12.6.3",
+    "@playwright/test": "1.65.2",
     "@types/express": "5.0.6",
     "@types/supertest": "7.2.1",
     "supertest": "7.3.2"
