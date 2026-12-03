@@ -29,6 +29,7 @@ import {
   ADMIN_REQUEST_HEADER,
   adminOperations,
 } from '@kalakar/contracts/admin';
+import { createMongo } from '@kalakar/mongo';
 import { INR, fromMinor } from '@kalakar/money';
 import { NotPermitted, type Caller } from '@kalakar/permissions';
 import { Personal, vaultClient, type Subject } from '@kalakar/privacy';
@@ -56,6 +57,7 @@ let mediaDb: TestMongo;
 let host: Host;
 let app: INestApplication<App>;
 let folder: string;
+const logged: string[] = [];
 let config: HostConfig;
 const quarantineBucket = 'kalakar-test-quarantine';
 
@@ -132,7 +134,13 @@ beforeAll(async () => {
       IDENTITY_LOCAL_SECRETS_DIR: folder,
     },
   };
-  host = new Host({ config, modules: [...MODULES, whoami], log: () => undefined });
+  host = new Host({
+    config,
+    modules: [...MODULES, whoami],
+    log: (level, event, fields) => {
+      logged.push(JSON.stringify([level, event, fields]));
+    },
+  });
   await host.seed();
   await host.load();
   const module = await Test.createTestingModule({
@@ -228,6 +236,8 @@ describe('two people, end to end', () => {
   }
   let boss: Person;
   let founder: Person;
+  const MAKER_PHONE = '+919876501001';
+  const MAKER_NAME = 'Synthetic Confidential Maker';
 
   const secretOf = (uri: string) => new URL(uri).searchParams.get('secret') ?? '';
   async function codeFor(secret: string): Promise<string> {
@@ -439,34 +449,6 @@ describe('two people, end to end', () => {
     expect(story.lines.map((l) => l.action)).toEqual(['activated', 'registered']);
   });
 
-  it('no personal value is in any of the three databases', async () => {
-    const needles = ['Zyxwv', 'example.test', '198.51.100.23', NEXT, PASSWORD, boss.secret];
-    for (const database of ['kalakar_vault', 'kalakar_identity', 'kalakar_audit']) {
-      const tables = await server.asSuperuser(
-        database,
-        `SELECT relname FROM pg_class WHERE relnamespace = 'app'::regnamespace
-          AND relkind IN ('r', 'p') AND NOT relispartition`,
-      );
-      for (const { relname } of tables) {
-        for (const needle of needles) {
-          const hex = Buffer.from(needle).toString('hex');
-          const found = await server.asSuperuser(
-            database,
-            `SELECT 1 FROM app.${String(relname)} t
-              WHERE t::text ILIKE '%' || $1 || '%' OR t::text ILIKE '%' || $2 || '%' LIMIT 1`,
-            [needle, hex],
-          );
-          expect([database, relname, needle === NEXT ? 'password' : needle, found]).toEqual([
-            database,
-            relname,
-            needle === NEXT ? 'password' : needle,
-            [],
-          ]);
-        }
-      }
-    }
-  });
-
   it('routes field verification and vault consent, and binds payout approval to its terms', async () => {
     const desk = contracts().resolve(ARTISAN_DESK);
     const intake = await elevated(boss);
@@ -475,8 +457,8 @@ describe('two people, end to end', () => {
     if (cluster === undefined) throw new Error('Expected the synthetic cluster');
     const applicantId = mint('artisan').id;
     const craft = mint('craft').displayId;
-    const phone = '+919876501001';
-    const legalName = 'Synthetic Confidential Maker';
+    const phone = MAKER_PHONE;
+    const legalName = MAKER_NAME;
     const assignments = await count('kalakar_identity', 'app.role_assignment');
     await desk.captureFieldApplicant(intake, {
       applicantId,
@@ -741,4 +723,77 @@ describe('two people, end to end', () => {
     });
     expect(lines.map(({ action }) => action).sort()).toEqual(['opened', 'received']);
   }, 90_000);
+
+  // Last, so that it searches what everything above has written (checklist 1.71 does it for the site).
+  it('no personal value is in any database, in the event archive or in the log', async () => {
+    await deliver();
+    const needles = [
+      'Zyxwv',
+      'example.test',
+      '198.51.100.23',
+      NEXT,
+      PASSWORD,
+      boss.secret,
+      founder.secret,
+      MAKER_NAME,
+      MAKER_PHONE.slice(3),
+    ];
+    const secrets = new Set([NEXT, PASSWORD, boss.secret, founder.secret]);
+    const shown = (needle: string) => (secrets.has(needle) ? 'a secret' : needle);
+    const inText = (text: string) =>
+      needles.filter((needle) => {
+        const lower = text.toLowerCase();
+        return (
+          lower.includes(needle.toLowerCase()) ||
+          lower.includes(Buffer.from(needle).toString('hex')) ||
+          text.includes(Buffer.from(needle).toString('base64').replace(/=+$/, ''))
+        );
+      });
+
+    const found: string[] = [];
+    const databases = await server.asSuperuser(
+      'postgres',
+      `SELECT datname FROM pg_database WHERE datname LIKE 'kalakar%' ORDER BY 1`,
+    );
+    const searched = databases.map(({ datname }) => String(datname));
+    expect(searched).toEqual([
+      'kalakar_artisan',
+      'kalakar_audit',
+      'kalakar_identity',
+      'kalakar_vault',
+    ]);
+    let rows = 0;
+    for (const database of searched) {
+      const tables = await server.asSuperuser(
+        database,
+        `SELECT relname FROM pg_class WHERE relnamespace = 'app'::regnamespace
+          AND relkind IN ('r', 'p') AND NOT relispartition`,
+      );
+      for (const { relname } of tables) {
+        const table = String(relname);
+        const all = await server.asSuperuser(database, `SELECT t::text AS row FROM app.${table} t`);
+        rows += all.length;
+        for (const needle of inText(all.map(({ row }) => String(row)).join(' '))) {
+          found.push(`${database}.${table}: ${shown(needle)}`);
+        }
+      }
+    }
+    const media = createMongo({ uri: mediaDb.rootUri, database: 'kalakar_media' });
+    try {
+      for (const { collectionName } of await media.db.collections()) {
+        const all = await media.db.collection(collectionName).find().toArray();
+        rows += all.length;
+        for (const needle of inText(JSON.stringify(all))) {
+          found.push(`kalakar_media.${collectionName}: ${shown(needle)}`);
+        }
+      }
+    } finally {
+      await media.close();
+    }
+    for (const needle of inText(await archiveText())) found.push(`archive: ${shown(needle)}`);
+    for (const needle of inText(logged.join(' '))) found.push(`log: ${shown(needle)}`);
+    expect(found).toEqual([]);
+    expect(rows).toBeGreaterThan(300);
+    expect(logged.length).toBeGreaterThan(5);
+  }, 120_000);
 });
