@@ -14,6 +14,35 @@ const start = (env: Record<string, string>, contracts = new ContractRegistry()) 
 const health = ({ health: checks = [] }: RunningModule) =>
   checks.map(({ name, off }) => [name, off]);
 
+describe('a host with Media', () => {
+  const env = {
+    MEDIA_MONGODB_URI: 'mongodb://localhost:1/',
+    MEDIA_QUARANTINE_BUCKET: 'synthetic-bucket',
+    MEDIA_S3_REGION: 'ap-south-1',
+  };
+
+  it('takes a storage address and key of its own in development only', async () => {
+    const own = {
+      MEDIA_S3_ENDPOINT: 'http://localhost:1',
+      MEDIA_S3_ACCESS_KEY_ID: 'synthetic',
+      MEDIA_S3_SECRET_ACCESS_KEY: 'synthetic',
+    };
+    for (const KALAKAR_ENV of ['', 'production', 'Development']) {
+      await expect(start({ ...env, ...own, KALAKAR_ENV })).rejects.toMatchObject({
+        code: 'MEDIA.STORAGE_ENDPOINT_REFUSED',
+      });
+    }
+  });
+
+  it('needs its bucket and region', async () => {
+    for (const missing of ['MEDIA_QUARANTINE_BUCKET', 'MEDIA_S3_REGION']) {
+      await expect(start({ ...env, [missing]: ' ' })).rejects.toMatchObject({
+        code: 'MEDIA.STORAGE_NOT_CONFIGURED',
+      });
+    }
+  });
+});
+
 describe('a host without Media', () => {
   it('says so in its health, and refuses every Media command', async () => {
     const contracts = new ContractRegistry();
