@@ -51,6 +51,17 @@ export function domainProblem(error: unknown): BffResponse | undefined {
       return problem(503, 'Password checking is unavailable', { code: error.code });
     case 'INVITE.NOT_USABLE':
       return problem(409, 'This invitation cannot be used', { code: error.code });
+    case 'PRIVACY.UNKNOWN_PERSON':
+    case 'PRIVACY.UNKNOWN_REQUEST':
+      return problem(404, 'The subject or request was not found', { code: error.code });
+    case 'PRIVACY.WRONG_STATE':
+      return problem(409, 'The rights request has changed state', { code: error.code });
+    case 'PRIVACY.SAME_PERSON':
+      return problem(403, 'Another staff member must approve this request', { code: error.code });
+    case 'PRIVACY.SUPPRESSION_UNAVAILABLE':
+      return problem(503, 'The suppression service is required before erasure can run', {
+        code: error.code,
+      });
     case 'APPROVAL.UNKNOWN':
       return problem(404, 'Approval request not found', { code: error.code });
     case 'APPROVAL.SAME_PERSON':

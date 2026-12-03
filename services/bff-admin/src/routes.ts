@@ -12,6 +12,7 @@ import { clearSession, setSession } from './cookies.js';
 import { domainProblem, problem } from './problems.js';
 import { operation, staffCaller, type Route } from './operation.js';
 import { staffRoutes } from './staff.js';
+import { rightsRoutes } from './rights.js';
 import { auditRoutes } from './audit.js';
 import { approvalRoutes } from './approvals.js';
 
@@ -40,6 +41,7 @@ export function adminBff(contracts: ContractResolver): Bff {
   const staff = () => contracts.resolve(STAFF);
   const operations: Route[] = [
     ...staffRoutes(staff),
+    ...rightsRoutes(contracts),
     ...auditRoutes(contracts),
     ...approvalRoutes(staff),
     operation('session', async (_input, _request, caller) => {

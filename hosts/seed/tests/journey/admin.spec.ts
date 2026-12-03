@@ -1,6 +1,6 @@
 /// <reference lib="dom" />
 
-import { expect, test, type APIRequestContext } from '@playwright/test';
+import { expect, test, type APIRequestContext, type Page } from '@playwright/test';
 import {
   ADMIN_PREFIX,
   ADMIN_REQUEST_HEADER,
@@ -165,6 +165,31 @@ test('synthetic staff enrol, step up, invite and approve a privileged staff role
       const record = page.getByRole('listitem').filter({ has: used });
       await expect(record.getByText('Correlation ID', { exact: true })).toBeVisible();
 
+      await page.getByRole('button', { name: 'Rights requests', exact: true }).click();
+      await lodgeRights(page, 'correction', admin.userRef);
+      const correction = page.getByRole('listitem').filter({ hasText: 'correction' });
+      await correction.locator('summary').click();
+      await correction.getByRole('button', { name: 'Assess scope' }).click();
+      await correction.getByRole('button', { name: 'Mark completed by hand' }).click();
+      await expect(correction).toHaveCount(0);
+
+      await lodgeRights(page, 'erasure', candidate);
+      const erasure = page.getByRole('listitem').filter({ hasText: 'erasure' });
+      await erasure.locator('summary').click();
+      await erasure.getByRole('button', { name: 'Assess scope' }).click();
+      await expect(erasure.getByText('erasure · awaiting approval')).toBeVisible();
+      await expect(erasure.getByRole('button', { name: 'Approve erasure' })).toHaveCount(0);
+      await expect(erasure.getByRole('button', { name: 'Execute erasure' })).toHaveCount(0);
+
+      await invited.getByRole('button', { name: 'Rights requests', exact: true }).click();
+      const otherRequest = invited.getByRole('listitem').filter({ hasText: 'erasure' });
+      await otherRequest.locator('summary').click();
+      await otherRequest.getByRole('button', { name: 'Approve erasure' }).click();
+      await expect(otherRequest.getByText('Approved by user_', { exact: false })).toBeVisible();
+      await page.getByRole('button', { name: 'Refresh rights requests' }).click();
+      await erasure.getByRole('button', { name: 'Execute erasure' }).click();
+      await expect(erasure.getByRole('alert')).toContainText('PRIVACY.SUPPRESSION_UNAVAILABLE');
+
       await invited.goto(link);
       await invited.getByLabel('Full name').fill('Synthetic Founder');
       await invited.getByLabel('Choose a password').fill(invitePassword);
@@ -182,6 +207,22 @@ test('synthetic staff enrol, step up, invite and approve a privileged staff role
 });
 
 const adminHeaders = { [ADMIN_REQUEST_HEADER]: '1' };
+
+async function lodgeRights(
+  page: Page,
+  kind: 'correction' | 'erasure',
+  userRef: string,
+): Promise<void> {
+  const now = Date.now();
+  const ist = (at: number) => new Date(at + (5 * 60 + 30) * 60_000).toISOString().slice(0, 16);
+  await page.getByLabel('Subject type').selectOption('staff');
+  await page.getByLabel('Subject account ID').fill(userRef);
+  await page.getByLabel('Request type').selectOption(kind);
+  await page.getByLabel('Received at (IST)').fill(ist(now - 60_000));
+  await page.getByLabel('Due at (IST)').fill(ist(now + 86_400_000));
+  await page.getByRole('button', { name: 'Lodge request' }).click();
+  await expect(page.getByText(/Request dsar_.* lodged\./)).toBeVisible();
+}
 
 async function enrolCandidate(request: APIRequestContext): Promise<string> {
   const email = 'synthetic-candidate@example.test';

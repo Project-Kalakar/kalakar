@@ -76,6 +76,58 @@ const auditPage = z.object({
   next: uuid.nullable(),
 });
 
+const artisanRef = z.string().regex(/^artisan_[0-7][0-9A-HJKMNP-TV-Z]{25}$/);
+const rightsRef = z.string().regex(/^dsar_[0-7][0-9A-HJKMNP-TV-Z]{25}$/);
+const subject = z.discriminatedUnion('type', [
+  z.strictObject({ type: z.literal('staff'), ref: userRef }),
+  z.strictObject({ type: z.literal('buyer'), ref: userRef }),
+  z.strictObject({ type: z.literal('artisan'), ref: artisanRef }),
+]);
+const requestType = z.enum(['access_export', 'correction', 'erasure']);
+const scopeLine = z.object({
+  retentionClass: z.string(),
+  disposition: z.enum(['shred_now', 'shred_deferred', 'retain', 'not_applicable']),
+  tokenCount: z.number().int().nonnegative(),
+  basis: z.string().nullable(),
+  shredNotBefore: z.string().nullable(),
+  executedAt: instant.nullable(),
+});
+const rightsRequest = z.object({
+  requestRef: rightsRef,
+  subject: z.object({
+    type: z.enum(['staff', 'buyer', 'artisan', 'corporate_contact']),
+    ref: z.string(),
+  }),
+  type: requestType,
+  state: z.enum([
+    'received',
+    'scope_assessed',
+    'awaiting_approval',
+    'executing',
+    'completed',
+    'rejected',
+    'withdrawn',
+    'failed',
+  ]),
+  requestedBy: z.string(),
+  approvedBy: z.string().nullable(),
+  receivedAt: instant,
+  dueAt: instant,
+  scope: z.array(scopeLine),
+});
+const rightsAction = z.discriminatedUnion('action', [
+  z.strictObject({ action: z.literal('scope'), requestRef: rightsRef }),
+  z.strictObject({ action: z.literal('approve'), requestRef: rightsRef }),
+  z.strictObject({ action: z.literal('execute'), requestRef: rightsRef }),
+  z.strictObject({ action: z.literal('complete'), requestRef: rightsRef }),
+  z.strictObject({
+    action: z.literal('close'),
+    requestRef: rightsRef,
+    outcome: z.enum(['rejected', 'withdrawn', 'failed']),
+    reasonCode,
+  }),
+]);
+
 function operation<I extends z.ZodType, O extends z.ZodType>(
   method: 'GET' | 'POST',
   path: string,
@@ -129,6 +181,19 @@ export const adminOperations = {
     z.object({ elevatedUntil: instant }),
   ),
   signOut: operation('POST', '/auth/sign-out', empty, empty),
+  rightsRequests: operation('GET', '/rights', empty, z.array(rightsRequest)),
+  lodgeRights: operation(
+    'POST',
+    '/rights/lodge',
+    z.strictObject({
+      subject,
+      type: requestType,
+      receivedAt: instant,
+      dueAt: instant,
+    }),
+    z.object({ requestRef: rightsRef, alsoHeldAs: z.array(rightsRequest.shape.subject) }),
+  ),
+  actOnRights: operation('POST', '/rights/action', rightsAction, empty),
   audit: operation('POST', '/audit/search', auditFilter, auditPage),
   pendingApprovals: operation('GET', '/approvals/inbox', empty, z.array(approval)),
   ownApprovals: operation(

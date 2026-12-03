@@ -1,6 +1,7 @@
 import { describe, expect, it } from '@jest/globals';
 import { ContractRegistry, type BffRequest } from '@kalakar/contracts';
 import { ADMIN_ACCESS_COOKIE, ADMIN_REFRESH_COOKIE } from '@kalakar/contracts/admin';
+import { mint } from '@kalakar/testing';
 import { clearSession, setSession } from '../../src/cookies.js';
 import { adminBff } from '../../src/routes.js';
 
@@ -41,6 +42,37 @@ describe('the admin HTTP boundary', () => {
         },
       }),
     ).resolves.toMatchObject({ status: 403 });
+  });
+
+  it('refuses a rights-request due time that precedes its receipt', async () => {
+    const user = mint('user');
+    await expect(
+      bff.handle({
+        ...refresh,
+        path: '/rights/lodge',
+        body: {
+          subject: { type: 'staff', ref: user.displayId },
+          receivedAt: '2026-12-03T12:00:00Z',
+          dueAt: '2026-12-03T11:00:00Z',
+          type: 'correction',
+        },
+        caller: {
+          accountKind: 'staff',
+          actor: user.displayId,
+          onBehalfOf: null,
+          sessionId: user.id,
+        },
+        browser: {
+          adminRequest: true,
+          fetchSite: 'same-origin',
+          host: 'localhost:4318',
+          origin: 'http://localhost:4318',
+          cookie: undefined,
+          ip: null,
+          userAgent: null,
+        },
+      }),
+    ).resolves.toMatchObject({ status: 422 });
   });
 
   it('issues and clears two httpOnly Secure cookies with the same paths', () => {

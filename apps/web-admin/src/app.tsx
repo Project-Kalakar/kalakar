@@ -6,6 +6,7 @@ import { useForm, value } from './forms.js';
 import { StaffScreen } from './staff.js';
 import { ApprovalsScreen } from './approvals.js';
 import { AuditScreen } from './audit.js';
+import { RightsScreen } from './rights.js';
 
 export function App({ invitation }: { readonly invitation: Invitation | null }) {
   const [screen, setScreen] = useState(invitation === null ? 'loading' : 'invite');
@@ -159,6 +160,12 @@ function Console({
       label: 'Approvals',
       allowed: session.permissions.includes('system.super_admin.grant'),
       content: <ApprovalsScreen session={session} stepUp={stepUp} />,
+    },
+    {
+      key: 'rights',
+      label: 'Rights requests',
+      allowed: session.permissions.includes('privacy.rights.lodge'),
+      content: <RightsScreen session={session} stepUp={stepUp} />,
     },
   ] as const;
   const current =
