@@ -1,6 +1,7 @@
 import { Button, Notice } from '@kalakar/ui';
 import { useEffect, useState, type ReactNode } from 'react';
 import { errorMessage } from './api.js';
+import { useForm } from './forms.js';
 
 type Result<T> =
   | { readonly kind: 'loading' }
@@ -71,4 +72,37 @@ export function formatDateTime(instant: string): string {
 
 export function labelOf(code: string): string {
   return code.replaceAll('_', ' ');
+}
+
+/** One personal value, read when asked for (decision 0032). It is kept nowhere but on the page. */
+export function Reveal({
+  label,
+  read,
+  stepUp,
+}: {
+  readonly label: string;
+  readonly read: () => Promise<string | null>;
+  readonly stepUp: () => void;
+}) {
+  const [shown, setShown] = useState<string>();
+  const form = useForm(async () => {
+    setShown((await read()) ?? 'Erased');
+  }, stepUp);
+  if (shown !== undefined) return <span className="text-sm">{shown}</span>;
+  return (
+    <form onSubmit={form.submit} className="inline-flex flex-wrap items-center gap-2">
+      <button
+        type="submit"
+        disabled={form.busy}
+        className="text-xs font-semibold underline underline-offset-4"
+      >
+        {label}
+      </button>
+      {form.feedback !== undefined && (
+        <span role="alert" className="text-xs text-[#862b20]">
+          {form.feedback}
+        </span>
+      )}
+    </form>
+  );
 }

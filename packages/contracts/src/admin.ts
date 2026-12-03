@@ -293,6 +293,18 @@ export const adminOperations = {
       }),
     ),
   ),
+  staffName: operation(
+    'POST',
+    '/staff/name',
+    z.strictObject({ userRef }),
+    z.object({ fullName: z.string().nullable() }),
+  ),
+  invitationEmail: operation(
+    'POST',
+    '/invitations/email',
+    z.strictObject({ invitationId: uuid }),
+    z.object({ email: z.string().nullable() }),
+  ),
   invite: operation(
     'POST',
     '/invitations/create',

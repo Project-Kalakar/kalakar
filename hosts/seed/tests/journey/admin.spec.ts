@@ -109,6 +109,13 @@ test('synthetic staff enrol, step up, invite and approve a privileged staff role
       expect(roster).not.toContain(invitedEmail);
       expect(roster).not.toContain('Synthetic Founder');
       expect(roster).not.toContain('tok_');
+      // Who an account belongs to is shown when asked for, after step-up (decision 0032).
+      const founderRow = page.getByRole('row').filter({ hasText: 'FOUNDER' });
+      await page.getByRole('button', { name: 'Overview' }).click();
+      await page.getByRole('button', { name: 'Staff and roles' }).click();
+      await founderRow.getByRole('button', { name: 'Show name' }).click();
+      await expect(founderRow.getByText('Synthetic Founder')).toBeVisible();
+
       await invited.getByRole('button', { name: 'Roles', exact: true }).click();
       await expect(invited.getByText('Every permission a person can hold')).toHaveCount(1);
 

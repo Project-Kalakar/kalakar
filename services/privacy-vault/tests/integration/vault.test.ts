@@ -446,7 +446,7 @@ describe('reading a value', () => {
     decide = () => {
       throw new Error('asked');
     };
-    for (const service of ['SVC-01', 'SVC-17', 'SVC-03']) {
+    for (const service of ['SVC-02', 'SVC-17', 'SVC-03']) {
       expect(await readIt(token, {}, service)).toEqual({
         kind: 'not_permitted',
         reason: 'PRIVACY.NO_GRANT',
@@ -1175,9 +1175,19 @@ describe('starting', () => {
     await expect(start()).rejects.toMatchObject({ code: 'PRIVACY.SEED_DIFFERS' });
   });
 
+  it('widens the grants a decision widened, and no other (decision 0032)', async () => {
+    await sql(`UPDATE app.service_token_grant SET may_detokenise = false
+                WHERE service_id = 'SVC-01'`);
+    await PRIVACY_VAULT.seed?.({ env, auditActions: [] });
+    expect(
+      await sql(`SELECT token_class FROM app.service_token_grant
+                  WHERE service_id = 'SVC-01' AND may_detokenise ORDER BY 1`),
+    ).toEqual([{ token_class: 'email' }, { token_class: 'full_name' }]);
+  });
+
   it('refuses a missing or a changed grant', async () => {
     await sql(`UPDATE app.service_token_grant SET may_detokenise = true
-                WHERE service_id = 'SVC-01' AND token_class = 'email'`);
+                WHERE service_id = 'SVC-01' AND token_class = 'ip_address'`);
     await expect(start()).rejects.toMatchObject({ code: 'PRIVACY.SEED_DIFFERS' });
     await sql(`DELETE FROM app.service_token_grant WHERE service_id = 'SVC-01'`);
     await expect(start()).rejects.toMatchObject({ code: 'PRIVACY.SEED_MISSING' });

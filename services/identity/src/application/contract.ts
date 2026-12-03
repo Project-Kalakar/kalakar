@@ -10,11 +10,13 @@ import {
   acceptInvitation,
   actorId,
   completeEnrolment,
+  invitationEmail,
   invite,
   listStaff,
   pendingInvitations,
   reinstate,
   revokeInvitation,
+  staffName,
   suspend,
 } from './accounts.js';
 import { decideApproval, ownApprovals, pendingApprovals, requestApproval } from './approvals.js';
@@ -74,6 +76,16 @@ export function staffContract(deps: IdentityDeps): StaffContract {
     async pendingInvitations(caller) {
       const authority = await authorise(contract, { caller, permission: 'system.user.invite' });
       return pendingInvitations(deps, authority);
+    },
+    async staffName(caller, ref) {
+      await authorise(contract, { caller, permission: 'system.role.view' });
+      await authorise(contract, { caller, permission: 'privacy.token.detokenize' });
+      return staffName(deps, caller, ref);
+    },
+    async invitationEmail(caller, invitationId) {
+      const authority = await authorise(contract, { caller, permission: 'system.user.invite' });
+      await authorise(contract, { caller, permission: 'privacy.token.detokenize' });
+      return invitationEmail(deps, authority, caller, invitationId);
     },
     suspend: guarded(access, 'system.user.suspend', (authority, input) =>
       suspend(deps, authority, input),

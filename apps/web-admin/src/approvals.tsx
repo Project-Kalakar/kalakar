@@ -3,7 +3,7 @@ import { Button, Field, Notice } from '@kalakar/ui';
 import { call, type Session } from './api.js';
 import { useForm, value } from './forms.js';
 import { formatDateTime, labelOf, PanelResult, usePanel } from './panel.js';
-import { ReasonField } from './staff.js';
+import { ReasonField, StaffName } from './staff.js';
 
 type Approval = AdminOutput<'pendingApprovals'>[number];
 type OwnApproval = AdminOutput<'ownApprovals'>[number];
@@ -105,7 +105,7 @@ export function ApprovalsScreen({
                     key={item.requestId}
                     className="grid gap-3 rounded-md border border-[#dce1d8] p-4"
                   >
-                    <ApprovalSummary item={item} />
+                    <ApprovalSummary item={item} session={session} stepUp={stepUp} />
                     <div className="grid gap-3 sm:grid-cols-[auto_1fr] sm:items-end">
                       <form onSubmit={decide.submit}>
                         <input type="hidden" name="requestId" value={item.requestId} />
@@ -154,7 +154,7 @@ export function ApprovalsScreen({
                     key={item.requestId}
                     className="grid gap-3 rounded-md border border-[#dce1d8] p-4"
                   >
-                    <ApprovalSummary item={item} />
+                    <ApprovalSummary item={item} session={session} stepUp={stepUp} />
                     <Status item={item} />
                     {canRequest &&
                       item.state === 'approved' &&
@@ -178,14 +178,33 @@ export function ApprovalsScreen({
   );
 }
 
-function ApprovalSummary({ item }: { readonly item: Approval }) {
+const USER_REF = /^user_[0-7][0-9A-HJKMNP-TV-Z]{25}$/;
+
+function ApprovalSummary({
+  item,
+  session,
+  stepUp,
+}: {
+  readonly item: Approval;
+  readonly session: Session;
+  readonly stepUp: () => void;
+}) {
+  const canRead =
+    session.permissions.includes('privacy.token.detokenize') &&
+    session.permissions.includes('system.role.view');
   return (
     <div className="grid gap-1 text-sm">
       <strong>
         {item.permission === 'system.super_admin.grant' ? 'Grant SUPER_ADMIN' : item.permission}
       </strong>
       <p className="break-all font-mono text-xs">Subject {item.subjectRef}</p>
+      {canRead && USER_REF.test(item.subjectRef) && (
+        <StaffName userRef={item.subjectRef} stepUp={stepUp} />
+      )}
       <p className="break-all font-mono text-xs">Requested by {item.requestedBy}</p>
+      {canRead && item.requestedBy !== session.userRef && (
+        <StaffName userRef={item.requestedBy} stepUp={stepUp} />
+      )}
       <p>{item.justification}</p>
       <p className="text-xs text-[#57665d]">
         Requested {formatDateTime(item.requestedAt)} · Expires {formatDateTime(item.expiresAt)}

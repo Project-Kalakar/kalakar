@@ -85,9 +85,9 @@ export const REFERENCE: readonly SeedTable[] = [
     columns: ['service_id', 'token_class', 'retention_class', 'may_issue', 'may_detokenise'],
     key: ['service_id', 'token_class', 'retention_class'],
     rows: [
-      ['SVC-01', 'email', 'identity', true, false],
+      ['SVC-01', 'email', 'identity', true, true],
       ['SVC-01', 'phone', 'identity', true, false],
-      ['SVC-01', 'full_name', 'identity', true, false],
+      ['SVC-01', 'full_name', 'identity', true, true],
       ['SVC-01', 'ip_address', 'operational', true, false],
       ['SVC-01', 'user_agent', 'operational', true, false],
       ['SVC-02', 'phone', 'identity', true, false],
@@ -122,6 +122,16 @@ export const REFERENCE: readonly SeedTable[] = [
   },
 ];
 
+/**
+ * Grants a decision widened after they were first seeded, each named. Nothing else of a seeded row
+ * is ever changed.
+ */
+const WIDENED = [
+  // Decision 0032: a member of staff's name, and whom an invitation is for.
+  ['SVC-01', 'full_name', 'identity'],
+  ['SVC-01', 'email', 'identity'],
+] as const;
+
 /** Runs as the migrator: the application only reads these tables. Insert-if-absent. */
 export async function seedReference(env: Env): Promise<void> {
   const pool = createPool({ ...databaseSettings(env, 'kalakar_vault', 'migrator'), max: 1 });
@@ -130,6 +140,14 @@ export async function seedReference(env: Env): Promise<void> {
       await tx.query('SET LOCAL ROLE kalakar_vault_owner');
       for (const table of REFERENCE) {
         for (const row of table.rows) await insertIfAbsent(tx, table, row);
+      }
+      for (const grant of WIDENED) {
+        await tx.query(
+          `UPDATE app.service_token_grant SET may_detokenise = true
+            WHERE service_id = $1 AND token_class = $2 AND retention_class = $3
+              AND NOT may_detokenise`,
+          [...grant],
+        );
       }
     });
     await checkReference(pool, 'kalakar_vault_owner');

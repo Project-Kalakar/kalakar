@@ -22,6 +22,15 @@ export function staffRoutes(staff: () => StaffContract): readonly Route[] {
         expiresAt: invite.expiresAt.toISOString(),
       })),
     })),
+    // The two places a member of staff is shown somebody's value: one at a time, when they ask.
+    operation('staffName', async ({ userRef }, _request, caller) => {
+      const name = await staff().staffName(staffCaller(caller), userRef);
+      return { body: { fullName: name?.reveal() ?? null } };
+    }),
+    operation('invitationEmail', async ({ invitationId }, _request, caller) => {
+      const email = await staff().invitationEmail(staffCaller(caller), invitationId);
+      return { body: { email: email?.reveal() ?? null } };
+    }),
     operation('invite', async (input, _request, caller) => {
       const invite = await staff().invite(staffCaller(caller), {
         email: Personal.of(input.email),

@@ -119,6 +119,10 @@ export interface StaffContract {
   readonly listStaff: (caller: Caller) => Promise<readonly StaffMember[]>;
   readonly listRoles: (caller: Caller) => Promise<readonly StaffRole[]>;
   readonly pendingInvitations: (caller: Caller) => Promise<readonly PendingInvitation[]>;
+  /** One person's name, read from the vault under step-up and logged there. Null once erased. */
+  readonly staffName: (caller: Caller, userRef: string) => Promise<Personal | null>;
+  /** The address one of the caller's own pending invitations was made for. */
+  readonly invitationEmail: (caller: Caller, invitationId: string) => Promise<Personal | null>;
   readonly suspend: (
     caller: Caller,
     input: { readonly userRef: string; readonly reasonCode: string },

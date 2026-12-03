@@ -3,7 +3,7 @@ import { Button, Field, Notice, Select } from '@kalakar/ui';
 import { useState } from 'react';
 import { call, type Session } from './api.js';
 import { useForm, value } from './forms.js';
-import { formatDateTime, labelOf, PanelResult, usePanel } from './panel.js';
+import { formatDateTime, labelOf, PanelResult, Reveal, usePanel } from './panel.js';
 
 type Member = AdminOutput<'staff'>[number];
 type Role = AdminOutput<'roles'>[number];
@@ -25,6 +25,7 @@ export function StaffScreen({ session, stepUp }: StaffProps) {
   const canAssign = session.permissions.includes('system.role.assign');
   const canSuspend = session.permissions.includes('system.user.suspend');
   const canInvite = session.permissions.includes('system.user.invite');
+  const canRead = session.permissions.includes('privacy.token.detokenize');
   return (
     <section className="grid gap-5" aria-labelledby="staff-heading">
       <h1 id="staff-heading" className="text-2xl font-semibold">
@@ -62,7 +63,13 @@ export function StaffScreen({ session, stepUp }: StaffProps) {
             <PanelResult
               data={roles.result}
               retry={roles.reload}
-              render={(data) => <Invitations roles={data.filter((role) => role.invitable)} />}
+              render={(data) => (
+                <Invitations
+                  roles={data.filter((role) => role.invitable)}
+                  canRead={canRead}
+                  stepUp={stepUp}
+                />
+              )}
             />
           )}
           <PanelResult
@@ -88,7 +95,10 @@ export function StaffScreen({ session, stepUp }: StaffProps) {
                       <tbody>
                         {people.map((person) => (
                           <tr key={person.userRef}>
-                            <td className="font-mono text-xs">{person.userRef}</td>
+                            <td>
+                              <p className="font-mono text-xs">{person.userRef}</p>
+                              {canRead && <StaffName userRef={person.userRef} stepUp={stepUp} />}
+                            </td>
                             <td>{person.roles.join(', ') || '—'}</td>
                             <td className="capitalize">{labelOf(person.status)}</td>
                             {(canAssign || canSuspend) && (
@@ -154,7 +164,32 @@ function Roles({ roles }: { readonly roles: readonly Role[] }) {
   );
 }
 
-function Invitations({ roles }: { readonly roles: readonly Role[] }) {
+/** Whose account this is, when asked (decision 0032). */
+export function StaffName({
+  userRef,
+  stepUp,
+}: {
+  readonly userRef: string;
+  readonly stepUp: () => void;
+}) {
+  return (
+    <Reveal
+      label="Show name"
+      stepUp={stepUp}
+      read={async () => (await call('staffName', { userRef })).fullName}
+    />
+  );
+}
+
+function Invitations({
+  roles,
+  canRead,
+  stepUp,
+}: {
+  readonly roles: readonly Role[];
+  readonly canRead: boolean;
+  readonly stepUp: () => void;
+}) {
   const pending = usePanel(loadInvitations);
   const [share, setShare] = useState<{ readonly link: string; readonly expiresAt: string }>();
   const [copied, setCopied] = useState(false);
@@ -249,6 +284,15 @@ function Invitations({ roles }: { readonly roles: readonly Role[] }) {
                     <span>
                       {item.roleName} · {formatDateTime(item.expiresAt)}
                     </span>
+                    {canRead && (
+                      <Reveal
+                        label="Show email"
+                        stepUp={stepUp}
+                        read={async () =>
+                          (await call('invitationEmail', { invitationId: item.invitationId })).email
+                        }
+                      />
+                    )}
                     <form onSubmit={revoke.submit}>
                       <input type="hidden" name="invitationId" value={item.invitationId} />
                       <Button type="submit" variant="danger" disabled={revoke.busy}>

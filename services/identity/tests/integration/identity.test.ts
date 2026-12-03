@@ -37,6 +37,7 @@ let env: Record<string, string>;
 
 const pepper = randomBytes(32);
 const stored = new Map<string, string>();
+const reads: { token: string; purpose: string; actor: string }[] = [];
 const vault: VaultClient = {
   tokenise({ subject, tokenClass, value }) {
     const key = [subject.type, subject.ref, tokenClass, value.reveal().toLowerCase()].join('|');
@@ -47,7 +48,16 @@ const vault: VaultClient = {
     }
     return Promise.resolve({ token, bidx: null });
   },
-  detokenise: () => Promise.reject(new Error('not called')),
+  detokenise({ token, purpose, caller }) {
+    reads.push({ token, purpose, actor: caller.actor });
+    const key = [...stored].find(([, issued]) => issued === token)?.[0];
+    const value = key?.split('|').at(-1);
+    return Promise.resolve(
+      value === undefined
+        ? { kind: 'withheld_erased' }
+        : { kind: 'value', value: Personal.of(value) },
+    );
+  },
   blindIndex(_class, value) {
     const email = value.reveal().trim().toLowerCase();
     if (!email.includes('@')) {
@@ -1449,6 +1459,69 @@ describe('the staff list', () => {
     expect(JSON.stringify(list)).not.toContain('example.test');
     const plain = await join('ADMIN', await enter(boss));
     expect(await refusedAs(staff.listStaff(await enter(plain)))).toMatchObject({ kind: 'deny' });
+  });
+});
+
+describe('who a member of staff is (decision 0032)', () => {
+  it('is read from the vault by someone who may read names and has stepped up', async () => {
+    const plain = await join('ADMIN', await enter(boss));
+    const caller = await enter(boss);
+    const before = reads.length;
+    expect(await refusedAs(staff.staffName(caller, plain.userRef))).toEqual({
+      kind: 'step_up_required',
+      factor: 'totp',
+    });
+    expect(reads).toHaveLength(before);
+    await elevate(boss, caller);
+    expect((await staff.staffName(caller, plain.userRef))?.reveal()).toBe('synthetic person');
+    expect(reads.slice(before)).toEqual([
+      {
+        token: expect.stringMatching(/^tok_/) as unknown as string,
+        purpose: 'Tell staff accounts apart',
+        actor: boss.userRef,
+      },
+    ]);
+    expect(await refusedAs(staff.staffName(await elevated(plain), boss.userRef))).toMatchObject({
+      kind: 'deny',
+    });
+  });
+
+  it('is nothing for a person whose name is gone, and refused for nobody', async () => {
+    const plain = await join('ADMIN', await enter(boss));
+    const caller = await elevated(boss);
+    await sql(`UPDATE app.user_account SET full_name_token = $2 WHERE user_id = $1`, [
+      plain.userId,
+      mint('tok').displayId,
+    ]);
+    expect(await staff.staffName(caller, plain.userRef)).toBeNull();
+    for (const nobody of [mint('user').displayId, 'user_x', "x' OR '1'='1"]) {
+      await expect(staff.staffName(caller, nobody)).rejects.toMatchObject({
+        code: 'USER.UNKNOWN',
+      });
+    }
+  });
+
+  it('is told of a pending invitation to the person who made it, and to nobody else', async () => {
+    const founder = await join('FOUNDER', await enter(boss));
+    const caller = await enter(boss);
+    const { invitationId } = await staff.invite(caller, {
+      email: Personal.of('awaited@example.test'),
+      roleName: 'ADMIN',
+    });
+    expect(await refusedAs(staff.invitationEmail(caller, invitationId))).toMatchObject({
+      kind: 'step_up_required',
+    });
+    await elevate(boss, caller);
+    expect((await staff.invitationEmail(caller, invitationId))?.reveal()).toBe(
+      'awaited@example.test',
+    );
+    await expect(
+      staff.invitationEmail(await elevated(founder), invitationId),
+    ).rejects.toMatchObject({ code: 'INVITE.NOT_USABLE' });
+    await staff.revokeInvitation(caller, invitationId);
+    await expect(staff.invitationEmail(caller, invitationId)).rejects.toMatchObject({
+      code: 'INVITE.NOT_USABLE',
+    });
   });
 });
 

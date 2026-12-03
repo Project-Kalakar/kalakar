@@ -4,6 +4,7 @@ import {
   ADMIN_REFRESH_COOKIE,
   ADMIN_REQUEST_HEADER,
   adminOperations,
+  adminProblem,
 } from '@kalakar/contracts/admin';
 import {
   authenticator,
@@ -211,4 +212,44 @@ describe('admin over the seed host and real schemas', () => {
       { code: 'PRIVACY.ERASURE_PENDING' },
     ]);
   }, 60_000);
+
+  it('reads a name from the vault under step-up, and puts each reading on its log (0032)', async () => {
+    const entered = await post('/auth/sign-in', { email, password, code: await code() });
+    const headers = { cookie: cookie(entered, ADMIN_ACCESS_COOKIE) };
+    const log = () =>
+      app.database.asSuperuser(
+        'kalakar_vault',
+        `SELECT actor, outcome, purpose_stated FROM app.detokenisation_log
+          WHERE calling_service = 'SVC-01' ORDER BY recorded_at`,
+      );
+    const refused = await post('/staff/name', { userRef: firstUser }, headers);
+    expect([refused.status, adminProblem.parse(await refused.json()).code]).toEqual([
+      403,
+      'ACCESS.STEP_UP_REQUIRED',
+    ]);
+    expect(await log()).toEqual([]);
+
+    expect((await post('/auth/step-up', { code: await code() }, headers)).status).toBe(200);
+    const shown = await post('/staff/name', { userRef: firstUser }, headers);
+    expect([shown.status, await shown.json()]).toEqual([200, { fullName: 'Synthetic Journey' }]);
+    expect(shown.headers.get('cache-control')).toBe('no-store');
+    const { invitationId } = adminOperations.invite.output.parse(
+      await (
+        await post(
+          '/invitations/create',
+          { email: 'synthetic-awaited@example.test', roleName: 'ADMIN' },
+          headers,
+        )
+      ).json(),
+    );
+    const awaited = await post('/invitations/email', { invitationId }, headers);
+    expect([awaited.status, await awaited.json()]).toEqual([
+      200,
+      { email: 'synthetic-awaited@example.test' },
+    ]);
+    expect(await log()).toEqual([
+      { actor: firstUser, outcome: 'value', purpose_stated: 'Tell staff accounts apart' },
+      { actor: firstUser, outcome: 'value', purpose_stated: 'Tell pending invitations apart' },
+    ]);
+  }, 90_000);
 });

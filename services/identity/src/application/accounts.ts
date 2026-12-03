@@ -4,7 +4,7 @@ import { constraintOf, transaction, type Tx } from '@kalakar/db';
 import { InvitationAccepted, MfaEnrolled, RoleGranted, UserRegistered } from '@kalakar/events';
 import { newUuidV7, type Uuid } from '@kalakar/ids';
 import { writeOutbox } from '@kalakar/outbox';
-import type { Authority } from '@kalakar/permissions';
+import { NotPermitted, type Authority, type Caller } from '@kalakar/permissions';
 import type { Personal } from '@kalakar/privacy';
 import { IdentityError } from '../domain/errors.js';
 import { INVITATION_MS } from '../domain/limits.js';
@@ -134,6 +134,60 @@ export async function pendingInvitations(
     roleName: row.role_name,
     expiresAt: row.expires_at,
   }));
+}
+
+/** Read one at a time, on purpose: the vault has no bulk read, and each is a row in its log. */
+export async function staffName(
+  deps: IdentityDeps,
+  caller: Caller,
+  ref: string,
+): Promise<Personal | null> {
+  const target = toUserId(ref);
+  const { rows } =
+    target === null
+      ? { rows: [] }
+      : await deps.pool.query<{ full_name_token: string | null }>(
+          `SELECT full_name_token FROM app.user_account WHERE user_id = $1 AND user_kind = 'staff'`,
+          [target],
+        );
+  const [row] = rows;
+  if (row === undefined) throw new IdentityError('USER.UNKNOWN');
+  return readBack(deps, caller, row.full_name_token, 'Tell staff accounts apart');
+}
+
+/** Whom one of the caller's own pending invitations is for. */
+export async function invitationEmail(
+  deps: IdentityDeps,
+  authority: Authority,
+  caller: Caller,
+  invitationId: string,
+): Promise<Personal | null> {
+  const { rows } = await deps.pool.query<{ email_token: string | null }>(
+    `SELECT email_token FROM app.invitation
+      WHERE invitation_id = $1 AND invited_by = $2 AND status = 'pending' AND expires_at > $3`,
+    [uuidOrNull(invitationId), actorId(authority), nowOf(deps)],
+  );
+  const [row] = rows;
+  if (row === undefined) throw new IdentityError('INVITE.NOT_USABLE');
+  return readBack(deps, caller, row.email_token, 'Tell pending invitations apart');
+}
+
+async function readBack(
+  deps: IdentityDeps,
+  caller: Caller,
+  token: string | null,
+  purpose: string,
+): Promise<Personal | null> {
+  if (token === null) return null;
+  const read = await deps.vault.detokenise({ token, purpose, caller });
+  if (read.kind === 'value') return read.value;
+  if (read.kind === 'withheld_erased') return null;
+  // The vault asks SVC-01 again and has the last word: the session may have ended in between.
+  throw new NotPermitted(
+    read.reason === 'PRIVACY.NO_STEP_UP'
+      ? { kind: 'step_up_required', factor: 'totp' }
+      : { kind: 'deny', reason: 'ACCESS.NOT_HELD' },
+  );
 }
 
 export async function revokeInvitation(
