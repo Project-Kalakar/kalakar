@@ -48,10 +48,10 @@ export function AuthenticatorCode() {
 interface SignInProps {
   readonly onSignedIn: (session: Session) => void;
   readonly onSetUp: () => void;
-  readonly activated?: boolean;
+  readonly notice?: string | undefined;
 }
 
-export function SignIn({ onSignedIn, onSetUp, activated }: SignInProps) {
+export function SignIn({ onSignedIn, onSetUp, notice }: SignInProps) {
   const form = useForm(async (data) => {
     await request('signIn', {
       email: value(data, 'email'),
@@ -62,9 +62,7 @@ export function SignIn({ onSignedIn, onSetUp, activated }: SignInProps) {
   });
   return (
     <AuthLayout title="Staff sign-in">
-      {activated === true && (
-        <Notice>Account activated. Use the next code from your authenticator to sign in.</Notice>
-      )}
+      {notice !== undefined && <Notice>{notice}</Notice>}
       {form.feedback !== undefined && <Notice error>{form.feedback}</Notice>}
       <form className="grid gap-4" onSubmit={form.submit}>
         <Field

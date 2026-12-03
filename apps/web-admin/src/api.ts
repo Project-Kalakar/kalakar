@@ -92,6 +92,13 @@ export async function restoreSession(): Promise<Session> {
   }
 }
 
+let sessionOver: () => void = () => undefined;
+
+/** What the console does when its session turns out to have ended: revoked, suspended or expired. */
+export function onSessionOver(listener: () => void): void {
+  sessionOver = listener;
+}
+
 export async function call<K extends AdminOperation>(
   key: K,
   input: AdminInput<K>,
@@ -100,9 +107,14 @@ export async function call<K extends AdminOperation>(
     return await request(key, input);
   } catch (error) {
     if (!expired(error)) throw error;
-    await refreshSession();
-    return request(key, input);
   }
+  try {
+    await refreshSession();
+  } catch (error) {
+    if (expired(error)) sessionOver();
+    throw error;
+  }
+  return request(key, input);
 }
 
 export function errorMessage(error: unknown): string {

@@ -1,6 +1,6 @@
 import { Button, Notice } from '@kalakar/ui';
 import { useEffect, useState } from 'react';
-import { call, errorMessage, expired, restoreSession, type Session } from './api.js';
+import { call, errorMessage, expired, onSessionOver, restoreSession, type Session } from './api.js';
 import { Activate, AuthenticatorCode, Enrol, SignIn, type Invitation } from './auth.js';
 import { useForm, value } from './forms.js';
 import { StaffScreen } from './staff.js';
@@ -12,7 +12,14 @@ export function App({ invitation }: { readonly invitation: Invitation | null }) 
   const [screen, setScreen] = useState(invitation === null ? 'loading' : 'invite');
   const [session, setSession] = useState<Session>();
   const [loadError, setLoadError] = useState<string>();
-  const [activated, setActivated] = useState(false);
+  const [notice, setNotice] = useState<string>();
+  useEffect(() => {
+    onSessionOver(() => {
+      setSession(undefined);
+      setNotice('Your session has ended. Sign in again.');
+      signIn();
+    });
+  }, []);
   useEffect(() => {
     if (invitation !== null) return;
     let gone = false;
@@ -36,7 +43,7 @@ export function App({ invitation }: { readonly invitation: Invitation | null }) 
     setScreen('sign-in');
   }
   function finishEnrolment() {
-    setActivated(true);
+    setNotice('Account activated. Use the next code from your authenticator to sign in.');
     signIn();
   }
   if (session !== undefined) {
@@ -46,7 +53,7 @@ export function App({ invitation }: { readonly invitation: Invitation | null }) 
         onSession={setSession}
         onSignedOut={() => {
           setSession(undefined);
-          setActivated(false);
+          setNotice(undefined);
           signIn();
         }}
       />
@@ -70,9 +77,10 @@ export function App({ invitation }: { readonly invitation: Invitation | null }) 
         </div>
       )}
       <SignIn
-        activated={activated}
+        notice={notice}
         onSignedIn={(current) => {
           setLoadError(undefined);
+          setNotice(undefined);
           setSession(current);
         }}
         onSetUp={() => {

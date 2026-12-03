@@ -190,6 +190,18 @@ test('synthetic staff enrol, step up, invite and approve a privileged staff role
       await erasure.getByRole('button', { name: 'Execute erasure' }).click();
       await expect(erasure.getByRole('alert')).toContainText('PRIVACY.SUPPRESSION_UNAVAILABLE');
 
+      // Suspended while their console is open: the next thing they do shows the sign-in page.
+      await page.getByRole('button', { name: 'Staff and roles' }).click();
+      const member = page.getByRole('row').filter({ hasText: 'FOUNDER' });
+      await member.getByRole('button', { name: 'Manage' }).click();
+      await page.getByLabel('Reason code').last().fill('STAFF.SYNTHETIC');
+      await page.getByRole('button', { name: 'Suspend account' }).click();
+      await expect(member.getByRole('cell', { name: 'suspended' })).toBeVisible();
+      await invited.getByRole('button', { name: 'Audit trail', exact: true }).click();
+      await invited.getByRole('button', { name: 'Staff and roles' }).click();
+      await expect(invited.getByRole('heading', { name: 'Staff sign-in' })).toBeVisible();
+      await expect(invited.getByText('Your session has ended. Sign in again.')).toBeVisible();
+
       await invited.goto(link);
       await invited.getByLabel('Full name').fill('Synthetic Founder');
       await invited.getByLabel('Choose a password').fill(invitePassword);
