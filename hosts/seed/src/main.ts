@@ -98,8 +98,18 @@ try {
     await once((host) => host.runJob(jobName));
   } else throw new Error(`unknown arguments: ${process.argv.slice(2).join(' ')}`);
 } catch (error) {
+  // A module that did not start is named, with the code of what stopped it: never its message.
+  const cause = error instanceof Error ? error.cause : undefined;
+  const started =
+    error instanceof Error
+      ? /^((?:services|engines)[/][a-z-]+) failed to start$/.exec(error.message)?.[1]
+      : undefined;
+  const why = cause === undefined ? {} : errorFields(cause);
   writeLog('error', 'host.failed', {
     ...errorFields(error),
+    ...(started === undefined ? {} : { module: started }),
+    ...('code' in why ? { causeCode: why['code'] ?? null } : {}),
+    ...('error' in why ? { cause: why['error'] ?? null } : {}),
     ...(error instanceof ConfigError ? { detail: error.message } : {}),
   });
   process.exitCode = 1;
