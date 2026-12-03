@@ -752,11 +752,12 @@ describe('the session', () => {
   });
   const verify = (token: string) => tokenVerifier(deps).verify(token);
 
-  it('is told from its access token, with the browser’s vault token', async () => {
+  it('is told from its access token, with the live account kind and the browser’s vault token', async () => {
     const { accessToken } = await signIn(person);
     expect(await verify(accessToken)).toEqual({
       actor: person.userRef,
       onBehalfOf: null,
+      accountKind: 'staff',
       sessionId: expect.any(String) as unknown as string,
       userAgentToken: expect.stringMatching(/^tok_/) as unknown as string,
     });

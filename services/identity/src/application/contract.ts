@@ -2,9 +2,11 @@ import type { AccessTokenVerifier, StaffContract } from '@kalakar/contracts';
 import { authorise, guarded, isPermission, type AccessContract } from '@kalakar/permissions';
 import {
   acceptInvitation,
+  actorId,
   completeEnrolment,
   invite,
   listStaff,
+  pendingInvitations,
   reinstate,
   revokeInvitation,
   suspend,
@@ -13,6 +15,7 @@ import { decideApproval, pendingApprovals, requestApproval } from './approvals.j
 import { IdentityError } from '../domain/errors.js';
 import { nowOf, type IdentityDeps } from './deps.js';
 import { evaluate, liveSession, permissionsOf } from './evaluate.js';
+import { staffRoles } from './role-rows.js';
 import { grantRole, revokeRole } from './roles.js';
 import { changePassword, refresh, signIn, signOut, stepUp } from './sign-in.js';
 
@@ -56,6 +59,14 @@ export function staffContract(deps: IdentityDeps): StaffContract {
     async listStaff(caller) {
       await authorise(contract, { caller, permission: 'system.role.view' });
       return listStaff(deps);
+    },
+    async listRoles(caller) {
+      const authority = await authorise(contract, { caller, permission: 'system.role.view' });
+      return staffRoles(deps.pool, await permissionsOf(deps, actorId(authority)));
+    },
+    async pendingInvitations(caller) {
+      const authority = await authorise(contract, { caller, permission: 'system.user.invite' });
+      return pendingInvitations(deps, authority);
     },
     suspend: guarded(access, 'system.user.suspend', (authority, input) =>
       suspend(deps, authority, input),

@@ -80,7 +80,6 @@ export function SignIn({ onSignedIn, onSetUp, activated }: SignInProps) {
           label="Password"
           type="password"
           autoComplete="current-password"
-          maxLength={1024}
           required
         />
         <AuthenticatorCode />
@@ -148,7 +147,6 @@ export function Activate({
             type="password"
             autoComplete="new-password"
             minLength={12}
-            maxLength={1024}
             required
           />
         )}
@@ -215,7 +213,6 @@ export function Enrol({
             type="password"
             autoComplete="new-password"
             minLength={12}
-            maxLength={1024}
             required
           />
           <Button type="submit" disabled={form.busy}>

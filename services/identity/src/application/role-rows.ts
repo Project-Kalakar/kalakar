@@ -1,5 +1,7 @@
+import type { StaffRole } from '@kalakar/contracts';
 import type { Pool, Tx } from '@kalakar/db';
-import { ROLES } from '../domain/roles.js';
+import { isPermission } from '@kalakar/permissions';
+import { beyond, ROLES } from '../domain/roles.js';
 import { userRef } from './ids.js';
 
 export interface RoleRow {
@@ -23,9 +25,49 @@ export async function loadRole(db: Queryable, name: string): Promise<RoleRow | n
   );
   const [row] = rows;
   if (row === undefined) return null;
-  const seeded = ROLES.find((role) => role.name === row.role_name);
-  const invitable = seeded?.invitable ?? !(row.is_system_role || row.role_name.startsWith('SYS_'));
-  return { roleId: row.role_id, name: row.role_name, invitable };
+  return {
+    roleId: row.role_id,
+    name: row.role_name,
+    invitable: roleIsInvitable(row.role_name, row.is_system_role),
+  };
+}
+
+function roleIsInvitable(name: string, isSystemRole: boolean): boolean {
+  return (
+    ROLES.find((role) => role.name === name)?.invitable ??
+    !(isSystemRole || name.startsWith('SYS_'))
+  );
+}
+
+/** Show active definitions and mark only the roles the caller could confer on staff. */
+export async function staffRoles(
+  pool: Pool,
+  held: ReadonlySet<string>,
+): Promise<readonly StaffRole[]> {
+  const { rows } = await pool.query<{
+    role_name: string;
+    description: string;
+    is_system_role: boolean;
+    permissions: string[];
+  }>(`SELECT r.role_name, r.description, r.is_system_role,
+          coalesce(array_agg(p.permission_key ORDER BY p.permission_key)
+            FILTER (WHERE p.permission_key IS NOT NULL), '{}') AS permissions
+       FROM app.role r
+       LEFT JOIN app.role_permission rp USING (role_id)
+       LEFT JOIN app.permission p ON p.permission_key = rp.permission_key AND p.status = 'active'
+      WHERE r.status = 'active'
+      GROUP BY r.role_id ORDER BY r.role_name`);
+  return rows.map((row) => {
+    const invitable = roleIsInvitable(row.role_name, row.is_system_role);
+    const withinAuthority = beyond(held, row.permissions).length === 0;
+    return {
+      name: row.role_name,
+      description: row.description,
+      permissions: row.permissions.filter(isPermission),
+      invitable: withinAuthority && invitable,
+      assignable: withinAuthority && (invitable || row.role_name === 'SUPER_ADMIN'),
+    };
+  });
 }
 
 export async function rolePermissions(db: Queryable, roleId: string): Promise<string[]> {

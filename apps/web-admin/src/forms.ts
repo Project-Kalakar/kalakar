@@ -1,7 +1,7 @@
 import { useState, type SubmitEvent } from 'react';
-import { errorMessage } from './api.js';
+import { errorMessage, RequestError } from './api.js';
 
-export function useForm(work: (data: FormData) => Promise<void>) {
+export function useForm(work: (data: FormData) => Promise<void>, stepUp?: () => void) {
   const [busy, setBusy] = useState(false);
   const [feedback, setFeedback] = useState<string>();
   function submit(event: SubmitEvent<HTMLFormElement>): void {
@@ -13,6 +13,9 @@ export function useForm(work: (data: FormData) => Promise<void>) {
     setFeedback(undefined);
     void work(data)
       .catch((error: unknown) => {
+        if (error instanceof RequestError && error.problem.code === 'ACCESS.STEP_UP_REQUIRED') {
+          stepUp?.();
+        }
         setFeedback(errorMessage(error));
       })
       .finally(() => {

@@ -3,58 +3,15 @@ import {
   cookieValue,
   type Bff,
   type BffRequest,
-  type BffResponse,
   type ClientInfo,
   type ContractResolver,
 } from '@kalakar/contracts';
-import {
-  ADMIN_ACCESS_COOKIE,
-  ADMIN_REFRESH_COOKIE,
-  adminOperations,
-  type AdminInput,
-  type AdminOperation,
-  type AdminOutput,
-} from '@kalakar/contracts/admin';
-import type { Caller } from '@kalakar/permissions';
+import { ADMIN_ACCESS_COOKIE, ADMIN_REFRESH_COOKIE } from '@kalakar/contracts/admin';
 import { Personal } from '@kalakar/privacy';
 import { clearSession, setSession } from './cookies.js';
 import { domainProblem, problem } from './problems.js';
-
-interface Route {
-  readonly key: string;
-  readonly isPublic: boolean;
-  readonly run: (request: BffRequest, caller: Caller | null) => Promise<BffResponse>;
-}
-
-type Output<K extends AdminOperation> =
-  { readonly body: AdminOutput<K> } | { readonly response: BffResponse };
-
-function operation<K extends AdminOperation>(
-  id: K,
-  handle: (input: AdminInput<K>, request: BffRequest, caller: Caller | null) => Promise<Output<K>>,
-): Route {
-  const definition = adminOperations[id];
-  return {
-    key: definition.method + ' ' + definition.path,
-    isPublic: definition.public === true,
-    async run(request, caller) {
-      const result = definition.input.safeParse(
-        definition.method === 'GET' ? null : (request.body ?? null),
-      );
-      if (!result.success)
-        return problem(400, 'Check the request fields', { code: 'ADMIN.BAD_INPUT' });
-      // The schema and handler both come from the operation key.
-      const output = await handle(result.data as AdminInput<K>, request, caller);
-      if ('response' in output) return output.response;
-      return output.body === null ? { status: 204 } : { status: 200, body: output.body };
-    },
-  };
-}
-
-function staffCaller(caller: Caller | null): Caller {
-  if (caller === null) throw new Error('Staff route called without a session');
-  return caller;
-}
+import { operation, staffCaller, type Route } from './operation.js';
+import { staffRoutes } from './staff.js';
 
 function client(request: BffRequest): ClientInfo {
   return {
@@ -80,6 +37,7 @@ function sameOrigin(request: BffRequest): boolean {
 export function adminBff(contracts: ContractResolver): Bff {
   const staff = () => contracts.resolve(STAFF);
   const operations: Route[] = [
+    ...staffRoutes(staff),
     operation('session', async (_input, _request, caller) => {
       const session = await staff().consoleSession(staffCaller(caller));
       return {

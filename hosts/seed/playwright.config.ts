@@ -7,7 +7,7 @@ export default defineConfig({
   timeout: 240_000,
   workers: 1,
   outputDir: join(tmpdir(), 'kalakar-admin-journey'),
-  use: { baseURL: 'http://localhost:4318', browserName: 'chromium' },
+  use: { baseURL: 'http://localhost:4318', browserName: 'chromium', actionTimeout: 15_000 },
   webServer: {
     command: 'pnpm --filter @kalakar/web-admin dev --port 4318 --strictPort',
     url: 'http://localhost:4318',

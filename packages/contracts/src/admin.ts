@@ -4,9 +4,13 @@ const empty = z.null();
 const userRef = z.string().regex(/^user_[0-7][0-9A-HJKMNP-TV-Z]{25}$/);
 const instant = z.iso.datetime();
 const email = z.email().max(254);
-const password = z.string().min(1).max(1024);
+const password = z.string().min(1);
 const code = z.string().regex(/^[0-9]{6}$/);
 const permission = z.string().regex(/^[a-z][a-z0-9_.]+$/);
+const uuid = z.uuidv7();
+const roleName = z.string().regex(/^[A-Z][A-Z0-9_]{2,31}$/);
+const reasonCode = z.string().regex(/^[A-Z]+\.[A-Z_]+$/);
+const staffStatus = z.enum(['active', 'suspended', 'locked', 'pending_activation', 'closed']);
 const secret = z.string().regex(/^[A-Za-z0-9_-]{43}$/);
 
 function operation<I extends z.ZodType, O extends z.ZodType>(
@@ -62,6 +66,70 @@ export const adminOperations = {
     z.object({ elevatedUntil: instant }),
   ),
   signOut: operation('POST', '/auth/sign-out', empty, empty),
+  staff: operation(
+    'GET',
+    '/staff',
+    empty,
+    z.array(
+      z.strictObject({
+        userRef,
+        status: staffStatus,
+        roles: z.array(roleName),
+      }),
+    ),
+  ),
+  roles: operation(
+    'GET',
+    '/roles',
+    empty,
+    z.array(
+      z.object({
+        name: roleName,
+        description: z.string(),
+        permissions: z.array(permission),
+        invitable: z.boolean(),
+        assignable: z.boolean(),
+      }),
+    ),
+  ),
+  pendingInvitations: operation(
+    'GET',
+    '/invitations',
+    empty,
+    z.array(
+      z.object({
+        invitationId: uuid,
+        roleName,
+        expiresAt: instant,
+      }),
+    ),
+  ),
+  invite: operation(
+    'POST',
+    '/invitations/create',
+    z.strictObject({ email, roleName }),
+    z.object({ invitationId: uuid, expiresAt: instant, token: secret }),
+  ),
+  revokeInvitation: operation(
+    'POST',
+    '/invitations/revoke',
+    z.strictObject({ invitationId: uuid }),
+    empty,
+  ),
+  suspend: operation('POST', '/staff/suspend', z.strictObject({ userRef, reasonCode }), empty),
+  reinstate: operation('POST', '/staff/reinstate', z.strictObject({ userRef }), empty),
+  grantRole: operation(
+    'POST',
+    '/roles/grant',
+    z.strictObject({ userRef, roleName, approvalId: uuid.optional() }),
+    empty,
+  ),
+  revokeRole: operation(
+    'POST',
+    '/roles/revoke',
+    z.strictObject({ userRef, roleName, reasonCode }),
+    empty,
+  ),
 } as const;
 
 export type AdminOperation = keyof typeof adminOperations;

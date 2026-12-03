@@ -32,6 +32,21 @@ body {
   accent-color: #263e33;
 }
 
+table :where(th, td) {
+  border-bottom: 1px solid #e5e9e2;
+  padding: 0.75rem 1rem;
+  vertical-align: top;
+}
+
+table th {
+  background: #f0f3ee;
+  font-weight: 600;
+}
+
+table tr:last-child td {
+  border-bottom: 0;
+}
+
 .auth-panel {
   border: 1px solid #dce1d8;
   border-radius: 0.75rem;

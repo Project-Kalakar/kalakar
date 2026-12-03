@@ -3,6 +3,7 @@ import { useEffect, useState } from 'react';
 import { call, errorMessage, expired, restoreSession, type Session } from './api.js';
 import { Activate, AuthenticatorCode, Enrol, SignIn, type Invitation } from './auth.js';
 import { useForm, value } from './forms.js';
+import { StaffScreen } from './staff.js';
 
 export function App({ invitation }: { readonly invitation: Invitation | null }) {
   const [screen, setScreen] = useState(invitation === null ? 'loading' : 'invite');
@@ -89,6 +90,8 @@ function Console({
   readonly onSignedOut: () => void;
 }) {
   const [verification, setVerification] = useState(false);
+  const [area, setArea] = useState<'home' | 'staff'>('home');
+  const canViewStaff = session.permissions.includes('system.role.view');
   const [now, setNow] = useState(Date.now);
   const [logoutError, setLogoutError] = useState<string>();
   const [signingOut, setSigningOut] = useState(false);
@@ -154,6 +157,28 @@ function Console({
         </div>
       </header>
       <main className="mx-auto grid max-w-7xl gap-5 px-5 py-7 sm:px-9">
+        <nav className="flex flex-wrap gap-2" aria-label="Admin sections">
+          <Button
+            variant={area === 'home' ? 'primary' : 'secondary'}
+            aria-current={area === 'home' ? 'page' : undefined}
+            onClick={() => {
+              setArea('home');
+            }}
+          >
+            Overview
+          </Button>
+          {canViewStaff && (
+            <Button
+              variant={area === 'staff' ? 'primary' : 'secondary'}
+              aria-current={area === 'staff' ? 'page' : undefined}
+              onClick={() => {
+                setArea('staff');
+              }}
+            >
+              Staff and roles
+            </Button>
+          )}
+        </nav>
         {logoutError !== undefined && <Notice error>{logoutError}</Notice>}
         {elevated !== null && (
           <Notice>
@@ -173,12 +198,21 @@ function Console({
             }}
           />
         )}
-        <section aria-labelledby="admin-title">
-          <h1 id="admin-title" className="text-2xl font-semibold">
-            Admin console
-          </h1>
-          <p className="mt-2 break-all font-mono text-xs text-[#57665d]">{session.userRef}</p>
-        </section>
+        {area === 'staff' && canViewStaff ? (
+          <StaffScreen
+            session={session}
+            stepUp={() => {
+              setVerification(true);
+            }}
+          />
+        ) : (
+          <section aria-labelledby="admin-title">
+            <h1 id="admin-title" className="text-2xl font-semibold">
+              Admin console
+            </h1>
+            <p className="mt-2 break-all font-mono text-xs text-[#57665d]">{session.userRef}</p>
+          </section>
+        )}
       </main>
     </div>
   );

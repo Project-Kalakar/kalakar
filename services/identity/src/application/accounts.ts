@@ -1,5 +1,5 @@
 import { writeAudit } from '@kalakar/audit';
-import type { ClientInfo, Enrolment, StaffMember } from '@kalakar/contracts';
+import type { ClientInfo, Enrolment, PendingInvitation, StaffMember } from '@kalakar/contracts';
 import { constraintOf, transaction, type Tx } from '@kalakar/db';
 import { InvitationAccepted, MfaEnrolled, RoleGranted, UserRegistered } from '@kalakar/events';
 import { newUuidV7, type Uuid } from '@kalakar/ids';
@@ -112,6 +112,28 @@ export async function invite(
     throw error;
   }
   return { invitationId, token, expiresAt };
+}
+
+export async function pendingInvitations(
+  deps: IdentityDeps,
+  authority: Authority,
+): Promise<readonly PendingInvitation[]> {
+  const { rows } = await deps.pool.query<{
+    invitation_id: string;
+    role_name: string;
+    expires_at: Date;
+  }>(
+    `SELECT i.invitation_id, r.role_name, i.expires_at
+       FROM app.invitation i JOIN app.role r USING (role_id)
+      WHERE i.invited_by = $1 AND i.status = 'pending' AND i.expires_at > $2
+      ORDER BY i.expires_at, i.invitation_id`,
+    [actorId(authority), nowOf(deps)],
+  );
+  return rows.map((row) => ({
+    invitationId: row.invitation_id,
+    roleName: row.role_name,
+    expiresAt: row.expires_at,
+  }));
 }
 
 export async function revokeInvitation(

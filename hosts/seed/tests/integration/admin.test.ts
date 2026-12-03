@@ -83,6 +83,17 @@ describe('admin over the seed host and real schemas', () => {
     expect((await session(access)).status).toBe(200);
     expect((await session(access + '; ' + access)).status).toBe(401);
 
+    const staff = await fetch(app.origin + '/api/admin/staff', { headers: { cookie: access } });
+    expect(staff.status).toBe(200);
+    const roster: unknown = await staff.json();
+    expect(roster).toEqual([
+      {
+        userRef: expect.stringMatching(/^user_/),
+        status: 'active',
+        roles: ['SUPER_ADMIN'],
+      },
+    ]);
+
     const renewed = await post('/auth/refresh', undefined, { cookie: refresh });
     expect(renewed.status).toBe(204);
     const current = cookie(renewed, ADMIN_ACCESS_COOKIE);

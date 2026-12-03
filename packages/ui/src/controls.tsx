@@ -50,6 +50,21 @@ export function Field({ label, hint, id: givenId, ...input }: FieldProps) {
   );
 }
 
+type SelectProps = ComponentProps<'select'> & { readonly label: string };
+
+export function Select({ label, id: givenId, ...props }: SelectProps) {
+  const generated = useId();
+  const id = givenId ?? generated;
+  return (
+    <div className="grid gap-1.5">
+      <label htmlFor={id} className="text-sm font-semibold">
+        {label}
+      </label>
+      <select {...props} id={id} />
+    </div>
+  );
+}
+
 export function Notice({
   children,
   error = false,

@@ -1,1 +1,1 @@
-export { Button, Field, Notice } from './controls.js';
+export { Button, Field, Notice, Select } from './controls.js';

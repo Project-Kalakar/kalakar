@@ -28,6 +28,8 @@ export {
   type Enrolment,
   type StaffContract,
   type StaffMember,
+  type StaffRole,
+  type PendingInvitation,
   type TokenPair,
 } from './identity.js';
 export type {

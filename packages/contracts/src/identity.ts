@@ -34,6 +34,20 @@ export interface StaffMember {
   readonly lastLoginAt: Date | null;
 }
 
+export interface StaffRole {
+  readonly name: string;
+  readonly description: string;
+  readonly permissions: readonly Permission[];
+  readonly invitable: boolean;
+  readonly assignable: boolean;
+}
+
+export interface PendingInvitation {
+  readonly invitationId: string;
+  readonly roleName: string;
+  readonly expiresAt: Date;
+}
+
 export interface ApprovalRequest {
   readonly requestId: string;
   readonly permission: Permission;
@@ -97,6 +111,8 @@ export interface StaffContract {
     input: { readonly current: Personal; readonly next: Personal },
   ) => Promise<void>;
   readonly listStaff: (caller: Caller) => Promise<readonly StaffMember[]>;
+  readonly listRoles: (caller: Caller) => Promise<readonly StaffRole[]>;
+  readonly pendingInvitations: (caller: Caller) => Promise<readonly PendingInvitation[]>;
   readonly suspend: (
     caller: Caller,
     input: { readonly userRef: string; readonly reasonCode: string },

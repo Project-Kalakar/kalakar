@@ -51,6 +51,24 @@ export function domainProblem(error: unknown): BffResponse | undefined {
       return problem(503, 'Password checking is unavailable', { code: error.code });
     case 'INVITE.NOT_USABLE':
       return problem(409, 'This invitation cannot be used', { code: error.code });
+    case 'INVITE.BAD_EMAIL':
+      return problem(422, 'Check the staff email address', { code: error.code });
+    case 'INVITE.ALREADY_A_USER':
+      return problem(409, 'This address already has an account', { code: error.code });
+    case 'INVITE.ROLE_NOT_INVITABLE':
+    case 'ROLE.BEYOND_OWN_AUTHORITY':
+    case 'ROLE.MACHINE':
+    case 'ROLE.SELF':
+    case 'USER.SELF':
+      return problem(403, 'This staff change is refused', { code: error.code });
+    case 'ROLE.UNKNOWN':
+    case 'USER.UNKNOWN':
+      return problem(404, 'The account or role was not found', { code: error.code });
+    case 'ROLE.ALREADY_HELD':
+    case 'ROLE.NOT_HELD':
+    case 'ROLE.LAST_SUPER_ADMIN':
+    case 'USER.WRONG_STATE':
+      return problem(409, 'This change is unavailable in the current state', { code: error.code });
     default:
       return undefined;
   }
