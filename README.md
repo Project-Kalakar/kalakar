@@ -25,4 +25,4 @@ Node and pnpm are pinned in `package.json`; run everything through pnpm. Docker 
 | `pnpm lint`, `format:check`, `typecheck`, `boundaries`, `manifest:check` | Checks, as CI runs them |
 | `pnpm build`, `pnpm test`, `pnpm test:integration` | Build; unit tests; tests on throwaway servers |
 | `pnpm dev:up`, `dev:down`, `dev:ps` | PostgreSQL and MinIO for development (copy `.env.example` to `.env` first) |
-| `pnpm dev:host` | Also build and start the seed host, on http://127.0.0.1:3000/health/ready |
+| `pnpm dev:host` | Also build and start the seed host, on http://127.0.0.1:3000/health/ready. Seed first: `docker compose --env-file .env -f infra/compose/compose.yaml --profile host run --rm host-seed node dist/main.js --seed` |

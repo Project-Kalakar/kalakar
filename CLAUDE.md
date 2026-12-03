@@ -99,35 +99,38 @@ Before the session ends, always do both of these:
 
 ## Current state
 
-_Updated: 3 Dec 2026, end of session 4._
+_Updated: 3 Dec 2026, end of session 5._
 
-- **Stage:** 0 (Skeleton) is **finished**: every exit test passes on GitHub and the founder accepted
-  the demonstration (3 Dec 2026). 69 of 71 tasks; 0.10 and 0.21 wait for Atlas (R-0002) and do not
-  hold stage 1. **Stage 1 (Supply and showroom) has not started.**
+- **Stage:** 1 (Supply and showroom), started. 13 of 73 tasks: 1.02, 1.03, 1.06–1.08, 1.11, 1.13–1.16,
+  1.18, 1.19, 1.59. Stage 0 is finished (69 of 71; 0.10 and 0.21 wait for Atlas, R-0002).
+- **Built but not ticked:** 1.05 (AWS KMS code never run against a real KMS, decision 0019), 1.09 (its
+  admin form), 1.10 (`OrderClosed`, stage 3), 1.17 (`ArtisanVerified`, 1.30). **Waiting:** 1.12 Google
+  sign-in (the founder's OAuth client).
 - **Repository:** private `Project-Kalakar/kalakar` on GitHub, branch `main`. Claude Code pushes to
   `main` after each task (decision 0012), never force.
-- **Built:** `packages/` ids, money, events, db, mongo, outbox, rules, audit, flags, testing,
-  contracts; `services/gateway` (refuses every token until SVC-01 provides a verifier);
-  `hosts/seed` (loader, relay, archive, scheduler, health, month jobs, horizon alarm). No service
-  or engine module yet, so the host's `MODULES` list is empty. Data-model files, bootstraps and
-  suite runners as in session 3.
+- **Built:** `packages/` ids, money, events, db, mongo, outbox, rules, audit, flags, testing, contracts,
+  **privacy, permissions**; `services/` gateway, **privacy-vault (SVC-20), identity (SVC-01), audit
+  (SVC-18)**; `hosts/seed` (loads the three; `--seed`, `--first-admin`). No console, no BFF, no page yet:
+  everything is reached through contracts and tests.
 - **Versions** (decisions 0003, 0009, 0011): Node 26.13.1, pnpm 12.23.0 (project only; the laptop
   keeps Node 24, pnpm 10); TypeScript 6.0.3; ESLint 10.15.0; Jest 30.5.2 (ts-jest 29.4.15);
-  NestJS 12.6.3; pg 8.23.1; mongodb 7.9.1; zod 4.6.7; testcontainers 12.2.2; PostgreSQL 16.16;
-  MongoDB 8.0 on Atlas, 8.0.38 test containers.
-- **Tests:** 304 unit (`pnpm test`), 96 integration on real servers (`pnpm test:integration`, about
-  3 minutes). The exit test 0.69 is in `hosts/seed/tests/integration/host.test.ts`.
-- **CI on GitHub:** both green on `f3b29a6`: `ci` run 14 (3.5 minutes: checks, build, unit and
-  integration tests), `data-models` run 4 (**all 20 suites at their totals, both clocks**). It also
-  runs weekly (decision 0015).
-- **Laptop:** Docker's disk is on D: (`D:\files\Docker files\DockerDesktopWSL`); C: 52 GB free, D:
-  26 GB. Temporary files go to `D:\Kalakar-temp`, never C:. Dev server bootstrapped on 16.16,
-  stopped (`pnpm dev:up`).
-- **Pending outside Claude Code:** R-0001, R-0003, R-0004 in a later data-model revision; R-0002
-  (Atlas); DM-15 v1.2 (video). **DM-18's next revision must carry in the T15 change** (decision 0020).
-- **Next step:** stage 1. Read plan §B8 stage 1 and §B6 for DM-01, then 1.59 (write the DM-15 v1.2
-  video request, first task of the stage), 1.02 `privacy`, 1.03 `permissions`, and the privacy vault
-  1.05–1.10 with the local key stand-in (decision 0019).
+  NestJS 12.6.3; pg 8.23.1; mongodb 7.9.1; zod 4.6.7; jose 6.2.19; AWS SDK 3.1183.0; testcontainers
+  12.2.2; PostgreSQL 16.16; MongoDB 8.0 on Atlas, 8.0.38 test containers.
+- **Tests:** 702 unit, 280 integration. Vault, identity and audit together on the real schemas:
+  `hosts/seed/tests/integration/access.test.ts`.
+- **CI on GitHub:** green: `ci` run 22 (`b1f59d9`, 5 minutes), `data-models` run 6 (`c49b507`, all 20
+  suites on both clocks). `data-models` also runs weekly (decision 0015).
+- **Laptop:** Docker's disk is on D:; C: 52 GB free, D: 25 GB. Temporary files go to `D:\Kalakar-temp`.
+  The dev server is on 16.16, **seeded, with no people**, stopped. `.env` has the development keys.
+- **Roles (decision 0021):** Swayam SUPER_ADMIN, the other founder FOUNDER, each approves the other's
+  two-person actions; no assignment is seeded. Nothing bypasses step-up, the second person or the four
+  impossible acts.
+- **Pending outside Claude Code:** data-model revisions for R-0001 to R-0004 and R-0006 to R-0015.
+  **R-0009 blocks any message (stage 2); R-0006 is video (live by stage 4); R-0010 before any marketing
+  consent.** DM-18's next revision must carry in the T15 change (decision 0020).
+- **Next step:** 1.20–1.23 (`bff-admin`, `web-admin` with staff sign-in, staff and roles, approvals,
+  audit trail), with 1.04 `ui` as they need it; then 1.24 `artisan`. Read plan §B8 stage 1 and blueprint
+  §24 on the console first.
 
 ## Open questions for the founder
 
@@ -136,7 +139,10 @@ _Updated: 3 Dec 2026, end of session 4._
 | Plan | Hosting provider and region (founder: leave until stage 1) | Deploy (stage 1, task 1.65) |
 | 28 Nov 2026 | Founder: create the Atlas cluster (Free or Flex, MongoDB 8.0, region) and give the connection details for `.env`; confirm multi-document transactions work on it | Stage 1, catalogue and media |
 | 28 Nov 2026 | Data-model session: an Atlas form of DM-10/15/16's user and role setup (Atlas refuses `createUser`/`createRole`); request R-0002 in `REQUESTS.md` | Stage 1, before any MongoDB schema goes on Atlas |
-| 3 Dec 2026 | Which roles each founder holds, and who is the second approver (two-person approval; plan §B14). **The founder decides in stage 1: show the roles DM-02 ships and what each allows, ask, and finalise or seed no role assignment before the answer** | Stage 1, before 1.14 (identity) |
+| 3 Dec 2026 | Founder: the Google OAuth client, and how long a buyer's session lasts | 1.12 |
+| 3 Dec 2026 | Founder: the AWS account, to test KMS (1.05) and Secrets Manager (decision 0023). About 6 KMS keys a year and one secret per staff member, each a small monthly fee | Before any real person's data or staff account |
+| 3 Dec 2026 | Lawyer: the consent notices in English and Hindi, the privacy notice, and within how many days a rights request is answered (the form asks for the date until then) | Public launch of personal-data forms |
+| 3 Dec 2026 | Data-model session: R-0009, how a message sent by the system may read its address | Stage 2, before any message |
 | 3 Dec 2026 | Seven databases have no month function, and five more have none for `processed_event` (decision 0016): data-model revision before Oct 2027 (plan §B9) | 1 Sept 2027 |
 
 ## Decisions made
@@ -166,6 +172,10 @@ _Updated: 3 Dec 2026, end of session 4._
 | 0018 | 3 Dec 2026 | Task 0.67 does not include DM-17's ClickHouse schema | `docs/decisions/0018-schema-exit-test-excludes-clickhouse.md` |
 | 0019 | 3 Dec 2026 | Keys in development: a local stand-in behind an adapter; real KMS tested before any real personal data | `docs/decisions/0019-development-keys-local-stand-in.md` |
 | 0020 | 3 Dec 2026 | DM-18's T15 fixture fixed here, once, on the founder's instruction (closes R-0005; changes 0013) | `docs/decisions/0020-dm-18-t15-fixture-fixed-here.md` |
+| 0021 | 3 Dec 2026 | Roles: Swayam SUPER_ADMIN (no bypass), other founder FOUNDER, each the other's second approver; ADMIN is daily work | `docs/decisions/0021-roles-of-the-founders.md` |
+| 0022 | 3 Dec 2026 | The vault gives the search code of an email or phone, to SVC-01 only | `docs/decisions/0022-vault-blind-index-lookup.md` |
+| 0023 | 3 Dec 2026 | Authenticator secrets: AWS Secrets Manager, with a development stand-in | `docs/decisions/0023-totp-secrets.md` |
+| 0024 | 3 Dec 2026 | Staff sign-in limits; leaked passwords refused (also when the check is unreachable) | `docs/decisions/0024-staff-sign-in-limits.md` |
 
 ## Lessons and gotchas
 
@@ -268,6 +278,26 @@ _Updated: 3 Dec 2026, end of session 4._
   commands are refused: use the Write tool.
 - **GitHub results** can be read through the founder's Chrome when the extension is connected
   (`gh` is not installed); link clicks on the runs list miss, so open the run's address.
+- **`KALAKAR_ENV`** is `development` or `test` by name; anything else, or nothing, is production. The
+  development keys and secrets refuse production, and every person made outside it is synthetic.
+- **A module's seed** (`--seed`) is a deployment step: the three services refuse to start unseeded, and a
+  change of the permission catalogue needs a new `CATALOGUE_VERSION`, its fixture in
+  `packages/permissions/catalogue/`, and a seed. Audit actions are registered for good: never reworded.
+- **An authority is checked once and carried whole:** SVC-01's permit gives an `Authority`; it goes into
+  the audit record as it is. A service takes a `Caller` and uses `guarded`/`authorise`.
+- **Audit diffs:** a field holding an ID must end in `_id` (ten digits in a row read as a phone number,
+  and a display ID can hold them). Every audit record needs a permission, a person's own acts included:
+  `account.self.manage`.
+- **Personal values** travel as `Personal`; only `reveal()` opens one. A log field is redacted by its
+  name and by its shape.
+- **A vault call is never made inside a transaction** (it would be nested, and it calls KMS).
+- **Events at one frozen millisecond** have no order by UUIDv7: in tests move the clock between them, or
+  order by `ctid`.
+- **ESLint** runs with a 6 GB heap (`package.json`): it needs about 3 and grows with each service. Split
+  it by folder when that is not enough.
+- **`data-models` can fail on an Ubuntu mirror** while building a test image, before any suite: read the
+  step that failed before reading anything into it.
+- **Python scripts here:** `export PYTHONUTF8=1` and always pass `encoding='utf-8'`.
 - **The checklist page** (version 4, 3 Dec 2026): its tool is now `mcp__claude-artifacts__*`
   (`db_list`, `db_write`, `read_artifact`, `edit_version`), slug
   `dbbf7150-7483-421c-bb9c-f497cdc88487`. For a small change use `edit_version` on the live version;
@@ -289,6 +319,21 @@ _Updated: 3 Dec 2026, end of session 4._
 - **Next:** the first thing the next session should do.
 - **Log:** `docs/build-log/YYYY-MM-DD.md`
 -->
+
+### 2026-12-03 · Stage 1 started · video request, privacy, permissions, vault, identity, audit
+- **Done:** 1.02, 1.03, 1.06–1.08, 1.11, 1.13–1.16, 1.18, 1.19, 1.59 (13 of 73). Built, not ticked: 1.05,
+  1.09, 1.10, 1.17. The host runs the three services in its container; a test takes two people from
+  nothing through sign-in, a logged read, a two-person erasure and the audit trail.
+- **Tests:** 702 unit, 280 integration; planted faults: vault 10 of 11, identity 12 of 12 caught. `ci`
+  run 22 and `data-models` run 6 green (run 21 and run 5 failed for outside reasons, both explained).
+- **Decisions:** 0021 roles · 0022 search code · 0023 authenticator secrets · 0024 sign-in limits. The
+  founder asked for a SUPER_ADMIN that bypasses the checks; the schemas and D-16 refuse it; confirmed on
+  the documented terms. **Plan disagreements:** none.
+- **Requests:** R-0006 (video) to R-0015. **R-0009 needs answering before stage 2's messages.**
+- **Problems:** ESLint out of memory on the runner; a mirror outage; one file written in cp1252; the root
+  `README.md` was still UTF-16 (now UTF-8).
+- **Next:** 1.20–1.23, the admin console.
+- **Log:** `docs/build-log/2026-12-03.md` (session 5)
 
 ### 2026-12-03 · Stage 0 finished · GitHub connected, shared packages, gateway, seed host, exit tests
 - **Done:** 0.02, 0.22–0.25, 0.29–0.45, 0.47 (ticked from GitHub runs); 0.48–0.57 (ten packages);

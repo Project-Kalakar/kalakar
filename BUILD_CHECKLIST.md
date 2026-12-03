@@ -13,13 +13,13 @@ Every development task in the Seed Build Plan v2 (Part B), stage by stage.
 | Stage | Tasks | Done |
 |---|---:|---:|
 | 0 · Skeleton | 71 | 69 |
-| 1 · Supply and showroom | 73 | 0 |
+| 1 · Supply and showroom | 73 | 13 |
 | 2 · Fulfilment spine | 50 | 0 |
 | 3 · Consumer checkout | 33 | 0 |
 | 4 · Hardening and launch | 20 | 0 |
 | 5 · Corporate desk | 20 | 0 |
 | After launch | 11 | 0 |
-| **Stages 0–5** | **267** | **69** |
+| **Stages 0–5** | **267** | **82** |
 
 _Claude updates the Done column at the end of each session._
 
@@ -137,33 +137,33 @@ The stage is finished when all of these pass.
 ### Shared packages
 
 - [ ] 1.01 · `contracts`: typed interfaces between services; OpenAPI and AsyncAPI checked in CI
-- [ ] 1.02 · `privacy`: vault client, personal-data field markers, log redactor
-- [ ] 1.03 · `permissions`: permission catalogue, guards, step-up and two-person helpers
+- [x] 1.02 · `privacy`: vault client, personal-data field markers, log redactor
+- [x] 1.03 · `permissions`: permission catalogue, guards, step-up and two-person helpers
 - [ ] 1.04 · `ui`: shared components for the apps
 
 ### Privacy vault · DM-01
 
 - [ ] 1.05 · AWS KMS integration: one data key per person and retention class — *waits for: AWS account, for the real KMS test (a local stand-in until then)*
-- [ ] 1.06 · Tokenise and detokenise with a purpose; every detokenisation logged
-- [ ] 1.07 · Consent notices and consent records
-- [ ] 1.08 · Five retention classes seeded; `_pid` mint
-- [ ] 1.09 · Rights requests through a simple admin form
-- [ ] 1.10 · Publishes privacy events; consumes `UserRegistered` and `OrderClosed`
+- [x] 1.06 · Tokenise and detokenise with a purpose; every detokenisation logged
+- [x] 1.07 · Consent notices and consent records
+- [x] 1.08 · Five retention classes seeded; `_pid` mint
+- [ ] 1.09 · Rights requests through a simple admin form — *built; waits for: the form, with the console (1.20)*
+- [ ] 1.10 · Publishes privacy events; consumes `UserRegistered` and `OrderClosed` — *built; waits for: `OrderClosed`’s producer (stage 3)*
 
 ### Identity · DM-02
 
-- [ ] 1.11 · Staff invitation, then email + password + TOTP
+- [x] 1.11 · Staff invitation, then email + password + TOTP
 - [ ] 1.12 · Google sign-in for buyers — *waits for: Google OAuth client*
-- [ ] 1.13 · JWT access tokens and rotating refresh tokens
-- [ ] 1.14 · Roles and permissions seeded — *waits for: roles each founder holds*
-- [ ] 1.15 · Step-up for money actions; two-person approval, never approving your own
-- [ ] 1.16 · Sign-in event log with monthly partitions
-- [ ] 1.17 · Publishes identity events; consumes `ArtisanVerified`
+- [x] 1.13 · JWT access tokens and rotating refresh tokens
+- [x] 1.14 · Roles and permissions seeded — *waits for: roles each founder holds*
+- [x] 1.15 · Step-up for money actions; two-person approval, never approving your own
+- [x] 1.16 · Sign-in event log with monthly partitions
+- [ ] 1.17 · Publishes identity events; consumes `ArtisanVerified` — *built; waits for: `ArtisanVerified`’s producer (1.30; request R-0015)*
 
 ### Audit · DM-17
 
-- [ ] 1.18 · Records `AuditRecorded` from every service; a duplicate is refused by its key
-- [ ] 1.19 · Audit trail by entity and by person
+- [x] 1.18 · Records `AuditRecorded` from every service; a duplicate is refused by its key
+- [x] 1.19 · Audit trail by entity and by person
 
 ### Admin console
 
@@ -227,7 +227,7 @@ The stage is finished when all of these pass.
 
 ### Video · after DM-15 v1.2
 
-- [ ] 1.59 · DM-15 v1.2 request written in `REQUESTS.md` (first task of the stage)
+- [x] 1.59 · DM-15 v1.2 request written in `REQUESTS.md` (first task of the stage)
 - [ ] 1.60 · New DM-15 schema and suite swapped in; manifest and expected total updated — *waits for: DM-15 v1.2*
 - [ ] 1.61 · Multipart video upload from the admin console
 - [ ] 1.62 · Processing job: 720p and 480p MP4, poster image, all metadata and location removed
