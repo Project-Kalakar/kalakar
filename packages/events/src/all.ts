@@ -1,3 +1,4 @@
+import { ArtisanVerified } from './artisan.js';
 import { AuditRecorded } from './audit-recorded.js';
 import { EventRegistry } from './define.js';
 import {
@@ -29,4 +30,5 @@ export const ALL_EVENTS = new EventRegistry()
   .add(RoleRevoked)
   .add(MfaEnrolled)
   .add(InvitationAccepted)
-  .add(StepUpPerformed);
+  .add(StepUpPerformed)
+  .add(ArtisanVerified);

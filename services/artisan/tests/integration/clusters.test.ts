@@ -1,7 +1,15 @@
+import { createHash } from 'node:crypto';
 import { afterAll, beforeAll, describe, expect, it } from '@jest/globals';
-import { ACCESS, ARTISAN_DESK, ContractRegistry, type RunningModule } from '@kalakar/contracts';
+import {
+  ACCESS,
+  ARTISAN_DESK,
+  VAULT,
+  ContractRegistry,
+  type RunningModule,
+} from '@kalakar/contracts';
 import { isUuidV7, newId, newUuidV7, toDisplayId } from '@kalakar/ids';
 import type { Caller } from '@kalakar/permissions';
+import { Personal, type Subject } from '@kalakar/privacy';
 import { startPostgres, type TestPostgres } from '@kalakar/testing';
 import { ARTISAN } from '../../src/index.js';
 
@@ -12,6 +20,7 @@ const caller: Caller = {
   onBehalfOf: null,
   correlationId: toDisplayId('req', newId('req')),
 };
+const reviewer: Caller = { ...caller, actor: toDisplayId('user', newId('user')) };
 const fixture = {
   code: 'TEST',
   name: 'Synthetic cluster',
@@ -25,6 +34,8 @@ let database: TestPostgres | undefined;
 let running: RunningModule | undefined;
 let env: Readonly<Record<string, string>>;
 const contracts = new ContractRegistry();
+const issuedTo: Subject[] = [];
+const phoneIndex = (value: Personal) => createHash('sha256').update(value.reveal()).digest();
 
 beforeAll(async () => {
   database = await startPostgres(['DM-05']);
@@ -37,7 +48,7 @@ beforeAll(async () => {
   contracts.bind(ACCESS, {
     evaluate: ({ caller: actor, permission }) =>
       Promise.resolve(
-        actor.actor === caller.actor && permission === 'artisan.view'
+        [caller.actor, reviewer.actor].includes(actor.actor) && permission.startsWith('artisan.')
           ? {
               kind: 'permit',
               authority: {
@@ -54,6 +65,19 @@ beforeAll(async () => {
           : { kind: 'deny', reason: 'ACCESS.NOT_HELD' },
       ),
   });
+  contracts.bind(VAULT, {
+    tokenise: (_service, { subject, tokenClass, value }) => {
+      issuedTo.push(subject);
+      const phone = tokenClass === 'phone';
+      return Promise.resolve({
+        token: 'tok_' + (phone ? 'A' : 'B').repeat(26),
+        bidx: phone ? phoneIndex(value) : null,
+      });
+    },
+    detokenise: () => Promise.reject(new Error('No fixture detokenisation')),
+    blindIndex: (_service, _class, value) => Promise.resolve(phoneIndex(value)),
+    consentState: () => Promise.resolve(null),
+  });
   running = await ARTISAN.start({
     env,
     contracts,
@@ -66,6 +90,101 @@ beforeAll(async () => {
 afterAll(async () => {
   await running?.stop?.();
   await database?.stop();
+});
+
+describe('field onboarding', () => {
+  const application = async (phone: string) => {
+    await seed([fixture]);
+    const [cluster] = await contracts.resolve(ARTISAN_DESK).listClusters(caller);
+    if (cluster === undefined) throw new Error('Expected the synthetic cluster');
+    return {
+      applicantId: newUuidV7(),
+      clusterId: cluster.id,
+      craft: toDisplayId('craft', newId('craft')),
+      phone: Personal.of(phone),
+      fullName: Personal.of('Synthetic Applicant'),
+    };
+  };
+
+  it('joins the existing application, records one visit, and lets only the other reviewer approve it', async () => {
+    const desk = contracts.resolve(ARTISAN_DESK);
+    const input = await application('+919876500001');
+    const review = { applicantId: input.applicantId, village: 'Synthetic village' };
+    const countBefore = issuedTo.length;
+    expect(await desk.captureFieldApplicant(caller, input)).toMatchObject({ state: 'received' });
+    expect(
+      await desk.captureFieldApplicant(caller, { ...input, applicantId: newUuidV7() }),
+    ).toMatchObject({
+      applicantId: input.applicantId,
+    });
+    expect(issuedTo.slice(countBefore)).toEqual([
+      { type: 'artisan', ref: input.applicantId },
+      { type: 'artisan', ref: input.applicantId },
+    ]);
+    await expect(desk.approveApplicant(reviewer, review)).rejects.toThrow('ARTISAN.VISIT_REQUIRED');
+    const visit = {
+      applicantId: input.applicantId,
+      visitedAt: new Date(),
+      workObserved: true as const,
+    };
+    await desk.recordVisit(caller, visit);
+    await desk.recordVisit(caller, visit);
+    await expect(desk.approveApplicant(caller, review)).rejects.toThrow('ARTISAN.SAME_PERSON');
+    const artisan = await desk.approveApplicant(reviewer, review);
+    expect(await desk.approveApplicant(reviewer, review)).toBe(artisan);
+    expect(
+      (await desk.listApplicants(caller, input.clusterId)).some(
+        ({ applicantId }) => applicantId === input.applicantId,
+      ),
+    ).toBe(false);
+    expect(
+      await database?.asSuperuser(
+        DATABASE,
+        `SELECT a.display_id, a.user_ref, a.full_name_token, c.is_primary
+         FROM app.artisan a JOIN app.artisan_craft c USING (artisan_id)
+        WHERE a.artisan_id = $1`,
+        [input.applicantId],
+      ),
+    ).toEqual([
+      {
+        display_id: artisan,
+        user_ref: null,
+        full_name_token: 'tok_' + 'B'.repeat(26),
+        is_primary: true,
+      },
+    ]);
+    expect(
+      await database?.asSuperuser(
+        DATABASE,
+        `SELECT envelope -> 'payload' AS payload FROM app.outbox WHERE event_type = 'ArtisanVerified'`,
+      ),
+    ).toEqual([
+      {
+        payload: { artisan_ref: artisan, cluster_ref: input.clusterId, primary_craft: input.craft },
+      },
+    ]);
+  });
+
+  it('keeps a rejected visit unverified and permits a subsequent submission', async () => {
+    const desk = contracts.resolve(ARTISAN_DESK);
+    const input = await application('+919876500002');
+    const rejection = { applicantId: input.applicantId, reasonCode: 'ARTISAN.WORK_UNVERIFIED' };
+    await desk.captureFieldApplicant(caller, input);
+    await desk.recordVisit(caller, {
+      applicantId: input.applicantId,
+      visitedAt: new Date(),
+      workObserved: true,
+    });
+    await expect(desk.rejectApplicant(caller, rejection)).rejects.toThrow('ARTISAN.SAME_PERSON');
+    await desk.rejectApplicant(reviewer, rejection);
+    const laterId = newUuidV7();
+    expect(
+      await desk.captureFieldApplicant(caller, { ...input, applicantId: laterId }),
+    ).toMatchObject({
+      applicantId: laterId,
+      state: 'received',
+    });
+  });
 });
 
 const seed = (items: readonly unknown[]) =>

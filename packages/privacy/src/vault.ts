@@ -64,7 +64,8 @@ export interface VaultContract {
   readonly detokenise: (service: string, request: DetokeniseRequest) => Promise<Detokenised>;
   /**
    * The search code of a contact point, for finding the account that holds it at sign-in. Nothing
-   * is stored and nothing is revealed. SVC-01 only, `email` and `phone` only (decision 0022).
+   * is stored and nothing is revealed. Identity can check email and phone (0022). Artisan can
+   * check phone before accepting an application (0028).
    */
   readonly blindIndex: (
     service: string,

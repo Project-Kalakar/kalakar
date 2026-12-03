@@ -1,0 +1,18 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+    "artisan_ref": {
+      "type": "string",
+      "pattern": "^artisan_[0-7][0-9A-HJKMNP-TV-Z]{25}$"
+    },
+    "cluster_ref": {
+      "type": "string"
+    },
+    "primary_craft": {
+      "type": "string",
+      "pattern": "^craft_[0-7][0-9A-HJKMNP-TV-Z]{25}$"
+    }
+  },
+  "required": ["artisan_ref", "cluster_ref", "primary_craft"]
+}

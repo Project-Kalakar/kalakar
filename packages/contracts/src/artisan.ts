@@ -1,4 +1,5 @@
 import type { Caller } from '@kalakar/permissions';
+import type { Personal } from '@kalakar/privacy';
 import { contract } from './registry.js';
 
 export interface Cluster {
@@ -16,6 +17,43 @@ export interface Cluster {
 
 export interface ArtisanContract {
   readonly listClusters: (caller: Caller) => Promise<readonly Cluster[]>;
+  readonly captureFieldApplicant: (caller: Caller, input: FieldApplicant) => Promise<Applicant>;
+  readonly listApplicants: (caller: Caller, clusterId: string) => Promise<readonly Applicant[]>;
+  readonly recordVisit: (
+    caller: Caller,
+    input: {
+      readonly applicantId: string;
+      readonly visitedAt: Date;
+      readonly workObserved: boolean;
+    },
+  ) => Promise<void>;
+  readonly approveApplicant: (
+    caller: Caller,
+    input: { readonly applicantId: string; readonly village: string },
+  ) => Promise<string>;
+  readonly rejectApplicant: (
+    caller: Caller,
+    input: { readonly applicantId: string; readonly reasonCode: string },
+  ) => Promise<void>;
+}
+
+export interface FieldApplicant {
+  /** The field form mints this UUIDv7 once and keeps it through sync retries (F-04). */
+  readonly applicantId: string;
+  readonly clusterId: string;
+  readonly craft: string;
+  readonly phone: Personal;
+  readonly fullName: Personal;
+}
+
+export interface Applicant {
+  readonly applicantId: string;
+  readonly clusterId: string | null;
+  readonly craft: string | null;
+  readonly state:
+    'received' | 'queued' | 'visited' | 'approved' | 'rejected' | 'withdrawn' | 'duplicate';
+  readonly registeredAt: Date;
+  readonly visitedAt: Date | null;
 }
 
 export const ARTISAN_DESK = contract<ArtisanContract>('artisan.desk');

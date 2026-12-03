@@ -91,6 +91,7 @@ export const REFERENCE: readonly SeedTable[] = [
       ['SVC-01', 'ip_address', 'operational', true, false],
       ['SVC-01', 'user_agent', 'operational', true, false],
       ['SVC-02', 'phone', 'identity', true, false],
+      ['SVC-02', 'full_name', 'identity', true, false],
       ['SVC-10', 'full_name', 'financial', true, false],
       ['SVC-10', 'bank_account', 'financial', true, false],
       ['SVC-12', 'postal_address', 'operational', true, true],

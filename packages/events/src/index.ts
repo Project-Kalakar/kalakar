@@ -43,3 +43,4 @@ export {
   StepUpPerformed,
   UserRegistered,
 } from './identity.js';
+export { ARTISAN_TOPIC, ArtisanVerified } from './artisan.js';

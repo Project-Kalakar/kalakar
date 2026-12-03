@@ -1,24 +1,35 @@
-import { ACCESS, ARTISAN_DESK, type KalakarModule } from '@kalakar/contracts';
+import { ACCESS, ARTISAN_DESK, VAULT, type KalakarModule } from '@kalakar/contracts';
 import { createPool, databaseSettings } from '@kalakar/db';
 import { authorise } from '@kalakar/permissions';
+import { postgresSource } from '@kalakar/outbox';
+import { vaultClient } from '@kalakar/privacy';
 import { listClusters } from './application/clusters.js';
+import { DATABASE, FORM, SERVICE } from './application/deps.js';
+import { fieldOnboarding } from './application/onboarding.js';
+import { AUDIT_ACTIONS } from './events/audit-actions.js';
 import { seedClusters } from './infrastructure/seed.js';
-
-const DATABASE = 'kalakar_artisan';
 
 /** SVC-02, Artisan (DM-05). */
 export const ARTISAN: KalakarModule = {
   folder: 'services/artisan',
+  auditActions: AUDIT_ACTIONS,
   seed: ({ env }) => seedClusters(env, DATABASE),
   start({ env, contracts, provide }) {
     const pool = createPool(databaseSettings(env, DATABASE));
+    const access = () => contracts.resolve(ACCESS);
     provide(ARTISAN_DESK, {
+      ...fieldOnboarding({
+        pool,
+        access,
+        vault: vaultClient(SERVICE, () => contracts.resolve(VAULT)),
+      }),
       async listClusters(caller) {
         await authorise(contracts.resolve(ACCESS), { caller, permission: 'artisan.view' });
         return listClusters(pool);
       },
     });
     return Promise.resolve({
+      outboxes: [postgresSource({ service: 'artisan', pool, form: FORM })],
       health: [
         {
           name: 'artisan',

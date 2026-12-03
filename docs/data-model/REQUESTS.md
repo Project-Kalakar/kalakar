@@ -334,7 +334,9 @@ under a principal: `tokenise` needs a principal, and at sign-in the value may be
 **Asked for.** At DM-01's next revision, a sixth operation in §02: the blind index of a value, for
 SVC-01 and the classes `email` and `phone` only, which stores nothing and returns 32 bytes.
 
-**Meanwhile.** Built as decision 0022 says.
+**Meanwhile.** Built as decision 0022 says. Decision 0028 adds SVC-02 for the phone class only,
+so field intake can apply DM-05's one-live-application rule before tokenising personal data. The
+next revision should include this caller and purpose.
 
 **Status:** open.
 
@@ -487,7 +489,7 @@ when the permit is given (tested under a race), and audited.
 - **Raised:** 3 December 2026, task 1.17. **Data models:** DM-05 v1.2 §11, DM-02 v1.2 §13.
 
 **What is missing.** DM-02 consumes `ArtisanVerified` and grants ARTISAN to the artisan's account. The
-payload is "artisan reference, cluster, primary craft"; the account is `applicant.user_ref` in SVC-02,
+payload is "artisan reference, cluster, primary craft"; the account is `artisan.user_ref` in SVC-02,
 which is null for an artisan onboarded in the field.
 
 **Asked for.** The user reference in the payload, null when there is no account.

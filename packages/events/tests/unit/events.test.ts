@@ -292,6 +292,7 @@ describe('event definitions', () => {
       'MfaEnrolled',
       'InvitationAccepted',
       'StepUpPerformed',
+      'ArtisanVerified',
     ]);
     for (const { topic, eventType } of ALL_EVENTS.all()) {
       expect(keyPrefixes(topic, eventType)).toBeDefined();

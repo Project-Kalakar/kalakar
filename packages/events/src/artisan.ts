@@ -1,0 +1,18 @@
+import { isUuidV7 } from '@kalakar/ids';
+import { z } from 'zod';
+import { defineEvent } from './define.js';
+
+export const ARTISAN_TOPIC = 'kalakar.supply.artisan.v1';
+
+/** DM-05 §11. Account assignment waits for R-0015. */
+export const ArtisanVerified = defineEvent({
+  topic: ARTISAN_TOPIC,
+  eventType: 'ArtisanVerified',
+  eventVersion: 1,
+  aggregateType: 'artisan',
+  payload: {
+    artisan_ref: z.string().regex(/^artisan_[0-7][0-9A-HJKMNP-TV-Z]{25}$/),
+    cluster_ref: z.string().refine(isUuidV7),
+    primary_craft: z.string().regex(/^craft_[0-7][0-9A-HJKMNP-TV-Z]{25}$/),
+  },
+});

@@ -347,9 +347,22 @@ describe('the search code (decision 0022)', () => {
     expect(await count(`app.token_mapping`)).toBe(before);
   });
 
-  it.each(['SVC-15', 'SVC-02', 'ENG-06'])('is refused to %s', async (service) => {
+  it.each(['SVC-15', 'ENG-06'])('is refused to %s', async (service) => {
     await expect(
       vaultContract(deps).blindIndex(service, 'phone', Personal.of('9876543210')),
+    ).rejects.toMatchObject({ code: 'PRIVACY.NO_GRANT' });
+  });
+
+  it('lets Artisan look up phones without storing them or looking up email', async () => {
+    const vault = vaultContract(deps);
+    const phone = Personal.of('9876543210');
+    const before = await count('app.token_mapping');
+    expect(await vault.blindIndex('SVC-02', 'phone', phone)).toEqual(
+      await vault.blindIndex('SVC-01', 'phone', phone),
+    );
+    expect(await count('app.token_mapping')).toBe(before);
+    await expect(
+      vault.blindIndex('SVC-02', 'email', Personal.of('lookup@example.test')),
     ).rejects.toMatchObject({ code: 'PRIVACY.NO_GRANT' });
   });
 

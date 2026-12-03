@@ -89,7 +89,9 @@ export async function blindIndex(
   value: Personal,
 ): Promise<Buffer> {
   // The type already says so; a caller that ignores types does not get past here either.
-  if (service !== 'SVC-01' || !['email', 'phone'].includes(tokenClass)) {
+  const identityLookup = service === 'SVC-01' && ['email', 'phone'].includes(tokenClass);
+  const artisanLookup = service === 'SVC-02' && tokenClass === 'phone';
+  if (!identityLookup && !artisanLookup) {
     throw new VaultError('PRIVACY.NO_GRANT', tokenClass);
   }
   const rule = await issueRule(deps, service, tokenClass);

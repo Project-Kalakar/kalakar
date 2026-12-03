@@ -1,0 +1,43 @@
+import type { AuditAction } from '@kalakar/contracts';
+import { SERVICE } from '../application/deps.js';
+
+const applicant = {
+  entityType: 'applicant',
+  serviceId: SERVICE,
+  entityIdPattern: '^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$',
+  retentionClass: 'standard',
+} as const;
+
+export const ARTISAN_AUDIT = {
+  entityType: 'artisan',
+  serviceId: SERVICE,
+  entityIdPattern: '^artisan_[0-7][0-9A-HJKMNP-TV-Z]{25}$',
+  retentionClass: 'standard',
+} as const;
+
+export const AUDIT_ACTIONS: readonly AuditAction[] = [
+  {
+    ...applicant,
+    action: 'captured',
+    changeKind: 'create',
+    description: 'Capture a field applicant',
+  },
+  {
+    ...applicant,
+    action: 'visited',
+    changeKind: 'update',
+    description: 'Record the in-person verification visit',
+  },
+  {
+    ...applicant,
+    action: 'rejected',
+    changeKind: 'update',
+    description: 'Reject a field application',
+  },
+  {
+    ...ARTISAN_AUDIT,
+    action: 'verified',
+    changeKind: 'create',
+    description: 'Approve a visited application and create the artisan',
+  },
+];
