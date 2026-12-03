@@ -3,6 +3,7 @@ import { ARTISAN } from '@kalakar/svc-artisan';
 import { BFF_ADMIN } from '@kalakar/svc-bff-admin';
 import { AUDIT } from '@kalakar/svc-audit';
 import { IDENTITY } from '@kalakar/svc-identity';
+import { MEDIA } from '@kalakar/svc-media';
 import { PRIVACY_VAULT } from '@kalakar/svc-privacy-vault';
 
 /**
@@ -14,5 +15,6 @@ export const MODULES: readonly KalakarModule[] = [
   IDENTITY,
   AUDIT,
   ARTISAN,
+  MEDIA,
   BFF_ADMIN,
 ];

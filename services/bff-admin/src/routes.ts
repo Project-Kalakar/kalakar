@@ -15,6 +15,7 @@ import { staffRoutes } from './staff.js';
 import { rightsRoutes } from './rights.js';
 import { auditRoutes } from './audit.js';
 import { approvalRoutes } from './approvals.js';
+import { mediaRoutes } from './media.js';
 
 function client(request: BffRequest): ClientInfo {
   return {
@@ -44,6 +45,7 @@ export function adminBff(contracts: ContractResolver): Bff {
     ...rightsRoutes(contracts),
     ...auditRoutes(contracts),
     ...approvalRoutes(staff),
+    ...mediaRoutes(contracts),
     operation('session', async (_input, _request, caller) => {
       const session = await staff().consoleSession(staffCaller(caller));
       return {

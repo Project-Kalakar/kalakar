@@ -20,7 +20,8 @@
     "@aws-sdk/client-s3": "3.1183.0",
     "@kalakar/db": "workspace:*",
     "@kalakar/events": "workspace:*",
-    "@kalakar/ids": "workspace:*"
+    "@kalakar/ids": "workspace:*",
+    "@kalakar/mongo": "workspace:*"
   },
   "devDependencies": {
     "@kalakar/testing": "workspace:*"

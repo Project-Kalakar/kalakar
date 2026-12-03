@@ -14,6 +14,9 @@
     },
     {
       "path": "../../packages/ids/tsconfig.build.json"
+    },
+    {
+      "path": "../../packages/mongo/tsconfig.build.json"
     }
   ]
 }

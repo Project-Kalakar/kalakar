@@ -71,6 +71,29 @@ export function domainProblem(error: unknown): BffResponse | undefined {
     case 'APPROVAL.BAD_JUSTIFICATION':
     case 'APPROVAL.NOT_DUAL_CONTROL':
       return problem(422, 'Check the approval details', { code: error.code });
+    case 'MEDIA.NOT_CONFIGURED':
+    case 'MEDIA.INTAKE_RULE_REQUIRED':
+      return problem(
+        503,
+        'Image uploads need a configured Media service and an approved intake rule',
+        { code: error.code },
+      );
+    case 'MEDIA.UNKNOWN_UPLOAD':
+      return problem(404, 'Upload session was not found', { code: error.code });
+    case 'MEDIA.SIZE_EXCEEDED':
+      return problem(413, 'The image exceeds the approved upload limit', { code: error.code });
+    case 'MEDIA.BAD_LIKENESS':
+    case 'MEDIA.BAD_VARIANTS':
+    case 'MEDIA.BAD_ASPECT_RATIOS':
+    case 'MEDIA.BAD_UPLOAD_ID':
+    case 'MEDIA.BAD_APPROVAL':
+      return problem(422, 'Check the Media details', { code: error.code });
+    case 'MEDIA.UPLOAD_CONFLICT':
+    case 'MEDIA.RULE_CONFLICT':
+    case 'MEDIA.RULE_VERSION_NOT_NEXT':
+      return problem(409, 'These Media details conflict with an existing record', {
+        code: error.code,
+      });
     case 'INVITE.BAD_EMAIL':
       return problem(422, 'Check the staff email address', { code: error.code });
     case 'INVITE.ALREADY_A_USER':

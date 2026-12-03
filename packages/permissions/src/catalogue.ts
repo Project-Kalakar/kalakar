@@ -26,7 +26,7 @@ export interface PermissionSpec {
  * A change here needs a new `CATALOGUE_VERSION` and its fixture in `catalogue/`; a key that is
  * removed is retired in the mirror, never deleted.
  */
-export const CATALOGUE_VERSION = 4;
+export const CATALOGUE_VERSION = 5;
 
 export const PERMISSIONS = {
   'account.self.manage': {
@@ -182,6 +182,15 @@ export const PERMISSIONS = {
   'availability.rules.approve': {
     sensitivity: 'dual_control',
     description: 'Approve an availability rule version',
+  },
+  'media.upload': {
+    sensitivity: 'standard',
+    description: 'Open and confirm image upload sessions',
+  },
+  'media.upload.expire': {
+    sensitivity: 'standard',
+    description: 'Reconcile and expire overdue upload sessions (system only)',
+    machineOnly: true,
   },
   'media.review': { sensitivity: 'standard', description: 'Review pictures (never the uploader)' },
   'media.withdraw': { sensitivity: 'standard', description: 'Withdraw a picture' },

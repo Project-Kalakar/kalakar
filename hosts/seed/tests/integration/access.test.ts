@@ -3,18 +3,27 @@ import { generateKeyPairSync, randomBytes } from 'node:crypto';
 import { mkdtemp, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
+import { setTimeout as delay } from 'node:timers/promises';
+import { CreateBucketCommand, S3Client } from '@aws-sdk/client-s3';
 import { afterAll, beforeAll, describe, expect, it } from '@jest/globals';
 import {
   ARTISAN_DESK,
   AUDIT_TRAIL,
+  MEDIA_DESK,
   PRIVACY_DESK,
   STAFF,
   VAULT,
   type Bff,
   type ClientInfo,
   type KalakarModule,
+  type MediaIntakeTerms,
   type TokenPair,
 } from '@kalakar/contracts';
+import {
+  ADMIN_ACCESS_COOKIE,
+  ADMIN_REQUEST_HEADER,
+  adminOperations,
+} from '@kalakar/contracts/admin';
 import { INR, fromMinor } from '@kalakar/money';
 import { NotPermitted, type Caller } from '@kalakar/permissions';
 import { Personal, vaultClient, type Subject } from '@kalakar/privacy';
@@ -22,8 +31,10 @@ import { firstAdmin } from '@kalakar/svc-identity';
 import {
   mint,
   startMinio,
+  startMongo,
   startPostgres,
   type TestMinio,
+  type TestMongo,
   type TestPostgres,
 } from '@kalakar/testing';
 import type { INestApplication } from '@nestjs/common';
@@ -36,10 +47,12 @@ import { Host, HttpModule, MODULES, type HostConfig } from '../../src/index.js';
 // contracts, outboxes and the relay. Every person and value is invented (plan §B14).
 let server: TestPostgres;
 let minio: TestMinio;
+let mediaDb: TestMongo;
 let host: Host;
 let app: INestApplication<App>;
 let folder: string;
 let config: HostConfig;
+const quarantineBucket = 'kalakar-test-quarantine';
 
 // The smallest backend there can be: it answers who is calling.
 const whoami: KalakarModule = {
@@ -55,10 +68,22 @@ const whoami: KalakarModule = {
 };
 
 beforeAll(async () => {
-  [server, minio] = await Promise.all([
+  [server, minio, mediaDb] = await Promise.all([
     startPostgres(['DM-01', 'DM-02', 'DM-05', 'DM-17']),
     startMinio(),
+    startMongo(['DM-15']),
   ]);
+  const s3 = new S3Client({
+    endpoint: minio.endpoint,
+    region: 'ap-south-1',
+    forcePathStyle: true,
+    credentials: { accessKeyId: minio.accessKeyId, secretAccessKey: minio.secretAccessKey },
+  });
+  try {
+    await s3.send(new CreateBucketCommand({ Bucket: quarantineBucket }));
+  } finally {
+    s3.destroy();
+  }
   folder = await mkdtemp(path.join(tmpdir(), 'klk-host-'));
   const { host: pgHost, port } = server.connection('kalakar_vault', 'kalakar_vault_app');
   config = {
@@ -73,6 +98,12 @@ beforeAll(async () => {
     createArchiveBucket: true,
     env: {
       KALAKAR_ENV: 'test',
+      MEDIA_MONGODB_URI: mediaDb.appUri('DM-15', 'kalakar_media'),
+      MEDIA_QUARANTINE_BUCKET: quarantineBucket,
+      MEDIA_S3_REGION: 'ap-south-1',
+      MEDIA_S3_ENDPOINT: minio.endpoint,
+      MEDIA_S3_ACCESS_KEY_ID: minio.accessKeyId,
+      MEDIA_S3_SECRET_ACCESS_KEY: minio.secretAccessKey,
       ARTISAN_CLUSTER_SEED: JSON.stringify([
         {
           code: 'TEST',
@@ -110,7 +141,7 @@ beforeAll(async () => {
 afterAll(async () => {
   await app.close();
   await host.stop();
-  await Promise.all([server.stop(), minio.stop()]);
+  await Promise.all([server.stop(), minio.stop(), mediaDb.stop()]);
   await rm(folder, { recursive: true, force: true });
 });
 
@@ -547,5 +578,134 @@ describe('two people, end to end', () => {
       { payload: { public_display_name: null, public_village: null, public_story: null } },
     ]);
     expect(await count('kalakar_artisan', "app.outbox WHERE status <> 'sent'")).toBe(0);
+  }, 90_000);
+
+  it('requires an approved intake rule and receives a signed image through the admin API', async () => {
+    const media = contracts().resolve(MEDIA_DESK);
+    const requester = await elevated(boss);
+    const approver = await elevated(founder);
+    const terms: MediaIntakeTerms = {
+      version: 1,
+      sessionLifetimeSeconds: 1800,
+      maxImageBytes: 20971520,
+      maxDocumentBytes: 10485760,
+      gates: { resolution: { threshold: 1080, detectorVersion: 'resolution.short_edge.v1' } },
+      variantProfiles: [
+        { profile: 'tiny', longEdgePx: 96 },
+        { profile: 'thumb', longEdgePx: 240 },
+        { profile: 'card', longEdgePx: 640 },
+        { profile: 'detail', longEdgePx: 1280 },
+        { profile: 'zoom', longEdgePx: 2048 },
+      ],
+    };
+    const body = Buffer.from(
+      'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMB/6eMaJ0AAAAASUVORK5CYII=',
+      'base64',
+    );
+    const draft = {
+      uploadId: mint('asset').id,
+      usage: 'piece_primary',
+      subjectId: mint('piece').id,
+      depictsPerson: false,
+      contentType: 'image/png',
+      bytes: body.length,
+    } as const;
+    const approval = await media.requestIntakeRule(requester, {
+      terms,
+      justification: 'Synthetic Media policy',
+    });
+    await expect(media.openUpload(requester, draft)).rejects.toMatchObject({
+      code: 'MEDIA.INTAKE_RULE_REQUIRED',
+    });
+    await expect(
+      staff().decideApproval(requester, { requestId: approval.requestId, decision: 'approved' }),
+    ).rejects.toMatchObject({ code: 'APPROVAL.SAME_PERSON' });
+    await staff().decideApproval(approver, { requestId: approval.requestId, decision: 'approved' });
+    await expect(
+      media.publishIntakeRule(requester, {
+        terms: { ...terms, maxImageBytes: terms.maxImageBytes + 1 },
+        approvalId: approval.requestId,
+      }),
+    ).rejects.toMatchObject({ decision: { kind: 'deny', reason: 'ACCESS.NO_APPROVAL' } });
+    await media.publishIntakeRule(requester, { terms, approvalId: approval.requestId });
+    await expect(
+      media.openUpload(requester, { ...draft, bytes: terms.maxImageBytes + 1 }),
+    ).rejects.toMatchObject({ code: 'MEDIA.SIZE_EXCEEDED' });
+    await expect(
+      media.openUpload(requester, { ...draft, usage: 'artisan_portrait' }),
+    ).rejects.toMatchObject({ code: 'MEDIA.BAD_LIKENESS' });
+
+    const auth = await signIn(boss);
+    const post = (route: string) =>
+      supertest(app.getHttpServer())
+        .post('/api/admin' + route)
+        .set('Cookie', `${ADMIN_ACCESS_COOKIE}=${auth.accessToken}`)
+        .set(ADMIN_REQUEST_HEADER, '1');
+    const opened = await post('/media/uploads/open').send(draft).expect(200);
+    const ticket = adminOperations.openMediaUpload.output.parse(opened.body);
+    const { upload } = ticket;
+    if (upload === null) throw new Error('Expected an upload URL');
+    expect(ticket.ruleVersion).toBe(1);
+    const signed = new URL(upload.url).searchParams;
+    expect(signed.get('X-Amz-Expires')).toBe('1800');
+    expect(signed.get('X-Amz-SignedHeaders')?.split(';')).toEqual(
+      expect.arrayContaining(['content-length', 'content-type', 'if-none-match']),
+    );
+    expect(
+      (
+        await fetch(upload.url, {
+          method: 'PUT',
+          headers: upload.headers,
+          body: Buffer.alloc(body.length - 1),
+        })
+      ).ok,
+    ).toBe(false);
+    expect(
+      (
+        await fetch(upload.url, {
+          method: 'PUT',
+          headers: { ...upload.headers, 'Content-Type': 'image/jpeg' },
+          body,
+        })
+      ).ok,
+    ).toBe(false);
+    await expect(media.confirmUpload(approver, draft.uploadId)).rejects.toMatchObject({
+      code: 'MEDIA.UNKNOWN_UPLOAD',
+    });
+    expect((await fetch(upload.url, { method: 'PUT', headers: upload.headers, body })).ok).toBe(
+      true,
+    );
+    expect((await fetch(upload.url, { method: 'PUT', headers: upload.headers, body })).status).toBe(
+      412,
+    );
+    const confirmed = await post('/media/uploads/confirm')
+      .send({ uploadId: draft.uploadId })
+      .expect(200);
+    const received = adminOperations.confirmMediaUpload.output.parse(confirmed.body);
+    expect(received).toMatchObject({
+      state: 'received',
+      assetRef: ticket.assetRef,
+      ruleVersion: 1,
+    });
+    expect(await media.confirmUpload(requester, draft.uploadId)).toEqual(received);
+
+    const short = { ...terms, version: 2, sessionLifetimeSeconds: 2 };
+    const later = await media.requestIntakeRule(requester, {
+      terms: short,
+      justification: 'Synthetic expiry policy',
+    });
+    await staff().decideApproval(approver, { requestId: later.requestId, decision: 'approved' });
+    await media.publishIntakeRule(requester, { terms: short, approvalId: later.requestId });
+    const late = await media.openUpload(requester, { ...draft, uploadId: mint('asset').id });
+    expect(late.ruleVersion).toBe(2);
+    await delay(2200);
+    expect(await host.runJob('media-upload-expiry')).toBe(true);
+    expect(await media.confirmUpload(requester, late.uploadId)).toMatchObject({ state: 'expired' });
+    await deliver();
+    const { lines } = await contracts().resolve(AUDIT_TRAIL).byEntity(approver, {
+      entityType: 'media_upload_session',
+      entityId: draft.uploadId,
+    });
+    expect(lines.map(({ action }) => action).sort()).toEqual(['opened', 'received']);
   }, 90_000);
 });

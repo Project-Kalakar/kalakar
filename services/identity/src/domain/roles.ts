@@ -94,6 +94,7 @@ const DAILY_WORK: readonly Permission[] = [
   'catalogue.craft.manage',
   'provenance.view',
   'provenance.gi.claim',
+  'media.upload',
   'media.review',
   'media.withdraw',
   'support.ticket.handle',

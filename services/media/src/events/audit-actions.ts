@@ -1,0 +1,50 @@
+import { auditRecorded, type AuditEntry } from '@kalakar/audit';
+import type { AuditAction } from '@kalakar/contracts';
+import type { ClientSession, Db } from '@kalakar/mongo';
+import { writeMongoOutbox } from '@kalakar/outbox';
+
+const uuidV7 = '^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$';
+
+export const MEDIA_AUDIT_ACTIONS: readonly AuditAction[] = [
+  {
+    serviceId: 'SVC-07',
+    retentionClass: 'standard',
+    entityType: 'media_intake_rule',
+    entityIdPattern: uuidV7,
+    action: 'published',
+    changeKind: 'create',
+    description: 'Publish a two-person media intake rule',
+  },
+  ...(
+    [
+      ['opened', 'create', 'Open an image upload session'],
+      ['received', 'update', 'Receive an image in quarantine'],
+      ['expired', 'update', 'Expire an image upload session'],
+    ] as const
+  ).map(
+    ([action, changeKind, description]) =>
+      ({
+        serviceId: 'SVC-07',
+        retentionClass: 'standard',
+        entityType: 'media_upload_session',
+        entityIdPattern: uuidV7,
+        action,
+        changeKind,
+        description,
+      }) as const,
+  ),
+];
+
+export function writeMediaAudit(
+  db: Db,
+  session: ClientSession,
+  entry: Omit<AuditEntry, 'serviceId'>,
+): Promise<void> {
+  return writeMongoOutbox(
+    db,
+    session,
+    'kalakar.platform.audit.v1',
+    auditRecorded({ ...entry, serviceId: 'SVC-07' }),
+    1,
+  );
+}

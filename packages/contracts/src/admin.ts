@@ -1,4 +1,14 @@
 import { z } from 'zod';
+import {
+  mediaIntakeApproval,
+  mediaIntakeProposal,
+  mediaIntakePublication,
+  mediaIntakePublished,
+  mediaUploadLookup,
+  mediaUploadRequest,
+  mediaUploadState,
+  mediaUploadTicket,
+} from './media.js';
 
 const empty = z.null();
 const userRef = z.string().regex(/^user_[0-7][0-9A-HJKMNP-TV-Z]{25}$/);
@@ -224,6 +234,25 @@ export const adminOperations = {
       reasonCode: reasonCode.optional(),
     }),
     empty,
+  ),
+  requestMediaIntake: operation(
+    'POST',
+    '/media/intake/request',
+    mediaIntakeProposal,
+    mediaIntakeApproval,
+  ),
+  publishMediaIntake: operation(
+    'POST',
+    '/media/intake/publish',
+    mediaIntakePublication,
+    mediaIntakePublished,
+  ),
+  openMediaUpload: operation('POST', '/media/uploads/open', mediaUploadRequest, mediaUploadTicket),
+  confirmMediaUpload: operation(
+    'POST',
+    '/media/uploads/confirm',
+    mediaUploadLookup,
+    mediaUploadState,
   ),
   staff: operation(
     'GET',

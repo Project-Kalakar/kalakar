@@ -11,4 +11,5 @@ export { consumer, type Consumer, type Outcome } from './consume.js';
 export { EARLY_FORM_DATABASES, formOf, parkedStatus, type OutboxForm } from './form.js';
 export { Relay, type RelayEvents, type RelayOptions, type SweepResult } from './relay.js';
 export { postgresSource, type OutboxRow, type OutboxSource } from './source.js';
+export { mongoSource, writeMongoOutbox } from './mongo.js';
 export { writeOutbox } from './write.js';

@@ -1,0 +1,77 @@
+import type { S3ClientConfig } from '@aws-sdk/client-s3';
+import { ACCESS, MEDIA_DESK, STAFF, environment, type KalakarModule } from '@kalakar/contracts';
+import { createMongo } from '@kalakar/mongo';
+import { mongoSource } from '@kalakar/outbox';
+import { intakeRules } from './application/intake-rules.js';
+import { uploads } from './application/uploads.js';
+import { MediaError } from './domain/errors.js';
+import { MEDIA_AUDIT_ACTIONS } from './events/audit-actions.js';
+import { quarantine } from './infrastructure/quarantine.js';
+
+/** SVC-07 · DM-15. A host without a Media database can still serve its configured services. */
+export const MEDIA: KalakarModule = {
+  folder: 'services/media',
+  auditActions: MEDIA_AUDIT_ACTIONS,
+  async start({ env, contracts, provide }) {
+    const uri = env['MEDIA_MONGODB_URI']?.trim();
+    if (!uri) {
+      const unavailable = () => Promise.reject(new MediaError('MEDIA.NOT_CONFIGURED'));
+      provide(MEDIA_DESK, {
+        requestIntakeRule: unavailable,
+        publishIntakeRule: unavailable,
+        openUpload: unavailable,
+        confirmUpload: unavailable,
+      });
+      return {};
+    }
+    const bucket = env['MEDIA_QUARANTINE_BUCKET']?.trim();
+    const region = env['MEDIA_S3_REGION']?.trim();
+    if (!bucket || !region) throw new MediaError('MEDIA.STORAGE_NOT_CONFIGURED');
+    const mongo = createMongo({ uri, database: 'kalakar_media' });
+    const storage = quarantine(bucket, storageSettings(env, region));
+    const checkDatabase = async () => {
+      const invariant = await mongo.db
+        .collection('invariant')
+        .findOne({}, { projection: { _id: 1 } });
+      if (invariant === null) throw new MediaError('MEDIA.SCHEMA_NOT_APPLIED');
+    };
+    try {
+      await Promise.all([checkDatabase(), storage.check()]);
+    } catch (error) {
+      storage.close();
+      await mongo.close();
+      throw error;
+    }
+    const access = () => contracts.resolve(ACCESS);
+    const { expire, ...uploadCommands } = uploads({ mongo, storage, access });
+    provide(MEDIA_DESK, {
+      ...uploadCommands,
+      ...intakeRules(mongo, access, () => contracts.resolve(STAFF)),
+    });
+    return {
+      outboxes: [mongoSource('media', mongo.db)],
+      jobs: [{ name: 'media-upload-expiry', every: { kind: 'interval', ms: 60_000 }, run: expire }],
+      health: [
+        { name: 'media', check: checkDatabase },
+        { name: 'media-quarantine', check: storage.check },
+      ],
+      async stop() {
+        storage.close();
+        await mongo.close();
+      },
+    };
+  },
+};
+
+function storageSettings(
+  env: Readonly<Record<string, string | undefined>>,
+  region: string,
+): S3ClientConfig {
+  const endpoint = env['MEDIA_S3_ENDPOINT']?.trim();
+  if (!endpoint) return { region };
+  if (environment(env) === 'production') throw new MediaError('MEDIA.STORAGE_ENDPOINT_REFUSED');
+  const accessKeyId = env['MEDIA_S3_ACCESS_KEY_ID'];
+  const secretAccessKey = env['MEDIA_S3_SECRET_ACCESS_KEY'];
+  if (!accessKeyId || !secretAccessKey) throw new MediaError('MEDIA.STORAGE_NOT_CONFIGURED');
+  return { region, endpoint, forcePathStyle: true, credentials: { accessKeyId, secretAccessKey } };
+}

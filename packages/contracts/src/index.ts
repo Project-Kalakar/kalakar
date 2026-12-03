@@ -2,6 +2,17 @@
 // contract here when it is built.
 export { runAlone } from './alone.js';
 export {
+  MEDIA_DESK,
+  imageSubjects,
+  mediaIntakeTerms,
+  mediaUploadRequest,
+  type MediaContract,
+  type MediaIntakeTerms,
+  type MediaUploadRequest,
+  type MediaUploadState,
+  type MediaUploadTicket,
+} from './media.js';
+export {
   ARTISAN_CONSENT_PURPOSES,
   ARTISAN_DESK,
   type Agreement,

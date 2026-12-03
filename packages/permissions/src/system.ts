@@ -29,6 +29,13 @@ export const SYSTEM_PRINCIPALS = {
     description: 'Projects vault decisions onto artisan records',
     permissions: ['privacy.artisan.apply'],
   },
+  'system:media.upload_expiry': {
+    userId: '019aa000-0000-7000-8000-000000000004',
+    roleId: '019aa000-0000-7000-8000-000000000104',
+    roleName: 'SYS_MEDIA_UPLOAD_EXPIRY',
+    description: 'Reconciles and expires overdue image upload sessions',
+    permissions: ['media.upload.expire'],
+  },
 } as const satisfies Readonly<
   Record<
     `system:${string}.${string}`,

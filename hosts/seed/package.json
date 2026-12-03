@@ -29,6 +29,7 @@
     "@kalakar/svc-bff-admin": "workspace:*",
     "@kalakar/svc-gateway": "workspace:*",
     "@kalakar/svc-identity": "workspace:*",
+    "@kalakar/svc-media": "workspace:*",
     "@kalakar/svc-privacy-vault": "workspace:*",
     "@nestjs/common": "12.6.3",
     "@nestjs/core": "12.6.3",

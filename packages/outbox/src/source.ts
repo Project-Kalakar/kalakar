@@ -1,8 +1,10 @@
 import { transaction, type Pool } from '@kalakar/db';
 import { parkedStatus, type OutboxForm } from './form.js';
 
+export type OutboxId = bigint | string;
+
 export interface OutboxRow {
-  readonly outboxId: bigint;
+  readonly outboxId: OutboxId;
   readonly topic: string;
   readonly aggregateId: string;
   readonly eventType: string;
@@ -10,13 +12,13 @@ export interface OutboxRow {
   readonly attemptCount: number;
 }
 
-/** One service's outbox, as the relay sees it. The MongoDB form is added with DM-10 (stage 1). */
+/** One service's outbox, as the relay sees it. */
 export interface OutboxSource {
   readonly service: string;
   /** Unsent rows in delivery order, leaving out the aggregates named. */
   readonly sweep: (limit: number, skipAggregates: readonly string[]) => Promise<OutboxRow[]>;
-  readonly markSent: (ids: readonly bigint[]) => Promise<void>;
-  readonly recordFailure: (id: bigint, error: string, park: boolean) => Promise<void>;
+  readonly markSent: (ids: readonly OutboxId[]) => Promise<void>;
+  readonly recordFailure: (id: OutboxId, error: string, park: boolean) => Promise<void>;
   /** Deletes rows sent more than seven days ago; the archive is the record beyond that. */
   readonly purgeSent: () => Promise<number>;
   readonly counts: () => Promise<{ unsent: number; parked: number; oldestUnsent: Date | null }>;
