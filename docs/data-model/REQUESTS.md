@@ -26,6 +26,8 @@ needed by.
 | R-0013 | 3 Dec 2026 | DM-02 1.2 | An invitation's search code must be clearable | DM-02's next revision | Open |
 | R-0014 | 3 Dec 2026 | DM-02 1.2 | A mark that an approval has been used | DM-02's next revision | Open |
 | R-0015 | 3 Dec 2026 | DM-05 1.2 | The user reference on `ArtisanVerified` | 1.30 | Open |
+| R-0016 | 4 Dec 2026 | DM-01 1.2 | Discard tokens issued for a subject that was never kept | Before any real applicant | Open |
+| R-0017 | 4 Dec 2026 | DM-00 2.5, DM-05 1.2 | What the event archive keeps of a consented public field | Before any real artisan's profile | Open |
 
 ---
 
@@ -499,3 +501,42 @@ Role assignment waits for an explicit account reference in the revised contract.
 leaves `artisan.user_ref` null.
 
 **Needed by.** 1.30. **Status:** open.
+
+---
+
+## R-0016 · DM-01: tokens issued for a subject that was never kept
+
+- **Raised:** 4 December 2026, session 9, task 1.25. **Data model:** DM-01 v1.2 §02, §06, §11.
+
+**What is missing.** A field applicant is tokenised before their row can be written: DM-05 requires the
+tokens, and no lock may be held across a vault call (plan §B1.9). If another process captures the same
+phone in between, or the cluster closes, the vault holds a phone and a name under a subject that no
+application has. DM-01 has no operation that destroys them without a rights request and a second person,
+and nothing tells a rights request that they exist.
+
+**Asked for.** An operation by which the service that issued a token may discard it while nothing has
+been read under it and its subject was never kept, with its own log row; or a stated clock for them.
+
+**Meanwhile.** Captures of one phone take turns inside the process, so it cannot happen in the seed
+profile's single host. Where it does, SVC-02 writes the audit record `applicant.not_kept` with the
+subject's ID, and the rights form can be given that ID as an artisan.
+
+**Needed by.** Before any real applicant. **Status:** open.
+
+---
+
+## R-0017 · DM-00, DM-05: a consented public field and the event archive
+
+- **Raised:** 4 December 2026, session 9, task 1.30. **Data models:** DM-00 v2.5 §14, §15; DM-05 v1.2
+  §10, §11. Plan §B9.
+
+**What is missing.** `PublicProfileChanged` carries a maker's public name, village and story in the
+clear, which is right while the consent holds (DM-05 §11). The plan's event archive keeps every event
+and is never deleted, so the three values outlived a withdrawal and an erasure.
+
+**Asked for.** That the conventions say which event fields an archive may not keep, and how a service
+built later learns the present profiles.
+
+**Meanwhile.** Decision 0034: the event is delivered whole and archived without the three values.
+
+**Needed by.** Before any real artisan's profile. **Status:** open.

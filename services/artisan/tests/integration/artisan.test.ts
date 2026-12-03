@@ -39,6 +39,8 @@ let running: RunningModule | undefined;
 let env: Readonly<Record<string, string>>;
 const contracts = new ContractRegistry();
 const issuedTo: Subject[] = [];
+/** What another process does while this one is talking to the vault. */
+let meanwhile: (() => Promise<void>) | undefined;
 const phoneIndex = (value: Personal) => createHash('sha256').update(value.reveal()).digest();
 const approvals = new Map<
   string,
@@ -105,13 +107,14 @@ beforeAll(async () => {
   };
   contracts.bind(STAFF, staff as StaffContract);
   contracts.bind(VAULT, {
-    tokenise: (_service, { subject, tokenClass, value }) => {
+    tokenise: async (_service, { subject, tokenClass, value }) => {
       issuedTo.push(subject);
       const phone = tokenClass === 'phone';
-      return Promise.resolve({
+      await meanwhile?.();
+      return {
         token: 'tok_' + (phone ? 'A' : 'B').repeat(26),
         bidx: phone ? phoneIndex(value) : null,
-      });
+      };
     },
     detokenise: () => Promise.reject(new Error('No fixture detokenisation')),
     blindIndex: (_service, _class, value) => Promise.resolve(phoneIndex(value)),
@@ -326,6 +329,87 @@ describe('field onboarding', () => {
       before: { state: 'visited', reason_code: null },
       after: { state: 'rejected', reason_code: 'ARTISAN.WORK_UNVERIFIED' },
     });
+  });
+
+  it('keeps one vault subject when two people capture the same phone at once', async () => {
+    const desk = contracts.resolve(ARTISAN_DESK);
+    const first = await application('+919876500017');
+    const second = { ...first, applicantId: newUuidV7() };
+    const before = issuedTo.length;
+    const kept = await Promise.all([
+      desk.captureFieldApplicant(caller, first),
+      desk.captureFieldApplicant(reviewer, second),
+    ]);
+    expect(new Set(kept.map(({ applicantId }) => applicantId)).size).toBe(1);
+    expect(new Set(issuedTo.slice(before).map(({ ref }) => ref)).size).toBe(1);
+  });
+
+  it('puts on record the vault subject of an application another process beat it to', async () => {
+    const desk = contracts.resolve(ARTISAN_DESK);
+    const mine = await application('+919876500018');
+    const theirs = newUuidV7();
+    meanwhile = async () => {
+      meanwhile = undefined;
+      await database?.asSuperuser(
+        DATABASE,
+        `INSERT INTO app.applicant (applicant_id, phone_token, phone_bidx_v1, full_name_token,
+           claimed_craft_ref, claimed_cluster_id, source, state, visited_at, visited_by,
+           registered_at, is_synthetic)
+         VALUES ($1, $2, $3, $4, $5, $6, 'field_intake', 'visited', $7, $8, $7, true)`,
+        [
+          theirs,
+          'tok_' + 'C'.repeat(26),
+          phoneIndex(mine.phone),
+          'tok_' + 'D'.repeat(26),
+          fromDisplayId('craft', mine.craft),
+          mine.clusterId,
+          new Date(),
+          fromDisplayId('user', reviewer.actor),
+        ],
+      );
+    };
+    expect(await desk.captureFieldApplicant(caller, mine)).toMatchObject({ applicantId: theirs });
+    // Nothing points at it, so this record is how a rights request can find it (R-0016).
+    expect(await auditsOf('applicant', mine.applicantId)).toMatchObject([
+      { action: 'not_kept', actor: caller.actor, permission: 'artisan.create' },
+    ]);
+
+    const closing = await application('+919876500019');
+    meanwhile = async () => {
+      meanwhile = undefined;
+      await database?.asSuperuser(
+        DATABASE,
+        `UPDATE app.cluster SET status = 'paused', status_reason_code = 'CLUSTER.SYNTHETIC'
+          WHERE cluster_id = $1`,
+        [closing.clusterId],
+      );
+    };
+    await expect(desk.captureFieldApplicant(caller, closing)).rejects.toThrow(
+      'ARTISAN.APPLICATION_CONFLICT',
+    );
+    expect(await auditsOf('applicant', closing.applicantId)).toMatchObject([
+      { action: 'not_kept' },
+    ]);
+    await database?.asSuperuser(
+      DATABASE,
+      `UPDATE app.cluster SET status = 'active', status_reason_code = NULL WHERE cluster_id = $1`,
+      [closing.clusterId],
+    );
+  });
+
+  it('answers a late copy of a form it already holds', async () => {
+    const desk = contracts.resolve(ARTISAN_DESK);
+    const input = await application('+919876500020');
+    await desk.captureFieldApplicant(caller, input);
+    const old = new Date(Date.now() - 40 * 86_400_000);
+    await database?.asSuperuser(
+      DATABASE,
+      `UPDATE app.applicant SET visited_at = $2 WHERE applicant_id = $1`,
+      [input.applicantId, old],
+    );
+    await expect(
+      desk.captureFieldApplicant(caller, { ...input, visitedAt: old }),
+    ).resolves.toMatchObject({ applicantId: input.applicantId, visitedAt: old });
   });
 
   it('refuses an applicant whose work was not seen', async () => {

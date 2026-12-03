@@ -30,6 +30,12 @@ export const AUDIT_ACTIONS: readonly AuditAction[] = [
   },
   {
     ...applicant,
+    action: 'not_kept',
+    changeKind: 'command',
+    description: 'Vault tokens were issued for an application that was not kept',
+  },
+  {
+    ...applicant,
     action: 'approved',
     changeKind: 'update',
     description: 'Approve a field application',

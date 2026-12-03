@@ -46,8 +46,9 @@ export function fieldOnboarding(
   'captureFieldApplicant' | 'listApplicants' | 'approveApplicant' | 'rejectApplicant'
 > {
   const { pool, access } = deps;
+  const takeTurns = turns();
   return {
-    captureFieldApplicant: (caller, input) => capture(deps, caller, input),
+    captureFieldApplicant: (caller, input) => capture(deps, takeTurns, caller, input),
     async listApplicants(caller, clusterId) {
       if (!isUuidV7(clusterId)) throw new Error('ARTISAN.BAD_CLUSTER');
       await authorise(access(), {
@@ -118,6 +119,7 @@ export function fieldOnboarding(
 
 async function capture(
   deps: ArtisanDeps,
+  takeTurns: Turns,
   caller: Caller,
   input: FieldApplicant,
 ): Promise<Applicant> {
@@ -126,7 +128,7 @@ async function capture(
     throw new Error('ARTISAN.BAD_APPLICATION');
   }
   const age = Date.now() - visitedAt.getTime();
-  if (!workObserved || !(age >= 0 && age <= OLDEST_VISIT_MS)) throw new Error('ARTISAN.BAD_VISIT');
+  if (!workObserved || !(age >= 0)) throw new Error('ARTISAN.BAD_VISIT');
   const craftId = fromDisplayId('craft', craft);
   const { pool, vault } = deps;
   const authority = await authorise(deps.access(), {
@@ -162,33 +164,35 @@ async function capture(
     }
     return toApplicant(row);
   };
-  const existing = await find();
-  if (existing !== undefined) return resume(existing);
-  const { rows: cluster } = await pool.query(
-    `SELECT 1 FROM app.cluster WHERE cluster_id = $1 AND status = 'active'`,
-    [clusterId],
-  );
-  if (cluster.length === 0) throw new Error('ARTISAN.CLUSTER_NOT_ACTIVE');
-  const { rows: verified } = await pool.query(
-    'SELECT 1 FROM app.artisan WHERE phone_bidx_v1 = $1',
-    [bidx],
-  );
-  if (verified.length > 0) throw new Error('ARTISAN.APPLICATION_CONFLICT');
+  const keep = async (): Promise<Applicant> => {
+    const existing = await find();
+    if (existing !== undefined) return resume(existing);
+    if (age > OLDEST_VISIT_MS) throw new Error('ARTISAN.BAD_VISIT');
+    const { rows: cluster } = await pool.query(
+      `SELECT 1 FROM app.cluster WHERE cluster_id = $1 AND status = 'active'`,
+      [clusterId],
+    );
+    if (cluster.length === 0) throw new Error('ARTISAN.CLUSTER_NOT_ACTIVE');
+    const { rows: verified } = await pool.query(
+      'SELECT 1 FROM app.artisan WHERE phone_bidx_v1 = $1',
+      [bidx],
+    );
+    if (verified.length > 0) throw new Error('ARTISAN.APPLICATION_CONFLICT');
 
-  const subject = { type: 'artisan', ref: applicantId } as const;
-  const mobile = await vault.tokenise({ subject, authority, tokenClass: 'phone', value: phone });
-  if (mobile.bidx?.equals(bidx) !== true) throw new Error('ARTISAN.PHONE_INDEX_CHANGED');
-  const name = await vault.tokenise({
-    subject,
-    authority,
-    tokenClass: 'full_name',
-    value: fullName,
-  });
-  const now = new Date();
-  const inserted = await transaction(pool, { isolation: 'READ COMMITTED' }, async (tx) => {
-    await lockPhone(tx, bidx);
-    const { rows } = await tx.query<ApplicantRow>(
-      `INSERT INTO app.applicant
+    const subject = { type: 'artisan', ref: applicantId } as const;
+    const mobile = await vault.tokenise({ subject, authority, tokenClass: 'phone', value: phone });
+    if (mobile.bidx?.equals(bidx) !== true) throw new Error('ARTISAN.PHONE_INDEX_CHANGED');
+    const name = await vault.tokenise({
+      subject,
+      authority,
+      tokenClass: 'full_name',
+      value: fullName,
+    });
+    const now = new Date();
+    const inserted = await transaction(pool, { isolation: 'READ COMMITTED' }, async (tx) => {
+      await lockPhone(tx, bidx);
+      const { rows } = await tx.query<ApplicantRow>(
+        `INSERT INTO app.applicant
          (applicant_id, phone_token, phone_bidx_v1, full_name_token, claimed_craft_ref,
           claimed_cluster_id, source, registered_at, is_synthetic, state, visited_at, visited_by)
        SELECT $1, $2, $3, $4, $5, cluster_id, 'field_intake', $7, $8, 'visited', $9, $10
@@ -196,38 +200,74 @@ async function capture(
         WHERE cluster_id = $6 AND status = 'active'
           AND NOT EXISTS (SELECT 1 FROM app.artisan WHERE phone_bidx_v1 = $3)
        ON CONFLICT DO NOTHING RETURNING ${applicantColumns}`,
-      [
-        applicantId,
-        mobile.token,
-        bidx,
-        name.token,
-        craftId,
-        clusterId,
-        now,
-        authority.context.isSynthetic,
-        visitedAt,
-        visitor,
-      ],
-    );
-    const [row] = rows;
-    if (row === undefined) return;
-    await writeAudit(tx, FORM, {
-      ...authority,
-      serviceId: SERVICE,
-      entityType: 'applicant',
-      entityId: applicantId,
-      action: 'captured',
-      change: {
-        kind: 'create',
-        after: { state: 'visited', source: 'field_intake', visited_at: visitedAt.toISOString() },
-      },
+        [
+          applicantId,
+          mobile.token,
+          bidx,
+          name.token,
+          craftId,
+          clusterId,
+          now,
+          authority.context.isSynthetic,
+          visitedAt,
+          visitor,
+        ],
+      );
+      const [row] = rows;
+      if (row === undefined) return;
+      await writeAudit(tx, FORM, {
+        ...authority,
+        serviceId: SERVICE,
+        entityType: 'applicant',
+        entityId: applicantId,
+        action: 'captured',
+        change: {
+          kind: 'create',
+          after: { state: 'visited', source: 'field_intake', visited_at: visitedAt.toISOString() },
+        },
+      });
+      return row;
     });
-    return row;
-  });
-  if (inserted !== undefined) return toApplicant(inserted);
-  const raced = await find();
-  if (raced !== undefined) return resume(raced);
-  throw new Error('ARTISAN.APPLICATION_CONFLICT');
+    if (inserted !== undefined) return toApplicant(inserted);
+    const raced = await find();
+    if (raced?.applicant_id !== applicantId) {
+      // The vault now holds this person under an ID that no application has. Only this says so.
+      await transaction(pool, { isolation: 'READ COMMITTED' }, (tx) =>
+        writeAudit(tx, FORM, {
+          ...authority,
+          serviceId: SERVICE,
+          entityType: 'applicant',
+          entityId: applicantId,
+          action: 'not_kept',
+          change: { kind: 'command' },
+        }),
+      );
+    }
+    if (raced !== undefined) return resume(raced);
+    throw new Error('ARTISAN.APPLICATION_CONFLICT');
+  };
+  return takeTurns(bidx.toString('hex'), keep);
+}
+
+type Turns = <T>(key: string, work: () => Promise<T>) => Promise<T>;
+
+/**
+ * One piece of work per key at a time, in this process. The vault is asked before anything is
+ * written, and no lock may be held across that call, so two captures of one phone take turns here
+ * and the second finds the first's row before it issues anything of its own.
+ */
+function turns(): Turns {
+  const last = new Map<string, Promise<unknown>>();
+  return async (key, work) => {
+    const mine = (last.get(key) ?? Promise.resolve()).then(work);
+    const done = mine.catch(() => undefined);
+    last.set(key, done);
+    try {
+      return await mine;
+    } finally {
+      if (last.get(key) === done) last.delete(key);
+    }
+  };
 }
 
 async function approve(
