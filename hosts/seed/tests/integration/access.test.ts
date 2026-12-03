@@ -462,12 +462,10 @@ describe('two people, end to end', () => {
       village: 'Synthetic village',
     });
     await deliver();
+    // R-0015: nothing may mark this event handled in SVC-01 until it can act on it.
     expect(
-      await count(
-        'kalakar_identity',
-        "app.processed_event WHERE consumer_group = 'identity.artisan_verification'",
-      ),
-    ).toBe(1);
+      await count('kalakar_identity', "app.processed_event WHERE event_type = 'ArtisanVerified'"),
+    ).toBe(0);
     expect(await count('kalakar_identity', 'app.role_assignment')).toBe(assignments);
     expect(
       await server.asSuperuser(

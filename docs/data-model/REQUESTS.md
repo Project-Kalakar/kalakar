@@ -25,7 +25,7 @@ needed by.
 | R-0012 | 3 Dec 2026 | DM-01 1.2, DM-02 1.2 | An address for a sign-in tried against no account | DM-02's next revision | Open |
 | R-0013 | 3 Dec 2026 | DM-02 1.2 | An invitation's search code must be clearable | DM-02's next revision | Open |
 | R-0014 | 3 Dec 2026 | DM-02 1.2 | A mark that an approval has been used | DM-02's next revision | Open |
-| R-0015 | 3 Dec 2026 | DM-05 1.2 | The user reference on `ArtisanVerified` | 1.30 | Open |
+| R-0015 | 3 Dec 2026 | DM-05 1.2 | The user reference on `ArtisanVerified` | 1.17 | Open |
 | R-0016 | 4 Dec 2026 | DM-01 1.2 | Discard tokens issued for a subject that was never kept | Before any real applicant | Open |
 | R-0017 | 4 Dec 2026 | DM-00 2.5, DM-05 1.2 | What the event archive keeps of a consented public field | Before any real artisan's profile | Open |
 
@@ -496,11 +496,11 @@ which is null for an artisan onboarded in the field.
 
 **Asked for.** The user reference in the payload, null when there is no account.
 
-**Meanwhile.** SVC-02 publishes the v1 event and Identity validates it and records delivery once.
-Role assignment waits for an explicit account reference in the revised contract. The field path
-leaves `artisan.user_ref` null.
+**Meanwhile.** SVC-02 publishes the v1 event (1.30), and the archive keeps it. SVC-01 does not consume
+it: a consumer that cannot give the role would only mark each event done, and the artisans verified in
+the meantime would never get it. The field path leaves `artisan.user_ref` null.
 
-**Needed by.** 1.30. **Status:** open.
+**Needed by.** 1.17. **Status:** open.
 
 ---
 

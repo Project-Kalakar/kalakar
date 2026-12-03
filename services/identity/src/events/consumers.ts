@@ -1,29 +1,11 @@
 import { randomBytes } from 'node:crypto';
 import { writeAudit } from '@kalakar/audit';
-import { ArtisanVerified, ErasureCompleted } from '@kalakar/events';
+import { ErasureCompleted } from '@kalakar/events';
 import { consumer, type Consumer } from '@kalakar/outbox';
 import { systemAuthority } from '@kalakar/permissions';
 import { FORM, nowOf, SERVICE, type IdentityDeps } from '../application/deps.js';
 import { userRef } from '../application/ids.js';
 import { revokeTokens } from '../application/sign-in.js';
-
-/** R-0015. DM-05 v1 has no account reference. Record delivery and leave role assignment pending. */
-export function artisanVerificationReceipt(deps: Pick<IdentityDeps, 'pool'>): Consumer {
-  return consumer({
-    group: 'identity.artisan_verification',
-    topic: ArtisanVerified.topic,
-    eventTypes: [ArtisanVerified.eventType],
-    pool: deps.pool,
-    form: FORM,
-    isolation: 'READ COMMITTED',
-    effect: (_tx, envelope) => {
-      if (ArtisanVerified.read(envelope).artisan_ref !== envelope.aggregate_id) {
-        throw new Error('IDENTITY.ARTISAN_EVENT_MISMATCH');
-      }
-      return Promise.resolve();
-    },
-  });
-}
 
 /**
  * Clears what SVC-01 can still find an erased person by (DM-01 §11): the search codes of the tokens
