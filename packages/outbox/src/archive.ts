@@ -8,9 +8,9 @@ import {
   S3Client,
   S3ServiceException,
 } from '@aws-sdk/client-s3';
-import type { Envelope } from '@kalakar/events';
+import { archivedForm, type Envelope } from '@kalakar/events';
 
-/** Where every delivered event is kept, for good (plan §B9). */
+/** Where every delivered event is kept, for good (plan §B9), but for what a person may take back. */
 export interface EventArchive {
   /** Adds the events that are not there yet. Safe to call again with the same events. */
   readonly append: (topic: string, events: readonly Envelope[]) => Promise<void>;
@@ -126,7 +126,7 @@ export function merge(body: string, events: readonly Envelope[]): string {
   for (const event of events) {
     if (seen.has(event.event_id)) continue;
     seen.add(event.event_id);
-    merged += `${JSON.stringify(event)}\n`;
+    merged += `${JSON.stringify(archivedForm(event))}\n`;
   }
   return merged;
 }

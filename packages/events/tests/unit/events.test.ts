@@ -3,6 +3,8 @@ import { newId, toDisplayId } from '@kalakar/ids';
 import { z } from 'zod';
 import {
   ALL_EVENTS,
+  PublicProfileChanged,
+  archivedForm,
   keyPrefixes,
   AuditRecorded,
   CATALOGUE,
@@ -302,5 +304,60 @@ describe('event definitions', () => {
     for (const { topic, eventType } of ALL_EVENTS.all()) {
       expect(keyPrefixes(topic, eventType)).toBeDefined();
     }
+  });
+});
+
+describe('what the archive keeps (decision 0034)', () => {
+  const maker = toDisplayId('artisan', newId('artisan'));
+  const profile = {
+    ...PublicProfileChanged.create({
+      aggregateId: maker,
+      context,
+      payload: {
+        public_display_name: 'Synthetic Maker',
+        public_village: 'Synthetic village',
+        public_story: 'Synthetic story',
+      },
+    }),
+    recorded_at: '2026-12-04T06:40:11.284913Z',
+  };
+
+  it('leaves out the fields a person may take back, and keeps the rest of the event', () => {
+    const kept = archivedForm(profile);
+    expect(kept).toEqual({
+      ...profile,
+      payload: { public_display_name: null, public_village: null, public_story: null },
+    });
+    expect(JSON.stringify(kept)).not.toContain('Synthetic');
+    // The event that is delivered is not the one that is changed.
+    expect(profile.payload).toMatchObject({ public_display_name: 'Synthetic Maker' });
+  });
+
+  it('is still an event its consumers can read, as one with nothing shown', () => {
+    expect(PublicProfileChanged.read(parseEnvelope(archivedForm(profile)))).toEqual({
+      public_display_name: null,
+      public_village: null,
+      public_story: null,
+    });
+  });
+
+  it('keeps every other event as it is, one it does not know included', () => {
+    const plain = recorded();
+    expect(archivedForm(plain)).toBe(plain);
+  });
+
+  it('can only leave out a field that may be null', () => {
+    expect(
+      codeOf(() =>
+        defineEvent({
+          topic: 'kalakar.supply.piece.v1',
+          eventType: 'PieceCreated',
+          eventVersion: 1,
+          aggregateType: 'piece',
+          payload: { note: z.string() },
+          notArchived: ['note'],
+        }),
+      ),
+    ).toBe('EVENT.BAD_PAYLOAD');
   });
 });

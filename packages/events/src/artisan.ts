@@ -38,6 +38,7 @@ export const PublicProfileChanged = defineEvent({
     public_village: z.string().nullable(),
     public_story: z.string().nullable(),
   },
+  notArchived: ['public_display_name', 'public_village', 'public_story'],
 });
 
 export const PayoutRateChanged = defineEvent({

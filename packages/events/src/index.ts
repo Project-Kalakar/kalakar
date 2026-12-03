@@ -1,6 +1,6 @@
 // DM-00 §15, §16 and DM-18 §13: the envelope, the catalogue, a schema per event, and the
 // additive-only rule. A service adds its own events here when it is built.
-export { ALL_EVENTS } from './all.js';
+export { ALL_EVENTS, archivedForm } from './all.js';
 export { AuditRecorded } from './audit-recorded.js';
 export { canonicalRecord, chainHash, type CanonicalField } from './canonical.js';
 export { CATALOGUE, TOPICS, isTopic, keyPrefixes, type Topic } from './catalogue.js';

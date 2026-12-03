@@ -17,6 +17,11 @@ export interface EventSpec<S extends z.ZodRawShape> {
   readonly eventVersion: number;
   readonly aggregateType: string;
   readonly payload: S;
+  /**
+   * Fields the event archive does not keep, because a person may take them back and the archive is
+   * never deleted (decision 0034). Each may be null, and is null in the archived copy.
+   */
+  readonly notArchived?: readonly string[];
 }
 
 /** What is true of every definition, whatever its payload. */
@@ -25,6 +30,7 @@ export interface AnyEventDefinition {
   readonly eventType: string;
   readonly eventVersion: number;
   readonly aggregateType: string;
+  readonly notArchived?: readonly string[];
   /** The payload as JSON Schema, for the compatibility check and the AsyncAPI contract. */
   readonly jsonSchema: () => Record<string, unknown>;
 }
@@ -46,6 +52,11 @@ export interface EventDefinition<S extends z.ZodRawShape> extends EventSpec<S>, 
 export function defineEvent<S extends z.ZodRawShape>(spec: EventSpec<S>): EventDefinition<S> {
   if (keyPrefixes(spec.topic, spec.eventType) === undefined) {
     throw new EventError('EVENT.NOT_IN_CATALOGUE', `${spec.eventType} on ${spec.topic}`);
+  }
+  for (const field of spec.notArchived ?? []) {
+    const schema: z.core.$ZodType | undefined = spec.payload[field];
+    if (schema !== undefined && z.safeParse(schema, null).success) continue;
+    throw new EventError('EVENT.BAD_PAYLOAD', `${spec.eventType}: ${field} cannot be left out`);
   }
   const strict = z.strictObject(spec.payload);
   const tolerant = z.object(spec.payload);
@@ -99,8 +110,12 @@ export class EventRegistry {
     return this;
   }
 
+  find(eventType: string): AnyEventDefinition | undefined {
+    return this.#definitions.get(eventType);
+  }
+
   get(eventType: string): AnyEventDefinition {
-    const found = this.#definitions.get(eventType);
+    const found = this.find(eventType);
     if (found === undefined) throw new EventError('EVENT.UNKNOWN_TYPE', eventType);
     return found;
   }

@@ -8,6 +8,7 @@ import {
 } from './artisan.js';
 import { AuditRecorded } from './audit-recorded.js';
 import { EventRegistry } from './define.js';
+import type { Envelope } from './envelope.js';
 import {
   InvitationAccepted,
   MfaEnrolled,
@@ -44,3 +45,12 @@ export const ALL_EVENTS = new EventRegistry()
   .add(PayoutRateChanged)
   .add(ArtisanStatusChanged)
   .add(ReliabilityRecomputed);
+
+/** An event as the archive keeps it: without the fields its definition leaves out (decision 0034). */
+export function archivedForm(envelope: Envelope): Envelope {
+  const leftOut = ALL_EVENTS.find(envelope.event_type)?.notArchived;
+  if (leftOut === undefined) return envelope;
+  const payload = { ...envelope.payload };
+  for (const field of leftOut) payload[field] = null;
+  return { ...envelope, payload };
+}

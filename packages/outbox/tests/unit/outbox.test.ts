@@ -28,6 +28,15 @@ describe('merge', () => {
     expect(merge('{"event_id":"0"}', [event('1')]).split('\n')).toHaveLength(3);
   });
 
+  it('keeps a public profile without what a maker may take back (decision 0034)', () => {
+    const shown = {
+      event_id: '1',
+      event_type: 'PublicProfileChanged',
+      payload: { public_display_name: 'Synthetic', public_village: null, public_story: null },
+    } as unknown as Envelope;
+    expect(merge('', [shown])).not.toContain('Synthetic');
+  });
+
   it('refuses to build on a line it cannot read, rather than losing it', () => {
     expect(() => merge('{"event_id":\n', [event('1')])).toThrow();
     expect(() => merge('{}\n', [event('1')])).toThrow('without an event_id');

@@ -4,7 +4,12 @@ import { mkdtemp, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { setTimeout as delay } from 'node:timers/promises';
-import { CreateBucketCommand, S3Client } from '@aws-sdk/client-s3';
+import {
+  CreateBucketCommand,
+  GetObjectCommand,
+  ListObjectsV2Command,
+  S3Client,
+} from '@aws-sdk/client-s3';
 import { afterAll, beforeAll, describe, expect, it } from '@jest/globals';
 import {
   ARTISAN_DESK,
@@ -156,6 +161,31 @@ const staff = () => contracts().resolve(STAFF);
 const deliver = async () => {
   for (let i = 0; i < 5; i += 1) expect(await host.runJob('outbox-relay')).toBe(true);
 };
+/** Everything the event archive holds. */
+async function archiveText(): Promise<string> {
+  const s3 = new S3Client({
+    endpoint: minio.endpoint,
+    region: 'ap-south-1',
+    forcePathStyle: true,
+    credentials: { accessKeyId: minio.accessKeyId, secretAccessKey: minio.secretAccessKey },
+  });
+  try {
+    const { Contents = [] } = await s3.send(
+      new ListObjectsV2Command({ Bucket: config.archive.bucket }),
+    );
+    const bodies = await Promise.all(
+      Contents.map(async ({ Key }) => {
+        const { Body } = await s3.send(
+          new GetObjectCommand({ Bucket: config.archive.bucket, Key }),
+        );
+        return (await Body?.transformToString('utf-8')) ?? '';
+      }),
+    );
+    return bodies.join('\n');
+  } finally {
+    s3.destroy();
+  }
+}
 const count = async (database: string, text: string) =>
   Number((await server.asSuperuser(database, `SELECT count(*) AS n FROM ${text}`))[0]?.['n']);
 
@@ -576,6 +606,10 @@ describe('two people, end to end', () => {
       },
       { payload: { public_display_name: null, public_village: null, public_story: null } },
     ]);
+    // Delivered whole, archived without the name (decision 0034).
+    const archived = await archiveText();
+    expect(archived).toContain('PublicProfileChanged');
+    expect(archived).not.toContain(profile.displayName);
     expect(await count('kalakar_artisan', "app.outbox WHERE status <> 'sent'")).toBe(0);
   }, 90_000);
 
