@@ -1,0 +1,82 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+    "user_id": {
+      "type": "string"
+    },
+    "role_id": {
+      "type": "string"
+    },
+    "role_name": {
+      "type": "string",
+      "pattern": "^[A-Z][A-Z0-9_]{2,31}$"
+    },
+    "assignment_id": {
+      "type": "string"
+    },
+    "scopes": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": ["cluster", "craft", "value_ceiling"]
+          },
+          "ref": {
+            "type": ["string", "null"]
+          },
+          "ceiling_minor": {
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "^[0-9]+$"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "currency": {
+            "anyOf": [
+              {
+                "type": "string",
+                "minLength": 3,
+                "maxLength": 3
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": ["kind", "ref", "ceiling_minor", "currency"],
+        "additionalProperties": false
+      }
+    },
+    "permissions_before": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "pattern": "^[a-z][a-z_]*[.][a-z][a-z_.]*$"
+      }
+    },
+    "permissions_after": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "pattern": "^[a-z][a-z_]*[.][a-z][a-z_.]*$"
+      }
+    }
+  },
+  "required": [
+    "user_id",
+    "role_id",
+    "role_name",
+    "assignment_id",
+    "scopes",
+    "permissions_before",
+    "permissions_after"
+  ]
+}

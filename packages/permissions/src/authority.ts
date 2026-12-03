@@ -28,5 +28,7 @@ export interface Authority {
   readonly permissionUsed: Permission;
   readonly granted: Granted;
   readonly elevation: Elevation;
+  /** When the actor re-authenticated. The vault's log of a read must show it (DM-01 §10). */
+  readonly elevatedAt?: Date;
   readonly session?: ActingSession;
 }

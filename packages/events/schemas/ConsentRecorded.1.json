@@ -1,0 +1,43 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+    "principal_id": {
+      "type": "string"
+    },
+    "subject_type": {
+      "type": "string",
+      "enum": ["buyer", "artisan", "staff", "corporate_contact"]
+    },
+    "subject_ref": {
+      "type": "string"
+    },
+    "purpose_code": {
+      "type": "string",
+      "pattern": "^[a-z][a-z_.]{2,39}$"
+    },
+    "notice_version": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 9007199254740991
+    },
+    "channel": {
+      "type": "string",
+      "enum": ["web", "lite_web", "admin_console", "field_paper", "whatsapp", "api"]
+    },
+    "consent_seq": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 9007199254740991
+    }
+  },
+  "required": [
+    "principal_id",
+    "subject_type",
+    "subject_ref",
+    "purpose_code",
+    "notice_version",
+    "channel",
+    "consent_seq"
+  ]
+}

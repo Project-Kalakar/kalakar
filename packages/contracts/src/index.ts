@@ -1,5 +1,6 @@
 // Typed interfaces between services, engines and the host (plan §B1.1). Each service adds its own
 // contract here when it is built.
+export { runAlone } from './alone.js';
 export {
   refuseEveryToken,
   type AccessTokenVerifier,
@@ -8,13 +9,16 @@ export {
   type BffResponse,
   type CallerIdentity,
 } from './bff.js';
+export { environment, type Environment } from './environment.js';
 export type {
+  AuditAction,
   HealthCheck,
   Job,
   JobSchedule,
   KalakarModule,
   ModuleContext,
   RunningModule,
+  SeedContext,
 } from './module.js';
 export {
   ContractError,
@@ -24,4 +28,4 @@ export {
   type ContractToken,
 } from './registry.js';
 export { ACCESS } from './access.js';
-export { VAULT } from './vault.js';
+export { PRIVACY_DESK, VAULT } from './vault.js';

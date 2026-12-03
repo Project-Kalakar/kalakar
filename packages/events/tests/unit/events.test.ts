@@ -3,6 +3,7 @@ import { newId, toDisplayId } from '@kalakar/ids';
 import { z } from 'zod';
 import {
   ALL_EVENTS,
+  keyPrefixes,
   AuditRecorded,
   CATALOGUE,
   EventError,
@@ -278,6 +279,22 @@ describe('event definitions', () => {
   });
 
   it('has every definition listed under a catalogued type', () => {
-    expect(ALL_EVENTS.all().map((d) => d.eventType)).toEqual(['AuditRecorded']);
+    expect(ALL_EVENTS.all().map((d) => d.eventType)).toEqual([
+      'AuditRecorded',
+      'ConsentRecorded',
+      'ConsentWithdrawn',
+      'ErasureRequested',
+      'ErasureCompleted',
+      'ExportCompleted',
+      'UserRegistered',
+      'RoleGranted',
+      'RoleRevoked',
+      'MfaEnrolled',
+      'InvitationAccepted',
+      'StepUpPerformed',
+    ]);
+    for (const { topic, eventType } of ALL_EVENTS.all()) {
+      expect(keyPrefixes(topic, eventType)).toBeDefined();
+    }
   });
 });

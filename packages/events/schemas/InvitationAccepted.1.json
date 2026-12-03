@@ -1,0 +1,36 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+    "invitation_id": {
+      "type": "string"
+    },
+    "invited_by": {
+      "type": "string",
+      "pattern": "^user_[0-7][0-9A-HJKMNP-TV-Z]{25}$"
+    },
+    "accepted_by": {
+      "type": "string",
+      "pattern": "^user_[0-7][0-9A-HJKMNP-TV-Z]{25}$"
+    },
+    "role_id": {
+      "type": "string"
+    },
+    "role_name": {
+      "type": "string",
+      "pattern": "^[A-Z][A-Z0-9_]{2,31}$"
+    },
+    "ip_token": {
+      "anyOf": [
+        {
+          "type": "string",
+          "pattern": "^tok_[0-9A-HJKMNP-TV-Z]{26}$"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    }
+  },
+  "required": ["invitation_id", "invited_by", "accepted_by", "role_id", "role_name", "ip_token"]
+}

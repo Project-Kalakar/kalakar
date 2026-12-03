@@ -1,0 +1,59 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+    "principal_id": {
+      "type": "string"
+    },
+    "subject_type": {
+      "type": "string",
+      "enum": ["buyer", "artisan", "staff", "corporate_contact"]
+    },
+    "subject_ref": {
+      "type": "string"
+    },
+    "request_ref": {
+      "type": "string",
+      "pattern": "^dsar_[0-7][0-9A-HJKMNP-TV-Z]{25}$"
+    },
+    "retention_classes": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "tokens": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "pattern": "^tok_[0-9A-HJKMNP-TV-Z]{26}$"
+      }
+    },
+    "carve_outs": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "retention_class": {
+            "type": "string"
+          },
+          "shred_not_before": {
+            "type": "string",
+            "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"
+          }
+        },
+        "required": ["retention_class", "shred_not_before"],
+        "additionalProperties": false
+      }
+    }
+  },
+  "required": [
+    "principal_id",
+    "subject_type",
+    "subject_ref",
+    "request_ref",
+    "retention_classes",
+    "tokens",
+    "carve_outs"
+  ]
+}

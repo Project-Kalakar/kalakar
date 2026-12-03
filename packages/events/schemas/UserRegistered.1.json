@@ -1,0 +1,47 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+    "user_id": {
+      "type": "string"
+    },
+    "user_kind": {
+      "type": "string",
+      "enum": ["buyer", "artisan", "staff", "corporate_contact", "system"]
+    },
+    "email_token": {
+      "anyOf": [
+        {
+          "type": "string",
+          "pattern": "^tok_[0-9A-HJKMNP-TV-Z]{26}$"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "phone_token": {
+      "anyOf": [
+        {
+          "type": "string",
+          "pattern": "^tok_[0-9A-HJKMNP-TV-Z]{26}$"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "full_name_token": {
+      "anyOf": [
+        {
+          "type": "string",
+          "pattern": "^tok_[0-9A-HJKMNP-TV-Z]{26}$"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    }
+  },
+  "required": ["user_id", "user_kind", "email_token", "phone_token", "full_name_token"]
+}

@@ -18,6 +18,9 @@ needed by.
 | R-0005 | 28 Nov 2026 | DM-18 1.2 | T15's fixture is dated 2026-12-01: the suite fails from 1 December 2026 | Done | **Closed 3 Dec 2026** (decision 0020) |
 | R-0006 | 3 Dec 2026 | DM-15 1.1 → 1.2 (checks in DM-06, DM-07) | Video: kind, usages, gates, renditions, metadata removal, review codes | Stage 1 item 12; live by stage 4 | Open |
 | R-0007 | 3 Dec 2026 | DM-01 1.2 | Name the search-code (blind index) operation in §02 | DM-01's next revision | Open |
+| R-0008 | 3 Dec 2026 | DM-01 1.2 | Tell the suppression pepper from the search pepper | Stage 2, with SVC-15 | Open |
+| R-0009 | 3 Dec 2026 | DM-01 1.2 | How a message sent by the system may read its address | Stage 2, before any message | Open |
+| R-0010 | 3 Dec 2026 | DM-01 1.2 | A tombstone for a key destroyed by a clock; one request for a person's several principals | Before any marketing consent (stage 3) | Open |
 
 ---
 
@@ -329,3 +332,77 @@ SVC-01 and the classes `email` and `phone` only, which stores nothing and return
 **Meanwhile.** Built as decision 0022 says.
 
 **Status:** open.
+
+---
+
+## R-0008 · DM-01: the suppression pepper cannot be told from the search pepper
+
+- **Raised:** 3 December 2026, task 1.08. **Data model:** DM-01 v1.2, `pepper_register` (T-01.17).
+
+**What is missing.** DM-00 §14 (2.1) says the suppression pepper is registered in `pepper_register` and
+never rotated. The table has a version, a key, a status and dates; nothing says which of two rows is
+the suppression pepper and which the search pepper. Both would be `active`.
+
+**Asked for.** A purpose on the row (`search` or `suppression`), with at most one active row per
+purpose, and a rule that a suppression pepper is never `retiring`, `retired` or `destroyed`.
+
+**Meanwhile.** Only the search pepper is registered. The vault refuses to work with two active peppers.
+An erasure cannot be carried out before stage 2 in any case (SVC-15 is not built), and takes the
+suppression key by a setting of its own.
+
+**Needed by.** Stage 2, with SVC-15. **Status:** open.
+
+---
+
+## R-0009 · DM-01: a message sent by the system cannot read the address it goes to
+
+- **Raised:** 3 December 2026, task 1.06. **Data model:** DM-01 v1.2, `detokenisation_log` (T-01.15),
+  §06, §10 and §14.
+
+**What is wrong.** DM-01 §06 grants SVC-15 (Notification) the reading of `phone` and `email` so that it
+can send. Two rules of the same document then refuse every send that no person is behind:
+
+- `detokenisation_log_success_was_elevated`: a row with outcome `value` needs an elevation other than
+  `none` and a `step_up_at`;
+- §14: "no system principal holds a privacy permission", and `privacy.token.detokenize` is step-up,
+  which a machine can never hold (`permission_machine_only_is_standard`).
+
+An order confirmation is sent by a job with no session. Its read would be refused by the log, and a read
+that is not logged is not allowed. The same holds for anything else read without a person present.
+
+**Asked for.** A ruling, in DM-01, on how a machine read of a contact point for sending is permitted and
+logged: for example a third kind of elevation for a named service purpose, with its own rule on the
+log row and its own narrow machine permission, held to one token per message and to the class and clock
+of the service's grant.
+
+**Meanwhile.** Reads need a signed-in person with step-up, as the schema says. Nothing is sent before
+stage 2.
+
+**Needed by.** Stage 2, before any message. **Status:** open.
+
+---
+
+## R-0010 · DM-01: a key destroyed without a rights request has no tombstone to write
+
+- **Raised:** 3 December 2026, tasks 1.07 and 1.09. **Data model:** DM-01 v1.2, `erasure_tombstone`
+  (T-01.14), `rights_request` (T-01.11), §07, §12.
+
+**What is wrong.**
+
+1. `erasure_tombstone.rights_request_id` and `approved_by` are NOT NULL, and `approved_by` differs from
+   `requested_by`. §12's daily sweep destroys keys with no request and no second person: marketing keys
+   the day consent is withdrawn, and any class whose floor has passed. Those rows cannot be written,
+   and a key destroyed with no tombstone would come back with a restored backup (§07).
+2. §03 and §09 say one `dsar_` request covers every principal a person has, with a scope line per
+   (principal, class). `rights_request` has one `principal_id`, and `rights_request_scope` is unique on
+   (request, class) and has no principal.
+
+**Asked for.** 1: a tombstone form for a shred that follows a clock or a withdrawal, citing its
+`retention_binding` instead of a request. 2: a principal on the scope line and in its key, or the text
+changed to one request per principal.
+
+**Meanwhile.** A withdrawal writes its binding as `due`; no sweep runs (plan §B9 lists none), so nothing
+is destroyed on a clock. Lodging a request names the person's other principals, and each gets its own
+request.
+
+**Needed by.** Before any buyer's marketing consent is recorded (stage 3). **Status:** open.

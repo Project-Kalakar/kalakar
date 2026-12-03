@@ -11,5 +11,6 @@ export {
 } from './errors.js';
 export { lockInKeyOrder } from './locks.js';
 export { createPool, type DatabaseConfig } from './pool.js';
+export { databaseSettings, passwordVariable } from './settings.js';
 export { transaction, type Isolation, type TransactionOptions, type Tx } from './transaction.js';
 export type { Pool } from 'pg';

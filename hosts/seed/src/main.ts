@@ -10,6 +10,7 @@ import { MODULES } from './modules.js';
 // The seed host.
 //   node dist/main.js                    serve: HTTP, the relay, the jobs
 //   node dist/main.js --add-months       add the partitions that are due, whatever the day, and exit
+//   node dist/main.js --seed             put in place what must exist before the first request, and exit
 //   node dist/main.js --run-job <name>   run one job once, and exit
 const [flag, jobName] = process.argv.slice(2);
 
@@ -61,6 +62,7 @@ async function serve(): Promise<void> {
 
 try {
   if (flag === undefined) await serve();
+  else if (flag === '--seed') await newHost(readConfig(process.env)).seed();
   else if (flag === '--add-months') {
     await once(async (host) => {
       await host.addMonthsNow();

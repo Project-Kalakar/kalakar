@@ -29,3 +29,4 @@ export {
   type PermissionSpec,
   type Sensitivity,
 } from './catalogue.js';
+export { SYSTEM_PRINCIPALS, systemAuthority, type SystemPrincipal } from './system.js';

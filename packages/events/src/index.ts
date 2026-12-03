@@ -2,6 +2,7 @@
 // additive-only rule. A service adds its own events here when it is built.
 export { ALL_EVENTS } from './all.js';
 export { AuditRecorded } from './audit-recorded.js';
+export { canonicalRecord, chainHash, type CanonicalField } from './canonical.js';
 export { CATALOGUE, TOPICS, isTopic, keyPrefixes, type Topic } from './catalogue.js';
 export { incompatibilities } from './compatibility.js';
 export {
@@ -26,3 +27,18 @@ export {
   type EventContext,
 } from './envelope.js';
 export { EventError, type EventErrorCode } from './errors.js';
+export {
+  ConsentRecorded,
+  ConsentWithdrawn,
+  ErasureCompleted,
+  ErasureRequested,
+  ExportCompleted,
+} from './privacy.js';
+export {
+  InvitationAccepted,
+  MfaEnrolled,
+  RoleGranted,
+  RoleRevoked,
+  StepUpPerformed,
+  UserRegistered,
+} from './identity.js';

@@ -1,0 +1,32 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+    "principal_id": {
+      "type": "string"
+    },
+    "subject_type": {
+      "type": "string",
+      "enum": ["buyer", "artisan", "staff", "corporate_contact"]
+    },
+    "subject_ref": {
+      "type": "string"
+    },
+    "request_ref": {
+      "type": "string",
+      "pattern": "^dsar_[0-7][0-9A-HJKMNP-TV-Z]{25}$"
+    },
+    "artefact_expires_at": {
+      "anyOf": [
+        {
+          "type": "string",
+          "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9:.]+Z$"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    }
+  },
+  "required": ["principal_id", "subject_type", "subject_ref", "request_ref", "artefact_expires_at"]
+}

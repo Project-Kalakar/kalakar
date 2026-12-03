@@ -14,6 +14,8 @@ import {
   permissionSpec,
   refusal,
   secondPersonDiffers,
+  SYSTEM_PRINCIPALS,
+  systemAuthority,
   type AccessContract,
   type AccessRequest,
   type Authority,
@@ -56,6 +58,7 @@ describe('the catalogue', () => {
       'audit.anchor.write',
       'audit.day.seal',
       'audit.disposal.execute',
+      'privacy.principal.register',
     ]);
     expect(new Set(machine.map(({ sensitivity }) => sensitivity))).toEqual(new Set(['standard']));
   });
@@ -94,7 +97,7 @@ describe('the catalogue', () => {
     ['support', 'ticket.handle conversation.read grievance.handle sla.approve article.publish'],
     [
       'privacy',
-      'token.detokenize export.run erasure.execute consent.view retention.edit rights.lodge erasure.approve budget.raise notice.publish',
+      'token.detokenize export.run erasure.execute consent.view retention.edit rights.lodge erasure.approve budget.raise notice.publish principal.register',
     ],
     ['audit', 'disposal.request disposal.approve disposal.execute day.seal anchor.write'],
     ['engine', 'rule_version.approve exception.resolve production_run.decide'],
@@ -239,6 +242,34 @@ describe('a guarded handler', () => {
     expect(asked).toEqual([
       { caller, permission: 'hub.qc.approve', scope: { valueMinor: 500_000n } },
     ]);
+  });
+});
+
+describe('a system principal', () => {
+  const context = { correlationId: caller.correlationId, isSynthetic: true };
+
+  it('acts under its own role, unelevated and without a session', () => {
+    const given = systemAuthority(
+      'system:privacy.principal_registrar',
+      'privacy.principal.register',
+      context,
+    );
+    expect(given).toEqual({
+      context: { ...context, actor: 'system:privacy.principal_registrar' },
+      permissionUsed: 'privacy.principal.register',
+      granted: { via: 'role', roleId: expect.any(String) },
+      elevation: { kind: 'none' },
+    });
+  });
+
+  it('holds only what its job needs, and nothing elevated', () => {
+    for (const [actor, { permissions }] of Object.entries(SYSTEM_PRINCIPALS)) {
+      expect(actor).toMatch(/^system:[a-z_]+[.][a-z_]+$/);
+      for (const key of permissions) expect(permissionSpec(key).sensitivity).toBe('standard');
+    }
+    expect(() =>
+      systemAuthority('system:privacy.principal_registrar', 'privacy.rights.lodge', context),
+    ).toThrow('does not hold');
   });
 });
 

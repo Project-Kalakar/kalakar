@@ -14,10 +14,11 @@ export interface PermissionSpec {
  * SVC-01 holds a mirror of it and refuses to start if the two differ (DM-02 §06).
  *
  * DM-02 §06's twelve groups, with what blueprint 1.2 §13 and DM-01 §14 add and the sensitivity the
- * blueprint gives where it is later (a batch discrepancy needs two people). Two keys are not in
- * those lists and are marked in decision 0021: `account.self.manage` (every audit record must cite
- * a permission, and people act on their own accounts) and `system.super_admin.grant` (granting
- * SUPER_ADMIN is dual control, and DM-02's request row accepts only a dual-control key).
+ * blueprint gives where it is later (a batch discrepancy needs two people). Three keys are not in
+ * those lists (decision 0021): `account.self.manage` (every audit record must cite a permission, and
+ * people act on their own accounts), `system.super_admin.grant` (granting SUPER_ADMIN is dual
+ * control, and DM-02's request row accepts only a dual-control key) and
+ * `privacy.principal.register` (what the vault's consumer of `UserRegistered` acts under).
  *
  * Four things have no key and never will: editing or deleting an audit or provenance record,
  * altering a posted ledger entry, changing a QC result.
@@ -221,6 +222,11 @@ export const PERMISSIONS = {
     description: 'Raise how many values one person may read in a period',
   },
   'privacy.notice.publish': { sensitivity: 'step_up', description: 'Publish a consent notice' },
+  'privacy.principal.register': {
+    sensitivity: 'standard',
+    description: 'Register a person the identity service announced (system only)',
+    machineOnly: true,
+  },
   'audit.disposal.request': {
     sensitivity: 'standard',
     description: 'Ask to dispose of an expired audit month',

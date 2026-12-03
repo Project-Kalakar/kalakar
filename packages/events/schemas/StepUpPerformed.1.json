@@ -1,0 +1,32 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+    "user_id": {
+      "type": "string"
+    },
+    "session_id": {
+      "type": "string"
+    },
+    "factor": {
+      "type": "string",
+      "enum": ["totp", "webauthn"]
+    },
+    "permission": {
+      "anyOf": [
+        {
+          "type": "string",
+          "pattern": "^[a-z][a-z_]*[.][a-z][a-z_.]*$"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "elevated_until": {
+      "type": "string",
+      "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9:.]+Z$"
+    }
+  },
+  "required": ["user_id", "session_id", "factor", "permission", "elevated_until"]
+}

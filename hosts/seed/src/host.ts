@@ -73,6 +73,16 @@ export class Host {
     log('info', 'host.loaded', { modules: loaded.modules.map((m) => m.folder) });
   }
 
+  /** Seeds every module's database. A deployment step: nothing is loaded and nothing is served. */
+  async seed(): Promise<void> {
+    const { config, modules, log } = this.#options;
+    const auditActions = modules.flatMap((module) => module.auditActions ?? []);
+    for (const module of modules) {
+      await module.seed?.({ env: config.env, auditActions });
+      log('info', 'module.seeded', { module: module.folder });
+    }
+  }
+
   /** Starts the relay and the schedule, and looks at the partitions at once. */
   run(): void {
     const scheduler = this.#started();

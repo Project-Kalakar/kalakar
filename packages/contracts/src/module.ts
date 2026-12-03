@@ -38,6 +38,25 @@ export interface RunningModule {
   readonly stop?: () => Promise<void>;
 }
 
+/** One kind of action a service audits: a row of DM-17's registry (T-17.01). */
+export interface AuditAction {
+  readonly entityType: string;
+  readonly action: string;
+  readonly serviceId: string;
+  /** What this type's IDs look like, anchored with ^ and $. One form per entity type. */
+  readonly entityIdPattern: string;
+  readonly changeKind: 'create' | 'update' | 'delete' | 'command';
+  readonly retentionClass: 'financial' | 'standard';
+  readonly description: string;
+}
+
+/** What a deployment gives a module's seed step (DM-00 §20). */
+export interface SeedContext {
+  readonly env: Readonly<Record<string, string | undefined>>;
+  /** Every loaded module's audited actions, for the registry in SVC-18. */
+  readonly auditActions: readonly AuditAction[];
+}
+
 /**
  * A service or engine, as a host loads it. Each package exports one from its entry point; its own
  * `main.ts` can start the same module alone (plan §B1.5).
@@ -45,5 +64,12 @@ export interface RunningModule {
 export interface KalakarModule {
   /** The workspace folder, for example `services/identity`. */
   readonly folder: string;
+  /** The actions its audit events name. Registered in SVC-18 when the deployment seeds. */
+  readonly auditActions?: readonly AuditAction[];
+  /**
+   * Puts in place what must exist before the first request, insert-if-absent: running it again
+   * changes nothing (DM-00 §20). A deployment step, never part of starting.
+   */
+  readonly seed?: (context: SeedContext) => Promise<void>;
   readonly start: (context: ModuleContext) => Promise<RunningModule>;
 }

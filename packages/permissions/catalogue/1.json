@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "hash": "fc650d42255cd97023e92fe9f7eca38013af138f03ec4c4a5a327086b4c76c6e",
+  "hash": "748a84bf269185ba6e90dcaad289a3f0edcc16558d39a713a8530154400839fe",
   "rows": [
     {
       "key": "account.self.manage",
@@ -617,6 +617,13 @@
       "sensitivity": "step_up",
       "machineEligible": false,
       "description": "Publish a consent notice"
+    },
+    {
+      "key": "privacy.principal.register",
+      "group": "privacy",
+      "sensitivity": "standard",
+      "machineEligible": true,
+      "description": "Register a person the identity service announced (system only)"
     },
     {
       "key": "privacy.retention.edit",

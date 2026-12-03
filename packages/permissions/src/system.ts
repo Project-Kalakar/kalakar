@@ -1,0 +1,49 @@
+import type { Authority } from './authority.js';
+import type { EventContext } from '@kalakar/events';
+import type { Permission } from './catalogue.js';
+
+/**
+ * The machines that act without a person (DM-00 §20): real rows in SVC-01, each with one role of its
+ * own that holds only what its job needs. They have no credentials and can hold no step-up or
+ * dual-control permission. The IDs are fixed so that every service can cite them.
+ */
+export const SYSTEM_PRINCIPALS = {
+  'system:privacy.principal_registrar': {
+    userId: '019aa000-0000-7000-8000-000000000001',
+    roleId: '019aa000-0000-7000-8000-000000000101',
+    roleName: 'SYS_PRINCIPAL_REGISTRAR',
+    description: 'Registers a person in the vault when SVC-01 announces their account',
+    permissions: ['privacy.principal.register'],
+  },
+} as const satisfies Readonly<
+  Record<
+    `system:${string}.${string}`,
+    {
+      readonly userId: string;
+      readonly roleId: string;
+      readonly roleName: string;
+      readonly description: string;
+      readonly permissions: readonly Permission[];
+    }
+  >
+>;
+
+export type SystemPrincipal = keyof typeof SYSTEM_PRINCIPALS;
+
+/** The authority a machine acts under: never elevated, no session. */
+export function systemAuthority(
+  actor: SystemPrincipal,
+  permission: Permission,
+  context: Omit<EventContext, 'actor' | 'onBehalfOf'>,
+): Authority {
+  const principal = SYSTEM_PRINCIPALS[actor];
+  if (!(principal.permissions as readonly Permission[]).includes(permission)) {
+    throw new Error(`${actor} does not hold ${permission}`);
+  }
+  return {
+    context: { ...context, actor },
+    permissionUsed: permission,
+    granted: { via: 'role', roleId: principal.roleId },
+    elevation: { kind: 'none' },
+  };
+}
