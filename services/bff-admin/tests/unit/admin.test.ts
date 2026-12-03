@@ -1,5 +1,6 @@
 import { describe, expect, it } from '@jest/globals';
-import { ContractRegistry, type BffRequest } from '@kalakar/contracts';
+import { ContractRegistry, PRIVACY_DESK, type BffRequest } from '@kalakar/contracts';
+import type { PrivacyDesk } from '@kalakar/privacy';
 import {
   ADMIN_ACCESS_COOKIE,
   ADMIN_REFRESH_COOKIE,
@@ -18,6 +19,68 @@ const refresh: BffRequest = {
   caller: null,
   correlationId: 'synthetic-correlation',
 };
+
+const person = mint('user');
+/** A signed-in member of staff, from the console's own page. */
+const signedIn = (path: string, body: unknown, method = 'POST'): BffRequest => ({
+  ...refresh,
+  method,
+  path,
+  body,
+  caller: {
+    accountKind: 'staff',
+    actor: person.displayId,
+    onBehalfOf: null,
+    sessionId: person.id,
+  },
+  browser: {
+    adminRequest: true,
+    fetchSite: 'same-origin',
+    host: 'localhost:4318',
+    origin: 'http://localhost:4318',
+    cookie: undefined,
+    ip: null,
+    userAgent: null,
+  },
+});
+
+describe('what a service refuses', () => {
+  const refusing = (code: string) => {
+    const contracts = new ContractRegistry();
+    const desk: Pick<PrivacyDesk, 'lodge'> = {
+      lodge: () => Promise.reject(Object.assign(new Error(code), { code })),
+    };
+    contracts.bind(PRIVACY_DESK, desk as PrivacyDesk);
+    return adminBff(contracts).handle(
+      signedIn('/rights/lodge', {
+        subject: { type: 'staff', ref: person.displayId },
+        receivedAt: '2026-12-03T11:00:00Z',
+        dueAt: '2026-12-03T12:00:00Z',
+        type: 'correction',
+      }),
+    );
+  };
+
+  // A person can bring each of these about by an ordinary mistake: it is told to them, not logged
+  // as a fault of ours.
+  it.each([
+    ['PRIVACY.BAD_VALUE', 422],
+    ['PRIVACY.ERASURE_PENDING', 409],
+    ['PRIVACY.ERASED', 409],
+    ['PRIVACY.SYNTHETIC_MISMATCH', 409],
+    ['PRIVACY.REAL_DATA_ON_LOCAL_KEYS', 503],
+    ['PRIVACY.NO_ACTIVE_KEY', 503],
+    ['PRIVACY.KEYS_BUSY', 503],
+  ])('is told in words: %s', async (code, status) => {
+    const response = await refusing(code);
+    expect(response).toMatchObject({ status, body: { status, code } });
+    expect(JSON.stringify(response.body)).not.toMatch(/internal|undefined/);
+  });
+
+  it('is not told when nobody has said what it means', async () => {
+    await expect(refusing('SOMETHING.ELSE')).rejects.toThrow('SOMETHING.ELSE');
+  });
+});
 
 describe('the admin HTTP boundary', () => {
   it('exposes only the named pre-session routes', () => {

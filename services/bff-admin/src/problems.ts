@@ -54,6 +54,20 @@ export function domainProblem(error: unknown): BffResponse | undefined {
     case 'PRIVACY.UNKNOWN_PERSON':
     case 'PRIVACY.UNKNOWN_REQUEST':
       return problem(404, 'The subject or request was not found', { code: error.code });
+    case 'PRIVACY.BAD_VALUE':
+      return problem(422, 'A value is too long or not valid, or a date is in the future', {
+        code: error.code,
+      });
+    case 'PRIVACY.ERASURE_PENDING':
+      return problem(409, 'An erasure of this person is already open', { code: error.code });
+    case 'PRIVACY.ERASED':
+      return problem(409, 'This person has already been erased', { code: error.code });
+    case 'PRIVACY.SYNTHETIC_MISMATCH':
+      return problem(409, 'A test account and a real person cannot be mixed', { code: error.code });
+    case 'PRIVACY.REAL_DATA_ON_LOCAL_KEYS':
+    case 'PRIVACY.NO_ACTIVE_KEY':
+    case 'PRIVACY.KEYS_BUSY':
+      return problem(503, 'The privacy vault cannot protect this now', { code: error.code });
     case 'PRIVACY.WRONG_STATE':
       return problem(409, 'The rights request has changed state', { code: error.code });
     case 'PRIVACY.SAME_PERSON':

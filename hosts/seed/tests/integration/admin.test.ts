@@ -159,4 +159,56 @@ describe('admin over the seed host and real schemas', () => {
       permissionUsed: 'account.self.manage',
     });
   }, 60_000);
+
+  it('answers the ordinary mistakes of the rights form in words', async () => {
+    const entered = await post('/auth/sign-in', { email, password, code: await code() });
+    const headers = { cookie: cookie(entered, ADMIN_ACCESS_COOKIE) };
+    const at = (ms: number) => new Date(Date.now() + ms).toISOString();
+    const invited = await post(
+      '/invitations/create',
+      { email: 'synthetic-subject@example.test', roleName: 'ADMIN' },
+      headers,
+    );
+    const { token } = adminOperations.invite.output.parse(await invited.json());
+    const tooLong = await post('/auth/accept-invitation', {
+      token,
+      password: syntheticPassword(),
+      fullName: 'क'.repeat(120),
+    });
+    const said: unknown = await tooLong.json();
+    expect([tooLong.status, said]).toMatchObject([422, { code: 'PRIVACY.BAD_VALUE' }]);
+    const accepted = await post('/auth/accept-invitation', {
+      token,
+      password: syntheticPassword(),
+      fullName: 'Synthetic Subject',
+    });
+    const { userRef } = adminOperations.acceptInvitation.output.parse(await accepted.json());
+    const lodge = async (
+      ref: string,
+      type: string,
+      receivedIn: number,
+    ): Promise<readonly unknown[]> => {
+      const response = await post(
+        '/rights/lodge',
+        {
+          subject: { type: 'staff', ref },
+          type,
+          receivedAt: at(receivedIn),
+          dueAt: at(86_400_000),
+        },
+        headers,
+      );
+      const body: unknown = await response.json();
+      return [response.status, body];
+    };
+    expect(await lodge(userRef, 'correction', 3_600_000)).toMatchObject([
+      422,
+      { code: 'PRIVACY.BAD_VALUE' },
+    ]);
+    expect(await lodge(userRef, 'erasure', -60_000)).toMatchObject([200, {}]);
+    expect(await lodge(userRef, 'correction', -60_000)).toMatchObject([
+      409,
+      { code: 'PRIVACY.ERASURE_PENDING' },
+    ]);
+  }, 60_000);
 });
