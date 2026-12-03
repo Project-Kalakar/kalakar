@@ -101,7 +101,8 @@ const config = {
     tsPreCompilationDeps: true,
     enhancedResolveOptions: {
       exportsFields: ['exports'],
-      conditionNames: ['types', 'import', 'node', 'default'],
+      // 'kalakar-source' makes a workspace import land on the package's real source folder.
+      conditionNames: ['kalakar-source', 'types', 'import', 'node', 'default'],
       mainFields: ['types', 'module', 'main'],
       extensions: ['.ts', '.tsx', '.mts', '.js', '.mjs', '.cjs', '.d.ts'],
     },

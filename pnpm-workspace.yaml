@@ -9,3 +9,8 @@ packages:
 # Supply-chain safety (decision 0003): never install a release less than a day old.
 # This is pnpm's default, written out so it is visible. Do not add exceptions.
 minimumReleaseAge: 1440
+
+# Install scripts are refused unless named here. @parcel/watcher (through Jest, watch mode only)
+# is refused on purpose: it ships prebuilt binaries and needs no script.
+allowBuilds:
+  '@parcel/watcher': false

@@ -7,6 +7,7 @@
     "lib": ["ES2024"],
     "module": "NodeNext",
     "moduleResolution": "NodeNext",
-    "types": ["node"]
+    "types": ["node"],
+    "customConditions": ["kalakar-source"]
   }
 }

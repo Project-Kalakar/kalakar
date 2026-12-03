@@ -41,6 +41,7 @@ jobs:
         run: pnpm boundaries
       - name: Folder-boundary self-test, 13 planted violations (0.24)
         run: pnpm boundaries:selftest
+      - name: Build
+        run: pnpm build
       - name: Unit tests (0.25)
-        # Each package's `test` script; none exists yet (the packages come at 0.48–0.57).
-        run: pnpm -r --if-present run test
+        run: pnpm test

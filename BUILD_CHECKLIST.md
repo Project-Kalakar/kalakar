@@ -12,14 +12,14 @@ Every development task in the Seed Build Plan v2 (Part B), stage by stage.
 
 | Stage | Tasks | Done |
 |---|---:|---:|
-| 0 · Skeleton | 71 | 23 |
+| 0 · Skeleton | 71 | 41 |
 | 1 · Supply and showroom | 72 | 0 |
 | 2 · Fulfilment spine | 49 | 0 |
 | 3 · Consumer checkout | 33 | 0 |
 | 4 · Hardening and launch | 20 | 0 |
 | 5 · Corporate desk | 20 | 0 |
 | After launch | 11 | 0 |
-| **Stages 0–5** | **265** | **23** |
+| **Stages 0–5** | **265** | **41** |
 
 _Claude updates the Done column at the end of each session._
 
@@ -71,29 +71,29 @@ _Claude updates the Done column at the end of each session._
 
 ### Data-model test suites passing in CI
 
-- [ ] 0.29 · DM-01 Privacy Vault — 92 checks
-- [ ] 0.30 · DM-02 Identity & Access — 88 checks
-- [ ] 0.31 · DM-03 Ledger & Payout — 64 checks
-- [ ] 0.32 · DM-04 Payment & Invoicing — 64 checks
-- [ ] 0.33 · DM-05 Artisan — 84 checks
-- [ ] 0.34 · DM-06 Piece & Sibling Sets — 214 checks
-- [ ] 0.35 · DM-07 Provenance — 212 checks
-- [ ] 0.36 · DM-08 Batch & Logistics — 176 checks
-- [ ] 0.37 · DM-09 Hub Operations & Stock — 175 checks
-- [ ] 0.38 · DM-10 Catalogue & Craft Taxonomy (MongoDB) — 179 checks
-- [ ] 0.39 · DM-11 Availability & Reservation — 202 checks
-- [ ] 0.40 · DM-12 Order — 239 checks
-- [ ] 0.41 · DM-13 Corporate — 385 checks
-- [ ] 0.42 · DM-14 Campaign & Merchandising — 361 checks
-- [ ] 0.43 · DM-15 Media & Search (MongoDB) — 304 checks
-- [ ] 0.44 · DM-16 Notification & Support (MongoDB) — 575 checks
-- [ ] 0.45 · DM-17 Audit, PostgreSQL part (record the count it reports) — 307 checks (307 includes the ClickHouse suite, which runs later)
+- [x] 0.29 · DM-01 Privacy Vault — 92 checks
+- [x] 0.30 · DM-02 Identity & Access — 88 checks
+- [x] 0.31 · DM-03 Ledger & Payout — 64 checks
+- [x] 0.32 · DM-04 Payment & Invoicing — 64 checks
+- [x] 0.33 · DM-05 Artisan — 84 checks
+- [x] 0.34 · DM-06 Piece & Sibling Sets — 214 checks
+- [x] 0.35 · DM-07 Provenance — 212 checks
+- [x] 0.36 · DM-08 Batch & Logistics — 176 checks
+- [x] 0.37 · DM-09 Hub Operations & Stock — 175 checks
+- [x] 0.38 · DM-10 Catalogue & Craft Taxonomy (MongoDB) — 179 checks
+- [x] 0.39 · DM-11 Availability & Reservation — 202 checks
+- [x] 0.40 · DM-12 Order — 239 checks
+- [x] 0.41 · DM-13 Corporate — 385 checks
+- [x] 0.42 · DM-14 Campaign & Merchandising — 361 checks
+- [x] 0.43 · DM-15 Media & Search (MongoDB) — 304 checks
+- [x] 0.44 · DM-16 Notification & Support (MongoDB) — 575 checks
+- [x] 0.45 · DM-17 Audit, PostgreSQL part (record the count it reports) — 307 checks (307 includes the ClickHouse suite, which runs later)
 - [ ] 0.46 · DM-18 Engines, six databases — 488 checks — *waits for: DM-18 revision, from 1 Dec 2026 (request R-0005)*
-- [ ] 0.47 · DM-00 switch primitive, in its own container — 14 checks
+- [x] 0.47 · DM-00 switch primitive, in its own container — 14 checks
 
 ### Shared packages
 
-- [ ] 0.48 · `ids`: UUIDv7, display IDs (Crockford base32), prefix registry
+- [x] 0.48 · `ids`: UUIDv7, display IDs (Crockford base32), prefix registry
 - [ ] 0.49 · `money`: paise only, rounding rules, GST helpers that read rule versions
 - [ ] 0.50 · `events`: the 16-field event envelope and a schema per event
 - [ ] 0.51 · `db`: pool per service, transactions with isolation level, retry on `40001`/`40P01`, locks in key order

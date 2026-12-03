@@ -14,5 +14,6 @@ keep runs only on changes and by hand?
 
 ## Consequences
 
-- Estimated at 10–15 Actions minutes a week; the first GitHub run gives the measured figure.
+- Measured on the first GitHub run (3 Dec 2026): 2 m 18 s and 3 m 16 s for the two jobs, about 7
+  billed minutes a run (each job rounds up), so about 30 a month for the weekly run.
 - GitHub runs a schedule only from the default branch (`main`).

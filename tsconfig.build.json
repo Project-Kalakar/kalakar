@@ -1,0 +1,9 @@
+{
+  "$schema": "https://json.schemastore.org/tsconfig",
+  "//": "Build settings: JavaScript and declarations into dist/. Each package's tsconfig.build.json extends this, lists its workspace dependencies as references, and is built with tsc -b. customConditions is emptied so a dependency resolves to its built dist/, not its source.",
+  "extends": "./tsconfig.node.json",
+  "compilerOptions": {
+    "composite": true,
+    "customConditions": []
+  }
+}
