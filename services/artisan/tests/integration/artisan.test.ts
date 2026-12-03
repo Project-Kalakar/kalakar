@@ -140,6 +140,28 @@ const onlyRow = async (table: string, column: string, value: string) => {
   return rows[0];
 };
 
+/** The audit records of one thing, oldest first, with what the trail needs to say about each. */
+const auditsOf = async (entityType: string, entityId: string) =>
+  (
+    (await database?.asSuperuser(
+      DATABASE,
+      `SELECT envelope -> 'payload' AS p, envelope ->> 'actor' AS actor FROM app.outbox
+        WHERE event_type = 'AuditRecorded' AND envelope -> 'payload' ->> 'entity_type' = $1
+          AND envelope -> 'payload' ->> 'entity_id' = $2 ORDER BY outbox_id`,
+      [entityType, entityId],
+    )) ?? []
+  ).map(({ p, actor }) => {
+    const payload = p as Record<string, unknown>;
+    return {
+      action: payload['action'],
+      actor,
+      permission: payload['permission_used'],
+      elevation: payload['elevation'],
+      before: payload['before'],
+      after: payload['after'],
+    };
+  });
+
 describe('field onboarding', () => {
   const application = async (phone: string) => {
     await seed([fixture]);
@@ -248,6 +270,62 @@ describe('field onboarding', () => {
       }),
     ).rejects.toThrow('ARTISAN.SAME_PERSON');
     await expect(desk.approveApplicant(reviewer, review)).resolves.toMatch(/^artisan_/);
+  });
+
+  it('tells the applicant’s whole story in the audit trail, to the decision', async () => {
+    const desk = contracts.resolve(ARTISAN_DESK);
+    const kept = await application('+919876500015');
+    await desk.captureFieldApplicant(caller, kept);
+    const artisan = await desk.approveApplicant(reviewer, {
+      applicantId: kept.applicantId,
+      village: 'Synthetic village',
+    });
+    expect(await auditsOf('applicant', kept.applicantId)).toEqual([
+      {
+        action: 'captured',
+        actor: caller.actor,
+        permission: 'artisan.create',
+        elevation: 'none',
+        before: null,
+        after: {
+          state: 'visited',
+          source: 'field_intake',
+          visited_at: kept.visitedAt.toISOString(),
+        },
+      },
+      {
+        action: 'approved',
+        actor: reviewer.actor,
+        permission: 'artisan.verify',
+        elevation: 'none',
+        before: { state: 'visited', artisan_id: null },
+        after: { state: 'approved', artisan_id: artisan },
+      },
+    ]);
+    expect(await auditsOf('artisan', artisan)).toEqual([
+      {
+        action: 'verified',
+        actor: reviewer.actor,
+        permission: 'artisan.verify',
+        elevation: 'none',
+        before: null,
+        after: { status: 'active', intake_user_id: caller.actor },
+      },
+    ]);
+    const refused = await application('+919876500016');
+    await desk.captureFieldApplicant(caller, refused);
+    await desk.rejectApplicant(reviewer, {
+      applicantId: refused.applicantId,
+      reasonCode: 'ARTISAN.WORK_UNVERIFIED',
+    });
+    expect((await auditsOf('applicant', refused.applicantId))[1]).toEqual({
+      action: 'rejected',
+      actor: reviewer.actor,
+      permission: 'artisan.reject',
+      elevation: 'none',
+      before: { state: 'visited', reason_code: null },
+      after: { state: 'rejected', reason_code: 'ARTISAN.WORK_UNVERIFIED' },
+    });
   });
 
   it('refuses an applicant whose work was not seen', async () => {

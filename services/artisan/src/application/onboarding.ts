@@ -303,6 +303,18 @@ async function approve(
   await writeAudit(tx, FORM, {
     ...authority,
     serviceId: SERVICE,
+    entityType: 'applicant',
+    entityId: applicantId,
+    action: 'approved',
+    change: {
+      kind: 'update',
+      before: { state: row.state, artisan_id: null },
+      after: { state: 'approved', artisan_id: artisan },
+    },
+  });
+  await writeAudit(tx, FORM, {
+    ...authority,
+    serviceId: SERVICE,
     entityType: 'artisan',
     entityId: artisan,
     action: 'verified',

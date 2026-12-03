@@ -30,6 +30,12 @@ export const AUDIT_ACTIONS: readonly AuditAction[] = [
   },
   {
     ...applicant,
+    action: 'approved',
+    changeKind: 'update',
+    description: 'Approve a field application',
+  },
+  {
+    ...applicant,
     action: 'rejected',
     changeKind: 'update',
     description: 'Reject a field application',
