@@ -535,7 +535,8 @@ SELECT t.no('T14', 'saga_step_outcome', $q$UPDATE app.saga_step
   SET outcome = 'abandoned', ended_at = clock_timestamp(), reason_code = 'PAY.X'
   WHERE saga_id = $q$ || t.sid(1));
 SELECT t.no('T15', 'saga_step_pending_has_no_end', t.step(1, 2,
-  'confirm_reservations', 1, '{"ended_at": "2026-12-01T00:00Z"}'));
+  'confirm_reservations', 1,
+  jsonb_build_object('ended_at', clock_timestamp() + interval '1 day')));
 SELECT t.no('T16', 'saga_step_attempt_positive',
   t.step(1, 2, 'confirm_reservations', 0));
 SELECT t.no('T17', 'saga_step_seq_positive', 'ALTER TABLE app.saga_step '

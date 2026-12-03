@@ -12,14 +12,14 @@ Every development task in the Seed Build Plan v2 (Part B), stage by stage.
 
 | Stage | Tasks | Done |
 |---|---:|---:|
-| 0 · Skeleton | 71 | 62 |
-| 1 · Supply and showroom | 72 | 0 |
-| 2 · Fulfilment spine | 49 | 0 |
+| 0 · Skeleton | 71 | 64 |
+| 1 · Supply and showroom | 73 | 0 |
+| 2 · Fulfilment spine | 50 | 0 |
 | 3 · Consumer checkout | 33 | 0 |
 | 4 · Hardening and launch | 20 | 0 |
 | 5 · Corporate desk | 20 | 0 |
 | After launch | 11 | 0 |
-| **Stages 0–5** | **265** | **62** |
+| **Stages 0–5** | **267** | **64** |
 
 _Claude updates the Done column at the end of each session._
 
@@ -45,7 +45,7 @@ _Claude updates the Done column at the end of each session._
 - [x] 0.09 · PostgreSQL 16.16, one server for every database (19 after a data-model revision)
 - [ ] 0.10 · MongoDB: Atlas for the app, no local container; throwaway 8.0 containers for the suites — *waits for: your Atlas cluster*
 - [x] 0.11 · MinIO (Chainguard’s image) as the local S3
-- [ ] 0.12 · Containers for the seed host and the three apps
+- [x] 0.12 · Container for the seed host (the apps’ containers are 1.73 and 2.50)
 - [x] 0.13 · `.env.example` written; the real `.env` kept out of git
 
 ### Data-model files
@@ -120,7 +120,7 @@ _Claude updates the Done column at the end of each session._
 
 The stage is finished when all of these pass.
 
-- [ ] 0.67 · Every schema applies cleanly
+- [x] 0.67 · Every schema applies cleanly
 - [ ] 0.68 · Every suite passes in CI with its expected total
 - [x] 0.69 · A test event goes outbox → relay → consumer, is archived, and a second delivery is refused
 - [ ] 0.70 · Every suite also passes with the clock one year ahead
@@ -143,7 +143,7 @@ The stage is finished when all of these pass.
 
 ### Privacy vault · DM-01
 
-- [ ] 1.05 · AWS KMS integration: one data key per person and retention class — *waits for: AWS account*
+- [ ] 1.05 · AWS KMS integration: one data key per person and retention class — *waits for: AWS account, for the real KMS test (a local stand-in until then)*
 - [ ] 1.06 · Tokenise and detokenise with a purpose; every detokenisation logged
 - [ ] 1.07 · Consent notices and consent records
 - [ ] 1.08 · Five retention classes seeded; `_pid` mint
@@ -239,6 +239,7 @@ The stage is finished when all of these pass.
 - [ ] 1.65 · Production server: Docker Compose, reverse proxy, TLS, CDN — *waits for: hosting provider*
 - [ ] 1.66 · Release pipeline: a tagged release builds images, applies migrations, restarts the seed host
 - [ ] 1.67 · Domain pointed at the buyer site — *waits for: domain*
+- [ ] 1.73 · Containers for `web-buyer` and `web-admin`
 
 ### Exit test
 
@@ -285,6 +286,7 @@ The stage is finished when all of these pass.
 - [ ] 2.19 · Intake, QC and bin screens
 - [ ] 2.20 · Packing and dispatch screens
 - [ ] 2.21 · Exception queue screen
+- [ ] 2.50 · Container for `web-ops`
 
 ### Invoices · DM-04
 

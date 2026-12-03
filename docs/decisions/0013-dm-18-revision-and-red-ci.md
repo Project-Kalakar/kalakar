@@ -2,6 +2,8 @@
 
 - **Date:** 3 December 2026
 - **Decided by:** the founder
+- **Changed by:** decision 0020, the same day: R-0005 was fixed in the repository, so there is
+  nothing to stay red. R-0001, R-0003 and R-0004 still follow in a later revision.
 
 ## Question
 

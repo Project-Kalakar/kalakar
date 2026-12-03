@@ -15,7 +15,7 @@ needed by.
 | R-0002 | 28 Nov 2026 | DM-10 1.1, DM-15 1.1, DM-16 1.2 | An Atlas form of the user and role setup | Stage 1, before catalogue or media goes on Atlas | Open |
 | R-0003 | 28 Nov 2026 | DM-00 2.5, DM-07 1.1, DM-13 1.1, DM-14 1.2, DM-18 1.2 | Work with PostgreSQL 18+'s names for foreign-key clones (`_fkey_1`) | The move to PostgreSQL 19 (decision 0011) | Open |
 | R-0004 | 28 Nov 2026 | DM-12 1.2 (also DM-11, DM-14) | `t.gate_shape()` must sort its result; `ORDER BY 1` sorts by a constant | DM-12's next revision; before any move to PostgreSQL 17 | Open |
-| R-0005 | 28 Nov 2026 | DM-18 1.2 | T15's fixture is dated 2026-12-01: the suite fails from 1 December 2026 | Now: DM-18 fails on the real clock from 1 Dec 2026 | Open |
+| R-0005 | 28 Nov 2026 | DM-18 1.2 | T15's fixture is dated 2026-12-01: the suite fails from 1 December 2026 | Done | **Closed 3 Dec 2026** (decision 0020) |
 
 ---
 
@@ -239,5 +239,7 @@ failing from 1 December 2026, naming this request.
 **Seen:** 3 December 2026, on the real clock: GitHub `data-models` runs 1 and 2, both clocks, and
 locally: DM-18 487/488, `FAIL T15 · refused by saga_step_end_after_start`.
 
-**Status:** open. **Urgent:** the founder is arranging the revision (decision 0013); CI stays red on
-DM-18 until it lands.
+**Status:** **closed, 3 December 2026.** The founder instructed the fix to be made here; decision
+0020 has the change and its evidence (488/488 on both clocks). At DM-18's next revision the change
+must be carried in. The scan of the other suites for literal dates near the present is done by the
+clock-ahead run, which passes for every suite, and by the weekly run (decision 0015).

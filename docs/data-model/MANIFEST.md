@@ -4,7 +4,7 @@ Every data-model file copied out of `kalakar-reference/` into the code, with the
 keep (plan §B0.2, §B1.4; CLAUDE.md rules 1–3). A copy is byte-identical to its source, never
 edited, and stored by git without line-ending conversion (`.gitattributes`, decision 0006).
 
-- **Check:** `infra/tools/check-manifest.sh` (task 0.17; CI task 0.23) recomputes the md5 of
+- **Check:** `infra/tools/check-manifest.mjs`, `pnpm manifest:check` (task 0.17; CI task 0.23) recomputes the md5 of
   every copy and every source listed below and fails on any difference, on a file missing, or on
   a data-model file in the code that this table does not list.
 - **Change:** only when a data model is revised (a new version in `kalakar-reference/`): replace
@@ -12,6 +12,9 @@ edited, and stored by git without line-ending conversion (`.gitattributes`, deci
 - Destinations the plan leaves open are in decision 0010.
 
 _Written 28 November 2026 (task 0.16). 42 copies of 41 source files: DM-00 to DM-18._
+
+_3 December 2026: DM-18's suite carries the T15 fixture fix of decision 0020 (it was md5
+`262f81375c53411d7fecde4e264609a4`). It is otherwise v1.2._
 
 ## Copies
 
@@ -58,7 +61,7 @@ _Written 28 November 2026 (task 0.16). 42 copies of 41 source files: DM-00 to DM
 | `services/analytics/tests/integration/DM-17_analytics_tests.py` | `kalakar-reference/02_data-models/DM-17/DM-17_analytics_tests.py` | DM-17 | 1.2 | `635c04fd60170a0b8a22214a6eb2d692` |
 | `services/audit/tests/integration/DM-17_merkle_verify.py` | `kalakar-reference/02_data-models/DM-17/DM-17_merkle_verify.py` | DM-17 | 1.2 | `b554caaf800cf5bc3c2487437e16e945` |
 | `engines/_dm-18/migrations/0001_dm-18_schema.sql` | `kalakar-reference/02_data-models/DM-18/DM-18_schema.sql` | DM-18 | 1.2 | `e00ded1e11bd8e7e245cd711d795dfc5` |
-| `engines/_dm-18/tests/integration/DM-18_behavioural_tests.sql` | `kalakar-reference/02_data-models/DM-18/DM-18_behavioural_tests.sql` | DM-18 | 1.2 | `262f81375c53411d7fecde4e264609a4` |
+| `engines/_dm-18/tests/integration/DM-18_behavioural_tests.sql` | `kalakar-reference/02_data-models/DM-18/DM-18_behavioural_tests.sql` | DM-18 | 1.2 | `497d5115c3646ef6c126d9f8c2a9c74b` |
 
 The DM-00 switch primitive is a self-contained test (14 checks); it is run alone, in its own
 container, because it creates DM-14's role names.

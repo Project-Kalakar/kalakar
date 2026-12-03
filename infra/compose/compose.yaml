@@ -2,6 +2,7 @@
 #
 #   pnpm dev:up     start            pnpm dev:down   stop (data kept)
 #   pnpm dev:ps     status           pnpm dev:reset  stop and delete all data
+#   pnpm dev:host   also build and start the seed host (its own profile)
 #
 # Secrets come from the repository's .env (copy .env.example; .env is never committed).
 # Ports are bound to 127.0.0.1 only. MongoDB is not here: the app uses Atlas (decision 0004).
@@ -45,8 +46,47 @@ services:
       - minio-data:/data
     restart: unless-stopped
 
-  # The seed host and the three apps (checklist 0.12) are added when they exist:
-  # hosts/seed at task 0.58, web-buyer and web-admin at stage 1, web-ops at stage 2.
+  host-seed:
+    # The seed host (hosts/seed), in a profile of its own so that `pnpm dev:up` stays quick.
+    profiles: [host]
+    build:
+      context: ../..
+      dockerfile: hosts/seed/Dockerfile
+    image: kalakar/host-seed:dev
+    # Its role passwords (PGPW_*). The administrators' secrets in the same file are blanked below:
+    # the host never needs them.
+    env_file: [../../.env]
+    environment:
+      POSTGRES_SUPERUSER_PASSWORD: ''
+      MINIO_ROOT_USER: ''
+      MINIO_ROOT_PASSWORD: ''
+      KLK_PG_HOST: postgres
+      KLK_PG_PORT: '5433'
+      HOST_HTTP_HOST: 0.0.0.0
+      HOST_HTTP_PORT: '3000'
+      ARCHIVE_ENDPOINT: http://minio:9000
+      ARCHIVE_REGION: ap-south-1
+      ARCHIVE_BUCKET: kalakar-archive
+      ARCHIVE_ACCESS_KEY_ID: ${MINIO_ROOT_USER:?set MINIO_ROOT_USER in .env}
+      ARCHIVE_SECRET_ACCESS_KEY: ${MINIO_ROOT_PASSWORD:?set MINIO_ROOT_PASSWORD in .env}
+      ARCHIVE_CREATE_BUCKET: 'true'
+    ports:
+      - '127.0.0.1:3000:3000'
+    depends_on:
+      postgres:
+        condition: service_healthy
+      minio:
+        condition: service_started
+    init: true
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: ['no-new-privileges:true']
+    # Longer than a sweep and the jobs need to finish.
+    stop_grace_period: 30s
+    restart: unless-stopped
+
+  # The three apps get their containers when they exist (checklist 0.12): web-buyer and web-admin
+  # at stage 1, web-ops at stage 2.
 
 volumes:
   pgdata:

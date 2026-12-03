@@ -1,0 +1,20 @@
+# What a container build never needs, and must never hold (secrets, business documents).
+**/.env
+**/.env.*
+.git
+.github
+.claude
+kalakar-reference
+docs
+infra
+**/node_modules
+**/dist
+**/*.tsbuildinfo
+**/tests
+**/coverage
+**/*.sql
+**/DM-*
+**/0001_dm-*
+*.md
+**/*.md
+**/Dockerfile

@@ -32,8 +32,8 @@ export interface GatewayOptions {
  * The HTTP edge: establishes who is calling, then routes to the BFF named by the first path
  * segment (plan §B3). Every route needs a caller unless its BFF declares it public.
  *
- * Rate limits and idempotency keys (Blueprint §06) are added with the BFFs that need them: no
- * source gives a figure, and none is invented (plan §B14).
+ * Rate limits come at stage 4 (checklist 4.05) and idempotency keys with the BFFs that need them:
+ * no source gives a figure, and none is invented (plan §B14).
  */
 export class Gateway {
   readonly #bffs: ReadonlyMap<string, Bff>;

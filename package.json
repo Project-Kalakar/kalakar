@@ -27,9 +27,10 @@
     "manifest:check": "node infra/tools/check-manifest.mjs",
     "suites:read": "node infra/tools/read-suite-results.mjs",
     "dev:up": "docker compose --env-file .env -f infra/compose/compose.yaml up -d --wait",
-    "dev:down": "docker compose --env-file .env -f infra/compose/compose.yaml down",
-    "dev:ps": "docker compose --env-file .env -f infra/compose/compose.yaml ps",
-    "dev:reset": "docker compose --env-file .env -f infra/compose/compose.yaml down --volumes"
+    "dev:host": "docker compose --env-file .env -f infra/compose/compose.yaml --profile host up -d --build --wait",
+    "dev:down": "docker compose --env-file .env -f infra/compose/compose.yaml --profile host down",
+    "dev:ps": "docker compose --env-file .env -f infra/compose/compose.yaml --profile host ps",
+    "dev:reset": "docker compose --env-file .env -f infra/compose/compose.yaml --profile host down --volumes"
   },
   "devDependencies": {
     "@eslint/js": "10.0.1",
