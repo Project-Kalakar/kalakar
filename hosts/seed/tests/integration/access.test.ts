@@ -53,7 +53,10 @@ const whoami: KalakarModule = {
 };
 
 beforeAll(async () => {
-  [server, minio] = await Promise.all([startPostgres(['DM-01', 'DM-02', 'DM-17']), startMinio()]);
+  [server, minio] = await Promise.all([
+    startPostgres(['DM-01', 'DM-02', 'DM-05', 'DM-17']),
+    startMinio(),
+  ]);
   folder = await mkdtemp(path.join(tmpdir(), 'klk-host-'));
   const { host: pgHost, port } = server.connection('kalakar_vault', 'kalakar_vault_app');
   config = {

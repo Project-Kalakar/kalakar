@@ -279,6 +279,9 @@ importers:
       '@kalakar/privacy':
         specifier: workspace:*
         version: link:../../packages/privacy
+      '@kalakar/svc-artisan':
+        specifier: workspace:*
+        version: link:../../services/artisan
       '@kalakar/svc-audit':
         specifier: workspace:*
         version: link:../../services/audit
@@ -505,6 +508,28 @@ importers:
       '@types/react':
         specifier: 19.3.3
         version: 19.3.3
+
+  services/artisan:
+    dependencies:
+      '@kalakar/contracts':
+        specifier: workspace:*
+        version: link:../../packages/contracts
+      '@kalakar/db':
+        specifier: workspace:*
+        version: link:../../packages/db
+      '@kalakar/ids':
+        specifier: workspace:*
+        version: link:../../packages/ids
+      '@kalakar/permissions':
+        specifier: workspace:*
+        version: link:../../packages/permissions
+      zod:
+        specifier: 4.6.7
+        version: 4.6.7
+    devDependencies:
+      '@kalakar/testing':
+        specifier: workspace:*
+        version: link:../../packages/testing
 
   services/audit:
     dependencies:

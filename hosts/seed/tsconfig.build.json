@@ -30,6 +30,9 @@
       "path": "../../services/privacy-vault/tsconfig.build.json"
     },
     {
+      "path": "../../services/artisan/tsconfig.build.json"
+    },
+    {
       "path": "../../services/identity/tsconfig.build.json"
     },
     {

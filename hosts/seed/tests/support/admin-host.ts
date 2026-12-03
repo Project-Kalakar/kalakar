@@ -9,7 +9,7 @@ import { startMinio, startPostgres } from '@kalakar/testing';
 import { NestFactory } from '@nestjs/core';
 
 export async function startAdminHost(port = 0) {
-  const database = await startPostgres(['DM-01', 'DM-02', 'DM-17']);
+  const database = await startPostgres(['DM-01', 'DM-02', 'DM-05', 'DM-17']);
   const minio = await startMinio();
   const folder = await mkdtemp(join(tmpdir(), 'klk-admin-test-'));
   const pg = database.connection('kalakar_identity', 'kalakar_identity_app');

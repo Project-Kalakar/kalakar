@@ -1,6 +1,7 @@
 // Typed interfaces between services, engines and the host (plan §B1.1). Each service adds its own
 // contract here when it is built.
 export { runAlone } from './alone.js';
+export { ARTISAN_DESK, type ArtisanContract, type Cluster } from './artisan.js';
 export {
   AUDIT_TRAIL,
   type AuditLine,

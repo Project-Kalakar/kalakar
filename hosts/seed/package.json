@@ -24,6 +24,7 @@
     "@kalakar/ids": "workspace:*",
     "@kalakar/outbox": "workspace:*",
     "@kalakar/privacy": "workspace:*",
+    "@kalakar/svc-artisan": "workspace:*",
     "@kalakar/svc-audit": "workspace:*",
     "@kalakar/svc-bff-admin": "workspace:*",
     "@kalakar/svc-gateway": "workspace:*",
