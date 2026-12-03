@@ -118,7 +118,7 @@ _Updated: 3 Dec 2026, end of session 5._
   12.2.2; PostgreSQL 16.16; MongoDB 8.0 on Atlas, 8.0.38 test containers.
 - **Tests:** 702 unit, 280 integration. Vault, identity and audit together on the real schemas:
   `hosts/seed/tests/integration/access.test.ts`.
-- **CI on GitHub:** green: `ci` run 22 (`b1f59d9`, 5 minutes), `data-models` run 6 (`c49b507`, all 20
+- **CI on GitHub:** green: `ci` run 25 (`aaf4dd1`, 5 minutes), `data-models` run 6 (`c49b507`, all 20
   suites on both clocks). `data-models` also runs weekly (decision 0015).
 - **Laptop:** Docker's disk is on D:; C: 52 GB free, D: 25 GB. Temporary files go to `D:\Kalakar-temp`.
   The dev server is on 16.16, **seeded, with no people**, stopped. `.env` has the development keys.
@@ -140,7 +140,7 @@ _Updated: 3 Dec 2026, end of session 5._
 | 28 Nov 2026 | Founder: create the Atlas cluster (Free or Flex, MongoDB 8.0, region) and give the connection details for `.env`; confirm multi-document transactions work on it | Stage 1, catalogue and media |
 | 28 Nov 2026 | Data-model session: an Atlas form of DM-10/15/16's user and role setup (Atlas refuses `createUser`/`createRole`); request R-0002 in `REQUESTS.md` | Stage 1, before any MongoDB schema goes on Atlas |
 | 3 Dec 2026 | Founder: the Google OAuth client, and how long a buyer's session lasts | 1.12 |
-| 3 Dec 2026 | Founder: the AWS account, to test KMS (1.05) and Secrets Manager (decision 0023). About 6 KMS keys a year and one secret per staff member, each a small monthly fee | Before any real person's data or staff account |
+| 3 Dec 2026 | Founder: the AWS account, to test KMS (1.05) and Secrets Manager (decision 0023). Five KMS keys a year (one per retention class), one pepper once and a second with SVC-15, and one secret per staff member, each a small monthly fee | Before any real person's data or staff account |
 | 3 Dec 2026 | Lawyer: the consent notices in English and Hindi, the privacy notice, and within how many days a rights request is answered (the form asks for the date until then) | Public launch of personal-data forms |
 | 3 Dec 2026 | Data-model session: R-0009, how a message sent by the system may read its address | Stage 2, before any message |
 | 3 Dec 2026 | Seven databases have no month function, and five more have none for `processed_event` (decision 0016): data-model revision before Oct 2027 (plan §B9) | 1 Sept 2027 |
@@ -256,11 +256,14 @@ _Updated: 3 Dec 2026, end of session 5._
   normal. ts-jest only strips types: run `pnpm typecheck`.
 - **pnpm 12 fails an install with an unapproved install script:** name it in `allowBuilds`
   (`pnpm-workspace.yaml`), false unless it is really needed.
-- **Running the seed host:** `pnpm dev:host` builds its image and starts it with PostgreSQL and
-  MinIO (`infra/compose/compose.yaml`, profile `host`), on http://127.0.0.1:3000/health/ready.
+- **Running the seed host:** seed first, or it refuses to start: `docker compose --env-file .env -f
+  infra/compose/compose.yaml --profile host run --rm host-seed node dist/main.js --seed` (again after any
+  change of seeds, permissions or audit actions). `--first-admin` reads the email, full name and a one-time
+  password from standard input, a line each, once. `pnpm dev:host` builds its image and starts it with
+  PostgreSQL and MinIO (`infra/compose/compose.yaml`, profile `host`), on http://127.0.0.1:3000/health/ready.
   `docker exec kalakar-host-seed-1 node dist/main.js --add-months` (or `--run-job <name>`) runs one
-  thing. Outside the container, `.env` needs the `KLK_PG_*`, `HOST_HTTP_*` and `ARCHIVE_*` settings of
-  `.env.example`. It stops cleanly on SIGTERM (tested: exit 0, 1.3 s).
+  thing. Outside the container, `.env` needs the `KLK_PG_*`, `HOST_HTTP_*`,
+  `ARCHIVE_*`, `KALAKAR_ENV`, `VAULT_*` and `IDENTITY_*` settings of `.env.example`. It stops cleanly on SIGTERM (tested: exit 0, 1.3 s).
 - Gateway rate limits are task 4.05, not forgotten.
 - **Outbox forms:** vault, identity, ledger, payment and artisan have an earlier `outbox` and
   `processed_event` (`failed`, no `event_version`, `source_topic`); use `formOf(database)`. Partition
@@ -298,7 +301,7 @@ _Updated: 3 Dec 2026, end of session 5._
 - **`data-models` can fail on an Ubuntu mirror** while building a test image, before any suite: read the
   step that failed before reading anything into it.
 - **Python scripts here:** `export PYTHONUTF8=1` and always pass `encoding='utf-8'`.
-- **The checklist page** (version 5, 3 Dec 2026): its tool is now `mcp__claude-artifacts__*`
+- **The checklist page** (version 8, 3 Dec 2026): its tool is now `mcp__claude-artifacts__*`
   (`db_list`, `db_write`, `read_artifact`, `edit_version`), slug
   `dbbf7150-7483-421c-bb9c-f497cdc88487`. For a small change use `edit_version` on the live version;
   no local copy is needed. Ticks are documents in collection `ticks`, id = task ID,
@@ -323,12 +326,16 @@ _Updated: 3 Dec 2026, end of session 5._
 ### 2026-12-03 · Stage 1 started · video request, privacy, permissions, vault, identity, audit
 - **Done:** 1.02, 1.03, 1.06–1.08, 1.11, 1.13–1.16, 1.18, 1.19, 1.59 (13 of 73). Built, not ticked: 1.05,
   1.09, 1.10, 1.17. The host runs the three services in its container; a test takes two people from
-  nothing through sign-in, a logged read, a two-person erasure and the audit trail.
-- **Tests:** 702 unit, 280 integration; planted faults: vault 10 of 11, identity 12 of 12 caught. `ci`
-  run 22 and `data-models` run 6 green (run 21 and run 5 failed for outside reasons, both explained).
+  nothing through sign-in, a logged read, an erasure lodged and approved by two people (carrying it out is
+  refused until SVC-15, stage 2) and the audit trail.
+- **Tests:** 702 unit, 280 integration; planted faults: vault 9 of 11 at first, all 11 after a test was added
+  (one is caught by the unit tests), identity 12 of 12. `ci` run 25 and `data-models` run 6 green. Run 21
+  failed on our own lint's memory, run 5 on an Ubuntu mirror.
 - **Decisions:** 0021 roles · 0022 search code · 0023 authenticator secrets · 0024 sign-in limits. The
   founder asked for a SUPER_ADMIN that bypasses the checks; the schemas and D-16 refuse it; confirmed on
-  the documented terms. **Plan disagreements:** none.
+  the documented terms. **Plan disagreements:** the guards are functions, not
+  decorators (§B5); the sign-in limits are constants with a decision, not `rule_version` rows (§B1.11), because
+  DM-02 has no rule set; the vault has a sixth operation (0022).
 - **Requests:** R-0006 (video) to R-0015. **R-0009 needs answering before stage 2's messages.**
 - **Problems:** ESLint out of memory on the runner; a mirror outage; one file written in cp1252; the root
   `README.md` was still UTF-16 (now UTF-8).

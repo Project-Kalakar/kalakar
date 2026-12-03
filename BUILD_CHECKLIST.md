@@ -155,7 +155,7 @@ The stage is finished when all of these pass.
 - [x] 1.11 · Staff invitation, then email + password + TOTP
 - [ ] 1.12 · Google sign-in for buyers — *waits for: Google OAuth client*
 - [x] 1.13 · JWT access tokens and rotating refresh tokens
-- [x] 1.14 · Roles and permissions seeded — *waits for: roles each founder holds*
+- [x] 1.14 · Roles and permissions seeded
 - [x] 1.15 · Step-up for money actions; two-person approval, never approving your own
 - [x] 1.16 · Sign-in event log with monthly partitions
 - [ ] 1.17 · Publishes identity events; consumes `ArtisanVerified` — *waits for: ArtisanVerified’s producer, 1.30 (the rest is built)*
