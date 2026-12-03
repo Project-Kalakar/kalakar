@@ -69,6 +69,10 @@ These are in the plan (§B0, §B1). The ones most easily broken by accident:
 5. Never invent a real-world figure (prices, GST rates, rule versions). Use labelled synthetic
    values in tests only (§B14).
 6. Never commit secrets. `.env` files stay out of git.
+7. **Commits and pushes** (decision 0012): after each finished task, when `pnpm lint`,
+   `format:check`, `typecheck`, `manifest:check`, `boundaries`, `build` and the tests that apply
+   pass, commit and push to `main`. Never force-push. Then look at `ci` on GitHub; a task counts as
+   passing in CI only once GitHub has run it.
 
 ## Start of session
 
@@ -241,6 +245,12 @@ _Updated: 3 Dec 2026, end of session 4._
   normal. ts-jest only strips types: run `pnpm typecheck`.
 - **pnpm 12 fails an install with an unapproved install script:** name it in `allowBuilds`
   (`pnpm-workspace.yaml`), false unless it is really needed.
+- **Running the seed host:** `pnpm dev:up`, `pnpm build`, then `node dist/main.js` in `hosts/seed`
+  through `pnpm exec`, with `.env` loaded. `.env` needs the `KLK_PG_*`, `HOST_HTTP_*` and `ARCHIVE_*`
+  settings of `.env.example`; the founder's `.env` does not have them yet (session 4 passed them on
+  the command line; the archive's login in development is `MINIO_ROOT_USER`/`_PASSWORD`).
+  `--add-months` and `--run-job <name>` run one thing and exit. Its graceful stop
+  (SIGTERM, SIGINT) is written but has not been exercised: do it with the container, 0.12.
 - **Outbox forms:** vault, identity, ledger, payment and artisan have an earlier `outbox` and
   `processed_event` (`failed`, no `event_version`, `source_topic`); use `formOf(database)`. Partition
   names are `_2026m12` in vault, identity and artisan, `_2026_12` elsewhere: match constraints with
@@ -253,8 +263,8 @@ _Updated: 3 Dec 2026, end of session 4._
 - **Published event schemas** (`packages/events/schemas/<Event>.<version>.json`) are never edited: a
   change gets a new `event_version` and a new file.
 - **Editing files by script:** never `String.replace` with text holding `$'`, `$&` or `$1`; use
-  `split().join()`. A here-document in this Git Bash drops one of two backslashes, and very long commands
-  are refused: use the Write tool.
+  `split().join()`. A here-document in this Git Bash drops one of two backslashes, and very long
+  commands are refused: use the Write tool.
 - **GitHub results** can be read through the founder's Chrome when the extension is connected
   (`gh` is not installed); link clicks on the runs list miss, so open the run's address.
 - **The checklist page** (version 4, 3 Dec 2026): its tool is now `mcp__claude-artifacts__*`
@@ -266,6 +276,18 @@ _Updated: 3 Dec 2026, end of session 4._
 ---
 
 ## Session history
+
+<!-- Newest first. Copy this template for each session:
+
+### YYYY-MM-DD · Stage N · one-line summary
+- **Done:** what was built or changed, with the main files or folders.
+- **Tests:** what ran and the result (suite totals, CI status).
+- **Decisions:** asked and answered, with links to `docs/decisions/`.
+- **Requests:** anything written to `docs/data-model/REQUESTS.md`.
+- **Problems:** what went wrong and how it was fixed, or what is still broken.
+- **Next:** the first thing the next session should do.
+- **Log:** `docs/build-log/YYYY-MM-DD.md`
+-->
 
 ### 2026-12-03 · Stage 0 · GitHub connected, shared packages, gateway, seed host, exit test 0.69
 - **Done:** 0.02, 0.22–0.25, 0.29–0.45, 0.47 (ticked from GitHub runs); 0.48–0.57 (ten packages);
@@ -281,18 +303,6 @@ _Updated: 3 Dec 2026, end of session 4._
   files twice (restored); three wrong test expectations corrected from the schemas.
 - **Next:** 0.12, the demonstration (0.71), R-0005's revision; then stage 1.
 - **Log:** `docs/build-log/2026-12-03.md`
-
-<!-- Newest first. Copy this template for each session:
-
-### YYYY-MM-DD · Stage N · one-line summary
-- **Done:** what was built or changed, with the main files or folders.
-- **Tests:** what ran and the result (suite totals, CI status).
-- **Decisions:** asked and answered, with links to `docs/decisions/`.
-- **Requests:** anything written to `docs/data-model/REQUESTS.md`.
-- **Problems:** what went wrong and how it was fixed, or what is still broken.
-- **Next:** the first thing the next session should do.
-- **Log:** `docs/build-log/YYYY-MM-DD.md`
--->
 
 ### 2026-11-28 · Stage 0 · data-model files copied, bootstraps, every suite run, CI written
 - **Done:** 0.14–0.20, 0.26, 0.27: every schema and suite copied byte for byte; `MANIFEST.md`
