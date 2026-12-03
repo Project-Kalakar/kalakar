@@ -26,7 +26,7 @@ export const AUDIT_ACTIONS: readonly AuditAction[] = [
     ...applicant,
     action: 'visited',
     changeKind: 'update',
-    description: 'Record the in-person verification visit',
+    description: 'Record the in-person verification visit', // F-05's, which is idle
   },
   {
     ...applicant,

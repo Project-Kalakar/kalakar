@@ -22,14 +22,6 @@ export interface ArtisanContract {
   readonly selfRegistrationOpen: () => Promise<boolean>;
   readonly captureFieldApplicant: (caller: Caller, input: FieldApplicant) => Promise<Applicant>;
   readonly listApplicants: (caller: Caller, clusterId: string) => Promise<readonly Applicant[]>;
-  readonly recordVisit: (
-    caller: Caller,
-    input: {
-      readonly applicantId: string;
-      readonly visitedAt: Date;
-      readonly workObserved: boolean;
-    },
-  ) => Promise<void>;
   readonly approveApplicant: (
     caller: Caller,
     input: { readonly applicantId: string; readonly village: string },
@@ -155,6 +147,9 @@ export interface FieldApplicant {
   readonly craft: string;
   readonly phone: Personal;
   readonly fullName: Personal;
+  /** The record is captured at the visit (F-04), by the person who saw the work (0033). */
+  readonly visitedAt: Date;
+  readonly workObserved: boolean;
 }
 
 export interface Applicant {

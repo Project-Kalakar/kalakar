@@ -10,7 +10,7 @@ import {
   type StaffContract,
 } from '@kalakar/contracts';
 import { ConsentRecorded, ConsentWithdrawn, ErasureCompleted, rfc3339 } from '@kalakar/events';
-import { isUuidV7, newId, newUuidV7, toDisplayId } from '@kalakar/ids';
+import { fromDisplayId, isUuidV7, newId, newUuidV7, toDisplayId } from '@kalakar/ids';
 import { INR, fromMinor } from '@kalakar/money';
 import { needsElevation, type Caller, type Decision, type Elevation } from '@kalakar/permissions';
 import { Personal, type Subject } from '@kalakar/privacy';
@@ -131,6 +131,15 @@ afterAll(async () => {
   await database?.stop();
 });
 
+const rowsOf = async (table: string, column: string, value: string) =>
+  (await database?.asSuperuser(DATABASE, `SELECT * FROM ${table} WHERE ${column} = $1`, [value])) ??
+  [];
+const onlyRow = async (table: string, column: string, value: string) => {
+  const rows = await rowsOf(table, column, value);
+  expect(rows).toHaveLength(1);
+  return rows[0];
+};
+
 describe('field onboarding', () => {
   const application = async (phone: string) => {
     await seed([fixture]);
@@ -142,6 +151,8 @@ describe('field onboarding', () => {
       craft: toDisplayId('craft', newId('craft')),
       phone: Personal.of(phone),
       fullName: Personal.of('Synthetic Applicant'),
+      visitedAt: new Date(),
+      workObserved: true,
     };
   };
 
@@ -149,11 +160,6 @@ describe('field onboarding', () => {
     const desk = contracts.resolve(ARTISAN_DESK);
     const input = await application(phone);
     await desk.captureFieldApplicant(caller, input);
-    await desk.recordVisit(caller, {
-      applicantId: input.applicantId,
-      visitedAt: new Date(),
-      workObserved: true,
-    });
     const artisan = await desk.approveApplicant(reviewer, {
       applicantId: input.applicantId,
       village: 'Synthetic village',
@@ -166,7 +172,7 @@ describe('field onboarding', () => {
     const input = await application('+919876500001');
     const review = { applicantId: input.applicantId, village: 'Synthetic village' };
     const countBefore = issuedTo.length;
-    expect(await desk.captureFieldApplicant(caller, input)).toMatchObject({ state: 'received' });
+    expect(await desk.captureFieldApplicant(caller, input)).toMatchObject({ state: 'visited' });
     expect(
       await desk.captureFieldApplicant(caller, { ...input, applicantId: newUuidV7() }),
     ).toMatchObject({
@@ -176,14 +182,6 @@ describe('field onboarding', () => {
       { type: 'artisan', ref: input.applicantId },
       { type: 'artisan', ref: input.applicantId },
     ]);
-    await expect(desk.approveApplicant(reviewer, review)).rejects.toThrow('ARTISAN.VISIT_REQUIRED');
-    const visit = {
-      applicantId: input.applicantId,
-      visitedAt: new Date(),
-      workObserved: true as const,
-    };
-    await desk.recordVisit(caller, visit);
-    await desk.recordVisit(caller, visit);
     await expect(desk.approveApplicant(caller, review)).rejects.toThrow('ARTISAN.SAME_PERSON');
     const artisan = await desk.approveApplicant(reviewer, review);
     expect(await desk.approveApplicant(reviewer, review)).toBe(artisan);
@@ -195,7 +193,7 @@ describe('field onboarding', () => {
     expect(
       await database?.asSuperuser(
         DATABASE,
-        `SELECT a.display_id, a.user_ref, a.full_name_token, c.is_primary
+        `SELECT a.display_id, a.user_ref, a.full_name_token, c.is_primary, a.intake_by, a.verified_by
          FROM app.artisan a JOIN app.artisan_craft c USING (artisan_id)
         WHERE a.artisan_id = $1`,
         [input.applicantId],
@@ -206,6 +204,8 @@ describe('field onboarding', () => {
         user_ref: null,
         full_name_token: 'tok_' + 'B'.repeat(26),
         is_primary: true,
+        intake_by: fromDisplayId('user', caller.actor),
+        verified_by: fromDisplayId('user', reviewer.actor),
       },
     ]);
     expect(
@@ -220,16 +220,48 @@ describe('field onboarding', () => {
     ]);
   });
 
+  // Blueprint F-04: nobody verifies their own intake, so whoever captures the record is its visitor.
+  it('makes the person who captures the applicant the visitor, whoever else has been there', async () => {
+    const desk = contracts.resolve(ARTISAN_DESK);
+    const input = await application('+919876500011');
+    await desk.captureFieldApplicant(caller, input);
+    expect(await onlyRow('app.applicant', 'applicant_id', input.applicantId)).toMatchObject({
+      state: 'visited',
+      visited_by: fromDisplayId('user', caller.actor),
+      visited_at: input.visitedAt,
+    });
+    // The same form sent again, and one whose visit has since changed.
+    expect(await desk.captureFieldApplicant(caller, input)).toMatchObject({ state: 'visited' });
+    await expect(
+      desk.captureFieldApplicant(caller, {
+        ...input,
+        visitedAt: new Date(input.visitedAt.getTime() - 60_000),
+      }),
+    ).rejects.toThrow('ARTISAN.APPLICATION_CONFLICT');
+    expect(desk).not.toHaveProperty('recordVisit');
+    const review = { applicantId: input.applicantId, village: 'Synthetic village' };
+    await expect(desk.approveApplicant(caller, review)).rejects.toThrow('ARTISAN.SAME_PERSON');
+    await expect(
+      desk.rejectApplicant(caller, {
+        applicantId: input.applicantId,
+        reasonCode: 'ARTISAN.WORK_UNVERIFIED',
+      }),
+    ).rejects.toThrow('ARTISAN.SAME_PERSON');
+    await expect(desk.approveApplicant(reviewer, review)).resolves.toMatch(/^artisan_/);
+  });
+
+  it('refuses an applicant whose work was not seen', async () => {
+    const desk = contracts.resolve(ARTISAN_DESK);
+    const input = { ...(await application('+919876500012')), workObserved: false };
+    await expect(desk.captureFieldApplicant(caller, input)).rejects.toThrow('ARTISAN.BAD_VISIT');
+    expect(await rowsOf('app.applicant', 'applicant_id', input.applicantId)).toEqual([]);
+  });
+
   it('keeps a rejected visit unverified and permits a subsequent submission', async () => {
     const desk = contracts.resolve(ARTISAN_DESK);
     const input = await application('+919876500002');
     const rejection = { applicantId: input.applicantId, reasonCode: 'ARTISAN.WORK_UNVERIFIED' };
     await desk.captureFieldApplicant(caller, input);
-    await desk.recordVisit(caller, {
-      applicantId: input.applicantId,
-      visitedAt: new Date(),
-      workObserved: true,
-    });
     await expect(desk.rejectApplicant(caller, rejection)).rejects.toThrow('ARTISAN.SAME_PERSON');
     await desk.rejectApplicant(reviewer, rejection);
     const laterId = newUuidV7();
@@ -237,7 +269,7 @@ describe('field onboarding', () => {
       await desk.captureFieldApplicant(caller, { ...input, applicantId: laterId }),
     ).toMatchObject({
       applicantId: laterId,
-      state: 'received',
+      state: 'visited',
     });
   });
 
@@ -245,11 +277,6 @@ describe('field onboarding', () => {
     const desk = contracts.resolve(ARTISAN_DESK);
     const input = await application('+919876500003');
     await desk.captureFieldApplicant(caller, input);
-    await desk.recordVisit(caller, {
-      applicantId: input.applicantId,
-      visitedAt: new Date(),
-      workObserved: true,
-    });
     const artisan = await desk.approveApplicant(reviewer, {
       applicantId: input.applicantId,
       village: 'Synthetic village',
@@ -447,7 +474,7 @@ describe('field onboarding', () => {
     );
     await expect(desk.selfRegistrationOpen()).resolves.toBe(false);
     const field = await application('+919876500007');
-    expect(await desk.captureFieldApplicant(caller, field)).toMatchObject({ state: 'received' });
+    expect(await desk.captureFieldApplicant(caller, field)).toMatchObject({ state: 'visited' });
     await database?.asSuperuser(
       DATABASE,
       "DELETE FROM app.kill_switch WHERE switch_key = 'artisan_self_registration'",

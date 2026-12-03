@@ -42,11 +42,7 @@ export function fieldOnboarding(
   deps: ArtisanDeps,
 ): Pick<
   ArtisanContract,
-  | 'captureFieldApplicant'
-  | 'listApplicants'
-  | 'recordVisit'
-  | 'approveApplicant'
-  | 'rejectApplicant'
+  'captureFieldApplicant' | 'listApplicants' | 'approveApplicant' | 'rejectApplicant'
 > {
   const { pool, access } = deps;
   return {
@@ -65,41 +61,6 @@ export function fieldOnboarding(
         [clusterId],
       );
       return rows.map(toApplicant);
-    },
-    async recordVisit(caller, { applicantId, visitedAt, workObserved }) {
-      const now = new Date();
-      if (!workObserved || !(visitedAt.getTime() <= now.getTime())) {
-        throw new Error('ARTISAN.BAD_VISIT');
-      }
-      const { authority, actor } = await applicantAuthority(
-        deps,
-        caller,
-        applicantId,
-        'artisan.create',
-      );
-      await transaction(pool, { isolation: 'READ COMMITTED' }, async (tx) => {
-        const row = await requireApplicant(tx, applicantId, true);
-        if (row.visited_at?.getTime() === visitedAt.getTime() && row.visited_by === actor) return;
-        if (row.state !== 'received' && row.state !== 'queued')
-          throw new Error('ARTISAN.WRONG_STATE');
-        await tx.query(
-          `UPDATE app.applicant SET state = 'visited', visited_at = $2, visited_by = $3
-            WHERE applicant_id = $1`,
-          [applicantId, visitedAt, actor],
-        );
-        await writeAudit(tx, FORM, {
-          ...authority,
-          serviceId: SERVICE,
-          entityType: 'applicant',
-          entityId: applicantId,
-          action: 'visited',
-          change: {
-            kind: 'update',
-            before: { state: row.state, visited_at: null },
-            after: { state: 'visited', visited_at: visitedAt.toISOString() },
-          },
-        });
-      });
     },
     async approveApplicant(caller, { applicantId, village }) {
       const name = village.trim();
@@ -159,10 +120,11 @@ async function capture(
   caller: Caller,
   input: FieldApplicant,
 ): Promise<Applicant> {
-  const { applicantId, clusterId, craft, phone, fullName } = input;
+  const { applicantId, clusterId, craft, phone, fullName, visitedAt, workObserved } = input;
   if (!isUuidV7(applicantId) || !isUuidV7(clusterId) || !isDisplayId('craft', craft)) {
     throw new Error('ARTISAN.BAD_APPLICATION');
   }
+  if (!workObserved || !(visitedAt.getTime() <= Date.now())) throw new Error('ARTISAN.BAD_VISIT');
   const craftId = fromDisplayId('craft', craft);
   const { pool, vault } = deps;
   const authority = await authorise(deps.access(), {
@@ -170,6 +132,8 @@ async function capture(
     permission: 'artisan.create',
     scope: { cluster: clusterId, craft: craftId },
   });
+  if (!isDisplayId('user', authority.context.actor)) throw new Error('ARTISAN.BAD_APPLICATION');
+  const visitor = fromDisplayId('user', authority.context.actor);
   const bidx = await vault.blindIndex('phone', phone);
   const find = async (): Promise<ApplicantRow | undefined> => {
     const { rows } = await pool.query<ApplicantRow>(
@@ -188,6 +152,8 @@ async function capture(
       row.source !== 'field_intake' ||
       row.claimed_cluster_id !== clusterId ||
       row.claimed_craft_ref !== craftId ||
+      // The same form again is the same visit. Another form about this person joins the first.
+      (row.applicant_id === applicantId && row.visited_at?.getTime() !== visitedAt.getTime()) ||
       row.is_synthetic !== authority.context.isSynthetic
     ) {
       throw new Error('ARTISAN.APPLICATION_CONFLICT');
@@ -222,8 +188,8 @@ async function capture(
     const { rows } = await tx.query<ApplicantRow>(
       `INSERT INTO app.applicant
          (applicant_id, phone_token, phone_bidx_v1, full_name_token, claimed_craft_ref,
-          claimed_cluster_id, source, registered_at, is_synthetic)
-       SELECT $1, $2, $3, $4, $5, cluster_id, 'field_intake', $7, $8
+          claimed_cluster_id, source, registered_at, is_synthetic, state, visited_at, visited_by)
+       SELECT $1, $2, $3, $4, $5, cluster_id, 'field_intake', $7, $8, 'visited', $9, $10
          FROM app.cluster
         WHERE cluster_id = $6 AND status = 'active'
           AND NOT EXISTS (SELECT 1 FROM app.artisan WHERE phone_bidx_v1 = $3)
@@ -237,6 +203,8 @@ async function capture(
         clusterId,
         now,
         authority.context.isSynthetic,
+        visitedAt,
+        visitor,
       ],
     );
     const [row] = rows;
@@ -247,7 +215,10 @@ async function capture(
       entityType: 'applicant',
       entityId: applicantId,
       action: 'captured',
-      change: { kind: 'create', after: { state: 'received', source: 'field_intake' } },
+      change: {
+        kind: 'create',
+        after: { state: 'visited', source: 'field_intake', visited_at: visitedAt.toISOString() },
+      },
     });
     return row;
   });

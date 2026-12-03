@@ -454,8 +454,9 @@ describe('two people, end to end', () => {
       craft,
       phone: Personal.of(phone),
       fullName: Personal.of(legalName),
+      visitedAt: new Date(),
+      workObserved: true,
     });
-    await desk.recordVisit(intake, { applicantId, visitedAt: new Date(), workObserved: true });
     const artisan = await desk.approveApplicant(review, {
       applicantId,
       village: 'Synthetic village',
