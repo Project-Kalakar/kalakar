@@ -99,33 +99,37 @@ Before the session ends, always do both of these:
 
 ## Current state
 
-_Updated: 4 Dec 2026, end of session 6 (Codex)._
+_Updated: 4 Dec 2026, end of session 7 (Codex)._
 
-- **Stage:** 1 (Supply and showroom), 20 of 73 tasks. Done in session 5: 1.02, 1.03,
+- **Stage:** 1 (Supply and showroom), 27 of 73 tasks. Done in session 5: 1.02, 1.03,
   1.06–1.08, 1.11, 1.13–1.16, 1.18, 1.19, 1.59. Done in session 6: 1.01, 1.04, 1.09,
-  1.20–1.23. Stage 0 is at 69 of 71. Its 0.10 and 0.21 wait for Atlas (R-0002).
+  1.20–1.23. Done in session 7: 1.24–1.30. Stage 0 is at 69 of 71. Its 0.10 and 0.21 wait for Atlas (R-0002).
 - **Built but not ticked:** 1.05 (AWS KMS code still needs a real AWS test, decision 0019),
-  1.10 (`OrderClosed`, stage 3), 1.17 (`ArtisanVerified`, 1.30). **Waiting:** 1.12
+  1.10 (`OrderClosed`, stage 3), 1.17 (Identity records `ArtisanVerified` delivery, and role assignment waits for R-0015). **Waiting:** 1.12
   (the founder's Google OAuth client and buyer-session decision).
 - **Repository:** private `Project-Kalakar/kalakar` on GitHub, branch `main`, with direct
   pushes after the checks (decision 0012).
 - **Built:** shared packages for IDs, money, contracts, events, database access, outbox, rules,
   audit, flags, testing, privacy, permissions, and UI. Services: gateway, privacy-vault
-  (SVC-20), identity (SVC-01), audit (SVC-18), and bff-admin. The seed host loads the modules
+  (SVC-20), identity (SVC-01), audit (SVC-18), artisan (SVC-02), and bff-admin. The seed host loads the modules
   and keeps the `--seed` and `--first-admin` commands.
 - **Admin console:** `apps/web-admin` has staff sign-in, authenticator enrolment and step-up,
   the staff and role screens, the second-person approvals inbox, the audit trail and the
   rights-request form. Decisions 0025 and 0026 cover session cookies and manual invitation
   links. The roster shows IDs, roles and states. Erasure execution still needs SVC-15.
+- **Artisan:** cluster reference seed, field intake and second-person verification, craft ties,
+  signed agreements, Vault consent and erasure consumers, immutable payout rates, and
+  status and consented-profile events. The self-registration switch is read live. Stage 1
+  uses the field path. Deployment supplies the approved cluster reference data.
 - **Versions:** Node 26.13.1, pnpm 12.23.0 (project only), TypeScript 6.0.3, ESLint 10.15.0,
   Jest 30.5.2, ts-jest 29.4.15, NestJS 12.6.3, pg 8.23.1, mongodb 7.9.1, zod 4.6.7,
   jose 6.2.19, AWS SDK 3.1183.0, and testcontainers 12.2.2. PostgreSQL stays 16.16. MongoDB
   is 8.0 on Atlas and 8.0.38 in test containers. React 19.3.1, Vite 8.4.1, Tailwind 4.3.5,
   and Playwright 1.65.2 are pinned for the console.
-- **Tests:** 708 unit, 284 integration, one Chromium journey. The seed host's
+- **Tests:** 725 unit, 295 integration, one Chromium journey. DM-05 passed 84 of 84 on both clocks. The seed host's
   `hosts/seed/tests/integration/access.test.ts` and `admin.test.ts` exercise the real schemas.
   OpenAPI and AsyncAPI are generated and compared in CI.
-- **CI on GitHub:** run 33 passed on `22ba8c8` (the admin tasks, the generated specs and the browser journey). The last recorded `data-models` run remains run 6
+- **CI on GitHub:** run 41 passed on `1dd8cfb` (Artisan 1.24–1.30, contract check and Chromium journey). The last recorded `data-models` run remains run 6
   (`c49b507`, all 20 suites on both clocks). Its weekly schedule is decision 0015.
 - **Laptop:** Docker and temporary files are on D:, with Chromium under `D:\Kalakar-temp`.
   The Compose development services are stopped. Console tests used disposable containers and synthetic accounts.
@@ -135,8 +139,8 @@ _Updated: 4 Dec 2026, end of session 6 (Codex)._
 - **Pending data-model work:** R-0001–R-0004 and R-0006–R-0015. R-0009 is needed before
   stage 2 messages, R-0010 before marketing consent, and R-0006 for video. DM-18's next
   revision must carry its T15 fix (0020).
-- **Next:** the Artisan service, tasks 1.24–1.30. Read DM-05 and R-0015 for the verified
-  account link. Media uploads still depend on both founders agreeing `media.intake` v1.
+- **Next:** Media, tasks 1.31 onward. Both founders need to agree `media.intake` v1 before
+  building uploads. The verified artisan account link follows R-0015.
 
 ## Open questions for the founder
 
@@ -148,6 +152,8 @@ _Updated: 4 Dec 2026, end of session 6 (Codex)._
 | 3 Dec 2026 | Founder: the Google OAuth client, and how long a buyer's session lasts | 1.12 |
 | 3 Dec 2026 | Founder: the AWS account, to test KMS (1.05) and Secrets Manager (decision 0023). Five KMS keys a year (one per retention class), one pepper once and a second with SVC-15, and one secret per staff member, each a small monthly fee | Before any real person's data or staff account |
 | 3 Dec 2026 | Lawyer: the consent notices in English and Hindi, the privacy notice, and within how many days a rights request is answered (the form asks for the date until then) | Public launch of personal-data forms |
+| 4 Dec 2026 | Data-model session: explicit account reference on `ArtisanVerified` (R-0015) | 1.17 role assignment |
+| 4 Dec 2026 | Counsel: retention for a rejected applicant with no account (DM-05 §13) | Applicant retention policy |
 | 3 Dec 2026 | Data-model session: R-0009, how a message sent by the system may read its address | Stage 2, before any message |
 | 3 Dec 2026 | Seven databases have no month function, and five more have none for `processed_event` (decision 0016): data-model revision before Oct 2027 (plan §B9) | 1 Sept 2027 |
 
@@ -179,13 +185,25 @@ _Updated: 4 Dec 2026, end of session 6 (Codex)._
 | 0019 | 3 Dec 2026 | Keys in development: a local stand-in behind an adapter; real KMS tested before any real personal data | `docs/decisions/0019-development-keys-local-stand-in.md` |
 | 0020 | 3 Dec 2026 | DM-18's T15 fixture fixed here, once, on the founder's instruction (closes R-0005; changes 0013) | `docs/decisions/0020-dm-18-t15-fixture-fixed-here.md` |
 | 0021 | 3 Dec 2026 | Roles: Swayam SUPER_ADMIN (no bypass), other founder FOUNDER, each the other's second approver; ADMIN is daily work | `docs/decisions/0021-roles-of-the-founders.md` |
-| 0022 | 3 Dec 2026 | The vault gives the search code of an email or phone, to SVC-01 only | `docs/decisions/0022-vault-blind-index-lookup.md` |
+| 0022 | 3 Dec 2026 | The vault gives the search code of an email or phone to SVC-01. 0028 adds a phone-only caller | `docs/decisions/0022-vault-blind-index-lookup.md` |
 | 0023 | 3 Dec 2026 | Authenticator secrets: AWS Secrets Manager, with a development stand-in | `docs/decisions/0023-totp-secrets.md` |
 | 0024 | 3 Dec 2026 | Staff sign-in limits; leaked passwords refused (also when the check is unreachable) | `docs/decisions/0024-staff-sign-in-limits.md` |
 | 0025 | 3 Dec 2026 | The admin access and refresh tokens both use Secure, HttpOnly, SameSite=Strict cookies | `docs/decisions/0025-admin-session-cookies.md` |
 | 0026 | 3 Dec 2026 | Show the one-time staff invitation link to the inviter for manual handoff | `docs/decisions/0026-manual-staff-invitations.md` |
+| 0027 | 4 Dec 2026 | Reserve the artisan's Vault subject ID from the field application | `docs/decisions/0027-field-applicant-vault-subject.md` |
+| 0028 | 4 Dec 2026 | SVC-02 may request a phone search code to find duplicate applications | `docs/decisions/0028-artisan-phone-search-code.md` |
+| 0029 | 4 Dec 2026 | A payout decrease has its own two-person permission | `docs/decisions/0029-payout-decrease-approval.md` |
+| 0030 | 4 Dec 2026 | Both founders and explicitly granted roles can change artisan status after step-up | `docs/decisions/0030-artisan-status-permission.md` |
 
 ## Lessons and gotchas
+
+- **Field intake:** the offline submission ID reserves the Vault subject. The same ID on retry
+  reuses the Vault tokens. Price a payout decrease against the latest rate version and request
+  approval for those exact terms. If a concurrent change invalidates the terms after Identity
+  consumes the approval, the new terms need their own approval.
+- **Artisan consent:** the Vault requires both English and Hindi notices before publishing.
+  The local projection can lag delivery. Publishing a profile waits for the current Vault
+  grant and its matching local sequence.
 
 - **Admin console:** run the Vite app on localhost with the seed host as its same-origin
   API proxy. The admin gateway checks the live account kind and access cookie. Browser
@@ -343,6 +361,21 @@ _Updated: 4 Dec 2026, end of session 6 (Codex)._
 - **Next:** the first thing the next session should do.
 - **Log:** `docs/build-log/YYYY-MM-DD.md`
 -->
+
+### 2026-12-04 · Stage 1 · Artisan service built by Codex
+
+- **Done:** 1.24–1.30. Clusters, field intake and approval, crafts, signed agreements, Vault
+  consent and erasure, payout rates, the self-registration switch and artisan events. Stage 1
+  is at 27 of 73. Identity records `ArtisanVerified` delivery.
+- **Tests:** 725 unit, 295 integration, one Chromium journey, and DM-05 84 of 84 on both
+  clocks. CI run 41 passed on `1dd8cfb`.
+- **Decisions:** 0027 reserved Vault subject · 0028 phone-only lookup · 0029 payout-decrease
+  approval · 0030 artisan status permission.
+- **Requests:** R-0007 now includes SVC-02. R-0015 still blocks assigning the ARTISAN role.
+- **Problems:** The end-to-end consent test's first fixture supplied one language. Updated it
+  to honour the existing two-language publication requirement.
+- **Next:** Media 1.31 onward, after the founders settle `media.intake` v1.
+- **Log:** `docs/build-log/2026-12-04.md` (session 7)
 
 ### 2026-12-04 · Stage 1 · Admin console built by Codex
 - **Done:** 1.01, 1.04, 1.09, 1.20–1.23. Admin sign-in and enrolment, staff and roles,
