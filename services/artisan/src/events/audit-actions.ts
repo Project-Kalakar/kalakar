@@ -59,6 +59,30 @@ export const AUDIT_ACTIONS: readonly AuditAction[] = [
     description: "Apply the Privacy Vault's consent decision to the artisan profile",
   },
   {
+    ...ARTISAN_AUDIT,
+    action: 'status_changed',
+    changeKind: 'update',
+    description: 'Change whether the artisan is active, paused, retired or suspended',
+  },
+  {
+    ...ARTISAN_AUDIT,
+    action: 'public_profile_set',
+    changeKind: 'command',
+    description: 'Set the fields the artisan agreed to display publicly',
+  },
+  {
+    ...ARTISAN_AUDIT,
+    action: 'erasure_applied',
+    changeKind: 'command',
+    description: 'Clear the profile and identity search code after vault erasure',
+  },
+  {
+    ...applicant,
+    action: 'erasure_applied',
+    changeKind: 'command',
+    description: 'Clear the application search code after vault erasure',
+  },
+  {
     entityType: 'artisan_payout_rate',
     serviceId: SERVICE,
     entityIdPattern: applicant.entityIdPattern,

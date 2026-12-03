@@ -67,6 +67,27 @@ export interface ArtisanContract {
     input: PayoutRateTerms,
     approvalId?: string,
   ) => Promise<PayoutRate>;
+  readonly setStatus: (
+    caller: Caller,
+    input: {
+      readonly artisan: string;
+      readonly status: ArtisanStatus;
+      readonly reasonCode: string | null;
+    },
+  ) => Promise<void>;
+  readonly setPublicProfile: (
+    caller: Caller,
+    artisan: string,
+    profile: ArtisanPublicProfile,
+  ) => Promise<void>;
+}
+
+export type ArtisanStatus = 'active' | 'paused' | 'retired' | 'suspended';
+
+export interface ArtisanPublicProfile {
+  readonly displayName: string | null;
+  readonly village: string | null;
+  readonly story: string | null;
 }
 
 export interface PayoutRateTerms {

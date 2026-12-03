@@ -17,8 +17,9 @@ import { artisanCrafts } from './application/crafts.js';
 import { DATABASE, FORM, SERVICE } from './application/deps.js';
 import { fieldOnboarding } from './application/onboarding.js';
 import { payoutRates } from './application/payout-rates.js';
+import { artisanProfile } from './application/profile.js';
 import { AUDIT_ACTIONS } from './events/audit-actions.js';
-import { consentProjection } from './events/privacy.js';
+import { artisanErasure, consentProjection } from './events/privacy.js';
 import { seedClusters } from './infrastructure/seed.js';
 
 /** SVC-02, Artisan (DM-05). */
@@ -36,6 +37,7 @@ export const ARTISAN: KalakarModule = {
       ...agreements(deps),
       ...consents(deps, () => contracts.resolve(PRIVACY_DESK)),
       ...payoutRates(deps, () => contracts.resolve(STAFF)),
+      ...artisanProfile(deps, () => contracts.resolve(VAULT)),
       async selfRegistrationOpen() {
         const { rows } = await pool.query<{ engaged: boolean }>(
           "SELECT app.switch_engaged('artisan_self_registration') AS engaged",
@@ -49,7 +51,7 @@ export const ARTISAN: KalakarModule = {
     });
     return Promise.resolve({
       outboxes: [postgresSource({ service: 'artisan', pool, form: FORM })],
-      consumers: [consentProjection(pool)],
+      consumers: [consentProjection(pool), artisanErasure(pool)],
       health: [
         {
           name: 'artisan',

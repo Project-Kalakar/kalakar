@@ -494,7 +494,8 @@ which is null for an artisan onboarded in the field.
 
 **Asked for.** The user reference in the payload, null when there is no account.
 
-**Meanwhile.** The consumer is wired with SVC-02 (1.25, 1.30): plan §B6 wires a consumption once both
-sides are built.
+**Meanwhile.** SVC-02 publishes the v1 event and Identity validates it and records delivery once.
+Role assignment waits for an explicit account reference in the revised contract. The field path
+leaves `artisan.user_ref` null.
 
 **Needed by.** 1.30. **Status:** open.

@@ -57,3 +57,29 @@ export const PayoutRateChanged = defineEvent({
       .nullable(),
   },
 });
+
+export const ArtisanStatusChanged = defineEvent({
+  topic: ARTISAN_TOPIC,
+  eventType: 'ArtisanStatusChanged',
+  eventVersion: 1,
+  aggregateType: 'artisan',
+  payload: {
+    status: z.enum(['active', 'paused', 'retired', 'suspended']),
+    reason_code: z
+      .string()
+      .regex(/^[A-Z]+\.[A-Z_]+$/)
+      .nullable(),
+  },
+});
+
+/** DM-05 §09. The metric producer is built with reliability in Stage 3. */
+export const ReliabilityRecomputed = defineEvent({
+  topic: ARTISAN_TOPIC,
+  eventType: 'ReliabilityRecomputed',
+  eventVersion: 1,
+  aggregateType: 'artisan',
+  payload: {
+    score_bp: z.int().min(0).max(10000),
+    pieces_in_window: z.int().nonnegative(),
+  },
+});

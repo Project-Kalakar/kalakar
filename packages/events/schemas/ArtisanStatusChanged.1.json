@@ -1,0 +1,22 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+    "status": {
+      "type": "string",
+      "enum": ["active", "paused", "retired", "suspended"]
+    },
+    "reason_code": {
+      "anyOf": [
+        {
+          "type": "string",
+          "pattern": "^[A-Z]+\\.[A-Z_]+$"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    }
+  },
+  "required": ["status", "reason_code"]
+}

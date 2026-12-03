@@ -9,6 +9,8 @@ export {
   type ArtisanContract,
   type ArtisanConsentPurpose,
   type ArtisanConsentReference,
+  type ArtisanPublicProfile,
+  type ArtisanStatus,
   type ArtisanCraft,
   type Cluster,
   type FieldApplicant,

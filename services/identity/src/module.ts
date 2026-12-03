@@ -14,7 +14,7 @@ import { accessContract, staffContract, tokenVerifier } from './application/cont
 import { DATABASE, FORM, SERVICE, type IdentityDeps } from './application/deps.js';
 import { PASSWORD_COSTS } from './domain/password.js';
 import { AUDIT_ACTIONS } from './events/audit-actions.js';
-import { erasureCompleted } from './events/consumers.js';
+import { artisanVerificationReceipt, erasureCompleted } from './events/consumers.js';
 import { accessTokensFromEnv } from './infrastructure/access-token.js';
 import { pwnedPasswords } from './infrastructure/leaked.js';
 import { secretsFromEnv } from './infrastructure/secrets/index.js';
@@ -65,7 +65,7 @@ export const IDENTITY: KalakarModule = {
       throw error;
     }
     return {
-      consumers: [erasureCompleted({ pool })],
+      consumers: [erasureCompleted({ pool }), artisanVerificationReceipt({ pool })],
       outboxes: [postgresSource({ service: 'identity', pool, form: FORM })],
       health: [
         {

@@ -26,7 +26,7 @@ export interface PermissionSpec {
  * A change here needs a new `CATALOGUE_VERSION` and its fixture in `catalogue/`; a key that is
  * removed is retired in the mirror, never deleted.
  */
-export const CATALOGUE_VERSION = 3;
+export const CATALOGUE_VERSION = 4;
 
 export const PERMISSIONS = {
   'account.self.manage': {
@@ -46,6 +46,10 @@ export const PERMISSIONS = {
     description: 'Approve an applicant as a verified artisan (never the person who visited)',
   },
   'artisan.reject': { sensitivity: 'standard', description: 'Reject an applicant' },
+  'artisan.status.edit': {
+    sensitivity: 'step_up',
+    description: 'Pause, suspend, retire or reactivate a verified artisan',
+  },
   'artisan.bank_details.view': {
     sensitivity: 'step_up',
     description: "See an artisan's bank or UPI details",

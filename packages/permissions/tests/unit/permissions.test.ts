@@ -69,7 +69,7 @@ describe('the catalogue', () => {
   it.each<[string, string]>([
     [
       'artisan',
-      'view create verify reject bank_details.view payout_rate.edit payout_rate.decrease agreement.manage consent.manage availability.confirm_on_behalf',
+      'view create verify reject status.edit bank_details.view payout_rate.edit payout_rate.decrease agreement.manage consent.manage availability.confirm_on_behalf',
     ],
     ['piece', 'view create edit price.set list unlist retire sibling.manage'],
     [
@@ -127,6 +127,7 @@ describe('the catalogue', () => {
   it.each<[Permission, string]>([
     ['payout.release', 'step_up'],
     ['artisan.bank_details.view', 'step_up'],
+    ['artisan.status.edit', 'step_up'],
     ['artisan.payout_rate.decrease', 'dual_control'],
     ['privacy.token.detokenize', 'step_up'],
     ['system.role.assign', 'step_up'],

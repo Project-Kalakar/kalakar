@@ -5,6 +5,7 @@ import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { afterAll, beforeAll, describe, expect, it } from '@jest/globals';
 import {
+  ARTISAN_DESK,
   AUDIT_TRAIL,
   PRIVACY_DESK,
   STAFF,
@@ -14,6 +15,7 @@ import {
   type KalakarModule,
   type TokenPair,
 } from '@kalakar/contracts';
+import { INR, fromMinor } from '@kalakar/money';
 import { NotPermitted, type Caller } from '@kalakar/permissions';
 import { Personal, vaultClient, type Subject } from '@kalakar/privacy';
 import { firstAdmin } from '@kalakar/svc-identity';
@@ -71,6 +73,16 @@ beforeAll(async () => {
     createArchiveBucket: true,
     env: {
       KALAKAR_ENV: 'test',
+      ARTISAN_CLUSTER_SEED: JSON.stringify([
+        {
+          code: 'TEST',
+          name: 'Synthetic cluster',
+          stateCode: 'HP',
+          district: 'Synthetic district',
+          batchWeekday: 3,
+          openedAt: '2026-12-01',
+        },
+      ]),
       KLK_PG_HOST: pgHost,
       KLK_PG_PORT: port.toString(),
       KLK_PG_TRUST: 'true',
@@ -393,4 +405,147 @@ describe('two people, end to end', () => {
       }
     }
   });
+
+  it('routes field verification and vault consent, and binds payout approval to its terms', async () => {
+    const desk = contracts().resolve(ARTISAN_DESK);
+    const intake = await elevated(boss);
+    const review = await elevated(founder);
+    const [cluster] = await desk.listClusters(intake);
+    if (cluster === undefined) throw new Error('Expected the synthetic cluster');
+    const applicantId = mint('artisan').id;
+    const craft = mint('craft').displayId;
+    const phone = '+919876501001';
+    const legalName = 'Synthetic Confidential Maker';
+    const assignments = await count('kalakar_identity', 'app.role_assignment');
+    await desk.captureFieldApplicant(intake, {
+      applicantId,
+      clusterId: cluster.id,
+      craft,
+      phone: Personal.of(phone),
+      fullName: Personal.of(legalName),
+    });
+    await desk.recordVisit(intake, { applicantId, visitedAt: new Date(), workObserved: true });
+    const artisan = await desk.approveApplicant(review, {
+      applicantId,
+      village: 'Synthetic village',
+    });
+    await deliver();
+    expect(
+      await count(
+        'kalakar_identity',
+        "app.processed_event WHERE consumer_group = 'identity.artisan_verification'",
+      ),
+    ).toBe(1);
+    expect(await count('kalakar_identity', 'app.role_assignment')).toBe(assignments);
+    expect(
+      await server.asSuperuser(
+        'kalakar_artisan',
+        `SELECT user_ref, phone_token, full_name_token FROM app.artisan WHERE artisan_id = $1`,
+        [applicantId],
+      ),
+    ).toMatchObject([
+      {
+        user_ref: null,
+        phone_token: expect.stringMatching(/^tok_/),
+        full_name_token: expect.stringMatching(/^tok_/),
+      },
+    ]);
+    for (const table of ['app.applicant', 'app.artisan', 'app.outbox']) {
+      expect(
+        await server.asSuperuser(
+          'kalakar_artisan',
+          `SELECT 1 FROM ${table} t WHERE t::text LIKE '%' || $1 || '%' OR t::text LIKE '%' || $2 || '%'`,
+          [legalName, phone],
+        ),
+      ).toEqual([]);
+    }
+
+    const initial = {
+      artisan,
+      craft,
+      rateId: mint('artisan').id,
+      rate: fromMinor(80000n, INR),
+      traderBenchmark: fromMinor(60000n, INR),
+      agreementId: null,
+      effectiveFrom: '2026-12-01',
+      effectiveTo: null,
+      reasonCode: null,
+    };
+    await desk.recordPayoutRate(intake, initial);
+    const reduced = {
+      ...initial,
+      rateId: mint('artisan').id,
+      rate: fromMinor(75000n, INR),
+      reasonCode: 'RATE.SYNTHETIC',
+    };
+    const { requestId } = await desk.requestPayoutDecrease(
+      intake,
+      reduced,
+      'Synthetic rate proposal',
+    );
+    await expect(
+      staff().decideApproval(intake, { requestId, decision: 'approved' }),
+    ).rejects.toMatchObject({
+      code: 'APPROVAL.SAME_PERSON',
+    });
+    await staff().decideApproval(review, { requestId, decision: 'approved' });
+    expect(await desk.recordPayoutRate(intake, reduced, requestId)).toMatchObject({
+      changeKind: 'decrease',
+      approvedBy: review.actor,
+    });
+
+    const statusChange = { artisan, status: 'paused', reasonCode: 'ARTISAN.SYNTHETIC' } as const;
+    await expect(desk.setStatus(await enter(boss), statusChange)).rejects.toThrow(NotPermitted);
+    await desk.setStatus(review, statusChange);
+    const profile = { displayName: 'Synthetic Workshop', village: null, story: null };
+    await expect(desk.setPublicProfile(review, artisan, profile)).rejects.toThrow(
+      'ARTISAN.DISPLAY_CONSENT_REQUIRED',
+    );
+    const vault = contracts().resolve(PRIVACY_DESK);
+    await vault.draftNotice(review, {
+      purpose: 'platform_display',
+      version: 1,
+      locale: 'en-IN',
+      text: 'Synthetic profile consent notice for this test.',
+    });
+    await vault.draftNotice(review, {
+      purpose: 'platform_display',
+      version: 1,
+      locale: 'hi-IN',
+      text: 'परीक्षण के लिए सहमति सूचना।',
+    });
+    await vault.publishNotice(review, {
+      purpose: 'platform_display',
+      version: 1,
+      effectiveFrom: new Date(),
+    });
+    const consent = {
+      artisan,
+      purpose: 'platform_display',
+      locale: 'en-IN',
+      channel: 'admin_console',
+    } as const;
+    await desk.recordConsent(review, { ...consent, decision: 'granted' });
+    await deliver();
+    await desk.setPublicProfile(review, artisan, profile);
+    await desk.recordConsent(review, { ...consent, decision: 'withdrawn' });
+    await deliver();
+    const profiles = await server.asSuperuser(
+      'kalakar_artisan',
+      `SELECT envelope -> 'payload' AS payload FROM app.outbox
+        WHERE aggregate_id = $1 AND event_type = 'PublicProfileChanged' ORDER BY outbox_id`,
+      [artisan],
+    );
+    expect(profiles).toEqual([
+      {
+        payload: {
+          public_display_name: profile.displayName,
+          public_village: null,
+          public_story: null,
+        },
+      },
+      { payload: { public_display_name: null, public_village: null, public_story: null } },
+    ]);
+    expect(await count('kalakar_artisan', "app.outbox WHERE status <> 'sent'")).toBe(0);
+  }, 90_000);
 });

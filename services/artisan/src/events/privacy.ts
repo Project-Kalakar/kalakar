@@ -1,9 +1,11 @@
+import { randomBytes } from 'node:crypto';
 import { writeAudit } from '@kalakar/audit';
 import { ARTISAN_CONSENT_PURPOSES } from '@kalakar/contracts';
 import type { Pool, Tx } from '@kalakar/db';
 import {
   ConsentRecorded,
   ConsentWithdrawn,
+  ErasureCompleted,
   PublicProfileChanged,
   type Envelope,
 } from '@kalakar/events';
@@ -118,4 +120,59 @@ export async function clearPublicProfile(
     }),
   );
   return true;
+}
+
+/** DM-01 §11. Keep commercial history while clearing the identity values this service can find. */
+export function artisanErasure(pool: Pool): Consumer {
+  return consumer({
+    group: 'artisan.erasure_applier',
+    topic: ErasureCompleted.topic,
+    eventTypes: [ErasureCompleted.eventType],
+    pool,
+    form: FORM,
+    isolation: 'READ COMMITTED',
+    effect: async (tx, envelope) => {
+      const payload = ErasureCompleted.read(envelope);
+      if (payload.subject_type !== 'artisan' || !payload.retention_classes.includes('identity'))
+        return;
+      const id = payload.subject_ref;
+      const authority = privacyAuthority(envelope);
+      const { rows: artisans } = await tx.query<{ display_id: string }>(
+        `UPDATE app.artisan SET phone_bidx_v1 = NULL, village_name = 'Withheld',
+                  latitude_e6 = NULL, longitude_e6 = NULL, geo_precision = 'withheld'
+          WHERE artisan_id = $1 AND is_synthetic = $2 RETURNING display_id`,
+        [id, envelope.is_synthetic],
+      );
+      const [artisan] = artisans;
+      if (artisan !== undefined) {
+        await clearPublicProfile(tx, id, artisan.display_id, authority);
+        await tx.query('DELETE FROM app.consent_reference WHERE artisan_id = $1', [id]);
+        await writeAudit(tx, FORM, {
+          ...authority,
+          serviceId: SERVICE,
+          entityType: 'artisan',
+          entityId: artisan.display_id,
+          action: 'erasure_applied',
+          change: { kind: 'command' },
+        });
+      }
+      const { rowCount } = await tx.query(
+        `UPDATE app.applicant SET phone_bidx_v1 = $2,
+           state_reason_code = CASE WHEN state IN ('received','queued','visited')
+             THEN 'PRIVACY.ERASED' ELSE state_reason_code END,
+           state = CASE WHEN state IN ('received','queued','visited') THEN 'withdrawn' ELSE state END
+         WHERE applicant_id = $1 AND is_synthetic = $3`,
+        [id, randomBytes(32), envelope.is_synthetic],
+      );
+      if (rowCount === 0) return;
+      await writeAudit(tx, FORM, {
+        ...authority,
+        serviceId: SERVICE,
+        entityType: 'applicant',
+        entityId: id,
+        action: 'erasure_applied',
+        change: { kind: 'command' },
+      });
+    },
+  });
 }

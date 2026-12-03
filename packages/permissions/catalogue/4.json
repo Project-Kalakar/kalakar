@@ -1,0 +1,860 @@
+{
+  "version": 4,
+  "hash": "94a545308b9b4764c722680ee5e784f3a06d128fa199629da7e1c0d1352adaff",
+  "rows": [
+    {
+      "key": "account.erasure.apply",
+      "group": "account",
+      "sensitivity": "standard",
+      "machineEligible": true,
+      "description": "Clear an erased person's account (system only)"
+    },
+    {
+      "key": "account.self.manage",
+      "group": "account",
+      "sensitivity": "standard",
+      "machineEligible": false,
+      "description": "Look after one's own account: password, second factor, own sessions, own consents"
+    },
+    {
+      "key": "artisan.agreement.manage",
+      "group": "artisan",
+      "sensitivity": "standard",
+      "machineEligible": false,
+      "description": "Record and replace an agreement"
+    },
+    {
+      "key": "artisan.availability.confirm_on_behalf",
+      "group": "artisan",
+      "sensitivity": "standard",
+      "machineEligible": false,
+      "description": "Confirm availability for an artisan"
+    },
+    {
+      "key": "artisan.bank_details.view",
+      "group": "artisan",
+      "sensitivity": "step_up",
+      "machineEligible": false,
+      "description": "See an artisan's bank or UPI details"
+    },
+    {
+      "key": "artisan.consent.manage",
+      "group": "artisan",
+      "sensitivity": "standard",
+      "machineEligible": false,
+      "description": "Record an artisan's consent or its withdrawal"
+    },
+    {
+      "key": "artisan.create",
+      "group": "artisan",
+      "sensitivity": "standard",
+      "machineEligible": false,
+      "description": "Add an applicant and record a visit"
+    },
+    {
+      "key": "artisan.payout_rate.decrease",
+      "group": "artisan",
+      "sensitivity": "dual_control",
+      "machineEligible": false,
+      "description": "Approve and apply a decrease of an agreed artisan payout rate"
+    },
+    {
+      "key": "artisan.payout_rate.edit",
+      "group": "artisan",
+      "sensitivity": "step_up",
+      "machineEligible": false,
+      "description": "Set an agreed payout rate (lowering one needs a second person)"
+    },
+    {
+      "key": "artisan.reject",
+      "group": "artisan",
+      "sensitivity": "standard",
+      "machineEligible": false,
+      "description": "Reject an applicant"
+    },
+    {
+      "key": "artisan.status.edit",
+      "group": "artisan",
+      "sensitivity": "step_up",
+      "machineEligible": false,
+      "description": "Pause, suspend, retire or reactivate a verified artisan"
+    },
+    {
+      "key": "artisan.verify",
+      "group": "artisan",
+      "sensitivity": "standard",
+      "machineEligible": false,
+      "description": "Approve an applicant as a verified artisan (never the person who visited)"
+    },
+    {
+      "key": "artisan.view",
+      "group": "artisan",
+      "sensitivity": "standard",
+      "machineEligible": false,
+      "description": "See artisans and applicants"
+    },
+    {
+      "key": "audit.anchor.write",
+      "group": "audit",
+      "sensitivity": "standard",
+      "machineEligible": true,
+      "description": "Write an audit day's anchor (system only)"
+    },
+    {
+      "key": "audit.day.seal",
+      "group": "audit",
+      "sensitivity": "standard",
+      "machineEligible": true,
+      "description": "Seal an audit day (system only)"
+    },
+    {
+      "key": "audit.disposal.approve",
+      "group": "audit",
+      "sensitivity": "dual_control",
+      "machineEligible": false,
+      "description": "Approve the disposal of an expired audit month"
+    },
+    {
+      "key": "audit.disposal.execute",
+      "group": "audit",
+      "sensitivity": "standard",
+      "machineEligible": true,
+      "description": "Dispose of an approved month (system only)"
+    },
+    {
+      "key": "audit.disposal.request",
+      "group": "audit",
+      "sensitivity": "standard",
+      "machineEligible": false,
+      "description": "Ask to dispose of an expired audit month"
+    },
+    {
+      "key": "availability.reservation.force_release",
+      "group": "availability",
+      "sensitivity": "step_up",
+      "machineEligible": false,
+      "description": "Release a stuck reservation (break-glass)"
+    },
+    {
+      "key": "availability.rules.approve",
+      "group": "availability",
+      "sensitivity": "dual_control",
+      "machineEligible": false,
+      "description": "Approve an availability rule version"
+    },
+    {
+      "key": "batch.calendar.edit",
+      "group": "batch",
+      "sensitivity": "standard",
+      "machineEligible": false,
+      "description": "Edit a cluster's calendar"
+    },
+    {
+      "key": "batch.create",
+      "group": "batch",
+      "sensitivity": "standard",
+      "machineEligible": false,
+      "description": "Open a batch"
+    },
+    {
+      "key": "batch.discrepancy.resolve",
+      "group": "batch",
+      "sensitivity": "dual_control",
+      "machineEligible": false,
+      "description": "Resolve a batch discrepancy"
+    },
+    {
+      "key": "batch.discrepancy.write_off",
+      "group": "batch",
+      "sensitivity": "dual_control",
+      "machineEligible": false,
+      "description": "Write off a discrepancy's value"
+    },
+    {
+      "key": "batch.dispatch",
+      "group": "batch",
+      "sensitivity": "standard",
+      "machineEligible": false,
+      "description": "Dispatch a batch"
+    },
+    {
+      "key": "batch.reconcile",
+      "group": "batch",
+      "sensitivity": "standard",
+      "machineEligible": false,
+      "description": "Reconcile a batch"
+    },
+    {
+      "key": "batch.seal",
+      "group": "batch",
+      "sensitivity": "standard",
+      "machineEligible": false,
+      "description": "Seal a batch"
+    },
+    {
+      "key": "batch.view",
+      "group": "batch",
+      "sensitivity": "standard",
+      "machineEligible": false,
+      "description": "See batches"
+    },
+    {
+      "key": "campaign.coupon.create",
+      "group": "campaign",
+      "sensitivity": "standard",
+      "machineEligible": false,
+      "description": "Prepare a coupon"
+    },
+    {
+      "key": "campaign.coupon.publish",
+      "group": "campaign",
+      "sensitivity": "standard",
+      "machineEligible": false,
+      "description": "Publish a coupon"
+    },
+    {
+      "key": "campaign.create",
+      "group": "campaign",
+      "sensitivity": "standard",
+      "machineEligible": false,
+      "description": "Prepare a campaign"
+    },
+    {
+      "key": "campaign.discount.rule.edit",
+      "group": "campaign",
+      "sensitivity": "standard",
+      "machineEligible": false,
+      "description": "Edit a discount rule"
+    },
+    {
+      "key": "campaign.publish",
+      "group": "campaign",
+      "sensitivity": "standard",
+      "machineEligible": false,
+      "description": "Publish a campaign"
+    },
+    {
+      "key": "campaign.view",
+      "group": "campaign",
+      "sensitivity": "standard",
+      "machineEligible": false,
+      "description": "See campaigns"
+    },
+    {
+      "key": "catalogue.content.edit",
+      "group": "catalogue",
+      "sensitivity": "standard",
+      "machineEligible": false,
+      "description": "Edit content"
+    },
+    {
+      "key": "catalogue.content.publish",
+      "group": "catalogue",
+      "sensitivity": "standard",
+      "machineEligible": false,
+      "description": "Publish content"
+    },
+    {
+      "key": "catalogue.craft.manage",
+      "group": "catalogue",
+      "sensitivity": "standard",
+      "machineEligible": false,
+      "description": "Manage crafts and categories"
+    },
+    {
+      "key": "catalogue.craft.restructure",
+      "group": "catalogue",
+      "sensitivity": "dual_control",
+      "machineEligible": false,
+      "description": "Merge or split crafts"
+    },
+    {
+      "key": "catalogue.edit",
+      "group": "catalogue",
+      "sensitivity": "standard",
+      "machineEligible": false,
+      "description": "Edit listings"
+    },
+    {
+      "key": "catalogue.publish",
+      "group": "catalogue",
+      "sensitivity": "standard",
+      "machineEligible": false,
+      "description": "Publish listings"
+    },
+    {
+      "key": "catalogue.translation.edit",
+      "group": "catalogue",
+      "sensitivity": "standard",
+      "machineEligible": false,
+      "description": "Edit translations"
+    },
+    {
+      "key": "catalogue.view",
+      "group": "catalogue",
+      "sensitivity": "standard",
+      "machineEligible": false,
+      "description": "See the catalogue"
+    },
+    {
+      "key": "corporate.credit_terms.approve",
+      "group": "corporate",
+      "sensitivity": "dual_control",
+      "machineEligible": false,
+      "description": "Approve balance-on-dispatch credit terms"
+    },
+    {
+      "key": "corporate.impact_report.issue",
+      "group": "corporate",
+      "sensitivity": "standard",
+      "machineEligible": false,
+      "description": "Issue an impact report"
+    },
+    {
+      "key": "corporate.lead.manage",
+      "group": "corporate",
+      "sensitivity": "standard",
+      "machineEligible": false,
+      "description": "Work corporate leads"
+    },
+    {
+      "key": "corporate.order.confirm",
+      "group": "corporate",
+      "sensitivity": "standard",
+      "machineEligible": false,
+      "description": "Confirm a corporate order"
+    },
+    {
+      "key": "corporate.quote.approve",
+      "group": "corporate",
+      "sensitivity": "standard",
+      "machineEligible": false,
+      "description": "Approve a quote"
+    },
+    {
+      "key": "corporate.quote.create",
+      "group": "corporate",
+      "sensitivity": "standard",
+      "machineEligible": false,
+      "description": "Prepare a quote"
+    },
+    {
+      "key": "engine.exception.resolve",
+      "group": "engine",
+      "sensitivity": "standard",
+      "machineEligible": false,
+      "description": "Resolve an engine's exception"
+    },
+    {
+      "key": "engine.production_run.decide",
+      "group": "engine",
+      "sensitivity": "standard",
+      "machineEligible": false,
+      "description": "Decide a production run on a corporate order's behalf"
+    },
+    {
+      "key": "engine.rule_version.approve",
+      "group": "engine",
+      "sensitivity": "dual_control",
+      "machineEligible": false,
+      "description": "Approve an engine's rule version (never its author)"
+    },
+    {
+      "key": "hub.damage.record",
+      "group": "hub",
+      "sensitivity": "standard",
+      "machineEligible": false,
+      "description": "Record damage"
+    },
+    {
+      "key": "hub.dispatch",
+      "group": "hub",
+      "sensitivity": "standard",
+      "machineEligible": false,
+      "description": "Hand an item to a courier"
+    },
+    {
+      "key": "hub.exception.resolve",
+      "group": "hub",
+      "sensitivity": "dual_control",
+      "machineEligible": false,
+      "description": "Resolve a hub exception"
+    },
+    {
+      "key": "hub.intake",
+      "group": "hub",
+      "sensitivity": "standard",
+      "machineEligible": false,
+      "description": "Receive items at the hub"
+    },
+    {
+      "key": "hub.pack",
+      "group": "hub",
+      "sensitivity": "standard",
+      "machineEligible": false,
+      "description": "Pack an item"
+    },
+    {
+      "key": "hub.qc.approve",
+      "group": "hub",
+      "sensitivity": "standard",
+      "machineEligible": false,
+      "description": "Approve a quality result"
+    },
+    {
+      "key": "hub.qc.override",
+      "group": "hub",
+      "sensitivity": "step_up",
+      "machineEligible": false,
+      "description": "Override a quality result"
+    },
+    {
+      "key": "hub.qc.perform",
+      "group": "hub",
+      "sensitivity": "standard",
+      "machineEligible": false,
+      "description": "Inspect an item"
+    },
+    {
+      "key": "hub.qc.verdict.record",
+      "group": "hub",
+      "sensitivity": "standard",
+      "machineEligible": false,
+      "description": "Record a quality verdict"
+    },
+    {
+      "key": "media.intake.approve",
+      "group": "media",
+      "sensitivity": "dual_control",
+      "machineEligible": false,
+      "description": "Approve a media intake rule version"
+    },
+    {
+      "key": "media.review",
+      "group": "media",
+      "sensitivity": "standard",
+      "machineEligible": false,
+      "description": "Review pictures (never the uploader)"
+    },
+    {
+      "key": "media.withdraw",
+      "group": "media",
+      "sensitivity": "standard",
+      "machineEligible": false,
+      "description": "Withdraw a picture"
+    },
+    {
+      "key": "notification.rules.approve",
+      "group": "notification",
+      "sensitivity": "dual_control",
+      "machineEligible": false,
+      "description": "Approve a notification rule version"
+    },
+    {
+      "key": "notification.template.approve",
+      "group": "notification",
+      "sensitivity": "dual_control",
+      "machineEligible": false,
+      "description": "Approve a message template"
+    },
+    {
+      "key": "order.cancel",
+      "group": "order",
+      "sensitivity": "standard",
+      "machineEligible": false,
+      "description": "Cancel an order"
+    },
+    {
+      "key": "order.edit",
+      "group": "order",
+      "sensitivity": "standard",
+      "machineEligible": false,
+      "description": "Edit an order"
+    },
+    {
+      "key": "order.refund",
+      "group": "order",
+      "sensitivity": "standard",
+      "machineEligible": false,
+      "description": "Refund an order"
+    },
+    {
+      "key": "order.return.approve",
+      "group": "order",
+      "sensitivity": "standard",
+      "machineEligible": false,
+      "description": "Approve a return"
+    },
+    {
+      "key": "order.return.reject",
+      "group": "order",
+      "sensitivity": "standard",
+      "machineEligible": false,
+      "description": "Reject a return"
+    },
+    {
+      "key": "order.view",
+      "group": "order",
+      "sensitivity": "standard",
+      "machineEligible": false,
+      "description": "See orders"
+    },
+    {
+      "key": "payout.override",
+      "group": "payout",
+      "sensitivity": "step_up",
+      "machineEligible": false,
+      "description": "Override a payout by hand (break-glass)"
+    },
+    {
+      "key": "payout.release",
+      "group": "payout",
+      "sensitivity": "step_up",
+      "machineEligible": false,
+      "description": "Release a payout (every bulk release needs a second person until Finance sets a threshold)"
+    },
+    {
+      "key": "payout.reserve.adjust",
+      "group": "payout",
+      "sensitivity": "standard",
+      "machineEligible": false,
+      "description": "Adjust the payout reserve"
+    },
+    {
+      "key": "payout.reserve.view",
+      "group": "payout",
+      "sensitivity": "standard",
+      "machineEligible": false,
+      "description": "See the payout reserve"
+    },
+    {
+      "key": "payout.schedule",
+      "group": "payout",
+      "sensitivity": "standard",
+      "machineEligible": false,
+      "description": "Schedule a payout"
+    },
+    {
+      "key": "payout.view",
+      "group": "payout",
+      "sensitivity": "standard",
+      "machineEligible": false,
+      "description": "See payouts"
+    },
+    {
+      "key": "piece.create",
+      "group": "piece",
+      "sensitivity": "standard",
+      "machineEligible": false,
+      "description": "Add a piece"
+    },
+    {
+      "key": "piece.edit",
+      "group": "piece",
+      "sensitivity": "standard",
+      "machineEligible": false,
+      "description": "Edit a piece"
+    },
+    {
+      "key": "piece.list",
+      "group": "piece",
+      "sensitivity": "standard",
+      "machineEligible": false,
+      "description": "Offer a piece for sale"
+    },
+    {
+      "key": "piece.price.set",
+      "group": "piece",
+      "sensitivity": "standard",
+      "machineEligible": false,
+      "description": "Set a shop price within the pricing rules (outside them needs step-up)"
+    },
+    {
+      "key": "piece.retire",
+      "group": "piece",
+      "sensitivity": "standard",
+      "machineEligible": false,
+      "description": "Retire a piece"
+    },
+    {
+      "key": "piece.sibling.manage",
+      "group": "piece",
+      "sensitivity": "standard",
+      "machineEligible": false,
+      "description": "Group look-alike pieces"
+    },
+    {
+      "key": "piece.unlist",
+      "group": "piece",
+      "sensitivity": "standard",
+      "machineEligible": false,
+      "description": "Stop offering a piece"
+    },
+    {
+      "key": "piece.view",
+      "group": "piece",
+      "sensitivity": "standard",
+      "machineEligible": false,
+      "description": "See pieces"
+    },
+    {
+      "key": "privacy.artisan.apply",
+      "group": "privacy",
+      "sensitivity": "standard",
+      "machineEligible": true,
+      "description": "Apply Privacy Vault events to artisan records (system only)"
+    },
+    {
+      "key": "privacy.budget.raise",
+      "group": "privacy",
+      "sensitivity": "step_up",
+      "machineEligible": false,
+      "description": "Raise how many values one person may read in a period"
+    },
+    {
+      "key": "privacy.consent.view",
+      "group": "privacy",
+      "sensitivity": "standard",
+      "machineEligible": false,
+      "description": "See consent records"
+    },
+    {
+      "key": "privacy.erasure.approve",
+      "group": "privacy",
+      "sensitivity": "dual_control",
+      "machineEligible": false,
+      "description": "Approve a person's erasure (never the person who recorded the request)"
+    },
+    {
+      "key": "privacy.erasure.execute",
+      "group": "privacy",
+      "sensitivity": "dual_control",
+      "machineEligible": false,
+      "description": "Carry out an approved erasure"
+    },
+    {
+      "key": "privacy.export.run",
+      "group": "privacy",
+      "sensitivity": "step_up",
+      "machineEligible": false,
+      "description": "Export everything held about a person, at their request"
+    },
+    {
+      "key": "privacy.notice.publish",
+      "group": "privacy",
+      "sensitivity": "step_up",
+      "machineEligible": false,
+      "description": "Publish a consent notice"
+    },
+    {
+      "key": "privacy.principal.register",
+      "group": "privacy",
+      "sensitivity": "standard",
+      "machineEligible": true,
+      "description": "Register a person the identity service announced (system only)"
+    },
+    {
+      "key": "privacy.retention.edit",
+      "group": "privacy",
+      "sensitivity": "standard",
+      "machineEligible": false,
+      "description": "Edit retention settings"
+    },
+    {
+      "key": "privacy.rights.lodge",
+      "group": "privacy",
+      "sensitivity": "standard",
+      "machineEligible": false,
+      "description": "Record a person's rights request"
+    },
+    {
+      "key": "privacy.token.detokenize",
+      "group": "privacy",
+      "sensitivity": "step_up",
+      "machineEligible": false,
+      "description": "Read a person's real value, one at a time, with the reason logged"
+    },
+    {
+      "key": "provenance.gi.claim",
+      "group": "provenance",
+      "sensitivity": "standard",
+      "machineEligible": false,
+      "description": "Claim a GI registration for a piece"
+    },
+    {
+      "key": "provenance.gi.registry.edit",
+      "group": "provenance",
+      "sensitivity": "step_up",
+      "machineEligible": false,
+      "description": "Edit the GI registry"
+    },
+    {
+      "key": "provenance.gi.verify",
+      "group": "provenance",
+      "sensitivity": "dual_control",
+      "machineEligible": false,
+      "description": "Verify a GI claim"
+    },
+    {
+      "key": "provenance.view",
+      "group": "provenance",
+      "sensitivity": "standard",
+      "machineEligible": false,
+      "description": "See provenance"
+    },
+    {
+      "key": "stock.adjust",
+      "group": "stock",
+      "sensitivity": "standard",
+      "machineEligible": false,
+      "description": "Ask for a stock adjustment"
+    },
+    {
+      "key": "stock.adjust.approve",
+      "group": "stock",
+      "sensitivity": "dual_control",
+      "machineEligible": false,
+      "description": "Approve a stock adjustment"
+    },
+    {
+      "key": "stock.count",
+      "group": "stock",
+      "sensitivity": "standard",
+      "machineEligible": false,
+      "description": "Count stock"
+    },
+    {
+      "key": "stock.issue",
+      "group": "stock",
+      "sensitivity": "standard",
+      "machineEligible": false,
+      "description": "Issue supplies"
+    },
+    {
+      "key": "stock.receive",
+      "group": "stock",
+      "sensitivity": "standard",
+      "machineEligible": false,
+      "description": "Receive supplies"
+    },
+    {
+      "key": "stock.reorder.manage",
+      "group": "stock",
+      "sensitivity": "standard",
+      "machineEligible": false,
+      "description": "Set reorder points"
+    },
+    {
+      "key": "support.article.publish",
+      "group": "support",
+      "sensitivity": "dual_control",
+      "machineEligible": false,
+      "description": "Publish a help article"
+    },
+    {
+      "key": "support.conversation.read",
+      "group": "support",
+      "sensitivity": "standard",
+      "machineEligible": false,
+      "description": "Read support conversations"
+    },
+    {
+      "key": "support.grievance.handle",
+      "group": "support",
+      "sensitivity": "standard",
+      "machineEligible": false,
+      "description": "Work grievances"
+    },
+    {
+      "key": "support.sla.approve",
+      "group": "support",
+      "sensitivity": "dual_control",
+      "machineEligible": false,
+      "description": "Approve a support SLA version"
+    },
+    {
+      "key": "support.ticket.handle",
+      "group": "support",
+      "sensitivity": "standard",
+      "machineEligible": false,
+      "description": "Work support tickets"
+    },
+    {
+      "key": "system.audit.view",
+      "group": "system",
+      "sensitivity": "standard",
+      "machineEligible": false,
+      "description": "See the audit trail"
+    },
+    {
+      "key": "system.dr.failover.execute",
+      "group": "system",
+      "sensitivity": "dual_control",
+      "machineEligible": false,
+      "description": "Fail over to the standby"
+    },
+    {
+      "key": "system.flags.edit",
+      "group": "system",
+      "sensitivity": "step_up",
+      "machineEligible": false,
+      "description": "Turn a kill-switch on or off"
+    },
+    {
+      "key": "system.role.assign",
+      "group": "system",
+      "sensitivity": "step_up",
+      "machineEligible": false,
+      "description": "Give a person a role, or take it away"
+    },
+    {
+      "key": "system.role.create",
+      "group": "system",
+      "sensitivity": "standard",
+      "machineEligible": false,
+      "description": "Create a role"
+    },
+    {
+      "key": "system.role.edit",
+      "group": "system",
+      "sensitivity": "standard",
+      "machineEligible": false,
+      "description": "Edit a role's permissions"
+    },
+    {
+      "key": "system.role.view",
+      "group": "system",
+      "sensitivity": "standard",
+      "machineEligible": false,
+      "description": "See roles"
+    },
+    {
+      "key": "system.settings.edit",
+      "group": "system",
+      "sensitivity": "standard",
+      "machineEligible": false,
+      "description": "Edit settings"
+    },
+    {
+      "key": "system.super_admin.grant",
+      "group": "system",
+      "sensitivity": "dual_control",
+      "machineEligible": false,
+      "description": "Make a person a SUPER_ADMIN"
+    },
+    {
+      "key": "system.user.invite",
+      "group": "system",
+      "sensitivity": "standard",
+      "machineEligible": false,
+      "description": "Invite a member of staff"
+    },
+    {
+      "key": "system.user.suspend",
+      "group": "system",
+      "sensitivity": "step_up",
+      "machineEligible": false,
+      "description": "Suspend an account"
+    }
+  ]
+}

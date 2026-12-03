@@ -9,7 +9,7 @@ import {
   type RunningModule,
   type StaffContract,
 } from '@kalakar/contracts';
-import { ConsentRecorded, ConsentWithdrawn, rfc3339 } from '@kalakar/events';
+import { ConsentRecorded, ConsentWithdrawn, ErasureCompleted, rfc3339 } from '@kalakar/events';
 import { isUuidV7, newId, newUuidV7, toDisplayId } from '@kalakar/ids';
 import { INR, fromMinor } from '@kalakar/money';
 import { needsElevation, type Caller, type Decision, type Elevation } from '@kalakar/permissions';
@@ -453,6 +453,60 @@ describe('field onboarding', () => {
       "DELETE FROM app.kill_switch WHERE switch_key = 'artisan_self_registration'",
     );
     await expect(desk.selfRegistrationOpen()).resolves.toBe(false);
+  });
+
+  it('clears the search code, location and public values when the vault erases identity', async () => {
+    const { input, artisan } = await verified('+919876500008');
+    const eraser = running?.consumers?.find(({ group }) => group === 'artisan.erasure_applier');
+    if (eraser === undefined) throw new Error('Expected the erasure consumer');
+    await database?.asSuperuser(
+      DATABASE,
+      `UPDATE app.artisan SET public_display_name = 'Synthetic Maker',
+         latitude_e6 = 32000000, longitude_e6 = 77000000, geo_precision = 'exact' WHERE artisan_id = $1`,
+      [input.applicantId],
+    );
+    const principal = newId('principal');
+    const event = {
+      ...ErasureCompleted.create({
+        aggregateId: toDisplayId('principal', principal),
+        payload: {
+          principal_id: principal,
+          subject_type: 'artisan',
+          subject_ref: input.applicantId,
+          request_ref: toDisplayId('dsar', newId('dsar')),
+          retention_classes: ['identity'],
+          tokens: ['tok_' + 'A'.repeat(26), 'tok_' + 'B'.repeat(26)],
+          carve_outs: [],
+        },
+        context: { actor: caller.actor, correlationId: caller.correlationId, isSynthetic: true },
+      }),
+      recorded_at: rfc3339(new Date()),
+    };
+    expect(await eraser.handle(event)).toBe('handled');
+    expect(await eraser.handle(event)).toBe('duplicate');
+    expect(
+      await database?.asSuperuser(
+        DATABASE,
+        `SELECT public_display_name, phone_bidx_v1, latitude_e6, longitude_e6, geo_precision
+         FROM app.artisan WHERE display_id = $1`,
+        [artisan],
+      ),
+    ).toEqual([
+      {
+        public_display_name: null,
+        phone_bidx_v1: null,
+        latitude_e6: null,
+        longitude_e6: null,
+        geo_precision: 'withheld',
+      },
+    ]);
+    expect(
+      await database?.asSuperuser(
+        DATABASE,
+        `SELECT phone_bidx_v1 = $2 AS still_searchable, state FROM app.applicant WHERE applicant_id = $1`,
+        [input.applicantId, phoneIndex(input.phone)],
+      ),
+    ).toEqual([{ still_searchable: false, state: 'approved' }]);
   });
 });
 
