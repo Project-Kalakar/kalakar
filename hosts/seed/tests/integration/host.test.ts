@@ -246,6 +246,22 @@ describe('HTTP', () => {
 describe('month partitions (plan §B9)', () => {
   const checked = () => events('partitions.checked').map((l) => l.fields);
 
+  it('covers the twelve databases that have a month function (plan §B9, decision 0016)', async () => {
+    const found: string[] = [];
+    for (const database of DATABASES) {
+      const rows = await server.asSuperuser(
+        database,
+        `SELECT p.proname FROM pg_proc p JOIN pg_namespace n ON n.oid = p.pronamespace
+          WHERE n.nspname = 'app' AND p.proname ~ '^add_([a-z_]+_)?month$'`,
+      );
+      found.push(...rows.map((r) => `${database}.${String(r['proname'])}`));
+    }
+    expect(found).toHaveLength(12);
+    expect(found.sort()).toEqual(
+      MONTH_FUNCTIONS.map((m) => `${m.database}.${m.functionName}`).sort(),
+    );
+  });
+
   it('finds nothing to add while every table reaches December 2027', async () => {
     const host = newHost([], () => new Date('2026-12-25T00:00:00Z'));
     await host.load();
@@ -253,7 +269,8 @@ describe('month partitions (plan §B9)', () => {
     expect(await host.runJob('month-partitions')).toBe(true);
     await host.stop();
     expect(checked()).toEqual(
-      MONTH_FUNCTIONS.map(({ functionName }) => ({
+      MONTH_FUNCTIONS.map(({ database, functionName }) => ({
+        database,
         function: functionName,
         added: [],
         lastMonth: '2027-12',
@@ -300,7 +317,9 @@ describe('month partitions (plan §B9)', () => {
     expect(failed.map((l) => [l.level, l.fields['function']])).toEqual([
       ['alarm', 'add_detokenisation_log_month'],
     ]);
-    expect(lines.filter((l) => l.event === 'partitions.checked')).toHaveLength(5);
+    expect(lines.filter((l) => l.event === 'partitions.checked')).toHaveLength(
+      MONTH_FUNCTIONS.length - 1,
+    );
   }, 60_000);
 });
 
@@ -315,14 +334,13 @@ describe('the partition horizon', () => {
       await pool.end();
     }
     // processed_event everywhere but ENG-04, which has none but keeps its computations by month
-    // (DM-18), and the six functions' tables.
+    // (DM-18), and the month functions' tables.
     const expected = [
       ...DATABASES.filter((d) => d !== 'kalakar_eng_promise').map((d) => `${d}.processed_event`),
-      'kalakar_eng_promise.promise_computation',
       'kalakar_eng_promise.promise_computation_piece',
       ...MONTH_FUNCTIONS.map(({ database, table }) => `${database}.${table}`),
     ].map((table) => `${table} 2027-12`);
-    expect(found.sort()).toEqual(expected.sort());
+    expect(found.sort()).toEqual([...new Set(expected)].sort());
   }, 60_000);
 
   it('alarms from 1 September 2027, naming the tables, and not before', async () => {
@@ -350,7 +368,8 @@ describe('month functions', () => {
     logged.length = 0;
     expect(await host.runJob('month-partitions')).toBe(true);
     expect(events('partitions.checked').map((l) => l.fields)).toEqual(
-      MONTH_FUNCTIONS.map(({ functionName }) => ({
+      MONTH_FUNCTIONS.map(({ database, functionName }) => ({
+        database,
         function: functionName,
         added: ['2028-01', '2028-02', '2028-03'],
         lastMonth: '2028-03',

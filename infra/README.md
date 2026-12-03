@@ -4,7 +4,7 @@
 |---|---|---|
 | `compose/` | Docker Compose for development: PostgreSQL 16.16 (one server; decision 0011), MinIO (local S3), the seed host and the apps. MongoDB is on Atlas (decision 0004) | 0 |
 | `scripts/` | See below; backup and restore come later | 0 |
-| `tools/` | Node checks run by pnpm and CI: `check-manifest.mjs` (`pnpm manifest:check`), `read-suite-results.mjs` (`pnpm suites:read`), `boundaries-selftest.mjs` | 0 |
+| `tools/` | Node checks run by pnpm and CI: `check-manifest.mjs` (`pnpm manifest:check`), `read-suite-results.mjs` (`pnpm suites:read`), `boundaries-selftest.mjs`; `new-package.mjs` writes a workspace package's standard files | 0 |
 | `test-images/` | The four images the data-model suites run in (pinned bases plus `python3` and `libfaketime`); see its README | 0 |
 | `terraform/` | Cloud infrastructure (placeholder) | later |
 | `k8s/` | Kubernetes (placeholder; the seed profile runs on one server) | later |

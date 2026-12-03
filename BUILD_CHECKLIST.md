@@ -114,7 +114,7 @@ _Claude updates the Done column at the end of each session._
 - [x] 0.63 · Gateway: auth check and routing to the BFFs
 - [x] 0.64 · Monthly partition jobs scheduled, and each run once
 - [x] 0.65 · Partition-horizon check that alarms from 1 Sept 2027
-- [ ] 0.66 · Decision D-47 (the seed profile) written in `docs/decisions/`
+- [x] 0.66 · Decision D-47 (the seed profile) written in `docs/decisions/`
 
 ### Exit test
 

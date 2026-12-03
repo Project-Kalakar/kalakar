@@ -181,13 +181,18 @@ export class Host {
           ensureMonths(pool, spec, targetMonth(this.#now())),
         );
         log('info', 'partitions.checked', {
+          database: spec.database,
           function: spec.functionName,
           added: result.added.map(monthText),
           lastMonth: monthText(result.lastMonth),
         });
       } catch (error) {
-        failed.push(spec.functionName);
-        log('alarm', 'partitions.failed', { function: spec.functionName, ...errorFields(error) });
+        failed.push(spec.database);
+        log('alarm', 'partitions.failed', {
+          database: spec.database,
+          function: spec.functionName,
+          ...errorFields(error),
+        });
       }
     }
     if (failed.length > 0) throw new Error('month functions failed');

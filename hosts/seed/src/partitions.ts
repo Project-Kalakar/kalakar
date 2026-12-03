@@ -9,7 +9,10 @@ export interface MonthFunction {
   readonly table: string;
 }
 
-/** The six of plan §B9. Each schema grants its function to its `_owner` alone. */
+/**
+ * The six of plan §B9, and the six engines' (decision 0016). Each schema grants its function to
+ * its `_owner` alone.
+ */
 export const MONTH_FUNCTIONS: readonly MonthFunction[] = [
   { database: 'kalakar_identity', functionName: 'add_auth_event_month', table: 'auth_event' },
   {
@@ -25,11 +28,18 @@ export const MONTH_FUNCTIONS: readonly MonthFunction[] = [
   },
   { database: 'kalakar_hub', functionName: 'add_stock_movement_month', table: 'stock_movement' },
   { database: 'kalakar_audit', functionName: 'add_audit_month', table: 'audit_record' },
+  { database: 'kalakar_eng_order', functionName: 'add_month', table: 'processed_event' },
+  { database: 'kalakar_eng_corporate', functionName: 'add_month', table: 'processed_event' },
+  { database: 'kalakar_eng_pricing', functionName: 'add_month', table: 'processed_event' },
+  { database: 'kalakar_eng_promise', functionName: 'add_month', table: 'promise_computation' },
+  { database: 'kalakar_eng_payout', functionName: 'add_month', table: 'processed_event' },
+  { database: 'kalakar_eng_commission', functionName: 'add_month', table: 'processed_event' },
 ];
 
 const DAYS_BEFORE_MONTH_END = 10;
 
 export interface MonthResult {
+  readonly database: string;
   readonly functionName: string;
   readonly added: readonly Month[];
   readonly lastMonth: Month;
@@ -69,9 +79,14 @@ export async function ensureMonths(
   }
   const reached = await lastMonth(pool, spec);
   if (reached < target) {
-    throw new Error(`${spec.functionName}: reached ${monthText(reached)} only`);
+    throw new Error(`${spec.database}.${spec.functionName}: reached ${monthText(reached)} only`);
   }
-  return { functionName: spec.functionName, added: missing, lastMonth: reached };
+  return {
+    database: spec.database,
+    functionName: spec.functionName,
+    added: missing,
+    lastMonth: reached,
+  };
 }
 
 async function lastMonth(pool: Pool, spec: MonthFunction): Promise<Month> {

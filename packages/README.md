@@ -15,7 +15,7 @@ and apps may import from.
 | `audit` | Builds `AuditRecorded` for every state change (DM-17 §03) | 0 |
 | `flags` | `switch_engaged(key)`: a missing row reads as engaged | 0 |
 | `testing` | Testcontainers helpers; fixture builders that mint correct IDs | 0 |
-| `contracts` | Typed interfaces between services; OpenAPI and AsyncAPI | 1 |
+| `contracts` | Typed interfaces between services, and the module, job, health and BFF types the host loads; OpenAPI and AsyncAPI from stage 1 | 0 |
 | `privacy` | Vault client; personal-data markers; log redactor (§14) | 1 |
 | `permissions` | DM-02's permission catalogue; guards; step-up and dual control | 1 |
 | `sagas` | Saga primitive over DM-18's tables (§18) | 2 |
@@ -24,3 +24,8 @@ and apps may import from.
 
 Package names: `@kalakar/<folder>`, for example `@kalakar/ids`.
 A package imports only other packages, never a service, engine, app or host.
+
+**Layout of a package** (`infra/tools/new-package.mjs` writes it): TypeScript source in `src/`,
+Jest tests in `tests/unit/` and, where it needs real servers, `tests/integration/`. Workspace
+imports resolve to source through the `kalakar-source` export condition (tests, lint, typecheck,
+the folder-boundary check); `pnpm build` writes `dist/`, which is what Node runs.
