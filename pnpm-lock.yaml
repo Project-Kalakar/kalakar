@@ -227,6 +227,8 @@ importers:
 
   packages/ids: {}
 
+  packages/money: {}
+
 packages:
 
   '@babel/code-frame@7.29.7':
