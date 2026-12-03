@@ -643,6 +643,60 @@ describe('field onboarding', () => {
     expect(rows?.[2]?.['prev_row_hash']).toEqual(rows?.[1]?.['row_hash']);
   });
 
+  it('needs the second person to end a rate earlier than agreed (decision 0036)', async () => {
+    const { desk, input, artisan } = await verified('+919876500021');
+    const rate = (minor: bigint, effectiveTo: string | null, reasonCode: string | null) => ({
+      artisan,
+      craft: input.craft,
+      rateId: newUuidV7(),
+      rate: fromMinor(minor, INR),
+      traderBenchmark: null,
+      agreementId: null,
+      effectiveFrom: '2026-12-01',
+      effectiveTo,
+      reasonCode,
+    });
+    await desk.recordPayoutRate(caller, rate(80000n, null, null));
+    // The same amount, and a higher one, that stop on a day the agreed rate does not.
+    for (const early of [
+      rate(80000n, '2026-12-31', 'RATE.SYNTHETIC'),
+      rate(90000n, '2026-12-31', 'RATE.SYNTHETIC'),
+    ]) {
+      await expect(desk.recordPayoutRate(caller, early)).rejects.toThrow(
+        'ARTISAN.RATE_APPROVAL_REQUIRED',
+      );
+    }
+    await expect(
+      desk.requestPayoutDecrease(
+        caller,
+        rate(80000n, '2026-12-31', null),
+        'Synthetic early end, unexplained',
+      ),
+    ).rejects.toThrow('ARTISAN.RATE_REASON_REQUIRED');
+    const ending = rate(80000n, '2026-12-31', 'RATE.SYNTHETIC');
+    const { requestId } = await desk.requestPayoutDecrease(caller, ending, 'Synthetic early end');
+    const approval = approvals.get(requestId);
+    if (approval === undefined) throw new Error('Expected the approval request');
+    expect(approval.subjectRef).toContain('2026-12-01 to 2026-12-31');
+    approval.approvedBy = reviewer.actor;
+    expect(await desk.recordPayoutRate(caller, ending, requestId)).toMatchObject({
+      changeKind: 'correction',
+      effectiveTo: '2026-12-31',
+      approvedBy: reviewer.actor,
+    });
+    // A later end, and no end at all, take nothing from the maker.
+    expect(await desk.recordPayoutRate(caller, rate(80000n, '2027-01-31', null))).toMatchObject({
+      approvedBy: null,
+    });
+    expect(await desk.recordPayoutRate(caller, rate(90000n, null, null))).toMatchObject({
+      changeKind: 'increase',
+      approvedBy: null,
+    });
+    await expect(
+      desk.requestPayoutDecrease(caller, rate(95000n, null, null), 'Synthetic increase'),
+    ).rejects.toThrow('ARTISAN.DECREASE_REQUIRED');
+  });
+
   it('reads the self-registration switch live and keeps field intake available', async () => {
     const desk = contracts.resolve(ARTISAN_DESK);
     await expect(desk.selfRegistrationOpen()).resolves.toBe(true);

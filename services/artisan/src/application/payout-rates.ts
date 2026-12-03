@@ -56,7 +56,7 @@ export function payoutRates(
     async requestPayoutDecrease(caller, input, justification) {
       const { id, craftId, previous } = await prepare(deps, caller, input);
       await checkReferences(pool, id, craftId, input.agreementId);
-      if (previous === undefined || changeKind(input, previous) !== 'decrease') {
+      if (previous === undefined || !takesFromMaker(input, previous)) {
         throw new Error('ARTISAN.DECREASE_REQUIRED');
       }
       return staff().requestApproval(caller, {
@@ -74,7 +74,7 @@ export function payoutRates(
       const kind = changeKind(input, previous);
       let authority = prepared.authority;
       let approver: Id<'user'> | null = null;
-      if (kind === 'decrease' && previous !== undefined) {
+      if (previous !== undefined && takesFromMaker(input, previous)) {
         if (approvalId === undefined || !isUuidV7(approvalId)) {
           throw new Error('ARTISAN.RATE_APPROVAL_REQUIRED');
         }
@@ -289,11 +289,17 @@ function changeKind(
     throw new Error('ARTISAN.RATE_CURRENCY_DIFFERS');
   if (input.effectiveFrom < previous.effective_from) throw new Error('ARTISAN.BACKDATED_RATE');
   if (input.rate.minor > previous.rate_minor) return 'increase';
-  if (input.rate.minor < previous.rate_minor) {
-    if (input.reasonCode === null) throw new Error('ARTISAN.RATE_REASON_REQUIRED');
-    return 'decrease';
-  }
-  return 'correction';
+  return input.rate.minor < previous.rate_minor ? 'decrease' : 'correction';
+}
+
+/** A lower amount, or an end earlier than agreed: what one person may not do alone (0029, 0036). */
+function takesFromMaker(input: PayoutRateTerms, previous: RateRow): boolean {
+  const endsEarlier =
+    input.effectiveTo !== null &&
+    (previous.effective_to === null || input.effectiveTo < previous.effective_to);
+  if (changeKind(input, previous) !== 'decrease' && !endsEarlier) return false;
+  if (input.reasonCode === null) throw new Error('ARTISAN.RATE_REASON_REQUIRED');
+  return true;
 }
 
 function validateTerms(input: PayoutRateTerms): void {
