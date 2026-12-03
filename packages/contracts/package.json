@@ -17,6 +17,8 @@
   },
   "scripts": {
     "build": "tsc -b tsconfig.build.json",
+    "spec:generate": "node spec/generate.mjs",
+    "spec:check": "node spec/generate.mjs --check",
     "typecheck": "tsc -p tsconfig.json",
     "test": "node --experimental-vm-modules ../../node_modules/jest/bin/jest.js tests/unit"
   },

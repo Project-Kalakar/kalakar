@@ -18,6 +18,7 @@ export {
   actorSchema,
   buildEnvelope,
   checkAgainstCatalogue,
+  envelopeJsonSchema,
   eventRef,
   parseEnvelope,
   rfc3339,

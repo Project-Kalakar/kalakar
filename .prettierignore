@@ -10,6 +10,7 @@ kalakar-reference/
 *.md
 
 # Generated or third-party.
+packages/contracts/spec/*.json
 pnpm-lock.yaml
 node_modules/
 dist/

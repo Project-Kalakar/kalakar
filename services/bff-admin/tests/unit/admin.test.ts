@@ -1,6 +1,10 @@
 import { describe, expect, it } from '@jest/globals';
 import { ContractRegistry, type BffRequest } from '@kalakar/contracts';
-import { ADMIN_ACCESS_COOKIE, ADMIN_REFRESH_COOKIE } from '@kalakar/contracts/admin';
+import {
+  ADMIN_ACCESS_COOKIE,
+  ADMIN_REFRESH_COOKIE,
+  adminOperations,
+} from '@kalakar/contracts/admin';
 import { mint } from '@kalakar/testing';
 import { clearSession, setSession } from '../../src/cookies.js';
 import { adminBff } from '../../src/routes.js';
@@ -21,6 +25,13 @@ describe('the admin HTTP boundary', () => {
     expect(bff.isPublic('GET', '/auth/refresh')).toBe(false);
     expect(bff.isPublic('POST', '/auth/sign-out')).toBe(false);
     expect(bff.isPublic('GET', '/session')).toBe(false);
+  });
+
+  it('routes every documented HTTP operation', async () => {
+    for (const { path, method } of Object.values(adminOperations)) {
+      const response = await bff.handle({ ...refresh, path, method });
+      expect(response.status).toBe(403);
+    }
   });
 
   it('requires the browser mutation header', async () => {

@@ -46,6 +46,11 @@ const envelopeShape = {
 const strictEnvelope = z.strictObject(envelopeShape);
 const readEnvelope = z.looseObject(envelopeShape);
 
+/** The wire envelope in AsyncAPI. Domain definitions supply the payload and event identity. */
+export function envelopeJsonSchema() {
+  return z.toJSONSchema(strictEnvelope, { io: 'input' });
+}
+
 /** The sixteen fields of DM-00 §16. */
 export type Envelope = z.infer<typeof strictEnvelope>;
 

@@ -25,6 +25,8 @@
     "boundaries": "depcruise apps services engines packages hosts --config .dependency-cruiser.mjs",
     "boundaries:selftest": "node infra/tools/boundaries-selftest.mjs",
     "manifest:check": "node infra/tools/check-manifest.mjs",
+    "contracts:generate": "pnpm --filter @kalakar/contracts spec:generate",
+    "contracts:check": "pnpm --filter @kalakar/contracts spec:check",
     "suites:read": "node infra/tools/read-suite-results.mjs",
     "dev:up": "docker compose --env-file .env -f infra/compose/compose.yaml up -d --wait",
     "dev:host": "docker compose --env-file .env -f infra/compose/compose.yaml --profile host up -d --build --wait",

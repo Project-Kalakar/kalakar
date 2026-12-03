@@ -43,6 +43,8 @@ jobs:
         run: pnpm boundaries:selftest
       - name: Build
         run: pnpm build
+      - name: OpenAPI and AsyncAPI match the implemented contracts (1.01)
+        run: pnpm contracts:check
       - name: Unit tests (0.25)
         run: pnpm test
       # Each package's own tests on throwaway servers (Testcontainers, plan §B2).
