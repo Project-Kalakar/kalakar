@@ -4,6 +4,7 @@ import { authorise } from '@kalakar/permissions';
 import { postgresSource } from '@kalakar/outbox';
 import { vaultClient } from '@kalakar/privacy';
 import { listClusters } from './application/clusters.js';
+import { artisanCrafts } from './application/crafts.js';
 import { DATABASE, FORM, SERVICE } from './application/deps.js';
 import { fieldOnboarding } from './application/onboarding.js';
 import { AUDIT_ACTIONS } from './events/audit-actions.js';
@@ -17,12 +18,10 @@ export const ARTISAN: KalakarModule = {
   start({ env, contracts, provide }) {
     const pool = createPool(databaseSettings(env, DATABASE));
     const access = () => contracts.resolve(ACCESS);
+    const deps = { pool, access, vault: vaultClient(SERVICE, () => contracts.resolve(VAULT)) };
     provide(ARTISAN_DESK, {
-      ...fieldOnboarding({
-        pool,
-        access,
-        vault: vaultClient(SERVICE, () => contracts.resolve(VAULT)),
-      }),
+      ...fieldOnboarding(deps),
+      ...artisanCrafts(deps),
       async listClusters(caller) {
         await authorise(contracts.resolve(ACCESS), { caller, permission: 'artisan.view' });
         return listClusters(pool);

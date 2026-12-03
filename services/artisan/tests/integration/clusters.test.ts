@@ -185,6 +185,35 @@ describe('field onboarding', () => {
       state: 'received',
     });
   });
+
+  it('adds a secondary craft and switches the primary without removing the earlier craft', async () => {
+    const desk = contracts.resolve(ARTISAN_DESK);
+    const input = await application('+919876500003');
+    await desk.captureFieldApplicant(caller, input);
+    await desk.recordVisit(caller, {
+      applicantId: input.applicantId,
+      visitedAt: new Date(),
+      workObserved: true,
+    });
+    const artisan = await desk.approveApplicant(reviewer, {
+      applicantId: input.applicantId,
+      village: 'Synthetic village',
+    });
+    const craft = toDisplayId('craft', newId('craft'));
+    expect(await desk.setCraft(caller, { artisan, craft, yearsInCraft: 5 })).toMatchObject({
+      craft,
+      isPrimary: false,
+      yearsInCraft: 5,
+    });
+    await desk.setCraft(caller, { artisan, craft, yearsInCraft: 5, makePrimary: true });
+    expect(await desk.listCrafts(caller, artisan)).toEqual([
+      { craft, isPrimary: true, yearsInCraft: 5, retiredAt: null },
+      { craft: input.craft, isPrimary: false, yearsInCraft: null, retiredAt: null },
+    ]);
+    expect(await desk.setCraft(caller, { artisan, craft, yearsInCraft: 5 })).toMatchObject({
+      isPrimary: true,
+    });
+  });
 });
 
 const seed = (items: readonly unknown[]) =>

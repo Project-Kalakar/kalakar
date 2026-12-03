@@ -40,4 +40,10 @@ export const AUDIT_ACTIONS: readonly AuditAction[] = [
     changeKind: 'create',
     description: 'Approve a visited application and create the artisan',
   },
+  {
+    ...ARTISAN_AUDIT,
+    action: 'craft_set',
+    changeKind: 'update',
+    description: 'Record an artisan craft or move the primary designation',
+  },
 ];

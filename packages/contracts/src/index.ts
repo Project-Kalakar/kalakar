@@ -5,8 +5,10 @@ export {
   ARTISAN_DESK,
   type Applicant,
   type ArtisanContract,
+  type ArtisanCraft,
   type Cluster,
   type FieldApplicant,
+  type SetArtisanCraft,
 } from './artisan.js';
 export {
   AUDIT_TRAIL,

@@ -35,6 +35,22 @@ export interface ArtisanContract {
     caller: Caller,
     input: { readonly applicantId: string; readonly reasonCode: string },
   ) => Promise<void>;
+  readonly listCrafts: (caller: Caller, artisan: string) => Promise<readonly ArtisanCraft[]>;
+  readonly setCraft: (caller: Caller, input: SetArtisanCraft) => Promise<ArtisanCraft>;
+}
+
+export interface ArtisanCraft {
+  readonly craft: string;
+  readonly isPrimary: boolean;
+  readonly yearsInCraft: number | null;
+  readonly retiredAt: Date | null;
+}
+
+export interface SetArtisanCraft {
+  readonly artisan: string;
+  readonly craft: string;
+  readonly yearsInCraft: number | null;
+  readonly makePrimary?: boolean;
 }
 
 export interface FieldApplicant {
