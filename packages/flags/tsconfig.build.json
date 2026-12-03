@@ -1,0 +1,16 @@
+{
+  "extends": "../../tsconfig.build.json",
+  "compilerOptions": {
+    "rootDir": "src",
+    "outDir": "dist"
+  },
+  "include": ["src"],
+  "references": [
+    {
+      "path": "../../packages/db/tsconfig.build.json"
+    },
+    {
+      "path": "../../packages/mongo/tsconfig.build.json"
+    }
+  ]
+}

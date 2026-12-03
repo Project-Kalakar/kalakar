@@ -99,9 +99,9 @@ _Claude updates the Done column at the end of each session._
 - [x] 0.51 · `db`: pool per service, transactions with isolation level, retry on `40001`/`40P01`, locks in key order
 - [x] 0.52 · `mongo`: client per service; names the validator clause that refused a write
 - [x] 0.53 · `outbox`: write in the same transaction as the change; relay and archive writer
-- [ ] 0.54 · `rules`: read a rule version by instant; pinning
-- [ ] 0.55 · `audit`: builds `AuditRecorded` for every state change
-- [ ] 0.56 · `flags`: `switch_engaged(key)`, where a missing row reads as engaged
+- [x] 0.54 · `rules`: read a rule version by instant; pinning
+- [x] 0.55 · `audit`: builds `AuditRecorded` for every state change
+- [x] 0.56 · `flags`: `switch_engaged(key)`, where a missing row reads as engaged
 - [x] 0.57 · `testing`: Testcontainers helpers and fixture builders that mint correct IDs
 
 ### Seed host and gateway
