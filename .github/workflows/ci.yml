@@ -45,3 +45,6 @@ jobs:
         run: pnpm build
       - name: Unit tests (0.25)
         run: pnpm test
+      # Each package's own tests on throwaway servers (Testcontainers, plan §B2).
+      - name: Integration tests
+        run: pnpm test:integration

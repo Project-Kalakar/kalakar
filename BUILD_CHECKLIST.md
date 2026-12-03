@@ -96,7 +96,7 @@ _Claude updates the Done column at the end of each session._
 - [x] 0.48 · `ids`: UUIDv7, display IDs (Crockford base32), prefix registry
 - [x] 0.49 · `money`: paise only, rounding rules, GST helpers that read rule versions
 - [x] 0.50 · `events`: the 16-field event envelope and a schema per event
-- [ ] 0.51 · `db`: pool per service, transactions with isolation level, retry on `40001`/`40P01`, locks in key order
+- [x] 0.51 · `db`: pool per service, transactions with isolation level, retry on `40001`/`40P01`, locks in key order
 - [ ] 0.52 · `mongo`: client per service; names the validator clause that refused a write
 - [ ] 0.53 · `outbox`: write in the same transaction as the change; relay and archive writer
 - [ ] 0.54 · `rules`: read a rule version by instant; pinning

@@ -10,7 +10,12 @@ packages:
 # This is pnpm's default, written out so it is visible. Do not add exceptions.
 minimumReleaseAge: 1440
 
-# Install scripts are refused unless named here. @parcel/watcher (through Jest, watch mode only)
-# is refused on purpose: it ships prebuilt binaries and needs no script.
+# Install scripts are refused unless named here. All of these are refused on purpose: each package
+# works without its script. @parcel/watcher (through Jest, watch mode only) ships prebuilt
+# binaries; cpu-features and ssh2 (through testcontainers) only speed up a remote SSH Docker host,
+# which is not used; protobufjs's script only prints a message.
 allowBuilds:
   '@parcel/watcher': false
+  cpu-features: false
+  protobufjs: false
+  ssh2: false
