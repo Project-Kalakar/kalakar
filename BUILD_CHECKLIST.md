@@ -12,14 +12,14 @@ Every development task in the Seed Build Plan v2 (Part B), stage by stage.
 
 | Stage | Tasks | Done |
 |---|---:|---:|
-| 0 · Skeleton | 71 | 64 |
+| 0 · Skeleton | 71 | 69 |
 | 1 · Supply and showroom | 73 | 0 |
 | 2 · Fulfilment spine | 50 | 0 |
 | 3 · Consumer checkout | 33 | 0 |
 | 4 · Hardening and launch | 20 | 0 |
 | 5 · Corporate desk | 20 | 0 |
 | After launch | 11 | 0 |
-| **Stages 0–5** | **267** | **64** |
+| **Stages 0–5** | **267** | **69** |
 
 _Claude updates the Done column at the end of each session._
 
@@ -67,7 +67,7 @@ _Claude updates the Done column at the end of each session._
 - [x] 0.25 · Unit tests
 - [x] 0.26 · Test containers set up the way the suites expect (PostgreSQL on 5433, MongoDB on 27018)
 - [x] 0.27 · A result reader for each suite’s own output format
-- [ ] 0.28 · Every suite also run with the clock set one year ahead — *waits for: DM-18 revision (request R-0005)*
+- [x] 0.28 · Every suite also run with the clock set one year ahead
 
 ### Data-model test suites passing in CI
 
@@ -88,7 +88,7 @@ _Claude updates the Done column at the end of each session._
 - [x] 0.43 · DM-15 Media & Search (MongoDB) — 304 checks
 - [x] 0.44 · DM-16 Notification & Support (MongoDB) — 575 checks
 - [x] 0.45 · DM-17 Audit, PostgreSQL part (record the count it reports) — 307 checks (307 includes the ClickHouse suite, which runs later)
-- [ ] 0.46 · DM-18 Engines, six databases — 488 checks — *waits for: DM-18 revision, from 1 Dec 2026 (request R-0005)*
+- [x] 0.46 · DM-18 Engines, six databases — 488 checks
 - [x] 0.47 · DM-00 switch primitive, in its own container — 14 checks
 
 ### Shared packages
@@ -121,10 +121,10 @@ _Claude updates the Done column at the end of each session._
 The stage is finished when all of these pass.
 
 - [x] 0.67 · Every schema applies cleanly
-- [ ] 0.68 · Every suite passes in CI with its expected total
+- [x] 0.68 · Every suite passes in CI with its expected total
 - [x] 0.69 · A test event goes outbox → relay → consumer, is archived, and a second delivery is refused
-- [ ] 0.70 · Every suite also passes with the clock one year ahead
-- [ ] 0.71 · Demonstrated to you
+- [x] 0.70 · Every suite also passes with the clock one year ahead
+- [x] 0.71 · Demonstrated to you
 
 ---
 

@@ -18,7 +18,7 @@ founder is Swayam; the build follows a written plan on a fully specified data mo
 - Business context: `kalakar-reference/04_business/`. The final business documents are the
   Startup Plan v2.0 FINAL and the Cost & Revenue Model v2.0 FINAL; Business Review v2 is what
   they are based on.
-- **Checklist, in two places with the same 276 tasks and IDs (like `0.14`):**
+- **Checklist, in two places with the same 278 tasks and IDs (like `0.14`):**
   - `BUILD_CHECKLIST.md` in the repository root. Tick by changing `[ ]` to `[x]`.
   - https://claude.ai/artifact/U8rUmrDE5tV5NquhUE5qR8, a page with clickable boxes. Its ticks are
     saved in the page's database, collection `ticks`, one document per task ID; list it with the
@@ -45,7 +45,7 @@ These are in the plan (§B0, §B1). The ones most easily broken by accident:
 
 1. **Never edit anything in `kalakar-reference/`.** It is the source of truth. Copies used by the
    code live in the services, with their md5 in `docs/data-model/MANIFEST.md`.
-2. **Never edit a schema or test file.** If the code needs something a schema lacks, write it in
+2. **Never edit a schema or test file** (one exception, made by the founder: decision 0020). If the code needs something a schema lacks, write it in
    `docs/data-model/REQUESTS.md`, tell the founder, and work on something else.
 3. **Line endings.** Copies of the schema and test files must stay byte-identical to the
    reference, and their md5 is checked. The files are LF as delivered (checked by byte count on
@@ -101,9 +101,9 @@ Before the session ends, always do both of these:
 
 _Updated: 3 Dec 2026, end of session 4._
 
-- **Stage:** 0 (Skeleton): **62 of 71 tasks done**. Left: 0.10 and 0.21 (Atlas), 0.12 (containers
-  for the host and apps), 0.28, 0.46, 0.68, 0.70 (R-0005), 0.67 (see Open questions), 0.71 (the
-  demonstration).
+- **Stage:** 0 (Skeleton) is **finished**: every exit test passes on GitHub and the founder accepted
+  the demonstration (3 Dec 2026). 69 of 71 tasks; 0.10 and 0.21 wait for Atlas (R-0002) and do not
+  hold stage 1. **Stage 1 (Supply and showroom) has not started.**
 - **Repository:** private `Project-Kalakar/kalakar` on GitHub, branch `main`. Claude Code pushes to
   `main` after each task (decision 0012), never force.
 - **Built:** `packages/` ids, money, events, db, mongo, outbox, rules, audit, flags, testing,
@@ -117,17 +117,17 @@ _Updated: 3 Dec 2026, end of session 4._
   MongoDB 8.0 on Atlas, 8.0.38 test containers.
 - **Tests:** 304 unit (`pnpm test`), 96 integration on real servers (`pnpm test:integration`, about
   3 minutes). The exit test 0.69 is in `hosts/seed/tests/integration/host.test.ts`.
-- **CI on GitHub:** `ci` green (run 11, `47ed8ef`, 3.5 minutes: checks, build, unit and integration
-  tests). `data-models` **red on DM-18 only** (487/488, T15, both clocks: R-0005, decision 0013); the
-  other 19 suites pass at their totals on both clocks. It also runs weekly (decision 0015).
+- **CI on GitHub:** both green on `f3b29a6`: `ci` run 14 (3.5 minutes: checks, build, unit and
+  integration tests), `data-models` run 4 (**all 20 suites at their totals, both clocks**). It also
+  runs weekly (decision 0015).
 - **Laptop:** Docker's disk is on D: (`D:\files\Docker files\DockerDesktopWSL`); C: 52 GB free, D:
   26 GB. Temporary files go to `D:\Kalakar-temp`, never C:. Dev server bootstrapped on 16.16,
   stopped (`pnpm dev:up`).
-- **Pending outside Claude Code:** the DM-18 revision (R-0005, founder arranging it now), then
-  R-0001, R-0003, R-0004 in a later one (decision 0013); R-0002 (Atlas); DM-15 v1.2 (video).
-- **Next step:** 0.12 (Dockerfile and compose service for the host), then the demonstration
-  (0.71). When the DM-18 revision lands: replace the copies, update `MANIFEST.md`, close R-0005,
-  and tick 0.28, 0.46, 0.68, 0.70 from GitHub. Then stage 1.
+- **Pending outside Claude Code:** R-0001, R-0003, R-0004 in a later data-model revision; R-0002
+  (Atlas); DM-15 v1.2 (video). **DM-18's next revision must carry in the T15 change** (decision 0020).
+- **Next step:** stage 1. Read plan §B8 stage 1 and §B6 for DM-01, then 1.59 (write the DM-15 v1.2
+  video request, first task of the stage), 1.02 `privacy`, 1.03 `permissions`, and the privacy vault
+  1.05–1.10 with the local key stand-in (decision 0019).
 
 ## Open questions for the founder
 
@@ -136,9 +136,7 @@ _Updated: 3 Dec 2026, end of session 4._
 | Plan | Hosting provider and region (founder: leave until stage 1) | Deploy (stage 1, task 1.65) |
 | 28 Nov 2026 | Founder: create the Atlas cluster (Free or Flex, MongoDB 8.0, region) and give the connection details for `.env`; confirm multi-document transactions work on it | Stage 1, catalogue and media |
 | 28 Nov 2026 | Data-model session: an Atlas form of DM-10/15/16's user and role setup (Atlas refuses `createUser`/`createRole`); request R-0002 in `REQUESTS.md` | Stage 1, before any MongoDB schema goes on Atlas |
-| 28 Nov 2026 | Key management in development: the vault needs KMS, and AWS is connected only at deploy | Stage 1, privacy vault |
-| 3 Dec 2026 | Does 0.67 ("every schema applies cleanly") cover DM-17's ClickHouse schema, which the plan runs only once analytics is built? Every PostgreSQL and MongoDB schema applies in CI | Stage 0 exit |
-| 3 Dec 2026 | Replace the root `README.md` (UTF-16, from the founder's first push) with a UTF-8 one? | Whenever |
+| 3 Dec 2026 | Which roles each founder holds, and who is the second approver (two-person approval; plan §B14) | Stage 1, identity (1.14) |
 | 3 Dec 2026 | Seven databases have no month function, and five more have none for `processed_event` (decision 0016): data-model revision before Oct 2027 (plan §B9) | 1 Sept 2027 |
 
 ## Decisions made
@@ -160,11 +158,14 @@ _Updated: 3 Dec 2026, end of session 4._
 | 0010 | 28 Nov 2026 | DM-18 once in `engines/_dm-18/`; upgrade-only migrations not copied; switch primitive in `packages/flags/tests/integration/` | `docs/decisions/0010-data-model-file-destinations.md` |
 | 0011 | 28 Nov 2026 | PostgreSQL 16.16 now; 19 after a data-model revision (5 checks fail on 18+) | `docs/decisions/0011-postgresql-16-until-revision.md` |
 | 0012 | 3 Dec 2026 | Claude Code pushes to `main` after each finished task; never force-push | `docs/decisions/0012-push-to-main.md` |
-| 0013 | 3 Dec 2026 | DM-18 revised first (R-0005), R-0001/0003/0004 later; `data-models` stays red on DM-18 until then | `docs/decisions/0013-dm-18-revision-and-red-ci.md` |
+| 0013 | 3 Dec 2026 | DM-18 revised first (R-0005), R-0001/0003/0004 later. **R-0005 part replaced by 0020** | `docs/decisions/0013-dm-18-revision-and-red-ci.md` |
 | 0014 | 3 Dec 2026 | MongoDB clock-ahead method accepted (only the shells are shifted) | `docs/decisions/0014-mongodb-clock-ahead-method.md` |
 | 0015 | 3 Dec 2026 | Weekly `data-models` run, Monday 02:00 India time | `docs/decisions/0015-weekly-data-models-run.md` |
 | 0016 | 3 Dec 2026 | The monthly partition job also calls the six engines' `app.add_month` | `docs/decisions/0016-engine-month-functions.md` |
 | 0017 | 3 Dec 2026 | D-47, the seed profile, recorded from the plan | `docs/decisions/0017-d-47-seed-profile.md` |
+| 0018 | 3 Dec 2026 | Task 0.67 does not include DM-17's ClickHouse schema | `docs/decisions/0018-schema-exit-test-excludes-clickhouse.md` |
+| 0019 | 3 Dec 2026 | Keys in development: a local stand-in behind an adapter; real KMS tested before any real personal data | `docs/decisions/0019-development-keys-local-stand-in.md` |
+| 0020 | 3 Dec 2026 | DM-18's T15 fixture fixed here, once, on the founder's instruction (closes R-0005; changes 0013) | `docs/decisions/0020-dm-18-t15-fixture-fixed-here.md` |
 
 ## Lessons and gotchas
 
@@ -218,8 +219,8 @@ _Updated: 3 Dec 2026, end of session 4._
   them in the build log's terms, never edit a count.
 - **PostgreSQL 18+ renames foreign-key clones** (`_fkey1` became `_fkey_1`): DM-07 R20/R21, DM-13
   R26, DM-14 A15, DM-18 G5 fail there (R-0003). Stay on 16.16 (decision 0011) until revised.
-- **Date-bound fixture:** DM-18 T15 fails from 1 Dec 2026 on the real clock (R-0005). A red
-  DM-18 in CI from that date is this, not a regression; say so, never "fix" it.
+- **Date-bound fixtures:** DM-18 T15 had one (R-0005, fixed by decision 0020). The weekly run and the
+  clock-ahead run are there to catch the next. A red suite is reported, never edited away.
 - **libfaketime:** works for PostgreSQL with `FAKETIME_DISABLE_SHM=1` (the entrypoint switches
   user). mongod 8.0 hangs under it, and so does the 4.4 shell during `rs.initiate`: only the
   shells' `apply`/`suite`/`clock` steps are shifted.
@@ -245,12 +246,12 @@ _Updated: 3 Dec 2026, end of session 4._
   normal. ts-jest only strips types: run `pnpm typecheck`.
 - **pnpm 12 fails an install with an unapproved install script:** name it in `allowBuilds`
   (`pnpm-workspace.yaml`), false unless it is really needed.
-- **Running the seed host:** `pnpm dev:up`, `pnpm build`, then `node dist/main.js` in `hosts/seed`
-  through `pnpm exec`, with `.env` loaded. `.env` needs the `KLK_PG_*`, `HOST_HTTP_*` and `ARCHIVE_*`
-  settings of `.env.example`; the founder's `.env` does not have them yet (session 4 passed them on
-  the command line; the archive's login in development is `MINIO_ROOT_USER`/`_PASSWORD`).
-  `--add-months` and `--run-job <name>` run one thing and exit. Its graceful stop
-  (SIGTERM, SIGINT) is written but has not been exercised: do it with the container, 0.12.
+- **Running the seed host:** `pnpm dev:host` builds its image and starts it with PostgreSQL and
+  MinIO (`infra/compose/compose.yaml`, profile `host`), on http://127.0.0.1:3000/health/ready.
+  `docker exec kalakar-host-seed-1 node dist/main.js --add-months` (or `--run-job <name>`) runs one
+  thing. Outside the container, `.env` needs the `KLK_PG_*`, `HOST_HTTP_*` and `ARCHIVE_*` settings of
+  `.env.example`. It stops cleanly on SIGTERM (tested: exit 0, 1.3 s).
+- Gateway rate limits are task 4.05, not forgotten.
 - **Outbox forms:** vault, identity, ledger, payment and artisan have an earlier `outbox` and
   `processed_event` (`failed`, no `event_version`, `source_topic`); use `formOf(database)`. Partition
   names are `_2026m12` in vault, identity and artisan, `_2026_12` elsewhere: match constraints with
@@ -289,19 +290,22 @@ _Updated: 3 Dec 2026, end of session 4._
 - **Log:** `docs/build-log/YYYY-MM-DD.md`
 -->
 
-### 2026-12-03 · Stage 0 · GitHub connected, shared packages, gateway, seed host, exit test 0.69
+### 2026-12-03 · Stage 0 finished · GitHub connected, shared packages, gateway, seed host, exit tests
 - **Done:** 0.02, 0.22–0.25, 0.29–0.45, 0.47 (ticked from GitHub runs); 0.48–0.57 (ten packages);
   0.58–0.66 (seed host, gateway, month jobs, horizon alarm, D-47); 0.69 (exit test). 62 of 71.
-  Docker's disk moved from C: to D: by the founder, checked identical.
-- **Tests:** 304 unit, 96 integration; `ci` green on GitHub (run 11). `data-models`: 19 of 20 suites
-  at their totals on both clocks; DM-18 487/488 (T15, R-0005).
-- **Decisions:** 0012 push to main · 0013 DM-18 first, CI stays red · 0014 MongoDB clock method ·
-  0015 weekly run · 0016 engine month functions · 0017 D-47. Jest works, used as the plan says.
-  **Plan disagreements:** none new (0016 adds to §B9).
-- **Requests:** none new.
+  Docker's disk moved from C: to D: by the founder, checked identical. **Continued the same day:**
+  0.12 (host container; the apps' became 1.73 and 2.50), 0.67, the DM-18 fix (0.28, 0.46, 0.68,
+  0.70), the demonstration accepted (0.71), a UTF-8 `README.md`. 69 of 71.
+- **Tests:** 304 unit, 96 integration; `ci` run 14 green; `data-models` run 4: all 20 suites at their
+  totals on both clocks (DM-18 488/488 after decision 0020).
+- **Decisions:** 0012 push to main · 0013 DM-18 first · 0014 MongoDB clock method · 0015 weekly run ·
+  0016 engine month functions · 0017 D-47 · 0018 0.67 without ClickHouse · 0019 local development
+  keys · 0020 T15 fixed here. Jest works, used as the plan says. **Plan disagreements:** 0020 is a
+  one-time exception to §B0.3, by the founder.
+- **Requests:** none new; R-0005 closed.
 - **Problems:** no remote at the start (added in the session); scripted edits with `$'` corrupted
   files twice (restored); three wrong test expectations corrected from the schemas.
-- **Next:** 0.12, the demonstration (0.71), R-0005's revision; then stage 1.
+- **Next:** stage 1, starting with 1.59, 1.02, 1.03 and the privacy vault.
 - **Log:** `docs/build-log/2026-12-03.md`
 
 ### 2026-11-28 · Stage 0 · data-model files copied, bootstraps, every suite run, CI written
