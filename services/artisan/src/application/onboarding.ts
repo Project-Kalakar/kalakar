@@ -35,6 +35,7 @@ interface ApplicantRow {
 const applicantColumns = `applicant_id, claimed_cluster_id, claimed_craft_ref, source, state,
   state_reason_code, registered_at, visited_at, visited_by, decided_by, artisan_id,
   phone_token, full_name_token, phone_bidx_v1, is_synthetic`;
+const OLDEST_VISIT_MS = 30 * 86_400_000; // decision 0033
 const isoReason = /^[A-Z]+\.[A-Z_]+$/;
 const ref = (id: string): string => toDisplayId('artisan', id as Id<'artisan'>);
 
@@ -124,7 +125,8 @@ async function capture(
   if (!isUuidV7(applicantId) || !isUuidV7(clusterId) || !isDisplayId('craft', craft)) {
     throw new Error('ARTISAN.BAD_APPLICATION');
   }
-  if (!workObserved || !(visitedAt.getTime() <= Date.now())) throw new Error('ARTISAN.BAD_VISIT');
+  const age = Date.now() - visitedAt.getTime();
+  if (!workObserved || !(age >= 0 && age <= OLDEST_VISIT_MS)) throw new Error('ARTISAN.BAD_VISIT');
   const craftId = fromDisplayId('craft', craft);
   const { pool, vault } = deps;
   const authority = await authorise(deps.access(), {

@@ -257,6 +257,24 @@ describe('field onboarding', () => {
     expect(await rowsOf('app.applicant', 'applicant_id', input.applicantId)).toEqual([]);
   });
 
+  it('accepts a visit of the last thirty days, and no other (decision 0033)', async () => {
+    const desk = contracts.resolve(ARTISAN_DESK);
+    const DAY = 86_400_000;
+    const visited = async (phone: string, ago: number) => ({
+      ...(await application(phone)),
+      visitedAt: new Date(Date.now() - ago),
+    });
+    for (const ago of [30 * DAY + 60_000, Date.now(), -60_000, Number.NaN]) {
+      const input = await visited('+919876500013', ago);
+      await expect(desk.captureFieldApplicant(caller, input)).rejects.toThrow('ARTISAN.BAD_VISIT');
+      expect(await rowsOf('app.applicant', 'applicant_id', input.applicantId)).toEqual([]);
+    }
+    const late = await visited('+919876500014', 30 * DAY - 60_000);
+    await expect(desk.captureFieldApplicant(caller, late)).resolves.toMatchObject({
+      visitedAt: late.visitedAt,
+    });
+  });
+
   it('keeps a rejected visit unverified and permits a subsequent submission', async () => {
     const desk = contracts.resolve(ARTISAN_DESK);
     const input = await application('+919876500002');
