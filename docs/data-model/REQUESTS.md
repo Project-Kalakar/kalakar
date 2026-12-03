@@ -16,6 +16,7 @@ needed by.
 | R-0003 | 28 Nov 2026 | DM-00 2.5, DM-07 1.1, DM-13 1.1, DM-14 1.2, DM-18 1.2 | Work with PostgreSQL 18+'s names for foreign-key clones (`_fkey_1`) | The move to PostgreSQL 19 (decision 0011) | Open |
 | R-0004 | 28 Nov 2026 | DM-12 1.2 (also DM-11, DM-14) | `t.gate_shape()` must sort its result; `ORDER BY 1` sorts by a constant | DM-12's next revision; before any move to PostgreSQL 17 | Open |
 | R-0005 | 28 Nov 2026 | DM-18 1.2 | T15's fixture is dated 2026-12-01: the suite fails from 1 December 2026 | Done | **Closed 3 Dec 2026** (decision 0020) |
+| R-0006 | 3 Dec 2026 | DM-15 1.1 → 1.2 (checks in DM-06, DM-07) | Video: kind, usages, gates, renditions, metadata removal, review codes | Stage 1 item 12; live by stage 4 | Open |
 
 ---
 
@@ -243,3 +244,68 @@ locally: DM-18 487/488, `FAIL T15 · refused by saga_step_end_after_start`.
 0020 has the change and its evidence (488/488 on both clocks). At DM-18's next revision the change
 must be carried in. The scan of the other suites for literal dates near the present is done by the
 clock-ahead run, which passes for every suite, and by the weekly run (decision 0015).
+
+---
+
+## R-0006 · DM-15: video (DM-15 v1.2)
+
+- **Raised:** 3 December 2026, task 1.59. The scope is plan §B15's, decided by the founder on
+  27 November 2026 (plan §A2 item 8): video of artisans at work and of pieces is a launch feature.
+- **Data model:** DM-15 Media & Search v1.1, `DM-15_schema.js` (md5
+  `b32f6826bf2c1393905824caff61a42d`). Line numbers below are in that file.
+
+**What is missing.** DM-15 knows two media kinds, `image` and `document` (`KINDS`, line 162). No
+upload session can be opened for a video, and no asset can hold one.
+
+**Asked for, as plan §B15 lists it:**
+
+1. **A `video` media kind.** Intake types `video/mp4` and `video/quicktime` (what phones record);
+   master type `video/mp4` (H.264/AAC).
+2. **Usages.**
+   - `artisan_at_work`: subject `artisan`, public, depicts a person, so likeness consent is required.
+   - `piece_video`: subject `piece`, public.
+   - `work_in_progress` allowed as video as well as image.
+3. **Video gates in `media.intake`:** minimum resolution, maximum duration, maximum size. The figures
+   are both founders' (plan §B14): the revision ships none, like the rest of `media.intake`.
+4. **Variants for video:** 720p and 480p renditions and one poster image, in place of the image
+   profiles.
+5. **Metadata removal for video containers**, location above all, and review codes that cover what can
+   be **heard**: a name or a village spoken aloud.
+6. **The references to media in DM-07 and DM-10 checked** for anything that assumes an image.
+
+**Where v1.1 assumes an image (found by reading the schema, 3 Dec 2026).** A list to work from, not a
+limit:
+
+| v1.1 | What it assumes |
+|---|---|
+| `KINDS`, `CONTENT_TYPES`, `MASTER_TYPES` (162–166); `upload_session_content_type_fits_kind` (326), `asset_master_type_fits_kind` (473) | Two kinds. Each clause lists the kinds one by one, so a third needs its own branch in both |
+| `USAGES` (131) | Every public usage is `kinds: ['image']`, and one `gates` list serves the whole usage: `work_in_progress` has `resolution` and `blur`, which do not all fit a video, so the gates must depend on usage **and** kind (`asset_gate_set_is_usages`, 491) |
+| `GATES` (168), `GATE_CODES` | Five gates, all about a still picture. A duration gate is new, with its own reason code; a size gate beside intake's `MEDIA.SIZE_EXCEEDED` must leave each refusal with one cause |
+| `intake_rule_version.upload` (236) | `max_image_bytes` and `max_document_bytes` only, and the shape is closed, so a version cannot carry a video limit. `inv_…max_bytes` (about 923) chooses between those two by kind |
+| `intake_rule_version_*` (246–299) | Every version must have image `variant_profiles` with a `tiny`; video renditions need their own place in the version |
+| `master` (403), `asset_image_master_has_size` (480) | Width and height, no duration |
+| `VARIANT` (380), `PROFILES`, `FORMATS` (190), `asset_variants_complete` (632: each profile in every format), `asset_variants_include_tiny` (640), `asset_variant_keys_are_own` (645), `inv_variants_follow_their_rule` (950) | An image's variants: profiles × three image formats. The poster is an image variant of a video asset; the renditions are MP4 |
+| `asset_image_variants_when_usable` (621), `asset_document_has_no_variants` (626) | Nothing says what a usable video must have |
+| `asset_wip_is_watermarked` (648) | Every work-in-progress variant carries `is_watermarked: true`. The revision must say whether that holds for a video's renditions and its poster (a buyer-visible choice: the founder's) |
+| `asset_portrait_depicts_person` (442), `upload_session_portrait_depicts_person` (333) | Names `artisan_portrait` alone; `artisan_at_work` needs the same rule |
+| `sanitisation` (406) | `stripper_version`, `arrived_with_location`: check that they can say what was removed from a container (track, chapter and user-data atoms, not only EXIF) |
+| `REVIEW_CODES` (181) | All four are about what is seen. Nothing for what is heard |
+| A description of each code, the suite, the document | 304 assertions today; the new total comes with the revision |
+
+**Elsewhere.**
+
+- **DM-01:** nothing needed. `likeness` is "photographs and video of the person" (DM-01 §08).
+- **DM-07:** `provenance_event.asset_ref` (line 258) is a bare asset ID and stays right for a video.
+  `MakingRecorded` derives from a `work_in_progress` `AssetApproved`, which would now also be published
+  for a video: the revision must say whether a video may be a `MakingRecorded` link.
+  `withheld_asset`'s wording ("image withheld") assumes a picture.
+- **DM-06:** `primary_asset_ref` must stay a photograph: `piece_listed_asset_approved` (line 361)
+  trusts whatever asset was approved, so a `piece_video` must not be able to become it.
+- **DM-10:** its schema holds no asset reference.
+
+**Meanwhile.** Images only are built (plan §B8, stage 1, item 6). Video tasks 1.60–1.64 wait. No
+schema is edited here.
+
+**Needed by.** Stage 1 item 12; live by stage 4 (plan §B15).
+
+**Status:** open.
