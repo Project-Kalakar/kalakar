@@ -7,6 +7,7 @@ import {
   ContractRegistry,
   type RunningModule,
 } from '@kalakar/contracts';
+import { ConsentRecorded, ConsentWithdrawn, rfc3339 } from '@kalakar/events';
 import { isUuidV7, newId, newUuidV7, toDisplayId } from '@kalakar/ids';
 import type { Caller } from '@kalakar/permissions';
 import { Personal, type Subject } from '@kalakar/privacy';
@@ -104,6 +105,22 @@ describe('field onboarding', () => {
       phone: Personal.of(phone),
       fullName: Personal.of('Synthetic Applicant'),
     };
+  };
+
+  const verified = async (phone: string) => {
+    const desk = contracts.resolve(ARTISAN_DESK);
+    const input = await application(phone);
+    await desk.captureFieldApplicant(caller, input);
+    await desk.recordVisit(caller, {
+      applicantId: input.applicantId,
+      visitedAt: new Date(),
+      workObserved: true,
+    });
+    const artisan = await desk.approveApplicant(reviewer, {
+      applicantId: input.applicantId,
+      village: 'Synthetic village',
+    });
+    return { desk, input, artisan };
   };
 
   it('joins the existing application, records one visit, and lets only the other reviewer approve it', async () => {
@@ -213,6 +230,101 @@ describe('field onboarding', () => {
     expect(await desk.setCraft(caller, { artisan, craft, yearsInCraft: 5 })).toMatchObject({
       isPrimary: true,
     });
+  });
+
+  it('records a witnessed agreement and supersedes its version atomically', async () => {
+    const { desk, artisan } = await verified('+919876500004');
+    const input = {
+      artisan,
+      agreementId: newUuidV7(),
+      locale: 'hi-IN',
+      templateVersion: 'synthetic.v1',
+      documentHash: 'ab'.repeat(32),
+      documentRef: 's3://synthetic-bucket/agreements/example.pdf',
+      signedForm: 'paper',
+      explainedVerbally: true,
+      copiesLeftWithArtisan: 1,
+      signedAt: new Date(),
+    } as const;
+    await expect(
+      desk.signAgreement(caller, { ...input, explainedVerbally: false }),
+    ).rejects.toThrow('ARTISAN.EXPLANATION_REQUIRED');
+    expect(await desk.signAgreement(caller, input)).toMatchObject({ version: 1, status: 'active' });
+    expect(await desk.signAgreement(caller, input)).toMatchObject({ version: 1 });
+    await desk.signAgreement(reviewer, {
+      ...input,
+      agreementId: newUuidV7(),
+      documentHash: 'cd'.repeat(32),
+    });
+    expect(await desk.listAgreements(caller, artisan)).toMatchObject([
+      { version: 2, status: 'active' },
+      { version: 1, status: 'superseded' },
+    ]);
+    expect(
+      await database?.asSuperuser(
+        DATABASE,
+        `SELECT envelope -> 'payload' AS payload FROM app.outbox
+        WHERE aggregate_id = $1 AND event_type = 'AgreementSigned' ORDER BY outbox_id`,
+        [artisan],
+      ),
+    ).toEqual([
+      { payload: { agreement_version: 1, document_hash: 'ab'.repeat(32) } },
+      { payload: { agreement_version: 2, document_hash: 'cd'.repeat(32) } },
+    ]);
+  });
+
+  it('uses the vault sequence and clears all public fields on withdrawal', async () => {
+    const { desk, input, artisan } = await verified('+919876500005');
+    const projector = running?.consumers?.find(
+      ({ group }) => group === 'artisan.consent_projection',
+    );
+    if (projector === undefined) throw new Error('Expected the consent consumer');
+    const principal = newId('principal');
+    const delivered = (event: typeof ConsentRecorded, seq: number) => ({
+      ...event.create({
+        aggregateId: toDisplayId('principal', principal),
+        payload: {
+          principal_id: principal,
+          subject_type: 'artisan',
+          subject_ref: input.applicantId,
+          purpose_code: 'platform_display',
+          notice_version: 1,
+          channel: 'field_paper',
+          consent_seq: seq,
+        },
+        context: { actor: caller.actor, correlationId: caller.correlationId, isSynthetic: true },
+      }),
+      recorded_at: rfc3339(new Date()),
+    });
+    const grant = delivered(ConsentRecorded, 1);
+    await expect(projector.handle(grant)).resolves.toBe('handled');
+    await database?.asSuperuser(
+      DATABASE,
+      `UPDATE app.artisan SET public_display_name = 'Synthetic Maker',
+         public_village = 'Synthetic village', public_story = 'Synthetic story' WHERE artisan_id = $1`,
+      [input.applicantId],
+    );
+    const withdrawal = delivered(ConsentWithdrawn, 2);
+    expect(await projector.handle(withdrawal)).toBe('handled');
+    expect(await projector.handle(withdrawal)).toBe('duplicate');
+    expect(await projector.handle(delivered(ConsentRecorded, 1))).toBe('handled');
+    expect(await desk.listConsentReferences(caller, artisan)).toMatchObject([
+      { purpose: 'platform_display', noticeVersion: 1, consentSeq: 2, decision: 'withdrawn' },
+    ]);
+    expect(
+      await database?.asSuperuser(
+        DATABASE,
+        `SELECT public_display_name, public_village, public_story FROM app.artisan WHERE display_id = $1`,
+        [artisan],
+      ),
+    ).toEqual([{ public_display_name: null, public_village: null, public_story: null }]);
+    expect(
+      await database?.asSuperuser(
+        DATABASE,
+        `SELECT count(*)::int FROM app.outbox WHERE event_type = 'PublicProfileChanged' AND aggregate_id = $1`,
+        [artisan],
+      ),
+    ).toEqual([{ count: 1 }]);
   });
 });
 

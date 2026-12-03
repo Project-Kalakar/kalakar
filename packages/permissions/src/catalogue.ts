@@ -26,7 +26,7 @@ export interface PermissionSpec {
  * A change here needs a new `CATALOGUE_VERSION` and its fixture in `catalogue/`; a key that is
  * removed is retired in the mirror, never deleted.
  */
-export const CATALOGUE_VERSION = 1;
+export const CATALOGUE_VERSION = 2;
 
 export const PERMISSIONS = {
   'account.self.manage': {
@@ -230,6 +230,11 @@ export const PERMISSIONS = {
   'privacy.principal.register': {
     sensitivity: 'standard',
     description: 'Register a person the identity service announced (system only)',
+    machineOnly: true,
+  },
+  'privacy.artisan.apply': {
+    sensitivity: 'standard',
+    description: 'Apply Privacy Vault events to artisan records (system only)',
     machineOnly: true,
   },
   'audit.disposal.request': {

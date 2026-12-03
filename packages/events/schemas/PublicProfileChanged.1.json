@@ -1,0 +1,16 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+    "public_display_name": {
+      "type": ["string", "null"]
+    },
+    "public_village": {
+      "type": ["string", "null"]
+    },
+    "public_story": {
+      "type": ["string", "null"]
+    }
+  },
+  "required": ["public_display_name", "public_village", "public_story"]
+}

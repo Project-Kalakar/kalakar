@@ -46,4 +46,16 @@ export const AUDIT_ACTIONS: readonly AuditAction[] = [
     changeKind: 'update',
     description: 'Record an artisan craft or move the primary designation',
   },
+  {
+    ...ARTISAN_AUDIT,
+    action: 'agreement_signed',
+    changeKind: 'update',
+    description: 'Record the executed version of an artisan agreement',
+  },
+  {
+    ...ARTISAN_AUDIT,
+    action: 'consent_projected',
+    changeKind: 'update',
+    description: "Apply the Privacy Vault's consent decision to the artisan profile",
+  },
 ];

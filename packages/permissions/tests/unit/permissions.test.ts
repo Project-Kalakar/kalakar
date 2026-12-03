@@ -59,6 +59,7 @@ describe('the catalogue', () => {
       'audit.anchor.write',
       'audit.day.seal',
       'audit.disposal.execute',
+      'privacy.artisan.apply',
       'privacy.principal.register',
     ]);
     expect(new Set(machine.map(({ sensitivity }) => sensitivity))).toEqual(new Set(['standard']));
@@ -98,7 +99,7 @@ describe('the catalogue', () => {
     ['support', 'ticket.handle conversation.read grievance.handle sla.approve article.publish'],
     [
       'privacy',
-      'token.detokenize export.run erasure.execute consent.view retention.edit rights.lodge erasure.approve budget.raise notice.publish principal.register',
+      'token.detokenize export.run erasure.execute consent.view retention.edit rights.lodge erasure.approve budget.raise notice.publish principal.register artisan.apply',
     ],
     ['audit', 'disposal.request disposal.approve disposal.execute day.seal anchor.write'],
     ['engine', 'rule_version.approve exception.resolve production_run.decide'],

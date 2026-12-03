@@ -1,5 +1,5 @@
 import type { Caller } from '@kalakar/permissions';
-import type { Personal } from '@kalakar/privacy';
+import type { ConsentInput, ConsentState, Personal } from '@kalakar/privacy';
 import { contract } from './registry.js';
 
 export interface Cluster {
@@ -37,6 +37,45 @@ export interface ArtisanContract {
   ) => Promise<void>;
   readonly listCrafts: (caller: Caller, artisan: string) => Promise<readonly ArtisanCraft[]>;
   readonly setCraft: (caller: Caller, input: SetArtisanCraft) => Promise<ArtisanCraft>;
+  readonly signAgreement: (caller: Caller, input: SignedAgreement) => Promise<Agreement>;
+  readonly listAgreements: (caller: Caller, artisan: string) => Promise<readonly Agreement[]>;
+  readonly recordConsent: (
+    caller: Caller,
+    input: Omit<ConsentInput, 'subject' | 'purpose'> & {
+      readonly artisan: string;
+      readonly purpose: ArtisanConsentPurpose;
+    },
+  ) => Promise<ConsentState>;
+  readonly listConsentReferences: (
+    caller: Caller,
+    artisan: string,
+  ) => Promise<readonly ArtisanConsentReference[]>;
+}
+
+export const ARTISAN_CONSENT_PURPOSES = ['platform_display', 'press', 'likeness'] as const;
+export type ArtisanConsentPurpose = (typeof ARTISAN_CONSENT_PURPOSES)[number];
+
+export interface ArtisanConsentReference extends ConsentState {
+  readonly purpose: ArtisanConsentPurpose;
+  readonly decidedAt: Date;
+}
+
+export interface SignedAgreement {
+  readonly artisan: string;
+  readonly agreementId: string;
+  readonly templateVersion: string;
+  readonly locale: 'hi-IN' | 'en-IN' | 'bn-IN' | 'ta-IN';
+  readonly documentHash: string;
+  readonly documentRef: string;
+  readonly signedForm: 'paper' | 'digital';
+  readonly explainedVerbally: boolean;
+  readonly copiesLeftWithArtisan: number;
+  readonly signedAt: Date;
+}
+
+export interface Agreement extends Omit<SignedAgreement, 'documentRef'> {
+  readonly version: number;
+  readonly status: 'active' | 'superseded' | 'terminated';
 }
 
 export interface ArtisanCraft {

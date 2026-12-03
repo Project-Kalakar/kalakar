@@ -22,6 +22,13 @@ export const SYSTEM_PRINCIPALS = {
     description: "Clears an erased person's account when the vault announces the erasure",
     permissions: ['account.erasure.apply'],
   },
+  'system:artisan.privacy_projection': {
+    userId: '019aa000-0000-7000-8000-000000000003',
+    roleId: '019aa000-0000-7000-8000-000000000103',
+    roleName: 'SYS_ARTISAN_PRIVACY',
+    description: 'Projects vault decisions onto artisan records',
+    permissions: ['privacy.artisan.apply'],
+  },
 } as const satisfies Readonly<
   Record<
     `system:${string}.${string}`,

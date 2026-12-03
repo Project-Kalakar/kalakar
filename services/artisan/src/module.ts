@@ -1,13 +1,16 @@
-import { ACCESS, ARTISAN_DESK, VAULT, type KalakarModule } from '@kalakar/contracts';
+import { ACCESS, ARTISAN_DESK, PRIVACY_DESK, VAULT, type KalakarModule } from '@kalakar/contracts';
 import { createPool, databaseSettings } from '@kalakar/db';
 import { authorise } from '@kalakar/permissions';
 import { postgresSource } from '@kalakar/outbox';
 import { vaultClient } from '@kalakar/privacy';
+import { agreements } from './application/agreements.js';
 import { listClusters } from './application/clusters.js';
+import { consents } from './application/consents.js';
 import { artisanCrafts } from './application/crafts.js';
 import { DATABASE, FORM, SERVICE } from './application/deps.js';
 import { fieldOnboarding } from './application/onboarding.js';
 import { AUDIT_ACTIONS } from './events/audit-actions.js';
+import { consentProjection } from './events/privacy.js';
 import { seedClusters } from './infrastructure/seed.js';
 
 /** SVC-02, Artisan (DM-05). */
@@ -22,6 +25,8 @@ export const ARTISAN: KalakarModule = {
     provide(ARTISAN_DESK, {
       ...fieldOnboarding(deps),
       ...artisanCrafts(deps),
+      ...agreements(deps),
+      ...consents(deps, () => contracts.resolve(PRIVACY_DESK)),
       async listClusters(caller) {
         await authorise(contracts.resolve(ACCESS), { caller, permission: 'artisan.view' });
         return listClusters(pool);
@@ -29,6 +34,7 @@ export const ARTISAN: KalakarModule = {
     });
     return Promise.resolve({
       outboxes: [postgresSource({ service: 'artisan', pool, form: FORM })],
+      consumers: [consentProjection(pool)],
       health: [
         {
           name: 'artisan',

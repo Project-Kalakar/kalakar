@@ -16,3 +16,26 @@ export const ArtisanVerified = defineEvent({
     primary_craft: z.string().regex(/^craft_[0-7][0-9A-HJKMNP-TV-Z]{25}$/),
   },
 });
+
+export const AgreementSigned = defineEvent({
+  topic: ARTISAN_TOPIC,
+  eventType: 'AgreementSigned',
+  eventVersion: 1,
+  aggregateType: 'artisan',
+  payload: {
+    agreement_version: z.int().positive(),
+    document_hash: z.string().regex(/^[0-9a-f]{64}$/),
+  },
+});
+
+export const PublicProfileChanged = defineEvent({
+  topic: ARTISAN_TOPIC,
+  eventType: 'PublicProfileChanged',
+  eventVersion: 1,
+  aggregateType: 'artisan',
+  payload: {
+    public_display_name: z.string().nullable(),
+    public_village: z.string().nullable(),
+    public_story: z.string().nullable(),
+  },
+});

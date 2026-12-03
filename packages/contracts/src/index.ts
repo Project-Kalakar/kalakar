@@ -2,13 +2,18 @@
 // contract here when it is built.
 export { runAlone } from './alone.js';
 export {
+  ARTISAN_CONSENT_PURPOSES,
   ARTISAN_DESK,
+  type Agreement,
   type Applicant,
   type ArtisanContract,
+  type ArtisanConsentPurpose,
+  type ArtisanConsentReference,
   type ArtisanCraft,
   type Cluster,
   type FieldApplicant,
   type SetArtisanCraft,
+  type SignedAgreement,
 } from './artisan.js';
 export {
   AUDIT_TRAIL,
