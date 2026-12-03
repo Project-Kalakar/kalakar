@@ -1,0 +1,28 @@
+// DM-00 §15, §16 and DM-18 §13: the envelope, the catalogue, a schema per event, and the
+// additive-only rule. A service adds its own events here when it is built.
+export { ALL_EVENTS } from './all.js';
+export { AuditRecorded } from './audit-recorded.js';
+export { CATALOGUE, TOPICS, isTopic, keyPrefixes, type Topic } from './catalogue.js';
+export { incompatibilities } from './compatibility.js';
+export {
+  EventRegistry,
+  defineEvent,
+  type AnyEventDefinition,
+  type EventDefinition,
+  type EventSpec,
+} from './define.js';
+export {
+  ENVELOPE_SCHEMA_VERSION,
+  FIELD_OBSERVED,
+  actorSchema,
+  buildEnvelope,
+  checkAgainstCatalogue,
+  eventRef,
+  parseEnvelope,
+  rfc3339,
+  type Envelope,
+  type EnvelopeDraft,
+  type EnvelopeInput,
+  type EventContext,
+} from './envelope.js';
+export { EventError, type EventErrorCode } from './errors.js';

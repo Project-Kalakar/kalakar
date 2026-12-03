@@ -1,0 +1,130 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+    "service_id": {
+      "type": "string",
+      "pattern": "^(SVC|ENG)-[0-9]{2}$"
+    },
+    "entity_type": {
+      "type": "string",
+      "pattern": "^[a-z][a-z_]*$"
+    },
+    "entity_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "action": {
+      "type": "string",
+      "pattern": "^[a-z][a-z_]*$"
+    },
+    "change_kind": {
+      "type": "string",
+      "enum": ["create", "update", "delete", "command"]
+    },
+    "permission_used": {
+      "type": "string",
+      "pattern": "^[a-z_]+(\\.[a-z_]+)+$"
+    },
+    "granted_via": {
+      "type": "string",
+      "enum": ["role", "direct_grant"]
+    },
+    "role_id": {
+      "type": ["string", "null"]
+    },
+    "session_id": {
+      "type": ["string", "null"]
+    },
+    "elevation": {
+      "type": "string",
+      "enum": ["none", "step_up", "dual_control", "break_glass"]
+    },
+    "elevation_id": {
+      "type": ["string", "null"]
+    },
+    "approved_by": {
+      "anyOf": [
+        {
+          "type": "string",
+          "pattern": "^user_[0-7][0-9A-HJKMNP-TV-Z]{25}$"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "ip_token": {
+      "anyOf": [
+        {
+          "type": "string",
+          "pattern": "^tok_[0-9A-HJKMNP-TV-Z]{26}$"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "user_agent_token": {
+      "anyOf": [
+        {
+          "type": "string",
+          "pattern": "^tok_[0-9A-HJKMNP-TV-Z]{26}$"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "before": {
+      "anyOf": [
+        {
+          "type": "object",
+          "propertyNames": {
+            "type": "string"
+          },
+          "additionalProperties": {
+            "type": ["string", "null"]
+          }
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "after": {
+      "anyOf": [
+        {
+          "type": "object",
+          "propertyNames": {
+            "type": "string"
+          },
+          "additionalProperties": {
+            "type": ["string", "null"]
+          }
+        },
+        {
+          "type": "null"
+        }
+      ]
+    }
+  },
+  "required": [
+    "service_id",
+    "entity_type",
+    "entity_id",
+    "action",
+    "change_kind",
+    "permission_used",
+    "granted_via",
+    "role_id",
+    "session_id",
+    "elevation",
+    "elevation_id",
+    "approved_by",
+    "ip_token",
+    "user_agent_token",
+    "before",
+    "after"
+  ]
+}
