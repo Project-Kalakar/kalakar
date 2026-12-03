@@ -99,11 +99,12 @@ Before the session ends, always do both of these:
 
 ## Current state
 
-_Updated: 4 Dec 2026, end of session 7 (Codex)._
+_Updated 4 Dec 2026 at the end of session 8 (Codex)._
 
-- **Stage:** 1 (Supply and showroom), 27 of 73 tasks. Done in session 5: 1.02, 1.03,
+- **Stage:** 1 (Supply and showroom), 28 of 73 tasks. Done in session 5: 1.02, 1.03,
   1.06–1.08, 1.11, 1.13–1.16, 1.18, 1.19, 1.59. Done in session 6: 1.01, 1.04, 1.09,
-  1.20–1.23. Done in session 7: 1.24–1.30. Stage 0 is at 69 of 71. Its 0.10 and 0.21 wait for Atlas (R-0002).
+  1.20–1.23. Done in session 7: 1.24–1.30. Done in session 8: 1.31. Stage 0 is at
+  69 of 71. Its 0.10 and 0.21 wait for Atlas (R-0002).
 - **Built but not ticked:** 1.05 (AWS KMS code still needs a real AWS test, decision 0019),
   1.10 (`OrderClosed`, stage 3), 1.17 (Identity records `ArtisanVerified` delivery, and role assignment waits for R-0015). **Waiting:** 1.12
   (the founder's Google OAuth client and buyer-session decision).
@@ -111,8 +112,8 @@ _Updated: 4 Dec 2026, end of session 7 (Codex)._
   pushes after the checks (decision 0012).
 - **Built:** shared packages for IDs, money, contracts, events, database access, outbox, rules,
   audit, flags, testing, privacy, permissions, and UI. Services: gateway, privacy-vault
-  (SVC-20), identity (SVC-01), audit (SVC-18), artisan (SVC-02), and bff-admin. The seed host loads the modules
-  and keeps the `--seed` and `--first-admin` commands.
+  (SVC-20), identity (SVC-01), audit (SVC-18), artisan (SVC-02), media (SVC-07), and
+  bff-admin. The seed host loads the modules and keeps the `--seed` and `--first-admin` commands.
 - **Admin console:** `apps/web-admin` has staff sign-in, authenticator enrolment and step-up,
   the staff and role screens, the second-person approvals inbox, the audit trail and the
   rights-request form. Decisions 0025 and 0026 cover session cookies and manual invitation
@@ -121,16 +122,21 @@ _Updated: 4 Dec 2026, end of session 7 (Codex)._
   signed agreements, Vault consent and erasure consumers, immutable payout rates, and
   status and consented-profile events. The self-registration switch is read live. Stage 1
   uses the field path. Deployment supplies the approved cluster reference data.
+- **Media:** the admin API opens and confirms signed image uploads to a private quarantine
+  bucket. The session pins the approved `media.intake` version, size and expiry. Decision
+  0031 records the approved v1 settings. A staff requester and a different approver
+  must authorise a rule before Media publishes it. Deployment still needs the Media Atlas app role (R-0002)
+  and its own private, unversioned, non-replicated S3 bucket.
 - **Versions:** Node 26.13.1, pnpm 12.23.0 (project only), TypeScript 6.0.3, ESLint 10.15.0,
   Jest 30.5.2, ts-jest 29.4.15, NestJS 12.6.3, pg 8.23.1, mongodb 7.9.1, zod 4.6.7,
   jose 6.2.19, AWS SDK 3.1183.0, and testcontainers 12.2.2. PostgreSQL stays 16.16. MongoDB
   is 8.0 on Atlas and 8.0.38 in test containers. React 19.3.1, Vite 8.4.1, Tailwind 4.3.5,
   and Playwright 1.65.2 are pinned for the console.
-- **Tests:** 725 unit, 295 integration, one Chromium journey. DM-05 passed 84 of 84 on both clocks. The seed host's
-  `hosts/seed/tests/integration/access.test.ts` and `admin.test.ts` exercise the real schemas.
-  OpenAPI and AsyncAPI are generated and compared in CI.
-- **CI on GitHub:** run 41 passed on `1dd8cfb` (Artisan 1.24–1.30, contract check and Chromium journey). The last recorded `data-models` run remains run 6
-  (`c49b507`, all 20 suites on both clocks). Its weekly schedule is decision 0015.
+- **Tests:** 727 unit, 296 integration, and one Chromium journey. DM-15 passed 304 of 304 on
+  both clocks. The seed-host integration test covers Identity approval, the DM-15 schema,
+  presigned PUTs to MinIO, and receipt in Audit. CI compares the generated OpenAPI and AsyncAPI.
+- **CI on GitHub:** run 43 passed on `4b9deb2` for 1.31. The last recorded `data-models` run
+  remains run 6 (`c49b507`, all 20 suites on both clocks). Its weekly schedule is decision 0015.
 - **Laptop:** Docker and temporary files are on D:, with Chromium under `D:\Kalakar-temp`.
   The Compose development services are stopped. Console tests used disposable containers and synthetic accounts.
 - **Roles (decision 0021):** Swayam SUPER_ADMIN, the other founder FOUNDER, each approves the
@@ -139,8 +145,8 @@ _Updated: 4 Dec 2026, end of session 7 (Codex)._
 - **Pending data-model work:** R-0001–R-0004 and R-0006–R-0015. R-0009 is needed before
   stage 2 messages, R-0010 before marketing consent, and R-0006 for video. DM-18's next
   revision must carry its T15 fix (0020).
-- **Next:** Media, tasks 1.31 onward. Both founders need to agree `media.intake` v1 before
-  building uploads. The verified artisan account link follows R-0015.
+- **Next:** 1.32 Media intake checks and sanitisation under the pinned rule. Staff review,
+  likeness consent and asset events follow in 1.33–1.35. The artisan account link follows R-0015.
 
 ## Open questions for the founder
 
@@ -194,9 +200,14 @@ _Updated: 4 Dec 2026, end of session 7 (Codex)._
 | 0028 | 4 Dec 2026 | SVC-02 may request a phone search code to find duplicate applications | `docs/decisions/0028-artisan-phone-search-code.md` |
 | 0029 | 4 Dec 2026 | A payout decrease has its own two-person permission | `docs/decisions/0029-payout-decrease-approval.md` |
 | 0030 | 4 Dec 2026 | Both founders and explicitly granted roles can change artisan status after step-up | `docs/decisions/0030-artisan-status-permission.md` |
+| 0031 | 4 Dec 2026 | Both founders approved the image upload, resolution and variant settings for `media.intake` v1 | `docs/decisions/0031-media-intake-v1.md` |
 
 ## Lessons and gotchas
 
+- **Media quarantine:** the direct PUT signs content length, content type and the condition
+  that its key is absent. Media confirms receipt by reading storage metadata. In 1.32, account
+  for the signed URL's remaining lifetime when removing the raw object because deletion
+  makes its key available again.
 - **Field intake:** the offline submission ID reserves the Vault subject. The same ID on retry
   reuses the Vault tokens. Price a payout decrease against the latest rate version and request
   approval for those exact terms. If a concurrent change invalidates the terms after Identity
@@ -361,6 +372,19 @@ _Updated: 4 Dec 2026, end of session 7 (Codex)._
 - **Next:** the first thing the next session should do.
 - **Log:** `docs/build-log/YYYY-MM-DD.md`
 -->
+
+### 2026-12-04 · Stage 1 · Media upload sessions built by Codex
+
+- **Done:** 1.31. The admin API issues signed image upload URLs, verifies receipt from
+  quarantine, and expires unused sessions. Stage 1 reached 28 of 73 tasks.
+- **Tests:** 727 unit, 296 integration, one Chromium journey, and DM-15 304 of 304 on both
+  clocks. GitHub CI run 43 passed on `4b9deb2`, including the post-build contract check.
+- **Decisions:** 0031 records both founders' approval of `media.intake` v1.
+- **Requests:** R-0002 remains open for Atlas. R-0006 remains open for video.
+- **Problems:** The application typecheck included the copied MongoDB shell migration.
+  Media now uses the shared Node TypeScript config, and every manifest checksum matched.
+- **Next:** 1.32 intake checks and sanitisation.
+- **Log:** `docs/build-log/2026-12-04.md` (session 8)
 
 ### 2026-12-04 · Stage 1 · Artisan service built by Codex
 

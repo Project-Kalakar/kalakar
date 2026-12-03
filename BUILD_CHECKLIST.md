@@ -13,13 +13,13 @@ Every development task in the Seed Build Plan v2 (Part B), stage by stage.
 | Stage | Tasks | Done |
 |---|---:|---:|
 | 0 · Skeleton | 71 | 69 |
-| 1 · Supply and showroom | 73 | 27 |
+| 1 · Supply and showroom | 73 | 28 |
 | 2 · Fulfilment spine | 50 | 0 |
 | 3 · Consumer checkout | 33 | 0 |
 | 4 · Hardening and launch | 20 | 0 |
 | 5 · Corporate desk | 20 | 0 |
 | After launch | 11 | 0 |
-| **Stages 0–5** | **267** | **96** |
+| **Stages 0–5** | **267** | **97** |
 
 _Claude updates the Done column at the end of each session._
 
@@ -184,7 +184,7 @@ The stage is finished when all of these pass.
 
 ### Media · DM-15
 
-- [ ] 1.31 · Upload sessions to S3 with presigned URLs — *waits for: media.intake v1*
+- [x] 1.31 · Upload sessions to S3 with presigned URLs
 - [ ] 1.32 · Intake checks from the `media.intake` rule
 - [ ] 1.33 · Staff review and approval
 - [ ] 1.34 · Likeness consent for any person shown
