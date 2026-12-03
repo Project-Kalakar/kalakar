@@ -1,5 +1,11 @@
 import type { AccessTokenVerifier, StaffContract } from '@kalakar/contracts';
-import { authorise, guarded, isPermission, type AccessContract } from '@kalakar/permissions';
+import {
+  authorise,
+  guarded,
+  isPermission,
+  permissionSpec,
+  type AccessContract,
+} from '@kalakar/permissions';
 import {
   acceptInvitation,
   actorId,
@@ -33,14 +39,15 @@ export function staffContract(deps: IdentityDeps): StaffContract {
       if (session === 'over' || session === 'not_active' || session.accountKind !== 'staff') {
         throw new IdentityError('AUTH.SESSION_OVER');
       }
-      const held = await permissionsOf(deps, session.userId);
+      const held = [...(await permissionsOf(deps, session.userId))].filter(isPermission);
       const elevated = session.elevatedUntil;
       return {
         userRef: session.actor,
         isSynthetic: session.isSynthetic,
         elevatedUntil: elevated !== null && elevated > nowOf(deps) ? elevated : null,
         sessionExpiresAt: session.expiresAt,
-        permissions: [...held].filter(isPermission).sort(),
+        permissions: held.sort(),
+        mayApprove: held.some((key) => permissionSpec(key).sensitivity === 'dual_control'),
       };
     },
     invite: guarded(access, 'system.user.invite', (authority, input) =>

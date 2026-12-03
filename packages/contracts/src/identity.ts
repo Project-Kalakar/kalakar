@@ -64,6 +64,8 @@ export interface ConsoleSession {
   readonly elevatedUntil: Date | null;
   readonly sessionExpiresAt: Date;
   readonly permissions: readonly Permission[];
+  /** Holds a two-person permission, so requests may wait for their decision. */
+  readonly mayApprove: boolean;
 }
 
 export interface OwnApprovalRequest extends ApprovalRequest {

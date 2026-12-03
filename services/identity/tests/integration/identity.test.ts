@@ -1374,6 +1374,29 @@ describe('a second person', () => {
   });
 });
 
+describe('the console session', () => {
+  it('says who may decide two-person requests, whichever permission makes them one', async () => {
+    const plain = await join('ADMIN', await enter(boss));
+    const founder = await join('FOUNDER', await enter(boss));
+    const mayApprove = async (person: Person) =>
+      (await staff.consoleSession(await enter(person))).mayApprove;
+    expect(await mayApprove(boss)).toBe(true);
+    expect(await mayApprove(founder)).toBe(true);
+    expect(await mayApprove(plain)).toBe(false);
+    const adminId = seededRole('ADMIN').roleId;
+    await sql(
+      `INSERT INTO app.role_permission (role_id, permission_key, sensitivity, granted_at)
+       VALUES ($1, 'media.intake.approve', 'dual_control', now())`,
+      [adminId],
+    );
+    expect(await mayApprove(plain)).toBe(true);
+    await sql(
+      `DELETE FROM app.role_permission WHERE role_id = $1 AND permission_key = 'media.intake.approve'`,
+      [adminId],
+    );
+  });
+});
+
 describe('suspending', () => {
   it('stops access at the next call, and reinstating restores the account, not the session', async () => {
     const person = await join('ADMIN', await enter(boss));

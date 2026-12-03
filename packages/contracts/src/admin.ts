@@ -164,6 +164,7 @@ export const adminOperations = {
       elevatedUntil: instant.nullable(),
       sessionExpiresAt: instant,
       permissions: z.array(permission),
+      mayApprove: z.boolean(),
     }),
   ),
   signIn: operation('POST', '/auth/sign-in', z.strictObject({ email, password, code }), empty, {

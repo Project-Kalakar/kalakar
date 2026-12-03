@@ -158,7 +158,7 @@ function Console({
     {
       key: 'approvals',
       label: 'Approvals',
-      allowed: session.permissions.includes('system.super_admin.grant'),
+      allowed: session.mayApprove,
       content: <ApprovalsScreen session={session} stepUp={stepUp} />,
     },
     {

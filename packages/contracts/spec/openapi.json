@@ -148,6 +148,9 @@
                         "type": "string",
                         "pattern": "^[a-z][a-z0-9_.]+$"
                       }
+                    },
+                    "mayApprove": {
+                      "type": "boolean"
                     }
                   },
                   "required": [
@@ -155,7 +158,8 @@
                     "isSynthetic",
                     "elevatedUntil",
                     "sessionExpiresAt",
-                    "permissions"
+                    "permissions",
+                    "mayApprove"
                   ],
                   "additionalProperties": false
                 }
