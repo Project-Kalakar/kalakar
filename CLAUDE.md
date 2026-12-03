@@ -298,7 +298,7 @@ _Updated: 3 Dec 2026, end of session 5._
 - **`data-models` can fail on an Ubuntu mirror** while building a test image, before any suite: read the
   step that failed before reading anything into it.
 - **Python scripts here:** `export PYTHONUTF8=1` and always pass `encoding='utf-8'`.
-- **The checklist page** (version 4, 3 Dec 2026): its tool is now `mcp__claude-artifacts__*`
+- **The checklist page** (version 5, 3 Dec 2026): its tool is now `mcp__claude-artifacts__*`
   (`db_list`, `db_write`, `read_artifact`, `edit_version`), slug
   `dbbf7150-7483-421c-bb9c-f497cdc88487`. For a small change use `edit_version` on the live version;
   no local copy is needed. Ticks are documents in collection `ticks`, id = task ID,
