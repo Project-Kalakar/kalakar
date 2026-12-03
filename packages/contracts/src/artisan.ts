@@ -18,6 +18,8 @@ export interface Cluster {
 
 export interface ArtisanContract {
   readonly listClusters: (caller: Caller) => Promise<readonly Cluster[]>;
+  /** F-05 reads this before accepting a submission. F-04 does not depend on it. */
+  readonly selfRegistrationOpen: () => Promise<boolean>;
   readonly captureFieldApplicant: (caller: Caller, input: FieldApplicant) => Promise<Applicant>;
   readonly listApplicants: (caller: Caller, clusterId: string) => Promise<readonly Applicant[]>;
   readonly recordVisit: (

@@ -36,6 +36,12 @@ export const ARTISAN: KalakarModule = {
       ...agreements(deps),
       ...consents(deps, () => contracts.resolve(PRIVACY_DESK)),
       ...payoutRates(deps, () => contracts.resolve(STAFF)),
+      async selfRegistrationOpen() {
+        const { rows } = await pool.query<{ engaged: boolean }>(
+          "SELECT app.switch_engaged('artisan_self_registration') AS engaged",
+        );
+        return rows[0]?.engaged === false;
+      },
       async listClusters(caller) {
         await authorise(contracts.resolve(ACCESS), { caller, permission: 'artisan.view' });
         return listClusters(pool);

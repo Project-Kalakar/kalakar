@@ -435,6 +435,25 @@ describe('field onboarding', () => {
     expect(rows?.[1]?.['prev_row_hash']).toEqual(rows?.[0]?.['row_hash']);
     expect(rows?.[2]?.['prev_row_hash']).toEqual(rows?.[1]?.['row_hash']);
   });
+
+  it('reads the self-registration switch live and keeps field intake available', async () => {
+    const desk = contracts.resolve(ARTISAN_DESK);
+    await expect(desk.selfRegistrationOpen()).resolves.toBe(true);
+    await database?.asSuperuser(
+      DATABASE,
+      `UPDATE app.kill_switch SET is_engaged = true, engaged_reason = 'Synthetic incident',
+         changed_by = $1, changed_at = clock_timestamp() WHERE switch_key = 'artisan_self_registration'`,
+      [caller.actor],
+    );
+    await expect(desk.selfRegistrationOpen()).resolves.toBe(false);
+    const field = await application('+919876500007');
+    expect(await desk.captureFieldApplicant(caller, field)).toMatchObject({ state: 'received' });
+    await database?.asSuperuser(
+      DATABASE,
+      "DELETE FROM app.kill_switch WHERE switch_key = 'artisan_self_registration'",
+    );
+    await expect(desk.selfRegistrationOpen()).resolves.toBe(false);
+  });
 });
 
 const seed = (items: readonly unknown[]) =>
