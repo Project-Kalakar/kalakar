@@ -24,4 +24,7 @@ and the emails of one's own pending invitations.
 - A DM-01 grant is per service and class, not per kind of person, so the vault would also let SVC-01 read
   a buyer's or an artisan's name or email of that class. SVC-01's code reads only `user_kind = 'staff'`
   rows and the caller's own pending invitations, and a test holds each.
+- Until now a test held that SVC-01 reads nothing back. It now lists every grant that may read, so that
+  the next one is seen. DM-01 §01 keeps sign-in and personal data apart; this decision narrows that gap
+  for these two classes, and a stolen SVC-01 could use it only through a person's step-up.
 - The value is held in the page while it is shown, and nowhere else.

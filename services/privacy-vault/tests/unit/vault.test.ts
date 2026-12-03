@@ -282,10 +282,20 @@ describe('what is seeded', () => {
     expect(rowsOf('service_token_grant').some((row) => row[2] === 'pseudonymous')).toBe(false);
   });
 
-  it('lets SVC-01 read nothing back', () => {
-    const own = rowsOf('service_token_grant').filter((row) => row[0] === 'SVC-01');
-    expect(own.length).toBeGreaterThan(0);
-    expect(own.every((row) => row[4] === false)).toBe(true);
+  it('lets a service read back only what a document or a decision says it may', () => {
+    const readable = rowsOf('service_token_grant')
+      .filter((row) => row[4] === true)
+      .map(([service, tokenClass, clock]) => [service, tokenClass, clock].join(' '));
+    expect(readable.sort()).toEqual([
+      'SVC-01 email identity', // decision 0032
+      'SVC-01 full_name identity', // decision 0032
+      'SVC-12 postal_address operational',
+      'SVC-13 bank_account financial',
+      'SVC-15 email identity',
+      'SVC-15 phone identity',
+      'SVC-17 full_name operational',
+      'SVC-17 message_body operational',
+    ]);
   });
 });
 
