@@ -1,3 +1,4 @@
+import { isIP } from 'node:net';
 import type { DatabaseConfig } from '@kalakar/db';
 import type { S3ArchiveConfig } from '@kalakar/outbox';
 
@@ -32,7 +33,15 @@ export class ConfigError extends Error {
 type Env = Readonly<Record<string, string | undefined>>;
 
 export interface HostConfig {
-  readonly http: { readonly host: string; readonly port: number };
+  readonly http: {
+    readonly host: string;
+    readonly port: number;
+    /**
+     * Addresses and ranges of our own reverse proxies (plan §B13). Only what they say of where a
+     * request came from is believed; with none, the connection's own address is.
+     */
+    readonly trustedProxies?: readonly string[];
+  };
   readonly database: (name: string, role: 'app' | 'migrator') => DatabaseConfig;
   readonly archive: S3ArchiveConfig;
   /** Development only. */
@@ -54,12 +63,21 @@ export function readConfig(env: Env): HostConfig {
     if (!Number.isInteger(value) || value < 0 || value > 65_535) missing.push(`${name} (a port)`);
     return value;
   };
+  const proxies = env['HOST_HTTP_TRUSTED_PROXIES'] ?? '';
+  const trustedProxies = proxies === '' ? [] : proxies.split(',').map((part) => part.trim());
+  if (!trustedProxies.every(isAddressOrRange)) {
+    missing.push('HOST_HTTP_TRUSTED_PROXIES (addresses or ranges)');
+  }
   const pg = { host: env['KLK_PG_HOST'] ?? '127.0.0.1', port: port('KLK_PG_PORT', 5433) };
   const roles = DATABASES.flatMap((name) => [`${name}_app`, `${name}_migrator`]);
   const passwords = new Map(roles.map((role) => [role, required(passwordVariable(role))]));
   const endpoint = env['ARCHIVE_ENDPOINT'];
   const config: HostConfig = {
-    http: { host: env['HOST_HTTP_HOST'] ?? '127.0.0.1', port: port('HOST_HTTP_PORT', 3000) },
+    http: {
+      host: env['HOST_HTTP_HOST'] ?? '127.0.0.1',
+      port: port('HOST_HTTP_PORT', 3000),
+      trustedProxies,
+    },
     database(name, role) {
       const user = `${name}_${role}`;
       const password = passwords.get(user);
@@ -80,6 +98,15 @@ export function readConfig(env: Env): HostConfig {
   };
   if (missing.length > 0) throw new ConfigError(`missing settings: ${missing.join(', ')}`);
   return config;
+}
+
+function isAddressOrRange(text: string): boolean {
+  const [address = '', bits, ...rest] = text.split('/');
+  const family = isIP(address);
+  if (family === 0 || rest.length > 0) return false;
+  return (
+    bits === undefined || (/^[0-9]{1,3}$/.test(bits) && Number(bits) <= (family === 4 ? 32 : 128))
+  );
 }
 
 /** As `set-pg-passwords.sh` names them. */

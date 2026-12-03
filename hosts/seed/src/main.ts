@@ -4,7 +4,7 @@ import type { NestExpressApplication } from '@nestjs/platform-express';
 import { ConfigError, readConfig, type HostConfig } from './config.js';
 import { Host } from './host.js';
 import { firstAdmin } from '@kalakar/svc-identity';
-import { HttpModule } from './http.js';
+import { HttpModule, trustProxies } from './http.js';
 import { errorFields, writeLog } from './log.js';
 import { MODULES } from './modules.js';
 
@@ -60,9 +60,10 @@ async function serve(): Promise<void> {
   );
   app.useLogger(['error', 'warn']);
   app.disable('x-powered-by');
+  trustProxies(app, config.http.trustedProxies);
   await app.listen(config.http.port, config.http.host);
   host.run();
-  writeLog('info', 'host.listening', { ...config.http });
+  writeLog('info', 'host.listening', { host: config.http.host, port: config.http.port });
 
   let stopping = false;
   const stop = (signal: string): void => {

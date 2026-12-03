@@ -1,9 +1,14 @@
+import 'reflect-metadata';
 import { existsSync, readdirSync } from 'node:fs';
 import { describe, expect, it, jest } from '@jest/globals';
-import { contract, type KalakarModule, type RunningModule } from '@kalakar/contracts';
+import { contract, type Bff, type KalakarModule, type RunningModule } from '@kalakar/contracts';
 import { REPO_ROOT } from '@kalakar/testing';
+import { NestFactory } from '@nestjs/core';
+import type { NestExpressApplication } from '@nestjs/platform-express';
+import supertest from 'supertest';
 import { passwordVariable } from '../../src/config.js';
 import { checkHealth } from '../../src/health.js';
+import { HttpModule, trustProxies } from '../../src/http.js';
 import { describeHorizon, shortHorizons, upperBound } from '../../src/horizon.js';
 import { DATABASES, MODULES, readConfig } from '../../src/index.js';
 import {
@@ -320,17 +325,19 @@ describe('checkHealth', () => {
   });
 });
 
+const settings: Record<string, string> = {
+  ARCHIVE_BUCKET: 'b',
+  ARCHIVE_REGION: 'r',
+  ARCHIVE_ACCESS_KEY_ID: 'i',
+  ARCHIVE_SECRET_ACCESS_KEY: 's',
+};
+for (const database of DATABASES) {
+  settings[passwordVariable(`${database}_app`)] = 'synthetic';
+  settings[passwordVariable(`${database}_migrator`)] = 'synthetic';
+}
+
 describe('settings', () => {
-  const env: Record<string, string> = {
-    ARCHIVE_BUCKET: 'b',
-    ARCHIVE_REGION: 'r',
-    ARCHIVE_ACCESS_KEY_ID: 'i',
-    ARCHIVE_SECRET_ACCESS_KEY: 's',
-  };
-  for (const database of DATABASES) {
-    env[passwordVariable(`${database}_app`)] = 'synthetic';
-    env[passwordVariable(`${database}_migrator`)] = 'synthetic';
-  }
+  const env = settings;
 
   it('connect each role to its own database', () => {
     const config = readConfig(env);
@@ -353,6 +360,51 @@ describe('settings', () => {
 
   it('know the nineteen databases of plan §B4.7', () => {
     expect(DATABASES).toHaveLength(19);
+  });
+});
+
+describe('the address a request came from', () => {
+  // The smallest backend there can be: it answers where it was called from.
+  const whence: Bff = {
+    name: 'whence',
+    isPublic: () => true,
+    handle: ({ browser }) =>
+      Promise.resolve({ status: 200, body: { ip: browser?.ip?.reveal() ?? null } }),
+  };
+  const asked = async (proxies: string | undefined): Promise<unknown> => {
+    const { http } = readConfig({ ...settings, HOST_HTTP_TRUSTED_PROXIES: proxies });
+    const app = await NestFactory.create<NestExpressApplication>(
+      HttpModule.with({ gateway: { bffs: [whence] }, health: () => [] }),
+    );
+    app.useLogger(false);
+    trustProxies(app, http.trustedProxies);
+    await app.listen(0, '127.0.0.1');
+    try {
+      const { body } = (await supertest(app.getHttpServer())
+        .get('/api/whence/')
+        .set('x-forwarded-for', '198.51.100.7, 203.0.113.9')) as { body: { ip: unknown } };
+      return body.ip;
+    } finally {
+      await app.close();
+    }
+  };
+
+  it('is the connection’s own, whatever a caller claims', async () => {
+    expect(await asked(undefined)).toBe('127.0.0.1');
+    expect(await asked('10.0.0.0/8')).toBe('127.0.0.1');
+  });
+
+  it('is what our own proxy saw, and not what the caller told it', async () => {
+    expect(await asked('127.0.0.1')).toBe('203.0.113.9');
+    expect(await asked('127.0.0.0/8, 203.0.113.9')).toBe('198.51.100.7');
+  });
+
+  it('is never taken from a list that is not addresses', () => {
+    for (const wrong of ['true', '1', 'proxy.internal', '10.0.0.0/99', '127.0.0.1,']) {
+      expect(() => readConfig({ ...settings, HOST_HTTP_TRUSTED_PROXIES: wrong })).toThrow(
+        'HOST_HTTP_TRUSTED_PROXIES',
+      );
+    }
   });
 });
 

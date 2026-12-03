@@ -1,6 +1,7 @@
 import { Controller, Get, Inject, Module, Res, type DynamicModule } from '@nestjs/common';
 import type { HealthCheck } from '@kalakar/contracts';
 import { GatewayModule, type GatewayOptions } from '@kalakar/svc-gateway';
+import type { NestExpressApplication } from '@nestjs/platform-express';
 import type { Response } from 'express';
 import { checkHealth } from './health.js';
 
@@ -43,4 +44,9 @@ export class HttpModule {
       providers: [{ provide: HEALTH_CHECKS, useValue: options.health }],
     };
   }
+}
+
+/** Behind our own reverse proxy, the address in the sign-in log is the visitor's and not the proxy's. */
+export function trustProxies(app: NestExpressApplication, proxies: readonly string[] = []): void {
+  app.set('trust proxy', [...proxies]);
 }
