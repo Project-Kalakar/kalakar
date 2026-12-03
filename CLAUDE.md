@@ -22,12 +22,12 @@ founder is Swayam; the build follows a written plan on a fully specified data mo
   - `BUILD_CHECKLIST.md` in the repository root. Tick by changing `[ ]` to `[x]`.
   - https://claude.ai/artifact/U8rUmrDE5tV5NquhUE5qR8, a page with clickable boxes. Its ticks are
     saved in the page's database, collection `ticks`, one document per task ID; list it with the
-    ArtifactData tool.
+    artifacts tools (see Lessons).
   - The founder ticks tasks. At the end of each session: tell the founder which task IDs were
     finished, make the two lists match (a task ticked in either is ticked in both), and update the
     Done column of the Progress table in `BUILD_CHECKLIST.md`.
   - To add or change a task, change both: the Markdown file, and the page's `STAGES` list (read the
-    artifact with the Artifact tool's `action: "read"`, edit, republish to the same URL).
+    artifact, edit, republish to the same URL; see Lessons).
   - Never renumber a task: its ID is the key of its saved tick. A new task takes the next free
     number in its stage.
 
@@ -95,50 +95,47 @@ Before the session ends, always do both of these:
 
 ## Current state
 
-_Updated: 28 Nov 2026, end of session 3._
+_Updated: 3 Dec 2026, end of session 4._
 
-- **Stage:** 0 (Skeleton), in progress: 19 of 71 tasks done (0.01, 0.03–0.09, 0.11, 0.13–0.20,
-  0.26, 0.27). Written and run locally but not ticked: 0.21 (MongoDB half waits for R-0002),
-  0.22–0.25 and 0.28 (count only once GitHub runs them; 0.28 also waits for R-0005).
-- **Repository:** git, branch `main`, local commits only (`ec50007` … this session's records
-  commit); the founder adds the private GitHub remote and pushes (decision 0001). Every
-  data-model file copied (paths in `docs/data-model/MANIFEST.md`, destinations in decision
-  0010); `REQUESTS.md` has R-0001 to R-0005. `infra/scripts/`: `bootstrap-pg.sh`,
-  `bootstrap-mongo.sh`, `set-pg-passwords.sh`, `dev-db-bootstrap.sh`, `run-suites.sh`,
-  `build-test-images.sh`; `infra/tools/`: `check-manifest.mjs`, `read-suite-results.mjs`;
-  `infra/test-images/` (four images); `.github/workflows/ci.yml` and `data-models.yml`. No
-  service, engine, package or host code yet.
-- **Versions** (decisions 0003, 0009, 0011): Node 26.13.1, pnpm 12.23.0 (project only; the
-  laptop keeps Node 24, pnpm 10); TypeScript 6.0.3; ESLint 10.15.0; **PostgreSQL 16.16**
-  (19 waits for R-0003); MongoDB 8.0 on Atlas, 8.0.38 test containers (shells 4.4.30, 3.6.23).
-- **Checks passing locally:** `pnpm lint`, `format:check`, `typecheck`, `boundaries`,
-  `boundaries:selftest`, `manifest:check` (42 copies).
-- **CI:** both workflows written, `actionlint` clean, never run (no remote).
-- **Suites (local, 28 Nov 2026):** all 20 pass at their stated totals with the real clock
-  (DM-17 PostgreSQL count 230 = 202 + Merkle 28). With the clock one year ahead all pass
-  except **DM-18 T15 (487/488), a fixture dated 2026-12-01: from 1 Dec 2026 DM-18 fails on the
-  real clock too** (R-0005). On PostgreSQL 18/19 five checks fail (R-0003); on 17, DM-12 N04
-  (R-0004).
-- **Laptop:** dev server bootstrapped on 16.16 (19 databases, 38 login passwords in `.env`);
-  dev containers stopped (`pnpm dev:up` starts them). Test images built locally
-  (`kalakar-test/*`). C: is 95% full (16 GB free).
-- **Pending outside Claude Code:** DM-15 v1.2 (video); data-model revisions for R-0001 to
-  R-0005, **R-0005 urgent** (blocks stage 0's exit); the founder's push to GitHub.
-- **Next step:** after the push, check both workflows on GitHub and tick what passes. Then the
-  stage-0 packages, 0.48–0.57 (`ids`, `money` first; Jest, plan §B2). Skip 0.10 (Atlas
-  cluster) and 0.12 (no programs yet) until they can be done.
+- **Stage:** 0 (Skeleton): **62 of 71 tasks done**. Left: 0.10 and 0.21 (Atlas), 0.12 (containers
+  for the host and apps), 0.28, 0.46, 0.68, 0.70 (R-0005), 0.67 (see Open questions), 0.71 (the
+  demonstration).
+- **Repository:** private `Project-Kalakar/kalakar` on GitHub, branch `main`. Claude Code pushes to
+  `main` after each task (decision 0012), never force.
+- **Built:** `packages/` ids, money, events, db, mongo, outbox, rules, audit, flags, testing,
+  contracts; `services/gateway` (refuses every token until SVC-01 provides a verifier);
+  `hosts/seed` (loader, relay, archive, scheduler, health, month jobs, horizon alarm). No service
+  or engine module yet, so the host's `MODULES` list is empty. Data-model files, bootstraps and
+  suite runners as in session 3.
+- **Versions** (decisions 0003, 0009, 0011): Node 26.13.1, pnpm 12.23.0 (project only; the laptop
+  keeps Node 24, pnpm 10); TypeScript 6.0.3; ESLint 10.15.0; Jest 30.5.2 (ts-jest 29.4.15);
+  NestJS 12.6.3; pg 8.23.1; mongodb 7.9.1; zod 4.6.7; testcontainers 12.2.2; PostgreSQL 16.16;
+  MongoDB 8.0 on Atlas, 8.0.38 test containers.
+- **Tests:** 304 unit (`pnpm test`), 96 integration on real servers (`pnpm test:integration`, about
+  3 minutes). The exit test 0.69 is in `hosts/seed/tests/integration/host.test.ts`.
+- **CI on GitHub:** `ci` green (run 11, `47ed8ef`, 3.5 minutes: checks, build, unit and integration
+  tests). `data-models` **red on DM-18 only** (487/488, T15, both clocks: R-0005, decision 0013); the
+  other 19 suites pass at their totals on both clocks. It also runs weekly (decision 0015).
+- **Laptop:** Docker's disk is on D: (`D:\files\Docker files\DockerDesktopWSL`); C: 52 GB free, D:
+  26 GB. Temporary files go to `D:\Kalakar-temp`, never C:. Dev server bootstrapped on 16.16,
+  stopped (`pnpm dev:up`).
+- **Pending outside Claude Code:** the DM-18 revision (R-0005, founder arranging it now), then
+  R-0001, R-0003, R-0004 in a later one (decision 0013); R-0002 (Atlas); DM-15 v1.2 (video).
+- **Next step:** 0.12 (Dockerfile and compose service for the host), then the demonstration
+  (0.71). When the DM-18 revision lands: replace the copies, update `MANIFEST.md`, close R-0005,
+  and tick 0.28, 0.46, 0.68, 0.70 from GitHub. Then stage 1.
 
 ## Open questions for the founder
 
 | Raised | Question | Needed by |
 |---|---|---|
 | Plan | Hosting provider and region (founder: leave until stage 1) | Deploy (stage 1, task 1.65) |
-| 28 Nov 2026 | Founder: create the **private** GitHub repository, add the remote, push. CI counts as passing only once GitHub Actions has run it | Stage 0, tasks 0.02, 0.22–0.28, exit |
 | 28 Nov 2026 | Founder: create the Atlas cluster (Free or Flex, MongoDB 8.0, region) and give the connection details for `.env`; confirm multi-document transactions work on it | Stage 1, catalogue and media |
 | 28 Nov 2026 | Data-model session: an Atlas form of DM-10/15/16's user and role setup (Atlas refuses `createUser`/`createRole`); request R-0002 in `REQUESTS.md` | Stage 1, before any MongoDB schema goes on Atlas |
 | 28 Nov 2026 | Key management in development: the vault needs KMS, and AWS is connected only at deploy | Stage 1, privacy vault |
-| 28 Nov 2026 | **Urgent.** Arrange the DM-18 revision for R-0005 (T15's fixture dated 2026-12-01; DM-18 fails from 1 Dec 2026), and with it R-0003 (PostgreSQL 18+ naming), R-0004 (DM-12 sort), R-0001 (DM-09) | Stage 0 exit |
-| 28 Nov 2026 | Confirm the MongoDB "clock one year ahead" method: only the two legacy shells are shifted (mongod hangs under libfaketime; no MongoDB file reads the server clock) | Stage 0, task 0.28 |
+| 3 Dec 2026 | Does 0.67 ("every schema applies cleanly") cover DM-17's ClickHouse schema, which the plan runs only once analytics is built? Every PostgreSQL and MongoDB schema applies in CI | Stage 0 exit |
+| 3 Dec 2026 | Replace the root `README.md` (UTF-16, from the founder's first push) with a UTF-8 one? | Whenever |
+| 3 Dec 2026 | Seven databases have no month function, and five more have none for `processed_event` (decision 0016): data-model revision before Oct 2027 (plan §B9) | 1 Sept 2027 |
 
 ## Decisions made
 
@@ -147,7 +144,7 @@ _Updated: 28 Nov 2026, end of session 3._
 | — | 27 Nov 2026 | Code lives in `D:\Project Kalakar E-commerce` | Plan §B14, stage 0 |
 | — | 27 Nov 2026 | Video (artisans at work, pieces) is a launch feature; needs DM-15 v1.2 | Plan §A2 item 8, §B15 |
 | — | 27 Nov 2026 | The printed story card goes in every parcel | Plan stage 2, packing |
-| 0001 | 28 Nov 2026 | Founder manages GitHub (repo, remote, pushes); Claude commits locally after each task, never pushes; repo private | `docs/decisions/0001-github-and-commits.md` |
+| 0001 | 28 Nov 2026 | Founder manages GitHub (repo, remote, settings); repo private. **Pushing changed by 0012** | `docs/decisions/0001-github-and-commits.md` |
 | 0002 | 28 Nov 2026 | `kalakar-reference/` committed in full, business documents included | `docs/decisions/0002-reference-folder-committed.md` |
 | 0003 | 28 Nov 2026 | Latest stable versions, pinned: Node 26 LTS, PostgreSQL 19, pnpm 12, current npm packages (plan: Node 22, PostgreSQL 16). **PostgreSQL part replaced by 0011** | `docs/decisions/0003-latest-stable-versions.md` |
 | 0004 | 28 Nov 2026 | MongoDB on Atlas (8.0) for the app, no local MongoDB; the three suites run unchanged in throwaway 8.0 containers (4.4 shell applies schemas, 3.6 shell runs suites) | `docs/decisions/0004-mongodb-atlas-and-test-containers.md` |
@@ -158,6 +155,12 @@ _Updated: 28 Nov 2026, end of session 3._
 | 0009 | 28 Nov 2026 | TypeScript 6.0.3, not 7 (lint and test tools don't support 7 yet) | `docs/decisions/0009-typescript-6.md` |
 | 0010 | 28 Nov 2026 | DM-18 once in `engines/_dm-18/`; upgrade-only migrations not copied; switch primitive in `packages/flags/tests/integration/` | `docs/decisions/0010-data-model-file-destinations.md` |
 | 0011 | 28 Nov 2026 | PostgreSQL 16.16 now; 19 after a data-model revision (5 checks fail on 18+) | `docs/decisions/0011-postgresql-16-until-revision.md` |
+| 0012 | 3 Dec 2026 | Claude Code pushes to `main` after each finished task; never force-push | `docs/decisions/0012-push-to-main.md` |
+| 0013 | 3 Dec 2026 | DM-18 revised first (R-0005), R-0001/0003/0004 later; `data-models` stays red on DM-18 until then | `docs/decisions/0013-dm-18-revision-and-red-ci.md` |
+| 0014 | 3 Dec 2026 | MongoDB clock-ahead method accepted (only the shells are shifted) | `docs/decisions/0014-mongodb-clock-ahead-method.md` |
+| 0015 | 3 Dec 2026 | Weekly `data-models` run, Monday 02:00 India time | `docs/decisions/0015-weekly-data-models-run.md` |
+| 0016 | 3 Dec 2026 | The monthly partition job also calls the six engines' `app.add_month` | `docs/decisions/0016-engine-month-functions.md` |
+| 0017 | 3 Dec 2026 | D-47, the seed profile, recorded from the plan | `docs/decisions/0017-d-47-seed-profile.md` |
 
 ## Lessons and gotchas
 
@@ -227,19 +230,57 @@ _Updated: 28 Nov 2026, end of session 3._
   run it from Git Bash with `bash infra/scripts/...`.
 - psql's `\getenv` reads a secret from the environment into a variable, so it never appears
   on a command line (used by `set-pg-passwords.sh`).
-- **The checklist page's current source** (version 3, 28 Nov 2026, session 3) is
-  `C:\Users\swayam\AppData\Local\Temp\claude\e99b67d781302981\52dd5871-d436-43ed-9bae-16ee12000353\scratchpad\kalakar-checklist.html`.
-  A publish from a new session is refused once ("not viewed"); it hands back the live page.
-  If that matches the source, resend the same file twice more: the tool then accepts it.
-  Scratchpads can be cleared: if it is gone, download the live page (`Artifact` `read` with
-  `path: "index.html"`); the page source is everything from its `<title>` line to just before
-  the closing `</body></html>` the publisher adds. Always compare a saved copy with the live
-  page before republishing, then publish to the same URL. Ticks are documents in collection
-  `ticks`, id = task ID, `{ "done": true, "at": "<ISO time>" }`.
+- **Use D:, not C:** scratch work goes to `D:\Kalakar-temp` (set `TMPDIR`/`TEMP` there for big
+  installs). **Never prune Docker volumes or images:** most are the founder's other project, and
+  `kalakar_pgdata`/`kalakar_minio-data` count as "dangling" whenever the dev containers are down.
+- **A new package:** `pnpm exec node infra/tools/new-package.mjs [--integration] packages/<x> [deps]`.
+  Workspace imports resolve to source through the `kalakar-source` condition (tests, lint,
+  typecheck, boundaries); Node runs `dist/` after `pnpm build`. A new service or engine must also be
+  added to `hosts/seed/src/modules.ts` (a test checks it).
+- **Jest** needs `node --experimental-vm-modules` (in every package's scripts); its warning is
+  normal. ts-jest only strips types: run `pnpm typecheck`.
+- **pnpm 12 fails an install with an unapproved install script:** name it in `allowBuilds`
+  (`pnpm-workspace.yaml`), false unless it is really needed.
+- **Outbox forms:** vault, identity, ledger, payment and artisan have an earlier `outbox` and
+  `processed_event` (`failed`, no `event_version`, `source_topic`); use `formOf(database)`. Partition
+  names are `_2026m12` in vault, identity and artisan, `_2026_12` elsewhere: match constraints with
+  `refusedBy`.
+- **Month functions** can be run only as `_owner`: connect as `_migrator` and `SET LOCAL ROLE`.
+- **A rule "in force"** is non-draft within its range, so a superseded version still answers for a
+  past instant. `gst.hsn` is DM-04's `app.hsn_rate`.
+- **MongoDB's `errInfo` and duplicate-key messages quote the document:** never log them; use
+  `refusalOf`. An `_app` user cannot list clause names, so a service stores them.
+- **Published event schemas** (`packages/events/schemas/<Event>.<version>.json`) are never edited: a
+  change gets a new `event_version` and a new file.
+- **Editing files by script:** never `String.replace` with text holding `$'`, `$&` or `$1`; use
+  `split().join()`. A here-document in this Git Bash drops one of two backslashes, and very long commands
+  are refused: use the Write tool.
+- **GitHub results** can be read through the founder's Chrome when the extension is connected
+  (`gh` is not installed); link clicks on the runs list miss, so open the run's address.
+- **The checklist page** (version 4, 3 Dec 2026): its tool is now `mcp__claude-artifacts__*`
+  (`db_list`, `db_write`, `read_artifact`, `edit_version`), slug
+  `dbbf7150-7483-421c-bb9c-f497cdc88487`. For a small change use `edit_version` on the live version;
+  no local copy is needed. Ticks are documents in collection `ticks`, id = task ID,
+  `{ "done": true, "at": "<ISO time>" }`; list them first, in case the founder ticked some.
 
 ---
 
 ## Session history
+
+### 2026-12-03 · Stage 0 · GitHub connected, shared packages, gateway, seed host, exit test 0.69
+- **Done:** 0.02, 0.22–0.25, 0.29–0.45, 0.47 (ticked from GitHub runs); 0.48–0.57 (ten packages);
+  0.58–0.66 (seed host, gateway, month jobs, horizon alarm, D-47); 0.69 (exit test). 62 of 71.
+  Docker's disk moved from C: to D: by the founder, checked identical.
+- **Tests:** 304 unit, 96 integration; `ci` green on GitHub (run 11). `data-models`: 19 of 20 suites
+  at their totals on both clocks; DM-18 487/488 (T15, R-0005).
+- **Decisions:** 0012 push to main · 0013 DM-18 first, CI stays red · 0014 MongoDB clock method ·
+  0015 weekly run · 0016 engine month functions · 0017 D-47. Jest works, used as the plan says.
+  **Plan disagreements:** none new (0016 adds to §B9).
+- **Requests:** none new.
+- **Problems:** no remote at the start (added in the session); scripted edits with `$'` corrupted
+  files twice (restored); three wrong test expectations corrected from the schemas.
+- **Next:** 0.12, the demonstration (0.71), R-0005's revision; then stage 1.
+- **Log:** `docs/build-log/2026-12-03.md`
 
 <!-- Newest first. Copy this template for each session:
 

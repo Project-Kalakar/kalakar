@@ -12,14 +12,14 @@ Every development task in the Seed Build Plan v2 (Part B), stage by stage.
 
 | Stage | Tasks | Done |
 |---|---:|---:|
-| 0 · Skeleton | 71 | 41 |
+| 0 · Skeleton | 71 | 62 |
 | 1 · Supply and showroom | 72 | 0 |
 | 2 · Fulfilment spine | 49 | 0 |
 | 3 · Consumer checkout | 33 | 0 |
 | 4 · Hardening and launch | 20 | 0 |
 | 5 · Corporate desk | 20 | 0 |
 | After launch | 11 | 0 |
-| **Stages 0–5** | **265** | **41** |
+| **Stages 0–5** | **265** | **62** |
 
 _Claude updates the Done column at the end of each session._
 
@@ -64,7 +64,7 @@ _Claude updates the Done column at the end of each session._
 - [x] 0.22 · Lint and typecheck
 - [x] 0.23 · md5 check against `MANIFEST.md`
 - [x] 0.24 · Folder-boundary check
-- [ ] 0.25 · Unit tests
+- [x] 0.25 · Unit tests
 - [x] 0.26 · Test containers set up the way the suites expect (PostgreSQL on 5433, MongoDB on 27018)
 - [x] 0.27 · A result reader for each suite’s own output format
 - [ ] 0.28 · Every suite also run with the clock set one year ahead — *waits for: DM-18 revision (request R-0005)*
@@ -122,7 +122,7 @@ The stage is finished when all of these pass.
 
 - [ ] 0.67 · Every schema applies cleanly
 - [ ] 0.68 · Every suite passes in CI with its expected total
-- [ ] 0.69 · A test event goes outbox → relay → consumer, is archived, and a second delivery is refused
+- [x] 0.69 · A test event goes outbox → relay → consumer, is archived, and a second delivery is refused
 - [ ] 0.70 · Every suite also passes with the clock one year ahead
 - [ ] 0.71 · Demonstrated to you
 

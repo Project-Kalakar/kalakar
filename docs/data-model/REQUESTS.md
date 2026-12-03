@@ -236,4 +236,8 @@ of the series' suites for other literal dates near the present.
 **Meanwhile.** None possible: the file is never edited (rule 2). CI will report DM-18 as
 failing from 1 December 2026, naming this request.
 
-**Status:** open. **Urgent:** the founder decides whether to arrange the revision now.
+**Seen:** 3 December 2026, on the real clock: GitHub `data-models` runs 1 and 2, both clocks, and
+locally: DM-18 487/488, `FAIL T15 · refused by saga_step_end_after_start`.
+
+**Status:** open. **Urgent:** the founder is arranging the revision (decision 0013); CI stays red on
+DM-18 until it lands.
