@@ -136,7 +136,7 @@ _Updated: 3 Dec 2026, end of session 4._
 | Plan | Hosting provider and region (founder: leave until stage 1) | Deploy (stage 1, task 1.65) |
 | 28 Nov 2026 | Founder: create the Atlas cluster (Free or Flex, MongoDB 8.0, region) and give the connection details for `.env`; confirm multi-document transactions work on it | Stage 1, catalogue and media |
 | 28 Nov 2026 | Data-model session: an Atlas form of DM-10/15/16's user and role setup (Atlas refuses `createUser`/`createRole`); request R-0002 in `REQUESTS.md` | Stage 1, before any MongoDB schema goes on Atlas |
-| 3 Dec 2026 | Which roles each founder holds, and who is the second approver (two-person approval; plan §B14) | Stage 1, identity (1.14) |
+| 3 Dec 2026 | Which roles each founder holds, and who is the second approver (two-person approval; plan §B14). **The founder decides in stage 1: show the roles DM-02 ships and what each allows, ask, and finalise or seed no role assignment before the answer** | Stage 1, before 1.14 (identity) |
 | 3 Dec 2026 | Seven databases have no month function, and five more have none for `processed_event` (decision 0016): data-model revision before Oct 2027 (plan §B9) | 1 Sept 2027 |
 
 ## Decisions made
