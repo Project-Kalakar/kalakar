@@ -1,5 +1,5 @@
-import type { EventContext } from '@kalakar/events';
 import type { Uuid } from '@kalakar/ids';
+import type { Authority, Caller } from '@kalakar/permissions';
 import type { Detokenised } from './detokenised.js';
 import type { Personal } from './personal.js';
 
@@ -37,16 +37,16 @@ export interface TokeniseRequest {
   readonly subject: Subject;
   readonly tokenClass: TokenClass;
   readonly value: Personal;
-  readonly context: EventContext;
+  /** What the caller is doing it under; a person first seen here is audited under it. */
+  readonly authority: Authority;
 }
 
 export interface DetokeniseRequest {
   readonly token: string;
   /** Why, in a few words (3 to 120 characters). It is kept in the log: no personal data in it. */
   readonly purpose: string;
-  /** The signed-in person's session; what they may do is asked of SVC-01, never taken on trust. */
-  readonly sessionId: string;
-  readonly context: EventContext;
+  /** The signed-in person. What they may do is asked of SVC-01, never taken on trust. */
+  readonly caller: Caller;
 }
 
 export interface ConsentState {

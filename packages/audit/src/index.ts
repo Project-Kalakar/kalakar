@@ -6,7 +6,5 @@ export {
   type AuditEntry,
   type AuditErrorCode,
   type Change,
-  type Elevation,
-  type Granted,
 } from './audit.js';
 export { changedFields, flatten, type FlatMap } from './diff.js';

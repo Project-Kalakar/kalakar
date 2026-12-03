@@ -16,7 +16,7 @@
     "test": "node --experimental-vm-modules ../../node_modules/jest/bin/jest.js tests/unit"
   },
   "dependencies": {
-    "@kalakar/events": "workspace:*",
-    "@kalakar/ids": "workspace:*"
+    "@kalakar/ids": "workspace:*",
+    "@kalakar/permissions": "workspace:*"
   }
 }

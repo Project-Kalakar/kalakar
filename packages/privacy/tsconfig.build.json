@@ -7,10 +7,10 @@
   "include": ["src"],
   "references": [
     {
-      "path": "../../packages/events/tsconfig.build.json"
+      "path": "../../packages/ids/tsconfig.build.json"
     },
     {
-      "path": "../../packages/ids/tsconfig.build.json"
+      "path": "../../packages/permissions/tsconfig.build.json"
     }
   ]
 }

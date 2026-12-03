@@ -17,6 +17,9 @@
     },
     {
       "path": "../../packages/privacy/tsconfig.build.json"
+    },
+    {
+      "path": "../../packages/permissions/tsconfig.build.json"
     }
   ]
 }

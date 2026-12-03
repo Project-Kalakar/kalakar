@@ -1,21 +1,12 @@
 import type { Tx } from '@kalakar/db';
-import { AuditRecorded, type EnvelopeDraft, type EventContext } from '@kalakar/events';
+import { AuditRecorded, type EnvelopeDraft } from '@kalakar/events';
 import { newId, toDisplayId } from '@kalakar/ids';
 import { writeOutbox, type OutboxForm } from '@kalakar/outbox';
+import type { Authority } from '@kalakar/permissions';
 import { checkDiff, type FlatMap } from './diff.js';
 import { AuditError } from './errors.js';
 
 export { AuditError, type AuditErrorCode } from './errors.js';
-
-/** How the permission was held: by a role, or by a direct grant. */
-export type Granted =
-  { readonly via: 'role'; readonly roleId: string } | { readonly via: 'direct_grant' };
-
-/** How the actor was elevated. The ceremony's record is SVC-01's. */
-export type Elevation =
-  | { readonly kind: 'none' }
-  | { readonly kind: 'step_up' | 'break_glass'; readonly elevationId: string }
-  | { readonly kind: 'dual_control'; readonly elevationId: string; readonly approvedBy: string };
 
 /** What changed. The kind fixes which sides exist. */
 export type Change =
@@ -24,7 +15,8 @@ export type Change =
   | { readonly kind: 'delete'; readonly before: FlatMap }
   | { readonly kind: 'command' };
 
-export interface AuditEntry {
+/** An authority (who, under which permission, how elevated) and what was done under it. */
+export interface AuditEntry extends Authority {
   /** `SVC-nn` or `ENG-nn`. */
   readonly serviceId: string;
   readonly entityType: string;
@@ -32,16 +24,6 @@ export interface AuditEntry {
   readonly entityId: string;
   readonly action: string;
   readonly change: Change;
-  readonly permissionUsed: string;
-  readonly granted: Granted;
-  readonly elevation: Elevation;
-  /** SVC-01's session and the vault's tokens; never for a system principal. */
-  readonly session?: {
-    readonly sessionId: string;
-    readonly ipToken: string;
-    readonly userAgentToken: string;
-  };
-  readonly context: EventContext;
   readonly occurredAt?: Date;
 }
 

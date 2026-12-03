@@ -17,6 +17,9 @@
     },
     {
       "path": "../../packages/outbox/tsconfig.build.json"
+    },
+    {
+      "path": "../../packages/permissions/tsconfig.build.json"
     }
   ]
 }

@@ -17,7 +17,7 @@ const entry = (over: Partial<AuditEntry> = {}): AuditEntry => ({
   entityId: mint('rule').displayId,
   action: 'version_created',
   change: { kind: 'create', after: { status: 'draft' } },
-  permissionUsed: 'pricing.rule.draft',
+  permissionUsed: 'engine.rule_version.approve',
   granted: { via: 'role', roleId: mint('user').id },
   elevation: { kind: 'none' },
   context: testContext(),

@@ -297,6 +297,9 @@ importers:
       '@kalakar/outbox':
         specifier: workspace:*
         version: link:../outbox
+      '@kalakar/permissions':
+        specifier: workspace:*
+        version: link:../permissions
     devDependencies:
       '@kalakar/testing':
         specifier: workspace:*
@@ -313,6 +316,9 @@ importers:
       '@kalakar/outbox':
         specifier: workspace:*
         version: link:../outbox
+      '@kalakar/permissions':
+        specifier: workspace:*
+        version: link:../permissions
       '@kalakar/privacy':
         specifier: workspace:*
         version: link:../privacy
@@ -385,7 +391,7 @@ importers:
         specifier: workspace:*
         version: link:../testing
 
-  packages/privacy:
+  packages/permissions:
     dependencies:
       '@kalakar/events':
         specifier: workspace:*
@@ -393,6 +399,15 @@ importers:
       '@kalakar/ids':
         specifier: workspace:*
         version: link:../ids
+
+  packages/privacy:
+    dependencies:
+      '@kalakar/ids':
+        specifier: workspace:*
+        version: link:../ids
+      '@kalakar/permissions':
+        specifier: workspace:*
+        version: link:../permissions
 
   packages/rules:
     dependencies:

@@ -19,6 +19,7 @@
     "@kalakar/db": "workspace:*",
     "@kalakar/events": "workspace:*",
     "@kalakar/outbox": "workspace:*",
+    "@kalakar/permissions": "workspace:*",
     "@kalakar/privacy": "workspace:*"
   }
 }
