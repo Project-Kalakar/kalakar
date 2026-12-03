@@ -11,7 +11,7 @@ import {
   revokeInvitation,
   suspend,
 } from './accounts.js';
-import { decideApproval, pendingApprovals, requestApproval } from './approvals.js';
+import { decideApproval, ownApprovals, pendingApprovals, requestApproval } from './approvals.js';
 import { IdentityError } from '../domain/errors.js';
 import { nowOf, type IdentityDeps } from './deps.js';
 import { evaluate, liveSession, permissionsOf } from './evaluate.js';
@@ -80,6 +80,7 @@ export function staffContract(deps: IdentityDeps): StaffContract {
     ),
     requestApproval: (caller, input) => requestApproval(deps, contract, caller, input),
     pendingApprovals: (caller) => pendingApprovals(deps, caller),
+    ownApprovals: (caller) => ownApprovals(deps, caller),
     decideApproval: (caller, input) => decideApproval(deps, contract, caller, input),
   };
 }

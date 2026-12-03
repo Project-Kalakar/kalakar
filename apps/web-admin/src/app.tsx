@@ -4,6 +4,7 @@ import { call, errorMessage, expired, restoreSession, type Session } from './api
 import { Activate, AuthenticatorCode, Enrol, SignIn, type Invitation } from './auth.js';
 import { useForm, value } from './forms.js';
 import { StaffScreen } from './staff.js';
+import { ApprovalsScreen } from './approvals.js';
 
 export function App({ invitation }: { readonly invitation: Invitation | null }) {
   const [screen, setScreen] = useState(invitation === null ? 'loading' : 'invite');
@@ -90,8 +91,7 @@ function Console({
   readonly onSignedOut: () => void;
 }) {
   const [verification, setVerification] = useState(false);
-  const [area, setArea] = useState<'home' | 'staff'>('home');
-  const canViewStaff = session.permissions.includes('system.role.view');
+  const [area, setArea] = useState('home');
   const [now, setNow] = useState(Date.now);
   const [logoutError, setLogoutError] = useState<string>();
   const [signingOut, setSigningOut] = useState(false);
@@ -123,6 +123,39 @@ function Console({
         setSigningOut(false);
       });
   }
+
+  const stepUp = () => {
+    setVerification(true);
+  };
+  const sections = [
+    {
+      key: 'home',
+      label: 'Overview',
+      allowed: true,
+      content: (
+        <section aria-labelledby="admin-title">
+          <h1 id="admin-title" className="text-2xl font-semibold">
+            Admin console
+          </h1>
+          <p className="mt-2 break-all font-mono text-xs text-[#57665d]">{session.userRef}</p>
+        </section>
+      ),
+    },
+    {
+      key: 'staff',
+      label: 'Staff and roles',
+      allowed: session.permissions.includes('system.role.view'),
+      content: <StaffScreen session={session} stepUp={stepUp} />,
+    },
+    {
+      key: 'approvals',
+      label: 'Approvals',
+      allowed: session.permissions.includes('system.super_admin.grant'),
+      content: <ApprovalsScreen session={session} stepUp={stepUp} />,
+    },
+  ] as const;
+  const current =
+    sections.find((section) => section.key === area && section.allowed) ?? sections[0];
 
   return (
     <div className="min-h-screen">
@@ -158,26 +191,20 @@ function Console({
       </header>
       <main className="mx-auto grid max-w-7xl gap-5 px-5 py-7 sm:px-9">
         <nav className="flex flex-wrap gap-2" aria-label="Admin sections">
-          <Button
-            variant={area === 'home' ? 'primary' : 'secondary'}
-            aria-current={area === 'home' ? 'page' : undefined}
-            onClick={() => {
-              setArea('home');
-            }}
-          >
-            Overview
-          </Button>
-          {canViewStaff && (
-            <Button
-              variant={area === 'staff' ? 'primary' : 'secondary'}
-              aria-current={area === 'staff' ? 'page' : undefined}
-              onClick={() => {
-                setArea('staff');
-              }}
-            >
-              Staff and roles
-            </Button>
-          )}
+          {sections
+            .filter((section) => section.allowed)
+            .map((section) => (
+              <Button
+                key={section.key}
+                variant={current.key === section.key ? 'primary' : 'secondary'}
+                aria-current={current.key === section.key ? 'page' : undefined}
+                onClick={() => {
+                  setArea(section.key);
+                }}
+              >
+                {section.label}
+              </Button>
+            ))}
         </nav>
         {logoutError !== undefined && <Notice error>{logoutError}</Notice>}
         {elevated !== null && (
@@ -198,21 +225,7 @@ function Console({
             }}
           />
         )}
-        {area === 'staff' && canViewStaff ? (
-          <StaffScreen
-            session={session}
-            stepUp={() => {
-              setVerification(true);
-            }}
-          />
-        ) : (
-          <section aria-labelledby="admin-title">
-            <h1 id="admin-title" className="text-2xl font-semibold">
-              Admin console
-            </h1>
-            <p className="mt-2 break-all font-mono text-xs text-[#57665d]">{session.userRef}</p>
-          </section>
-        )}
+        {current.content}
       </main>
     </div>
   );

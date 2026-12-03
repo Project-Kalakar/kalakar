@@ -66,6 +66,10 @@ export interface ConsoleSession {
   readonly permissions: readonly Permission[];
 }
 
+export interface OwnApprovalRequest extends ApprovalRequest {
+  readonly state: 'pending' | 'approved' | 'rejected' | 'expired' | 'used';
+}
+
 /** SVC-01 for the consoles: how staff come in, sign in and act (DM-02 §03 to §11). */
 export interface StaffContract {
   readonly consoleSession: (caller: Caller) => Promise<ConsoleSession>;
@@ -140,6 +144,7 @@ export interface StaffContract {
     },
   ) => Promise<{ readonly requestId: string; readonly expiresAt: Date }>;
   readonly pendingApprovals: (caller: Caller) => Promise<readonly ApprovalRequest[]>;
+  readonly ownApprovals: (caller: Caller) => Promise<readonly OwnApprovalRequest[]>;
   readonly decideApproval: (
     caller: Caller,
     input: {

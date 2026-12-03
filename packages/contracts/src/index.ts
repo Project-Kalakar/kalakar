@@ -23,6 +23,7 @@ export {
   ACCESS_TOKENS,
   STAFF,
   type ApprovalRequest,
+  type OwnApprovalRequest,
   type ClientInfo,
   type ConsoleSession,
   type Enrolment,

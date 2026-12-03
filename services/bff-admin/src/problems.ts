@@ -51,6 +51,15 @@ export function domainProblem(error: unknown): BffResponse | undefined {
       return problem(503, 'Password checking is unavailable', { code: error.code });
     case 'INVITE.NOT_USABLE':
       return problem(409, 'This invitation cannot be used', { code: error.code });
+    case 'APPROVAL.UNKNOWN':
+      return problem(404, 'Approval request not found', { code: error.code });
+    case 'APPROVAL.SAME_PERSON':
+      return problem(403, 'Another staff member must decide this request', { code: error.code });
+    case 'APPROVAL.WRONG_STATE':
+      return problem(409, 'This request is no longer pending', { code: error.code });
+    case 'APPROVAL.BAD_JUSTIFICATION':
+    case 'APPROVAL.NOT_DUAL_CONTROL':
+      return problem(422, 'Check the approval details', { code: error.code });
     case 'INVITE.BAD_EMAIL':
       return problem(422, 'Check the staff email address', { code: error.code });
     case 'INVITE.ALREADY_A_USER':

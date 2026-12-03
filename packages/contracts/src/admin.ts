@@ -13,6 +13,16 @@ const reasonCode = z.string().regex(/^[A-Z]+\.[A-Z_]+$/);
 const staffStatus = z.enum(['active', 'suspended', 'locked', 'pending_activation', 'closed']);
 const secret = z.string().regex(/^[A-Za-z0-9_-]{43}$/);
 
+const approval = z.object({
+  requestId: uuid,
+  permission,
+  subjectRef: z.string(),
+  justification: z.string(),
+  requestedBy: userRef,
+  requestedAt: instant,
+  expiresAt: instant,
+});
+
 function operation<I extends z.ZodType, O extends z.ZodType>(
   method: 'GET' | 'POST',
   path: string,
@@ -66,6 +76,36 @@ export const adminOperations = {
     z.object({ elevatedUntil: instant }),
   ),
   signOut: operation('POST', '/auth/sign-out', empty, empty),
+  pendingApprovals: operation('GET', '/approvals/inbox', empty, z.array(approval)),
+  ownApprovals: operation(
+    'GET',
+    '/approvals/mine',
+    empty,
+    z.array(
+      approval.extend({
+        state: z.enum(['pending', 'approved', 'rejected', 'expired', 'used']),
+      }),
+    ),
+  ),
+  requestSuperAdmin: operation(
+    'POST',
+    '/approvals/super-admin',
+    z.strictObject({
+      userRef,
+      justification: z.string().trim().min(10).max(500),
+    }),
+    z.object({ requestId: uuid, expiresAt: instant }),
+  ),
+  decideApproval: operation(
+    'POST',
+    '/approvals/decide',
+    z.strictObject({
+      requestId: uuid,
+      decision: z.enum(['approved', 'rejected']),
+      reasonCode: reasonCode.optional(),
+    }),
+    empty,
+  ),
   staff: operation(
     'GET',
     '/staff',

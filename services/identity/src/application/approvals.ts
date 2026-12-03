@@ -1,5 +1,5 @@
 import { writeAudit } from '@kalakar/audit';
-import type { ApprovalRequest } from '@kalakar/contracts';
+import type { ApprovalRequest, OwnApprovalRequest } from '@kalakar/contracts';
 import { transaction } from '@kalakar/db';
 import { newUuidV7 } from '@kalakar/ids';
 import {
@@ -42,6 +42,10 @@ export async function requestApproval(
     redactText(justification) !== justification
   ) {
     throw new IdentityError('APPROVAL.BAD_JUSTIFICATION');
+  }
+  if (input.permission === 'system.super_admin.grant') {
+    // FOUNDER may provide the second signature but may not request this grant (decision 0021).
+    await authorise(access, { caller, permission: 'system.role.assign' });
   }
   const authority = await authorise(access, {
     caller,
@@ -123,6 +127,41 @@ export async function pendingApprovals(
       requestedAt: row.requested_at,
       expiresAt: row.expires_at,
     }));
+}
+
+export async function ownApprovals(
+  deps: IdentityDeps,
+  caller: Caller,
+): Promise<readonly OwnApprovalRequest[]> {
+  const session = await liveSession(deps, caller);
+  if (session === 'over' || session === 'not_active') throw new IdentityError('AUTH.SESSION_OVER');
+  const { rows } = await deps.pool.query<{
+    dc_request_id: string;
+    permission_key: Permission;
+    subject_ref: string;
+    justification: string;
+    requested_at: Date;
+    expires_at: Date;
+    state: OwnApprovalRequest['state'];
+  }>(
+    `SELECT dc_request_id, permission_key, subject_ref, justification, requested_at, expires_at,
+            CASE WHEN state = 'approved' AND state_reason_code = 'ACCESS.USED' THEN 'used'
+                 WHEN state IN ('pending', 'approved') AND expires_at <= $2 THEN 'expired'
+                 ELSE state END AS state
+       FROM app.dual_control_request WHERE requested_by = $1
+       ORDER BY requested_at DESC, dc_request_id DESC`,
+    [session.userId, nowOf(deps)],
+  );
+  return rows.map((row) => ({
+    requestId: row.dc_request_id,
+    permission: row.permission_key,
+    subjectRef: row.subject_ref,
+    justification: row.justification,
+    requestedBy: session.actor,
+    requestedAt: row.requested_at,
+    expiresAt: row.expires_at,
+    state: row.state,
+  }));
 }
 
 /**

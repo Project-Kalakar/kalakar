@@ -1169,6 +1169,14 @@ describe('a second person', () => {
     permission: Permission = 'system.super_admin.grant',
   ) => staff.requestApproval(caller, { permission, subjectRef, justification: why });
 
+  it('lets FOUNDER decide a SUPER_ADMIN request but refuses to let her lodge one', async () => {
+    const caller = await elevated(founder);
+    expect(await refusedAs(ask(caller, person.userRef))).toEqual({
+      kind: 'deny',
+      reason: 'ACCESS.NOT_HELD',
+    });
+  });
+
   it('is needed to make a SUPER_ADMIN, for that person, once', async () => {
     const caller = await elevated(boss);
     const grant = (approvalId?: string, userRef = person.userRef) =>

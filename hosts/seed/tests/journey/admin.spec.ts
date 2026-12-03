@@ -1,7 +1,12 @@
 /// <reference lib="dom" />
 
-import { expect, test } from '@playwright/test';
-import { ADMIN_PREFIX } from '@kalakar/contracts/admin';
+import { expect, test, type APIRequestContext } from '@playwright/test';
+import {
+  ADMIN_PREFIX,
+  ADMIN_REQUEST_HEADER,
+  adminOperations,
+  adminProblem,
+} from '@kalakar/contracts/admin';
 import {
   authenticator,
   secretOf,
@@ -9,7 +14,7 @@ import {
   syntheticPassword,
 } from '../support/admin-host.js';
 
-test('synthetic staff enrol, step up, share an invitation and sign out', async ({
+test('synthetic staff enrol, step up, invite and approve a privileged staff role', async ({
   page,
   context,
   browser,
@@ -107,6 +112,42 @@ test('synthetic staff enrol, step up, share an invitation and sign out', async (
       await invited.getByRole('button', { name: 'Roles', exact: true }).click();
       await expect(invited.getByText('Every permission a person can hold')).toHaveCount(1);
 
+      const candidate = await enrolCandidate(page.request);
+      await page.getByRole('button', { name: 'Approvals', exact: true }).click();
+      await page.getByLabel('Staff account ID').fill(candidate);
+      await page.getByLabel('Justification').fill('Synthetic approval journey for role management');
+      await page.getByRole('button', { name: 'Request approval' }).click();
+      await expect(page.getByText('State · pending')).toBeVisible();
+      await expect(page.getByText('No requests awaiting your decision.')).toBeVisible();
+      const ownResponse = await page.request.get(ADMIN_PREFIX + '/approvals/mine');
+      const own = adminOperations.ownApprovals.output.parse(await ownResponse.json());
+      const approval = own.find((entry) => entry.subjectRef === candidate);
+      if (approval === undefined) throw new Error('Synthetic approval request missing');
+      const selfDecision = await page.request.post(ADMIN_PREFIX + '/approvals/decide', {
+        headers: adminHeaders,
+        data: { requestId: approval.requestId, decision: 'approved' },
+      });
+      expect(selfDecision.status()).toBe(403);
+      expect(adminProblem.parse(await selfDecision.json()).code).toBe('APPROVAL.SAME_PERSON');
+
+      await invited.getByRole('button', { name: 'Approvals', exact: true }).click();
+      await expect(
+        invited.getByRole('heading', { name: 'Request SUPER_ADMIN access for staff' }),
+      ).toHaveCount(0);
+      await invited.getByRole('button', { name: 'Approve', exact: true }).click();
+      await expect(
+        invited.getByRole('heading', { name: 'Verify with your authenticator' }),
+      ).toBeVisible();
+      await invited.getByLabel('Authenticator code').fill(await invitedCode());
+      await invited.getByRole('button', { name: 'Verify', exact: true }).click();
+      await expect(invited.getByText('Identity verified until', { exact: false })).toBeVisible();
+      await invited.getByRole('button', { name: 'Approve', exact: true }).click();
+      await expect(invited.getByText('No requests awaiting your decision.')).toBeVisible();
+
+      await page.getByRole('button', { name: 'Refresh requests' }).click();
+      await page.getByRole('button', { name: 'Grant approved role' }).click();
+      await expect(page.getByText('State · used')).toBeVisible();
+
       await invited.goto(link);
       await invited.getByLabel('Full name').fill('Synthetic Founder');
       await invited.getByLabel('Choose a password').fill(invitePassword);
@@ -122,3 +163,31 @@ test('synthetic staff enrol, step up, share an invitation and sign out', async (
     await app.close();
   }
 });
+
+const adminHeaders = { [ADMIN_REQUEST_HEADER]: '1' };
+
+async function enrolCandidate(request: APIRequestContext): Promise<string> {
+  const email = 'synthetic-candidate@example.test';
+  const password = syntheticPassword();
+  const invite = await request.post(ADMIN_PREFIX + '/invitations/create', {
+    headers: adminHeaders,
+    data: { email, roleName: 'ADMIN' },
+  });
+  expect(invite.status()).toBe(200);
+  const { token } = adminOperations.invite.output.parse(await invite.json());
+  const accepted = await request.post(ADMIN_PREFIX + '/auth/accept-invitation', {
+    headers: adminHeaders,
+    data: { token, password, fullName: 'Synthetic Candidate' },
+  });
+  expect(accepted.status()).toBe(200);
+  const { userRef, otpauthUri } = adminOperations.acceptInvitation.output.parse(
+    await accepted.json(),
+  );
+  const code = await authenticator(secretOf(otpauthUri))();
+  const active = await request.post(ADMIN_PREFIX + '/auth/complete-enrolment', {
+    headers: adminHeaders,
+    data: { email, password, code },
+  });
+  expect(active.status()).toBe(204);
+  return userRef;
+}
