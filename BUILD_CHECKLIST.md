@@ -13,13 +13,13 @@ Every development task in the Seed Build Plan v2 (Part B), stage by stage.
 | Stage | Tasks | Done |
 |---|---:|---:|
 | 0 · Skeleton | 71 | 69 |
-| 1 · Supply and showroom | 73 | 13 |
+| 1 · Supply and showroom | 73 | 20 |
 | 2 · Fulfilment spine | 50 | 0 |
 | 3 · Consumer checkout | 33 | 0 |
 | 4 · Hardening and launch | 20 | 0 |
 | 5 · Corporate desk | 20 | 0 |
 | After launch | 11 | 0 |
-| **Stages 0–5** | **267** | **82** |
+| **Stages 0–5** | **267** | **89** |
 
 _Claude updates the Done column at the end of each session._
 
@@ -136,10 +136,10 @@ The stage is finished when all of these pass.
 
 ### Shared packages
 
-- [ ] 1.01 · `contracts`: typed interfaces between services; OpenAPI and AsyncAPI checked in CI
+- [x] 1.01 · `contracts`: typed interfaces between services; OpenAPI and AsyncAPI checked in CI
 - [x] 1.02 · `privacy`: vault client, personal-data field markers, log redactor
 - [x] 1.03 · `permissions`: permission catalogue, guards, step-up and two-person helpers
-- [ ] 1.04 · `ui`: shared components for the apps
+- [x] 1.04 · `ui`: shared components for the apps
 
 ### Privacy vault · DM-01
 
@@ -147,7 +147,7 @@ The stage is finished when all of these pass.
 - [x] 1.06 · Tokenise and detokenise with a purpose; every detokenisation logged
 - [x] 1.07 · Consent notices and consent records
 - [x] 1.08 · Five retention classes seeded; `_pid` mint
-- [ ] 1.09 · Rights requests through a simple admin form — *waits for: the form, with the console (the rest is built)*
+- [x] 1.09 · Rights requests through a simple admin form
 - [ ] 1.10 · Publishes privacy events; consumes `UserRegistered` and `OrderClosed` — *waits for: OrderClosed’s producer, stage 3 (the rest is built)*
 
 ### Identity · DM-02
@@ -167,10 +167,10 @@ The stage is finished when all of these pass.
 
 ### Admin console
 
-- [ ] 1.20 · `bff-admin` and `web-admin` shell with staff sign-in
-- [ ] 1.21 · Staff and roles screens
-- [ ] 1.22 · Approvals inbox
-- [ ] 1.23 · Audit trail screens
+- [x] 1.20 · `bff-admin` and `web-admin` shell with staff sign-in
+- [x] 1.21 · Staff and roles screens
+- [x] 1.22 · Approvals inbox
+- [x] 1.23 · Audit trail screens
 
 ### Artisan · DM-05
 

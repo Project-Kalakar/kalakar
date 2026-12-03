@@ -99,38 +99,44 @@ Before the session ends, always do both of these:
 
 ## Current state
 
-_Updated: 3 Dec 2026, end of session 5._
+_Updated: 4 Dec 2026, end of session 6 (Codex)._
 
-- **Stage:** 1 (Supply and showroom), started. 13 of 73 tasks: 1.02, 1.03, 1.06–1.08, 1.11, 1.13–1.16,
-  1.18, 1.19, 1.59. Stage 0 is finished (69 of 71; 0.10 and 0.21 wait for Atlas, R-0002).
-- **Built but not ticked:** 1.05 (AWS KMS code never run against a real KMS, decision 0019), 1.09 (its
-  admin form), 1.10 (`OrderClosed`, stage 3), 1.17 (`ArtisanVerified`, 1.30). **Waiting:** 1.12 Google
-  sign-in (the founder's OAuth client).
-- **Repository:** private `Project-Kalakar/kalakar` on GitHub, branch `main`. Claude Code pushes to
-  `main` after each task (decision 0012), never force.
-- **Built:** `packages/` ids, money, events, db, mongo, outbox, rules, audit, flags, testing, contracts,
-  **privacy, permissions**; `services/` gateway, **privacy-vault (SVC-20), identity (SVC-01), audit
-  (SVC-18)**; `hosts/seed` (loads the three; `--seed`, `--first-admin`). No console, no BFF, no page yet:
-  everything is reached through contracts and tests.
-- **Versions** (decisions 0003, 0009, 0011): Node 26.13.1, pnpm 12.23.0 (project only; the laptop
-  keeps Node 24, pnpm 10); TypeScript 6.0.3; ESLint 10.15.0; Jest 30.5.2 (ts-jest 29.4.15);
-  NestJS 12.6.3; pg 8.23.1; mongodb 7.9.1; zod 4.6.7; jose 6.2.19; AWS SDK 3.1183.0; testcontainers
-  12.2.2; PostgreSQL 16.16; MongoDB 8.0 on Atlas, 8.0.38 test containers.
-- **Tests:** 702 unit, 280 integration. Vault, identity and audit together on the real schemas:
-  `hosts/seed/tests/integration/access.test.ts`.
-- **CI on GitHub:** green: `ci` run 25 (`aaf4dd1`, 5 minutes), `data-models` run 6 (`c49b507`, all 20
-  suites on both clocks). `data-models` also runs weekly (decision 0015).
-- **Laptop:** Docker's disk is on D:; C: 52 GB free, D: 25 GB. Temporary files go to `D:\Kalakar-temp`.
-  The dev server is on 16.16, **seeded, with no people**, stopped. `.env` has the development keys.
-- **Roles (decision 0021):** Swayam SUPER_ADMIN, the other founder FOUNDER, each approves the other's
-  two-person actions; no assignment is seeded. Nothing bypasses step-up, the second person or the four
-  impossible acts.
-- **Pending outside Claude Code:** data-model revisions for R-0001 to R-0004 and R-0006 to R-0015.
-  **R-0009 blocks any message (stage 2); R-0006 is video (live by stage 4); R-0010 before any marketing
-  consent.** DM-18's next revision must carry in the T15 change (decision 0020).
-- **Next step:** 1.20–1.23 (`bff-admin`, `web-admin` with staff sign-in, staff and roles, approvals,
-  audit trail), with 1.04 `ui` as they need it; then 1.24 `artisan`. Read plan §B8 stage 1 and blueprint
-  §24 on the console first.
+- **Stage:** 1 (Supply and showroom), 20 of 73 tasks. Done in session 5: 1.02, 1.03,
+  1.06–1.08, 1.11, 1.13–1.16, 1.18, 1.19, 1.59. Done in session 6: 1.01, 1.04, 1.09,
+  1.20–1.23. Stage 0 is at 69 of 71. Its 0.10 and 0.21 wait for Atlas (R-0002).
+- **Built but not ticked:** 1.05 (AWS KMS code still needs a real AWS test, decision 0019),
+  1.10 (`OrderClosed`, stage 3), 1.17 (`ArtisanVerified`, 1.30). **Waiting:** 1.12
+  (the founder's Google OAuth client and buyer-session decision).
+- **Repository:** private `Project-Kalakar/kalakar` on GitHub, branch `main`, with direct
+  pushes after the checks (decision 0012).
+- **Built:** shared packages for IDs, money, contracts, events, database access, outbox, rules,
+  audit, flags, testing, privacy, permissions, and UI. Services: gateway, privacy-vault
+  (SVC-20), identity (SVC-01), audit (SVC-18), and bff-admin. The seed host loads the modules
+  and keeps the `--seed` and `--first-admin` commands.
+- **Admin console:** `apps/web-admin` has staff sign-in, authenticator enrolment and step-up,
+  the staff and role screens, the second-person approvals inbox, the audit trail and the
+  rights-request form. Decisions 0025 and 0026 cover session cookies and manual invitation
+  links. The roster shows IDs, roles and states. Erasure execution still needs SVC-15.
+- **Versions:** Node 26.13.1, pnpm 12.23.0 (project only), TypeScript 6.0.3, ESLint 10.15.0,
+  Jest 30.5.2, ts-jest 29.4.15, NestJS 12.6.3, pg 8.23.1, mongodb 7.9.1, zod 4.6.7,
+  jose 6.2.19, AWS SDK 3.1183.0, and testcontainers 12.2.2. PostgreSQL stays 16.16. MongoDB
+  is 8.0 on Atlas and 8.0.38 in test containers. React 19.3.1, Vite 8.4.1, Tailwind 4.3.5,
+  and Playwright 1.65.2 are pinned for the console.
+- **Tests:** 708 unit, 284 integration, one Chromium journey. The seed host's
+  `hosts/seed/tests/integration/access.test.ts` and `admin.test.ts` exercise the real schemas.
+  OpenAPI and AsyncAPI are generated and compared in CI.
+- **CI on GitHub:** run 33 passed on `22ba8c8` (the admin tasks, the generated specs and the browser journey). The last recorded `data-models` run remains run 6
+  (`c49b507`, all 20 suites on both clocks). Its weekly schedule is decision 0015.
+- **Laptop:** Docker and temporary files are on D:, with Chromium under `D:\Kalakar-temp`.
+  The Compose development services are stopped. Console tests used disposable containers and synthetic accounts.
+- **Roles (decision 0021):** Swayam SUPER_ADMIN, the other founder FOUNDER, each approves the
+  other's two-person actions. ADMIN is daily work. Human role assignments are created by
+  the existing guarded procedures.
+- **Pending data-model work:** R-0001–R-0004 and R-0006–R-0015. R-0009 is needed before
+  stage 2 messages, R-0010 before marketing consent, and R-0006 for video. DM-18's next
+  revision must carry its T15 fix (0020).
+- **Next:** the Artisan service, tasks 1.24–1.30. Read DM-05 and R-0015 for the verified
+  account link. Media uploads still depend on both founders agreeing `media.intake` v1.
 
 ## Open questions for the founder
 
@@ -176,8 +182,23 @@ _Updated: 3 Dec 2026, end of session 5._
 | 0022 | 3 Dec 2026 | The vault gives the search code of an email or phone, to SVC-01 only | `docs/decisions/0022-vault-blind-index-lookup.md` |
 | 0023 | 3 Dec 2026 | Authenticator secrets: AWS Secrets Manager, with a development stand-in | `docs/decisions/0023-totp-secrets.md` |
 | 0024 | 3 Dec 2026 | Staff sign-in limits; leaked passwords refused (also when the check is unreachable) | `docs/decisions/0024-staff-sign-in-limits.md` |
+| 0025 | 3 Dec 2026 | The admin access and refresh tokens both use Secure, HttpOnly, SameSite=Strict cookies | `docs/decisions/0025-admin-session-cookies.md` |
+| 0026 | 3 Dec 2026 | Show the one-time staff invitation link to the inviter for manual handoff | `docs/decisions/0026-manual-staff-invitations.md` |
 
 ## Lessons and gotchas
+
+- **Admin console:** run the Vite app on localhost with the seed host as its same-origin
+  API proxy. The admin gateway checks the live account kind and access cookie. Browser
+  mutations also require the admin request header and a matching origin.
+- **Browser journey:** build the workspace before running the seed host's Playwright suite.
+  Keep Vite's source stable during a run. Synthetic TOTP codes start in the current window
+  and advance monotonically so a boundary crossing does not replay or age out a code.
+- **Wire descriptions:** `pnpm build` then `pnpm contracts:generate`. CI runs
+  `pnpm contracts:check` after build. The event compatibility fixtures remain in
+  `packages/events/schemas`.
+- **CI access on Windows:** Git Credential Manager's existing GitHub authentication can
+  read Actions via its API when `gh` is unavailable. Keep the credential out of terminal output.
+  New pushes may cancel runs on lower commits, so check the latest run covering the tasks.
 
 - The PostgreSQL test suites need the `dblink` extension.
 - DM-18 runs against the `postgres` database and creates its own six `kalakar_eng_*` databases.
@@ -322,6 +343,22 @@ _Updated: 3 Dec 2026, end of session 5._
 - **Next:** the first thing the next session should do.
 - **Log:** `docs/build-log/YYYY-MM-DD.md`
 -->
+
+### 2026-12-04 · Stage 1 · Admin console built by Codex
+- **Done:** 1.01, 1.04, 1.09, 1.20–1.23. Admin sign-in and enrolment, staff and roles,
+  second-person approvals, audit trail, and the rights-request form. OpenAPI and AsyncAPI
+  are checked in CI. Stage 1 is at 20 of 73.
+- **Tests:** 708 unit, 284 integration, and one Chromium journey locally. CI run 33 passed on `22ba8c8`.
+  The session's planted origin, cookie, roster, request authority, audit filter, rights date
+  and contract-drift faults were caught and restored.
+- **Decisions:** 0025 browser session cookies · 0026 manual invitation links. Staff roster
+  reads use the existing vault grants.
+- **Requests:** none new.
+- **Problems:** CI run 27 found the Identity assertion for a response that now includes the
+  account kind. Updated that assertion. Fixed the code-window fixture and browser selectors.
+- **Next:** 1.24–1.30 Artisan. Existing waits include Atlas, `media.intake` v1, Google sign-in,
+  and AWS-backed keys and authenticator storage.
+- **Log:** `docs/build-log/2026-12-04.md`
 
 ### 2026-12-03 · Stage 1 started · video request, privacy, permissions, vault, identity, audit
 - **Done:** 1.02, 1.03, 1.06–1.08, 1.11, 1.13–1.16, 1.18, 1.19, 1.59 (13 of 73). Built, not ticked: 1.05,
