@@ -1,4 +1,4 @@
-import { ACCESS_TOKENS, STAFF, type KalakarModule } from '@kalakar/contracts';
+import { ACCESS_TOKENS, AUDIT_TRAIL, STAFF, type KalakarModule } from '@kalakar/contracts';
 import { adminBff } from './routes.js';
 
 export const BFF_ADMIN: KalakarModule = {
@@ -12,6 +12,7 @@ export const BFF_ADMIN: KalakarModule = {
           name: 'bff-admin',
           check: () => {
             contracts.resolve(STAFF);
+            contracts.resolve(AUDIT_TRAIL);
             contracts.resolve(ACCESS_TOKENS);
             return Promise.resolve();
           },

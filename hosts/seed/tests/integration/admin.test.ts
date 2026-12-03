@@ -3,6 +3,7 @@ import {
   ADMIN_ACCESS_COOKIE,
   ADMIN_REFRESH_COOKIE,
   ADMIN_REQUEST_HEADER,
+  adminOperations,
 } from '@kalakar/contracts/admin';
 import {
   authenticator,
@@ -13,6 +14,7 @@ import {
 
 let app: Awaited<ReturnType<typeof startAdminHost>>;
 let code: () => Promise<string>;
+let firstUser: string;
 const email = 'synthetic-journey@example.test';
 const password = syntheticPassword();
 
@@ -20,6 +22,7 @@ beforeAll(async () => {
   app = await startAdminHost();
   const temporary = syntheticPassword();
   const admin = await app.firstAdmin({ email, fullName: 'Synthetic Journey', password: temporary });
+  firstUser = admin.userRef;
   code = authenticator(secretOf(admin.otpauthUri));
   expect(
     (
@@ -105,5 +108,55 @@ describe('admin over the seed host and real schemas', () => {
     expect(done.headers.getSetCookie()).toHaveLength(2);
     expect((await session(current)).status).toBe(401);
     expect((await post('/auth/refresh', undefined, { cookie: rotated })).status).toBe(401);
+  }, 60_000);
+
+  it('reads the same audit record by subject, actor and correlation without browser tokens', async () => {
+    const entered = await post('/auth/sign-in', { email, password, code: await code() });
+    expect(entered.status).toBe(204);
+    const headers = { cookie: cookie(entered, ADMIN_ACCESS_COOKIE) };
+    for (let sweep = 0; sweep < 3; sweep += 1)
+      expect(await app.host.runJob('outbox-relay')).toBe(true);
+
+    const entity = await post(
+      '/audit/search',
+      {
+        by: 'entity',
+        entityType: 'user_account',
+        entityId: firstUser,
+      },
+      headers,
+    );
+    expect(entity.status).toBe(200);
+    const trail: unknown = await entity.json();
+    const activated = adminOperations.audit.output
+      .parse(trail)
+      .lines.find((line) => line.action === 'activated');
+    expect(activated).toBeDefined();
+    expect(JSON.stringify(trail)).not.toMatch(/"ipToken"|"userAgentToken"/);
+    if (activated === undefined) throw new Error('Synthetic activation audit record missing');
+
+    const person = await post(
+      '/audit/search',
+      { by: 'person', person: firstUser, as: 'actor' },
+      headers,
+    );
+    expect(person.status).toBe(200);
+    expect(
+      adminOperations.audit.output.parse(await person.json()).lines.map(({ auditRef }) => auditRef),
+    ).toContain(activated.auditRef);
+    const request = await post(
+      '/audit/search',
+      { by: 'request', correlationId: activated.correlationId },
+      headers,
+    );
+    expect(request.status).toBe(200);
+    const record = adminOperations.audit.output
+      .parse(await request.json())
+      .lines.find(({ auditRef }) => auditRef === activated.auditRef);
+    expect(record).toMatchObject({
+      actor: firstUser,
+      elevation: 'none',
+      permissionUsed: 'account.self.manage',
+    });
   }, 60_000);
 });

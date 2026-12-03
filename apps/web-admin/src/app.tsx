@@ -5,6 +5,7 @@ import { Activate, AuthenticatorCode, Enrol, SignIn, type Invitation } from './a
 import { useForm, value } from './forms.js';
 import { StaffScreen } from './staff.js';
 import { ApprovalsScreen } from './approvals.js';
+import { AuditScreen } from './audit.js';
 
 export function App({ invitation }: { readonly invitation: Invitation | null }) {
   const [screen, setScreen] = useState(invitation === null ? 'loading' : 'invite');
@@ -146,6 +147,12 @@ function Console({
       label: 'Staff and roles',
       allowed: session.permissions.includes('system.role.view'),
       content: <StaffScreen session={session} stepUp={stepUp} />,
+    },
+    {
+      key: 'audit',
+      label: 'Audit trail',
+      allowed: session.permissions.includes('system.audit.view'),
+      content: <AuditScreen />,
     },
     {
       key: 'approvals',

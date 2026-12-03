@@ -23,6 +23,59 @@ const approval = z.object({
   expiresAt: instant,
 });
 
+const auditCursor = uuid.optional();
+const auditPageFields = { after: auditCursor };
+const auditEntityKey = z.string().regex(/^[A-Za-z0-9_:/.-]+$/);
+const auditFilter = z.discriminatedUnion('by', [
+  z.strictObject({
+    by: z.literal('entity'),
+    entityType: z.string().regex(/^[a-z][a-z_]*$/),
+    entityId: auditEntityKey,
+    ...auditPageFields,
+  }),
+  z.strictObject({
+    by: z.literal('person'),
+    person: auditEntityKey,
+    as: z.enum(['actor', 'on_behalf_of', 'approver']),
+    ...auditPageFields,
+  }),
+  z.strictObject({
+    by: z.literal('request'),
+    correlationId: z.string().regex(/^req_[0-7][0-9A-HJKMNP-TV-Z]{25}$/),
+    ...auditPageFields,
+  }),
+]);
+const auditDiff = z.record(z.string(), z.string().nullable()).nullable();
+const auditPage = z.object({
+  lines: z.array(
+    z.object({
+      auditRef: z.string(),
+      occurredAt: instant,
+      recordedAt: instant,
+      service: z.string(),
+      entityType: z.string(),
+      entityId: z.string(),
+      action: z.string(),
+      changeKind: z.enum(['create', 'update', 'delete', 'command']),
+      actor: z.string(),
+      onBehalfOf: z.string().nullable(),
+      permissionUsed: z.string(),
+      grantedVia: z.enum(['role', 'direct_grant']),
+      roleId: z.string().nullable(),
+      sessionId: z.string().nullable(),
+      elevation: z.enum(['none', 'step_up', 'dual_control', 'break_glass']),
+      elevationId: z.string().nullable(),
+      approvedBy: z.string().nullable(),
+      before: auditDiff,
+      after: auditDiff,
+      correlationId: z.string(),
+      causationId: z.string().nullable(),
+      isSynthetic: z.boolean(),
+    }),
+  ),
+  next: uuid.nullable(),
+});
+
 function operation<I extends z.ZodType, O extends z.ZodType>(
   method: 'GET' | 'POST',
   path: string,
@@ -76,6 +129,7 @@ export const adminOperations = {
     z.object({ elevatedUntil: instant }),
   ),
   signOut: operation('POST', '/auth/sign-out', empty, empty),
+  audit: operation('POST', '/audit/search', auditFilter, auditPage),
   pendingApprovals: operation('GET', '/approvals/inbox', empty, z.array(approval)),
   ownApprovals: operation(
     'GET',

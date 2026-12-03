@@ -148,6 +148,23 @@ test('synthetic staff enrol, step up, invite and approve a privileged staff role
       await page.getByRole('button', { name: 'Grant approved role' }).click();
       await expect(page.getByText('State · used')).toBeVisible();
 
+      expect(await app.host.runJob('outbox-relay')).toBe(true);
+      expect(await app.host.runJob('outbox-relay')).toBe(true);
+      await page.getByRole('button', { name: 'Audit trail', exact: true }).click();
+      await page.getByLabel('Search by').selectOption('entity');
+      await page.getByLabel('Entity type').fill('user_account');
+      await page.getByLabel('Entity ID').fill(admin.userRef);
+      await page.getByRole('button', { name: 'Search', exact: true }).click();
+      await expect(page.getByText('user account · activated', { exact: true })).toBeVisible();
+      await page.getByLabel('Search by').selectOption('person');
+      await page.getByLabel('Person or system ID').fill(admin.userRef);
+      await page.getByRole('button', { name: 'Search', exact: true }).click();
+      const used = page.getByText('dual control request · used', { exact: true });
+      await expect(used).toBeVisible();
+      await used.click();
+      const record = page.getByRole('listitem').filter({ has: used });
+      await expect(record.getByText('Correlation ID', { exact: true })).toBeVisible();
+
       await invited.goto(link);
       await invited.getByLabel('Full name').fill('Synthetic Founder');
       await invited.getByLabel('Choose a password').fill(invitePassword);
