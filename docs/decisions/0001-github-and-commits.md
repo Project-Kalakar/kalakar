@@ -3,6 +3,7 @@
 - **Date:** 28 November 2026
 - **Decided by:** the founder
 - **Asked for:** stage 0, tasks 0.02 and 0.22–0.28 (plan §B8 stage 0 step 1)
+- **Changed by:** decision 0012 (3 Dec 2026): Claude Code now pushes to `main`
 
 ## Question
 

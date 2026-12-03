@@ -4,8 +4,8 @@
 # year ahead (0.28). A suite passes only at its stated total with no failure
 # (infra/tools/read-suite-results.mjs; CLAUDE.md rule 4). Raw output is kept as an artifact.
 #
-# Runs only when data-model files or the test infrastructure change, or by hand (Actions tab,
-# "Run workflow"), to keep within the plan's Actions minutes (decision 0001).
+# Runs when data-model files or the test infrastructure change, weekly (decision 0015), or by
+# hand (Actions tab, "Run workflow"), to keep within the plan's Actions minutes (decision 0001).
 name: data-models
 
 on:
@@ -38,6 +38,9 @@ on:
       - 'infra/tools/check-manifest.mjs'
       - '.gitattributes'
       - '.github/workflows/data-models.yml'
+  # Weekly, Monday 02:00 India time, to catch date-bound tests early (decision 0015).
+  schedule:
+    - cron: '30 20 * * 0'
   workflow_dispatch:
 
 permissions:

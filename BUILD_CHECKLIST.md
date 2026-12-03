@@ -12,14 +12,14 @@ Every development task in the Seed Build Plan v2 (Part B), stage by stage.
 
 | Stage | Tasks | Done |
 |---|---:|---:|
-| 0 · Skeleton | 71 | 19 |
+| 0 · Skeleton | 71 | 23 |
 | 1 · Supply and showroom | 72 | 0 |
 | 2 · Fulfilment spine | 49 | 0 |
 | 3 · Consumer checkout | 33 | 0 |
 | 4 · Hardening and launch | 20 | 0 |
 | 5 · Corporate desk | 20 | 0 |
 | After launch | 11 | 0 |
-| **Stages 0–5** | **265** | **19** |
+| **Stages 0–5** | **265** | **23** |
 
 _Claude updates the Done column at the end of each session._
 
@@ -32,7 +32,7 @@ _Claude updates the Done column at the end of each session._
 ### Repository and tooling
 
 - [x] 0.01 · `.gitattributes` for line endings, then `git init`
-- [ ] 0.02 · GitHub remote connected (private repository, set up and pushed by you) — *waits for: you: GitHub repository*
+- [x] 0.02 · GitHub remote connected (private repository, set up and pushed by you)
 - [x] 0.03 · pnpm workspace with the plan’s folders: apps, services, engines, packages, hosts, infra, docs
 - [x] 0.04 · Strict TypeScript base config shared by every package
 - [x] 0.05 · ESLint and Prettier
@@ -61,9 +61,9 @@ _Claude updates the Done column at the end of each session._
 
 ### CI on GitHub Actions
 
-- [ ] 0.22 · Lint and typecheck
-- [ ] 0.23 · md5 check against `MANIFEST.md`
-- [ ] 0.24 · Folder-boundary check
+- [x] 0.22 · Lint and typecheck
+- [x] 0.23 · md5 check against `MANIFEST.md`
+- [x] 0.24 · Folder-boundary check
 - [ ] 0.25 · Unit tests
 - [x] 0.26 · Test containers set up the way the suites expect (PostgreSQL on 5433, MongoDB on 27018)
 - [x] 0.27 · A result reader for each suite’s own output format
