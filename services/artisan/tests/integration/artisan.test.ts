@@ -9,11 +9,25 @@ import {
   type RunningModule,
   type StaffContract,
 } from '@kalakar/contracts';
-import { ConsentRecorded, ConsentWithdrawn, ErasureCompleted, rfc3339 } from '@kalakar/events';
-import { fromDisplayId, isUuidV7, newId, newUuidV7, toDisplayId } from '@kalakar/ids';
+import {
+  ConsentRecorded,
+  ConsentWithdrawn,
+  ErasureCompleted,
+  chainHash,
+  rfc3339,
+} from '@kalakar/events';
+import { fromDisplayId, isUuidV7, newId, newUuidV7, toDisplayId, type Id } from '@kalakar/ids';
 import { INR, fromMinor } from '@kalakar/money';
-import { needsElevation, type Caller, type Decision, type Elevation } from '@kalakar/permissions';
-import { Personal, type Subject } from '@kalakar/privacy';
+import {
+  NotPermitted,
+  needsElevation,
+  type AccessRequest,
+  type Caller,
+  type Decision,
+  type Elevation,
+  type Permission,
+} from '@kalakar/permissions';
+import { Personal, type ConsentState, type Subject } from '@kalakar/privacy';
 import { startPostgres, type TestPostgres } from '@kalakar/testing';
 import { ARTISAN } from '../../src/index.js';
 
@@ -25,6 +39,12 @@ const caller: Caller = {
   correlationId: toDisplayId('req', newId('req')),
 };
 const reviewer: Caller = { ...caller, actor: toDisplayId('user', newId('user')) };
+/** Holds everything the two above do, and is not a test account. */
+const real: Caller = { ...caller, actor: toDisplayId('user', newId('user')) };
+/** What the access stand-in refuses everybody, and what it was last asked. */
+let denied: Permission | undefined;
+let lastAsked: AccessRequest | undefined;
+let vaultConsent: ConsentState | null = null;
 const fixture = {
   code: 'TEST',
   name: 'Synthetic cluster',
@@ -58,8 +78,13 @@ beforeAll(async () => {
   contracts.bind(ACCESS, {
     evaluate: (request) => {
       const { caller: actor, permission, dualControl } = request;
-      const known = [caller.actor, reviewer.actor].includes(actor.actor);
-      if (!known || (!permission.startsWith('artisan.') && permission !== 'payout.view')) {
+      lastAsked = request;
+      const known = [caller.actor, reviewer.actor, real.actor].includes(actor.actor);
+      if (
+        !known ||
+        permission === denied ||
+        (!permission.startsWith('artisan.') && permission !== 'payout.view')
+      ) {
         return Promise.resolve<Decision>({ kind: 'deny', reason: 'ACCESS.NOT_HELD' });
       }
       let elevation: Elevation = needsElevation(request)
@@ -88,7 +113,11 @@ beforeAll(async () => {
       return Promise.resolve<Decision>({
         kind: 'permit',
         authority: {
-          context: { actor: actor.actor, correlationId: actor.correlationId, isSynthetic: true },
+          context: {
+            actor: actor.actor,
+            correlationId: actor.correlationId,
+            isSynthetic: actor.actor !== real.actor,
+          },
           permissionUsed: permission,
           granted: { via: 'direct_grant' },
           elevation,
@@ -118,7 +147,7 @@ beforeAll(async () => {
     },
     detokenise: () => Promise.reject(new Error('No fixture detokenisation')),
     blindIndex: (_service, _class, value) => Promise.resolve(phoneIndex(value)),
-    consentState: () => Promise.resolve(null),
+    consentState: () => Promise.resolve(vaultConsent),
   });
   running = await ARTISAN.start({
     env,
@@ -164,6 +193,17 @@ const auditsOf = async (entityType: string, entityId: string) =>
       after: payload['after'],
     };
   });
+
+/** The domain events of one maker, oldest first. */
+const eventsOf = async (artisan: string, eventType: string) =>
+  (
+    (await database?.asSuperuser(
+      DATABASE,
+      `SELECT envelope -> 'payload' AS p FROM app.outbox
+        WHERE aggregate_id = $1 AND event_type = $2 ORDER BY outbox_id`,
+      [artisan, eventType],
+    )) ?? []
+  ).map(({ p }) => p);
 
 describe('field onboarding', () => {
   const application = async (phone: string) => {
@@ -695,6 +735,416 @@ describe('field onboarding', () => {
     await expect(
       desk.requestPayoutDecrease(caller, rate(95000n, null, null), 'Synthetic increase'),
     ).rejects.toThrow('ARTISAN.DECREASE_REQUIRED');
+  });
+
+  it('needs the permission of each command, inside the maker’s own cluster and craft', async () => {
+    const { desk, input, artisan } = await verified('+919876500022');
+    const waiting = await application('+919876500023');
+    await desk.captureFieldApplicant(caller, waiting);
+    const fresh = await application('+919876500024');
+    const cluster = input.clusterId;
+    const craft = fromDisplayId('craft', input.craft);
+    const rate = {
+      artisan,
+      craft: input.craft,
+      rateId: newUuidV7(),
+      rate: fromMinor(80000n, INR),
+      traderBenchmark: null,
+      agreementId: null,
+      effectiveFrom: '2026-12-01',
+      effectiveTo: null,
+      reasonCode: null,
+    };
+    const agreement = {
+      artisan,
+      agreementId: newUuidV7(),
+      locale: 'hi-IN',
+      templateVersion: 'synthetic.v1',
+      documentHash: 'ab'.repeat(32),
+      documentRef: 's3://synthetic-bucket/agreements/example.pdf',
+      signedForm: 'paper',
+      explainedVerbally: true,
+      copiesLeftWithArtisan: 1,
+      signedAt: new Date(),
+    } as const;
+    const applicantId = waiting.applicantId;
+    const commands: [Permission, object, () => Promise<unknown>][] = [
+      [
+        'artisan.create',
+        { cluster, craft: fromDisplayId('craft', fresh.craft) },
+        () => desk.captureFieldApplicant(caller, fresh),
+      ],
+      ['artisan.view', { cluster }, () => desk.listApplicants(caller, cluster)],
+      [
+        'artisan.verify',
+        { cluster, craft: fromDisplayId('craft', waiting.craft) },
+        () => desk.approveApplicant(reviewer, { applicantId, village: 'V' }),
+      ],
+      [
+        'artisan.reject',
+        { cluster, craft: fromDisplayId('craft', waiting.craft) },
+        () => desk.rejectApplicant(reviewer, { applicantId, reasonCode: 'A.B' }),
+      ],
+      ['artisan.view', { cluster }, () => desk.listCrafts(caller, artisan)],
+      [
+        'artisan.create',
+        { cluster, craft },
+        () => desk.setCraft(caller, { artisan, craft: input.craft, yearsInCraft: 4 }),
+      ],
+      ['artisan.agreement.manage', { cluster }, () => desk.signAgreement(caller, agreement)],
+      ['artisan.agreement.manage', { cluster }, () => desk.listAgreements(caller, artisan)],
+      ['artisan.consent.manage', { cluster }, () => desk.listConsentReferences(caller, artisan)],
+      [
+        'artisan.consent.manage',
+        { cluster },
+        () =>
+          desk.recordConsent(caller, {
+            artisan,
+            purpose: 'platform_display',
+            decision: 'granted',
+            locale: 'en-IN',
+            channel: 'admin_console',
+          }),
+      ],
+      [
+        'artisan.consent.manage',
+        { cluster },
+        () =>
+          desk.setPublicProfile(caller, artisan, { displayName: null, village: null, story: null }),
+      ],
+      [
+        'payout.view',
+        { cluster, craft },
+        () => desk.listPayoutRates(caller, { artisan, craft: input.craft }),
+      ],
+      [
+        'artisan.payout_rate.edit',
+        { cluster, craft, valueMinor: 80000n },
+        () => desk.recordPayoutRate(caller, rate),
+      ],
+      [
+        'artisan.payout_rate.edit',
+        { cluster, craft, valueMinor: 80000n },
+        () => desk.requestPayoutDecrease(caller, rate, 'Synthetic proposal'),
+      ],
+      [
+        'artisan.status.edit',
+        { cluster },
+        () => desk.setStatus(caller, { artisan, status: 'paused', reasonCode: 'A.B' }),
+      ],
+    ];
+    try {
+      for (const [permission, scope, command] of commands) {
+        denied = permission;
+        await expect(command()).rejects.toThrow(NotPermitted);
+        expect([permission, lastAsked?.permission, lastAsked?.scope]).toEqual([
+          permission,
+          permission,
+          scope,
+        ]);
+      }
+      denied = 'artisan.view';
+      await expect(desk.listClusters(caller)).rejects.toThrow(NotPermitted);
+    } finally {
+      denied = undefined;
+    }
+    expect(await rowsOf('app.applicant', 'applicant_id', fresh.applicantId)).toEqual([]);
+    expect(await rowsOf('app.agreement', 'artisan_id', input.applicantId)).toEqual([]);
+    expect(await rowsOf('app.payout_rate', 'artisan_id', input.applicantId)).toEqual([]);
+  });
+
+  it('keeps test accounts and real people apart', async () => {
+    const { desk, input, artisan } = await verified('+919876500025');
+    const waiting = await application('+919876500026');
+    await desk.captureFieldApplicant(caller, waiting);
+    const applicantId = waiting.applicantId;
+    for (const attempt of [
+      () => desk.setStatus(real, { artisan, status: 'paused', reasonCode: 'A.B' }),
+      () => desk.listCrafts(real, artisan),
+      () => desk.listPayoutRates(real, { artisan, craft: input.craft }),
+      () => desk.setPublicProfile(real, artisan, { displayName: null, village: null, story: null }),
+    ]) {
+      await expect(attempt()).rejects.toThrow('ARTISAN.UNKNOWN');
+    }
+    for (const attempt of [
+      () => desk.approveApplicant(real, { applicantId, village: 'V' }),
+      () => desk.rejectApplicant(real, { applicantId, reasonCode: 'A.B' }),
+    ]) {
+      await expect(attempt()).rejects.toThrow('ARTISAN.UNKNOWN_APPLICATION');
+    }
+    await expect(desk.captureFieldApplicant(real, waiting)).rejects.toThrow(
+      'ARTISAN.APPLICATION_CONFLICT',
+    );
+    expect(await onlyRow('app.applicant', 'applicant_id', applicantId)).toMatchObject({
+      state: 'visited',
+    });
+  });
+
+  it('sends a verified maker’s second application nowhere, the vault included', async () => {
+    const { desk, input } = await verified('+919876500027');
+    const before = issuedTo.length;
+    await expect(
+      desk.captureFieldApplicant(caller, { ...input, applicantId: newUuidV7() }),
+    ).rejects.toThrow('ARTISAN.APPLICATION_CONFLICT');
+    expect(issuedTo).toHaveLength(before);
+  });
+
+  it('tells of a status change once, with who and why', async () => {
+    const { desk, artisan } = await verified('+919876500028');
+    const pause = { artisan, status: 'paused', reasonCode: 'ARTISAN.SYNTHETIC' } as const;
+    await expect(desk.setStatus(caller, { ...pause, reasonCode: null })).rejects.toThrow(
+      'ARTISAN.BAD_STATUS_REASON',
+    );
+    await desk.setStatus(caller, pause);
+    await desk.setStatus(caller, pause);
+    await desk.setStatus(caller, { artisan, status: 'active', reasonCode: null });
+    expect(await eventsOf(artisan, 'ArtisanStatusChanged')).toEqual([
+      { status: 'paused', reason_code: 'ARTISAN.SYNTHETIC' },
+      { status: 'active', reason_code: null },
+    ]);
+    expect((await auditsOf('artisan', artisan)).slice(1)).toEqual([
+      {
+        action: 'status_changed',
+        actor: caller.actor,
+        permission: 'artisan.status.edit',
+        elevation: 'step_up',
+        before: { status: 'active', reason_code: null },
+        after: { status: 'paused', reason_code: 'ARTISAN.SYNTHETIC' },
+      },
+      {
+        action: 'status_changed',
+        actor: caller.actor,
+        permission: 'artisan.status.edit',
+        elevation: 'step_up',
+        before: { status: 'paused', reason_code: 'ARTISAN.SYNTHETIC' },
+        after: { status: 'active', reason_code: null },
+      },
+    ]);
+  });
+
+  it('publishes a profile only under the consent the vault and the mirror agree on', async () => {
+    const { desk, input, artisan } = await verified('+919876500029');
+    const projector = running?.consumers?.find(
+      ({ group }) => group === 'artisan.consent_projection',
+    );
+    if (projector === undefined) throw new Error('Expected the consent consumer');
+    const principal = newId('principal');
+    const recorded = (seq: number) => ({
+      ...ConsentRecorded.create({
+        aggregateId: toDisplayId('principal', principal),
+        payload: {
+          principal_id: principal,
+          subject_type: 'artisan',
+          subject_ref: input.applicantId,
+          purpose_code: 'platform_display',
+          notice_version: 1,
+          channel: 'field_paper',
+          consent_seq: seq,
+        },
+        context: { actor: caller.actor, correlationId: caller.correlationId, isSynthetic: true },
+      }),
+      recorded_at: rfc3339(new Date()),
+    });
+    const profile = { displayName: 'Synthetic Maker', village: null, story: null };
+    try {
+      await projector.handle(recorded(1));
+      vaultConsent = null;
+      await expect(desk.setPublicProfile(caller, artisan, profile)).rejects.toThrow(
+        'ARTISAN.DISPLAY_CONSENT_REQUIRED',
+      );
+      vaultConsent = { decision: 'withdrawn', noticeVersion: 1, consentSeq: 1 };
+      await expect(desk.setPublicProfile(caller, artisan, profile)).rejects.toThrow(
+        'ARTISAN.DISPLAY_CONSENT_REQUIRED',
+      );
+      for (const ahead of [
+        { decision: 'granted', noticeVersion: 1, consentSeq: 2 },
+        { decision: 'granted', noticeVersion: 2, consentSeq: 1 },
+      ] as const) {
+        vaultConsent = ahead;
+        await expect(desk.setPublicProfile(caller, artisan, profile)).rejects.toThrow(
+          'ARTISAN.DISPLAY_CONSENT_NOT_PROJECTED',
+        );
+      }
+      expect(await eventsOf(artisan, 'PublicProfileChanged')).toEqual([]);
+      vaultConsent = { decision: 'granted', noticeVersion: 1, consentSeq: 1 };
+      await desk.setPublicProfile(caller, artisan, profile);
+      await desk.setPublicProfile(caller, artisan, profile);
+    } finally {
+      vaultConsent = null;
+    }
+    expect(await eventsOf(artisan, 'PublicProfileChanged')).toEqual([
+      { public_display_name: 'Synthetic Maker', public_village: null, public_story: null },
+    ]);
+    // What was shown is in the event and nowhere in the audit record.
+    expect((await auditsOf('artisan', artisan)).slice(1)).toEqual([
+      {
+        action: 'consent_projected',
+        actor: 'system:artisan.privacy_projection',
+        permission: 'privacy.artisan.apply',
+        elevation: 'none',
+        before: { purpose_code: 'platform_display', decision: null, vault_consent_seq: null },
+        after: { purpose_code: 'platform_display', decision: 'granted', vault_consent_seq: '1' },
+      },
+      {
+        action: 'public_profile_set',
+        actor: caller.actor,
+        permission: 'artisan.consent.manage',
+        elevation: 'none',
+        before: null,
+        after: null,
+      },
+    ]);
+  });
+
+  it('tells of a rate, chains its terms, and keeps one when two are agreed at once', async () => {
+    const { desk, input, artisan } = await verified('+919876500030');
+    const rate = (minor: bigint) => ({
+      artisan,
+      craft: input.craft,
+      rateId: newUuidV7(),
+      rate: fromMinor(minor, INR),
+      traderBenchmark: fromMinor(60000n, INR),
+      agreementId: null,
+      effectiveFrom: '2026-12-01',
+      effectiveTo: null,
+      reasonCode: null,
+    });
+    const outcomes = await Promise.allSettled([
+      desk.recordPayoutRate(caller, rate(80000n)),
+      desk.recordPayoutRate(reviewer, rate(70000n)),
+    ]);
+    const kept = outcomes.flatMap((o) => (o.status === 'fulfilled' ? [o.value] : []));
+    expect(kept).toHaveLength(1);
+    expect(outcomes.flatMap((o) => (o.status === 'rejected' ? [String(o.reason)] : []))).toEqual([
+      'Error: ARTISAN.STALE_RATE',
+    ]);
+    const [first] = kept;
+    if (first === undefined) throw new Error('Expected a rate');
+    const row = await onlyRow('app.payout_rate', 'artisan_id', input.applicantId);
+    expect(row?.['row_hash']).toEqual(
+      chainHash(null, [
+        artisan,
+        input.craft,
+        first.rateId,
+        'INR',
+        first.rate.minor,
+        60000n,
+        null,
+        '2026-12-01',
+        null,
+        null,
+        1,
+        'initial',
+        String(row?.['agreed_by']),
+        null,
+        true,
+        row?.['recorded_at'] as Date,
+      ]),
+    );
+    expect(await eventsOf(artisan, 'PayoutRateChanged')).toEqual([
+      {
+        craft_ref: input.craft,
+        rate_version_ref: first.rateId,
+        rate_minor: first.rate.minor.toString(),
+        currency_code: 'INR',
+        change_kind: 'initial',
+        approved_by: null,
+      },
+    ]);
+    expect(await auditsOf('artisan_payout_rate', first.rateId)).toEqual([
+      {
+        action: 'agreed',
+        actor: toDisplayId('user', String(row?.['agreed_by']) as Id<'user'>),
+        permission: 'artisan.payout_rate.edit',
+        elevation: 'step_up',
+        before: null,
+        after: {
+          artisan_id: artisan,
+          craft_id: input.craft,
+          rate_minor: first.rate.minor.toString(),
+          trader_benchmark_minor: '60000',
+          rate_seq: '1',
+          change_kind: 'initial',
+          reason_code: null,
+        },
+      },
+    ]);
+  });
+
+  it('tells of a craft and of an agreement, with who', async () => {
+    const { desk, input, artisan } = await verified('+919876500031');
+    await desk.setCraft(caller, { artisan, craft: input.craft, yearsInCraft: 9 });
+    await desk.signAgreement(reviewer, {
+      artisan,
+      agreementId: newUuidV7(),
+      locale: 'hi-IN',
+      templateVersion: 'synthetic.v1',
+      documentHash: 'ab'.repeat(32),
+      documentRef: 's3://synthetic-bucket/agreements/example.pdf',
+      signedForm: 'paper',
+      explainedVerbally: true,
+      copiesLeftWithArtisan: 1,
+      signedAt: new Date(),
+    });
+    expect((await auditsOf('artisan', artisan)).slice(1)).toEqual([
+      {
+        action: 'craft_set',
+        actor: caller.actor,
+        permission: 'artisan.create',
+        elevation: 'none',
+        before: { craft_id: input.craft, is_primary: 'true', years_in_craft: null },
+        after: { craft_id: input.craft, is_primary: 'true', years_in_craft: '9' },
+      },
+      {
+        action: 'agreement_signed',
+        actor: reviewer.actor,
+        permission: 'artisan.agreement.manage',
+        elevation: 'none',
+        before: { agreement_version: null },
+        after: { agreement_version: '1' },
+      },
+    ]);
+    expect(await onlyRow('app.agreement', 'artisan_id', input.applicantId)).toMatchObject({
+      witnessed_by: fromDisplayId('user', reviewer.actor),
+    });
+  });
+
+  it('is left alone by an erasure that is not of this maker’s identity', async () => {
+    const { input } = await verified('+919876500032');
+    const eraser = running?.consumers?.find(({ group }) => group === 'artisan.erasure_applier');
+    if (eraser === undefined) throw new Error('Expected the erasure consumer');
+    const principal = newId('principal');
+    const erased = (over: object, isSynthetic = true) => ({
+      ...ErasureCompleted.create({
+        aggregateId: toDisplayId('principal', principal),
+        payload: {
+          principal_id: principal,
+          subject_type: 'artisan',
+          subject_ref: input.applicantId,
+          request_ref: toDisplayId('dsar', newId('dsar')),
+          retention_classes: ['identity'],
+          tokens: ['tok_' + 'A'.repeat(26)],
+          carve_outs: [],
+          ...over,
+        },
+        context: { actor: caller.actor, correlationId: caller.correlationId, isSynthetic },
+      }),
+      recorded_at: rfc3339(new Date()),
+    });
+    const before = await onlyRow('app.artisan', 'artisan_id', input.applicantId);
+    await eraser.handle(erased({ retention_classes: ['financial'] }));
+    await eraser.handle(erased({ subject_type: 'buyer' }));
+    await eraser.handle(erased({}, false));
+    expect(await onlyRow('app.artisan', 'artisan_id', input.applicantId)).toEqual(before);
+    expect((await auditsOf('applicant', input.applicantId)).map(({ action }) => action)).toEqual([
+      'captured',
+      'approved',
+    ]);
+    await eraser.handle(erased({}));
+    expect((await auditsOf('applicant', input.applicantId))[2]).toMatchObject({
+      action: 'erasure_applied',
+      actor: 'system:artisan.privacy_projection',
+    });
   });
 
   it('reads the self-registration switch live and keeps field intake available', async () => {
