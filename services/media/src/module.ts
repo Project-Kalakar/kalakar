@@ -8,13 +8,17 @@ import { MediaError } from './domain/errors.js';
 import { MEDIA_AUDIT_ACTIONS } from './events/audit-actions.js';
 import { quarantine } from './infrastructure/quarantine.js';
 
-/** SVC-07 · DM-15. A host without a Media database can still serve its configured services. */
+/** SVC-07 · DM-15. Without its database it is off, which its health says; in production only on purpose. */
 export const MEDIA: KalakarModule = {
   folder: 'services/media',
   auditActions: MEDIA_AUDIT_ACTIONS,
   async start({ env, contracts, provide }) {
     const uri = env['MEDIA_MONGODB_URI']?.trim();
     if (!uri) {
+      // Forgotten in production, it would refuse every photograph and look healthy.
+      if (environment(env) === 'production' && env['MEDIA_OFF'] !== 'true') {
+        throw new MediaError('MEDIA.NOT_CONFIGURED');
+      }
       const unavailable = () => Promise.reject(new MediaError('MEDIA.NOT_CONFIGURED'));
       provide(MEDIA_DESK, {
         requestIntakeRule: unavailable,
@@ -22,7 +26,7 @@ export const MEDIA: KalakarModule = {
         openUpload: unavailable,
         confirmUpload: unavailable,
       });
-      return {};
+      return { health: [{ name: 'media', off: true, check: () => Promise.resolve() }] };
     }
     const bucket = env['MEDIA_QUARANTINE_BUCKET']?.trim();
     const region = env['MEDIA_S3_REGION']?.trim();

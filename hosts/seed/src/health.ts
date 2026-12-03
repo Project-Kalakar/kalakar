@@ -2,7 +2,7 @@ import type { HealthCheck } from '@kalakar/contracts';
 
 export interface HealthReport {
   readonly status: 'ok' | 'failing';
-  /** `ok`, `timeout`, or the kind of error. */
+  /** `ok`, `off`, `timeout`, or the kind of error. */
   readonly checks: Readonly<Record<string, string>>;
 }
 
@@ -14,10 +14,13 @@ export async function checkHealth(
   timeoutMs = TIMEOUT_MS,
 ): Promise<HealthReport> {
   const results = await Promise.all(
-    checks.map(async ({ name, check }) => [name, await outcome(check, timeoutMs)] as const),
+    checks.map(
+      async ({ name, check, off }) =>
+        [name, off === true ? 'off' : await outcome(check, timeoutMs)] as const,
+    ),
   );
   return {
-    status: results.every(([, result]) => result === 'ok') ? 'ok' : 'failing',
+    status: results.every(([, result]) => result === 'ok' || result === 'off') ? 'ok' : 'failing',
     checks: Object.fromEntries(results),
   };
 }

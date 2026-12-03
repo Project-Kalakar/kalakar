@@ -7,6 +7,8 @@ export interface HealthCheck {
   readonly name: string;
   /** Resolves when it works. An error's kind is reported, never its message. */
   readonly check: () => Promise<void>;
+  /** This deployment left it out on purpose: shown as off, and nothing is checked. */
+  readonly off?: true;
 }
 
 /** Work that runs on a schedule (plan §B9). Running one twice must be harmless. */

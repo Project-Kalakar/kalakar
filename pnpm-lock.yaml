@@ -711,6 +711,10 @@ importers:
       '@kalakar/permissions':
         specifier: workspace:*
         version: link:../../packages/permissions
+    devDependencies:
+      '@kalakar/testing':
+        specifier: workspace:*
+        version: link:../../packages/testing
 
   services/privacy-vault:
     dependencies:

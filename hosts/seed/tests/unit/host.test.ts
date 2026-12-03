@@ -289,6 +289,15 @@ describe('Scheduler', () => {
 });
 
 describe('checkHealth', () => {
+  it('shows what is turned off, and is ready without it', async () => {
+    expect(
+      await checkHealth([
+        { name: 'fine', check: () => Promise.resolve() },
+        { name: 'absent', off: true, check: () => Promise.reject(new Error('not asked')) },
+      ]),
+    ).toEqual({ status: 'ok', checks: { fine: 'ok', absent: 'off' } });
+  });
+
   it('reports every check, and never an error’s message', async () => {
     const report = await checkHealth(
       [
