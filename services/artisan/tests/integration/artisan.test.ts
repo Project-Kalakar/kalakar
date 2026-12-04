@@ -9,6 +9,7 @@ import {
   type RunningModule,
   type StaffContract,
 } from '@kalakar/contracts';
+import { createPool, transaction } from '@kalakar/db';
 import {
   ConsentRecorded,
   ConsentWithdrawn,
@@ -171,6 +172,40 @@ const onlyRow = async (table: string, column: string, value: string) => {
   expect(rows).toHaveLength(1);
   return rows[0];
 };
+
+/**
+ * Holds a maker's row while `work` starts, until so many transactions wait for it, then lets go.
+ * What they read before they waited is what they act on.
+ */
+async function whileHeld<T>(
+  artisanId: string,
+  waiting: number,
+  work: () => Promise<T>,
+): Promise<T> {
+  if (database === undefined) throw new Error('Expected the database');
+  const pool = createPool(database.connection(DATABASE, `${DATABASE}_app`));
+  // Started from out here: a transaction may not begin inside another.
+  const held = Promise.withResolvers<undefined>();
+  const started = held.promise.then(work);
+  try {
+    await transaction(pool, { isolation: 'READ COMMITTED' }, async (tx) => {
+      await tx.query('SELECT 1 FROM app.artisan WHERE artisan_id = $1 FOR UPDATE', [artisanId]);
+      held.resolve(undefined);
+      for (let blocked = 0; blocked < waiting;) {
+        const [row] =
+          (await database?.asSuperuser(
+            DATABASE,
+            `SELECT count(*)::int AS n FROM pg_stat_activity
+              WHERE datname = current_database() AND wait_event_type = 'Lock'`,
+          )) ?? [];
+        blocked = Number(row?.['n']);
+      }
+    });
+    return await started;
+  } finally {
+    await pool.end();
+  }
+}
 
 /** The audit records of one thing, oldest first, with what the trail needs to say about each. */
 const auditsOf = async (entityType: string, entityId: string) =>
@@ -1009,10 +1044,13 @@ describe('field onboarding', () => {
       effectiveTo: null,
       reasonCode: null,
     });
-    const outcomes = await Promise.allSettled([
-      desk.recordPayoutRate(caller, rate(80000n)),
-      desk.recordPayoutRate(reviewer, rate(70000n)),
-    ]);
+    // Both have read that there is no rate yet, and wait for the row neither has: a race every time.
+    const outcomes = await whileHeld(input.applicantId, 2, () =>
+      Promise.allSettled([
+        desk.recordPayoutRate(caller, rate(80000n)),
+        desk.recordPayoutRate(reviewer, rate(70000n)),
+      ]),
+    );
     const kept = outcomes.flatMap((o) => (o.status === 'fulfilled' ? [o.value] : []));
     expect(kept).toHaveLength(1);
     expect(outcomes.flatMap((o) => (o.status === 'rejected' ? [String(o.reason)] : []))).toEqual([
