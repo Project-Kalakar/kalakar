@@ -6,6 +6,7 @@ import {
   mediaIntakeProposal,
   mediaIntakePublication,
   mediaIntakePublished,
+  mediaIntakeRuleView,
   mediaReviewDecision,
   mediaUploadLookup,
   mediaUploadRequest,
@@ -263,6 +264,8 @@ export const adminOperations = {
   viewMediaAsset: operation('POST', '/media/assets/view', mediaAssetLookup, mediaAssetView),
   decideMediaAsset: operation('POST', '/media/review/decide', mediaReviewDecision, mediaAssetView),
   withdrawMediaAsset: operation('POST', '/media/assets/withdraw', mediaWithdrawal, mediaAssetView),
+  mediaIntakeRule: operation('GET', '/media/intake/current', empty, mediaIntakeRuleView),
+  myMediaUploads: operation('GET', '/media/assets/mine', empty, z.array(mediaAssetView)),
   staff: operation(
     'GET',
     '/staff',

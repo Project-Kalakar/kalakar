@@ -7,12 +7,14 @@ import {
   adminOperations,
   adminProblem,
 } from '@kalakar/contracts/admin';
+import { newUuidV7 } from '@kalakar/ids';
 import {
   authenticator,
   secretOf,
   startAdminHost,
   syntheticPassword,
 } from '../support/admin-host.js';
+import { greyPng } from '../support/png.js';
 
 // What the browser saw, for a failure on a machine nobody can look at. The people are invented.
 const seen: string[] = [];
@@ -50,7 +52,7 @@ test('synthetic staff enrol, step up, invite and approve a privileged staff role
   context,
   browser,
 }) => {
-  const app = await startAdminHost(4317);
+  const app = await startAdminHost(4317, { media: true });
   try {
     const email = 'synthetic-admin@example.test';
     const temporary = syntheticPassword();
@@ -228,6 +230,60 @@ test('synthetic staff enrol, step up, invite and approve a privileged staff role
       await erasure.getByRole('button', { name: 'Execute erasure' }).click();
       await expect(erasure.getByRole('alert')).toContainText('PRIVACY.SUPPRESSION_UNAVAILABLE');
 
+      // Pictures (1.75): a rule made by two people, an upload, and review by the other founder.
+      await page.getByRole('button', { name: 'Pictures', exact: true }).click();
+      await expect(page.getByText('No rule is in force, so no upload can start.')).toBeVisible();
+      await page.getByText('Propose the next version').click();
+      await page.getByLabel('Why this version').fill('Synthetic picture rule for the journey');
+      await page.getByRole('button', { name: 'Request approval' }).click();
+      if (await verifyIfAsked(page, code)) {
+        await page.getByRole('button', { name: 'Request approval' }).click();
+      }
+      await expect(
+        page.getByText('is waiting for a second person', { exact: false }),
+      ).toBeVisible();
+      await invited.getByRole('button', { name: 'Approvals', exact: true }).click();
+      await invited.getByRole('button', { name: 'Approve', exact: true }).click();
+      if (await verifyIfAsked(invited, invitedCode)) {
+        await invited.getByRole('button', { name: 'Approve', exact: true }).click();
+      }
+      await expect(invited.getByText('No requests awaiting your decision.')).toBeVisible();
+      await page.getByRole('button', { name: 'Publish approved version' }).click();
+      if (await verifyIfAsked(page, code)) {
+        await page.getByRole('button', { name: 'Publish approved version' }).click();
+      }
+      await expect(page.getByText('Version 1 is in force.')).toBeVisible();
+      await expect(page.getByText('1080 pixels', { exact: true })).toBeVisible();
+
+      await page.getByLabel('Piece ID').fill(newUuidV7());
+      await page.getByLabel('Picture', { exact: true }).setInputFiles({
+        name: 'synthetic.png',
+        mimeType: 'image/png',
+        buffer: greyPng(1100, 1100),
+      });
+      await page.getByRole('button', { name: 'Upload', exact: true }).click();
+      const sent = page.getByText(/^asset_[0-7][0-9A-HJKMNP-TV-Z]{25} · /);
+      await expect(sent).toContainText('Received, being checked');
+      const assetRef = (await sent.innerText()).split(' ')[0] ?? '';
+      expect(await app.host.runJob('media-intake')).toBe(true);
+      await expect(sent).toContainText('Waiting for review', { timeout: 15_000 });
+
+      await invited.getByRole('button', { name: 'Pictures', exact: true }).click();
+      const card = invited.getByRole('listitem').filter({ hasText: assetRef });
+      const picture = card.getByRole('img');
+      await expect(picture).toBeVisible();
+      expect(await picture.evaluate((img: HTMLImageElement) => img.naturalWidth)).toBe(1100);
+      await card.getByRole('button', { name: 'Approve and publish' }).click();
+      await expect(card).toHaveCount(0);
+      await page.getByRole('button', { name: 'Overview' }).click();
+      await page.getByRole('button', { name: 'Pictures', exact: true }).click();
+      await expect(
+        page
+          .getByRole('listitem')
+          .filter({ hasText: assetRef })
+          .getByText('Approved and published'),
+      ).toBeVisible();
+
       // Suspended while their console is open: the next thing they do shows the sign-in page.
       await page.getByRole('button', { name: 'Staff and roles' }).click();
       const member = page.getByRole('row').filter({ hasText: 'FOUNDER' });
@@ -298,4 +354,18 @@ async function enrolCandidate(request: APIRequestContext): Promise<string> {
   });
   expect(active.status()).toBe(204);
   return userRef;
+}
+
+/** Verifies with the authenticator if the console asks; true when it did. */
+async function verifyIfAsked(page: Page, code: () => Promise<string>): Promise<boolean> {
+  const asked = page.getByRole('heading', { name: 'Verify with your authenticator' });
+  try {
+    await asked.waitFor({ timeout: 2000 });
+  } catch {
+    return false;
+  }
+  await page.getByLabel('Authenticator code').fill(await code());
+  await page.getByRole('button', { name: 'Verify', exact: true }).click();
+  await expect(page.getByText('Identity verified until', { exact: false })).toBeVisible();
+  return true;
 }

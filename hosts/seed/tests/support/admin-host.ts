@@ -5,12 +5,43 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { Host, HttpModule, MODULES, type HostConfig } from '@kalakar/host-seed';
 import { firstAdmin } from '@kalakar/svc-identity';
-import { startMinio, startPostgres } from '@kalakar/testing';
+import { CreateBucketCommand, PutBucketVersioningCommand, S3Client } from '@aws-sdk/client-s3';
+import { startMinio, startMongo, startPostgres, type TestMongo } from '@kalakar/testing';
 import { NestFactory } from '@nestjs/core';
 
-export async function startAdminHost(port = 0) {
-  const database = await startPostgres(['DM-01', 'DM-02', 'DM-05', 'DM-17']);
-  const minio = await startMinio();
+/** The host with every module the console uses. Media, which needs MongoDB, when asked for. */
+export async function startAdminHost(port = 0, { media = false } = {}) {
+  const [database, minio, mediaDb] = await Promise.all([
+    startPostgres(['DM-01', 'DM-02', 'DM-05', 'DM-17']),
+    startMinio(),
+    media ? startMongo(['DM-15']) : Promise.resolve<TestMongo | null>(null),
+  ]);
+  const storage = {
+    MEDIA_S3_REGION: 'ap-south-1',
+    MEDIA_S3_ENDPOINT: minio.endpoint,
+    MEDIA_S3_ACCESS_KEY_ID: minio.accessKeyId,
+    MEDIA_S3_SECRET_ACCESS_KEY: minio.secretAccessKey,
+  };
+  if (mediaDb !== null) {
+    const s3 = new S3Client({
+      endpoint: minio.endpoint,
+      region: 'ap-south-1',
+      forcePathStyle: true,
+      credentials: { accessKeyId: minio.accessKeyId, secretAccessKey: minio.secretAccessKey },
+    });
+    try {
+      await s3.send(new CreateBucketCommand({ Bucket: 'kalakar-test-quarantine' }));
+      await s3.send(new CreateBucketCommand({ Bucket: 'kalakar-test-media' }));
+      await s3.send(
+        new PutBucketVersioningCommand({
+          Bucket: 'kalakar-test-media',
+          VersioningConfiguration: { Status: 'Enabled' },
+        }),
+      );
+    } finally {
+      s3.destroy();
+    }
+  }
   const folder = await mkdtemp(join(tmpdir(), 'klk-admin-test-'));
   const pg = database.connection('kalakar_identity', 'kalakar_identity_app');
   const config: HostConfig = {
@@ -36,6 +67,14 @@ export async function startAdminHost(port = 0) {
       IDENTITY_SECRETS: 'local',
       IDENTITY_LOCAL_SECRETS_KEY: randomBytes(32).toString('base64'),
       IDENTITY_LOCAL_SECRETS_DIR: folder,
+      ...(mediaDb === null
+        ? {}
+        : {
+            ...storage,
+            MEDIA_MONGODB_URI: mediaDb.appUri('DM-15', 'kalakar_media'),
+            MEDIA_QUARANTINE_BUCKET: 'kalakar-test-quarantine',
+            MEDIA_BUCKET: 'kalakar-test-media',
+          }),
     },
   };
   const host = new Host({ config, modules: MODULES, log: () => undefined });
@@ -56,7 +95,7 @@ export async function startAdminHost(port = 0) {
     async close() {
       await app.close();
       await host.stop();
-      await Promise.all([database.stop(), minio.stop()]);
+      await Promise.all([database.stop(), minio.stop(), mediaDb?.stop()]);
       await rm(folder, { recursive: true, force: true });
     },
   };

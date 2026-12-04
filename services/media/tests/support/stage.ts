@@ -132,18 +132,19 @@ export function mediaStage() {
         .limit(1)
         .toArray()
     )[0]?.version ?? 0;
-  const publish = async (over: Partial<MediaIntakeTerms> = {}) => {
-    const terms = v1((await latest()) + 1, over);
-    const rules = intakeRules(
+  const rules = () =>
+    intakeRules(
       mongo,
       () => access,
       () => staff,
     );
-    const { requestId } = await rules.requestIntakeRule(founder, {
+  const publish = async (over: Partial<MediaIntakeTerms> = {}) => {
+    const terms = v1((await latest()) + 1, over);
+    const { requestId } = await rules().requestIntakeRule(founder, {
       terms,
       justification: 'Synthetic Media rule',
     });
-    await rules.publishIntakeRule(founder, { terms, approvalId: requestId });
+    await rules().publishIntakeRule(founder, { terms, approvalId: requestId });
   };
 
   const desk = () => uploads({ mongo, storage: held, access: () => access });
@@ -254,6 +255,7 @@ export function mediaStage() {
     access,
     latest,
     publish,
+    rules,
     desk,
     pipeline,
     sweepLater,

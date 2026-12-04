@@ -242,6 +242,55 @@ describe('test accounts and real people', () => {
   }, 90_000);
 });
 
+describe('the console', () => {
+  it('shows the rule in force to anyone who works with pictures, and to nobody else', async () => {
+    const shown = await stage.rules().currentIntakeRule(uploader);
+    expect(shown).toMatchObject({
+      terms: {
+        version: await stage.latest(),
+        sessionLifetimeSeconds: 1800,
+        maxImageBytes: 20971520,
+      },
+      requestedBy: founder.actor,
+      approvedBy: other.actor,
+    });
+    expect(shown?.terms.gates).toEqual({
+      resolution: { threshold: 1080, detectorVersion: 'resolution.short_edge.v1' },
+    });
+    expect(shown?.terms.variantProfiles).toContainEqual({ profile: 'tiny', longEdgePx: 96 });
+    await expect(stage.rules().currentIntakeRule(person('account.self.manage'))).rejects.toThrow(
+      NotPermitted,
+    );
+    // A test account's rule never governs a real person's upload.
+    await expect(stage.rules().currentIntakeRule(realPerson('media.upload'))).resolves.toBeNull();
+  });
+
+  it("lists a person's own pictures, newest first, and nobody else's", async () => {
+    const mine = person('media.upload');
+    const { assetId: first } = await upload(
+      await jpeg(gradient(300, 200)),
+      { contentType: 'image/jpeg', usage: 'qc_finding' },
+      mine,
+    );
+    const { assetId: second } = await upload(
+      await jpeg(gradient(300, 200)),
+      { contentType: 'image/jpeg', usage: 'qc_finding' },
+      mine,
+    );
+    await pipeline().process();
+    expect(
+      (await reviews().myUploads(mine)).map(({ assetRef, state }) => [assetRef, state]),
+    ).toEqual([
+      [ref(second), 'filed'],
+      [ref(first), 'filed'],
+    ]);
+    expect((await reviews().myUploads(bystander)).map(({ assetRef }) => assetRef)).not.toContain(
+      ref(first),
+    );
+    await expect(reviews().myUploads(person('media.review'))).rejects.toThrow(NotPermitted);
+  }, 90_000);
+});
+
 describe('one asset', () => {
   it('is shown to a reviewer, and to the person who uploaded it, and to nobody else', async () => {
     const { assetRef } = await waiting();

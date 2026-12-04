@@ -111,11 +111,27 @@ export function review({
   mongo,
   library,
   access,
-}: ReviewDeps): Pick<MediaContract, 'reviewQueue' | 'viewAsset' | 'decideAsset'> {
+}: ReviewDeps): Pick<MediaContract, 'reviewQueue' | 'viewAsset' | 'decideAsset' | 'myUploads'> {
   const assets = mongo.db.collection<AssetDocument>('asset');
   const likeness = mongo.db.collection<LikenessConsent>('likeness_consent');
 
   return {
+    async myUploads(caller) {
+      const authority = await authorise(access(), { caller, permission: 'media.upload' });
+      const { actor, isSynthetic } = authority.context;
+      // By the sessions' own index on the uploader; an asset exists once its upload was received.
+      const sessions = await mongo.db
+        .collection<{ asset_id: string; uploaded_by: string; opened_at: Date }>('upload_session')
+        .find({ uploaded_by: actor, state: 'received', is_synthetic: isSynthetic })
+        .sort({ opened_at: -1 })
+        .limit(QUEUE_LIMIT)
+        .project<{ asset_id: string }>({ asset_id: 1 })
+        .toArray();
+      const order = sessions.map(({ asset_id }) => asset_id);
+      const found = await assets.find({ _id: { $in: order } }).toArray();
+      found.sort((a, b) => order.indexOf(a._id) - order.indexOf(b._id));
+      return Promise.all(found.map((asset) => viewOf(library, asset)));
+    },
     async reviewQueue(caller) {
       const authority = await authorise(access(), { caller, permission: 'media.review' });
       const waiting = await assets

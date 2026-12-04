@@ -28,5 +28,11 @@ export function mediaRoutes(contracts: ContractResolver): Route[] {
     operation('withdrawMediaAsset', async (input, _request, caller) => ({
       body: await media().withdrawAsset(staffCaller(caller), input),
     })),
+    operation('mediaIntakeRule', async (_input, _request, caller) => ({
+      body: await media().currentIntakeRule(staffCaller(caller)),
+    })),
+    operation('myMediaUploads', async (_input, _request, caller) => ({
+      body: await media().myUploads(staffCaller(caller)),
+    })),
   ];
 }

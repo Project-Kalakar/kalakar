@@ -77,6 +77,15 @@ export const mediaUploadTicket = mediaUploadState.extend({
 });
 
 export const mediaIntakeApproval = z.strictObject({ requestId: uuidV7, expiresAt: utc });
+/** The rule in force: its terms, when it took effect, and the two people who made it. */
+export const mediaIntakeRuleView = z
+  .strictObject({
+    terms: mediaIntakeTerms,
+    effectiveFrom: utc,
+    requestedBy: z.string(),
+    approvedBy: z.string(),
+  })
+  .nullable();
 export const mediaIntakePublished = z.strictObject({ version: positiveInt, effectiveFrom: utc });
 export const mediaIntakeProposal = z.strictObject({
   terms: mediaIntakeTerms,
@@ -192,6 +201,10 @@ export interface MediaContract {
     caller: Caller,
     input: z.infer<typeof mediaWithdrawal>,
   ) => Promise<MediaAssetView>;
+  /** For anyone who works with pictures: what an upload is judged by now, or null. */
+  readonly currentIntakeRule: (caller: Caller) => Promise<z.infer<typeof mediaIntakeRuleView>>;
+  /** The caller's own recent pictures, newest first, so that they can follow each one. */
+  readonly myUploads: (caller: Caller) => Promise<MediaAssetView[]>;
 }
 
 export const MEDIA_DESK = contract<MediaContract>('media.desk');

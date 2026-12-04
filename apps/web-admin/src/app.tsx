@@ -6,6 +6,7 @@ import { useForm, value } from './forms.js';
 import { StaffScreen } from './staff.js';
 import { ApprovalsScreen } from './approvals.js';
 import { AuditScreen } from './audit.js';
+import { MediaScreen } from './media.js';
 import { RightsScreen } from './rights.js';
 
 export function App({ invitation }: { readonly invitation: Invitation | null }) {
@@ -168,6 +169,14 @@ function Console({
       label: 'Approvals',
       allowed: session.mayApprove,
       content: <ApprovalsScreen session={session} stepUp={stepUp} />,
+    },
+    {
+      key: 'media',
+      label: 'Pictures',
+      allowed: ['media.upload', 'media.review', 'media.withdraw', 'media.intake.approve'].some(
+        (permission) => session.permissions.includes(permission),
+      ),
+      content: <MediaScreen session={session} stepUp={stepUp} />,
     },
     {
       key: 'rights',

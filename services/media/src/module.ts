@@ -35,6 +35,8 @@ export const MEDIA: KalakarModule = {
         viewAsset: unavailable,
         decideAsset: unavailable,
         withdrawAsset: unavailable,
+        currentIntakeRule: unavailable,
+        myUploads: unavailable,
       });
       return { health: [{ name: 'media', off: true, check: () => Promise.resolve() }] };
     }

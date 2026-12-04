@@ -7,7 +7,14 @@ import {
 import { chainHash } from '@kalakar/events';
 import { isDisplayId, isUuidV7 } from '@kalakar/ids';
 import type { Db, ServiceMongo } from '@kalakar/mongo';
-import { authorise, type AccessContract } from '@kalakar/permissions';
+import {
+  authorise,
+  NotPermitted,
+  type AccessContract,
+  type Authority,
+  type Caller,
+  type Permission,
+} from '@kalakar/permissions';
 import { MediaError } from '../domain/errors.js';
 import { hasDetector } from '../domain/gates.js';
 import { writeMediaAudit } from '../events/audit-actions.js';
@@ -58,10 +65,25 @@ export function intakeRules(
   mongo: ServiceMongo,
   access: () => AccessContract,
   staff: () => StaffContract,
-): Pick<MediaContract, 'requestIntakeRule' | 'publishIntakeRule'> {
+): Pick<MediaContract, 'requestIntakeRule' | 'publishIntakeRule' | 'currentIntakeRule'> {
   const { db } = mongo;
   const rules = db.collection<IntakeRule>('intake_rule_version');
   return {
+    async currentIntakeRule(caller) {
+      const authority = await authoriseAny(access(), caller, [
+        'media.upload',
+        'media.review',
+        'media.intake.approve',
+      ]);
+      const rule = await ruleInForce(db, new Date(), authority.context.isSynthetic);
+      if (rule === null) return null;
+      return {
+        terms: termsOf(rule),
+        effectiveFrom: rule.effective_from.toISOString(),
+        requestedBy: rule.requested_by,
+        approvedBy: rule.approved_by,
+      };
+    },
     async requestIntakeRule(caller, { terms, justification }) {
       const parameters = toParameters(mediaIntakeTerms.parse(terms));
       await authorise(access(), { caller, permission, dualControl: 'own_row' });
@@ -125,6 +147,45 @@ export function intakeRules(
       });
       return { version: rule.version, effectiveFrom: now.toISOString() };
     },
+  };
+}
+
+/** The first of these permissions the caller holds; refused as the last was when they hold none. */
+export async function authoriseAny(
+  access: AccessContract,
+  caller: Caller,
+  permissions: readonly Permission[],
+): Promise<Authority> {
+  let refusal: unknown;
+  for (const permission of permissions) {
+    try {
+      return await authorise(access, { caller, permission });
+    } catch (error) {
+      if (!(error instanceof NotPermitted)) throw error;
+      refusal = error;
+    }
+  }
+  throw refusal;
+}
+
+/** A stored version, as the console proposes one. */
+function termsOf(rule: IntakeRule): MediaIntakeTerms {
+  const gates: MediaIntakeTerms['gates'] = {};
+  for (const [name, gate] of Object.entries(rule.gates) as [GateName, StoredGate][]) {
+    const base = { threshold: gate.threshold, detectorVersion: gate.detector_version };
+    if (name === 'aspect') gates.aspect = { ...base, allowedRatios: gate.allowed_ratios ?? [] };
+    else gates[name] = base;
+  }
+  return {
+    version: rule.version,
+    sessionLifetimeSeconds: rule.upload.session_lifetime_seconds,
+    maxImageBytes: rule.upload.max_image_bytes,
+    maxDocumentBytes: rule.upload.max_document_bytes,
+    gates,
+    variantProfiles: rule.variant_profiles.map(({ profile, long_edge_px }) => ({
+      profile: profile as MediaIntakeTerms['variantProfiles'][number]['profile'],
+      longEdgePx: long_edge_px,
+    })),
   };
 }
 
