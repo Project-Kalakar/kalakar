@@ -127,9 +127,10 @@ _Updated 4 Dec 2026 at the end of session 9 (Claude Code: Codex's sessions 6 to 
   testcontainers 12.2.2, React 19.3.1, Vite 8.4.1, Tailwind 4.3.5, Playwright 1.65.2. PostgreSQL 16.16.
   MongoDB 8.0 on Atlas, 8.0.38 in test containers.
 - **Tests:** 772 unit, 333 integration, one Chromium journey. Faults: see the session 9 log.
-- **CI on GitHub:** `ci` run 50 green on `048591d`. Run 47 failed on a flaky test of ours (fixed) and run 49 on the
-  journey's first page (cause not proven; see the session 9 log). `data-models` last ran at run 6 (`c49b507`, all 20 suites
-  on both clocks; nothing it covers has changed since); all 20 also passed locally on both clocks on 4 Dec.
+- **CI on GitHub:** `ci` run 52 green on `20f3779`, which installs Chromium without Ubuntu's system packages
+  (0037). Run 47 failed on a flaky test of ours (fixed) and run 49 on the journey's first page (cause not proven;
+  see the session 9 log). `data-models` last ran at run 6 (`c49b507`, all 20 suites on both clocks; nothing it
+  covers has changed since); all 20 also passed locally on both clocks on 4 Dec.
 - **Laptop:** Docker and temporary files are on D:, Chromium under `D:\Kalakar-temp\playwright`. The
   development server is stopped, seeded at catalogue 1, with no people: run `--seed` before starting the host.
 - **Roles (decision 0021):** Swayam SUPER_ADMIN, the other founder FOUNDER, each approves the other's
@@ -200,6 +201,7 @@ _Updated 4 Dec 2026 at the end of session 9 (Claude Code: Codex's sessions 6 to 
 | 0034 | 4 Dec 2026 | The event archive keeps a public profile without its name, village and story | `docs/decisions/0034-event-archive-without-public-fields.md` |
 | 0035 | 4 Dec 2026 | Decisions 0025–0031 confirmed; three of Codex's choices recorded | `docs/decisions/0035-codex-choices-confirmed.md` |
 | 0036 | 4 Dec 2026 | Ending a payout rate early takes two people | `docs/decisions/0036-ending-a-payout-rate.md` |
+| 0037 | 4 Dec 2026 | CI installs Chromium without Ubuntu's system packages (`--with-deps`) | `docs/decisions/0037-ci-chromium-without-system-packages.md` |
 
 ## Lessons and gotchas
 
@@ -348,8 +350,9 @@ _Updated 4 Dec 2026 at the end of session 9 (Claude Code: Codex's sessions 6 to 
   order by `ctid`.
 - **ESLint** runs with a 6 GB heap (`package.json`): it needs about 3 and grows with each service. Split
   it by folder when that is not enough.
-- **`ci` can be cancelled by an Ubuntu mirror** while Playwright's `--with-deps` installs fonts: nothing is wrong, run
-  it again. If the journey fails, its log ends with what the page showed.
+- **`ci` installs Chromium without `--with-deps`** (0037): an Ubuntu mirror twice ran the job out of time on its
+  fonts. If Chromium ever fails to start for a missing library, put `--with-deps` back and say so in 0037. If the
+  journey fails, its log ends with what the page showed.
 - **`data-models` can fail on an Ubuntu mirror** while building a test image, before any suite: read the
   step that failed before reading anything into it.
 - **Python scripts here:** `export PYTHONUTF8=1` and always pass `encoding='utf-8'`.
@@ -401,12 +404,14 @@ _Updated 4 Dec 2026 at the end of session 9 (Claude Code: Codex's sessions 6 to 
 - **Tests:** 772 unit, 333 integration, the journey; all 20 suites on both clocks. Faults planted: 65
   before the fixes, 20 caught; after them, 78 of 79 (the 79th changes nothing).
 - **Decisions:** 0032 staff names · 0033 field intake · 0034 archive · 0035 Codex's choices confirmed ·
-  0036 ending a rate. **Plan disagreements:** 0034 narrows §B9 ("every delivered event").
+  0036 ending a rate · 0037 CI installs Chromium alone. **Plan disagreements:** 0034 narrows §B9 ("every
+  delivered event").
 - **Requests:** R-0016, R-0017; R-0015 is needed by 1.17.
 - **Problems:** a vault unit test that 0032 changes was found only by the full run; a here-document ate a
   backslash twice; a stopped background task left its child running; `ci` run 47 failed on a race left to timing
   in a new Artisan test (fixed, run 48 green) and run 49 on the journey's first page (not proven; the journey now
-  runs the built console and prints evidence when it fails, run 50 green).
+  runs the built console and prints evidence when it fails, run 50 green); two attempts of run 50 ran out of
+  time on Ubuntu's fonts (0037: Chromium alone, 9 s instead of 50 s, run 52 green).
 - **Next:** 1.32.
 - **Log:** `docs/build-log/2026-12-04.md` (session 9)
 
