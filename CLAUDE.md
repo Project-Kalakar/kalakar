@@ -18,7 +18,7 @@ founder is Swayam; the build follows a written plan on a fully specified data mo
 - Business context: `kalakar-reference/04_business/`. The final business documents are the
   Startup Plan v2.0 FINAL and the Cost & Revenue Model v2.0 FINAL; Business Review v2 is what
   they are based on.
-- **Checklist, in two places with the same 280 tasks and IDs (like `0.14`):**
+- **Checklist, in two places with the same 281 tasks and IDs (like `0.14`):**
   - `BUILD_CHECKLIST.md` in the repository root. Tick by changing `[ ]` to `[x]`.
   - https://claude.ai/artifact/U8rUmrDE5tV5NquhUE5qR8, a page with clickable boxes. Its ticks are
     saved in the page's database, collection `ticks`, one document per task ID; list it with the
@@ -99,11 +99,11 @@ Before the session ends, always do both of these:
 
 ## Current state
 
-_Updated 4 Dec 2026 at the end of session 9 (Claude Code: Codex's sessions 6 to 8 verified and fixed)._
+_Updated 4 Dec 2026 at the end of session 10 (Claude Code: Media intake, review, consent, events, screens)._
 
-- **Stage:** 1 (Supply and showroom), 28 of 75 tasks: 1.01–1.04, 1.06–1.09, 1.11, 1.13–1.16, 1.18–1.31,
-  1.59. Two tasks were added (1.74 artisan screens, 1.75 media screens). Stage 0 is at 69 of 71: 0.10 and
-  0.21 wait for Atlas (R-0002).
+- **Stage:** 1 (Supply and showroom), 33 of 75 tasks: 1.01–1.04, 1.06–1.09, 1.11, 1.13–1.16, 1.18–1.35,
+  1.59, 1.75. Stage 0 is at 69 of 71: 0.10 and 0.21 wait for Atlas (R-0002). Task 2.51 (erasing a
+  person's pictures) was added to stage 2: 281 tasks.
 - **Built but not ticked:** 1.05 (AWS KMS code never run against a real KMS, decision 0019), 1.10
   (`OrderClosed`, stage 3), 1.17 (`ArtisanVerified` names no account, R-0015; Identity does **not** consume
   it). **Waiting:** 1.12 (Google OAuth client and the buyer-session decision).
@@ -114,23 +114,27 @@ _Updated 4 Dec 2026 at the end of session 9 (Claude Code: Codex's sessions 6 to 
   (SVC-01), audit (SVC-18), artisan (SVC-02), media (SVC-07), bff-admin. The seed host loads them and keeps
   `--seed` and `--first-admin`.
 - **Admin console (`apps/web-admin`):** staff sign-in, enrolment, step-up, staff and roles, approvals, audit
-  trail, rights requests. A name, or the email of one's own pending invitation, is shown on request (0032).
-  Cookies 0025, invitation links 0026. Erasure execution still needs SVC-15.
+  trail, rights requests, and Pictures (1.75). A name, or the email of one's own pending invitation, is
+  shown on request (0032). Cookies 0025, invitation links 0026. Erasure execution still needs SVC-15.
 - **Artisan:** field intake in one step at the visit, at most 30 days old (0033); second-person approval;
   crafts, agreements, consent mirror, erasure, payout rates (two people to lower one or end it early, 0029
   and 0036), status, public profile. **No screen and no route yet: 1.74.**
-- **Media:** intake rules by two people, signed uploads to a private quarantine bucket, expiry. Proven on
-  MinIO and MongoDB containers, never on AWS or Atlas. **No screen yet: 1.75.** Without
-  `MEDIA_MONGODB_URI` it is off, which the health page says; production refuses that unless `MEDIA_OFF=true`.
+- **Media:** intake rules by two people; signed uploads to a private quarantine; a pipeline that makes each
+  picture safe (re-encoded from pixels, checked by its own reader, only "arrived with location" kept),
+  judges it by its pinned rule and makes five variants in three formats in a versioned media bucket
+  (`MEDIA_BUCKET`); review by a second person, publishing to `pub/`; likeness consent mirrored from the
+  vault, and withdrawal; `AssetApproved`/`Rejected`/`Withdrawn` events (0038–0040). Proven on MinIO and
+  MongoDB containers only, never on AWS, CloudFront or Atlas; production refuses to start Media until a
+  CDN exists (0040). Work in progress is refused until a watermark is chosen. Without `MEDIA_MONGODB_URI`
+  it is off, which the health page says; production refuses that unless `MEDIA_OFF=true`.
 - **Versions:** Node 26.13.1, pnpm 12.23.0 (project only), TypeScript 6.0.3, ESLint 10.15.0, Jest 30.5.2
   (ts-jest 29.4.15), NestJS 12.6.3, pg 8.23.1, mongodb 7.9.1, zod 4.6.7, jose 6.2.19, AWS SDK 3.1183.0,
-  testcontainers 12.2.2, React 19.3.1, Vite 8.4.1, Tailwind 4.3.5, Playwright 1.65.2. PostgreSQL 16.16.
-  MongoDB 8.0 on Atlas, 8.0.38 in test containers.
-- **Tests:** 772 unit, 333 integration, one Chromium journey. Faults: see the session 9 log.
-- **CI on GitHub:** `ci` run 52 green on `20f3779`, which installs Chromium without Ubuntu's system packages
-  (0037). Run 47 failed on a flaky test of ours (fixed) and run 49 on the journey's first page (cause not proven;
-  see the session 9 log). `data-models` last ran at run 6 (`c49b507`, all 20 suites on both clocks; nothing it
-  covers has changed since); all 20 also passed locally on both clocks on 4 Dec.
+  testcontainers 12.2.2, React 19.3.1, Vite 8.4.1, Tailwind 4.3.5, Playwright 1.65.2, sharp 0.35.6,
+  libheif-js 1.23.5. PostgreSQL 16.16. MongoDB 8.0 on Atlas, 8.0.38 in test containers.
+- **Tests:** 841 unit, 375 integration, one Chromium journey (now with Media). Faults: see the session 10 log.
+- **CI on GitHub:** `ci` run 59 green on `a482a8d` (12 min 22 s of the job's 15: see Open questions).
+  Chromium is installed without Ubuntu's system packages (0037). `data-models` last ran at run 6 (`c49b507`,
+  all 20 suites on both clocks; nothing it covers has changed since); all 20 passed locally on 4 Dec.
 - **Laptop:** Docker and temporary files are on D:, Chromium under `D:\Kalakar-temp\playwright`. The
   development server is stopped, seeded at catalogue 1, with no people: run `--seed` before starting the host.
 - **Roles (decision 0021):** Swayam SUPER_ADMIN, the other founder FOUNDER, each approves the other's
@@ -139,8 +143,8 @@ _Updated 4 Dec 2026 at the end of session 9 (Claude Code: Codex's sessions 6 to 
 - **Pending data-model work:** R-0001–R-0004 and R-0006–R-0017. R-0009 is needed before stage 2 messages,
   R-0010 before marketing consent, R-0006 for video, R-0016 and R-0017 before any real artisan. DM-18's next
   revision must carry its T15 fix (0020).
-- **Next:** 1.32 Media intake checks and sanitisation under the pinned rule, then 1.33–1.35; 1.74 and 1.75
-  before anyone uses Artisan or Media.
+- **Next:** 1.74 artisan screens wait for three answers (Open questions). Meanwhile 1.36 onwards (pieces,
+  DM-06).
 
 ## Open questions for the founder
 
@@ -157,6 +161,12 @@ _Updated 4 Dec 2026 at the end of session 9 (Claude Code: Codex's sessions 6 to 
 | 4 Dec 2026 | Counsel: retention for a rejected applicant with no account (DM-05 §13) | Applicant retention policy |
 | 3 Dec 2026 | Data-model session: R-0009, how a message sent by the system may read its address | Stage 2, before any message |
 | 3 Dec 2026 | Seven databases have no month function, and five more have none for `processed_event` (decision 0016): data-model revision before Oct 2027 (plan §B9) | 1 Sept 2027 |
+| 4 Dec 2026 | Counsel: does decoding HEVC (HEIC photos, through libde265) on our own server need a patent licence? (decision 0038) | Before real HEIC uploads |
+| 4 Dec 2026 | Founders: the watermark on work-in-progress pictures (DM-15 N55); until then Media refuses them (0039) | Provenance making records (1.4x) |
+| 4 Dec 2026 | Founders: task 2.51 (erasing a person's pictures) before any real person's picture is uploaded, or accept the gap until it is built (0040) | Before a real person's picture |
+| 4 Dec 2026 | Founders, before 1.74 (artisan screens): may an approver see an applicant's name and phone (on request, step-up, logged, as 0032 does for staff)? Is field intake done in this console on the visitor's phone, or in the field form (F-04)? Where is a signed agreement's scan kept (its `documentRef`)? | 1.74 |
+| 4 Dec 2026 | Founder: `ci` run 59 took 12 min 22 s of the job's 15-minute limit (integration 7 min). Raise the limit, or split the job into two (unit and lint; integration and journey)? | Before the next service's tests |
+| 4 Dec 2026 | At deploy: the two S3 buckets (quarantine unversioned; media versioned and replicated), CORS for the console's PUT, CloudFront on `pub/` and its client (0040), a CSP that allows the storage address | 1.65 |
 
 ## Decisions made
 
@@ -202,13 +212,35 @@ _Updated 4 Dec 2026 at the end of session 9 (Claude Code: Codex's sessions 6 to 
 | 0035 | 4 Dec 2026 | Decisions 0025–0031 confirmed; three of Codex's choices recorded | `docs/decisions/0035-codex-choices-confirmed.md` |
 | 0036 | 4 Dec 2026 | Ending a payout rate early takes two people | `docs/decisions/0036-ending-a-payout-rate.md` |
 | 0037 | 4 Dec 2026 | CI installs Chromium without Ubuntu's system packages (`--with-deps`) | `docs/decisions/0037-ci-chromium-without-system-packages.md` |
+| 0038 | 4 Dec 2026 | Image libraries: sharp 0.35.6, and libheif-js 1.23.5 for HEIC pixels | `docs/decisions/0038-image-libraries.md` |
+| 0039 | 4 Dec 2026 | Master JPEG 95 (4:4:4) or PNG; variants 80/80/50; 50 MP at most; animation refused; WIP refused until a watermark | `docs/decisions/0039-image-intake-settings.md` |
+| 0040 | 4 Dec 2026 | A stand-in CDN until hosting (production refuses it); erasing pictures is task 2.51, with SVC-15 | `docs/decisions/0040-cdn-stand-in-and-media-erasure.md` |
 
 ## Lessons and gotchas
 
 - **Media quarantine:** the direct PUT signs content length, content type and the condition
-  that its key is absent. Media confirms receipt by reading storage metadata. In 1.32, account
-  for the signed URL's remaining lifetime when removing the raw object because deletion
-  makes its key available again.
+  that its key is absent. Media confirms receipt by reading storage metadata. The raw upload is
+  purged by **overwriting it with an empty file** that records the verdict (never deleted while its
+  link may live: deletion frees the key); the sweep deletes it five minutes after the link died.
+- **Media pictures:** sharp decodes JPEG, PNG and WebP and reads a HEIC's header (size, EXIF, ICC) but
+  not its pixels; libheif-js (`createRequire`, a fresh instance per picture) decodes those, without
+  colour management, so Media attaches the HEIC's profile, or Display P3 from its nclx box, and lets
+  sharp convert. `leftovers()` is Media's own check of every output; any change to what sharp writes
+  shows up there first. HEIC fixtures are synthetic, made by `tests/fixtures/heic/make.sh`.
+- **A test must not race real time on GitHub:** a 3-second upload link outran by slow processing failed
+  `ci` run 54. Pass a clock (`clock`, `beforeRecord` in Media) and ask "as if later" instead.
+- **Media's tests** share `services/media/tests/support/stage.ts` (containers, people with named
+  permissions, real or test accounts, upload, events). The journey starts its host with
+  `startAdminHost(4317, { media: true })`; a fault planted for the journey must rebuild everything.
+- **The console re-renders every second** (its clock): an effect that depends on an object made anew
+  each render restarts every second. Depend on state, and reach functions through a ref.
+- **DM-15's `processed_event` is insert-only** for the app role: claim with an insert, and a duplicate
+  key on its own index means "already handled". An audit update names the same fields on both sides
+  (null where there was nothing).
+- **Reading `ci` without `gh`:** `git credential fill` gives the token (never print it); a job's log
+  endpoint redirects to storage, which refuses the token: follow the redirect without it.
+- **Check a file for NUL bytes** (`tr -cd '\000' < f | wc -c`) after a scripted edit through a
+  here-document: Python then turns `\0` into one.
 - **Field intake:** the offline submission ID reserves the Vault subject. The same ID on retry
   reuses the Vault tokens, and must carry the same visit time (0033). An application that is beaten to it
   leaves the audit record `applicant.not_kept`: its vault subject has no row (R-0016). Price a payout decrease against the latest rate version and request
@@ -356,11 +388,14 @@ _Updated 4 Dec 2026 at the end of session 9 (Claude Code: Codex's sessions 6 to 
 - **`data-models` can fail on an Ubuntu mirror** while building a test image, before any suite: read the
   step that failed before reading anything into it.
 - **Python scripts here:** `export PYTHONUTF8=1` and always pass `encoding='utf-8'`.
-- **The checklist page** (version 9, 4 Dec 2026): its tool is now `mcp__claude-artifacts__*`
+- **The checklist page** (version 10, 4 Dec 2026, with task 2.51): its tool is now `mcp__claude-artifacts__*`
   (`db_list`, `db_write`, `read_artifact`, `edit_version`), slug
   `dbbf7150-7483-421c-bb9c-f497cdc88487`. For a small change use `edit_version` on the live version;
   no local copy is needed. Ticks are documents in collection `ticks`, id = task ID,
   `{ "done": true, "at": "<ISO time>" }`; list them first, in case the founder ticked some.
+- **The fault harness** (session 10's is `D:\Kalakar-temp\faults-s10\plant3.py`) must run commands
+  through Git Bash (`C:/Program Files/Git/bin/bash.exe -c`), not `cmd`, which ran build-then-journey
+  wrongly; start a batch with a control that changes nothing and must pass, and keep why each failed.
 - **A test that passes proves little until a fault makes it fail.** Codex's tests passed and 37 of 65 planted
   faults had nothing behind them. Plant faults against a clone (`D:\Kalakar-temp`), one at a time, and treat a
   suite that fails whole (a container that did not start) as not a catch: run it again.
@@ -395,6 +430,25 @@ _Updated 4 Dec 2026 at the end of session 9 (Claude Code: Codex's sessions 6 to 
 - **Next:** the first thing the next session should do.
 - **Log:** `docs/build-log/YYYY-MM-DD.md`
 -->
+
+### 2026-12-04 · Stage 1 · Media: intake, review, consent, events and screens (session 10)
+
+- **Done:** 1.32 intake checks and sanitisation, 1.33 review and approval, 1.34 likeness consent, 1.35
+  asset events, 1.75 the Pictures screens. Stage 1 at 33 of 75. Task 2.51 added (281 tasks).
+- **Tests:** 841 unit (was 772), 375 integration (was 333), the journey now with Media; `ci` runs 55–59
+  green (run 54 failed, see Problems). Faults planted one at a time in a clone: 109 written, 108 planted,
+  101 caught at first; every miss got a test and was then caught. No schema, suite or manifest entry
+  changed (manifest check green); the data-model suites were not rerun. The host image runs the HEIC
+  path as its non-root user.
+- **Decisions:** 0038 sharp and libheif-js · 0039 quality, 50 MP, animation, WIP · 0040 CDN stand-in,
+  erasure becomes 2.51. **Plan disagreements:** none.
+- **Requests:** none new.
+- **Problems:** `ci` run 54 failed on my own test racing a 3-second link (fixed with a clock, run 55
+  green); the journey found a console bug before its commit; a container did not start once; the fault
+  harness ran build-then-journey wrongly through `cmd` (rerun through Git Bash with a control);
+  heredocs ate backslashes again (a NUL byte, caught before commit). `ci` now takes 12 of its 15 minutes.
+- **Next:** 1.74 artisan screens, then 1.36 onwards.
+- **Log:** `docs/build-log/2026-12-04.md` (session 10)
 
 ### 2026-12-04 · Stage 1 · Codex's work verified, and every finding fixed
 
@@ -550,18 +604,7 @@ _Updated 4 Dec 2026 at the end of session 9 (Claude Code: Codex's sessions 6 to 
 - **Next:** unchanged, the stage-0 questions, then task `0.01`.
 - **Log:** `docs/build-log/2026-11-28.md`
 
-### 2026-11-27 · Before stage 0 · reference analysed, checklist made
-- **Done:** read the plan, digest, business review, handoff and key blueprint sections, and
-  checked every schema and suite by script. Made the build checklist: `BUILD_CHECKLIST.md` and a
-  tick-box page (https://claude.ai/artifact/U8rUmrDE5tV5NquhUE5qR8), 276 tasks with the same IDs.
-- **Tests:** none (no code yet).
-- **Decisions:** none answered. Three new questions added to Open questions (Node version, four
-  `.gitattributes` lines, DM-09 request).
-- **Requests:** none written yet (DM-09 `NOINHERIT` proposed).
-- **Problems:** this file said the schema and test files use LF; they are CRLF. Rule 3 corrected.
-  Docker Desktop not running.
-- **Next:** ask the stage-0 questions, then task `0.01`.
-- **Log:** `docs/build-log/2026-11-27.md`
-
+- **2026-11-27 · Before stage 0:** reference analysed by script; the checklist made in both places, 276
+  tasks (log `docs/build-log/2026-11-27.md`).
 - **2026-11-27 · Before stage 0:** build materials set up: `kalakar-reference/`, this file, the plan updated
   for video and the story card.
