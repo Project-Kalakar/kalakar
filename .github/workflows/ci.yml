@@ -51,6 +51,6 @@ jobs:
       - name: Integration tests
         run: pnpm test:integration
       - name: Install Playwright Chromium
-        run: pnpm --filter @kalakar/host-seed exec playwright install --with-deps chromium
+        run: pnpm --filter @kalakar/host-seed exec playwright install chromium
       - name: Admin console journey
         run: pnpm --filter @kalakar/host-seed test:journey
