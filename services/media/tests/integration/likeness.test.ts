@@ -106,6 +106,29 @@ describe('one event delivered twice at once', () => {
   });
 });
 
+describe('two decisions about one person at once', () => {
+  it('end on the newest, whichever is written first: the older is refused and tried again', async () => {
+    for (let round = 0; round < 8; round++) {
+      const principal = newId('principal');
+      const [newer, older] = [
+        consent('withdrawn', principal, 2),
+        consent('recorded', principal, 1),
+      ];
+      const pending = [newer, older];
+      // The relay delivers again whatever failed, until each is handled or known.
+      while (pending.length > 0) {
+        const results = await Promise.allSettled(pending.map((event) => deliver(event)));
+        const failed = pending.filter((_, i) => results[i]?.status === 'rejected');
+        pending.splice(0, pending.length, ...failed);
+      }
+      expect(await mirrored(principal)).toMatchObject({
+        decision: 'withdrawn',
+        vault_consent_seq: 2,
+      });
+    }
+  }, 60_000);
+});
+
 describe('a person who takes their consent back', () => {
   it('has every approved picture of them withdrawn from view, and kept privately', async () => {
     const [them, someoneElse] = [newId('principal'), newId('principal')];
