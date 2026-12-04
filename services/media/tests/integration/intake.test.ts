@@ -429,6 +429,52 @@ describe('a run that stops half-way', () => {
   }, 60_000);
 });
 
+describe('the order of the work', () => {
+  it('stores the master before purging the raw upload, so that a failed write loses nothing', async () => {
+    let refused = 0;
+    const failing: Library = {
+      ...stored,
+      put: async (key, ...rest) => {
+        if (key.startsWith('master/') && refused++ === 0) throw new Error('storage is down');
+        await stored.put(key, ...rest);
+      },
+    };
+    const { assetId } = await upload(await jpeg(gradient(1400, 1100)), {
+      contentType: 'image/jpeg',
+    });
+    await expect(pipeline({ library: failing }).process()).rejects.toThrow(
+      'MEDIA.INTAKE_INCOMPLETE',
+    );
+    expect((await assetOf(assetId)).state).toBe('received');
+    expect(await quarantined(assetId)).toBeGreaterThan(0); // the raw upload is still there
+    await pipeline().process();
+    expect((await assetOf(assetId)).state).toBe('awaiting_review');
+  }, 60_000);
+
+  it('lets one run win when two work on the same picture, and the other changes nothing', async () => {
+    const { assetId } = await upload(await jpeg(gradient(1450, 1100)), {
+      contentType: 'image/jpeg',
+    });
+    let raced = false;
+    const racing: Library = {
+      ...stored,
+      put: async (key, ...rest) => {
+        if (key === 'master/' + assetId && !raced) {
+          raced = true;
+          await pipeline().process(); // another run takes the same picture all the way
+        }
+        await stored.put(key, ...rest);
+      },
+    };
+    await pipeline({ library: racing }).process();
+    expect(await assetOf(assetId)).toMatchObject({ state: 'awaiting_review', version: 3 });
+    expect((await auditsOf(assetId)).map(([, action]) => action)).toEqual([
+      'sanitised',
+      'queued_for_review',
+    ]);
+  }, 60_000);
+});
+
 describe('a master read back from the bucket', () => {
   it('must be the one the record describes, or nothing is made from it', async () => {
     let refused = 0;
@@ -515,6 +561,42 @@ describe('the quarantine sweep', () => {
     await pipeline().sweep();
     expect(await quarantined(assetId)).toBeNull();
     await publish(v1(6));
+  }, 60_000);
+
+  it('keeps an upload whose link has died while it waits: for the expiry job, or for the pipeline', async () => {
+    await publish(v1(7, 2));
+    // Sent in time and never confirmed: only the expiry job can say it arrived.
+    const request: MediaUploadRequest = {
+      uploadId: mint('asset').id,
+      usage: 'piece_primary',
+      subjectId: mint('piece').id,
+      depictsPerson: false,
+      contentType: 'image/jpeg',
+      bytes: 0,
+    };
+    const file = await jpeg(gradient(1100, 1100));
+    const ticket = await desk().openUpload(founder, { ...request, bytes: file.length });
+    if (ticket.upload === null) throw new Error('Expected a signed link');
+    await fetch(ticket.upload.url, { method: 'PUT', headers: ticket.upload.headers, body: file });
+    const unconfirmed =
+      (
+        await root.db
+          .collection<{ _id: string; asset_id: string }>('upload_session')
+          .findOne({ _id: request.uploadId })
+      )?.asset_id ?? '';
+    // Confirmed, and not yet taken by the pipeline.
+    const { assetId: waiting } = await upload(await jpeg(gradient(1100, 1100)), {
+      contentType: 'image/jpeg',
+    });
+    await new Promise((done) => setTimeout(done, 2200));
+    await pipeline().sweep();
+    expect(await quarantined(unconfirmed)).toBe(file.length);
+    expect(await quarantined(waiting)).toBeGreaterThan(0);
+    await uploads({ mongo, storage: held, access: () => access }).expire();
+    await pipeline().process();
+    expect((await assetOf(unconfirmed)).state).toBe('awaiting_review');
+    expect((await assetOf(waiting)).state).toBe('awaiting_review');
+    await publish(v1(8));
   }, 60_000);
 
   it('never touches a key it knows nothing of, nor an upload still waiting for the pipeline', async () => {
