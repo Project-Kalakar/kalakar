@@ -292,6 +292,13 @@ describe('what a service refuses', () => {
     ['PRIVACY.KEYS_BUSY', 503],
     ['MEDIA.UNKNOWN_DETECTOR', 422],
     ['MEDIA.WATERMARK_NOT_CHOSEN', 409],
+    ['MEDIA.UNKNOWN_ASSET', 404],
+    ['MEDIA.NOT_AWAITING_REVIEW', 409],
+    ['MEDIA.ASSET_CHANGED', 409],
+    ['MEDIA.REVIEWER_IS_UPLOADER', 403],
+    ['MEDIA.REVIEWER_NOT_A_PERSON', 403],
+    ['MEDIA.LIKENESS_NOT_CONSENTED', 409],
+    ['MEDIA.NOTHING_TO_PUBLISH', 409],
   ])('is told in words: %s', async (code, status) => {
     const response = await refusing(code);
     expect(response).toMatchObject({ status, body: { status, code } });

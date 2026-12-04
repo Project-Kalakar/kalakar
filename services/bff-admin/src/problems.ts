@@ -114,6 +114,30 @@ export function domainProblem(error: unknown): BffResponse | undefined {
       return problem(409, 'Work-in-progress pictures wait for a watermark to be chosen', {
         code: error.code,
       });
+    case 'MEDIA.UNKNOWN_ASSET':
+      return problem(404, 'Picture not found', { code: error.code });
+    case 'MEDIA.NOT_AWAITING_REVIEW':
+    case 'MEDIA.ASSET_CHANGED':
+      return problem(409, 'This picture is no longer waiting for review', { code: error.code });
+    case 'MEDIA.REVIEWER_IS_UPLOADER':
+    case 'MEDIA.REVIEWER_NOT_A_PERSON':
+      return problem(
+        403,
+        'A picture is reviewed by someone other than the person who uploaded it',
+        {
+          code: error.code,
+        },
+      );
+    case 'MEDIA.LIKENESS_NOT_CONSENTED':
+      return problem(
+        409,
+        'The person in this picture has not consented to their likeness being shown',
+        {
+          code: error.code,
+        },
+      );
+    case 'MEDIA.NOTHING_TO_PUBLISH':
+      return problem(409, 'This picture has no variants to publish', { code: error.code });
     case 'INVITE.BAD_EMAIL':
       return problem(422, 'Check the staff email address', { code: error.code });
     case 'INVITE.ALREADY_A_USER':

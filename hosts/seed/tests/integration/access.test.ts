@@ -4,6 +4,7 @@ import { mkdtemp, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { setTimeout as delay } from 'node:timers/promises';
+import { crc32, deflateSync } from 'node:zlib';
 import {
   CreateBucketCommand,
   GetObjectCommand,
@@ -75,6 +76,31 @@ const whoami: KalakarModule = {
     return Promise.resolve({ bffs: [bff] });
   },
 };
+
+/** A grey RGB PNG of any size, without an image library: the host has none. */
+function greyPng(width: number, height: number): Buffer {
+  const row = Buffer.alloc(1 + width * 3, 0x80);
+  row[0] = 0; // no filter
+  const chunk = (type: string, data: Buffer) => {
+    const out = Buffer.alloc(12 + data.length);
+    out.writeUInt32BE(data.length, 0);
+    out.write(type, 4, 'latin1');
+    data.copy(out, 8);
+    out.writeUInt32BE(crc32(out.subarray(4, 8 + data.length)), 8 + data.length);
+    return out;
+  };
+  const header = Buffer.alloc(13);
+  header.writeUInt32BE(width, 0);
+  header.writeUInt32BE(height, 4);
+  header[8] = 8; // bits per channel
+  header[9] = 2; // RGB
+  return Buffer.concat([
+    Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]),
+    chunk('IHDR', header),
+    chunk('IDAT', deflateSync(Buffer.concat(Array.from({ length: height }, () => row)))),
+    chunk('IEND', Buffer.alloc(0)),
+  ]);
+}
 
 beforeAll(async () => {
   [server, minio, mediaDb] = await Promise.all([
@@ -760,10 +786,72 @@ describe('two people, end to end', () => {
         ['rejected', 'system:media.pipeline'],
         ['sanitised', 'system:media.pipeline'],
       ]);
+
+      // Review (1.33): a full-size picture passes its gate and waits; the other founder approves it.
+      const normal = { ...terms, version: 3 };
+      const third = await media.requestIntakeRule(requester, {
+        terms: normal,
+        justification: 'Synthetic Media policy',
+      });
+      await staff().decideApproval(approver, { requestId: third.requestId, decision: 'approved' });
+      await media.publishIntakeRule(requester, { terms: normal, approvalId: third.requestId });
+      const picture = greyPng(1100, 1100);
+      const full = { ...draft, uploadId: mint('asset').id, bytes: picture.length };
+      const ticketed = adminOperations.openMediaUpload.output.parse(
+        (await post('/media/uploads/open').send(full).expect(200)).body,
+      );
+      if (ticketed.upload === null) throw new Error('Expected an upload URL');
+      const put = await fetch(ticketed.upload.url, {
+        method: 'PUT',
+        headers: ticketed.upload.headers,
+        body: new Uint8Array(picture),
+      });
+      expect(put.status).toBe(200);
+      await post('/media/uploads/confirm').send({ uploadId: full.uploadId }).expect(200);
+      expect(await host.runJob('media-intake')).toBe(true);
+      const theirs = await signIn(founder);
+      const asFounder = (method: 'get' | 'post', route: string) =>
+        supertest(app.getHttpServer())
+          [method]('/api/admin' + route)
+          .set('Cookie', `${ADMIN_ACCESS_COOKIE}=${theirs.accessToken}`)
+          .set(ADMIN_REQUEST_HEADER, '1');
+      const queue = adminOperations.mediaReviewQueue.output.parse(
+        (await asFounder('get', '/media/review/queue').expect(200)).body,
+      );
+      const item = queue.find(({ assetRef }) => assetRef === ticketed.assetRef);
+      expect(item).toMatchObject({ state: 'awaiting_review', preview: { width: 1100 } });
+      expect((await fetch(item?.preview?.url ?? '')).status).toBe(200);
+      const own = await post('/media/review/decide')
+        .send({ assetRef: ticketed.assetRef, decision: 'approve' })
+        .expect(403);
+      expect(own.body).toMatchObject({ code: 'MEDIA.REVIEWER_IS_UPLOADER' });
+      const decided = adminOperations.decideMediaAsset.output.parse(
+        (
+          await asFounder('post', '/media/review/decide')
+            .send({ assetRef: ticketed.assetRef, decision: 'approve' })
+            .expect(200)
+        ).body,
+      );
+      expect(decided).toMatchObject({ state: 'approved', review: { decidedBy: founder.userRef } });
+      const reviewed = await mediaRoot.db
+        .collection<{ _id: string; asset_id: string }>('upload_session')
+        .findOne({ _id: full.uploadId });
+      await deliver();
+      const approvedTrail = await contracts()
+        .resolve(AUDIT_TRAIL)
+        .byEntity(approver, {
+          entityType: 'media_asset',
+          entityId: reviewed?.asset_id ?? '',
+        });
+      expect(approvedTrail.lines.map(({ action }) => action).sort()).toEqual([
+        'approved',
+        'queued_for_review',
+        'sanitised',
+      ]);
     } finally {
       await mediaRoot.close();
     }
-  }, 90_000);
+  }, 120_000);
 
   // Last, so that it searches what everything above has written (checklist 1.71 does it for the site).
   it('no personal value is in any database, in the event archive or in the log', async () => {

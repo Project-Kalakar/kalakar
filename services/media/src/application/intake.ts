@@ -4,64 +4,21 @@ import type { ServiceMongo } from '@kalakar/mongo';
 import { systemAuthority, type Authority } from '@kalakar/permissions';
 import { MediaError } from '../domain/errors.js';
 import type { ImageType } from '../domain/formats.js';
+import type { AssetDocument } from '../domain/asset.js';
 import { isPublic, judge, type GateResult } from '../domain/gates.js';
-import { writeMediaAudit } from '../events/audit-actions.js';
 import type { Images } from '../infrastructure/images.js';
 import type { Library } from '../infrastructure/library.js';
 import type { QuarantineIntake, Verdict } from '../infrastructure/quarantine.js';
 import type { IntakeRule } from './intake-rules.js';
+import { move as moveAsset } from './machine.js';
+
+export type { AssetDocument } from '../domain/asset.js';
 
 const PIPELINE = 'system:media.pipeline';
 /** At most this many pictures a run, one at a time, so that the host stops quickly. */
 const BATCH = 10;
 /** Room for the storage's clock against ours before a signed link is taken to be dead. */
 const LINK_SKEW_MS = 5 * 60_000;
-
-/** DM-15 T-15.03, the fields this pipeline writes. */
-export interface AssetDocument {
-  _id: string;
-  upload_session_id: string;
-  usage: string;
-  media_kind: 'image';
-  subject_kind: string;
-  subject_id: string;
-  depicts_person: boolean;
-  likeness_principal_id?: string;
-  uploaded_by: string;
-  rule_version: number;
-  state: 'received' | 'sanitised' | 'rejected' | 'awaiting_review' | 'filed';
-  received_at: Date;
-  quarantine_purged_at?: Date;
-  master?: {
-    key: string;
-    sha256: string;
-    bytes: number;
-    content_type: string;
-    width_px: number;
-    height_px: number;
-  };
-  sanitisation?: { stripper_version: string; arrived_with_location: boolean; verified_at: Date };
-  gate_results?: GateResult[];
-  variants?: {
-    profile: string;
-    format: string;
-    key: string;
-    width_px: number;
-    height_px: number;
-    bytes: number;
-    is_watermarked: boolean;
-  }[];
-  rejection?: {
-    stage: 'intake' | 'gate' | 'review';
-    reason_codes: string[];
-    decided_by: string;
-    decided_at: Date;
-  };
-  version: number;
-  is_synthetic: boolean;
-  created_at: Date;
-  updated_at: Date;
-}
 
 interface SessionDocument {
   _id: string;
@@ -115,37 +72,12 @@ export function intake({
     return rule;
   }
 
-  /** One edge of the machine: a replacement on the state and version that were read. */
-  async function move(
+  const move = (
     from: AssetDocument,
     to: AssetDocument,
     action: string,
     after: Record<string, string>,
-  ): Promise<boolean> {
-    return mongo.transaction(async (session) => {
-      const { matchedCount } = await assets.replaceOne(
-        { _id: from._id, state: from.state, version: from.version },
-        to,
-        { session },
-      );
-      if (matchedCount === 0) return false;
-      await writeMediaAudit(db, session, {
-        ...authorityFor(from),
-        entityType: 'media_asset',
-        entityId: from._id,
-        action,
-        // Both sides name the same fields: what was not there before is null.
-        change: {
-          kind: 'update',
-          before: Object.fromEntries(
-            Object.keys(after).map((name) => [name, name === 'state' ? from.state : null]),
-          ),
-          after,
-        },
-      });
-      return true;
-    });
-  }
+  ) => moveAsset(mongo, authorityFor(from), from, to, action, after);
 
   /** received → sanitised, or → rejected at intake. The raw upload is purged first (DM-15 N04). */
   async function sanitise(

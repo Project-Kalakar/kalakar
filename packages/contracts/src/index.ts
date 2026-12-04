@@ -3,11 +3,16 @@
 export { runAlone } from './alone.js';
 export {
   MEDIA_DESK,
+  MEDIA_REVIEW_CODES,
   imageSubjects,
+  mediaAssetLookup,
   mediaIntakeTerms,
+  mediaReviewDecision,
   mediaUploadRequest,
+  type MediaAssetView,
   type MediaContract,
   type MediaIntakeTerms,
+  type MediaReviewDecision,
   type MediaUploadRequest,
   type MediaUploadState,
   type MediaUploadTicket,

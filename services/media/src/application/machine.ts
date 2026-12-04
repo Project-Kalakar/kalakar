@@ -1,0 +1,40 @@
+import type { ServiceMongo } from '@kalakar/mongo';
+import type { Authority } from '@kalakar/permissions';
+import type { AssetDocument } from '../domain/asset.js';
+import { writeMediaAudit } from '../events/audit-actions.js';
+
+/**
+ * One edge of DM-15's asset machine: a replacement filtered on the state and the version that were
+ * read (DM-15 §06, K04, K15), written with its audit record in one transaction. False when another
+ * writer moved the asset first: then nothing was written.
+ */
+export function move(
+  mongo: ServiceMongo,
+  authority: Authority,
+  from: AssetDocument,
+  to: AssetDocument,
+  action: string,
+  after: Record<string, string>,
+): Promise<boolean> {
+  return mongo.transaction(async (session) => {
+    const { matchedCount } = await mongo.db
+      .collection<AssetDocument>('asset')
+      .replaceOne({ _id: from._id, state: from.state, version: from.version }, to, { session });
+    if (matchedCount === 0) return false;
+    await writeMediaAudit(mongo.db, session, {
+      ...authority,
+      entityType: 'media_asset',
+      entityId: from._id,
+      action,
+      // Both sides name the same fields: what was not there before is null.
+      change: {
+        kind: 'update',
+        before: Object.fromEntries(
+          Object.keys(after).map((name) => [name, name === 'state' ? from.state : null]),
+        ),
+        after,
+      },
+    });
+    return true;
+  });
+}

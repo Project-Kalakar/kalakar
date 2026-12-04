@@ -87,7 +87,82 @@ export const mediaIntakePublication = z.strictObject({
   approvalId: uuidV7,
 });
 
+const assetRef = z.string().regex(/^asset_[0-7][0-9A-HJKMNP-TV-Z]{25}$/);
+const gateName = z.enum(['resolution', 'blur', 'background', 'colour_cast', 'aspect']);
+
+/** DM-15 §06: what a reviewer may reject for, its own four and every gate's. */
+export const MEDIA_REVIEW_CODES = [
+  'MEDIA.WRONG_SUBJECT',
+  'MEDIA.UNCONSENTED_PERSON',
+  'MEDIA.LOCATION_VISIBLE',
+  'MEDIA.MISREPRESENTS_OBJECT',
+  'MEDIA.RESOLUTION_BELOW_FLOOR',
+  'MEDIA.BLURRED',
+  'MEDIA.BACKGROUND_INCONSISTENT',
+  'MEDIA.COLOUR_CAST',
+  'MEDIA.ASPECT_RATIO_OUT_OF_RANGE',
+] as const;
+
+export const mediaAssetLookup = z.strictObject({ assetRef });
+export const mediaReviewDecision = z.discriminatedUnion('decision', [
+  z.strictObject({ assetRef, decision: z.literal('approve') }),
+  z.strictObject({
+    assetRef,
+    decision: z.literal('reject'),
+    reasonCodes: z.array(z.enum(MEDIA_REVIEW_CODES)).min(1).max(MEDIA_REVIEW_CODES.length),
+  }),
+]);
+export const mediaAssetView = z.strictObject({
+  assetRef,
+  usage: z.enum(Object.keys(imageSubjects) as (keyof typeof imageSubjects)[]),
+  subjectId: uuidV7,
+  depictsPerson: z.boolean(),
+  uploadedBy: z.string(),
+  ruleVersion: positiveInt,
+  state: z.enum([
+    'received',
+    'sanitised',
+    'rejected',
+    'awaiting_review',
+    'approved',
+    'filed',
+    'withdrawn',
+    'erased',
+  ]),
+  receivedAt: utc,
+  /** Only whether the upload carried coordinates, never where (DM-15 §07). */
+  arrivedWithLocation: z.boolean().nullable(),
+  gates: z.array(
+    z.strictObject({
+      gate: gateName,
+      outcome: z.enum(['passed', 'failed', 'not_configured']),
+      measured: z.int().nullable(),
+      threshold: z.int().nullable(),
+    }),
+  ),
+  rejection: z
+    .strictObject({
+      stage: z.enum(['intake', 'gate', 'review']),
+      reasonCodes: z.array(z.string()),
+      decidedBy: z.string(),
+    })
+    .nullable(),
+  review: z.strictObject({ decidedBy: z.string(), decidedAt: utc }).nullable(),
+  publishedAt: utc.nullable(),
+  /** A short-lived signed link to the largest JPEG variant, from the private bucket. */
+  preview: z
+    .strictObject({
+      url: z.url({ protocol: /^https?$/ }),
+      width: positiveInt,
+      height: positiveInt,
+      expiresAt: utc,
+    })
+    .nullable(),
+});
+
 export type MediaIntakeTerms = z.infer<typeof mediaIntakeTerms>;
+export type MediaReviewDecision = z.infer<typeof mediaReviewDecision>;
+export type MediaAssetView = z.infer<typeof mediaAssetView>;
 export type MediaUploadRequest = z.infer<typeof mediaUploadRequest>;
 export type MediaUploadState = z.infer<typeof mediaUploadState>;
 export type MediaUploadTicket = z.infer<typeof mediaUploadTicket>;
@@ -103,6 +178,11 @@ export interface MediaContract {
   ) => Promise<z.infer<typeof mediaIntakePublished>>;
   readonly openUpload: (caller: Caller, input: MediaUploadRequest) => Promise<MediaUploadTicket>;
   readonly confirmUpload: (caller: Caller, uploadId: string) => Promise<MediaUploadState>;
+  /** What waits for a person (DM-15 §08), oldest first. */
+  readonly reviewQueue: (caller: Caller) => Promise<MediaAssetView[]>;
+  /** One asset: for a reviewer, or for the person who uploaded it. */
+  readonly viewAsset: (caller: Caller, assetRef: string) => Promise<MediaAssetView>;
+  readonly decideAsset: (caller: Caller, input: MediaReviewDecision) => Promise<MediaAssetView>;
 }
 
 export const MEDIA_DESK = contract<MediaContract>('media.desk');

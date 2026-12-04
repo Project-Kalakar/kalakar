@@ -1,4 +1,6 @@
 import {
+  CopyObjectCommand,
+  DeleteObjectCommand,
   GetBucketVersioningCommand,
   GetObjectCommand,
   HeadObjectCommand,
@@ -7,6 +9,7 @@ import {
   S3ServiceException,
   type S3ClientConfig,
 } from '@aws-sdk/client-s3';
+import { getSignedUrl } from '@aws-sdk/s3-request-presigner';
 import { MediaError } from '../domain/errors.js';
 
 export interface Stored {
@@ -17,8 +20,9 @@ export interface Stored {
 
 /**
  * The media bucket (DM-15 §07): sanitised masters at master/<id> and variants at
- * variant/<id>/<profile>.<format>, private and versioned. It has no delete: only the erasure
- * executor may destroy a binary, and the running service is not it.
+ * variant/<id>/<profile>.<format>, private and versioned; public copies at pub/<id>/, the only path
+ * the CDN serves. Nothing but a public copy can be removed, and only to unpublish it: a removal in
+ * a versioned bucket keeps the version. Only the erasure executor may destroy a binary.
  */
 export interface Library {
   readonly put: (
@@ -29,6 +33,12 @@ export interface Library {
   ) => Promise<void>;
   readonly get: (key: string) => Promise<Buffer | null>;
   readonly head: (key: string) => Promise<Stored | null>;
+  /** Copies a private variant to its public path. */
+  readonly publish: (from: string, to: string) => Promise<void>;
+  /** Takes a public copy away. Refuses any key outside pub/. */
+  readonly unpublish: (key: string) => Promise<void>;
+  /** A signed link that reads one private object for a while, for a reviewer. */
+  readonly signGet: (key: string, seconds: number) => Promise<string>;
   readonly check: () => Promise<void>;
   readonly close: () => void;
 }
@@ -74,6 +84,22 @@ export function library(bucket: string, configuration: S3ClientConfig): Library 
         throw error;
       }
     },
+    async publish(from, to) {
+      if (!from.startsWith('variant/') || !to.startsWith('pub/')) {
+        throw new MediaError('MEDIA.NOT_A_PUBLIC_PATH');
+      }
+      await client.send(
+        new CopyObjectCommand({ Bucket: bucket, Key: to, CopySource: `${bucket}/${from}` }),
+      );
+    },
+    async unpublish(key) {
+      if (!key.startsWith('pub/')) throw new MediaError('MEDIA.NOT_A_PUBLIC_PATH');
+      await client.send(new DeleteObjectCommand({ Bucket: bucket, Key: key }));
+    },
+    signGet: (key, seconds) =>
+      getSignedUrl(client, new GetObjectCommand({ Bucket: bucket, Key: key }), {
+        expiresIn: seconds,
+      }),
     /** Versioned, so that a master survives a mistake (DM-15 §07, recovery class D). */
     async check() {
       const versioning = await client.send(new GetBucketVersioningCommand({ Bucket: bucket }));

@@ -16,5 +16,14 @@ export function mediaRoutes(contracts: ContractResolver): Route[] {
     operation('confirmMediaUpload', async ({ uploadId }, _request, caller) => ({
       body: await media().confirmUpload(staffCaller(caller), uploadId),
     })),
+    operation('mediaReviewQueue', async (_input, _request, caller) => ({
+      body: await media().reviewQueue(staffCaller(caller)),
+    })),
+    operation('viewMediaAsset', async ({ assetRef }, _request, caller) => ({
+      body: await media().viewAsset(staffCaller(caller), assetRef),
+    })),
+    operation('decideMediaAsset', async (input, _request, caller) => ({
+      body: await media().decideAsset(staffCaller(caller), input),
+    })),
   ];
 }

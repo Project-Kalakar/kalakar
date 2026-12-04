@@ -1,9 +1,12 @@
 import { z } from 'zod';
 import {
+  mediaAssetLookup,
+  mediaAssetView,
   mediaIntakeApproval,
   mediaIntakeProposal,
   mediaIntakePublication,
   mediaIntakePublished,
+  mediaReviewDecision,
   mediaUploadLookup,
   mediaUploadRequest,
   mediaUploadState,
@@ -255,6 +258,9 @@ export const adminOperations = {
     mediaUploadLookup,
     mediaUploadState,
   ),
+  mediaReviewQueue: operation('GET', '/media/review/queue', empty, z.array(mediaAssetView)),
+  viewMediaAsset: operation('POST', '/media/assets/view', mediaAssetLookup, mediaAssetView),
+  decideMediaAsset: operation('POST', '/media/review/decide', mediaReviewDecision, mediaAssetView),
   staff: operation(
     'GET',
     '/staff',

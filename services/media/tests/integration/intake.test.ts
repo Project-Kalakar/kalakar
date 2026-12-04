@@ -1,221 +1,39 @@
 import {
   CreateBucketCommand,
-  HeadObjectCommand,
   ListObjectVersionsCommand,
   PutBucketVersioningCommand,
   PutObjectCommand,
-  S3Client,
 } from '@aws-sdk/client-s3';
 import { createHash } from 'node:crypto';
 import { afterAll, beforeAll, describe, expect, it } from '@jest/globals';
-import type { MediaIntakeTerms, MediaUploadRequest, StaffContract } from '@kalakar/contracts';
-import { createMongo, type ServiceMongo } from '@kalakar/mongo';
-import {
-  needsElevation,
-  type AccessContract,
-  type Caller,
-  type Decision,
-} from '@kalakar/permissions';
-import { mint, startMinio, startMongo, type TestMinio, type TestMongo } from '@kalakar/testing';
+import type { MediaUploadRequest } from '@kalakar/contracts';
+import { mint } from '@kalakar/testing';
 import sharp from 'sharp';
-import { intake, type AssetDocument } from '../../src/application/intake.js';
-import { intakeRules } from '../../src/application/intake-rules.js';
-import { uploads } from '../../src/application/uploads.js';
 import { leftovers } from '../../src/domain/clean.js';
 import { encodeMaster, images, type MasterEncoder } from '../../src/infrastructure/images.js';
 import { library, type Library } from '../../src/infrastructure/library.js';
-import { quarantine, type QuarantineIntake } from '../../src/infrastructure/quarantine.js';
+import type { QuarantineIntake } from '../../src/infrastructure/quarantine.js';
 import { gradient, heic, jpeg, located, png, withJpegSegment } from '../support/pictures.js';
+import { MEDIA, QUARANTINE, mediaStage } from '../support/stage.js';
 
 // Every person, figure and picture is invented (plan §B14). Identity is a stand-in that lets the
 // two founders do everything; media.test.ts holds the refusals. MinIO and MongoDB, never AWS or Atlas.
-const DATABASE = 'kalakar_media';
-const QUARANTINE = 'kalakar-test-quarantine';
-const MEDIA = 'kalakar-test-media';
-let server: TestMongo;
-let minio: TestMinio;
-let mongo: ServiceMongo;
-let root: ServiceMongo;
-let s3: S3Client;
-let held: ReturnType<typeof quarantine>;
-let stored: Library;
+const stage = mediaStage();
+const {
+  founder,
+  publish,
+  latest,
+  desk,
+  pipeline,
+  sweepLater,
+  upload,
+  assetOf,
+  quarantined,
+  auditsOf,
+} = stage;
 
-const person = (): Caller => ({
-  actor: mint('user').displayId,
-  onBehalfOf: null,
-  sessionId: mint('user').id,
-  correlationId: mint('req').displayId,
-});
-const founder = person();
-const other = person();
-const approvals = new Map<string, string>();
-const access: AccessContract = {
-  evaluate(request) {
-    const { caller, permission, dualControl } = request;
-    const approved =
-      typeof dualControl === 'object' &&
-      approvals.get(dualControl.requestId) === dualControl.subjectRef;
-    return Promise.resolve<Decision>({
-      kind: 'permit',
-      authority: {
-        context: { actor: caller.actor, correlationId: caller.correlationId, isSynthetic: true },
-        permissionUsed: permission,
-        granted: { via: 'direct_grant' },
-        elevation: approved
-          ? { kind: 'dual_control', elevationId: dualControl.requestId, approvedBy: other.actor }
-          : needsElevation(request)
-            ? { kind: 'step_up', elevationId: caller.sessionId }
-            : { kind: 'none' },
-      },
-    });
-  },
-};
-const staff = {
-  requestApproval: (_caller: Caller, { subjectRef }: { subjectRef: string }) => {
-    const requestId = mint('asset').id;
-    approvals.set(requestId, subjectRef);
-    return Promise.resolve({ requestId, expiresAt: new Date() });
-  },
-} as unknown as StaffContract;
-
-/** Decision 0031's settings, unless a test says otherwise. */
-const v1 = (version: number, over: Partial<MediaIntakeTerms> = {}): MediaIntakeTerms => ({
-  version,
-  sessionLifetimeSeconds: 1800,
-  maxImageBytes: 20971520,
-  maxDocumentBytes: 10485760,
-  gates: { resolution: { threshold: 1080, detectorVersion: 'resolution.short_edge.v1' } },
-  variantProfiles: [
-    { profile: 'tiny', longEdgePx: 96 },
-    { profile: 'thumb', longEdgePx: 240 },
-    { profile: 'card', longEdgePx: 640 },
-    { profile: 'detail', longEdgePx: 1280 },
-    { profile: 'zoom', longEdgePx: 2048 },
-  ],
-  ...over,
-});
-/** The version in force now: read, never counted, so that one test cannot shift another's. */
-const latest = async () =>
-  (
-    await root.db
-      .collection<{ version: number }>('intake_rule_version')
-      .find({ rule_set: 'media.intake' })
-      .sort({ version: -1 })
-      .limit(1)
-      .toArray()
-  )[0]?.version ?? 0;
-const publish = async (over: Partial<MediaIntakeTerms> = {}) => {
-  const terms = v1((await latest()) + 1, over);
-  const rules = intakeRules(
-    mongo,
-    () => access,
-    () => staff,
-  );
-  const { requestId } = await rules.requestIntakeRule(founder, {
-    terms,
-    justification: 'Synthetic Media rule',
-  });
-  await rules.publishIntakeRule(founder, { terms, approvalId: requestId });
-};
-
-const desk = () => uploads({ mongo, storage: held, access: () => access });
-const pipeline = (over: Partial<Parameters<typeof intake>[0]> = {}) =>
-  intake({ mongo, quarantine: held, library: stored, images: images(), ...over });
-/** The sweep, asked as if it were this many minutes from now. Links live 30, plus 5 for clocks. */
-const sweepLater = (minutes: number) =>
-  pipeline({ clock: () => new Date(Date.now() + minutes * 60_000) }).sweep();
-
-/** Opens a session, sends the file through its signed link as a browser would, and confirms. */
-async function upload(
-  file: Buffer,
-  over: Partial<MediaUploadRequest> & Pick<MediaUploadRequest, 'contentType'>,
-): Promise<{ assetId: string; url: string; headers: Record<string, string> }> {
-  const request: MediaUploadRequest = {
-    uploadId: mint('asset').id,
-    usage: 'piece_primary',
-    subjectId: mint('piece').id,
-    depictsPerson: false,
-    bytes: file.length,
-    ...over,
-  };
-  const ticket = await desk().openUpload(founder, request);
-  if (ticket.upload === null) throw new Error('Expected a signed link');
-  const sent = await fetch(ticket.upload.url, {
-    method: 'PUT',
-    headers: ticket.upload.headers,
-    body: file,
-  });
-  expect(sent.status).toBe(200);
-  expect(await desk().confirmUpload(founder, request.uploadId)).toMatchObject({
-    state: 'received',
-  });
-  const session = await root.db
-    .collection<{ _id: string; asset_id: string }>('upload_session')
-    .findOne({ _id: request.uploadId });
-  if (session === null) throw new Error('Expected the session');
-  return { assetId: session.asset_id, url: ticket.upload.url, headers: ticket.upload.headers };
-}
-
-const assetOf = async (id: string) => {
-  const found = await root.db.collection<AssetDocument>('asset').findOne({ _id: id });
-  if (found === null) throw new Error('Expected the asset');
-  return found;
-};
-const quarantined = async (id: string) => {
-  try {
-    const head = await s3.send(
-      new HeadObjectCommand({ Bucket: QUARANTINE, Key: 'quarantine/' + id }),
-    );
-    return head.ContentLength ?? -1;
-  } catch {
-    return null;
-  }
-};
-const auditsOf = async (entityId: string) =>
-  (
-    await root.db
-      .collection<{ envelope: { actor: string; payload: Record<string, unknown> } }>('outbox')
-      .find({ 'envelope.payload.entity_id': entityId })
-      .sort({ created_at: 1, _id: 1 })
-      .toArray()
-  ).map(({ envelope: { actor, payload } }) => [
-    actor,
-    payload['action'],
-    payload['permission_used'],
-  ]);
-
-beforeAll(async () => {
-  [server, minio] = await Promise.all([startMongo(['DM-15']), startMinio()]);
-  mongo = createMongo({ uri: server.appUri('DM-15', DATABASE), database: DATABASE });
-  root = createMongo({ uri: server.rootUri, database: DATABASE });
-  const settings = {
-    endpoint: minio.endpoint,
-    region: 'ap-south-1',
-    forcePathStyle: true,
-    credentials: { accessKeyId: minio.accessKeyId, secretAccessKey: minio.secretAccessKey },
-  };
-  s3 = new S3Client(settings);
-  await s3.send(new CreateBucketCommand({ Bucket: QUARANTINE }));
-  await s3.send(new CreateBucketCommand({ Bucket: MEDIA }));
-  await s3.send(
-    new PutBucketVersioningCommand({
-      Bucket: MEDIA,
-      VersioningConfiguration: { Status: 'Enabled' },
-    }),
-  );
-  held = quarantine(QUARANTINE, settings);
-  stored = library(MEDIA, settings);
-  await publish();
-}, 240_000);
-
-afterAll(async () => {
-  held.close();
-  stored.close();
-  s3.destroy();
-  await mongo.close();
-  await root.close();
-  await Promise.all([server.stop(), minio.stop()]);
-});
+beforeAll(() => stage.start(), 240_000);
+afterAll(() => stage.stop());
 
 describe('a piece photograph', () => {
   it('arrives with coordinates, leaves without them, passes its gate and waits for review', async () => {
@@ -247,7 +65,7 @@ describe('a piece photograph', () => {
     );
     expect(asset.sanitisation?.stripper_version).toMatch(/^pixels\.v1 sharp-/);
     // The master in the bucket is the one the record describes, and carries nothing.
-    const master = await stored.get('master/' + assetId);
+    const master = await stage.stored.get('master/' + assetId);
     if (master === null) throw new Error('Expected the master');
     expect(createHash('sha256').update(master).digest('hex')).toBe(asset.master?.sha256);
     expect(master.length).toBe(asset.master?.bytes);
@@ -257,7 +75,7 @@ describe('a piece photograph', () => {
     expect(asset.variants).toHaveLength(15);
     for (const variant of asset.variants ?? []) {
       expect(variant.key).toBe(`variant/${assetId}/${variant.profile}.${variant.format}`);
-      const file = await stored.get(variant.key);
+      const file = await stage.stored.get(variant.key);
       if (file === null) throw new Error('Expected ' + variant.key);
       expect(file.length).toBe(variant.bytes);
       expect(leftovers(file, `image/${variant.format}` as 'image/jpeg')).toEqual([]);
@@ -322,7 +140,7 @@ describe('a piece photograph', () => {
       reason_code: 'MEDIA.RESOLUTION_BELOW_FLOOR',
     });
     expect(asset.variants).toBeUndefined();
-    expect(await stored.head(`variant/${assetId}/tiny.jpeg`)).toBeNull();
+    expect(await stage.stored.head(`variant/${assetId}/tiny.jpeg`)).toBeNull();
     expect((await auditsOf(assetId)).map(([, action]) => action)).toEqual([
       'sanitised',
       'rejected',
@@ -346,7 +164,7 @@ describe('a piece photograph', () => {
       });
       expect(asset.master).toBeUndefined();
       expect(asset.quarantine_purged_at).toBeInstanceOf(Date);
-      expect(await stored.head('master/' + assetId)).toBeNull();
+      expect(await stage.stored.head('master/' + assetId)).toBeNull();
       expect(await quarantined(assetId)).toBe(0);
     }
   }, 60_000);
@@ -364,7 +182,7 @@ describe('a piece photograph', () => {
       state: 'rejected',
       rejection: { stage: 'intake', reason_codes: ['MEDIA.METADATA_NOT_REMOVABLE'] },
     });
-    expect(await stored.head('master/' + assetId)).toBeNull();
+    expect(await stage.stored.head('master/' + assetId)).toBeNull();
   }, 60_000);
 });
 
@@ -394,9 +212,9 @@ describe('internal evidence', () => {
 describe('a run that stops half-way', () => {
   it('after the purge, is finished from what the purge recorded', async () => {
     const crashing: QuarantineIntake = {
-      ...held,
+      ...stage.held,
       purge: async (id, verdict) => {
-        await held.purge(id, verdict);
+        await stage.held.purge(id, verdict);
         throw new Error('the host stopped here');
       },
     };
@@ -425,10 +243,10 @@ describe('a run that stops half-way', () => {
   it('after sanitising, judges and files from the master in the bucket', async () => {
     let refused = 0;
     const failing: Library = {
-      ...stored,
+      ...stage.stored,
       put: async (key, ...rest) => {
         if (key.startsWith('variant/') && refused++ === 0) throw new Error('storage is down');
-        await stored.put(key, ...rest);
+        await stage.stored.put(key, ...rest);
       },
     };
     const { assetId } = await upload(await jpeg(gradient(1300, 1100)), {
@@ -447,10 +265,10 @@ describe('the order of the work', () => {
   it('stores the master before purging the raw upload, so that a failed write loses nothing', async () => {
     let refused = 0;
     const failing: Library = {
-      ...stored,
+      ...stage.stored,
       put: async (key, ...rest) => {
         if (key.startsWith('master/') && refused++ === 0) throw new Error('storage is down');
-        await stored.put(key, ...rest);
+        await stage.stored.put(key, ...rest);
       },
     };
     const { assetId } = await upload(await jpeg(gradient(1400, 1100)), {
@@ -471,13 +289,13 @@ describe('the order of the work', () => {
     });
     let raced = false;
     const racing: Library = {
-      ...stored,
+      ...stage.stored,
       put: async (key, ...rest) => {
         if (key === 'master/' + assetId && !raced) {
           raced = true;
           await pipeline().process(); // another run takes the same picture all the way
         }
-        await stored.put(key, ...rest);
+        await stage.stored.put(key, ...rest);
       },
     };
     await pipeline({ library: racing }).process();
@@ -493,10 +311,10 @@ describe('a master read back from the bucket', () => {
   it('must be the one the record describes, or nothing is made from it', async () => {
     let refused = 0;
     const failing: Library = {
-      ...stored,
+      ...stage.stored,
       put: async (key, ...rest) => {
         if (key.startsWith('variant/') && refused++ === 0) throw new Error('storage is down');
-        await stored.put(key, ...rest);
+        await stage.stored.put(key, ...rest);
       },
     };
     const { assetId } = await upload(await jpeg(gradient(1250, 1100)), {
@@ -508,15 +326,15 @@ describe('a master read back from the bucket', () => {
     const asset = await assetOf(assetId);
     expect(asset.state).toBe('sanitised');
     // Another picture of exactly the same length now stands at the master's key.
-    const master = await stored.get('master/' + assetId);
+    const master = await stage.stored.get('master/' + assetId);
     if (master === null) throw new Error('Expected the master');
     const other = Buffer.from(master);
     other[other.length - 3] = (other[other.length - 3] ?? 0) ^ 0xff;
-    await stored.put('master/' + assetId, other, 'image/jpeg');
+    await stage.stored.put('master/' + assetId, other, 'image/jpeg');
     await expect(pipeline().process()).rejects.toThrow('MEDIA.INTAKE_INCOMPLETE');
     expect(await assetOf(assetId)).toMatchObject({ state: 'sanitised', version: asset.version });
-    expect(await stored.head(`variant/${assetId}/tiny.jpeg`)).toBeNull();
-    await stored.put('master/' + assetId, master, 'image/jpeg');
+    expect(await stage.stored.head(`variant/${assetId}/tiny.jpeg`)).toBeNull();
+    await stage.stored.put('master/' + assetId, master, 'image/jpeg');
     await pipeline().process();
     expect((await assetOf(assetId)).state).toBe('awaiting_review');
   }, 60_000);
@@ -558,13 +376,13 @@ describe('the quarantine sweep', () => {
       bytes: 10,
     };
     await desk().openUpload(founder, request);
-    const { asset_id: assetId } = (await root.db
+    const { asset_id: assetId } = (await stage.root.db
       .collection<{ _id: string; asset_id: string }>('upload_session')
       .findOne({ _id: request.uploadId })) ?? { asset_id: '' };
     await new Promise((done) => setTimeout(done, 2200));
-    await uploads({ mongo, storage: held, access: () => access }).expire();
+    await stage.desk().expire();
     // In flight when the link died: storage has it, after the session's end.
-    await s3.send(
+    await stage.s3.send(
       new PutObjectCommand({
         Bucket: QUARANTINE,
         Key: 'quarantine/' + assetId,
@@ -595,7 +413,7 @@ describe('the quarantine sweep', () => {
     await fetch(ticket.upload.url, { method: 'PUT', headers: ticket.upload.headers, body: file });
     const unconfirmed =
       (
-        await root.db
+        await stage.root.db
           .collection<{ _id: string; asset_id: string }>('upload_session')
           .findOne({ _id: request.uploadId })
       )?.asset_id ?? '';
@@ -614,7 +432,7 @@ describe('the quarantine sweep', () => {
 
   it('never touches a key it knows nothing of, nor an upload still waiting for the pipeline', async () => {
     const stranger = mint('asset').id;
-    await s3.send(
+    await stage.s3.send(
       new PutObjectCommand({
         Bucket: QUARANTINE,
         Key: 'quarantine/' + stranger,
@@ -634,33 +452,58 @@ describe('the quarantine sweep', () => {
 describe('the media bucket', () => {
   it('keeps every version of a key, and the service has no way to delete one', async () => {
     const key = 'master/' + mint('asset').id;
-    await stored.put(key, Buffer.from('one'), 'image/jpeg');
-    await stored.put(key, Buffer.from('two'), 'image/jpeg');
-    const versions = await s3.send(new ListObjectVersionsCommand({ Bucket: MEDIA, Prefix: key }));
+    await stage.stored.put(key, Buffer.from('one'), 'image/jpeg');
+    await stage.stored.put(key, Buffer.from('two'), 'image/jpeg');
+    const versions = await stage.s3.send(
+      new ListObjectVersionsCommand({ Bucket: MEDIA, Prefix: key }),
+    );
     expect(versions.Versions).toHaveLength(2);
-    expect(Object.keys(stored)).not.toContain('delete');
-    expect(Object.keys(stored).sort()).toEqual(['check', 'close', 'get', 'head', 'put']);
+    expect(Object.keys(stage.stored)).not.toContain('delete');
+    expect(Object.keys(stage.stored).sort()).toEqual([
+      'check',
+      'close',
+      'get',
+      'head',
+      'publish',
+      'put',
+      'signGet',
+      'unpublish',
+    ]);
+    // A public copy is made only from a variant, only under pub/, and only it can be taken away.
+    for (const [from, to] of [
+      [key, 'pub/x/tiny.jpeg'],
+      ['variant/x/tiny.jpeg', 'variant/y/tiny.jpeg'],
+    ] as const) {
+      await expect(stage.stored.publish(from, to)).rejects.toMatchObject({
+        code: 'MEDIA.NOT_A_PUBLIC_PATH',
+      });
+    }
+    for (const other of [key, 'variant/x/tiny.jpeg', 'quarantine/x']) {
+      await expect(stage.stored.unpublish(other)).rejects.toMatchObject({
+        code: 'MEDIA.NOT_A_PUBLIC_PATH',
+      });
+    }
+    const after = await stage.s3.send(
+      new ListObjectVersionsCommand({ Bucket: MEDIA, Prefix: key }),
+    );
+    expect(after.Versions).toHaveLength(2);
+    expect(after.DeleteMarkers ?? []).toHaveLength(0);
   });
 
   it('is refused unless it keeps versions', async () => {
     const Bucket = 'kalakar-test-unversioned';
-    await s3.send(new CreateBucketCommand({ Bucket }));
-    const plain = library(Bucket, {
-      endpoint: minio.endpoint,
-      region: 'ap-south-1',
-      forcePathStyle: true,
-      credentials: { accessKeyId: minio.accessKeyId, secretAccessKey: minio.secretAccessKey },
-    });
+    await stage.s3.send(new CreateBucketCommand({ Bucket }));
+    const plain = library(Bucket, stage.settings);
     try {
       await expect(plain.check()).rejects.toMatchObject({ code: 'MEDIA.LIBRARY_NOT_VERSIONED' });
-      await s3.send(
+      await stage.s3.send(
         new PutBucketVersioningCommand({
           Bucket,
           VersioningConfiguration: { Status: 'Suspended' },
         }),
       );
       await expect(plain.check()).rejects.toMatchObject({ code: 'MEDIA.LIBRARY_NOT_VERSIONED' });
-      await expect(stored.check()).resolves.toBeUndefined();
+      await expect(stage.stored.check()).resolves.toBeUndefined();
     } finally {
       plain.close();
     }

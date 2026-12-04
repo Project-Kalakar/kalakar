@@ -4,6 +4,7 @@ import { createMongo } from '@kalakar/mongo';
 import { mongoSource } from '@kalakar/outbox';
 import { intake } from './application/intake.js';
 import { intakeRules } from './application/intake-rules.js';
+import { review } from './application/review.js';
 import { uploads } from './application/uploads.js';
 import { MediaError } from './domain/errors.js';
 import { MEDIA_AUDIT_ACTIONS } from './events/audit-actions.js';
@@ -28,6 +29,9 @@ export const MEDIA: KalakarModule = {
         publishIntakeRule: unavailable,
         openUpload: unavailable,
         confirmUpload: unavailable,
+        reviewQueue: unavailable,
+        viewAsset: unavailable,
+        decideAsset: unavailable,
       });
       return { health: [{ name: 'media', off: true, check: () => Promise.resolve() }] };
     }
@@ -60,6 +64,7 @@ export const MEDIA: KalakarModule = {
     provide(MEDIA_DESK, {
       ...uploadCommands,
       ...intakeRules(mongo, access, () => contracts.resolve(STAFF)),
+      ...review({ mongo, library: stored, access }),
     });
     return {
       outboxes: [mongoSource('media', mongo.db)],
