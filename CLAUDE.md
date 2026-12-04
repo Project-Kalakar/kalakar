@@ -132,7 +132,8 @@ _Updated 4 Dec 2026 at the end of session 10 (Claude Code: Media intake, review,
   testcontainers 12.2.2, React 19.3.1, Vite 8.4.1, Tailwind 4.3.5, Playwright 1.65.2, sharp 0.35.6,
   libheif-js 1.23.5. PostgreSQL 16.16. MongoDB 8.0 on Atlas, 8.0.38 in test containers.
 - **Tests:** 841 unit, 375 integration, one Chromium journey (now with Media). Faults: see the session 10 log.
-- **CI on GitHub:** `ci` run 59 green on `a482a8d` (12 min 22 s of the job's 15: see Open questions).
+- **CI on GitHub:** `ci` run 59 green on `a482a8d`, the last code (12 min 22 s of the job's 15: see Open
+  questions); run 61 green on `844a57b`, the session's last records (run 60 was cancelled by that push).
   Chromium is installed without Ubuntu's system packages (0037). `data-models` last ran at run 6 (`c49b507`,
   all 20 suites on both clocks; nothing it covers has changed since); all 20 passed locally on 4 Dec.
 - **Laptop:** Docker and temporary files are on D:, Chromium under `D:\Kalakar-temp\playwright`. The
