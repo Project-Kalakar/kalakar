@@ -14,7 +14,8 @@ to the intended staff member. [Seed host instructions](../../CLAUDE.md#lessons-a
 
 The console uses same-origin requests with Secure, HttpOnly cookies for the
 session. Invitation and authenticator setup values are held in page memory.
-The staff list shows account IDs, roles, and states.
+The staff list shows account IDs, roles, and states. A name, or the email of one's own
+pending invitation, is read from the vault when asked for, after step-up (decision 0032).
 
 The Chromium journey runs against disposable PostgreSQL and MinIO containers.
 After `pnpm build` and browser installation, run

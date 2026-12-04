@@ -13,13 +13,13 @@ Every development task in the Seed Build Plan v2 (Part B), stage by stage.
 | Stage | Tasks | Done |
 |---|---:|---:|
 | 0 · Skeleton | 71 | 69 |
-| 1 · Supply and showroom | 73 | 28 |
+| 1 · Supply and showroom | 75 | 28 |
 | 2 · Fulfilment spine | 50 | 0 |
 | 3 · Consumer checkout | 33 | 0 |
 | 4 · Hardening and launch | 20 | 0 |
 | 5 · Corporate desk | 20 | 0 |
 | After launch | 11 | 0 |
-| **Stages 0–5** | **267** | **97** |
+| **Stages 0–5** | **269** | **97** |
 
 _Claude updates the Done column at the end of each session._
 
@@ -158,7 +158,7 @@ The stage is finished when all of these pass.
 - [x] 1.14 · Roles and permissions seeded
 - [x] 1.15 · Step-up for money actions; two-person approval, never approving your own
 - [x] 1.16 · Sign-in event log with monthly partitions
-- [ ] 1.17 · Publishes identity events; consumes `ArtisanVerified` — *waits for: R-0015’s explicit account reference for role assignment (event receipt is built)*
+- [ ] 1.17 · Publishes identity events; consumes `ArtisanVerified` — *waits for: R-0015’s account reference on `ArtisanVerified` (the rest is built)*
 
 ### Audit · DM-17
 
@@ -181,6 +181,7 @@ The stage is finished when all of these pass.
 - [x] 1.28 · Payout rate with the trader benchmark; lowering it needs two people
 - [x] 1.29 · Reads the `artisan_self_registration` switch
 - [x] 1.30 · Publishes artisan events; consumers wired as their producers are built
+- [ ] 1.74 · Artisan screens in the admin console: field intake, approval, crafts, agreements, consents, rates, status, public profile
 
 ### Media · DM-15
 
@@ -189,6 +190,7 @@ The stage is finished when all of these pass.
 - [ ] 1.33 · Staff review and approval
 - [ ] 1.34 · Likeness consent for any person shown
 - [ ] 1.35 · Publishes asset events
+- [ ] 1.75 · Media screens in the admin console: the intake rule, uploads, review
 
 ### Piece · DM-06
 

@@ -18,7 +18,7 @@ founder is Swayam; the build follows a written plan on a fully specified data mo
 - Business context: `kalakar-reference/04_business/`. The final business documents are the
   Startup Plan v2.0 FINAL and the Cost & Revenue Model v2.0 FINAL; Business Review v2 is what
   they are based on.
-- **Checklist, in two places with the same 278 tasks and IDs (like `0.14`):**
+- **Checklist, in two places with the same 280 tasks and IDs (like `0.14`):**
   - `BUILD_CHECKLIST.md` in the repository root. Tick by changing `[ ]` to `[x]`.
   - https://claude.ai/artifact/U8rUmrDE5tV5NquhUE5qR8, a page with clickable boxes. Its ticks are
     saved in the page's database, collection `ticks`, one document per task ID; list it with the
@@ -99,54 +99,46 @@ Before the session ends, always do both of these:
 
 ## Current state
 
-_Updated 4 Dec 2026 at the end of session 8 (Codex)._
+_Updated 4 Dec 2026 at the end of session 9 (Claude Code: Codex's sessions 6 to 8 verified and fixed)._
 
-- **Stage:** 1 (Supply and showroom), 28 of 73 tasks. Done in session 5: 1.02, 1.03,
-  1.06–1.08, 1.11, 1.13–1.16, 1.18, 1.19, 1.59. Done in session 6: 1.01, 1.04, 1.09,
-  1.20–1.23. Done in session 7: 1.24–1.30. Done in session 8: 1.31. Stage 0 is at
-  69 of 71. Its 0.10 and 0.21 wait for Atlas (R-0002).
-- **Built but not ticked:** 1.05 (AWS KMS code still needs a real AWS test, decision 0019),
-  1.10 (`OrderClosed`, stage 3), 1.17 (Identity records `ArtisanVerified` delivery, and role assignment waits for R-0015). **Waiting:** 1.12
-  (the founder's Google OAuth client and buyer-session decision).
-- **Repository:** private `Project-Kalakar/kalakar` on GitHub, branch `main`, with direct
-  pushes after the checks (decision 0012).
-- **Built:** shared packages for IDs, money, contracts, events, database access, outbox, rules,
-  audit, flags, testing, privacy, permissions, and UI. Services: gateway, privacy-vault
-  (SVC-20), identity (SVC-01), audit (SVC-18), artisan (SVC-02), media (SVC-07), and
-  bff-admin. The seed host loads the modules and keeps the `--seed` and `--first-admin` commands.
-- **Admin console:** `apps/web-admin` has staff sign-in, authenticator enrolment and step-up,
-  the staff and role screens, the second-person approvals inbox, the audit trail and the
-  rights-request form. Decisions 0025 and 0026 cover session cookies and manual invitation
-  links. The roster shows IDs, roles and states. Erasure execution still needs SVC-15.
-- **Artisan:** cluster reference seed, field intake and second-person verification, craft ties,
-  signed agreements, Vault consent and erasure consumers, immutable payout rates, and
-  status and consented-profile events. The self-registration switch is read live. Stage 1
-  uses the field path. Deployment supplies the approved cluster reference data.
-- **Media:** the admin API opens and confirms signed image uploads to a private quarantine
-  bucket. The session pins the approved `media.intake` version, size and expiry. Decision
-  0031 records the approved v1 settings. A staff requester and a different approver
-  must authorise a rule before Media publishes it. Deployment still needs the Media Atlas app role (R-0002)
-  and its own private, unversioned, non-replicated S3 bucket.
-- **Versions:** Node 26.13.1, pnpm 12.23.0 (project only), TypeScript 6.0.3, ESLint 10.15.0,
-  Jest 30.5.2, ts-jest 29.4.15, NestJS 12.6.3, pg 8.23.1, mongodb 7.9.1, zod 4.6.7,
-  jose 6.2.19, AWS SDK 3.1183.0, and testcontainers 12.2.2. PostgreSQL stays 16.16. MongoDB
-  is 8.0 on Atlas and 8.0.38 in test containers. React 19.3.1, Vite 8.4.1, Tailwind 4.3.5,
-  and Playwright 1.65.2 are pinned for the console.
-- **Tests:** 727 unit, 296 integration, and one Chromium journey. DM-15 passed 304 of 304 on
-  both clocks. The seed-host integration test covers Identity approval, the DM-15 schema,
-  presigned PUTs to MinIO, and receipt in Audit. CI compares the generated OpenAPI and AsyncAPI.
-- **CI on GitHub:** run 43 passed on `4b9deb2` for 1.31. The last recorded `data-models` run
-  remains run 6 (`c49b507`, all 20 suites on both clocks). Its weekly schedule is decision 0015.
-- **Laptop:** Docker and temporary files are on D:, with Chromium under `D:\Kalakar-temp`.
-  The Compose development services are stopped. Console tests used disposable containers and synthetic accounts.
-- **Roles (decision 0021):** Swayam SUPER_ADMIN, the other founder FOUNDER, each approves the
-  other's two-person actions. ADMIN is daily work. Human role assignments are created by
-  the existing guarded procedures.
-- **Pending data-model work:** R-0001–R-0004 and R-0006–R-0015. R-0009 is needed before
-  stage 2 messages, R-0010 before marketing consent, and R-0006 for video. DM-18's next
+- **Stage:** 1 (Supply and showroom), 28 of 75 tasks: 1.01–1.04, 1.06–1.09, 1.11, 1.13–1.16, 1.18–1.31,
+  1.59. Two tasks were added (1.74 artisan screens, 1.75 media screens). Stage 0 is at 69 of 71: 0.10 and
+  0.21 wait for Atlas (R-0002).
+- **Built but not ticked:** 1.05 (AWS KMS code never run against a real KMS, decision 0019), 1.10
+  (`OrderClosed`, stage 3), 1.17 (`ArtisanVerified` names no account, R-0015; Identity does **not** consume
+  it). **Waiting:** 1.12 (Google OAuth client and the buyer-session decision).
+- **Repository:** private `Project-Kalakar/kalakar` on GitHub, branch `main`, direct pushes after the checks
+  (decision 0012), never force.
+- **Built:** shared packages for IDs, money, contracts, events, database and MongoDB access, outbox, rules,
+  audit, flags, testing, privacy, permissions and UI. Services: gateway, privacy-vault (SVC-20), identity
+  (SVC-01), audit (SVC-18), artisan (SVC-02), media (SVC-07), bff-admin. The seed host loads them and keeps
+  `--seed` and `--first-admin`.
+- **Admin console (`apps/web-admin`):** staff sign-in, enrolment, step-up, staff and roles, approvals, audit
+  trail, rights requests. A name, or the email of one's own pending invitation, is shown on request (0032).
+  Cookies 0025, invitation links 0026. Erasure execution still needs SVC-15.
+- **Artisan:** field intake in one step at the visit, at most 30 days old (0033); second-person approval;
+  crafts, agreements, consent mirror, erasure, payout rates (two people to lower one or end it early, 0029
+  and 0036), status, public profile. **No screen and no route yet: 1.74.**
+- **Media:** intake rules by two people, signed uploads to a private quarantine bucket, expiry. Proven on
+  MinIO and MongoDB containers, never on AWS or Atlas. **No screen yet: 1.75.** Without
+  `MEDIA_MONGODB_URI` it is off, which the health page says; production refuses that unless `MEDIA_OFF=true`.
+- **Versions:** Node 26.13.1, pnpm 12.23.0 (project only), TypeScript 6.0.3, ESLint 10.15.0, Jest 30.5.2
+  (ts-jest 29.4.15), NestJS 12.6.3, pg 8.23.1, mongodb 7.9.1, zod 4.6.7, jose 6.2.19, AWS SDK 3.1183.0,
+  testcontainers 12.2.2, React 19.3.1, Vite 8.4.1, Tailwind 4.3.5, Playwright 1.65.2. PostgreSQL 16.16.
+  MongoDB 8.0 on Atlas, 8.0.38 in test containers.
+- **Tests:** 772 unit, 333 integration, one Chromium journey. Faults: see the session 9 log.
+- **CI on GitHub:** `ci` run 46 green on `1bb1188`. `data-models` last ran at run 6 (`c49b507`, all 20 suites
+  on both clocks; nothing it covers has changed since); all 20 also passed locally on both clocks on 4 Dec.
+- **Laptop:** Docker and temporary files are on D:, Chromium under `D:\Kalakar-temp\playwright`. The
+  development server is stopped, seeded at catalogue 1, with no people: run `--seed` before starting the host.
+- **Roles (decision 0021):** Swayam SUPER_ADMIN, the other founder FOUNDER, each approves the other's
+  two-person actions; ADMIN is daily work, held by nobody. No person's role is seeded. Nothing bypasses
+  step-up, the second person or the four impossible acts.
+- **Pending data-model work:** R-0001–R-0004 and R-0006–R-0017. R-0009 is needed before stage 2 messages,
+  R-0010 before marketing consent, R-0006 for video, R-0016 and R-0017 before any real artisan. DM-18's next
   revision must carry its T15 fix (0020).
-- **Next:** 1.32 Media intake checks and sanitisation under the pinned rule. Staff review,
-  likeness consent and asset events follow in 1.33–1.35. The artisan account link follows R-0015.
+- **Next:** 1.32 Media intake checks and sanitisation under the pinned rule, then 1.33–1.35; 1.74 and 1.75
+  before anyone uses Artisan or Media.
 
 ## Open questions for the founder
 
@@ -159,6 +151,7 @@ _Updated 4 Dec 2026 at the end of session 8 (Codex)._
 | 3 Dec 2026 | Founder: the AWS account, to test KMS (1.05) and Secrets Manager (decision 0023). Five KMS keys a year (one per retention class), one pepper once and a second with SVC-15, and one secret per staff member, each a small monthly fee | Before any real person's data or staff account |
 | 3 Dec 2026 | Lawyer: the consent notices in English and Hindi, the privacy notice, and within how many days a rights request is answered (the form asks for the date until then) | Public launch of personal-data forms |
 | 4 Dec 2026 | Data-model session: explicit account reference on `ArtisanVerified` (R-0015) | 1.17 role assignment |
+| 4 Dec 2026 | Data-model session: tokens issued for an application that was not kept (R-0016), and what the event archive keeps of a public profile (R-0017) | Before any real artisan |
 | 4 Dec 2026 | Counsel: retention for a rejected applicant with no account (DM-05 §13) | Applicant retention policy |
 | 3 Dec 2026 | Data-model session: R-0009, how a message sent by the system may read its address | Stage 2, before any message |
 | 3 Dec 2026 | Seven databases have no month function, and five more have none for `processed_event` (decision 0016): data-model revision before Oct 2027 (plan §B9) | 1 Sept 2027 |
@@ -201,6 +194,11 @@ _Updated 4 Dec 2026 at the end of session 8 (Codex)._
 | 0029 | 4 Dec 2026 | A payout decrease has its own two-person permission | `docs/decisions/0029-payout-decrease-approval.md` |
 | 0030 | 4 Dec 2026 | Both founders and explicitly granted roles can change artisan status after step-up | `docs/decisions/0030-artisan-status-permission.md` |
 | 0031 | 4 Dec 2026 | Both founders approved the image upload, resolution and variant settings for `media.intake` v1 | `docs/decisions/0031-media-intake-v1.md` |
+| 0032 | 4 Dec 2026 | The console shows a staff name, or the email of one's own pending invitation, on request: step-up, logged | `docs/decisions/0032-staff-names-in-the-console.md` |
+| 0033 | 4 Dec 2026 | Field intake is one step at the visit, by the visitor; a visit is at most 30 days old | `docs/decisions/0033-field-intake-at-the-visit.md` |
+| 0034 | 4 Dec 2026 | The event archive keeps a public profile without its name, village and story | `docs/decisions/0034-event-archive-without-public-fields.md` |
+| 0035 | 4 Dec 2026 | Decisions 0025–0031 confirmed; three of Codex's choices recorded | `docs/decisions/0035-codex-choices-confirmed.md` |
+| 0036 | 4 Dec 2026 | Ending a payout rate early takes two people | `docs/decisions/0036-ending-a-payout-rate.md` |
 
 ## Lessons and gotchas
 
@@ -209,7 +207,8 @@ _Updated 4 Dec 2026 at the end of session 8 (Codex)._
   for the signed URL's remaining lifetime when removing the raw object because deletion
   makes its key available again.
 - **Field intake:** the offline submission ID reserves the Vault subject. The same ID on retry
-  reuses the Vault tokens. Price a payout decrease against the latest rate version and request
+  reuses the Vault tokens, and must carry the same visit time (0033). An application that is beaten to it
+  leaves the audit record `applicant.not_kept`: its vault subject has no row (R-0016). Price a payout decrease against the latest rate version and request
   approval for those exact terms. If a concurrent change invalidates the terms after Identity
   consumes the approval, the new terms need their own approval.
 - **Artisan consent:** the Vault requires both English and Hindi notices before publishing.
@@ -351,11 +350,27 @@ _Updated 4 Dec 2026 at the end of session 8 (Codex)._
 - **`data-models` can fail on an Ubuntu mirror** while building a test image, before any suite: read the
   step that failed before reading anything into it.
 - **Python scripts here:** `export PYTHONUTF8=1` and always pass `encoding='utf-8'`.
-- **The checklist page** (version 8, 3 Dec 2026): its tool is now `mcp__claude-artifacts__*`
+- **The checklist page** (version 9, 4 Dec 2026): its tool is now `mcp__claude-artifacts__*`
   (`db_list`, `db_write`, `read_artifact`, `edit_version`), slug
   `dbbf7150-7483-421c-bb9c-f497cdc88487`. For a small change use `edit_version` on the live version;
   no local copy is needed. Ticks are documents in collection `ticks`, id = task ID,
   `{ "done": true, "at": "<ISO time>" }`; list them first, in case the founder ticked some.
+- **A test that passes proves little until a fault makes it fail.** Codex's tests passed and 37 of 65 planted
+  faults had nothing behind them. Plant faults against a clone (`D:\Kalakar-temp`), one at a time, and treat a
+  suite that fails whole (a container that did not start) as not a catch: run it again.
+- **The Chromium journey and the host container run `dist/`, the other tests run the source:** `pnpm build`
+  before the journey, or it tests old code.
+- **A vault grant is per service and class, not per kind of person:** 0032 lets SVC-01 read any identity name or
+  email, so what it may read is held by its own queries and their tests. `vault.test.ts` lists every grant that
+  may read: a new one needs a decision.
+- **Widening a seeded reference row** needs a named step in the vault's `WIDENED`; `--seed` is insert-if-absent
+  otherwise, and a difference stops the host.
+- **An event field a person may take back** goes in its definition's `notArchived` (0034). A service built later
+  cannot learn it from the archive.
+- **Do not wire a consumer that cannot act:** it marks the event done, and nothing delivers it again (R-0015).
+- **Behind the reverse proxy** set `HOST_HTTP_TRUSTED_PROXIES`, or every sign-in is logged with the proxy's address.
+- **An isolated real host:** copy `.env`'s names with fresh values into a clone, `docker compose -p <other name>`,
+  and remove only that project's containers and volumes. The development volumes are never touched.
 
 ---
 
@@ -372,6 +387,21 @@ _Updated 4 Dec 2026 at the end of session 8 (Codex)._
 - **Next:** the first thing the next session should do.
 - **Log:** `docs/build-log/YYYY-MM-DD.md`
 -->
+
+### 2026-12-04 · Stage 1 · Codex's work verified, and every finding fixed
+
+- **Done:** sessions 6 to 8 checked against the code, the sources, a real host and a real browser. Nothing
+  forbidden had changed and Codex's numbers were true. Sixteen findings fixed, with tests shown to fail, and
+  the records put right. No task finished; two added (1.74, 1.75). The page has Codex's 15 ticks.
+- **Tests:** 772 unit, 333 integration, the journey; all 20 suites on both clocks. Faults planted: 65
+  before the fixes, 20 caught; after them, 78 of 79 (the 79th changes nothing).
+- **Decisions:** 0032 staff names · 0033 field intake · 0034 archive · 0035 Codex's choices confirmed ·
+  0036 ending a rate. **Plan disagreements:** 0034 narrows §B9 ("every delivered event").
+- **Requests:** R-0016, R-0017; R-0015 is needed by 1.17.
+- **Problems:** a vault unit test that 0032 changes was found only by the full run; a here-document ate a
+  backslash twice; a stopped background task left its child running.
+- **Next:** 1.32.
+- **Log:** `docs/build-log/2026-12-04.md` (session 9)
 
 ### 2026-12-04 · Stage 1 · Media upload sessions built by Codex
 
@@ -521,10 +551,5 @@ _Updated 4 Dec 2026 at the end of session 8 (Codex)._
 - **Next:** ask the stage-0 questions, then task `0.01`.
 - **Log:** `docs/build-log/2026-11-27.md`
 
-### 2026-11-27 · Before stage 0 · build materials set up
-- **Done:** created `kalakar-reference/` with the build plan, the 19 data models (DM-00 to
-  DM-18), the System Blueprint 1.2, the business documents and the data-model history. All 92
-  copied files match their originals by md5. Wrote this `CLAUDE.md`. Updated the build plan:
-  video added (needs DM-15 v1.2) and the story card added to packing.
-- **Tests:** none (no code yet).
-- **Next:** stage 0, step 1.
+- **2026-11-27 · Before stage 0:** build materials set up: `kalakar-reference/`, this file, the plan updated
+  for video and the story card.
