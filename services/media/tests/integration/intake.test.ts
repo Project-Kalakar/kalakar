@@ -78,10 +78,10 @@ const staff = {
   },
 } as unknown as StaffContract;
 
-/** Decision 0031's settings, except where a test needs a short life. */
-const v1 = (version: number, sessionLifetimeSeconds = 1800): MediaIntakeTerms => ({
+/** Decision 0031's settings, unless a test says otherwise. */
+const v1 = (version: number, over: Partial<MediaIntakeTerms> = {}): MediaIntakeTerms => ({
   version,
-  sessionLifetimeSeconds,
+  sessionLifetimeSeconds: 1800,
   maxImageBytes: 20971520,
   maxDocumentBytes: 10485760,
   gates: { resolution: { threshold: 1080, detectorVersion: 'resolution.short_edge.v1' } },
@@ -92,8 +92,20 @@ const v1 = (version: number, sessionLifetimeSeconds = 1800): MediaIntakeTerms =>
     { profile: 'detail', longEdgePx: 1280 },
     { profile: 'zoom', longEdgePx: 2048 },
   ],
+  ...over,
 });
-const publish = async (terms: MediaIntakeTerms) => {
+/** The version in force now: read, never counted, so that one test cannot shift another's. */
+const latest = async () =>
+  (
+    await root.db
+      .collection<{ version: number }>('intake_rule_version')
+      .find({ rule_set: 'media.intake' })
+      .sort({ version: -1 })
+      .limit(1)
+      .toArray()
+  )[0]?.version ?? 0;
+const publish = async (over: Partial<MediaIntakeTerms> = {}) => {
+  const terms = v1((await latest()) + 1, over);
   const rules = intakeRules(
     mongo,
     () => access,
@@ -108,7 +120,10 @@ const publish = async (terms: MediaIntakeTerms) => {
 
 const desk = () => uploads({ mongo, storage: held, access: () => access });
 const pipeline = (over: Partial<Parameters<typeof intake>[0]> = {}) =>
-  intake({ mongo, quarantine: held, library: stored, images: images(), linkSkewMs: 0, ...over });
+  intake({ mongo, quarantine: held, library: stored, images: images(), ...over });
+/** The sweep, asked as if it were this many minutes from now. Links live 30, plus 5 for clocks. */
+const sweepLater = (minutes: number) =>
+  pipeline({ clock: () => new Date(Date.now() + minutes * 60_000) }).sweep();
 
 /** Opens a session, sends the file through its signed link as a browser would, and confirms. */
 async function upload(
@@ -190,7 +205,7 @@ beforeAll(async () => {
   );
   held = quarantine(QUARANTINE, settings);
   stored = library(MEDIA, settings);
-  await publish(v1(1));
+  await publish();
 }, 240_000);
 
 afterAll(async () => {
@@ -261,7 +276,6 @@ describe('a piece photograph', () => {
   }, 60_000);
 
   it('purges the raw upload so that its link cannot write again, and clears the key once the link is dead', async () => {
-    await publish(v1(2, 3));
     const { assetId, url, headers } = await upload(await png(gradient(1080, 1080)), {
       contentType: 'image/png',
     });
@@ -277,10 +291,10 @@ describe('a piece photograph', () => {
     expect(await quarantined(assetId)).toBe(0);
     await pipeline().sweep(); // the link still lives
     expect(await quarantined(assetId)).toBe(0);
-    await new Promise((done) => setTimeout(done, 3200));
-    await pipeline().sweep();
+    await sweepLater(33); // dead by our clock, maybe not by storage's
+    expect(await quarantined(assetId)).toBe(0);
+    await sweepLater(36);
     expect(await quarantined(assetId)).toBeNull();
-    await publish(v1(3));
   }, 60_000);
 
   it('is rejected at its gate, keeping its master and its numbers, with no variants', async () => {
@@ -510,11 +524,11 @@ describe('a master read back from the bucket', () => {
 
 describe('the pinned rule', () => {
   it('judges and sizes an upload by the version its session opened under, not a later one', async () => {
+    const pinned = await latest();
     const { assetId } = await upload(await jpeg(gradient(1200, 1150)), {
       contentType: 'image/jpeg',
     });
     await publish({
-      ...v1(4),
       gates: { resolution: { threshold: 1200, detectorVersion: 'resolution.short_edge.v1' } },
       variantProfiles: [
         { profile: 'tiny', longEdgePx: 50 },
@@ -522,8 +536,9 @@ describe('the pinned rule', () => {
       ],
     });
     await pipeline().process();
+    await publish();
     const asset = await assetOf(assetId);
-    expect(asset).toMatchObject({ state: 'awaiting_review', rule_version: 3 });
+    expect(asset).toMatchObject({ state: 'awaiting_review', rule_version: pinned });
     expect(
       asset.variants?.filter(({ format }) => format === 'jpeg').map(({ profile }) => profile),
     ).toEqual(['card', 'detail', 'thumb', 'tiny', 'zoom']);
@@ -532,7 +547,8 @@ describe('the pinned rule', () => {
 
 describe('the quarantine sweep', () => {
   it('removes a file that came after its session ended, and only once its link is dead', async () => {
-    await publish(v1(5, 2));
+    // Two seconds, with nothing slow inside them: open, wait, expire.
+    await publish({ sessionLifetimeSeconds: 2 });
     const request: MediaUploadRequest = {
       uploadId: mint('asset').id,
       usage: 'piece_primary',
@@ -556,16 +572,15 @@ describe('the quarantine sweep', () => {
         ContentType: 'image/png',
       }),
     );
-    await pipeline({ linkSkewMs: 60_000 }).sweep();
+    await publish();
+    await sweepLater(4);
     expect(await quarantined(assetId)).toBe(10);
-    await pipeline().sweep();
+    await sweepLater(6);
     expect(await quarantined(assetId)).toBeNull();
-    await publish(v1(6));
   }, 60_000);
 
   it('keeps an upload whose link has died while it waits: for the expiry job, or for the pipeline', async () => {
-    await publish(v1(7, 2));
-    // Sent in time and never confirmed: only the expiry job can say it arrived.
+    // Sent in time and never confirmed: only confirmation or the expiry job can say it arrived.
     const request: MediaUploadRequest = {
       uploadId: mint('asset').id,
       usage: 'piece_primary',
@@ -588,15 +603,13 @@ describe('the quarantine sweep', () => {
     const { assetId: waiting } = await upload(await jpeg(gradient(1100, 1100)), {
       contentType: 'image/jpeg',
     });
-    await new Promise((done) => setTimeout(done, 2200));
-    await pipeline().sweep();
+    await sweepLater(60);
     expect(await quarantined(unconfirmed)).toBe(file.length);
     expect(await quarantined(waiting)).toBeGreaterThan(0);
-    await uploads({ mongo, storage: held, access: () => access }).expire();
+    await desk().confirmUpload(founder, request.uploadId);
     await pipeline().process();
     expect((await assetOf(unconfirmed)).state).toBe('awaiting_review');
     expect((await assetOf(waiting)).state).toBe('awaiting_review');
-    await publish(v1(8));
   }, 60_000);
 
   it('never touches a key it knows nothing of, nor an upload still waiting for the pipeline', async () => {
@@ -611,7 +624,7 @@ describe('the quarantine sweep', () => {
     const { assetId } = await upload(await jpeg(gradient(1100, 1100)), {
       contentType: 'image/jpeg',
     });
-    await pipeline().sweep();
+    await sweepLater(60);
     expect(await quarantined(stranger)).toBe(3);
     expect(await quarantined(assetId)).toBeGreaterThan(0);
     await pipeline().process();

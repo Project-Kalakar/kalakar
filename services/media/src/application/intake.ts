@@ -77,8 +77,8 @@ interface IntakeDeps {
   readonly quarantine: QuarantineIntake;
   readonly library: Library;
   readonly images: Images;
-  /** Tests only: how long after its expiry a signed link is taken to be dead. */
-  readonly linkSkewMs?: number;
+  /** Tests only: when the sweep thinks it is, so that it can be asked about later. */
+  readonly clock?: () => Date;
 }
 
 type MasterFacts = NonNullable<AssetDocument['master']>;
@@ -88,7 +88,7 @@ export function intake({
   quarantine,
   library,
   images,
-  linkSkewMs = LINK_SKEW_MS,
+  clock = () => new Date(),
 }: IntakeDeps): {
   readonly process: () => Promise<void>;
   readonly sweep: () => Promise<void>;
@@ -359,13 +359,13 @@ export function intake({
      * after its session ended. Only once its signed link is dead, or the key could be written again.
      */
     async sweep() {
-      const now = Date.now();
+      const now = clock().getTime();
       let failed = 0;
       for (const assetId of await quarantine.list()) {
         try {
           const session = await sessions.findOne({ asset_id: assetId });
           if (session === null || session.state === 'open') continue;
-          if (now < session.expires_at.getTime() + linkSkewMs) continue;
+          if (now < session.expires_at.getTime() + LINK_SKEW_MS) continue;
           if (session.state === 'received') {
             const asset = await assets.findOne({ _id: assetId }, { projection: { state: 1 } });
             if (asset === null || asset.state === 'received') continue;
