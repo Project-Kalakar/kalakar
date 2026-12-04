@@ -366,6 +366,36 @@ describe('the search code (decision 0022)', () => {
     ).rejects.toMatchObject({ code: 'PRIVACY.NO_GRANT' });
   });
 
+  // Being allowed to issue a class is not being allowed to look it up (decisions 0022, 0028).
+  it('is refused to a service that may issue the class but was not given the lookup', async () => {
+    const granted = [
+      ['SVC-03', 'phone'],
+      ['SVC-03', 'email'],
+      ['SVC-02', 'email'],
+    ] as const;
+    for (const [service, tokenClass] of granted) {
+      await sql(`INSERT INTO app.service_token_grant VALUES ($1, $2, 'identity', true, false)`, [
+        service,
+        tokenClass,
+      ]);
+    }
+    try {
+      for (const [service, tokenClass] of granted) {
+        const value = tokenClass === 'phone' ? '9876543210' : 'lookup@example.test';
+        await expect(
+          vaultContract(deps).blindIndex(service, tokenClass, Personal.of(value)),
+        ).rejects.toMatchObject({ code: 'PRIVACY.NO_GRANT' });
+      }
+    } finally {
+      for (const [service, tokenClass] of granted) {
+        await sql(
+          `DELETE FROM app.service_token_grant WHERE service_id = $1 AND token_class = $2`,
+          [service, tokenClass],
+        );
+      }
+    }
+  });
+
   it('is refused for any other class', async () => {
     await expect(
       vaultContract(deps).blindIndex('SVC-01', 'full_name' as 'email', Personal.of('X')),
