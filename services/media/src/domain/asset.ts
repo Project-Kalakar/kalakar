@@ -12,7 +12,8 @@ export interface AssetDocument {
   likeness_principal_id?: string;
   uploaded_by: string;
   rule_version: number;
-  state: 'received' | 'sanitised' | 'rejected' | 'awaiting_review' | 'approved' | 'filed';
+  state:
+    'received' | 'sanitised' | 'rejected' | 'awaiting_review' | 'approved' | 'filed' | 'withdrawn';
   received_at: Date;
   quarantine_purged_at?: Date;
   master?: {
@@ -38,6 +39,12 @@ export interface AssetDocument {
   review?: { decided_by: string; decided_at: Date };
   cdn_prefix?: string;
   published_at?: Date;
+  withdrawal?: {
+    reason_code: string;
+    withdrawn_by: string;
+    withdrawn_at: Date;
+    cdn_invalidation_id: string;
+  };
   rejection?: {
     stage: 'intake' | 'gate' | 'review';
     reason_codes: string[];

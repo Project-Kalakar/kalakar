@@ -5,9 +5,11 @@ import { mongoSource } from '@kalakar/outbox';
 import { intake } from './application/intake.js';
 import { intakeRules } from './application/intake-rules.js';
 import { review } from './application/review.js';
+import { withdrawal } from './application/withdrawal.js';
 import { uploads } from './application/uploads.js';
 import { MediaError } from './domain/errors.js';
 import { MEDIA_AUDIT_ACTIONS } from './events/audit-actions.js';
+import { standInCdn } from './infrastructure/cdn.js';
 import { images } from './infrastructure/images.js';
 import { library } from './infrastructure/library.js';
 import { quarantine } from './infrastructure/quarantine.js';
@@ -32,6 +34,7 @@ export const MEDIA: KalakarModule = {
         reviewQueue: unavailable,
         viewAsset: unavailable,
         decideAsset: unavailable,
+        withdrawAsset: unavailable,
       });
       return { health: [{ name: 'media', off: true, check: () => Promise.resolve() }] };
     }
@@ -40,8 +43,11 @@ export const MEDIA: KalakarModule = {
     const region = env['MEDIA_S3_REGION']?.trim();
     if (!bucket || !mediaBucket || !region) throw new MediaError('MEDIA.STORAGE_NOT_CONFIGURED');
     if (bucket === mediaBucket) throw new MediaError('MEDIA.QUARANTINE_NOT_SEPARATE');
-    const mongo = createMongo({ uri, database: 'kalakar_media' });
     const settings = storageSettings(env, region);
+    // Decision 0040: no CDN until hosting (1.65). Production waits for a real one.
+    if (environment(env) === 'production') throw new MediaError('MEDIA.CDN_NOT_CONFIGURED');
+    const cdn = standInCdn();
+    const mongo = createMongo({ uri, database: 'kalakar_media' });
     const storage = quarantine(bucket, settings);
     const stored = library(mediaBucket, settings);
     const checkDatabase = async () => {
@@ -61,13 +67,16 @@ export const MEDIA: KalakarModule = {
     const access = () => contracts.resolve(ACCESS);
     const { expire, ...uploadCommands } = uploads({ mongo, storage, access });
     const pipeline = intake({ mongo, quarantine: storage, library: stored, images: images() });
+    const { likeness, ...withdrawals } = withdrawal({ mongo, library: stored, cdn, access });
     provide(MEDIA_DESK, {
       ...uploadCommands,
       ...intakeRules(mongo, access, () => contracts.resolve(STAFF)),
       ...review({ mongo, library: stored, access }),
+      ...withdrawals,
     });
     return {
       outboxes: [mongoSource('media', mongo.db)],
+      consumers: [likeness],
       jobs: [
         { name: 'media-upload-expiry', every: { kind: 'interval', ms: 60_000 }, run: expire },
         { name: 'media-intake', every: { kind: 'interval', ms: 10_000 }, run: pipeline.process },

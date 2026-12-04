@@ -299,6 +299,7 @@ describe('what a service refuses', () => {
     ['MEDIA.REVIEWER_NOT_A_PERSON', 403],
     ['MEDIA.LIKENESS_NOT_CONSENTED', 409],
     ['MEDIA.NOTHING_TO_PUBLISH', 409],
+    ['MEDIA.NOT_APPROVED', 409],
   ])('is told in words: %s', async (code, status) => {
     const response = await refusing(code);
     expect(response).toMatchObject({ status, body: { status, code } });

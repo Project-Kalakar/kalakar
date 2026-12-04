@@ -11,6 +11,7 @@ import {
   mediaUploadRequest,
   mediaUploadState,
   mediaUploadTicket,
+  mediaWithdrawal,
 } from './media.js';
 
 const empty = z.null();
@@ -261,6 +262,7 @@ export const adminOperations = {
   mediaReviewQueue: operation('GET', '/media/review/queue', empty, z.array(mediaAssetView)),
   viewMediaAsset: operation('POST', '/media/assets/view', mediaAssetLookup, mediaAssetView),
   decideMediaAsset: operation('POST', '/media/review/decide', mediaReviewDecision, mediaAssetView),
+  withdrawMediaAsset: operation('POST', '/media/assets/withdraw', mediaWithdrawal, mediaAssetView),
   staff: operation(
     'GET',
     '/staff',

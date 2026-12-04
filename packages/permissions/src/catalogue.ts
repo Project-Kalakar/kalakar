@@ -26,7 +26,7 @@ export interface PermissionSpec {
  * A change here needs a new `CATALOGUE_VERSION` and its fixture in `catalogue/`; a key that is
  * removed is retired in the mirror, never deleted.
  */
-export const CATALOGUE_VERSION = 6;
+export const CATALOGUE_VERSION = 7;
 
 export const PERMISSIONS = {
   'account.self.manage': {
@@ -195,6 +195,12 @@ export const PERMISSIONS = {
   'media.intake.process': {
     sensitivity: 'standard',
     description: 'Sanitise, judge and file uploaded pictures (system only)',
+    machineOnly: true,
+  },
+  'media.likeness.apply': {
+    sensitivity: 'standard',
+    description:
+      'Mirror likeness consent and withdraw pictures of whoever takes it back (system only)',
     machineOnly: true,
   },
   'media.review': { sensitivity: 'standard', description: 'Review pictures (never the uploader)' },

@@ -136,6 +136,8 @@ export function domainProblem(error: unknown): BffResponse | undefined {
           code: error.code,
         },
       );
+    case 'MEDIA.NOT_APPROVED':
+      return problem(409, 'Only a published picture can be withdrawn', { code: error.code });
     case 'MEDIA.NOTHING_TO_PUBLISH':
       return problem(409, 'This picture has no variants to publish', { code: error.code });
     case 'INVITE.BAD_EMAIL':

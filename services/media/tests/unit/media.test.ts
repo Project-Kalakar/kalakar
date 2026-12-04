@@ -43,6 +43,12 @@ describe('a host with Media', () => {
     }
   });
 
+  it('waits in production for a real CDN before it starts (decision 0040)', async () => {
+    await expect(start({ ...env, KALAKAR_ENV: 'production' })).rejects.toMatchObject({
+      code: 'MEDIA.CDN_NOT_CONFIGURED',
+    });
+  });
+
   it('needs a media bucket of its own, apart from the quarantine (DM-15 §07)', async () => {
     await expect(start({ ...env, MEDIA_BUCKET: ' ' })).rejects.toMatchObject({
       code: 'MEDIA.STORAGE_NOT_CONFIGURED',

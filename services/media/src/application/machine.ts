@@ -1,4 +1,4 @@
-import type { ServiceMongo } from '@kalakar/mongo';
+import type { ClientSession, Db, ServiceMongo } from '@kalakar/mongo';
 import type { Authority } from '@kalakar/permissions';
 import type { AssetDocument } from '../domain/asset.js';
 import { writeMediaAudit } from '../events/audit-actions.js';
@@ -16,25 +16,38 @@ export function move(
   action: string,
   after: Record<string, string>,
 ): Promise<boolean> {
-  return mongo.transaction(async (session) => {
-    const { matchedCount } = await mongo.db
-      .collection<AssetDocument>('asset')
-      .replaceOne({ _id: from._id, state: from.state, version: from.version }, to, { session });
-    if (matchedCount === 0) return false;
-    await writeMediaAudit(mongo.db, session, {
-      ...authority,
-      entityType: 'media_asset',
-      entityId: from._id,
-      action,
-      // Both sides name the same fields: what was not there before is null.
-      change: {
-        kind: 'update',
-        before: Object.fromEntries(
-          Object.keys(after).map((name) => [name, name === 'state' ? from.state : null]),
-        ),
-        after,
-      },
-    });
-    return true;
+  return mongo.transaction((session) =>
+    moveWithin(mongo.db, session, authority, from, to, action, after),
+  );
+}
+
+/** The same edge, inside a transaction the caller holds. */
+export async function moveWithin(
+  db: Db,
+  session: ClientSession,
+  authority: Authority,
+  from: AssetDocument,
+  to: AssetDocument,
+  action: string,
+  after: Record<string, string>,
+): Promise<boolean> {
+  const { matchedCount } = await db
+    .collection<AssetDocument>('asset')
+    .replaceOne({ _id: from._id, state: from.state, version: from.version }, to, { session });
+  if (matchedCount === 0) return false;
+  await writeMediaAudit(db, session, {
+    ...authority,
+    entityType: 'media_asset',
+    entityId: from._id,
+    action,
+    // Both sides name the same fields: what was not there before is null.
+    change: {
+      kind: 'update',
+      before: Object.fromEntries(
+        Object.keys(after).map((name) => [name, name === 'state' ? from.state : null]),
+      ),
+      after,
+    },
   });
+  return true;
 }

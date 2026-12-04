@@ -5,7 +5,7 @@ import {
   type MediaContract,
 } from '@kalakar/contracts';
 import { fromDisplayId, isDisplayId, toDisplayId, type Id } from '@kalakar/ids';
-import type { ServiceMongo } from '@kalakar/mongo';
+import type { Collection, ServiceMongo } from '@kalakar/mongo';
 import {
   authorise,
   NotPermitted,
@@ -37,6 +37,75 @@ interface ReviewDeps {
 }
 
 /** DM-15 §08: a second person decides what a buyer sees, and approval publishes it. */
+/** An asset the caller may see: test accounts and real people never see each other's. */
+export async function findAsset(
+  assets: Collection<AssetDocument>,
+  assetRef: string,
+  authority: Authority,
+): Promise<AssetDocument> {
+  let id: Id<'asset'>;
+  try {
+    id = fromDisplayId('asset', mediaAssetLookup.parse({ assetRef }).assetRef);
+  } catch {
+    throw new MediaError('MEDIA.UNKNOWN_ASSET');
+  }
+  const asset = await assets.findOne({ _id: id });
+  if (asset?.is_synthetic !== authority.context.isSynthetic) {
+    throw new MediaError('MEDIA.UNKNOWN_ASSET');
+  }
+  return asset;
+}
+
+/** What the console is shown of an asset, with a short-lived link to see it by. */
+export async function viewOf(library: Library, asset: AssetDocument): Promise<MediaAssetView> {
+  const largest = (asset.variants ?? [])
+    .filter(({ format }) => format === 'jpeg')
+    .toSorted((a, b) => b.width_px * b.height_px - a.width_px * a.height_px)[0];
+  const preview =
+    largest === undefined || !SHOWN.includes(asset.state)
+      ? null
+      : {
+          url: await library.signGet(largest.key, PREVIEW_SECONDS),
+          width: largest.width_px,
+          height: largest.height_px,
+          expiresAt: new Date(Date.now() + PREVIEW_SECONDS * 1000).toISOString(),
+        };
+  return {
+    assetRef: toDisplayId('asset', asset._id as Id<'asset'>),
+    usage: asset.usage as MediaAssetView['usage'],
+    subjectId: asset.subject_id,
+    depictsPerson: asset.depicts_person,
+    uploadedBy: asset.uploaded_by,
+    ruleVersion: asset.rule_version,
+    state: asset.state,
+    receivedAt: asset.received_at.toISOString(),
+    arrivedWithLocation: asset.sanitisation?.arrived_with_location ?? null,
+    gates: (asset.gate_results ?? []).map((result) => ({
+      gate: result.gate,
+      outcome: result.outcome,
+      measured: 'measured' in result ? result.measured : null,
+      threshold: 'threshold' in result ? result.threshold : null,
+    })),
+    rejection:
+      asset.rejection === undefined
+        ? null
+        : {
+            stage: asset.rejection.stage,
+            reasonCodes: asset.rejection.reason_codes,
+            decidedBy: asset.rejection.decided_by,
+          },
+    review:
+      asset.review === undefined
+        ? null
+        : {
+            decidedBy: asset.review.decided_by,
+            decidedAt: asset.review.decided_at.toISOString(),
+          },
+    publishedAt: asset.published_at?.toISOString() ?? null,
+    preview,
+  };
+}
+
 export function review({
   mongo,
   library,
@@ -44,70 +113,6 @@ export function review({
 }: ReviewDeps): Pick<MediaContract, 'reviewQueue' | 'viewAsset' | 'decideAsset'> {
   const assets = mongo.db.collection<AssetDocument>('asset');
   const likeness = mongo.db.collection<LikenessConsent>('likeness_consent');
-
-  /** An asset the caller may see: test accounts and real people never see each other's. */
-  async function find(assetRef: string, authority: Authority): Promise<AssetDocument> {
-    let id: Id<'asset'>;
-    try {
-      id = fromDisplayId('asset', mediaAssetLookup.parse({ assetRef }).assetRef);
-    } catch {
-      throw new MediaError('MEDIA.UNKNOWN_ASSET');
-    }
-    const asset = await assets.findOne({ _id: id });
-    if (asset?.is_synthetic !== authority.context.isSynthetic) {
-      throw new MediaError('MEDIA.UNKNOWN_ASSET');
-    }
-    return asset;
-  }
-
-  async function view(asset: AssetDocument): Promise<MediaAssetView> {
-    const largest = (asset.variants ?? [])
-      .filter(({ format }) => format === 'jpeg')
-      .toSorted((a, b) => b.width_px * b.height_px - a.width_px * a.height_px)[0];
-    const preview =
-      largest === undefined || !SHOWN.includes(asset.state)
-        ? null
-        : {
-            url: await library.signGet(largest.key, PREVIEW_SECONDS),
-            width: largest.width_px,
-            height: largest.height_px,
-            expiresAt: new Date(Date.now() + PREVIEW_SECONDS * 1000).toISOString(),
-          };
-    return {
-      assetRef: toDisplayId('asset', asset._id as Id<'asset'>),
-      usage: asset.usage as MediaAssetView['usage'],
-      subjectId: asset.subject_id,
-      depictsPerson: asset.depicts_person,
-      uploadedBy: asset.uploaded_by,
-      ruleVersion: asset.rule_version,
-      state: asset.state,
-      receivedAt: asset.received_at.toISOString(),
-      arrivedWithLocation: asset.sanitisation?.arrived_with_location ?? null,
-      gates: (asset.gate_results ?? []).map((result) => ({
-        gate: result.gate,
-        outcome: result.outcome,
-        measured: 'measured' in result ? result.measured : null,
-        threshold: 'threshold' in result ? result.threshold : null,
-      })),
-      rejection:
-        asset.rejection === undefined
-          ? null
-          : {
-              stage: asset.rejection.stage,
-              reasonCodes: asset.rejection.reason_codes,
-              decidedBy: asset.rejection.decided_by,
-            },
-      review:
-        asset.review === undefined
-          ? null
-          : {
-              decidedBy: asset.review.decided_by,
-              decidedAt: asset.review.decided_at.toISOString(),
-            },
-      publishedAt: asset.published_at?.toISOString() ?? null,
-      preview,
-    };
-  }
 
   return {
     async reviewQueue(caller) {
@@ -117,7 +122,7 @@ export function review({
         .sort({ received_at: 1 })
         .limit(QUEUE_LIMIT)
         .toArray();
-      return Promise.all(waiting.map(view));
+      return Promise.all(waiting.map((asset) => viewOf(library, asset)));
     },
 
     async viewAsset(caller, assetRef) {
@@ -130,17 +135,17 @@ export function review({
       // Not a reviewer: the person who uploaded it may follow it, and nobody else.
       const authority =
         reviewer ?? (await authorise(access(), { caller, permission: 'media.upload' }));
-      const asset = await find(assetRef, authority);
+      const asset = await findAsset(assets, assetRef, authority);
       if (reviewer === null && asset.uploaded_by !== authority.context.actor) {
         throw new MediaError('MEDIA.UNKNOWN_ASSET');
       }
-      return view(asset);
+      return viewOf(library, asset);
     },
 
     async decideAsset(caller: Caller, input) {
       const decision = mediaReviewDecision.parse(input);
       const authority = await authorise(access(), { caller, permission: 'media.review' });
-      const asset = await find(decision.assetRef, authority);
+      const asset = await findAsset(assets, decision.assetRef, authority);
       const { actor } = authority.context;
       if (asset.state !== 'awaiting_review') throw new MediaError('MEDIA.NOT_AWAITING_REVIEW');
       // DM-15 N39, N40: review is a person, and never the one who uploaded the picture.
@@ -162,7 +167,7 @@ export function review({
           'rejection.reason_codes': codes.join(' '),
         });
         if (!moved) throw new MediaError('MEDIA.ASSET_CHANGED');
-        return view(next);
+        return viewOf(library, next);
       }
 
       // DM-15 §09: a picture of a person is approved only on their likeness consent, pinned here.
@@ -201,7 +206,7 @@ export function review({
         }
         throw new MediaError('MEDIA.ASSET_CHANGED');
       }
-      return view(next);
+      return viewOf(library, next);
     },
   };
 }

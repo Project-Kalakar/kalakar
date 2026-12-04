@@ -21,6 +21,8 @@ import { intake, type AssetDocument } from '../../src/application/intake.js';
 import { intakeRules } from '../../src/application/intake-rules.js';
 import { review } from '../../src/application/review.js';
 import { uploads } from '../../src/application/uploads.js';
+import { withdrawal } from '../../src/application/withdrawal.js';
+import { standInCdn, type Cdn } from '../../src/infrastructure/cdn.js';
 import { images } from '../../src/infrastructure/images.js';
 import { library, type Library } from '../../src/infrastructure/library.js';
 import { quarantine } from '../../src/infrastructure/quarantine.js';
@@ -28,7 +30,12 @@ import { quarantine } from '../../src/infrastructure/quarantine.js';
 export const DATABASE = 'kalakar_media';
 export const QUARANTINE = 'kalakar-test-quarantine';
 export const MEDIA = 'kalakar-test-media';
-const EVERYTHING: readonly Permission[] = ['media.upload', 'media.review', 'media.intake.approve'];
+const EVERYTHING: readonly Permission[] = [
+  'media.upload',
+  'media.review',
+  'media.withdraw',
+  'media.intake.approve',
+];
 
 /** Decision 0031's settings, unless a test says otherwise. */
 export const v1 = (version: number, over: Partial<MediaIntakeTerms> = {}): MediaIntakeTerms => ({
@@ -146,6 +153,8 @@ export function mediaStage() {
     pipeline({ clock: () => new Date(Date.now() + minutes * 60_000) }).sweep();
   const reviews = (over: { library?: Library } = {}) =>
     review({ mongo, library: over.library ?? stored, access: () => access });
+  const withdrawals = (over: { cdn?: Cdn } = {}) =>
+    withdrawal({ mongo, library: stored, cdn: over.cdn ?? standInCdn(), access: () => access });
 
   /** Opens a session, sends the file through its signed link as a browser would, and confirms. */
   async function upload(
@@ -218,6 +227,7 @@ export function mediaStage() {
     pipeline,
     sweepLater,
     reviews,
+    withdrawals,
     upload,
     assetOf,
     quarantined,

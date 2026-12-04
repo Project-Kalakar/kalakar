@@ -112,6 +112,11 @@ export const mediaReviewDecision = z.discriminatedUnion('decision', [
     reasonCodes: z.array(z.enum(MEDIA_REVIEW_CODES)).min(1).max(MEDIA_REVIEW_CODES.length),
   }),
 ]);
+/** DM-15 §06: staff withdraw a picture that was replaced or taken down; consent is the vault's. */
+export const mediaWithdrawal = z.strictObject({
+  assetRef,
+  reasonCode: z.enum(['MEDIA.REPLACED', 'MEDIA.TAKEDOWN']),
+});
 export const mediaAssetView = z.strictObject({
   assetRef,
   usage: z.enum(Object.keys(imageSubjects) as (keyof typeof imageSubjects)[]),
@@ -183,6 +188,10 @@ export interface MediaContract {
   /** One asset: for a reviewer, or for the person who uploaded it. */
   readonly viewAsset: (caller: Caller, assetRef: string) => Promise<MediaAssetView>;
   readonly decideAsset: (caller: Caller, input: MediaReviewDecision) => Promise<MediaAssetView>;
+  readonly withdrawAsset: (
+    caller: Caller,
+    input: z.infer<typeof mediaWithdrawal>,
+  ) => Promise<MediaAssetView>;
 }
 
 export const MEDIA_DESK = contract<MediaContract>('media.desk');

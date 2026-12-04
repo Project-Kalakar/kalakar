@@ -9,6 +9,7 @@ export {
   mediaIntakeTerms,
   mediaReviewDecision,
   mediaUploadRequest,
+  mediaWithdrawal,
   type MediaAssetView,
   type MediaContract,
   type MediaIntakeTerms,

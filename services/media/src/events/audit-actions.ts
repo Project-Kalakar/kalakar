@@ -40,6 +40,7 @@ export const MEDIA_AUDIT_ACTIONS: readonly AuditAction[] = [
       ['queued_for_review', 'Pass the gates and wait for a person to review'],
       ['filed', 'File a picture as internal evidence'],
       ['approved', 'Approve a picture as its second person and publish it'],
+      ['withdrawn', 'Withdraw a published picture from view, keeping it private'],
     ] as const
   ).map(
     ([action, description]) =>

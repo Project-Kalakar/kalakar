@@ -629,6 +629,43 @@ describe('two people, end to end', () => {
     expect(archived).toContain('PublicProfileChanged');
     expect(archived).not.toContain(profile.displayName);
     expect(await count('kalakar_artisan', "app.outbox WHERE status <> 'sent'")).toBe(0);
+
+    // Likeness (1.34): the vault's decision reaches Media's mirror, for the principal it names.
+    for (const [locale, text] of [
+      ['en-IN', 'Synthetic likeness consent notice for this test.'],
+      ['hi-IN', 'परीक्षण के लिए छवि सहमति सूचना।'],
+    ] as const) {
+      await vault.draftNotice(review, { purpose: 'likeness', version: 1, locale, text });
+    }
+    await vault.publishNotice(review, {
+      purpose: 'likeness',
+      version: 1,
+      effectiveFrom: new Date(),
+    });
+    const likeness = { ...consent, purpose: 'likeness' } as const;
+    const mirror = createMongo({ uri: mediaDb.rootUri, database: 'kalakar_media' });
+    try {
+      const decisionOf = async () => {
+        const [announced] = await server.asSuperuser(
+          'kalakar_vault',
+          `SELECT envelope -> 'payload' ->> 'principal_id' AS principal FROM app.outbox
+            WHERE event_type IN ('ConsentRecorded', 'ConsentWithdrawn')
+              AND envelope -> 'payload' ->> 'purpose_code' = 'likeness'
+            ORDER BY outbox_id DESC LIMIT 1`,
+        );
+        return mirror.db.collection<{ _id: string; decision: string }>('likeness_consent').findOne({
+          _id: typeof announced?.['principal'] === 'string' ? announced['principal'] : '',
+        });
+      };
+      await desk.recordConsent(review, { ...likeness, decision: 'granted' });
+      await deliver();
+      expect(await decisionOf()).toMatchObject({ decision: 'granted' });
+      await desk.recordConsent(review, { ...likeness, decision: 'withdrawn' });
+      await deliver();
+      expect(await decisionOf()).toMatchObject({ decision: 'withdrawn' });
+    } finally {
+      await mirror.close();
+    }
   }, 90_000);
 
   it('requires an approved intake rule and receives a signed image through the admin API', async () => {

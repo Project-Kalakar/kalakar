@@ -43,6 +43,14 @@ export const SYSTEM_PRINCIPALS = {
     description: 'Sanitises uploaded pictures, judges them by their intake rule and files them',
     permissions: ['media.intake.process'],
   },
+  'system:media.likeness_consumer': {
+    userId: '019aa000-0000-7000-8000-000000000006',
+    roleId: '019aa000-0000-7000-8000-000000000106',
+    roleName: 'SYS_MEDIA_LIKENESS',
+    description:
+      'Mirrors likeness consent, and withdraws the pictures of a person who takes it back',
+    permissions: ['media.likeness.apply'],
+  },
 } as const satisfies Readonly<
   Record<
     `system:${string}.${string}`,

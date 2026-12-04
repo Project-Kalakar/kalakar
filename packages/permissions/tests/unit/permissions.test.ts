@@ -60,6 +60,7 @@ describe('the catalogue', () => {
       'audit.day.seal',
       'audit.disposal.execute',
       'media.intake.process',
+      'media.likeness.apply',
       'media.upload.expire',
       'privacy.artisan.apply',
       'privacy.principal.register',
@@ -96,7 +97,7 @@ describe('the catalogue', () => {
     ],
     ['provenance', 'view gi.claim gi.verify gi.registry.edit'],
     ['availability', 'reservation.force_release rules.approve'],
-    ['media', 'upload upload.expire intake.process review withdraw intake.approve'],
+    ['media', 'upload upload.expire intake.process likeness.apply review withdraw intake.approve'],
     ['notification', 'rules.approve template.approve'],
     ['support', 'ticket.handle conversation.read grievance.handle sla.approve article.publish'],
     [
