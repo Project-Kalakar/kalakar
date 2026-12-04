@@ -290,6 +290,8 @@ describe('what a service refuses', () => {
     ['PRIVACY.REAL_DATA_ON_LOCAL_KEYS', 503],
     ['PRIVACY.NO_ACTIVE_KEY', 503],
     ['PRIVACY.KEYS_BUSY', 503],
+    ['MEDIA.UNKNOWN_DETECTOR', 422],
+    ['MEDIA.WATERMARK_NOT_CHOSEN', 409],
   ])('is told in words: %s', async (code, status) => {
     const response = await refusing(code);
     expect(response).toMatchObject({ status, body: { status, code } });

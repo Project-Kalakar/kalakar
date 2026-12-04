@@ -36,6 +36,13 @@ export const SYSTEM_PRINCIPALS = {
     description: 'Reconciles and expires overdue image upload sessions',
     permissions: ['media.upload.expire'],
   },
+  'system:media.pipeline': {
+    userId: '019aa000-0000-7000-8000-000000000005',
+    roleId: '019aa000-0000-7000-8000-000000000105',
+    roleName: 'SYS_MEDIA_PIPELINE',
+    description: 'Sanitises uploaded pictures, judges them by their intake rule and files them',
+    permissions: ['media.intake.process'],
+  },
 } as const satisfies Readonly<
   Record<
     `system:${string}.${string}`,

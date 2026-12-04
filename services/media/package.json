@@ -25,7 +25,9 @@
     "@kalakar/ids": "workspace:*",
     "@kalakar/mongo": "workspace:*",
     "@kalakar/outbox": "workspace:*",
-    "@kalakar/permissions": "workspace:*"
+    "@kalakar/permissions": "workspace:*",
+    "libheif-js": "1.23.5",
+    "sharp": "0.35.6"
   },
   "devDependencies": {
     "@kalakar/testing": "workspace:*"

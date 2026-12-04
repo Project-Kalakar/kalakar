@@ -18,6 +18,7 @@ describe('a host with Media', () => {
   const env = {
     MEDIA_MONGODB_URI: 'mongodb://localhost:1/',
     MEDIA_QUARANTINE_BUCKET: 'synthetic-bucket',
+    MEDIA_BUCKET: 'synthetic-media', // required since 1.32
     MEDIA_S3_REGION: 'ap-south-1',
   };
 
@@ -40,6 +41,17 @@ describe('a host with Media', () => {
         code: 'MEDIA.STORAGE_NOT_CONFIGURED',
       });
     }
+  });
+
+  it('needs a media bucket of its own, apart from the quarantine (DM-15 §07)', async () => {
+    await expect(start({ ...env, MEDIA_BUCKET: ' ' })).rejects.toMatchObject({
+      code: 'MEDIA.STORAGE_NOT_CONFIGURED',
+    });
+    await expect(
+      start({ ...env, MEDIA_BUCKET: env.MEDIA_QUARANTINE_BUCKET }),
+    ).rejects.toMatchObject({
+      code: 'MEDIA.QUARANTINE_NOT_SEPARATE',
+    });
   });
 });
 

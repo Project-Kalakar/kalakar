@@ -2,10 +2,13 @@ import type { S3ClientConfig } from '@aws-sdk/client-s3';
 import { ACCESS, MEDIA_DESK, STAFF, environment, type KalakarModule } from '@kalakar/contracts';
 import { createMongo } from '@kalakar/mongo';
 import { mongoSource } from '@kalakar/outbox';
+import { intake } from './application/intake.js';
 import { intakeRules } from './application/intake-rules.js';
 import { uploads } from './application/uploads.js';
 import { MediaError } from './domain/errors.js';
 import { MEDIA_AUDIT_ACTIONS } from './events/audit-actions.js';
+import { images } from './infrastructure/images.js';
+import { library } from './infrastructure/library.js';
 import { quarantine } from './infrastructure/quarantine.js';
 
 /** SVC-07 · DM-15. Without its database it is off, which its health says; in production only on purpose. */
@@ -29,10 +32,14 @@ export const MEDIA: KalakarModule = {
       return { health: [{ name: 'media', off: true, check: () => Promise.resolve() }] };
     }
     const bucket = env['MEDIA_QUARANTINE_BUCKET']?.trim();
+    const mediaBucket = env['MEDIA_BUCKET']?.trim();
     const region = env['MEDIA_S3_REGION']?.trim();
-    if (!bucket || !region) throw new MediaError('MEDIA.STORAGE_NOT_CONFIGURED');
+    if (!bucket || !mediaBucket || !region) throw new MediaError('MEDIA.STORAGE_NOT_CONFIGURED');
+    if (bucket === mediaBucket) throw new MediaError('MEDIA.QUARANTINE_NOT_SEPARATE');
     const mongo = createMongo({ uri, database: 'kalakar_media' });
-    const storage = quarantine(bucket, storageSettings(env, region));
+    const settings = storageSettings(env, region);
+    const storage = quarantine(bucket, settings);
+    const stored = library(mediaBucket, settings);
     const checkDatabase = async () => {
       const invariant = await mongo.db
         .collection('invariant')
@@ -40,27 +47,39 @@ export const MEDIA: KalakarModule = {
       if (invariant === null) throw new MediaError('MEDIA.SCHEMA_NOT_APPLIED');
     };
     try {
-      await Promise.all([checkDatabase(), storage.check()]);
+      await Promise.all([checkDatabase(), storage.check(), stored.check()]);
     } catch (error) {
       storage.close();
+      stored.close();
       await mongo.close();
       throw error;
     }
     const access = () => contracts.resolve(ACCESS);
     const { expire, ...uploadCommands } = uploads({ mongo, storage, access });
+    const pipeline = intake({ mongo, quarantine: storage, library: stored, images: images() });
     provide(MEDIA_DESK, {
       ...uploadCommands,
       ...intakeRules(mongo, access, () => contracts.resolve(STAFF)),
     });
     return {
       outboxes: [mongoSource('media', mongo.db)],
-      jobs: [{ name: 'media-upload-expiry', every: { kind: 'interval', ms: 60_000 }, run: expire }],
+      jobs: [
+        { name: 'media-upload-expiry', every: { kind: 'interval', ms: 60_000 }, run: expire },
+        { name: 'media-intake', every: { kind: 'interval', ms: 10_000 }, run: pipeline.process },
+        {
+          name: 'media-quarantine-sweep',
+          every: { kind: 'interval', ms: 300_000 },
+          run: pipeline.sweep,
+        },
+      ],
       health: [
         { name: 'media', check: checkDatabase },
         { name: 'media-quarantine', check: storage.check },
+        { name: 'media-library', check: stored.check },
       ],
       async stop() {
         storage.close();
+        stored.close();
         await mongo.close();
       },
     };

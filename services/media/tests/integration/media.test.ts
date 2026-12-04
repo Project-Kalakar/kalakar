@@ -221,6 +221,21 @@ describe('the intake rule', () => {
     ).rejects.toMatchObject({ code: 'MEDIA.RULE_VERSION_NOT_NEXT' });
   });
 
+  it('names only detectors this build has, so that two people cannot approve a rule that stalls', async () => {
+    const proposed = (gates: MediaIntakeTerms['gates']) =>
+      rules().requestIntakeRule(founder, {
+        terms: { ...terms(2), gates },
+        justification: 'Synthetic detector rule',
+      });
+    for (const gates of [
+      { resolution: { threshold: 1080, detectorVersion: 'resolution.long_edge.v1' } },
+      { blur: { threshold: 4000, detectorVersion: 'blur.laplacian.v1' } },
+    ]) {
+      await expect(proposed(gates)).rejects.toMatchObject({ code: 'MEDIA.UNKNOWN_DETECTOR' });
+    }
+    expect(approvals.size).toBe(0);
+  });
+
   it('made by test accounts never governs a real upload', async () => {
     await expect(desk().openUpload(real, draft())).rejects.toMatchObject({
       code: 'MEDIA.INTAKE_RULE_REQUIRED',
@@ -283,6 +298,15 @@ describe('an upload', () => {
     await desk().openUpload(uploader, open);
     await arrives(open.uploadId, over);
     expect(await desk().confirmUpload(uploader, open.uploadId)).toMatchObject({ state: 'open' });
+  });
+
+  it('of work in progress is refused until a watermark is chosen (decision 0039)', async () => {
+    const wip = draft({ usage: 'work_in_progress' });
+    await expect(desk().openUpload(uploader, wip)).rejects.toMatchObject({
+      code: 'MEDIA.WATERMARK_NOT_CHOSEN',
+    });
+    const sessions = root.db.collection<{ _id: string }>('upload_session');
+    expect(await sessions.countDocuments({ _id: wip.uploadId })).toBe(0);
   });
 
   it('answers the same request again, and refuses another under its ID', async () => {

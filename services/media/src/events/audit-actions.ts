@@ -33,6 +33,25 @@ export const MEDIA_AUDIT_ACTIONS: readonly AuditAction[] = [
         description,
       }) as const,
   ),
+  ...(
+    [
+      ['sanitised', 'Re-encode an upload without its metadata and purge the raw file'],
+      ['rejected', 'Reject a picture, with the stage and its reasons'],
+      ['queued_for_review', 'Pass the gates and wait for a person to review'],
+      ['filed', 'File a picture as internal evidence'],
+    ] as const
+  ).map(
+    ([action, description]) =>
+      ({
+        serviceId: 'SVC-07',
+        retentionClass: 'standard',
+        entityType: 'media_asset',
+        entityIdPattern: uuidV7,
+        action,
+        changeKind: 'update',
+        description,
+      }) as const,
+  ),
 ];
 
 export function writeMediaAudit(

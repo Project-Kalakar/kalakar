@@ -108,6 +108,12 @@ export function domainProblem(error: unknown): BffResponse | undefined {
       return problem(409, 'These Media details conflict with an existing record', {
         code: error.code,
       });
+    case 'MEDIA.UNKNOWN_DETECTOR':
+      return problem(422, 'A gate names a detector Media does not have', { code: error.code });
+    case 'MEDIA.WATERMARK_NOT_CHOSEN':
+      return problem(409, 'Work-in-progress pictures wait for a watermark to be chosen', {
+        code: error.code,
+      });
     case 'INVITE.BAD_EMAIL':
       return problem(422, 'Check the staff email address', { code: error.code });
     case 'INVITE.ALREADY_A_USER':

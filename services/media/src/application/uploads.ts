@@ -188,6 +188,8 @@ export function uploads({ mongo, storage, access }: UploadDeps): Pick<
           existing.expires_at <= now ? await reconcile(existing, authority, now) : existing,
         );
       }
+      // Decision 0039: DM-15 watermarks every work-in-progress variant, and none has been chosen.
+      if (input.usage === 'work_in_progress') throw new MediaError('MEDIA.WATERMARK_NOT_CHOSEN');
       const rule = await ruleInForce(db, now, authority.context.isSynthetic);
       if (rule === null) throw new MediaError('MEDIA.INTAKE_RULE_REQUIRED');
       if (input.bytes > rule.upload.max_image_bytes) throw new MediaError('MEDIA.SIZE_EXCEEDED');

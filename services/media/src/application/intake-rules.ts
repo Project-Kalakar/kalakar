@@ -9,6 +9,7 @@ import { isDisplayId, isUuidV7 } from '@kalakar/ids';
 import type { Db, ServiceMongo } from '@kalakar/mongo';
 import { authorise, type AccessContract } from '@kalakar/permissions';
 import { MediaError } from '../domain/errors.js';
+import { hasDetector } from '../domain/gates.js';
 import { writeMediaAudit } from '../events/audit-actions.js';
 
 const permission = 'media.intake.approve';
@@ -149,8 +150,10 @@ function toParameters(terms: MediaIntakeTerms): RuleParameters {
   const gates: RuleParameters['gates'] = {};
   for (const name of ['aspect', 'background', 'blur', 'colour_cast', 'resolution'] as const) {
     const gate = terms.gates[name];
-    if (gate !== undefined)
-      gates[name] = { threshold: gate.threshold, detector_version: gate.detectorVersion };
+    if (gate === undefined) continue;
+    // A detector the pipeline does not have would hold every upload at its gate.
+    if (!hasDetector(name, gate.detectorVersion)) throw new MediaError('MEDIA.UNKNOWN_DETECTOR');
+    gates[name] = { threshold: gate.threshold, detector_version: gate.detectorVersion };
   }
   if (terms.gates.aspect !== undefined) {
     const allowed = terms.gates.aspect.allowedRatios.toSorted((a, b) => a.w - b.w || a.h - b.h);

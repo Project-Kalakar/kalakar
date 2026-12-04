@@ -8,6 +8,7 @@ import {
   CreateBucketCommand,
   GetObjectCommand,
   ListObjectsV2Command,
+  PutBucketVersioningCommand,
   S3Client,
 } from '@aws-sdk/client-s3';
 import { afterAll, beforeAll, describe, expect, it } from '@jest/globals';
@@ -60,6 +61,7 @@ let folder: string;
 const logged: string[] = [];
 let config: HostConfig;
 const quarantineBucket = 'kalakar-test-quarantine';
+const mediaBucket = 'kalakar-test-media';
 
 // The smallest backend there can be: it answers who is calling.
 const whoami: KalakarModule = {
@@ -88,6 +90,13 @@ beforeAll(async () => {
   });
   try {
     await s3.send(new CreateBucketCommand({ Bucket: quarantineBucket }));
+    await s3.send(new CreateBucketCommand({ Bucket: mediaBucket }));
+    await s3.send(
+      new PutBucketVersioningCommand({
+        Bucket: mediaBucket,
+        VersioningConfiguration: { Status: 'Enabled' },
+      }),
+    );
   } finally {
     s3.destroy();
   }
@@ -107,6 +116,7 @@ beforeAll(async () => {
       KALAKAR_ENV: 'test',
       MEDIA_MONGODB_URI: mediaDb.appUri('DM-15', 'kalakar_media'),
       MEDIA_QUARANTINE_BUCKET: quarantineBucket,
+      MEDIA_BUCKET: mediaBucket,
       MEDIA_S3_REGION: 'ap-south-1',
       MEDIA_S3_ENDPOINT: minio.endpoint,
       MEDIA_S3_ACCESS_KEY_ID: minio.accessKeyId,
@@ -613,8 +623,10 @@ describe('two people, end to end', () => {
         { profile: 'zoom', longEdgePx: 2048 },
       ],
     };
+    // One grey pixel, made by sharp. The one-pixel PNG this test used before is refused by libpng
+    // as unreadable, so 1.32's pipeline rejects it as corrupt before any gate.
     const body = Buffer.from(
-      'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMB/6eMaJ0AAAAASUVORK5CYII=',
+      'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAIAAACQd1PeAAAACXBIWXMAAAPoAAAD6AG1e1JrAAAADElEQVQImWNoaGgAAAMEAYEezv+mAAAAAElFTkSuQmCC',
       'base64',
     );
     const draft = {
@@ -722,6 +734,35 @@ describe('two people, end to end', () => {
       entityId: draft.uploadId,
     });
     expect(lines.map(({ action }) => action).sort()).toEqual(['opened', 'received']);
+
+    // The pipeline (1.32): a one-pixel picture is made safe, then fails the floor of version 1.
+    const mediaRoot = createMongo({ uri: mediaDb.rootUri, database: 'kalakar_media' });
+    try {
+      const session = await mediaRoot.db
+        .collection<{ _id: string; asset_id: string }>('upload_session')
+        .findOne({ _id: draft.uploadId });
+      const assetId = session?.asset_id ?? '';
+      expect(await host.runJob('media-intake')).toBe(true);
+      expect(
+        await mediaRoot.db.collection<{ _id: string }>('asset').findOne({ _id: assetId }),
+      ).toMatchObject({
+        state: 'rejected',
+        rejection: { stage: 'gate', reason_codes: ['MEDIA.RESOLUTION_BELOW_FLOOR'] },
+        sanitisation: { arrived_with_location: false },
+        master: { width_px: 1, height_px: 1 },
+      });
+      await deliver();
+      const trail = await contracts().resolve(AUDIT_TRAIL).byEntity(approver, {
+        entityType: 'media_asset',
+        entityId: assetId,
+      });
+      expect(trail.lines.map(({ action, actor }) => [action, actor]).sort()).toEqual([
+        ['rejected', 'system:media.pipeline'],
+        ['sanitised', 'system:media.pipeline'],
+      ]);
+    } finally {
+      await mediaRoot.close();
+    }
   }, 90_000);
 
   // Last, so that it searches what everything above has written (checklist 1.71 does it for the site).
