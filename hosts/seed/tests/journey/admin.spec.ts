@@ -14,6 +14,37 @@ import {
   syntheticPassword,
 } from '../support/admin-host.js';
 
+// What the browser saw, for a failure on a machine nobody can look at. The people are invented.
+const seen: string[] = [];
+test.beforeEach(({ context }) => {
+  seen.length = 0;
+  const started = Date.now();
+  const note = (what: string) => {
+    seen.push(`${((Date.now() - started) / 1000).toFixed(1)}s ${what}`);
+  };
+  context.on('weberror', (error) => {
+    note(`error ${error.error().message}`);
+  });
+  context.on('requestfailed', (request) => {
+    note(`failed ${request.method()} ${request.url()} ${request.failure()?.errorText ?? ''}`);
+  });
+  context.on('response', (response) => {
+    if (response.status() >= 400) {
+      note(`${String(response.status())} ${response.request().method()} ${response.url()}`);
+    }
+  });
+});
+test.afterEach(async ({ page }, { status, expectedStatus }) => {
+  if (status === expectedStatus) return;
+  const shown = await page
+    .locator('body')
+    .innerText({ timeout: 5000 })
+    .catch(() => 'no page');
+  for (const line of ['The page showed: ' + shown.slice(0, 500), ...seen]) {
+    process.stdout.write(line + '\n');
+  }
+});
+
 test('synthetic staff enrol, step up, invite and approve a privileged staff role', async ({
   page,
   context,
