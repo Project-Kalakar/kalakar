@@ -143,8 +143,9 @@ _Updated 4 Dec 2026 at the end of session 10 (Claude Code: Media intake, review,
 - **Pending data-model work:** R-0001–R-0004 and R-0006–R-0017. R-0009 is needed before stage 2 messages,
   R-0010 before marketing consent, R-0006 for video, R-0016 and R-0017 before any real artisan. DM-18's next
   revision must carry its T15 fix (0020).
-- **Next:** 1.74 artisan screens wait for three answers (Open questions). Meanwhile 1.36 onwards (pieces,
-  DM-06).
+- **Next:** waits on answers (Open questions): 1.74 artisan screens on three, and 1.36 pieces on
+  `hold.rules` v1 (DM-06 leaves its figures open). Provenance (1.40) follows pieces; the catalogue's crafts
+  (1.45) are authored content. Answer either, and work resumes there.
 
 ## Open questions for the founder
 
@@ -165,6 +166,7 @@ _Updated 4 Dec 2026 at the end of session 10 (Claude Code: Media intake, review,
 | 4 Dec 2026 | Founders: the watermark on work-in-progress pictures (DM-15 N55); until then Media refuses them (0039) | Provenance making records (1.4x) |
 | 4 Dec 2026 | Founders: task 2.51 (erasing a person's pictures) before any real person's picture is uploaded, or accept the gap until it is built (0040) | Before a real person's picture |
 | 4 Dec 2026 | Founders, before 1.74 (artisan screens): may an approver see an applicant's name and phone (on request, step-up, logged, as 0032 does for staff)? Is field intake done in this console on the visitor's phone, or in the field form (F-04)? Where is a signed agreement's scan kept (its `documentRef`)? | 1.74 |
+| 4 Dec 2026 | Both founders, before 1.36 (pieces): `hold.rules` v1 (DM-06 §09, §15; plan §B14 "Operations figures, DM-06 7"): the rupee figure for "high value", the reliability threshold for "proven seller" (DM-05's weighting is also unset), what counts as fragile and as corporate stock, and their precedence. Until then no piece can be classified hub-held or village-held; or decide that pieces wait, or are created village-held until it exists | 1.36 |
 | 4 Dec 2026 | Founder: `ci` run 59 took 12 min 22 s of the job's 15-minute limit (integration 7 min). Raise the limit, or split the job into two (unit and lint; integration and journey)? | Before the next service's tests |
 | 4 Dec 2026 | At deploy: the two S3 buckets (quarantine unversioned; media versioned and replicated), CORS for the console's PUT, CloudFront on `pub/` and its client (0040), a CSP that allows the storage address | 1.65 |
 
@@ -447,7 +449,7 @@ _Updated 4 Dec 2026 at the end of session 10 (Claude Code: Media intake, review,
   green); the journey found a console bug before its commit; a container did not start once; the fault
   harness ran build-then-journey wrongly through `cmd` (rerun through Git Bash with a control);
   heredocs ate backslashes again (a NUL byte, caught before commit). `ci` now takes 12 of its 15 minutes.
-- **Next:** 1.74 artisan screens, then 1.36 onwards.
+- **Next:** answers first: three for 1.74, `hold.rules` v1 for 1.36 (Open questions).
 - **Log:** `docs/build-log/2026-12-04.md` (session 10)
 
 ### 2026-12-04 · Stage 1 · Codex's work verified, and every finding fixed
