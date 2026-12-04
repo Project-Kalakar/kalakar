@@ -1,12 +1,14 @@
+import { MEDIA_TOPIC, type EnvelopeDraft } from '@kalakar/events';
 import type { ClientSession, Db, ServiceMongo } from '@kalakar/mongo';
+import { writeMongoOutbox } from '@kalakar/outbox';
 import type { Authority } from '@kalakar/permissions';
 import type { AssetDocument } from '../domain/asset.js';
 import { writeMediaAudit } from '../events/audit-actions.js';
 
 /**
  * One edge of DM-15's asset machine: a replacement filtered on the state and the version that were
- * read (DM-15 §06, K04, K15), written with its audit record in one transaction. False when another
- * writer moved the asset first: then nothing was written.
+ * read (DM-15 §06, K04, K15), written with its audit record and the event it publishes, if any, in
+ * one transaction. False when another writer moved the asset first: then nothing was written.
  */
 export function move(
   mongo: ServiceMongo,
@@ -15,9 +17,10 @@ export function move(
   to: AssetDocument,
   action: string,
   after: Record<string, string>,
+  event?: EnvelopeDraft,
 ): Promise<boolean> {
   return mongo.transaction((session) =>
-    moveWithin(mongo.db, session, authority, from, to, action, after),
+    moveWithin(mongo.db, session, authority, from, to, action, after, event),
   );
 }
 
@@ -30,6 +33,7 @@ export async function moveWithin(
   to: AssetDocument,
   action: string,
   after: Record<string, string>,
+  event?: EnvelopeDraft,
 ): Promise<boolean> {
   const { matchedCount } = await db
     .collection<AssetDocument>('asset')
@@ -49,5 +53,7 @@ export async function moveWithin(
       after,
     },
   });
+  // DM-15 E02: one event per version of the asset, the version this edge made.
+  if (event !== undefined) await writeMongoOutbox(db, session, MEDIA_TOPIC, event, to.version);
   return true;
 }

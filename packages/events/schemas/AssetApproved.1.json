@@ -1,0 +1,50 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+    "usage": {
+      "type": "string",
+      "enum": [
+        "piece_primary",
+        "work_in_progress",
+        "banner",
+        "artisan_portrait",
+        "condition_note",
+        "qc_finding",
+        "delivery_receipt",
+        "impact_report",
+        "corporate_logo",
+        "applicant_work",
+        "support_attachment"
+      ]
+    },
+    "subject_kind": {
+      "type": "string",
+      "enum": [
+        "piece",
+        "banner",
+        "artisan",
+        "corporate_order",
+        "hamper_definition",
+        "applicant",
+        "ticket"
+      ]
+    },
+    "subject_id": {
+      "type": "string"
+    },
+    "cdn_prefix": {
+      "type": "string",
+      "pattern": "^pub\\/[0-9a-f-]{36}\\/$"
+    },
+    "profiles": {
+      "minItems": 1,
+      "type": "array",
+      "items": {
+        "type": "string",
+        "enum": ["tiny", "thumb", "card", "detail", "zoom", "wide"]
+      }
+    }
+  },
+  "required": ["usage", "subject_kind", "subject_id", "cdn_prefix", "profiles"]
+}

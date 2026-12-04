@@ -107,26 +107,37 @@ describe('one event delivered twice at once', () => {
 });
 
 describe('two decisions about one person at once', () => {
-  it('end on the newest, whichever is written first: the older is refused and tried again', async () => {
-    for (let round = 0; round < 8; round++) {
-      const principal = newId('principal');
-      const [newer, older] = [
-        consent('withdrawn', principal, 2),
-        consent('recorded', principal, 1),
-      ];
-      const pending = [newer, older];
-      // The relay delivers again whatever failed, until each is handled or known.
-      while (pending.length > 0) {
-        const results = await Promise.allSettled(pending.map((event) => deliver(event)));
-        const failed = pending.filter((_, i) => results[i]?.status === 'rejected');
-        pending.splice(0, pending.length, ...failed);
-      }
-      expect(await mirrored(principal)).toMatchObject({
-        decision: 'withdrawn',
-        vault_consent_seq: 2,
-      });
-    }
-  }, 60_000);
+  it('end on the newest even when the older is written last: its own key refuses it', async () => {
+    const principal = newId('principal');
+    const [newer, older] = [consent('withdrawn', principal, 2), consent('recorded', principal, 1)];
+    // The older one has read the mirror (nothing yet) and waits; the newer one is recorded first.
+    let paused: () => void = () => undefined;
+    let resume: () => void = () => undefined;
+    const reachedRecord = new Promise<void>((done) => (paused = done));
+    const mayRecord = new Promise<void>((done) => (resume = done));
+    const holding = withdrawals({
+      beforeRecord: async (envelope) => {
+        if (envelope.event_id !== older.event_id) return;
+        paused();
+        await mayRecord;
+      },
+    });
+    const late = holding.likeness.handle(older);
+    await reachedRecord;
+    expect(await deliver(newer)).toBe('handled');
+    resume();
+    await expect(late).rejects.toThrow();
+    expect(await mirrored(principal)).toMatchObject({
+      decision: 'withdrawn',
+      vault_consent_seq: 2,
+    });
+    // Delivered again by the relay, it is known to be old, and changes nothing.
+    expect(await deliver(older)).toBe('handled');
+    expect(await mirrored(principal)).toMatchObject({
+      decision: 'withdrawn',
+      vault_consent_seq: 2,
+    });
+  });
 });
 
 describe('a person who takes their consent back', () => {

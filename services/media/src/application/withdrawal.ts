@@ -8,6 +8,7 @@ import type { AssetDocument } from '../domain/asset.js';
 import { MediaError } from '../domain/errors.js';
 import type { Cdn } from '../infrastructure/cdn.js';
 import type { Library } from '../infrastructure/library.js';
+import { withdrawnEvent } from '../events/asset-events.js';
 import { move, moveWithin } from './machine.js';
 import { findAsset, viewOf } from './review.js';
 
@@ -27,6 +28,8 @@ interface WithdrawalDeps {
   readonly library: Library;
   readonly cdn: Cdn;
   readonly access: () => AccessContract;
+  /** Tests only: called just before a consent is recorded, so that a test can order two of them. */
+  readonly beforeRecord?: (envelope: Envelope) => Promise<void>;
 }
 
 /**
@@ -74,6 +77,7 @@ export function withdrawal({
   library,
   cdn,
   access,
+  beforeRecord,
 }: WithdrawalDeps): Pick<MediaContract, 'withdrawAsset'> & { readonly likeness: Consumer } {
   const assets = mongo.db.collection<AssetDocument>('asset');
   const mirror = mongo.db.collection<LikenessConsent>('likeness_consent');
@@ -114,6 +118,7 @@ export function withdrawal({
       isSynthetic: envelope.is_synthetic,
     });
     const now = new Date();
+    await beforeRecord?.(envelope);
     try {
       return await mongo.transaction(async (session): Promise<'handled'> => {
         // The dedup row first (DM-00 §15): insert-only, so a second delivery meets its own key.
@@ -150,10 +155,16 @@ export function withdrawal({
             now,
           );
           // The same transaction as the mirror (DM-15 §09): both move, or neither does.
-          await moveWithin(mongo.db, session, authority, asset, next, 'withdrawn', {
-            state: 'withdrawn',
-            'withdrawal.reason_code': 'MEDIA.CONSENT_WITHDRAWN',
-          });
+          await moveWithin(
+            mongo.db,
+            session,
+            authority,
+            asset,
+            next,
+            'withdrawn',
+            { state: 'withdrawn', 'withdrawal.reason_code': 'MEDIA.CONSENT_WITHDRAWN' },
+            withdrawnEvent(next, 'MEDIA.CONSENT_WITHDRAWN', authority.context),
+          );
         }
         return 'handled';
       });
@@ -179,10 +190,15 @@ export function withdrawal({
       if (asset.state !== 'approved') throw new MediaError('MEDIA.NOT_APPROVED');
       const { invalidation } = await unpublish(library, cdn, asset);
       const next = withdrawn(asset, reasonCode, authority.context.actor, invalidation, new Date());
-      const moved = await move(mongo, authority, asset, next, 'withdrawn', {
-        state: 'withdrawn',
-        'withdrawal.reason_code': reasonCode,
-      });
+      const moved = await move(
+        mongo,
+        authority,
+        asset,
+        next,
+        'withdrawn',
+        { state: 'withdrawn', 'withdrawal.reason_code': reasonCode },
+        withdrawnEvent(next, reasonCode, authority.context),
+      );
       if (!moved) throw new MediaError('MEDIA.ASSET_CHANGED');
       return viewOf(library, next);
     },

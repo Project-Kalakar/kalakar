@@ -16,6 +16,7 @@ import {
 import type { AssetDocument } from '../domain/asset.js';
 import { MediaError } from '../domain/errors.js';
 import type { Library } from '../infrastructure/library.js';
+import { approvedEvent, rejectedEvent } from '../events/asset-events.js';
 import { move } from './machine.js';
 
 /** How long a reviewer's link to a private variant lives. */
@@ -161,11 +162,19 @@ export function review({
           state: 'rejected',
           rejection: { stage: 'review', reason_codes: codes, decided_by: actor, decided_at: now },
         };
-        const moved = await move(mongo, authority, asset, next, 'rejected', {
-          state: 'rejected',
-          'rejection.stage': 'review',
-          'rejection.reason_codes': codes.join(' '),
-        });
+        const moved = await move(
+          mongo,
+          authority,
+          asset,
+          next,
+          'rejected',
+          {
+            state: 'rejected',
+            'rejection.stage': 'review',
+            'rejection.reason_codes': codes.join(' '),
+          },
+          rejectedEvent(next, 'review', codes, authority.context),
+        );
         if (!moved) throw new MediaError('MEDIA.ASSET_CHANGED');
         return viewOf(library, next);
       }
@@ -197,7 +206,15 @@ export function review({
         published_at: now,
         ...(consent === undefined ? {} : { likeness_consent: consent }),
       };
-      const moved = await move(mongo, authority, asset, next, 'approved', { state: 'approved' });
+      const moved = await move(
+        mongo,
+        authority,
+        asset,
+        next,
+        'approved',
+        { state: 'approved' },
+        approvedEvent(next, authority.context),
+      );
       if (!moved) {
         // Another reviewer was first. The copies stay only if that decision was an approval.
         const current = await assets.findOne({ _id: asset._id }, { projection: { state: 1 } });

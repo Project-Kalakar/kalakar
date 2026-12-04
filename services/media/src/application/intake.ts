@@ -1,4 +1,5 @@
 import { createHash } from 'node:crypto';
+import type { EnvelopeDraft, EventContext } from '@kalakar/events';
 import { newId, toDisplayId } from '@kalakar/ids';
 import type { ServiceMongo } from '@kalakar/mongo';
 import { systemAuthority, type Authority } from '@kalakar/permissions';
@@ -9,6 +10,7 @@ import { isPublic, judge, type GateResult } from '../domain/gates.js';
 import type { Images } from '../infrastructure/images.js';
 import type { Library } from '../infrastructure/library.js';
 import type { QuarantineIntake, Verdict } from '../infrastructure/quarantine.js';
+import { rejectedEvent } from '../events/asset-events.js';
 import type { IntakeRule } from './intake-rules.js';
 import { move as moveAsset } from './machine.js';
 
@@ -77,7 +79,11 @@ export function intake({
     to: AssetDocument,
     action: string,
     after: Record<string, string>,
-  ) => moveAsset(mongo, authorityFor(from), from, to, action, after);
+    event?: (context: EventContext) => EnvelopeDraft,
+  ) => {
+    const authority = authorityFor(from);
+    return moveAsset(mongo, authority, from, to, action, after, event?.(authority.context));
+  };
 
   /** received → sanitised, or → rejected at intake. The raw upload is purged first (DM-15 N04). */
   async function sanitise(
@@ -154,11 +160,17 @@ export function intake({
           decided_at: now,
         },
       };
-      const moved = await move(asset, next, 'rejected', {
-        state: 'rejected',
-        'rejection.stage': 'intake',
-        'rejection.reason_codes': verdict.outcome,
-      });
+      const moved = await move(
+        asset,
+        next,
+        'rejected',
+        {
+          state: 'rejected',
+          'rejection.stage': 'intake',
+          'rejection.reason_codes': verdict.outcome,
+        },
+        (context) => rejectedEvent(next, 'intake', [verdict.outcome], context),
+      );
       return moved ? { asset: next } : null;
     }
     if (
@@ -200,25 +212,22 @@ export function intake({
         result.outcome === 'failed' ? [result.reason_code] : [],
       );
       if (failed.length > 0) {
+        const next: AssetDocument = {
+          ...common,
+          state: 'rejected',
+          gate_results: gateResults,
+          rejection: { stage: 'gate', reason_codes: failed, decided_by: PIPELINE, decided_at: now },
+        };
         await move(
           asset,
-          {
-            ...common,
-            state: 'rejected',
-            gate_results: gateResults,
-            rejection: {
-              stage: 'gate',
-              reason_codes: failed,
-              decided_by: PIPELINE,
-              decided_at: now,
-            },
-          },
+          next,
           'rejected',
           {
             state: 'rejected',
             'rejection.stage': 'gate',
             'rejection.reason_codes': failed.join(' '),
           },
+          (context) => rejectedEvent(next, 'gate', failed, context),
         );
         return;
       }

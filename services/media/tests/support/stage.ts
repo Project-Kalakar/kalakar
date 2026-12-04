@@ -16,13 +16,14 @@ import {
   type Decision,
   type Permission,
 } from '@kalakar/permissions';
+import { toDisplayId, type Id } from '@kalakar/ids';
 import { mint, startMinio, startMongo, type TestMinio, type TestMongo } from '@kalakar/testing';
 import { intake, type AssetDocument } from '../../src/application/intake.js';
 import { intakeRules } from '../../src/application/intake-rules.js';
 import { review } from '../../src/application/review.js';
 import { uploads } from '../../src/application/uploads.js';
 import { withdrawal } from '../../src/application/withdrawal.js';
-import { standInCdn, type Cdn } from '../../src/infrastructure/cdn.js';
+import { standInCdn } from '../../src/infrastructure/cdn.js';
 import { images } from '../../src/infrastructure/images.js';
 import { library, type Library } from '../../src/infrastructure/library.js';
 import { quarantine } from '../../src/infrastructure/quarantine.js';
@@ -153,8 +154,9 @@ export function mediaStage() {
     pipeline({ clock: () => new Date(Date.now() + minutes * 60_000) }).sweep();
   const reviews = (over: { library?: Library } = {}) =>
     review({ mongo, library: over.library ?? stored, access: () => access });
-  const withdrawals = (over: { cdn?: Cdn } = {}) =>
-    withdrawal({ mongo, library: stored, cdn: over.cdn ?? standInCdn(), access: () => access });
+  const withdrawals = (
+    over: Partial<Pick<Parameters<typeof withdrawal>[0], 'cdn' | 'beforeRecord'>> = {},
+  ) => withdrawal({ mongo, library: stored, cdn: standInCdn(), access: () => access, ...over });
 
   /** Opens a session, sends the file through its signed link as a browser would, and confirms. */
   async function upload(
@@ -215,6 +217,35 @@ export function mediaStage() {
       payload['permission_used'],
     ]);
 
+  /** The events Media published about an asset, in the order written (DM-15 §11). */
+  const eventsOf = async (assetId: string) =>
+    (
+      await root.db
+        .collection<{
+          topic: string;
+          aggregate_version: number;
+          envelope: {
+            event_type: string;
+            aggregate_id: string;
+            actor: string;
+            is_synthetic: boolean;
+            payload: Record<string, unknown>;
+          };
+        }>('outbox')
+        .find({
+          topic: 'kalakar.platform.media.v1',
+          aggregate_id: toDisplayId('asset', assetId as Id<'asset'>),
+        })
+        .sort({ aggregate_version: 1 })
+        .toArray()
+    ).map(({ aggregate_version, envelope }) => ({
+      type: envelope.event_type,
+      version: aggregate_version,
+      actor: envelope.actor,
+      synthetic: envelope.is_synthetic,
+      payload: envelope.payload,
+    }));
+
   return {
     founder,
     other,
@@ -232,6 +263,7 @@ export function mediaStage() {
     assetOf,
     quarantined,
     auditsOf,
+    eventsOf,
     get mongo() {
       return mongo;
     },

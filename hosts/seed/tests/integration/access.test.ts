@@ -885,6 +885,15 @@ describe('two people, end to end', () => {
         'queued_for_review',
         'sanitised',
       ]);
+      // Asset events (1.35): relayed from Media's outbox and archived, the rejection and approval.
+      const archived = await archiveText();
+      expect(archived).toContain('AssetRejected');
+      expect(archived).toContain('AssetApproved');
+      expect(
+        await mediaRoot.db
+          .collection('outbox')
+          .countDocuments({ topic: 'kalakar.platform.media.v1', status: { $ne: 'sent' } }),
+      ).toBe(0);
     } finally {
       await mediaRoot.close();
     }

@@ -52,3 +52,4 @@ export {
   PublicProfileChanged,
   ReliabilityRecomputed,
 } from './artisan.js';
+export { AssetApproved, AssetRejected, AssetWithdrawn, MEDIA_TOPIC } from './media.js';
