@@ -127,7 +127,7 @@ _Updated 4 Dec 2026 at the end of session 9 (Claude Code: Codex's sessions 6 to 
   testcontainers 12.2.2, React 19.3.1, Vite 8.4.1, Tailwind 4.3.5, Playwright 1.65.2. PostgreSQL 16.16.
   MongoDB 8.0 on Atlas, 8.0.38 in test containers.
 - **Tests:** 772 unit, 333 integration, one Chromium journey. Faults: see the session 9 log.
-- **CI on GitHub:** `ci` run 46 green on `1bb1188`. `data-models` last ran at run 6 (`c49b507`, all 20 suites
+- **CI on GitHub:** `ci` run 48 green on `679c370` (run 47 failed on a flaky test of our own, since fixed). `data-models` last ran at run 6 (`c49b507`, all 20 suites
   on both clocks; nothing it covers has changed since); all 20 also passed locally on both clocks on 4 Dec.
 - **Laptop:** Docker and temporary files are on D:, Chromium under `D:\Kalakar-temp\playwright`. The
   development server is stopped, seeded at catalogue 1, with no people: run `--seed` before starting the host.
@@ -367,6 +367,8 @@ _Updated 4 Dec 2026 at the end of session 9 (Claude Code: Codex's sessions 6 to 
   otherwise, and a difference stops the host.
 - **An event field a person may take back** goes in its definition's `notArchived` (0034). A service built later
   cannot learn it from the archive.
+- **A test of two things at once** makes both wait for the same lock first (`whileHeld` in Artisan's tests), or it
+  depends on the machine. A transaction may not start inside another, its async context included.
 - **Do not wire a consumer that cannot act:** it marks the event done, and nothing delivers it again (R-0015).
 - **Behind the reverse proxy** set `HOST_HTTP_TRUSTED_PROXIES`, or every sign-in is logged with the proxy's address.
 - **An isolated real host:** copy `.env`'s names with fresh values into a clone, `docker compose -p <other name>`,
@@ -399,7 +401,8 @@ _Updated 4 Dec 2026 at the end of session 9 (Claude Code: Codex's sessions 6 to 
   0036 ending a rate. **Plan disagreements:** 0034 narrows §B9 ("every delivered event").
 - **Requests:** R-0016, R-0017; R-0015 is needed by 1.17.
 - **Problems:** a vault unit test that 0032 changes was found only by the full run; a here-document ate a
-  backslash twice; a stopped background task left its child running.
+  backslash twice; a stopped background task left its child running; `ci` run 47 failed on a race left to timing
+  in a new Artisan test (fixed, run 48 green).
 - **Next:** 1.32.
 - **Log:** `docs/build-log/2026-12-04.md` (session 9)
 
