@@ -5,9 +5,11 @@ import { leftovers } from '../../src/domain/clean.js';
 import type { ImageType } from '../../src/domain/formats.js';
 import {
   encodeMaster,
+  encodeVariant,
   images,
   MAX_PIXELS,
   type MasterEncoder,
+  type VariantEncoder,
 } from '../../src/infrastructure/images.js';
 import {
   animatedWebp,
@@ -238,6 +240,17 @@ describe('the variants', () => {
       [500, 300],
       [500, 300],
     ]);
+  });
+
+  it('are refused, all of them, when one keeps any metadata', async () => {
+    const { master } = await clean(await jpeg(gradient(200, 100)), 'image/jpeg');
+    const leaky: VariantEncoder = async (pixels, format) => {
+      const bytes = await encodeVariant(pixels, format);
+      return format === 'jpeg' ? withJpegSegment(bytes, 0xe1, Buffer.from('Exif\0\0')) : bytes;
+    };
+    await expect(images(encodeMaster, leaky).variants(master.bytes, v1)).rejects.toMatchObject({
+      code: 'MEDIA.VARIANT_NOT_CLEAN',
+    });
   });
 
   it('keep transparency where the format can, and put white behind it where it cannot', async () => {

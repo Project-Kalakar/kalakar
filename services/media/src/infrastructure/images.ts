@@ -63,6 +63,9 @@ export type MasterEncoder = (
   type: Master['contentType'],
 ) => Promise<{ bytes: Buffer }>;
 
+/** Makes one variant from resized pixels. A parameter for the same reason. */
+export type VariantEncoder = (pixels: Pixels, format: VariantFormat) => Promise<Buffer>;
+
 export interface Images {
   readonly stripperVersion: string;
   /** DM-15 §07: re-encoded from pixels, then read again on its own. Never throws on a bad upload. */
@@ -80,7 +83,10 @@ class Refused extends Error {
   }
 }
 
-export function images(encode: MasterEncoder = encodeMaster): Images {
+export function images(
+  encode: MasterEncoder = encodeMaster,
+  encodeOne: VariantEncoder = encodeVariant,
+): Images {
   const stripperVersion = `pixels.v1 sharp-${sharp.versions.sharp} vips-${sharp.versions.vips} libheif-${openLibheif().heif_get_version()}`;
   return {
     stripperVersion,
@@ -92,7 +98,7 @@ export function images(encode: MasterEncoder = encodeMaster): Images {
         throw error;
       }
     },
-    variants,
+    variants: (master, profiles) => variants(master, profiles, encodeOne),
   };
 }
 
@@ -300,9 +306,29 @@ export async function encodeMaster(
   return { bytes };
 }
 
+/** Decision 0039: sharp's defaults, written out. A JPEG has white behind any transparency. */
+export function encodeVariant(
+  { data, width, height, channels }: Pixels,
+  format: VariantFormat,
+): Promise<Buffer> {
+  const from = sharp(data, { raw: { width, height, channels } });
+  switch (format) {
+    case 'avif':
+      return from.avif({ quality: VARIANT_QUALITY.avif }).toBuffer();
+    case 'webp':
+      return from.webp({ quality: VARIANT_QUALITY.webp }).toBuffer();
+    case 'jpeg':
+      return from
+        .flatten({ background: '#ffffff' })
+        .jpeg({ quality: VARIANT_QUALITY.jpeg })
+        .toBuffer();
+  }
+}
+
 async function variants(
   master: Buffer,
   profiles: readonly { profile: string; long_edge_px: number }[],
+  encode: VariantEncoder,
 ): Promise<Rendition[]> {
   const made: Rendition[] = [];
   for (const { profile, long_edge_px: edge } of profiles) {
@@ -310,19 +336,14 @@ async function variants(
       .resize({ width: edge, height: edge, fit: 'inside', withoutEnlargement: true })
       .raw()
       .toBuffer({ resolveWithObject: true });
-    const { width, height, channels } = info;
-    const from = () => sharp(data, { raw: { width, height, channels } });
+    const pixels = asPixels(data, info.width, info.height, info.channels);
     for (const format of VARIANT_FORMATS) {
-      const encoded =
-        format === 'avif'
-          ? from().avif({ quality: VARIANT_QUALITY.avif })
-          : format === 'webp'
-            ? from().webp({ quality: VARIANT_QUALITY.webp })
-            : from().flatten({ background: '#ffffff' }).jpeg({ quality: VARIANT_QUALITY.jpeg });
-      const bytes = await encoded.toBuffer();
-      if (leftovers(bytes, `image/${format}`).length > 0)
+      const bytes = await encode(pixels, format);
+      // A variant is what a buyer is sent: it is checked as the master was.
+      if (leftovers(bytes, `image/${format}`).length > 0) {
         throw new MediaError('MEDIA.VARIANT_NOT_CLEAN');
-      made.push({ profile, format, bytes, width, height });
+      }
+      made.push({ profile, format, bytes, width: pixels.width, height: pixels.height });
     }
   }
   return made;

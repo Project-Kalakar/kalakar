@@ -88,6 +88,7 @@ describe('whether an upload carried coordinates', () => {
     expect(carriesCoordinates(tiff('MM', [0x0002]))).toBe(true);
     expect(carriesCoordinates(tiff('II', [0x0004]))).toBe(true);
     expect(carriesCoordinates(tiff('II', [0x0006]))).toBe(false); // altitude only
+    expect(carriesCoordinates(tiff('MM', [0x0006]))).toBe(false);
   });
 
   it('is yes when the EXIF cannot be read: it cannot be shown to carry none', () => {
