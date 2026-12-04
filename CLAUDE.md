@@ -127,7 +127,8 @@ _Updated 4 Dec 2026 at the end of session 9 (Claude Code: Codex's sessions 6 to 
   testcontainers 12.2.2, React 19.3.1, Vite 8.4.1, Tailwind 4.3.5, Playwright 1.65.2. PostgreSQL 16.16.
   MongoDB 8.0 on Atlas, 8.0.38 in test containers.
 - **Tests:** 772 unit, 333 integration, one Chromium journey. Faults: see the session 9 log.
-- **CI on GitHub:** `ci` run 48 green on `679c370` (run 47 failed on a flaky test of our own, since fixed). `data-models` last ran at run 6 (`c49b507`, all 20 suites
+- **CI on GitHub:** `ci` run 50 green on `048591d`. Run 47 failed on a flaky test of ours (fixed) and run 49 on the
+  journey's first page (cause not proven; see the session 9 log). `data-models` last ran at run 6 (`c49b507`, all 20 suites
   on both clocks; nothing it covers has changed since); all 20 also passed locally on both clocks on 4 Dec.
 - **Laptop:** Docker and temporary files are on D:, Chromium under `D:\Kalakar-temp\playwright`. The
   development server is stopped, seeded at catalogue 1, with no people: run `--seed` before starting the host.
@@ -219,7 +220,7 @@ _Updated 4 Dec 2026 at the end of session 9 (Claude Code: Codex's sessions 6 to 
   API proxy. The admin gateway checks the live account kind and access cookie. Browser
   mutations also require the admin request header and a matching origin.
 - **Browser journey:** build the workspace before running the seed host's Playwright suite.
-  Keep Vite's source stable during a run. Synthetic TOTP codes start in the current window
+  It serves the built console (`vite preview`), not the development server. Synthetic TOTP codes start in the current window
   and advance monotonically so a boundary crossing does not replay or age out a code.
 - **Wire descriptions:** `pnpm build` then `pnpm contracts:generate`. CI runs
   `pnpm contracts:check` after build. The event compatibility fixtures remain in
@@ -347,6 +348,8 @@ _Updated 4 Dec 2026 at the end of session 9 (Claude Code: Codex's sessions 6 to 
   order by `ctid`.
 - **ESLint** runs with a 6 GB heap (`package.json`): it needs about 3 and grows with each service. Split
   it by folder when that is not enough.
+- **`ci` can be cancelled by an Ubuntu mirror** while Playwright's `--with-deps` installs fonts: nothing is wrong, run
+  it again. If the journey fails, its log ends with what the page showed.
 - **`data-models` can fail on an Ubuntu mirror** while building a test image, before any suite: read the
   step that failed before reading anything into it.
 - **Python scripts here:** `export PYTHONUTF8=1` and always pass `encoding='utf-8'`.
@@ -402,7 +405,8 @@ _Updated 4 Dec 2026 at the end of session 9 (Claude Code: Codex's sessions 6 to 
 - **Requests:** R-0016, R-0017; R-0015 is needed by 1.17.
 - **Problems:** a vault unit test that 0032 changes was found only by the full run; a here-document ate a
   backslash twice; a stopped background task left its child running; `ci` run 47 failed on a race left to timing
-  in a new Artisan test (fixed, run 48 green).
+  in a new Artisan test (fixed, run 48 green) and run 49 on the journey's first page (not proven; the journey now
+  runs the built console and prints evidence when it fails, run 50 green).
 - **Next:** 1.32.
 - **Log:** `docs/build-log/2026-12-04.md` (session 9)
 
