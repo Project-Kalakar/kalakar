@@ -38,6 +38,8 @@ const clusterId = mint('artisan').id;
 const applicantId = mint('artisan').id;
 const uuid = mint('artisan').id;
 const instant = new Date('2026-12-06T10:00:00Z');
+/** The visit is a different moment from the registration, so the two cannot be swapped unseen. */
+const visited = new Date('2026-12-02T08:15:00Z');
 const reasonCode = 'ARTISAN.SYNTHETIC';
 const wireTerms = {
   artisan,
@@ -85,7 +87,7 @@ const answers: Readonly<Record<string, unknown>> = {
       craft,
       state: 'visited',
       registeredAt: instant,
-      visitedAt: instant,
+      visitedAt: visited,
     },
   ],
   approveApplicant: artisan,
@@ -281,7 +283,14 @@ describe('each artisan route', () => {
   it('answers in the wire form: instants as text, amounts as strings of paise', async () => {
     const at = instant.toISOString();
     expect((await ask('/artisans/applicants', { clusterId })).body).toEqual([
-      { applicantId, clusterId, craft, state: 'visited', registeredAt: at, visitedAt: at },
+      {
+        applicantId,
+        clusterId,
+        craft,
+        state: 'visited',
+        registeredAt: at,
+        visitedAt: visited.toISOString(),
+      },
     ]);
     expect((await ask('/artisans/list', { clusterId })).body).toEqual([
       { artisan, status: 'active', statusReasonCode: null, primaryCraft: craft, verifiedAt: at },
