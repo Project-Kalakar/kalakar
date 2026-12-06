@@ -161,8 +161,9 @@ founder's answers (decisions 0041–0053)._
 - **Next (answered 6 Dec, decisions 0041–0053):** split `ci` into two jobs (0045) first; then the rest of
   1.74 (0042–0044) and 1.36 pieces with a `hold.rules` v1 that holds no figures (0041); the offline field
   form (1.76) in stage 1. Provenance (1.40) follows pieces; the catalogue's crafts (1.45) are content
-  nobody has written (DM-10 §15 item 4). The buyer site (1.52, Next.js yes, 0046) starts when the
-  founder's design arrives (0051; when each design is needed: session 11 log, section 9). Everything
+  nobody has written (DM-10 §15 item 4): ask before using labelled sample text in development. The buyer
+  site (1.52, Next.js yes, 0046) is built after pieces, provenance and the catalogue, from the founder's
+  design: a zip in `docs/design/`, made from `docs/design/buyer-site-brief.md` (0051). Everything
   marked "waits for: deploy" (0052), 1.71's server part included, is done at the end.
 
 ## Open questions for the founder
