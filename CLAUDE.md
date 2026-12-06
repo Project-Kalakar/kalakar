@@ -100,7 +100,7 @@ Before the session ends, always do both of these:
 ## Current state
 
 _Updated 6 Dec 2026 at the end of session 11 (Claude Code: the artisan screens, in part), then with the
-founder's answers (decisions 0041–0051)._
+founder's answers (decisions 0041–0053)._
 
 - **Stage:** 1 (Supply and showroom), 33 of 76 tasks: 1.01–1.04, 1.06–1.09, 1.11, 1.13–1.16, 1.18–1.35,
   1.59, 1.75. Stage 0 is at 69 of 71: 0.10 and 0.21 wait for Atlas (R-0002). 282 tasks in all.
