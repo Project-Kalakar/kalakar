@@ -18,6 +18,7 @@
   "dependencies": {
     "@kalakar/contracts": "workspace:*",
     "@kalakar/ids": "workspace:*",
+    "@kalakar/money": "workspace:*",
     "@kalakar/permissions": "workspace:*",
     "@kalakar/privacy": "workspace:*"
   },

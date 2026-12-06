@@ -1,6 +1,7 @@
 import type { Money } from '@kalakar/money';
 import type { Caller } from '@kalakar/permissions';
 import type { ConsentInput, ConsentState, Personal } from '@kalakar/privacy';
+import { z } from 'zod';
 import { contract } from './registry.js';
 
 export interface Cluster {
@@ -30,6 +31,9 @@ export interface ArtisanContract {
     caller: Caller,
     input: { readonly applicantId: string; readonly reasonCode: string },
   ) => Promise<void>;
+  /** The verified makers of one cluster, newest first: nothing that names, reaches or places them. */
+  readonly listArtisans: (caller: Caller, clusterId: string) => Promise<readonly ArtisanSummary[]>;
+  readonly viewArtisan: (caller: Caller, artisan: string) => Promise<ArtisanView>;
   readonly listCrafts: (caller: Caller, artisan: string) => Promise<readonly ArtisanCraft[]>;
   readonly setCraft: (caller: Caller, input: SetArtisanCraft) => Promise<ArtisanCraft>;
   readonly signAgreement: (caller: Caller, input: SignedAgreement) => Promise<Agreement>;
@@ -80,6 +84,23 @@ export interface ArtisanPublicProfile {
   readonly displayName: string | null;
   readonly village: string | null;
   readonly story: string | null;
+}
+
+export interface ArtisanSummary {
+  readonly artisan: string;
+  readonly status: ArtisanStatus;
+  readonly statusReasonCode: string | null;
+  readonly primaryCraft: string | null;
+  readonly verifiedAt: Date;
+}
+
+/**
+ * One maker as the console shows them. The public profile is what the shop shows under the
+ * maker's consent; withdrawal clears it, so it is never more than is already public.
+ */
+export interface ArtisanView extends ArtisanSummary {
+  readonly clusterId: string;
+  readonly publicProfile: ArtisanPublicProfile;
 }
 
 export interface PayoutRateTerms {
@@ -163,3 +184,167 @@ export interface Applicant {
 }
 
 export const ARTISAN_DESK = contract<ArtisanContract>('artisan.desk');
+
+// The console's wire forms (checklist 1.74). An instant is ISO text and an amount is a string of
+// paise, because JSON numbers are doubles. A signed agreement's scan reference never leaves SVC-02.
+const uuidV7 = z.uuidv7();
+const instant = z.iso.datetime();
+const reasonCode = z.string().regex(/^[A-Z]+\.[A-Z_]+$/);
+export const artisanRefWire = z.string().regex(/^artisan_[0-7][0-9A-HJKMNP-TV-Z]{25}$/);
+export const craftRefWire = z.string().regex(/^craft_[0-7][0-9A-HJKMNP-TV-Z]{25}$/);
+const status = z.enum(['active', 'paused', 'retired', 'suspended']);
+const paise = z.strictObject({
+  minor: z.string().regex(/^[1-9][0-9]{0,18}$/),
+  currency: z.literal('INR'),
+});
+
+export const artisanClusterWire = z.object({
+  id: uuidV7,
+  code: z.string(),
+  name: z.string(),
+  stateCode: z.string(),
+  district: z.string(),
+  batchWeekday: z.int(),
+  status: z.enum(['active', 'paused', 'closed']),
+  statusReasonCode: z.string().nullable(),
+  openedAt: z.iso.date(),
+});
+
+export const applicantWire = z.object({
+  applicantId: uuidV7,
+  clusterId: uuidV7.nullable(),
+  craft: craftRefWire.nullable(),
+  state: z.enum([
+    'received',
+    'queued',
+    'visited',
+    'approved',
+    'rejected',
+    'withdrawn',
+    'duplicate',
+  ]),
+  registeredAt: instant,
+  visitedAt: instant.nullable(),
+});
+
+export const applicantApproval = z.strictObject({
+  applicantId: uuidV7,
+  village: z.string().trim().min(1).max(150),
+});
+export const applicantRejection = z.strictObject({ applicantId: uuidV7, reasonCode });
+export const clusterLookup = z.strictObject({ clusterId: uuidV7 });
+export const artisanLookup = z.strictObject({ artisan: artisanRefWire });
+
+const summaryFields = {
+  artisan: artisanRefWire,
+  status,
+  statusReasonCode: z.string().nullable(),
+  primaryCraft: craftRefWire.nullable(),
+  verifiedAt: instant,
+};
+export const artisanSummaryWire = z.object(summaryFields);
+const publicText = z.string().nullable();
+export const artisanProfileWire = z.object({
+  displayName: publicText,
+  village: publicText,
+  story: publicText,
+});
+export const artisanViewWire = z.object({
+  ...summaryFields,
+  clusterId: uuidV7,
+  publicProfile: artisanProfileWire,
+});
+
+export const artisanCraftWire = z.object({
+  craft: craftRefWire,
+  isPrimary: z.boolean(),
+  yearsInCraft: z.int().nullable(),
+  retiredAt: instant.nullable(),
+});
+export const artisanCraftChange = z.strictObject({
+  artisan: artisanRefWire,
+  craft: craftRefWire,
+  yearsInCraft: z.int().min(0).max(90).nullable(),
+  makePrimary: z.boolean(),
+});
+
+export const agreementWire = z.object({
+  agreementId: uuidV7,
+  version: z.int(),
+  templateVersion: z.string(),
+  locale: z.enum(['hi-IN', 'en-IN', 'bn-IN', 'ta-IN']),
+  documentHash: z.string().regex(/^[0-9a-f]{64}$/),
+  signedForm: z.enum(['paper', 'digital']),
+  explainedVerbally: z.boolean(),
+  copiesLeftWithArtisan: z.int(),
+  status: z.enum(['active', 'superseded', 'terminated']),
+  signedAt: instant,
+});
+
+const consentPurpose = z.enum(ARTISAN_CONSENT_PURPOSES);
+const consentDecision = z.enum(['granted', 'withdrawn']);
+export const artisanConsentWire = z.object({
+  purpose: consentPurpose,
+  decision: consentDecision,
+  noticeVersion: z.int(),
+  consentSeq: z.int(),
+  decidedAt: instant,
+});
+/**
+ * An artisan's decision as staff enter it (DM-01 §08): on paper (with where its scan is), by
+ * WhatsApp, or told to staff who enter it here. A person's own channels are not staff's to claim.
+ */
+export const artisanConsentEntry = z.strictObject({
+  artisan: artisanRefWire,
+  purpose: consentPurpose,
+  decision: consentDecision,
+  locale: z.enum(['en-IN', 'hi-IN']),
+  channel: z.enum(['field_paper', 'whatsapp', 'admin_console']),
+  evidenceRef: z.string().trim().min(1).optional(),
+  reasonCode: reasonCode.optional(),
+  occurredAt: instant.optional(),
+});
+export const consentStateWire = z.object({
+  decision: consentDecision,
+  noticeVersion: z.int(),
+  consentSeq: z.int(),
+});
+
+export const artisanStatusChange = z.strictObject({
+  artisan: artisanRefWire,
+  status,
+  reasonCode: reasonCode.nullable(),
+});
+export const artisanProfileChange = z.strictObject({
+  artisan: artisanRefWire,
+  displayName: publicText,
+  village: publicText,
+  story: publicText,
+});
+
+export const payoutRateLookup = z.strictObject({ artisan: artisanRefWire, craft: craftRefWire });
+export const payoutTermsWire = z.strictObject({
+  artisan: artisanRefWire,
+  craft: craftRefWire,
+  rateId: uuidV7,
+  rate: paise,
+  traderBenchmark: paise.nullable(),
+  agreementId: uuidV7.nullable(),
+  effectiveFrom: z.iso.date(),
+  effectiveTo: z.iso.date().nullable(),
+  reasonCode: reasonCode.nullable(),
+});
+export const payoutRateWire = payoutTermsWire.extend({
+  sequence: z.int(),
+  changeKind: z.enum(['initial', 'increase', 'decrease', 'correction']),
+  approvedBy: z.string().nullable(),
+});
+export const payoutRateEntry = z.strictObject({
+  terms: payoutTermsWire,
+  approvalId: uuidV7.optional(),
+});
+export const payoutDecreaseRequest = z.strictObject({
+  terms: payoutTermsWire,
+  justification: z.string().trim().min(10).max(500),
+});
+export const approvalTicket = z.object({ requestId: uuidV7, expiresAt: instant });

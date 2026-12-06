@@ -67,6 +67,16 @@ export async function startAdminHost(port = 0, { media = false } = {}) {
       IDENTITY_SECRETS: 'local',
       IDENTITY_LOCAL_SECRETS_KEY: randomBytes(32).toString('base64'),
       IDENTITY_LOCAL_SECRETS_DIR: folder,
+      ARTISAN_CLUSTER_SEED: JSON.stringify([
+        {
+          code: 'TEST',
+          name: 'Synthetic cluster',
+          stateCode: 'HP',
+          district: 'Synthetic district',
+          batchWeekday: 3,
+          openedAt: '2026-12-01',
+        },
+      ]),
       ...(mediaDb === null
         ? {}
         : {

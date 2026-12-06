@@ -28,6 +28,8 @@ export {
   type ArtisanConsentReference,
   type ArtisanPublicProfile,
   type ArtisanStatus,
+  type ArtisanSummary,
+  type ArtisanView,
   type ArtisanCraft,
   type Cluster,
   type FieldApplicant,

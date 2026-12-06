@@ -5,6 +5,7 @@ import { Activate, AuthenticatorCode, Enrol, SignIn, type Invitation } from './a
 import { useForm, value } from './forms.js';
 import { StaffScreen } from './staff.js';
 import { ApprovalsScreen } from './approvals.js';
+import { ArtisansScreen } from './artisans.js';
 import { AuditScreen } from './audit.js';
 import { MediaScreen } from './media.js';
 import { RightsScreen } from './rights.js';
@@ -169,6 +170,12 @@ function Console({
       label: 'Approvals',
       allowed: session.mayApprove,
       content: <ApprovalsScreen session={session} stepUp={stepUp} />,
+    },
+    {
+      key: 'artisans',
+      label: 'Artisans',
+      allowed: session.permissions.includes('artisan.view'),
+      content: <ArtisansScreen session={session} stepUp={stepUp} />,
     },
     {
       key: 'media',

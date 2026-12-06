@@ -810,6 +810,8 @@ describe('field onboarding', () => {
         () => desk.captureFieldApplicant(caller, fresh),
       ],
       ['artisan.view', { cluster }, () => desk.listApplicants(caller, cluster)],
+      ['artisan.view', { cluster }, () => desk.listArtisans(caller, cluster)],
+      ['artisan.view', { cluster }, () => desk.viewArtisan(caller, artisan)],
       [
         'artisan.verify',
         { cluster, craft: fromDisplayId('craft', waiting.craft) },
@@ -898,21 +900,96 @@ describe('field onboarding', () => {
       () => desk.listCrafts(real, artisan),
       () => desk.listPayoutRates(real, { artisan, craft: input.craft }),
       () => desk.setPublicProfile(real, artisan, { displayName: null, village: null, story: null }),
+      () => desk.viewArtisan(real, artisan),
     ]) {
-      await expect(attempt()).rejects.toThrow('ARTISAN.UNKNOWN');
+      // The code is what the console tells a person, so it travels as a code, not only as words.
+      await expect(attempt()).rejects.toMatchObject({ code: 'ARTISAN.UNKNOWN' });
     }
     for (const attempt of [
       () => desk.approveApplicant(real, { applicantId, village: 'V' }),
       () => desk.rejectApplicant(real, { applicantId, reasonCode: 'A.B' }),
     ]) {
-      await expect(attempt()).rejects.toThrow('ARTISAN.UNKNOWN_APPLICATION');
+      await expect(attempt()).rejects.toMatchObject({ code: 'ARTISAN.UNKNOWN_APPLICATION' });
     }
+    // Nor is either listed to the other (1.74): a list says who exists.
+    const waitingTo = async (who: Caller) =>
+      (await desk.listApplicants(who, waiting.clusterId)).map((one) => one.applicantId);
+    const makersTo = async (who: Caller) =>
+      (await desk.listArtisans(who, input.clusterId)).map((one) => one.artisan);
+    expect(await waitingTo(caller)).toContain(applicantId);
+    expect(await waitingTo(real)).not.toContain(applicantId);
+    expect(await makersTo(caller)).toContain(artisan);
+    expect(await makersTo(real)).not.toContain(artisan);
     await expect(desk.captureFieldApplicant(real, waiting)).rejects.toThrow(
       'ARTISAN.APPLICATION_CONFLICT',
     );
     expect(await onlyRow('app.applicant', 'applicant_id', applicantId)).toMatchObject({
       state: 'visited',
     });
+  });
+
+  it('lists a cluster’s makers newest first, and shows one, for the console (1.74)', async () => {
+    const first = await verified('+919876500040');
+    const second = await verified('+919876500041');
+    const { desk } = first;
+    const cluster = first.input.clusterId;
+    const other = toDisplayId('craft', newId('craft'));
+    await desk.setCraft(caller, {
+      artisan: second.artisan,
+      craft: other,
+      yearsInCraft: 3,
+      makePrimary: true,
+    });
+    await desk.setStatus(caller, {
+      artisan: second.artisan,
+      status: 'paused',
+      reasonCode: 'ARTISAN.SYNTHETIC',
+    });
+    const listed = await desk.listArtisans(caller, cluster);
+    expect(lastAsked).toMatchObject({ permission: 'artisan.view', scope: { cluster } });
+    const ours = listed.filter(({ artisan }) => [first.artisan, second.artisan].includes(artisan));
+    expect(ours).toEqual([
+      {
+        artisan: second.artisan,
+        status: 'paused',
+        statusReasonCode: 'ARTISAN.SYNTHETIC',
+        primaryCraft: other,
+        verifiedAt: expect.any(Date),
+      },
+      {
+        artisan: first.artisan,
+        status: 'active',
+        statusReasonCode: null,
+        primaryCraft: first.input.craft,
+        verifiedAt: expect.any(Date),
+      },
+    ]);
+    const times = listed.map(({ verifiedAt }) => verifiedAt.getTime());
+    expect(times).toEqual([...times].sort((a, b) => b - a));
+    // Nothing that names, reaches or places the maker.
+    expect(JSON.stringify(listed)).not.toMatch(/tok_|Synthetic village|\+91/);
+
+    expect(await desk.viewArtisan(caller, first.artisan)).toEqual({
+      artisan: first.artisan,
+      clusterId: cluster,
+      status: 'active',
+      statusReasonCode: null,
+      primaryCraft: first.input.craft,
+      verifiedAt: expect.any(Date),
+      publicProfile: { displayName: null, village: null, story: null },
+    });
+    expect(lastAsked).toMatchObject({ permission: 'artisan.view', scope: { cluster } });
+    await expect(
+      desk.viewArtisan(caller, toDisplayId('artisan', newId('artisan'))),
+    ).rejects.toMatchObject({ code: 'ARTISAN.UNKNOWN' });
+    await expect(desk.viewArtisan(caller, 'artisan_x')).rejects.toMatchObject({
+      code: 'ARTISAN.UNKNOWN',
+    });
+    await expect(desk.listArtisans(caller, 'not-a-cluster')).rejects.toMatchObject({
+      code: 'ARTISAN.BAD_CLUSTER',
+    });
+    // Another cluster's list holds none of this one's makers.
+    expect(await desk.listArtisans(caller, newUuidV7())).toEqual([]);
   });
 
   it('sends a verified maker’s second application nowhere, the vault included', async () => {
@@ -1010,6 +1087,8 @@ describe('field onboarding', () => {
     expect(await eventsOf(artisan, 'PublicProfileChanged')).toEqual([
       { public_display_name: 'Synthetic Maker', public_village: null, public_story: null },
     ]);
+    // The console shows what the shop will show (1.74).
+    expect((await desk.viewArtisan(caller, artisan)).publicProfile).toEqual(profile);
     // What was shown is in the event and nowhere in the audit record.
     expect((await auditsOf('artisan', artisan)).slice(1)).toEqual([
       {
@@ -1053,9 +1132,9 @@ describe('field onboarding', () => {
     );
     const kept = outcomes.flatMap((o) => (o.status === 'fulfilled' ? [o.value] : []));
     expect(kept).toHaveLength(1);
-    expect(outcomes.flatMap((o) => (o.status === 'rejected' ? [String(o.reason)] : []))).toEqual([
-      'Error: ARTISAN.STALE_RATE',
-    ]);
+    expect(
+      outcomes.flatMap((o): unknown[] => (o.status === 'rejected' ? [o.reason as unknown] : [])),
+    ).toMatchObject([{ code: 'ARTISAN.STALE_RATE' }]);
     const [first] = kept;
     if (first === undefined) throw new Error('Expected a rate');
     const row = await onlyRow('app.payout_rate', 'artisan_id', input.applicantId);

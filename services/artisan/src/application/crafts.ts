@@ -4,6 +4,7 @@ import { transaction } from '@kalakar/db';
 import { fromDisplayId, isDisplayId, newUuidV7, toDisplayId, type Id } from '@kalakar/ids';
 import { artisanAuthority, lockArtisan } from './artisan.js';
 import { FORM, SERVICE, type ArtisanDeps } from './deps.js';
+import { ArtisanError } from '../domain/errors.js';
 
 interface CraftRow {
   craft_ref: string;
@@ -33,12 +34,12 @@ export function artisanCrafts(deps: ArtisanDeps): Pick<ArtisanContract, 'listCra
       return rows.map(toCraft);
     },
     async setCraft(caller, { artisan, craft, yearsInCraft, makePrimary = false }) {
-      if (!isDisplayId('craft', craft)) throw new Error('ARTISAN.BAD_CRAFT');
+      if (!isDisplayId('craft', craft)) throw new ArtisanError('ARTISAN.BAD_CRAFT');
       if (
         yearsInCraft !== null &&
         (!Number.isInteger(yearsInCraft) || yearsInCraft < 0 || yearsInCraft > 90)
       ) {
-        throw new Error('ARTISAN.BAD_CRAFT_YEARS');
+        throw new ArtisanError('ARTISAN.BAD_CRAFT_YEARS');
       }
       const craftId = fromDisplayId('craft', craft);
       const { id, authority } = await artisanAuthority(deps, caller, artisan, 'artisan.create', {
@@ -53,9 +54,10 @@ export function artisanCrafts(deps: ArtisanDeps): Pick<ArtisanContract, 'listCra
         );
         const prior = rows.find((row) => row.craft_ref === craftId);
         const currentPrimary = rows.find((row) => row.is_primary);
-        if (prior?.craft_retired_at) throw new Error('ARTISAN.CRAFT_RETIRED');
+        if (prior?.craft_retired_at) throw new ArtisanError('ARTISAN.CRAFT_RETIRED');
         const isPrimary = makePrimary || prior?.is_primary === true;
-        if (currentPrimary === undefined && !isPrimary) throw new Error('ARTISAN.PRIMARY_REQUIRED');
+        if (currentPrimary === undefined && !isPrimary)
+          throw new ArtisanError('ARTISAN.PRIMARY_REQUIRED');
         if (prior?.is_primary === isPrimary && prior.years_in_craft === yearsInCraft)
           return toCraft(prior);
         if (isPrimary && currentPrimary !== undefined && currentPrimary.craft_ref !== craftId) {
@@ -73,7 +75,7 @@ export function artisanCrafts(deps: ArtisanDeps): Pick<ArtisanContract, 'listCra
           [newUuidV7(), id, craftId, isPrimary, yearsInCraft],
         );
         const [updated] = written;
-        if (updated === undefined) throw new Error('ARTISAN.CRAFT_NOT_SAVED');
+        if (updated === undefined) throw new ArtisanError('ARTISAN.CRAFT_NOT_SAVED');
         await writeAudit(tx, FORM, {
           ...authority,
           serviceId: SERVICE,

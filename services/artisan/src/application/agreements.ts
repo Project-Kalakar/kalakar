@@ -6,6 +6,7 @@ import { fromDisplayId, isDisplayId, isUuidV7 } from '@kalakar/ids';
 import { writeOutbox } from '@kalakar/outbox';
 import { artisanAuthority, lockArtisan } from './artisan.js';
 import { FORM, SERVICE, type ArtisanDeps } from './deps.js';
+import { ArtisanError } from '../domain/errors.js';
 
 interface AgreementRow {
   agreement_id: string;
@@ -46,7 +47,7 @@ export function agreements(
         'artisan.agreement.manage',
       );
       const actor = authority.context.actor;
-      if (!isDisplayId('user', actor)) throw new Error('ARTISAN.WITNESS_REQUIRED');
+      if (!isDisplayId('user', actor)) throw new ArtisanError('ARTISAN.WITNESS_REQUIRED');
       const witness = signedForm === 'paper' ? fromDisplayId('user', actor) : null;
       const documentHash = input.documentHash.toLowerCase();
 
@@ -64,7 +65,7 @@ export function agreements(
             saved.document_ref !== input.documentRef ||
             saved.signed_at.getTime() !== signedAt.getTime()
           )
-            throw new Error('ARTISAN.AGREEMENT_CONFLICT');
+            throw new ArtisanError('ARTISAN.AGREEMENT_CONFLICT');
           return toAgreement(artisan, saved);
         }
         const { rows: versions } = await tx.query<{ agreement_version: number; signed_at: Date }>(
@@ -74,7 +75,7 @@ export function agreements(
         );
         const [latest] = versions;
         if (latest !== undefined && signedAt < latest.signed_at)
-          throw new Error('ARTISAN.STALE_AGREEMENT');
+          throw new ArtisanError('ARTISAN.STALE_AGREEMENT');
         const version = (latest?.agreement_version ?? 0) + 1;
         await tx.query(
           `UPDATE app.agreement SET status = 'superseded', superseded_at = $2
@@ -105,7 +106,7 @@ export function agreements(
           ],
         );
         const [row] = rows;
-        if (row === undefined) throw new Error('ARTISAN.AGREEMENT_NOT_SAVED');
+        if (row === undefined) throw new ArtisanError('ARTISAN.AGREEMENT_NOT_SAVED');
         await writeOutbox(
           tx,
           FORM,
@@ -147,9 +148,9 @@ function checkSignature(input: SignedAgreement, now: Date): void {
     input.copiesLeftWithArtisan < 1 ||
     !(input.signedAt.getTime() <= now.getTime())
   )
-    throw new Error('ARTISAN.BAD_AGREEMENT');
+    throw new ArtisanError('ARTISAN.BAD_AGREEMENT');
   if (input.signedForm === 'paper' && !input.explainedVerbally) {
-    throw new Error('ARTISAN.EXPLANATION_REQUIRED');
+    throw new ArtisanError('ARTISAN.EXPLANATION_REQUIRED');
   }
 }
 

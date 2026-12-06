@@ -14,6 +14,7 @@ import { authorise, type Caller } from '@kalakar/permissions';
 import { z } from 'zod';
 import { artisanAuthority, lockArtisan } from './artisan.js';
 import { FORM, SERVICE, type ArtisanDeps } from './deps.js';
+import { ArtisanError } from '../domain/errors.js';
 
 interface RateRow {
   payout_rate_id: string;
@@ -57,7 +58,7 @@ export function payoutRates(
       const { id, craftId, previous } = await prepare(deps, caller, input);
       await checkReferences(pool, id, craftId, input.agreementId);
       if (previous === undefined || !takesFromMaker(input, previous)) {
-        throw new Error('ARTISAN.DECREASE_REQUIRED');
+        throw new ArtisanError('ARTISAN.DECREASE_REQUIRED');
       }
       return staff().requestApproval(caller, {
         permission: DECREASE,
@@ -76,7 +77,7 @@ export function payoutRates(
       let approver: Id<'user'> | null = null;
       if (previous !== undefined && takesFromMaker(input, previous)) {
         if (approvalId === undefined || !isUuidV7(approvalId)) {
-          throw new Error('ARTISAN.RATE_APPROVAL_REQUIRED');
+          throw new ArtisanError('ARTISAN.RATE_APPROVAL_REQUIRED');
         }
         authority = await authorise(deps.access(), {
           caller,
@@ -90,11 +91,11 @@ export function payoutRates(
           proof.approvedBy === authority.context.actor ||
           !isDisplayId('user', proof.approvedBy)
         ) {
-          throw new Error('ARTISAN.RATE_APPROVAL_REQUIRED');
+          throw new ArtisanError('ARTISAN.RATE_APPROVAL_REQUIRED');
         }
         approver = fromDisplayId('user', proof.approvedBy);
       } else if (approvalId !== undefined) {
-        throw new Error('ARTISAN.RATE_APPROVAL_UNEXPECTED');
+        throw new ArtisanError('ARTISAN.RATE_APPROVAL_UNEXPECTED');
       }
       const actor = fromDisplayId('user', authority.context.actor);
       const sequence = (previous?.rate_seq ?? 0) + 1;
@@ -116,7 +117,7 @@ export function payoutRates(
         if (replay !== undefined) return replay;
         await checkReferences(tx, id, craftId, input.agreementId);
         if ((await latestRate(tx, id, craftId))?.payout_rate_id !== expected) {
-          throw new Error('ARTISAN.STALE_RATE');
+          throw new ArtisanError('ARTISAN.STALE_RATE');
         }
         const { rows } = await tx.query<RateRow>(
           `INSERT INTO app.payout_rate
@@ -146,7 +147,7 @@ export function payoutRates(
           ],
         );
         const [row] = rows;
-        if (row === undefined) throw new Error('ARTISAN.RATE_NOT_SAVED');
+        if (row === undefined) throw new ArtisanError('ARTISAN.RATE_NOT_SAVED');
         const saved = toRate(input.artisan, row);
         await writeOutbox(
           tx,
@@ -214,9 +215,9 @@ async function checkReferences(
     [artisanId, craftId, agreementId],
   );
   const [row] = rows;
-  if (row === undefined) throw new Error('ARTISAN.CRAFT_NOT_HELD');
-  if (row.craft_retired_at !== null) throw new Error('ARTISAN.CRAFT_RETIRED');
-  if (!row.agreement_exists) throw new Error('ARTISAN.UNKNOWN_AGREEMENT');
+  if (row === undefined) throw new ArtisanError('ARTISAN.CRAFT_NOT_HELD');
+  if (row.craft_retired_at !== null) throw new ArtisanError('ARTISAN.CRAFT_RETIRED');
+  if (!row.agreement_exists) throw new ArtisanError('ARTISAN.UNKNOWN_AGREEMENT');
 }
 
 async function latestRate(
@@ -244,7 +245,7 @@ async function existingRate(
   if (row === undefined) return;
   const saved = toRate(input.artisan, row);
   if (!chainHash(null, rateTerms(saved)).equals(chainHash(null, rateTerms(input)))) {
-    throw new Error('ARTISAN.RATE_CONFLICT');
+    throw new ArtisanError('ARTISAN.RATE_CONFLICT');
   }
   return saved;
 }
@@ -286,8 +287,9 @@ function changeKind(
 ): PayoutRate['changeKind'] {
   if (previous === undefined) return 'initial';
   if (previous.currency_code !== input.rate.currency)
-    throw new Error('ARTISAN.RATE_CURRENCY_DIFFERS');
-  if (input.effectiveFrom < previous.effective_from) throw new Error('ARTISAN.BACKDATED_RATE');
+    throw new ArtisanError('ARTISAN.RATE_CURRENCY_DIFFERS');
+  if (input.effectiveFrom < previous.effective_from)
+    throw new ArtisanError('ARTISAN.BACKDATED_RATE');
   if (input.rate.minor > previous.rate_minor) return 'increase';
   return input.rate.minor < previous.rate_minor ? 'decrease' : 'correction';
 }
@@ -298,7 +300,7 @@ function takesFromMaker(input: PayoutRateTerms, previous: RateRow): boolean {
     input.effectiveTo !== null &&
     (previous.effective_to === null || input.effectiveTo < previous.effective_to);
   if (changeKind(input, previous) !== 'decrease' && !endsEarlier) return false;
-  if (input.reasonCode === null) throw new Error('ARTISAN.RATE_REASON_REQUIRED');
+  if (input.reasonCode === null) throw new ArtisanError('ARTISAN.RATE_REASON_REQUIRED');
   return true;
 }
 
@@ -318,12 +320,12 @@ function validateTerms(input: PayoutRateTerms): void {
       (!date.safeParse(effectiveTo).success || effectiveTo <= effectiveFrom)) ||
     (reasonCode !== null && !/^[A-Z]+\.[A-Z_]+$/.test(reasonCode))
   ) {
-    throw new Error('ARTISAN.BAD_RATE');
+    throw new ArtisanError('ARTISAN.BAD_RATE');
   }
 }
 
 function craftRef(craft: string): Id<'craft'> {
-  if (!isDisplayId('craft', craft)) throw new Error('ARTISAN.BAD_CRAFT');
+  if (!isDisplayId('craft', craft)) throw new ArtisanError('ARTISAN.BAD_CRAFT');
   return fromDisplayId('craft', craft);
 }
 

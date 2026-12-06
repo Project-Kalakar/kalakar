@@ -15,6 +15,9 @@
       "path": "../../packages/ids/tsconfig.build.json"
     },
     {
+      "path": "../../packages/money/tsconfig.build.json"
+    },
+    {
       "path": "../../packages/permissions/tsconfig.build.json"
     },
     {

@@ -1,13 +1,28 @@
 /// <reference lib="dom" />
 
-import { expect, test, type APIRequestContext, type Page } from '@playwright/test';
 import {
+  expect,
+  test,
+  type APIRequestContext,
+  type BrowserContext,
+  type Page,
+} from '@playwright/test';
+import {
+  ACCESS_TOKENS,
+  ARTISAN_DESK,
+  PRIVACY_DESK,
+  type ContractResolver,
+} from '@kalakar/contracts';
+import {
+  ADMIN_ACCESS_COOKIE,
   ADMIN_PREFIX,
   ADMIN_REQUEST_HEADER,
   adminOperations,
   adminProblem,
 } from '@kalakar/contracts/admin';
-import { newUuidV7 } from '@kalakar/ids';
+import { newId, newUuidV7, toDisplayId } from '@kalakar/ids';
+import type { Caller } from '@kalakar/permissions';
+import { Personal } from '@kalakar/privacy';
 import {
   authenticator,
   secretOf,
@@ -284,6 +299,134 @@ test('synthetic staff enrol, step up, invite and approve a privileged staff role
           .getByText('Approved and published'),
       ).toBeVisible();
 
+      // Artisans (1.74). The field form is the founders' decision still, so the applicant is
+      // captured through Artisan's contract, by the admin's own session; the rest is the console.
+      const asAdmin = await callerOf(context, app.host.contracts());
+      const desk = app.host.contracts().resolve(ARTISAN_DESK);
+      const [cluster] = await desk.listClusters(asAdmin);
+      if (cluster === undefined) throw new Error('Expected the synthetic cluster');
+      const applicantId = newUuidV7();
+      await desk.captureFieldApplicant(asAdmin, {
+        applicantId,
+        clusterId: cluster.id,
+        craft: toDisplayId('craft', newId('craft')),
+        phone: Personal.of(MAKER_PHONE),
+        fullName: Personal.of(MAKER_NAME),
+        visitedAt: new Date(),
+        workObserved: true,
+      });
+      const privacy = app.host.contracts().resolve(PRIVACY_DESK);
+      for (const [locale, text] of [
+        ['en-IN', 'Synthetic profile consent notice for the journey.'],
+        ['hi-IN', 'यात्रा परीक्षण के लिए सहमति सूचना।'],
+      ] as const) {
+        await privacy.draftNotice(asAdmin, {
+          purpose: 'platform_display',
+          version: 1,
+          locale,
+          text,
+        });
+      }
+      await privacy.publishNotice(asAdmin, {
+        purpose: 'platform_display',
+        version: 1,
+        effectiveFrom: new Date(),
+      });
+
+      // The visitor cannot decide; the other founder approves, then records consent and a profile.
+      await page.getByRole('button', { name: 'Artisans', exact: true }).click();
+      await expect(page.getByText(applicantId)).toBeVisible();
+      await invited.getByRole('button', { name: 'Artisans', exact: true }).click();
+      const applicant = invited.getByRole('listitem').filter({ hasText: applicantId });
+      await applicant.getByLabel('Village').fill('Synthetic village');
+      await applicant.getByRole('button', { name: 'Approve as artisan' }).click();
+      const approved = invited.getByText(/^Approved: artisan_\S+ is a verified artisan\.$/);
+      await expect(approved).toBeVisible();
+      const artisan = (await approved.innerText()).split(' ')[1] ?? '';
+      await expect(
+        invited.getByText('No applicant in this cluster is waiting for a decision.'),
+      ).toBeVisible();
+      await invited.getByRole('button', { name: `Open ${artisan}` }).click();
+      await invited.getByLabel('Consent to').selectOption('platform_display');
+      await invited.getByRole('button', { name: 'Record decision' }).click();
+      await expect(invited.getByText('Public profile on the shop: granted.')).toBeVisible();
+      // The vault's decision reaches the artisan's own record by the relay, as in production.
+      for (let i = 0; i < 3; i += 1) expect(await app.host.runJob('outbox-relay')).toBe(true);
+      await invited.getByLabel('Name shown on the shop').fill('Synthetic Workshop');
+      await invited.getByRole('button', { name: 'Save public profile' }).click();
+      await expect(invited.getByText('The public profile is saved.')).toBeVisible();
+      await expect(
+        invited.getByRole('definition').filter({ hasText: 'Synthetic Workshop' }),
+      ).toBeVisible();
+
+      // The admin adds a craft, agrees a rate, and lowers it with the other founder's approval.
+      await page.getByRole('button', { name: 'Overview' }).click();
+      await page.getByRole('button', { name: 'Artisans', exact: true }).click();
+      await page.getByRole('button', { name: `Open ${artisan}` }).click();
+      const second = toDisplayId('craft', newId('craft'));
+      await page.getByLabel('Craft ID').fill(second);
+      await page.getByLabel('Years in the craft').fill('5');
+      await page.getByRole('button', { name: 'Save craft' }).click();
+      await expect(page.getByText(`${second} is saved.`)).toBeVisible();
+      await page.getByText('Record a rate').click();
+      await page.getByLabel('Rate (rupees)').fill('800');
+      await page.getByLabel('Trader benchmark (rupees)').fill('600');
+      await page.getByRole('button', { name: 'Record rate' }).click();
+      if (await verifyIfAsked(page, code)) {
+        await page.getByRole('button', { name: 'Record rate' }).click();
+      }
+      await expect(page.getByText(/^First rate recorded: ₹800 from /)).toBeVisible();
+      await page.getByLabel('Rate (rupees)').fill('750');
+      await page.getByLabel('Reason code for the rate').fill('RATE.SYNTHETIC');
+      await page.getByRole('button', { name: 'Record rate' }).click();
+      await expect(
+        page.getByText('lowers the rate or ends it earlier', { exact: false }),
+      ).toBeVisible();
+      await page.getByLabel('Why the change').fill('Synthetic decrease for the journey');
+      await page.getByRole('button', { name: 'Ask for approval' }).click();
+      await expect(
+        page.getByText('is waiting for a second person to approve it', { exact: false }),
+      ).toBeVisible();
+      await invited.getByRole('button', { name: 'Approvals', exact: true }).click();
+      await invited.getByRole('button', { name: 'Approve', exact: true }).click();
+      if (await verifyIfAsked(invited, invitedCode)) {
+        await invited.getByRole('button', { name: 'Approve', exact: true }).click();
+      }
+      await expect(invited.getByText('No requests awaiting your decision.')).toBeVisible();
+      await page.getByRole('button', { name: 'Record approved change' }).click();
+      if (await verifyIfAsked(page, code)) {
+        await page.getByRole('button', { name: 'Record approved change' }).click();
+      }
+      await expect(page.getByText(/^Decrease recorded: ₹750 from /)).toBeVisible();
+      const decrease = page.getByRole('row').filter({ hasText: 'Decrease' });
+      await expect(decrease.getByText('RATE.SYNTHETIC')).toBeVisible();
+      await expect(decrease.getByText(/^user_/)).toBeVisible();
+
+      await page.getByText('Change status').click();
+      await page.getByLabel('New status').selectOption('paused');
+      await page.getByLabel('Reason code for the status').fill('ARTISAN.SYNTHETIC');
+      await page.getByRole('button', { name: 'Save status' }).click();
+      if (await verifyIfAsked(page, code)) {
+        await page.getByRole('button', { name: 'Save status' }).click();
+      }
+      await expect(page.getByText('Status is now paused.')).toBeVisible();
+      await expect(
+        page.getByRole('row').filter({ hasText: artisan }).getByText('Paused · ARTISAN.SYNTHETIC'),
+      ).toBeVisible();
+      // Nothing the console reads names, reaches or places the maker (1.74 waits on that).
+      for (const [path, data] of [
+        ['/artisans/list', { clusterId: cluster.id }],
+        ['/artisans/view', { artisan }],
+        ['/artisans/applicants', { clusterId: cluster.id }],
+      ] as const) {
+        const read = await page.request.post(ADMIN_PREFIX + path, { headers: adminHeaders, data });
+        expect(read.status()).toBe(200);
+        const text = await read.text();
+        for (const secret of [MAKER_NAME, MAKER_PHONE, 'Synthetic village', 'tok_']) {
+          expect(text).not.toContain(secret);
+        }
+      }
+
       // Suspended while their console is open: the next thing they do shows the sign-in page.
       await page.getByRole('button', { name: 'Staff and roles' }).click();
       const member = page.getByRole('row').filter({ hasText: 'FOUNDER' });
@@ -313,6 +456,24 @@ test('synthetic staff enrol, step up, invite and approve a privileged staff role
 });
 
 const adminHeaders = { [ADMIN_REQUEST_HEADER]: '1' };
+// An invented maker: neither may appear in anything the console reads.
+const MAKER_NAME = 'Synthetic Confidential Maker';
+const MAKER_PHONE = '+919876501001';
+
+/** The admin's own signed-in session, as a caller of a service: what the gateway would make. */
+async function callerOf(context: BrowserContext, contracts: ContractResolver): Promise<Caller> {
+  const token = (await context.cookies()).find(({ name }) => name === ADMIN_ACCESS_COOKIE)?.value;
+  const who = token === undefined ? null : await contracts.resolve(ACCESS_TOKENS).verify(token);
+  const sessionId = who?.sessionId ?? null;
+  if (who === null || sessionId === null) throw new Error('Expected a staff session');
+  return {
+    actor: who.actor,
+    onBehalfOf: null,
+    sessionId,
+    correlationId: toDisplayId('req', newId('req')),
+    userAgentToken: who.userAgentToken ?? null,
+  };
+}
 
 async function lodgeRights(
   page: Page,

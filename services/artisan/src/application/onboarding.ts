@@ -13,6 +13,7 @@ import {
 import { writeOutbox } from '@kalakar/outbox';
 import { authorise, type Authority, type Caller, type Permission } from '@kalakar/permissions';
 import { FORM, SERVICE, type ArtisanDeps } from './deps.js';
+import { ArtisanError } from '../domain/errors.js';
 
 interface ApplicantRow {
   applicant_id: string;
@@ -50,23 +51,25 @@ export function fieldOnboarding(
   return {
     captureFieldApplicant: (caller, input) => capture(deps, takeTurns, caller, input),
     async listApplicants(caller, clusterId) {
-      if (!isUuidV7(clusterId)) throw new Error('ARTISAN.BAD_CLUSTER');
-      await authorise(access(), {
+      if (!isUuidV7(clusterId)) throw new ArtisanError('ARTISAN.BAD_CLUSTER');
+      const authority = await authorise(access(), {
         caller,
         permission: 'artisan.view',
         scope: { cluster: clusterId },
       });
+      // A test account and a real person never see each other's applicants (as for makers).
       const { rows } = await pool.query<ApplicantRow>(
         `SELECT ${applicantColumns} FROM app.applicant
            WHERE claimed_cluster_id = $1 AND state IN ('received','queued','visited')
+             AND is_synthetic = $2
            ORDER BY registered_at, applicant_id`,
-        [clusterId],
+        [clusterId, authority.context.isSynthetic],
       );
       return rows.map(toApplicant);
     },
     async approveApplicant(caller, { applicantId, village }) {
       const name = village.trim();
-      if (name.length === 0 || name.length > 150) throw new Error('ARTISAN.BAD_VILLAGE');
+      if (name.length === 0 || name.length > 150) throw new ArtisanError('ARTISAN.BAD_VILLAGE');
       const { authority, actor } = await applicantAuthority(
         deps,
         caller,
@@ -78,7 +81,7 @@ export function fieldOnboarding(
       );
     },
     async rejectApplicant(caller, { applicantId, reasonCode }) {
-      if (!isoReason.test(reasonCode)) throw new Error('ARTISAN.BAD_REASON');
+      if (!isoReason.test(reasonCode)) throw new ArtisanError('ARTISAN.BAD_REASON');
       const { authority, actor } = await applicantAuthority(
         deps,
         caller,
@@ -87,14 +90,14 @@ export function fieldOnboarding(
       );
       await transaction(pool, { isolation: 'READ COMMITTED' }, async (tx) => {
         const row = await requireApplicant(tx, applicantId, true);
-        if (row.visited_by === actor) throw new Error('ARTISAN.SAME_PERSON');
+        if (row.visited_by === actor) throw new ArtisanError('ARTISAN.SAME_PERSON');
         if (
           row.state === 'rejected' &&
           row.decided_by === actor &&
           row.state_reason_code === reasonCode
         )
           return;
-        if (row.state !== 'visited') throw new Error('ARTISAN.WRONG_STATE');
+        if (row.state !== 'visited') throw new ArtisanError('ARTISAN.WRONG_STATE');
         await tx.query(
           `UPDATE app.applicant SET state = 'rejected', state_reason_code = $2,
                                    decided_at = $3, decided_by = $4 WHERE applicant_id = $1`,
@@ -125,10 +128,10 @@ async function capture(
 ): Promise<Applicant> {
   const { applicantId, clusterId, craft, phone, fullName, visitedAt, workObserved } = input;
   if (!isUuidV7(applicantId) || !isUuidV7(clusterId) || !isDisplayId('craft', craft)) {
-    throw new Error('ARTISAN.BAD_APPLICATION');
+    throw new ArtisanError('ARTISAN.BAD_APPLICATION');
   }
   const age = Date.now() - visitedAt.getTime();
-  if (!workObserved || !(age >= 0)) throw new Error('ARTISAN.BAD_VISIT');
+  if (!workObserved || !(age >= 0)) throw new ArtisanError('ARTISAN.BAD_VISIT');
   const craftId = fromDisplayId('craft', craft);
   const { pool, vault } = deps;
   const authority = await authorise(deps.access(), {
@@ -136,7 +139,8 @@ async function capture(
     permission: 'artisan.create',
     scope: { cluster: clusterId, craft: craftId },
   });
-  if (!isDisplayId('user', authority.context.actor)) throw new Error('ARTISAN.BAD_APPLICATION');
+  if (!isDisplayId('user', authority.context.actor))
+    throw new ArtisanError('ARTISAN.BAD_APPLICATION');
   const visitor = fromDisplayId('user', authority.context.actor);
   const bidx = await vault.blindIndex('phone', phone);
   const find = async (): Promise<ApplicantRow | undefined> => {
@@ -160,28 +164,28 @@ async function capture(
       (row.applicant_id === applicantId && row.visited_at?.getTime() !== visitedAt.getTime()) ||
       row.is_synthetic !== authority.context.isSynthetic
     ) {
-      throw new Error('ARTISAN.APPLICATION_CONFLICT');
+      throw new ArtisanError('ARTISAN.APPLICATION_CONFLICT');
     }
     return toApplicant(row);
   };
   const keep = async (): Promise<Applicant> => {
     const existing = await find();
     if (existing !== undefined) return resume(existing);
-    if (age > OLDEST_VISIT_MS) throw new Error('ARTISAN.BAD_VISIT');
+    if (age > OLDEST_VISIT_MS) throw new ArtisanError('ARTISAN.BAD_VISIT');
     const { rows: cluster } = await pool.query(
       `SELECT 1 FROM app.cluster WHERE cluster_id = $1 AND status = 'active'`,
       [clusterId],
     );
-    if (cluster.length === 0) throw new Error('ARTISAN.CLUSTER_NOT_ACTIVE');
+    if (cluster.length === 0) throw new ArtisanError('ARTISAN.CLUSTER_NOT_ACTIVE');
     const { rows: verified } = await pool.query(
       'SELECT 1 FROM app.artisan WHERE phone_bidx_v1 = $1',
       [bidx],
     );
-    if (verified.length > 0) throw new Error('ARTISAN.APPLICATION_CONFLICT');
+    if (verified.length > 0) throw new ArtisanError('ARTISAN.APPLICATION_CONFLICT');
 
     const subject = { type: 'artisan', ref: applicantId } as const;
     const mobile = await vault.tokenise({ subject, authority, tokenClass: 'phone', value: phone });
-    if (mobile.bidx?.equals(bidx) !== true) throw new Error('ARTISAN.PHONE_INDEX_CHANGED');
+    if (mobile.bidx?.equals(bidx) !== true) throw new ArtisanError('ARTISAN.PHONE_INDEX_CHANGED');
     const name = await vault.tokenise({
       subject,
       authority,
@@ -244,7 +248,7 @@ async function capture(
       );
     }
     if (raced !== undefined) return resume(raced);
-    throw new Error('ARTISAN.APPLICATION_CONFLICT');
+    throw new ArtisanError('ARTISAN.APPLICATION_CONFLICT');
   };
   return takeTurns(bidx.toString('hex'), keep);
 }
@@ -280,7 +284,7 @@ async function approve(
   const candidate = await requireApplicant(tx, applicantId);
   await lockPhone(tx, candidate.phone_bidx_v1);
   const row = await requireApplicant(tx, applicantId, true);
-  if (row.visited_by === actor) throw new Error('ARTISAN.SAME_PERSON');
+  if (row.visited_by === actor) throw new ArtisanError('ARTISAN.SAME_PERSON');
   if (row.state === 'approved' && row.artisan_id !== null) return ref(row.artisan_id);
   if (
     row.source !== 'field_intake' ||
@@ -290,7 +294,7 @@ async function approve(
     row.claimed_cluster_id === null ||
     row.claimed_craft_ref === null
   ) {
-    throw new Error('ARTISAN.VISIT_REQUIRED');
+    throw new ArtisanError('ARTISAN.VISIT_REQUIRED');
   }
   const now = new Date();
   const artisan = ref(applicantId);
@@ -314,7 +318,7 @@ async function approve(
       row.is_synthetic,
     ],
   );
-  if (rows.length === 0) throw new Error('ARTISAN.CLUSTER_NOT_ACTIVE');
+  if (rows.length === 0) throw new ArtisanError('ARTISAN.CLUSTER_NOT_ACTIVE');
   await tx.query(
     `INSERT INTO app.artisan_craft (artisan_craft_id, artisan_id, craft_ref, is_primary)
      VALUES ($1, $2, $3, true)`,
@@ -382,7 +386,7 @@ async function applicantAuthority(
   id: string,
   permission: Permission,
 ): Promise<{ authority: Authority; actor: string }> {
-  if (!isUuidV7(id)) throw new Error('ARTISAN.BAD_APPLICATION');
+  if (!isUuidV7(id)) throw new ArtisanError('ARTISAN.BAD_APPLICATION');
   const row = await requireApplicant(deps.pool, id);
   const authority = await authorise(deps.access(), {
     caller,
@@ -396,7 +400,7 @@ async function applicantAuthority(
     row.is_synthetic !== authority.context.isSynthetic ||
     !isDisplayId('user', authority.context.actor)
   ) {
-    throw new Error('ARTISAN.UNKNOWN_APPLICATION');
+    throw new ArtisanError('ARTISAN.UNKNOWN_APPLICATION');
   }
   return { authority, actor: fromDisplayId('user', authority.context.actor) };
 }
@@ -410,7 +414,7 @@ async function requireApplicant(
     `SELECT ${applicantColumns} FROM app.applicant WHERE applicant_id = $1 ${lock ? 'FOR UPDATE' : ''}`,
     [id],
   );
-  if (rows[0] === undefined) throw new Error('ARTISAN.UNKNOWN_APPLICATION');
+  if (rows[0] === undefined) throw new ArtisanError('ARTISAN.UNKNOWN_APPLICATION');
   return rows[0];
 }
 

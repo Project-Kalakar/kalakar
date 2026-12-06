@@ -18,6 +18,7 @@ import { DATABASE, FORM, SERVICE } from './application/deps.js';
 import { fieldOnboarding } from './application/onboarding.js';
 import { payoutRates } from './application/payout-rates.js';
 import { artisanProfile } from './application/profile.js';
+import { artisanRoster } from './application/roster.js';
 import { AUDIT_ACTIONS } from './events/audit-actions.js';
 import { artisanErasure, consentProjection } from './events/privacy.js';
 import { seedClusters } from './infrastructure/seed.js';
@@ -33,6 +34,7 @@ export const ARTISAN: KalakarModule = {
     const deps = { pool, access, vault: vaultClient(SERVICE, () => contracts.resolve(VAULT)) };
     provide(ARTISAN_DESK, {
       ...fieldOnboarding(deps),
+      ...artisanRoster(deps),
       ...artisanCrafts(deps),
       ...agreements(deps),
       ...consents(deps, () => contracts.resolve(PRIVACY_DESK)),

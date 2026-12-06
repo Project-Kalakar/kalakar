@@ -1,0 +1,494 @@
+import { describe, expect, it } from '@jest/globals';
+import {
+  ARTISAN_DESK,
+  ContractRegistry,
+  PRIVACY_DESK,
+  type ArtisanContract,
+  type BffRequest,
+} from '@kalakar/contracts';
+import { INR, fromMinor } from '@kalakar/money';
+import type { PrivacyDesk } from '@kalakar/privacy';
+import { mint } from '@kalakar/testing';
+import { adminBff } from '../../src/routes.js';
+
+// Artisans in the console (checklist 1.74): each route asks SVC-02 exactly what was sent, and
+// answers in the wire form. The people and values here are invented.
+const person = mint('user');
+const signedIn = (path: string, body: unknown, method = 'POST'): BffRequest => ({
+  method,
+  path,
+  query: {},
+  body,
+  correlationId: 'synthetic-correlation',
+  caller: { accountKind: 'staff', actor: person.displayId, onBehalfOf: null, sessionId: person.id },
+  browser: {
+    adminRequest: true,
+    fetchSite: 'same-origin',
+    host: 'localhost:4318',
+    origin: 'http://localhost:4318',
+    cookie: undefined,
+    ip: null,
+    userAgent: null,
+  },
+});
+
+const artisan = mint('artisan').displayId;
+const craft = mint('craft').displayId;
+const clusterId = mint('artisan').id;
+const applicantId = mint('artisan').id;
+const uuid = mint('artisan').id;
+const instant = new Date('2026-12-06T10:00:00Z');
+const reasonCode = 'ARTISAN.SYNTHETIC';
+const wireTerms = {
+  artisan,
+  craft,
+  rateId: uuid,
+  rate: { minor: '80000', currency: 'INR' },
+  traderBenchmark: { minor: '60000', currency: 'INR' },
+  agreementId: null,
+  effectiveFrom: '2026-12-01',
+  effectiveTo: null,
+  reasonCode: null,
+};
+const terms = {
+  ...wireTerms,
+  rate: fromMinor(80000n, INR),
+  traderBenchmark: fromMinor(60000n, INR),
+};
+const rate = {
+  ...terms,
+  sequence: 2,
+  changeKind: 'decrease',
+  approvedBy: mint('user').displayId,
+};
+
+/** What SVC-02 was asked, after the caller, and what it answers. */
+const calls: { method: string; args: unknown[] }[] = [];
+const answers: Readonly<Record<string, unknown>> = {
+  listClusters: [
+    {
+      id: clusterId,
+      code: 'TEST',
+      name: 'Synthetic cluster',
+      stateCode: 'HP',
+      district: 'Synthetic district',
+      batchWeekday: 3,
+      status: 'active',
+      statusReasonCode: null,
+      openedAt: '2026-12-01',
+    },
+  ],
+  listApplicants: [
+    {
+      applicantId,
+      clusterId,
+      craft,
+      state: 'visited',
+      registeredAt: instant,
+      visitedAt: instant,
+    },
+  ],
+  approveApplicant: artisan,
+  listArtisans: [
+    { artisan, status: 'active', statusReasonCode: null, primaryCraft: craft, verifiedAt: instant },
+  ],
+  viewArtisan: {
+    artisan,
+    status: 'paused',
+    statusReasonCode: reasonCode,
+    primaryCraft: null,
+    verifiedAt: instant,
+    clusterId,
+    publicProfile: { displayName: 'Synthetic Workshop', village: null, story: null },
+  },
+  listCrafts: [{ craft, isPrimary: true, yearsInCraft: 4, retiredAt: instant }],
+  setCraft: { craft, isPrimary: false, yearsInCraft: null, retiredAt: null },
+  listAgreements: [
+    {
+      artisan,
+      agreementId: uuid,
+      version: 1,
+      templateVersion: 'synthetic.v1',
+      locale: 'hi-IN',
+      documentHash: 'ab'.repeat(32),
+      // A scan's place is SVC-02's alone: even if it came, it would not be passed on.
+      documentRef: 's3://synthetic-bucket/agreements/one.pdf',
+      signedForm: 'paper',
+      explainedVerbally: true,
+      copiesLeftWithArtisan: 1,
+      status: 'active',
+      signedAt: instant,
+    },
+  ],
+  listConsentReferences: [
+    {
+      purpose: 'platform_display',
+      decision: 'granted',
+      noticeVersion: 1,
+      consentSeq: 3,
+      decidedAt: instant,
+    },
+  ],
+  recordConsent: { decision: 'withdrawn', noticeVersion: 1, consentSeq: 4 },
+  listPayoutRates: [rate],
+  recordPayoutRate: rate,
+  requestPayoutDecrease: { requestId: uuid, expiresAt: instant },
+};
+const contracts = new ContractRegistry();
+contracts.bind(
+  ARTISAN_DESK,
+  new Proxy(
+    {},
+    {
+      get:
+        (_target, method: string) =>
+        (_caller: unknown, ...args: unknown[]) => {
+          calls.push({ method, args });
+          return Promise.resolve(answers[method]);
+        },
+    },
+  ) as ArtisanContract,
+);
+const bff = adminBff(contracts);
+const ask = async (path: string, body: unknown, method = 'POST') => {
+  calls.length = 0;
+  return bff.handle(signedIn(path, body, method));
+};
+
+describe('each artisan route', () => {
+  it.each<[string, object | null, string, unknown[]]>([
+    ['/artisans/applicants', { clusterId }, 'listApplicants', [clusterId]],
+    [
+      '/artisans/applicants/approve',
+      { applicantId, village: '  Synthetic village ' },
+      'approveApplicant',
+      [{ applicantId, village: 'Synthetic village' }],
+    ],
+    [
+      '/artisans/applicants/reject',
+      { applicantId, reasonCode },
+      'rejectApplicant',
+      [{ applicantId, reasonCode }],
+    ],
+    ['/artisans/list', { clusterId }, 'listArtisans', [clusterId]],
+    ['/artisans/view', { artisan }, 'viewArtisan', [artisan]],
+    ['/artisans/crafts', { artisan }, 'listCrafts', [artisan]],
+    [
+      '/artisans/crafts/set',
+      { artisan, craft, yearsInCraft: null, makePrimary: false },
+      'setCraft',
+      [{ artisan, craft, yearsInCraft: null, makePrimary: false }],
+    ],
+    ['/artisans/agreements', { artisan }, 'listAgreements', [artisan]],
+    ['/artisans/consents', { artisan }, 'listConsentReferences', [artisan]],
+    [
+      '/artisans/consents/record',
+      {
+        artisan,
+        purpose: 'platform_display',
+        decision: 'withdrawn',
+        locale: 'hi-IN',
+        channel: 'field_paper',
+        evidenceRef: ' Scan 12 ',
+        reasonCode,
+        occurredAt: '2026-12-05T09:30:00Z',
+      },
+      'recordConsent',
+      [
+        {
+          artisan,
+          purpose: 'platform_display',
+          decision: 'withdrawn',
+          locale: 'hi-IN',
+          channel: 'field_paper',
+          evidenceRef: 'Scan 12',
+          reasonCode,
+          occurredAt: new Date('2026-12-05T09:30:00Z'),
+        },
+      ],
+    ],
+    [
+      '/artisans/consents/record',
+      {
+        artisan,
+        purpose: 'likeness',
+        decision: 'granted',
+        locale: 'en-IN',
+        channel: 'admin_console',
+      },
+      'recordConsent',
+      [
+        {
+          artisan,
+          purpose: 'likeness',
+          decision: 'granted',
+          locale: 'en-IN',
+          channel: 'admin_console',
+        },
+      ],
+    ],
+    [
+      '/artisans/status',
+      { artisan, status: 'paused', reasonCode },
+      'setStatus',
+      [{ artisan, status: 'paused', reasonCode }],
+    ],
+    [
+      '/artisans/status',
+      { artisan, status: 'active', reasonCode: null },
+      'setStatus',
+      [{ artisan, status: 'active', reasonCode: null }],
+    ],
+    [
+      '/artisans/profile',
+      { artisan, displayName: 'Synthetic Workshop', village: null, story: 'A story' },
+      'setPublicProfile',
+      [artisan, { displayName: 'Synthetic Workshop', village: null, story: 'A story' }],
+    ],
+    ['/artisans/rates', { artisan, craft }, 'listPayoutRates', [{ artisan, craft }]],
+    ['/artisans/rates/record', { terms: wireTerms }, 'recordPayoutRate', [terms, undefined]],
+    [
+      '/artisans/rates/record',
+      { terms: wireTerms, approvalId: uuid },
+      'recordPayoutRate',
+      [terms, uuid],
+    ],
+    [
+      '/artisans/rates/request-decrease',
+      { terms: wireTerms, justification: 'A synthetic reason to lower it' },
+      'requestPayoutDecrease',
+      [terms, 'A synthetic reason to lower it'],
+    ],
+  ])('%s %j asks for exactly that', async (path, body, method, args) => {
+    const response = await ask(path, body);
+    expect([200, 204]).toContain(response.status);
+    expect(calls).toEqual([{ method, args }]);
+  });
+
+  it('lists clusters with a GET, as the console reads them', async () => {
+    const response = await ask('/artisans/clusters', null, 'GET');
+    expect(response).toMatchObject({ status: 200, body: answers['listClusters'] });
+    expect(calls).toEqual([{ method: 'listClusters', args: [] }]);
+  });
+
+  it('hands money to SVC-02 as money, in paise, never as a number', async () => {
+    await ask('/artisans/rates/record', { terms: wireTerms });
+    const [sent] = calls[0]?.args ?? [];
+    const { rate: amount, traderBenchmark } = sent as typeof terms;
+    expect([amount.minor, amount.currency, traderBenchmark.minor]).toEqual([80000n, 'INR', 60000n]);
+  });
+
+  it('answers in the wire form: instants as text, amounts as strings of paise', async () => {
+    const at = instant.toISOString();
+    expect((await ask('/artisans/applicants', { clusterId })).body).toEqual([
+      { applicantId, clusterId, craft, state: 'visited', registeredAt: at, visitedAt: at },
+    ]);
+    expect((await ask('/artisans/list', { clusterId })).body).toEqual([
+      { artisan, status: 'active', statusReasonCode: null, primaryCraft: craft, verifiedAt: at },
+    ]);
+    expect((await ask('/artisans/view', { artisan })).body).toEqual({
+      artisan,
+      status: 'paused',
+      statusReasonCode: reasonCode,
+      primaryCraft: null,
+      verifiedAt: at,
+      clusterId,
+      publicProfile: { displayName: 'Synthetic Workshop', village: null, story: null },
+    });
+    expect((await ask('/artisans/crafts', { artisan })).body).toEqual([
+      { craft, isPrimary: true, yearsInCraft: 4, retiredAt: at },
+    ]);
+    expect((await ask('/artisans/consents', { artisan })).body).toEqual([
+      {
+        purpose: 'platform_display',
+        decision: 'granted',
+        noticeVersion: 1,
+        consentSeq: 3,
+        decidedAt: at,
+      },
+    ]);
+    const wireRate = {
+      ...wireTerms,
+      sequence: 2,
+      changeKind: 'decrease',
+      approvedBy: rate.approvedBy,
+    };
+    expect((await ask('/artisans/rates', { artisan, craft })).body).toEqual([wireRate]);
+    expect((await ask('/artisans/rates/record', { terms: wireTerms })).body).toEqual(wireRate);
+    expect(
+      (
+        await ask('/artisans/rates/request-decrease', {
+          terms: wireTerms,
+          justification: 'A synthetic reason to lower it',
+        })
+      ).body,
+    ).toEqual({ requestId: uuid, expiresAt: at });
+    expect((await ask('/artisans/applicants/approve', { applicantId, village: 'V' })).body).toEqual(
+      { artisan },
+    );
+  });
+
+  it('never passes on where a signed agreement is kept', async () => {
+    const { body } = await ask('/artisans/agreements', { artisan });
+    expect(body).toEqual([
+      {
+        agreementId: uuid,
+        version: 1,
+        templateVersion: 'synthetic.v1',
+        locale: 'hi-IN',
+        documentHash: 'ab'.repeat(32),
+        signedForm: 'paper',
+        explainedVerbally: true,
+        copiesLeftWithArtisan: 1,
+        status: 'active',
+        signedAt: instant.toISOString(),
+      },
+    ]);
+    expect(JSON.stringify(body)).not.toContain('s3://');
+  });
+
+  it('refuses a body that is not what it takes, before anything is asked', async () => {
+    const refused = [
+      ['/artisans/list', { clusterId: 'not-a-uuid' }],
+      ['/artisans/view', { artisan: craft }],
+      ['/artisans/view', { artisan, also: 'this' }],
+      ['/artisans/applicants/approve', { applicantId, village: '   ' }],
+      ['/artisans/applicants/approve', { applicantId, village: 'v'.repeat(151) }],
+      ['/artisans/applicants/reject', { applicantId, reasonCode: 'not a code' }],
+      ['/artisans/crafts/set', { artisan, craft, yearsInCraft: 91, makePrimary: false }],
+      ['/artisans/crafts/set', { artisan, craft, yearsInCraft: 1.5, makePrimary: false }],
+      ['/artisans/status', { artisan, status: 'deleted', reasonCode }],
+      [
+        '/artisans/consents/record',
+        { artisan, purpose: 'marketing', decision: 'granted', locale: 'en-IN', channel: 'web' },
+      ],
+      [
+        // A person's own channel is not one staff may claim for them.
+        '/artisans/consents/record',
+        {
+          artisan,
+          purpose: 'platform_display',
+          decision: 'granted',
+          locale: 'en-IN',
+          channel: 'web',
+        },
+      ],
+      [
+        '/artisans/consents/record',
+        {
+          artisan,
+          purpose: 'platform_display',
+          decision: 'granted',
+          locale: 'bn-IN',
+          channel: 'admin_console',
+        },
+      ],
+      [
+        '/artisans/consents/record',
+        {
+          artisan,
+          purpose: 'platform_display',
+          decision: 'granted',
+          locale: 'en-IN',
+          channel: 'field_paper',
+          evidenceRef: '   ',
+        },
+      ],
+      [
+        '/artisans/rates/record',
+        { terms: { ...wireTerms, rate: { minor: 80000, currency: 'INR' } } },
+      ],
+      [
+        '/artisans/rates/record',
+        { terms: { ...wireTerms, rate: { minor: '0', currency: 'INR' } } },
+      ],
+      [
+        '/artisans/rates/record',
+        { terms: { ...wireTerms, rate: { minor: '-5', currency: 'INR' } } },
+      ],
+      [
+        '/artisans/rates/record',
+        { terms: { ...wireTerms, rate: { minor: '1.5', currency: 'INR' } } },
+      ],
+      [
+        '/artisans/rates/record',
+        { terms: { ...wireTerms, rate: { minor: '800', currency: 'USD' } } },
+      ],
+      ['/artisans/rates/record', { terms: { ...wireTerms, effectiveFrom: '1 Dec 2026' } }],
+      ['/artisans/rates/record', { terms: wireTerms, approvalId: 'nope' }],
+      ['/artisans/rates/request-decrease', { terms: wireTerms, justification: 'Too short' }],
+    ] as const;
+    for (const [path, body] of refused) {
+      await expect(ask(path, body)).resolves.toMatchObject({
+        status: 400,
+        body: { code: 'ADMIN.BAD_INPUT' },
+      });
+      expect([path, calls]).toEqual([path, []]);
+    }
+  });
+});
+
+describe('what SVC-02 refuses', () => {
+  const refusing = (code: string) => {
+    const registry = new ContractRegistry();
+    const desk: Pick<ArtisanContract, 'setStatus'> = {
+      setStatus: () => Promise.reject(Object.assign(new Error(code), { code })),
+    };
+    registry.bind(ARTISAN_DESK, desk as ArtisanContract);
+    registry.bind(PRIVACY_DESK, {} as PrivacyDesk);
+    return adminBff(registry).handle(
+      signedIn('/artisans/status', { artisan, status: 'paused', reasonCode }),
+    );
+  };
+
+  // A person can bring each of these about from the console: it is told to them in words.
+  it.each([
+    ['PRIVACY.NOTICE_NOT_PUBLISHED', 409],
+    ['PRIVACY.ALREADY_GRANTED', 409],
+    ['PRIVACY.NOTHING_TO_WITHDRAW', 409],
+    ['PRIVACY.EVIDENCE_REQUIRED', 422],
+    ['ARTISAN.UNKNOWN', 404],
+    ['ARTISAN.UNKNOWN_APPLICATION', 404],
+    ['ARTISAN.UNKNOWN_AGREEMENT', 404],
+    ['ARTISAN.SAME_PERSON', 403],
+    ['ARTISAN.VISIT_REQUIRED', 409],
+    ['ARTISAN.WRONG_STATE', 409],
+    ['ARTISAN.CLUSTER_NOT_ACTIVE', 409],
+    ['ARTISAN.BAD_CLUSTER', 422],
+    ['ARTISAN.BAD_VILLAGE', 422],
+    ['ARTISAN.BAD_REASON', 422],
+    ['ARTISAN.BAD_CRAFT', 422],
+    ['ARTISAN.BAD_CRAFT_YEARS', 422],
+    ['ARTISAN.BAD_CONSENT_PURPOSE', 422],
+    ['ARTISAN.BAD_STATUS_REASON', 422],
+    ['ARTISAN.PRIMARY_REQUIRED', 422],
+    ['ARTISAN.CRAFT_RETIRED', 409],
+    ['ARTISAN.CRAFT_NOT_HELD', 409],
+    ['ARTISAN.DISPLAY_NAME_REQUIRED', 422],
+    ['ARTISAN.PRIVATE_PROFILE_VALUE', 422],
+    ['ARTISAN.DISPLAY_CONSENT_REQUIRED', 409],
+    ['ARTISAN.DISPLAY_CONSENT_NOT_PROJECTED', 409],
+    ['ARTISAN.BAD_RATE', 422],
+    ['ARTISAN.BACKDATED_RATE', 422],
+    ['ARTISAN.RATE_REASON_REQUIRED', 422],
+    ['ARTISAN.RATE_APPROVAL_REQUIRED', 403],
+    ['ARTISAN.RATE_APPROVAL_UNEXPECTED', 409],
+    ['ARTISAN.DECREASE_REQUIRED', 409],
+    ['ARTISAN.STALE_RATE', 409],
+    ['ARTISAN.RATE_CONFLICT', 409],
+  ])('is told in words: %s', async (code, status) => {
+    const response = await refusing(code);
+    expect(response).toMatchObject({ status, body: { status, code } });
+    expect(JSON.stringify(response.body)).not.toMatch(/internal|undefined/);
+  });
+
+  // These mean that something of ours is wrong, not the person: they go to the log as faults.
+  it.each([
+    'ARTISAN.RATE_NOT_SAVED',
+    'ARTISAN.CRAFT_NOT_SAVED',
+    'ARTISAN.PHONE_INDEX_CHANGED',
+    'ARTISAN.RATE_CURRENCY_DIFFERS',
+  ])('is not told when it is a fault of ours: %s', async (code) => {
+    await expect(refusing(code)).rejects.toThrow(code);
+  });
+});

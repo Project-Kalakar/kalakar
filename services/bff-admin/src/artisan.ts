@@ -1,0 +1,168 @@
+import {
+  ARTISAN_DESK,
+  type Agreement,
+  type Applicant,
+  type ArtisanSummary,
+  type ContractResolver,
+  type PayoutRate,
+  type PayoutRateTerms,
+} from '@kalakar/contracts';
+import type { AdminInput } from '@kalakar/contracts/admin';
+import { fromWire, toWire, type Money } from '@kalakar/money';
+import { operation, staffCaller, type Route } from './operation.js';
+
+// Artisans (checklist 1.74): the console's side of SVC-02, in its wire forms.
+type Terms = AdminInput<'recordPayoutRate'>['terms'];
+
+const iso = (instant: Date): string => instant.toISOString();
+const isoOrNull = (instant: Date | null): string | null => (instant === null ? null : iso(instant));
+const paise = (money: Money) => toWire(money) as { minor: string; currency: 'INR' };
+
+function terms(wire: Terms): PayoutRateTerms {
+  return {
+    ...wire,
+    rate: fromWire(wire.rate),
+    traderBenchmark: wire.traderBenchmark === null ? null : fromWire(wire.traderBenchmark),
+  };
+}
+
+function rateOut(rate: PayoutRate) {
+  return {
+    artisan: rate.artisan,
+    craft: rate.craft,
+    rateId: rate.rateId,
+    rate: paise(rate.rate),
+    traderBenchmark: rate.traderBenchmark === null ? null : paise(rate.traderBenchmark),
+    agreementId: rate.agreementId,
+    effectiveFrom: rate.effectiveFrom,
+    effectiveTo: rate.effectiveTo,
+    reasonCode: rate.reasonCode,
+    sequence: rate.sequence,
+    changeKind: rate.changeKind,
+    approvedBy: rate.approvedBy,
+  };
+}
+
+const applicantOut = (applicant: Applicant) => ({
+  applicantId: applicant.applicantId,
+  clusterId: applicant.clusterId,
+  craft: applicant.craft,
+  state: applicant.state,
+  registeredAt: iso(applicant.registeredAt),
+  visitedAt: isoOrNull(applicant.visitedAt),
+});
+
+const summaryOut = (artisan: ArtisanSummary) => ({
+  artisan: artisan.artisan,
+  status: artisan.status,
+  statusReasonCode: artisan.statusReasonCode,
+  primaryCraft: artisan.primaryCraft,
+  verifiedAt: iso(artisan.verifiedAt),
+});
+
+// What an agreement is, without where its scan is kept.
+const agreementOut = (agreement: Agreement) => ({
+  agreementId: agreement.agreementId,
+  version: agreement.version,
+  templateVersion: agreement.templateVersion,
+  locale: agreement.locale,
+  documentHash: agreement.documentHash,
+  signedForm: agreement.signedForm,
+  explainedVerbally: agreement.explainedVerbally,
+  copiesLeftWithArtisan: agreement.copiesLeftWithArtisan,
+  status: agreement.status,
+  signedAt: iso(agreement.signedAt),
+});
+
+export function artisanRoutes(contracts: ContractResolver): Route[] {
+  const desk = () => contracts.resolve(ARTISAN_DESK);
+  return [
+    operation('artisanClusters', async (_input, _request, caller) => ({
+      body: [...(await desk().listClusters(staffCaller(caller)))],
+    })),
+    operation('artisanApplicants', async ({ clusterId }, _request, caller) => ({
+      body: (await desk().listApplicants(staffCaller(caller), clusterId)).map(applicantOut),
+    })),
+    operation('approveApplicant', async (input, _request, caller) => ({
+      body: { artisan: await desk().approveApplicant(staffCaller(caller), input) },
+    })),
+    operation('rejectApplicant', async (input, _request, caller) => {
+      await desk().rejectApplicant(staffCaller(caller), input);
+      return { body: null };
+    }),
+    operation('artisans', async ({ clusterId }, _request, caller) => ({
+      body: (await desk().listArtisans(staffCaller(caller), clusterId)).map(summaryOut),
+    })),
+    operation('artisan', async ({ artisan }, _request, caller) => {
+      const view = await desk().viewArtisan(staffCaller(caller), artisan);
+      return {
+        body: { ...summaryOut(view), clusterId: view.clusterId, publicProfile: view.publicProfile },
+      };
+    }),
+    operation('artisanCrafts', async ({ artisan }, _request, caller) => ({
+      body: (await desk().listCrafts(staffCaller(caller), artisan)).map((craft) => ({
+        ...craft,
+        retiredAt: isoOrNull(craft.retiredAt),
+      })),
+    })),
+    operation('setArtisanCraft', async (input, _request, caller) => {
+      const craft = await desk().setCraft(staffCaller(caller), input);
+      return { body: { ...craft, retiredAt: isoOrNull(craft.retiredAt) } };
+    }),
+    operation('artisanAgreements', async ({ artisan }, _request, caller) => ({
+      body: (await desk().listAgreements(staffCaller(caller), artisan)).map(agreementOut),
+    })),
+    operation('artisanConsents', async ({ artisan }, _request, caller) => ({
+      body: (await desk().listConsentReferences(staffCaller(caller), artisan)).map((consent) => ({
+        purpose: consent.purpose,
+        decision: consent.decision,
+        noticeVersion: consent.noticeVersion,
+        consentSeq: consent.consentSeq,
+        decidedAt: iso(consent.decidedAt),
+      })),
+    })),
+    operation('recordArtisanConsent', async (input, _request, caller) => {
+      const { evidenceRef, reasonCode, occurredAt } = input;
+      // What was not given is left out, not sent as nothing.
+      const state = await desk().recordConsent(staffCaller(caller), {
+        artisan: input.artisan,
+        purpose: input.purpose,
+        decision: input.decision,
+        locale: input.locale,
+        channel: input.channel,
+        ...(evidenceRef === undefined ? {} : { evidenceRef }),
+        ...(reasonCode === undefined ? {} : { reasonCode }),
+        ...(occurredAt === undefined ? {} : { occurredAt: new Date(occurredAt) }),
+      });
+      return {
+        body: {
+          decision: state.decision,
+          noticeVersion: state.noticeVersion,
+          consentSeq: state.consentSeq,
+        },
+      };
+    }),
+    operation('setArtisanStatus', async (input, _request, caller) => {
+      await desk().setStatus(staffCaller(caller), input);
+      return { body: null };
+    }),
+    operation('setArtisanProfile', async ({ artisan, ...profile }, _request, caller) => {
+      await desk().setPublicProfile(staffCaller(caller), artisan, profile);
+      return { body: null };
+    }),
+    operation('payoutRates', async (input, _request, caller) => ({
+      body: (await desk().listPayoutRates(staffCaller(caller), input)).map(rateOut),
+    })),
+    operation('recordPayoutRate', async ({ terms: wire, approvalId }, _request, caller) => ({
+      body: rateOut(await desk().recordPayoutRate(staffCaller(caller), terms(wire), approvalId)),
+    })),
+    operation('requestPayoutDecrease', async ({ terms: wire, justification }, _request, caller) => {
+      const ticket = await desk().requestPayoutDecrease(
+        staffCaller(caller),
+        terms(wire),
+        justification,
+      );
+      return { body: { requestId: ticket.requestId, expiresAt: iso(ticket.expiresAt) } };
+    }),
+  ];
+}

@@ -3,6 +3,7 @@ import { Button, Field, Notice, Select } from '@kalakar/ui';
 import { useEffect, useRef, useState } from 'react';
 import { call, errorMessage, type Session } from './api.js';
 import { useForm, value } from './forms.js';
+import { uuidV7 } from './ids.js';
 import { formatDateTime, PanelResult, usePanel } from './panel.js';
 
 // Media (checklist 1.75): the intake rule, uploads and review, over DM-15 and decisions 0031, 0039.
@@ -78,26 +79,6 @@ const reason = (code: string) => REASONS[code] ?? code;
 const loadRule = () => call('mediaIntakeRule', null);
 const loadQueue = () => call('mediaReviewQueue', null);
 const loadMine = () => call('myMediaUploads', null);
-
-/** A UUIDv7 made in the browser: the upload's ID, so that a retry is the same upload. */
-function uuidV7(): string {
-  const bytes = crypto.getRandomValues(new Uint8Array(16));
-  let time = Date.now();
-  for (let i = 5; i >= 0; i--) {
-    bytes[i] = time % 256;
-    time = Math.floor(time / 256);
-  }
-  bytes[6] = ((bytes[6] ?? 0) & 0x0f) | 0x70;
-  bytes[8] = ((bytes[8] ?? 0) & 0x3f) | 0x80;
-  const hex = [...bytes].map((byte) => byte.toString(16).padStart(2, '0')).join('');
-  return [
-    hex.slice(0, 8),
-    hex.slice(8, 12),
-    hex.slice(12, 16),
-    hex.slice(16, 20),
-    hex.slice(20),
-  ].join('-');
-}
 
 /** Some browsers give a HEIC no type: it is read from the name instead. */
 function pictureType(file: File): (typeof PICTURE_TYPES)[number] | null {

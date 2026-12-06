@@ -140,6 +140,93 @@ export function domainProblem(error: unknown): BffResponse | undefined {
       return problem(409, 'Only a published picture can be withdrawn', { code: error.code });
     case 'MEDIA.NOTHING_TO_PUBLISH':
       return problem(409, 'This picture has no variants to publish', { code: error.code });
+    case 'PRIVACY.NOTICE_NOT_PUBLISHED':
+      return problem(409, 'No consent notice is in force for this purpose and language', {
+        code: error.code,
+      });
+    case 'PRIVACY.ALREADY_GRANTED':
+      return problem(409, 'This consent is already granted under the notice in force', {
+        code: error.code,
+      });
+    case 'PRIVACY.NOTHING_TO_WITHDRAW':
+      return problem(409, 'There is no granted consent to withdraw', { code: error.code });
+    case 'PRIVACY.EVIDENCE_REQUIRED':
+      return problem(422, 'A consent given on paper needs the reference of its scan', {
+        code: error.code,
+      });
+    case 'ARTISAN.UNKNOWN':
+      return problem(404, 'Artisan not found', { code: error.code });
+    case 'ARTISAN.UNKNOWN_APPLICATION':
+      return problem(404, 'Applicant not found', { code: error.code });
+    case 'ARTISAN.UNKNOWN_AGREEMENT':
+      return problem(404, 'That agreement is not one of this artisan’s', { code: error.code });
+    case 'ARTISAN.SAME_PERSON':
+      return problem(403, 'The person who visited cannot decide this applicant', {
+        code: error.code,
+      });
+    case 'ARTISAN.VISIT_REQUIRED':
+    case 'ARTISAN.WRONG_STATE':
+      return problem(409, 'This applicant is not waiting for a decision', { code: error.code });
+    case 'ARTISAN.CLUSTER_NOT_ACTIVE':
+      return problem(409, 'The cluster is not active', { code: error.code });
+    case 'ARTISAN.BAD_CLUSTER':
+    case 'ARTISAN.BAD_VILLAGE':
+    case 'ARTISAN.BAD_REASON':
+    case 'ARTISAN.BAD_CRAFT':
+    case 'ARTISAN.BAD_CRAFT_YEARS':
+    case 'ARTISAN.BAD_CONSENT_PURPOSE':
+      return problem(422, 'Check the artisan details', { code: error.code });
+    case 'ARTISAN.BAD_STATUS_REASON':
+      return problem(422, 'Any status but active needs a reason code', { code: error.code });
+    case 'ARTISAN.PRIMARY_REQUIRED':
+      return problem(422, 'The artisan’s first craft must be their primary craft', {
+        code: error.code,
+      });
+    case 'ARTISAN.CRAFT_RETIRED':
+      return problem(409, 'This craft is retired for the artisan', { code: error.code });
+    case 'ARTISAN.CRAFT_NOT_HELD':
+      return problem(409, 'The artisan does not practise this craft', { code: error.code });
+    case 'ARTISAN.DISPLAY_NAME_REQUIRED':
+      return problem(422, 'A village or a story needs a display name', { code: error.code });
+    case 'ARTISAN.PRIVATE_PROFILE_VALUE':
+      return problem(422, 'The profile holds something private: a phone, an email or a token', {
+        code: error.code,
+      });
+    case 'ARTISAN.DISPLAY_CONSENT_REQUIRED':
+      return problem(409, 'The artisan has not consented to a public profile', {
+        code: error.code,
+      });
+    case 'ARTISAN.DISPLAY_CONSENT_NOT_PROJECTED':
+      return problem(409, 'The consent has not reached the artisan record yet: try again shortly', {
+        code: error.code,
+      });
+    case 'ARTISAN.BAD_RATE':
+      return problem(422, 'Check the rate: whole rupees, and an end after its start', {
+        code: error.code,
+      });
+    case 'ARTISAN.BACKDATED_RATE':
+      return problem(422, 'A new rate cannot start before the one in force', {
+        code: error.code,
+      });
+    case 'ARTISAN.RATE_REASON_REQUIRED':
+      return problem(422, 'A lower rate or an earlier end needs a reason code', {
+        code: error.code,
+      });
+    case 'ARTISAN.RATE_APPROVAL_REQUIRED':
+      return problem(403, 'A lower rate or an earlier end needs a second person’s approval', {
+        code: error.code,
+      });
+    case 'ARTISAN.RATE_APPROVAL_UNEXPECTED':
+    case 'ARTISAN.DECREASE_REQUIRED':
+      return problem(409, 'This change does not lower the rate or end it earlier', {
+        code: error.code,
+      });
+    case 'ARTISAN.STALE_RATE':
+      return problem(409, 'The rate changed meanwhile: look at it again', { code: error.code });
+    case 'ARTISAN.RATE_CONFLICT':
+      return problem(409, 'This rate was already recorded with other terms', {
+        code: error.code,
+      });
     case 'INVITE.BAD_EMAIL':
       return problem(422, 'Check the staff email address', { code: error.code });
     case 'INVITE.ALREADY_A_USER':

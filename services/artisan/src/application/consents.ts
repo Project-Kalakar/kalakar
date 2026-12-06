@@ -6,6 +6,7 @@ import {
 import type { PrivacyDesk } from '@kalakar/privacy';
 import { artisanAuthority } from './artisan.js';
 import type { ArtisanDeps } from './deps.js';
+import { ArtisanError } from '../domain/errors.js';
 
 export function consents(
   deps: ArtisanDeps,
@@ -14,7 +15,7 @@ export function consents(
   return {
     async recordConsent(caller, { artisan, ...input }) {
       if (!ARTISAN_CONSENT_PURPOSES.includes(input.purpose))
-        throw new Error('ARTISAN.BAD_CONSENT_PURPOSE');
+        throw new ArtisanError('ARTISAN.BAD_CONSENT_PURPOSE');
       const { id } = await artisanAuthority(deps, caller, artisan, 'artisan.consent.manage');
       return desk().recordArtisanConsent(caller, {
         ...input,

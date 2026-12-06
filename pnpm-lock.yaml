@@ -597,6 +597,9 @@ importers:
       '@kalakar/ids':
         specifier: workspace:*
         version: link:../../packages/ids
+      '@kalakar/money':
+        specifier: workspace:*
+        version: link:../../packages/money
       '@kalakar/permissions':
         specifier: workspace:*
         version: link:../../packages/permissions

@@ -6,6 +6,7 @@ import { writeOutbox } from '@kalakar/outbox';
 import { redactText, type VaultContract } from '@kalakar/privacy';
 import { artisanAuthority, lockArtisan } from './artisan.js';
 import { FORM, SERVICE, type ArtisanDeps } from './deps.js';
+import { ArtisanError } from '../domain/errors.js';
 
 export function artisanProfile(
   deps: ArtisanDeps,
@@ -18,7 +19,7 @@ export function artisanProfile(
         (status !== 'active' && reasonCode === null) ||
         (reasonCode !== null && !/^[A-Z]+\.[A-Z_]+$/.test(reasonCode))
       ) {
-        throw new Error('ARTISAN.BAD_STATUS_REASON');
+        throw new ArtisanError('ARTISAN.BAD_STATUS_REASON');
       }
       const { id, authority } = await artisanAuthority(
         deps,
@@ -34,7 +35,7 @@ export function artisanProfile(
           id,
         ]);
         const [prior] = rows;
-        if (prior === undefined) throw new Error('ARTISAN.UNKNOWN');
+        if (prior === undefined) throw new ArtisanError('ARTISAN.UNKNOWN');
         if (prior.status === status && prior.status_reason_code === reasonCode) return;
         await tx.query(
           'UPDATE app.artisan SET status = $2, status_reason_code = $3 WHERE artisan_id = $1',
@@ -69,7 +70,7 @@ export function artisanProfile(
       const village = publicText(profile.village);
       const story = publicText(profile.story);
       if (displayName === null && (village !== null || story !== null)) {
-        throw new Error('ARTISAN.DISPLAY_NAME_REQUIRED');
+        throw new ArtisanError('ARTISAN.DISPLAY_NAME_REQUIRED');
       }
       const { id, authority } = await artisanAuthority(
         deps,
@@ -82,7 +83,7 @@ export function artisanProfile(
           ? null
           : await vault().consentState({ type: 'artisan', ref: id }, 'platform_display');
       if (displayName !== null && consent?.decision !== 'granted') {
-        throw new Error('ARTISAN.DISPLAY_CONSENT_REQUIRED');
+        throw new ArtisanError('ARTISAN.DISPLAY_CONSENT_REQUIRED');
       }
       await transaction(pool, { isolation: 'READ COMMITTED' }, async (tx) => {
         await lockArtisan(tx, id);
@@ -93,7 +94,7 @@ export function artisanProfile(
                 AND vault_consent_seq = $2 AND notice_version = $3`,
             [id, consent.consentSeq, consent.noticeVersion],
           );
-          if (rows.length === 0) throw new Error('ARTISAN.DISPLAY_CONSENT_NOT_PROJECTED');
+          if (rows.length === 0) throw new ArtisanError('ARTISAN.DISPLAY_CONSENT_NOT_PROJECTED');
         }
         const { rowCount } = await tx.query(
           `UPDATE app.artisan SET public_display_name = $2, public_village = $3, public_story = $4
@@ -133,7 +134,7 @@ function publicText(value: string | null): string | null {
   if (value === null) return null;
   const trimmed = value.trim();
   if (redactText(trimmed) !== trimmed || /\btok_[0-9A-HJKMNP-TV-Z]{26}\b/.test(trimmed)) {
-    throw new Error('ARTISAN.PRIVATE_PROFILE_VALUE');
+    throw new ArtisanError('ARTISAN.PRIVATE_PROFILE_VALUE');
   }
   return trimmed === '' ? null : trimmed;
 }
