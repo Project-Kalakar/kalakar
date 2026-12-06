@@ -99,15 +99,16 @@ Before the session ends, always do both of these:
 
 ## Current state
 
-_Updated 6 Dec 2026 at the end of session 11 (Claude Code: the artisan screens, in part)._
+_Updated 6 Dec 2026 at the end of session 11 (Claude Code: the artisan screens, in part), then with the
+founder's answers (decisions 0041–0051)._
 
 - **Stage:** 1 (Supply and showroom), 33 of 75 tasks: 1.01–1.04, 1.06–1.09, 1.11, 1.13–1.16, 1.18–1.35,
   1.59, 1.75. Stage 0 is at 69 of 71: 0.10 and 0.21 wait for Atlas (R-0002). 281 tasks in all.
 - **Built but not ticked:** 1.05 (AWS KMS code never run against a real KMS, decision 0019), 1.10
   (`OrderClosed`, stage 3), 1.17 (`ArtisanVerified` names no account, R-0015; Identity does **not** consume
-  it), 1.74 (in part: field intake, signing an agreement and an applicant's name wait for answers), 1.71
-  (begun in session 9: the search runs in the host test; against the site it needs a server).
-  **Waiting:** 1.12 (Google OAuth client and the buyer-session decision).
+  it), 1.74 (in part: field intake, signing an agreement and names on request, answered 6 Dec, not yet
+  built), 1.71 (begun in session 9: the search runs in the host test; against the site it needs a server).
+  **Waiting:** 1.12 (Google OAuth client; the session length is decided, 0050).
 - **Repository:** private `Project-Kalakar/kalakar` on GitHub, branch `main`, direct pushes after the checks
   (decision 0012), never force.
 - **Built:** shared packages for IDs, money, contracts, events, database and MongoDB access, outbox, rules,
@@ -122,15 +123,17 @@ _Updated 6 Dec 2026 at the end of session 11 (Claude Code: the artisan screens, 
   crafts, agreements, consent mirror, erasure, payout rates (two people to lower one or end it early, 0029
   and 0036), status, public profile. Refusals are `ArtisanError` with a code. **Console (1.74, in part):**
   a cluster's applicants (approve, reject), its makers, and one maker's status, crafts, consents, public
-  profile, rates (a decrease through Approvals) and agreements (read only). Not yet: capturing an
-  applicant, recording a signed agreement, an applicant's name (Open questions).
+  profile, rates (a decrease through Approvals) and agreements (read only). Decided, not yet built:
+  capturing an applicant in the console, online (0043); a signed agreement's scan in its own private
+  bucket, opened only by the founders (0044); an applicant's or artisan's name and phone on request (0042).
 - **Media:** intake rules by two people; signed uploads to a private quarantine; a pipeline that makes each
   picture safe (re-encoded from pixels, checked by its own reader, only "arrived with location" kept),
   judges it by its pinned rule and makes five variants in three formats in a versioned media bucket
   (`MEDIA_BUCKET`); review by a second person, publishing to `pub/`; likeness consent mirrored from the
   vault, and withdrawal; `AssetApproved`/`Rejected`/`Withdrawn` events (0038–0040). Proven on MinIO and
   MongoDB containers only, never on AWS, CloudFront or Atlas; production refuses to start Media until a
-  CDN exists (0040). Work in progress is refused until a watermark is chosen. Without `MEDIA_MONGODB_URI`
+  CDN exists (0040). Work in progress is refused until the watermark (0047) is built. Real people's
+  pictures are allowed before 2.51, erased by hand (0048). Without `MEDIA_MONGODB_URI`
   it is off, which the health page says; production refuses that unless `MEDIA_OFF=true`.
 - **Versions:** Node 26.13.1, pnpm 12.23.0 (project only), TypeScript 6.0.3, ESLint 10.15.0, Jest 30.5.2
   (ts-jest 29.4.15), NestJS 12.6.3, pg 8.23.1, mongodb 7.9.1, zod 4.6.7, jose 6.2.19, AWS SDK 3.1183.0,
@@ -150,21 +153,20 @@ _Updated 6 Dec 2026 at the end of session 11 (Claude Code: the artisan screens, 
 - **Pending data-model work:** R-0001–R-0004 and R-0006–R-0017. R-0009 is needed before stage 2 messages,
   R-0010 before marketing consent, R-0006 for video, R-0016 and R-0017 before any real artisan. DM-18's next
   revision must carry its T15 fix (0020).
-- **Next:** waits on answers (Open questions): the rest of 1.74 on three, 1.36 pieces on `hold.rules` v1
-  (or the by-hand v1 DM-06 §15 allows), CI's time limit, and 1.71 on a server. Provenance (1.40) follows
-  pieces; the catalogue's crafts (1.45) are content nobody has written (DM-10 §15 item 4). Every other
-  stage 1 task waits on an answer, the server, DM-15 v1.2, or (1.52, the buyer site) the founder's yes
-  to adding Next.js, which the plan names.
+- **Next (answered 6 Dec, decisions 0041–0051):** split `ci` into two jobs (0045) first; then the rest of
+  1.74 (0042–0044) and 1.36 pieces with a `hold.rules` v1 that holds no figures (0041). Provenance (1.40)
+  follows pieces; the catalogue's crafts (1.45) are content nobody has written (DM-10 §15 item 4). The
+  buyer site (1.52, Next.js yes, 0046) starts when the founder's design arrives (0051; when each design
+  is needed: session 11 log, section 9). 1.71 on the server is decided at deploy.
 
 ## Open questions for the founder
 
 | Raised | Question | Needed by |
 |---|---|---|
-| Plan | Hosting provider and region (founder: leave until stage 1) | Deploy (stage 1, task 1.65) |
-| 28 Nov 2026 | Founder: create the Atlas cluster (Free or Flex, MongoDB 8.0, region) and give the connection details for `.env`; confirm multi-document transactions work on it | Stage 1, catalogue and media |
+| 28 Nov 2026 | Founder: create the Atlas cluster (Free or Flex, MongoDB 8.0, region) and give the connection details for `.env`; confirm multi-document transactions work on it. **6 Dec:** soon | Stage 1, catalogue and media |
 | 28 Nov 2026 | Data-model session: an Atlas form of DM-10/15/16's user and role setup (Atlas refuses `createUser`/`createRole`); request R-0002 in `REQUESTS.md` | Stage 1, before any MongoDB schema goes on Atlas |
-| 3 Dec 2026 | Founder: the Google OAuth client, and how long a buyer's session lasts | 1.12 |
-| 3 Dec 2026 | Founder: the AWS account, to test KMS (1.05) and Secrets Manager (decision 0023). Five KMS keys a year (one per retention class), one pepper once and a second with SVC-15, and one secret per staff member, each a small monthly fee | Before any real person's data or staff account |
+| 3 Dec 2026 | Founder: the Google OAuth client (the session length is decided, 0050). **6 Dec:** soon | 1.12 |
+| 3 Dec 2026 | Founder: the AWS account, to test KMS (1.05) and Secrets Manager (decision 0023). Five KMS keys a year (one per retention class), one pepper once and a second with SVC-15, and one secret per staff member, each a small monthly fee. Also the server, EC2 in Mumbai (0049), and the S3 buckets. **6 Dec:** later | Before any real person's data or staff account; 1.65 |
 | 3 Dec 2026 | Lawyer: the consent notices in English and Hindi, the privacy notice, and within how many days a rights request is answered (the form asks for the date until then) | Public launch of personal-data forms |
 | 4 Dec 2026 | Data-model session: explicit account reference on `ArtisanVerified` (R-0015) | 1.17 role assignment |
 | 4 Dec 2026 | Data-model session: tokens issued for an application that was not kept (R-0016), and what the event archive keeps of a public profile (R-0017) | Before any real artisan |
@@ -172,13 +174,13 @@ _Updated 6 Dec 2026 at the end of session 11 (Claude Code: the artisan screens, 
 | 3 Dec 2026 | Data-model session: R-0009, how a message sent by the system may read its address | Stage 2, before any message |
 | 3 Dec 2026 | Seven databases have no month function, and five more have none for `processed_event` (decision 0016): data-model revision before Oct 2027 (plan §B9) | 1 Sept 2027 |
 | 4 Dec 2026 | Counsel: does decoding HEVC (HEIC photos, through libde265) on our own server need a patent licence? (decision 0038) | Before real HEIC uploads |
-| 4 Dec 2026 | Founders: the watermark on work-in-progress pictures (DM-15 N55); until then Media refuses them (0039) | Provenance making records (1.4x) |
-| 4 Dec 2026 | Founders: task 2.51 (erasing a person's pictures) before any real person's picture is uploaded, or accept the gap until it is built (0040) | Before a real person's picture |
-| 4 Dec 2026 | Founders, before 1.74 (artisan screens): may an approver see an applicant's name and phone (on request, step-up, logged, as 0032 does for staff)? Is field intake done in this console on the visitor's phone, or in the field form (F-04)? Where is a signed agreement's scan kept (its `documentRef`)? | 1.74 |
-| 4 Dec 2026 | Both founders, before 1.36 (pieces): `hold.rules` v1 (DM-06 §09, §15; plan §B14 "Operations figures, DM-06 7"): the rupee figure for "high value", the reliability threshold for "proven seller" (DM-05's weighting is also unset), what counts as fragile and as corporate stock, and their precedence. Until then no piece can be classified hub-held or village-held; or decide that pieces wait, or are created village-held until it exists. **6 Dec:** DM-06 §15 itself says that until the figures exist "classification is a manual ops decision recorded in exactly the same columns"; as a hub-held piece must name an approved version, a v1 with no figures (§09's precedence, a person ticking which rules apply, approved by both founders) would let pieces start | 1.36 |
-| 4 Dec 2026 | Founder: `ci` took 12 min 22 s (run 59), then 12 min 29 s (run 63, 6 Dec) of the job's 15-minute limit (integration 7 min, journey 1 min 10 s). Raise the limit, or split the job into two (unit and lint; integration and journey)? | Before the next service's tests |
-| 6 Dec 2026 | Founder, for 1.71: the search of every database (done in the host test) against the site needs the server (1.65), and something allowed to read every database there: each service's own role reads only its own | 1.71, at deploy |
-| 4 Dec 2026 | At deploy: the two S3 buckets (quarantine unversioned; media versioned and replicated), CORS for the console's PUT, CloudFront on `pub/` and its client (0040), a CSP that allows the storage address | 1.65 |
+| 6 Dec 2026 | Founder, for 1.71: the search of every database (done in the host test) against the site needs the server (1.65), and something allowed to read every database there: each service's own role reads only its own. **6 Dec:** decide at deploy | 1.71, at deploy |
+| 4 Dec 2026 | At deploy: the three S3 buckets (quarantine unversioned; media versioned and replicated; signed agreements, 0044), CORS for the console's PUT, CloudFront on `pub/` and its client (0040), a CSP that allows the storage address | 1.65 |
+| 6 Dec 2026 | Founder: which stage takes the offline field form (0043): stage 1, or after launch? It becomes a new task in both checklists | Before the task is added |
+| 6 Dec 2026 | Lawyer: the artisan agreement's wording, in each language DM-05 allows (0044) | Before any real agreement |
+| 6 Dec 2026 | Counsel: how long a signed agreement's scan is kept, and what an erasure does to it (0044) | Before any real agreement |
+| 6 Dec 2026 | Founder: the domain name | 1.67 |
+| 6 Dec 2026 | Founder: the designs (0051): the buyer site first, the admin console any time, the hub console before stage 2 (session 11 log, section 9) | 1.52; stage 2 |
 
 ## Decisions made
 
@@ -227,6 +229,17 @@ _Updated 6 Dec 2026 at the end of session 11 (Claude Code: the artisan screens, 
 | 0038 | 4 Dec 2026 | Image libraries: sharp 0.35.6, and libheif-js 1.23.5 for HEIC pixels | `docs/decisions/0038-image-libraries.md` |
 | 0039 | 4 Dec 2026 | Master JPEG 95 (4:4:4) or PNG; variants 80/80/50; 50 MP at most; animation refused; WIP refused until a watermark | `docs/decisions/0039-image-intake-settings.md` |
 | 0040 | 4 Dec 2026 | A stand-in CDN until hosting (production refuses it); erasing pictures is task 2.51, with SVC-15 | `docs/decisions/0040-cdn-stand-in-and-media-erasure.md` |
+| 0041 | 6 Dec 2026 | `hold.rules` v1 holds no figures: DM-06 §09's four rules ticked by a person, one founder proposes, the other approves | `docs/decisions/0041-hold-rules-v1-by-hand.md` |
+| 0042 | 6 Dec 2026 | An applicant's or verified artisan's name and phone on request: step-up, logged | `docs/decisions/0042-artisan-names-in-the-console.md` |
+| 0043 | 6 Dec 2026 | Field intake in the console now, online; an offline form later | `docs/decisions/0043-field-intake-in-the-console.md` |
+| 0044 | 6 Dec 2026 | Signed agreements in a private bucket of their own; only the founders open a scan | `docs/decisions/0044-signed-agreement-scans.md` |
+| 0045 | 6 Dec 2026 | `ci` runs as two jobs side by side, 15 minutes each | `docs/decisions/0045-ci-in-two-jobs.md` |
+| 0046 | 6 Dec 2026 | Next.js for the buyer site | `docs/decisions/0046-nextjs-for-the-buyer-site.md` |
+| 0047 | 6 Dec 2026 | Work-in-progress watermark: "Work in progress", English, small, bottom-right | `docs/decisions/0047-work-in-progress-watermark.md` |
+| 0048 | 6 Dec 2026 | Real people's pictures allowed before 2.51; their erasure is done by hand and logged | `docs/decisions/0048-real-pictures-before-task-2-51.md` |
+| 0049 | 6 Dec 2026 | Hosting: AWS EC2 in Mumbai | `docs/decisions/0049-hosting-aws-ec2-mumbai.md` |
+| 0050 | 6 Dec 2026 | A buyer signs in again after 30 days away, and always within 90 days | `docs/decisions/0050-buyer-session-length.md` |
+| 0051 | 6 Dec 2026 | The founder designs every frontend; Claude Code builds what screens do and applies the design | `docs/decisions/0051-the-founder-designs-the-frontends.md` |
 
 ## Lessons and gotchas
 
@@ -464,12 +477,15 @@ _Updated 6 Dec 2026 at the end of session 11 (Claude Code: the artisan screens, 
 - **Tests:** 901 unit (was 841), 376 integration (was 375), the journey with Artisans; `ci` run 63 green
   on `1ccc3c3` (12 min 29 s of 15). Faults planted one at a time in a clone after a control: 39, 38
   caught at first; the miss got a test and was caught.
-- **Decisions:** none. **Plan disagreements:** none.
+- **Decisions:** none during the work. Afterwards the founder answered the open questions: 0041
+  `hold.rules` v1 by hand · 0042 names on request · 0043 field intake in the console · 0044 agreement
+  scans · 0045 `ci` in two jobs · 0046 Next.js · 0047 watermark · 0048 real pictures before 2.51 · 0049
+  AWS EC2 Mumbai · 0050 buyer session · 0051 the founder designs the frontends (log, section 9).
+  **Plan disagreements:** none.
 - **Requests:** none new.
 - **Problems:** Docker Desktop was stopped at the start; a script error that wrote nothing; disable
   comments for a lint plugin this repository does not have (removed before committing).
-- **Next:** answers first: 1.74's three, `hold.rules` v1 (DM-06 §15 allows a by-hand v1), CI's time,
-  1.71's server (Open questions).
+- **Next:** `ci` in two jobs (0045), then the rest of 1.74 and 1.36 pieces (0041–0044).
 - **Log:** `docs/build-log/2026-12-06.md` (session 11)
 
 ### 2026-12-04 · Stage 1 · Media: intake, review, consent, events and screens (session 10)
