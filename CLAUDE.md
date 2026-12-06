@@ -99,14 +99,15 @@ Before the session ends, always do both of these:
 
 ## Current state
 
-_Updated 4 Dec 2026 at the end of session 10 (Claude Code: Media intake, review, consent, events, screens)._
+_Updated 6 Dec 2026 at the end of session 11 (Claude Code: the artisan screens, in part)._
 
 - **Stage:** 1 (Supply and showroom), 33 of 75 tasks: 1.01–1.04, 1.06–1.09, 1.11, 1.13–1.16, 1.18–1.35,
-  1.59, 1.75. Stage 0 is at 69 of 71: 0.10 and 0.21 wait for Atlas (R-0002). Task 2.51 (erasing a
-  person's pictures) was added to stage 2: 281 tasks.
+  1.59, 1.75. Stage 0 is at 69 of 71: 0.10 and 0.21 wait for Atlas (R-0002). 281 tasks in all.
 - **Built but not ticked:** 1.05 (AWS KMS code never run against a real KMS, decision 0019), 1.10
   (`OrderClosed`, stage 3), 1.17 (`ArtisanVerified` names no account, R-0015; Identity does **not** consume
-  it). **Waiting:** 1.12 (Google OAuth client and the buyer-session decision).
+  it), 1.74 (in part: field intake, signing an agreement and an applicant's name wait for answers), 1.71
+  (begun in session 9: the search runs in the host test; against the site it needs a server).
+  **Waiting:** 1.12 (Google OAuth client and the buyer-session decision).
 - **Repository:** private `Project-Kalakar/kalakar` on GitHub, branch `main`, direct pushes after the checks
   (decision 0012), never force.
 - **Built:** shared packages for IDs, money, contracts, events, database and MongoDB access, outbox, rules,
@@ -114,11 +115,15 @@ _Updated 4 Dec 2026 at the end of session 10 (Claude Code: Media intake, review,
   (SVC-01), audit (SVC-18), artisan (SVC-02), media (SVC-07), bff-admin. The seed host loads them and keeps
   `--seed` and `--first-admin`.
 - **Admin console (`apps/web-admin`):** staff sign-in, enrolment, step-up, staff and roles, approvals, audit
-  trail, rights requests, and Pictures (1.75). A name, or the email of one's own pending invitation, is
-  shown on request (0032). Cookies 0025, invitation links 0026. Erasure execution still needs SVC-15.
+  trail, rights requests, Pictures (1.75) and Artisans (1.74, in part). A name, or the email of one's own
+  pending invitation, is shown on request (0032). Cookies 0025, invitation links 0026. Erasure execution
+  still needs SVC-15.
 - **Artisan:** field intake in one step at the visit, at most 30 days old (0033); second-person approval;
   crafts, agreements, consent mirror, erasure, payout rates (two people to lower one or end it early, 0029
-  and 0036), status, public profile. **No screen and no route yet: 1.74.**
+  and 0036), status, public profile. Refusals are `ArtisanError` with a code. **Console (1.74, in part):**
+  a cluster's applicants (approve, reject), its makers, and one maker's status, crafts, consents, public
+  profile, rates (a decrease through Approvals) and agreements (read only). Not yet: capturing an
+  applicant, recording a signed agreement, an applicant's name (Open questions).
 - **Media:** intake rules by two people; signed uploads to a private quarantine; a pipeline that makes each
   picture safe (re-encoded from pixels, checked by its own reader, only "arrived with location" kept),
   judges it by its pinned rule and makes five variants in three formats in a versioned media bucket
@@ -131,11 +136,12 @@ _Updated 4 Dec 2026 at the end of session 10 (Claude Code: Media intake, review,
   (ts-jest 29.4.15), NestJS 12.6.3, pg 8.23.1, mongodb 7.9.1, zod 4.6.7, jose 6.2.19, AWS SDK 3.1183.0,
   testcontainers 12.2.2, React 19.3.1, Vite 8.4.1, Tailwind 4.3.5, Playwright 1.65.2, sharp 0.35.6,
   libheif-js 1.23.5. PostgreSQL 16.16. MongoDB 8.0 on Atlas, 8.0.38 in test containers.
-- **Tests:** 841 unit, 375 integration, one Chromium journey (now with Media). Faults: see the session 10 log.
-- **CI on GitHub:** `ci` run 59 green on `a482a8d`, the last code (12 min 22 s of the job's 15: see Open
-  questions); run 61 green on `844a57b`, the session's last records (run 60 was cancelled by that push).
-  Chromium is installed without Ubuntu's system packages (0037). `data-models` last ran at run 6 (`c49b507`,
-  all 20 suites on both clocks; nothing it covers has changed since); all 20 passed locally on 4 Dec.
+- **Tests:** 901 unit, 376 integration, one Chromium journey (with Media and Artisans). Faults: see the
+  session 11 log (39 of 39 caught).
+- **CI on GitHub:** `ci` run 63 green on `1ccc3c3`, the last code: 12 min 29 s of the job's 15 (see Open
+  questions). Chromium is installed without Ubuntu's system packages (0037). `data-models` last ran at
+  run 6 (`c49b507`, all 20 suites on both clocks; nothing it covers has changed since); all 20 passed
+  locally on 4 Dec.
 - **Laptop:** Docker and temporary files are on D:, Chromium under `D:\Kalakar-temp\playwright`. The
   development server is stopped, seeded at catalogue 1, with no people: run `--seed` before starting the host.
 - **Roles (decision 0021):** Swayam SUPER_ADMIN, the other founder FOUNDER, each approves the other's
@@ -144,9 +150,11 @@ _Updated 4 Dec 2026 at the end of session 10 (Claude Code: Media intake, review,
 - **Pending data-model work:** R-0001–R-0004 and R-0006–R-0017. R-0009 is needed before stage 2 messages,
   R-0010 before marketing consent, R-0006 for video, R-0016 and R-0017 before any real artisan. DM-18's next
   revision must carry its T15 fix (0020).
-- **Next:** waits on answers (Open questions): 1.74 artisan screens on three, and 1.36 pieces on
-  `hold.rules` v1 (DM-06 leaves its figures open). Provenance (1.40) follows pieces; the catalogue's crafts
-  (1.45) are authored content. Answer either, and work resumes there.
+- **Next:** waits on answers (Open questions): the rest of 1.74 on three, 1.36 pieces on `hold.rules` v1
+  (or the by-hand v1 DM-06 §15 allows), CI's time limit, and 1.71 on a server. Provenance (1.40) follows
+  pieces; the catalogue's crafts (1.45) are content nobody has written (DM-10 §15 item 4). Every other
+  stage 1 task waits on an answer, the server, DM-15 v1.2, or (1.52, the buyer site) the founder's yes
+  to adding Next.js, which the plan names.
 
 ## Open questions for the founder
 
@@ -167,8 +175,9 @@ _Updated 4 Dec 2026 at the end of session 10 (Claude Code: Media intake, review,
 | 4 Dec 2026 | Founders: the watermark on work-in-progress pictures (DM-15 N55); until then Media refuses them (0039) | Provenance making records (1.4x) |
 | 4 Dec 2026 | Founders: task 2.51 (erasing a person's pictures) before any real person's picture is uploaded, or accept the gap until it is built (0040) | Before a real person's picture |
 | 4 Dec 2026 | Founders, before 1.74 (artisan screens): may an approver see an applicant's name and phone (on request, step-up, logged, as 0032 does for staff)? Is field intake done in this console on the visitor's phone, or in the field form (F-04)? Where is a signed agreement's scan kept (its `documentRef`)? | 1.74 |
-| 4 Dec 2026 | Both founders, before 1.36 (pieces): `hold.rules` v1 (DM-06 §09, §15; plan §B14 "Operations figures, DM-06 7"): the rupee figure for "high value", the reliability threshold for "proven seller" (DM-05's weighting is also unset), what counts as fragile and as corporate stock, and their precedence. Until then no piece can be classified hub-held or village-held; or decide that pieces wait, or are created village-held until it exists | 1.36 |
-| 4 Dec 2026 | Founder: `ci` run 59 took 12 min 22 s of the job's 15-minute limit (integration 7 min). Raise the limit, or split the job into two (unit and lint; integration and journey)? | Before the next service's tests |
+| 4 Dec 2026 | Both founders, before 1.36 (pieces): `hold.rules` v1 (DM-06 §09, §15; plan §B14 "Operations figures, DM-06 7"): the rupee figure for "high value", the reliability threshold for "proven seller" (DM-05's weighting is also unset), what counts as fragile and as corporate stock, and their precedence. Until then no piece can be classified hub-held or village-held; or decide that pieces wait, or are created village-held until it exists. **6 Dec:** DM-06 §15 itself says that until the figures exist "classification is a manual ops decision recorded in exactly the same columns"; as a hub-held piece must name an approved version, a v1 with no figures (§09's precedence, a person ticking which rules apply, approved by both founders) would let pieces start | 1.36 |
+| 4 Dec 2026 | Founder: `ci` took 12 min 22 s (run 59), then 12 min 29 s (run 63, 6 Dec) of the job's 15-minute limit (integration 7 min, journey 1 min 10 s). Raise the limit, or split the job into two (unit and lint; integration and journey)? | Before the next service's tests |
+| 6 Dec 2026 | Founder, for 1.71: the search of every database (done in the host test) against the site needs the server (1.65), and something allowed to read every database there: each service's own role reads only its own | 1.71, at deploy |
 | 4 Dec 2026 | At deploy: the two S3 buckets (quarantine unversioned; media versioned and replicated), CORS for the console's PUT, CloudFront on `pub/` and its client (0040), a CSP that allows the storage address | 1.65 |
 
 ## Decisions made
@@ -236,7 +245,19 @@ _Updated 4 Dec 2026 at the end of session 10 (Claude Code: Media intake, review,
   permissions, real or test accounts, upload, events). The journey starts its host with
   `startAdminHost(4317, { media: true })`; a fault planted for the journey must rebuild everything.
 - **The console re-renders every second** (its clock): an effect that depends on an object made anew
-  each render restarts every second. Depend on state, and reach functions through a ref.
+  each render restarts every second. Depend on state, and reach functions through a ref. A panel reads
+  again after a change through a `revision` among its loader's `useCallback` keys (`artisans.tsx`). This
+  lint has no `react-hooks` plugin: never write its disable comments.
+- **A refusal a person can cause carries a `code`** (`ArtisanError`, `MediaError`, `VaultError`):
+  bff-admin's `problems.ts` turns it into words and its unit tests list it. A code with no words goes to
+  the log as a fault of ours, which is right only for one.
+- **A step with no screen yet** is done in the journey through the service's contract, with the admin's
+  own session (`callerOf`: the access cookie through `ACCESS_TOKENS`).
+- **A test stub gives different values to fields that could be swapped** (session 11's one missed fault).
+- **Docker Desktop may be stopped** when a session starts: start `C:\Program Files\Docker\Docker\Docker
+  Desktop.exe` and wait until `docker info` answers.
+- **`D:\Kalakar-temp\ci-watch.py <sha>`** waits for a commit's `ci` runs and prints each job's and step's
+  time (Git Credential Manager's token, never printed).
 - **DM-15's `processed_event` is insert-only** for the app role: claim with an insert, and a duplicate
   key on its own index means "already handled". An audit update names the same fields on both sides
   (null where there was nothing).
@@ -434,6 +455,23 @@ _Updated 4 Dec 2026 at the end of session 10 (Claude Code: Media intake, review,
 - **Log:** `docs/build-log/YYYY-MM-DD.md`
 -->
 
+### 2026-12-06 · Stage 1 · The artisan screens, in part (session 11)
+
+- **Done:** no task finished. The founder's answers were all blank, so no decision was recorded; with
+  the founder's go-ahead, built 1.74 without its three blocked parts: the console's Artisans section,
+  two reads and coded refusals in Artisan, 16 bff-admin operations, the journey through it. 1.71 turned
+  out to be begun already (session 9); the rest needs a server. Both checklists hold the same 102 ticks.
+- **Tests:** 901 unit (was 841), 376 integration (was 375), the journey with Artisans; `ci` run 63 green
+  on `1ccc3c3` (12 min 29 s of 15). Faults planted one at a time in a clone after a control: 39, 38
+  caught at first; the miss got a test and was caught.
+- **Decisions:** none. **Plan disagreements:** none.
+- **Requests:** none new.
+- **Problems:** Docker Desktop was stopped at the start; a script error that wrote nothing; disable
+  comments for a lint plugin this repository does not have (removed before committing).
+- **Next:** answers first: 1.74's three, `hold.rules` v1 (DM-06 §15 allows a by-hand v1), CI's time,
+  1.71's server (Open questions).
+- **Log:** `docs/build-log/2026-12-06.md` (session 11)
+
 ### 2026-12-04 · Stage 1 · Media: intake, review, consent, events and screens (session 10)
 
 - **Done:** 1.32 intake checks and sanitisation, 1.33 review and approval, 1.34 likeness consent, 1.35
@@ -595,18 +633,9 @@ _Updated 4 Dec 2026 at the end of session 10 (Claude Code: Media intake, review,
 - **Next:** tasks 0.14–0.16, 0.18, 0.19.
 - **Log:** `docs/build-log/2026-11-28.md` (session 2)
 
-### 2026-11-28 · Before stage 0 · final business documents in place
-- **Done:** at the founder's request, moved `03_Kalakar_Startup_Plan_v2.0_FINAL.pdf` and
-  `04_Kalakar_Cost_Revenue_Model_v2.0_FINAL.pdf` into `kalakar-reference/04_business/` and
-  removed the superseded July Startup Plan (full and short) and Cost & Revenue Model. Updated
-  `kalakar-reference/README.md` and the business-context pointer above.
-- **Tests:** none.
-- **Decisions:** the founder named the two v2.0 FINAL documents as final.
-- **Problems:** none. The new documents agree with the build plan; nothing in the plan or the
-  checklist changes.
-- **Next:** unchanged, the stage-0 questions, then task `0.01`.
-- **Log:** `docs/build-log/2026-11-28.md`
-
+- **2026-11-28 · Before stage 0:** the two v2.0 FINAL business documents put in
+  `kalakar-reference/04_business/`, the superseded ones removed, at the founder's request (log
+  `docs/build-log/2026-11-28.md`).
 - **2026-11-27 · Before stage 0:** reference analysed by script; the checklist made in both places, 276
   tasks (log `docs/build-log/2026-11-27.md`).
 - **2026-11-27 · Before stage 0:** build materials set up: `kalakar-reference/`, this file, the plan updated
