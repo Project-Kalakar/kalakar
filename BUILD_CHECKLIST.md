@@ -5,6 +5,8 @@ Every development task in the Seed Build Plan v2 (Part B), stage by stage.
 - Tick a task by changing `[ ]` to `[x]`.
 - A stage is finished only when its exit test passes in CI and you have seen it demonstrated.
 - *Waits for* names an answer, account or data-model revision the task needs first.
+- Everything is built locally first (decision 0052). A stage is finished when every task not waiting
+  for deploy passes CI and you have seen it working locally. Deploy tasks are done together at the end.
 - Task IDs never change. A new task takes the next free number in its stage.
 - The same list, with clickable tick boxes, is at https://claude.ai/artifact/U8rUmrDE5tV5NquhUE5qR8
 
@@ -13,13 +15,13 @@ Every development task in the Seed Build Plan v2 (Part B), stage by stage.
 | Stage | Tasks | Done |
 |---|---:|---:|
 | 0 · Skeleton | 71 | 69 |
-| 1 · Supply and showroom | 75 | 33 |
+| 1 · Supply and showroom | 76 | 33 |
 | 2 · Fulfilment spine | 51 | 0 |
 | 3 · Consumer checkout | 33 | 0 |
 | 4 · Hardening and launch | 20 | 0 |
 | 5 · Corporate desk | 20 | 0 |
 | After launch | 11 | 0 |
-| **Stages 0–5** | **270** | **102** |
+| **Stages 0–5** | **271** | **102** |
 
 _Claude updates the Done column at the end of each session._
 
@@ -143,7 +145,7 @@ The stage is finished when all of these pass.
 
 ### Privacy vault · DM-01
 
-- [ ] 1.05 · AWS KMS integration: one data key per person and retention class — *waits for: AWS account, for the real KMS test (a local stand-in until then)*
+- [ ] 1.05 · AWS KMS integration: one data key per person and retention class — *waits for: deploy (decision 0052): the real KMS test on AWS; a local stand-in until then*
 - [x] 1.06 · Tokenise and detokenise with a purpose; every detokenisation logged
 - [x] 1.07 · Consent notices and consent records
 - [x] 1.08 · Five retention classes seeded; `_pid` mint
@@ -182,6 +184,7 @@ The stage is finished when all of these pass.
 - [x] 1.29 · Reads the `artisan_self_registration` switch
 - [x] 1.30 · Publishes artisan events; consumers wired as their producers are built
 - [ ] 1.74 · Artisan screens in the admin console: field intake, approval, crafts, agreements, consents, rates, status, public profile
+- [ ] 1.76 · Offline field intake: an applicant captured with no signal, kept protected on the phone and sent once online (F-04, decisions 0043 and 0053)
 
 ### Media · DM-15
 
@@ -238,9 +241,9 @@ The stage is finished when all of these pass.
 
 ### Go live
 
-- [ ] 1.65 · Production server: Docker Compose, reverse proxy, TLS, CDN — *waits for: hosting provider*
-- [ ] 1.66 · Release pipeline: a tagged release builds images, applies migrations, restarts the seed host
-- [ ] 1.67 · Domain pointed at the buyer site — *waits for: domain*
+- [ ] 1.65 · Production server: Docker Compose, reverse proxy, TLS, CDN — *waits for: deploy (decision 0052): AWS EC2 in Mumbai (decision 0049)*
+- [ ] 1.66 · Release pipeline: a tagged release builds images, applies migrations, restarts the seed host — *waits for: deploy (decision 0052)*
+- [ ] 1.67 · Domain pointed at the buyer site — *waits for: deploy (decision 0052), and a domain*
 - [ ] 1.73 · Containers for `web-buyer` and `web-admin`
 
 ### Exit test
@@ -248,9 +251,9 @@ The stage is finished when all of these pass.
 The stage is finished when all of these pass.
 
 - [ ] 1.68 · A verified artisan is onboarded and a piece listed, with roles, audit and tokenisation working end to end
-- [ ] 1.69 · The public catalogue is live
+- [ ] 1.69 · The public catalogue is live — *waits for: deploy (decision 0052)*
 - [ ] 1.70 · A Playwright journey covers it
-- [ ] 1.71 · A search of every database finds no personal data outside vault tokens
+- [ ] 1.71 · A search of every database finds no personal data outside vault tokens — *waits for: deploy (decision 0052), for the search on the live site; it runs locally in the host test*
 - [ ] 1.72 · Demonstrated to you
 
 ---
@@ -310,7 +313,7 @@ The stage is finished when all of these pass.
 ### Notifications · DM-16
 
 - [ ] 2.33 · WhatsApp adapter — *waits for: WhatsApp Business account*
-- [ ] 2.34 · Email adapter (SES)
+- [ ] 2.34 · Email adapter (SES) — *waits for: deploy (decision 0052): the real SES; a local stand-in until then*
 - [ ] 2.35 · SMS fallback adapter — *waits for: SMS provider*
 - [ ] 2.36 · Templates and the `notification.delivery` rule — *waits for: notification.delivery v1*
 - [ ] 2.37 · Double-send protection (`dedup_key`, `send_key`)
@@ -320,7 +323,7 @@ The stage is finished when all of these pass.
 
 ### Media · DM-15
 
-- [ ] 2.51 · Erase a person's pictures on `ErasureCompleted`: every version, both regions, a purge record (DM-15 §09, decision 0040) — *waits for: SVC-15 erasure, AWS*
+- [ ] 2.51 · Erase a person's pictures on `ErasureCompleted`: every version, both regions, a purge record (DM-15 §09, decision 0040) — *waits for: SVC-15 erasure; the second region at deploy (decision 0052)*
 
 ### Engines
 
@@ -396,7 +399,7 @@ The stage is finished when all of these pass.
 
 The stage is finished when all of these pass.
 
-- [ ] 3.30 · A real paid order of a village-held piece completes, through to a paid artisan
+- [ ] 3.30 · A real paid order of a village-held piece completes, through to a paid artisan — *waits for: deploy (decision 0052): a test-mode order locally until then*
 - [ ] 3.31 · A late-payment drill runs its encoded path
 - [ ] 3.32 · A QC-fail refund runs its encoded path
 - [ ] 3.33 · Demonstrated to you
@@ -411,8 +414,8 @@ The stage is finished when all of these pass.
 
 - [ ] 4.01 · Nightly `pg_dump` per database, plus WAL archiving
 - [ ] 4.02 · Nightly `mongodump`
-- [ ] 4.03 · All backups encrypted and copied off the server
-- [ ] 4.04 · One restore tested and recorded
+- [ ] 4.03 · All backups encrypted and copied off the server — *waits for: deploy (decision 0052)*
+- [ ] 4.04 · One restore tested and recorded — *waits for: deploy (decision 0052)*
 
 ### Security
 
@@ -435,15 +438,15 @@ The stage is finished when all of these pass.
 
 ### Launch
 
-- [ ] 4.15 · Payment gateway in live mode
-- [ ] 4.16 · `artisan_self_registration` and `custom_builds` switches engaged in the admin console
+- [ ] 4.15 · Payment gateway in live mode — *waits for: deploy (decision 0052)*
+- [ ] 4.16 · `artisan_self_registration` and `custom_builds` switches engaged in the admin console — *waits for: deploy (decision 0052)*
 - [ ] 4.17 · Video live on artisan profiles and product pages — *waits for: DM-15 v1.2*
 
 ### Exit test
 
 The stage is finished when all of these pass.
 
-- [ ] 4.18 · Ten orders from strangers, with no manual database fix
+- [ ] 4.18 · Ten orders from strangers, with no manual database fix — *waits for: deploy (decision 0052)*
 - [ ] 4.19 · Videos playing on artisan profiles
 - [ ] 4.20 · Demonstrated to you
 

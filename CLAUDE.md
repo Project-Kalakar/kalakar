@@ -18,7 +18,7 @@ founder is Swayam; the build follows a written plan on a fully specified data mo
 - Business context: `kalakar-reference/04_business/`. The final business documents are the
   Startup Plan v2.0 FINAL and the Cost & Revenue Model v2.0 FINAL; Business Review v2 is what
   they are based on.
-- **Checklist, in two places with the same 281 tasks and IDs (like `0.14`):**
+- **Checklist, in two places with the same 282 tasks and IDs (like `0.14`):**
   - `BUILD_CHECKLIST.md` in the repository root. Tick by changing `[ ]` to `[x]`.
   - https://claude.ai/artifact/U8rUmrDE5tV5NquhUE5qR8, a page with clickable boxes. Its ticks are
     saved in the page's database, collection `ticks`, one document per task ID; list it with the
@@ -102,8 +102,13 @@ Before the session ends, always do both of these:
 _Updated 6 Dec 2026 at the end of session 11 (Claude Code: the artisan screens, in part), then with the
 founder's answers (decisions 0041–0051)._
 
-- **Stage:** 1 (Supply and showroom), 33 of 75 tasks: 1.01–1.04, 1.06–1.09, 1.11, 1.13–1.16, 1.18–1.35,
-  1.59, 1.75. Stage 0 is at 69 of 71: 0.10 and 0.21 wait for Atlas (R-0002). 281 tasks in all.
+- **Stage:** 1 (Supply and showroom), 33 of 76 tasks: 1.01–1.04, 1.06–1.09, 1.11, 1.13–1.16, 1.18–1.35,
+  1.59, 1.75. Stage 0 is at 69 of 71: 0.10 and 0.21 wait for Atlas (R-0002). 282 tasks in all.
+- **Local first (decision 0052):** the whole website is built and finished on this laptop before any
+  deployment. A stage is done when every task not marked "waits for: deploy" passes CI and the founder
+  has seen it working locally. No paid service in development: AWS stays behind its stand-ins until
+  deploy; outside companies (Google, Razorpay test mode, messaging, couriers) may be connected, and one
+  that would charge money is asked about first. MongoDB: Atlas free tier, connected by the founder.
 - **Built but not ticked:** 1.05 (AWS KMS code never run against a real KMS, decision 0019), 1.10
   (`OrderClosed`, stage 3), 1.17 (`ArtisanVerified` names no account, R-0015; Identity does **not** consume
   it), 1.74 (in part: field intake, signing an agreement and names on request, answered 6 Dec, not yet
@@ -153,20 +158,21 @@ founder's answers (decisions 0041–0051)._
 - **Pending data-model work:** R-0001–R-0004 and R-0006–R-0017. R-0009 is needed before stage 2 messages,
   R-0010 before marketing consent, R-0006 for video, R-0016 and R-0017 before any real artisan. DM-18's next
   revision must carry its T15 fix (0020).
-- **Next (answered 6 Dec, decisions 0041–0051):** split `ci` into two jobs (0045) first; then the rest of
-  1.74 (0042–0044) and 1.36 pieces with a `hold.rules` v1 that holds no figures (0041). Provenance (1.40)
-  follows pieces; the catalogue's crafts (1.45) are content nobody has written (DM-10 §15 item 4). The
-  buyer site (1.52, Next.js yes, 0046) starts when the founder's design arrives (0051; when each design
-  is needed: session 11 log, section 9). 1.71 on the server is decided at deploy.
+- **Next (answered 6 Dec, decisions 0041–0053):** split `ci` into two jobs (0045) first; then the rest of
+  1.74 (0042–0044) and 1.36 pieces with a `hold.rules` v1 that holds no figures (0041); the offline field
+  form (1.76) in stage 1. Provenance (1.40) follows pieces; the catalogue's crafts (1.45) are content
+  nobody has written (DM-10 §15 item 4). The buyer site (1.52, Next.js yes, 0046) starts when the
+  founder's design arrives (0051; when each design is needed: session 11 log, section 9). Everything
+  marked "waits for: deploy" (0052), 1.71's server part included, is done at the end.
 
 ## Open questions for the founder
 
 | Raised | Question | Needed by |
 |---|---|---|
-| 28 Nov 2026 | Founder: create the Atlas cluster (Free or Flex, MongoDB 8.0, region) and give the connection details for `.env`; confirm multi-document transactions work on it. **6 Dec:** soon | Stage 1, catalogue and media |
+| 28 Nov 2026 | Founder: create the Atlas cluster (Free or Flex, MongoDB 8.0, region) and give the connection details for `.env`; confirm multi-document transactions work on it. **6 Dec:** the free tier, connected by the founder during development (0052) | Stage 1, catalogue and media |
 | 28 Nov 2026 | Data-model session: an Atlas form of DM-10/15/16's user and role setup (Atlas refuses `createUser`/`createRole`); request R-0002 in `REQUESTS.md` | Stage 1, before any MongoDB schema goes on Atlas |
 | 3 Dec 2026 | Founder: the Google OAuth client (the session length is decided, 0050). **6 Dec:** soon | 1.12 |
-| 3 Dec 2026 | Founder: the AWS account, to test KMS (1.05) and Secrets Manager (decision 0023). Five KMS keys a year (one per retention class), one pepper once and a second with SVC-15, and one secret per staff member, each a small monthly fee. Also the server, EC2 in Mumbai (0049), and the S3 buckets. **6 Dec:** later | Before any real person's data or staff account; 1.65 |
+| 3 Dec 2026 | Founder: the AWS account, to test KMS (1.05) and Secrets Manager (decision 0023). Five KMS keys a year (one per retention class), one pepper once and a second with SVC-15, and one secret per staff member, each a small monthly fee. Also the server, EC2 in Mumbai (0049), and the S3 buckets. **6 Dec:** at deploy, not before (0052) | Deploy (0052); before any real person's data or staff account |
 | 3 Dec 2026 | Lawyer: the consent notices in English and Hindi, the privacy notice, and within how many days a rights request is answered (the form asks for the date until then) | Public launch of personal-data forms |
 | 4 Dec 2026 | Data-model session: explicit account reference on `ArtisanVerified` (R-0015) | 1.17 role assignment |
 | 4 Dec 2026 | Data-model session: tokens issued for an application that was not kept (R-0016), and what the event archive keeps of a public profile (R-0017) | Before any real artisan |
@@ -176,7 +182,6 @@ founder's answers (decisions 0041–0051)._
 | 4 Dec 2026 | Counsel: does decoding HEVC (HEIC photos, through libde265) on our own server need a patent licence? (decision 0038) | Before real HEIC uploads |
 | 6 Dec 2026 | Founder, for 1.71: the search of every database (done in the host test) against the site needs the server (1.65), and something allowed to read every database there: each service's own role reads only its own. **6 Dec:** decide at deploy | 1.71, at deploy |
 | 4 Dec 2026 | At deploy: the three S3 buckets (quarantine unversioned; media versioned and replicated; signed agreements, 0044), CORS for the console's PUT, CloudFront on `pub/` and its client (0040), a CSP that allows the storage address | 1.65 |
-| 6 Dec 2026 | Founder: which stage takes the offline field form (0043): stage 1, or after launch? It becomes a new task in both checklists | Before the task is added |
 | 6 Dec 2026 | Lawyer: the artisan agreement's wording, in each language DM-05 allows (0044) | Before any real agreement |
 | 6 Dec 2026 | Counsel: how long a signed agreement's scan is kept, and what an erasure does to it (0044) | Before any real agreement |
 | 6 Dec 2026 | Founder: the domain name | 1.67 |
@@ -240,6 +245,8 @@ founder's answers (decisions 0041–0051)._
 | 0049 | 6 Dec 2026 | Hosting: AWS EC2 in Mumbai | `docs/decisions/0049-hosting-aws-ec2-mumbai.md` |
 | 0050 | 6 Dec 2026 | A buyer signs in again after 30 days away, and always within 90 days | `docs/decisions/0050-buyer-session-length.md` |
 | 0051 | 6 Dec 2026 | The founder designs every frontend; Claude Code builds what screens do and applies the design | `docs/decisions/0051-the-founder-designs-the-frontends.md` |
+| 0052 | 6 Dec 2026 | The whole website is built locally first, deployment last; no paid service (AWS) in development; Atlas free tier | `docs/decisions/0052-build-everything-locally-first.md` |
+| 0053 | 6 Dec 2026 | The offline field form is task 1.76, in stage 1 | `docs/decisions/0053-offline-field-form-in-stage-1.md` |
 
 ## Lessons and gotchas
 
@@ -425,7 +432,7 @@ founder's answers (decisions 0041–0051)._
 - **`data-models` can fail on an Ubuntu mirror** while building a test image, before any suite: read the
   step that failed before reading anything into it.
 - **Python scripts here:** `export PYTHONUTF8=1` and always pass `encoding='utf-8'`.
-- **The checklist page** (version 10, 4 Dec 2026, with task 2.51): its tool is now `mcp__claude-artifacts__*`
+- **The checklist page** (version 11, 6 Dec 2026, with task 1.76 and the deploy marks of 0052): its tool is now `mcp__claude-artifacts__*`
   (`db_list`, `db_write`, `read_artifact`, `edit_version`), slug
   `dbbf7150-7483-421c-bb9c-f497cdc88487`. For a small change use `edit_version` on the live version;
   no local copy is needed. Ticks are documents in collection `ticks`, id = task ID,
@@ -480,8 +487,9 @@ founder's answers (decisions 0041–0051)._
 - **Decisions:** none during the work. Afterwards the founder answered the open questions: 0041
   `hold.rules` v1 by hand · 0042 names on request · 0043 field intake in the console · 0044 agreement
   scans · 0045 `ci` in two jobs · 0046 Next.js · 0047 watermark · 0048 real pictures before 2.51 · 0049
-  AWS EC2 Mumbai · 0050 buyer session · 0051 the founder designs the frontends (log, section 9).
-  **Plan disagreements:** none.
+  AWS EC2 Mumbai · 0050 buyer session · 0051 the founder designs the frontends (log, section 9) · 0052
+  everything locally first, deploy last · 0053 the offline form is 1.76 (log, section 10).
+  **Plan disagreements:** 0052 moves the plan's deployment (1.65–1.67, 1.69, stage 4's launch) to the end.
 - **Requests:** none new.
 - **Problems:** Docker Desktop was stopped at the start; a script error that wrote nothing; disable
   comments for a lint plugin this repository does not have (removed before committing).
