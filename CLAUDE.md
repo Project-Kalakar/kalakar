@@ -100,7 +100,8 @@ Before the session ends, always do both of these:
 ## Current state
 
 _Updated 6 Dec 2026 at the end of session 11 (Claude Code: the artisan screens, in part), then with the
-founder's answers (decisions 0041–0053)._
+founder's answers (decisions 0041–0053); on 7 Dec after session 12 (the design system synced to Claude
+Design; no task changed)._
 
 - **Stage:** 1 (Supply and showroom), 33 of 76 tasks: 1.01–1.04, 1.06–1.09, 1.11, 1.13–1.16, 1.18–1.35,
   1.59, 1.75. Stage 0 is at 69 of 71: 0.10 and 0.21 wait for Atlas (R-0002). 282 tasks in all.
@@ -150,6 +151,10 @@ founder's answers (decisions 0041–0053)._
   questions). Chromium is installed without Ubuntu's system packages (0037). `data-models` last ran at
   run 6 (`c49b507`, all 20 suites on both clocks; nothing it covers has changed since); all 20 passed
   locally on 4 Dec.
+- **Design system for Claude Design (session 12):** `@kalakar/ui`'s four controls, in the admin console's
+  placeholder look, are published to the private claude.ai artifact "Kalakar"
+  (https://claude.ai/artifact/J13b1xKDWNQp8yaqwfBsQx) by `/design-sync`; its settings and notes are in
+  `.design-sync/`. Run `/design-sync` again once the founder's design has reshaped `@kalakar/ui`.
 - **Laptop:** Docker and temporary files are on D:, Chromium under `D:\Kalakar-temp\playwright`. The
   development server is stopped, seeded at catalogue 1, with no people: run `--seed` before starting the host.
 - **Roles (decision 0021):** Swayam SUPER_ADMIN, the other founder FOUNDER, each approves the other's
@@ -459,6 +464,10 @@ founder's answers (decisions 0041–0053)._
 - **Behind the reverse proxy** set `HOST_HTTP_TRUSTED_PROXIES`, or every sign-in is logged with the proxy's address.
 - **An isolated real host:** copy `.env`'s names with fresh values into a clone, `docker compose -p <other name>`,
   and remove only that project's containers and volumes. The development volumes are never touched.
+- **`/design-sync`:** read `.design-sync/NOTES.md` first. `@kalakar/ui` has no stylesheet of its own: the sync
+  ships the admin console's compiled CSS (the `buildCmd` in `.design-sync/config.json`). A control added to
+  `@kalakar/ui` is left out until it is named in `componentSrcMap` (with `dtsPropsFor` and a preview). Publishing
+  means reading every sent file in full; React 19's 1.2 MB is sent only when it changes.
 
 ---
 
@@ -475,6 +484,22 @@ founder's answers (decisions 0041–0053)._
 - **Next:** the first thing the next session should do.
 - **Log:** `docs/build-log/YYYY-MM-DD.md`
 -->
+
+### 2026-12-07 · Stage 1 · The design system synced to Claude Design (session 12)
+
+- **Done:** no checklist task (both lists hold the same 102 ticks). At the founder's request, `/design-sync`
+  published `@kalakar/ui` (Button, Field, Select, Notice) with the admin console's compiled stylesheet to
+  the private artifact "Kalakar"; 13 written examples graded good; the founder reviewed them.
+- **Tests:** none changed. `lint`, `format:check`, `typecheck`, `manifest:check`, `boundaries`, `build`
+  all pass with the sync's files; the artifact holds the build exactly (17 of 17 files).
+- **Decisions:** none recorded (tool choices, in the log): sync now and again after the buyer site design;
+  system font, not Inter; artifact page read-only.
+- **Requests:** none.
+- **Problems:** the converter found no components (types only under `exports`): named in the config.
+  The previews would have failed lint and formatting: `.design-sync/**`, `.ds-sync/**` and `ds-bundle/**`
+  added to ESLint's ignores, one line reformatted, three files resent.
+- **Next:** unchanged: `ci` in two jobs (0045), then 1.74 and 1.36.
+- **Log:** `docs/build-log/2026-12-07.md` (session 12)
 
 ### 2026-12-06 · Stage 1 · The artisan screens, in part (session 11)
 
@@ -637,27 +662,8 @@ founder's answers (decisions 0041–0053)._
 - **Next:** founder pushes; check both workflows on GitHub; then packages 0.48–0.57.
 - **Log:** `docs/build-log/2026-11-28.md` (session 3)
 
-### 2026-11-28 · Stage 0 · questions answered, repository and tooling built
-- **Done:** checked the laptop; probed the MongoDB suites on current servers; recorded the
-  founder's answers (decisions 0001–0009); built tasks 0.01, 0.03, 0.04, 0.05, 0.06, 0.07, 0.08,
-  0.09, 0.11, 0.13: `.gitattributes`, `git init`, the pnpm workspace, strict TypeScript, ESLint and
-  Prettier, the folder-boundary rule with a self-test, placeholder folders, Node 26 / pnpm 12
-  pins, Docker Compose with PostgreSQL 19 and MinIO, `.env.example`. Eight local commits.
-- **Tests:** MongoDB probe outside the repository: DM-10 179/179, DM-15 304/304, DM-16 575/575
-  on 8.0.38 and 9.0.8 (4.4 shell schemas, 3.6 shell suites). Repository checks all pass. No
-  data-model suite run in the repository yet.
-- **Decisions:** 0001 GitHub by the founder, local commits · 0002 reference committed in full ·
-  0003 latest stable, pinned, at least a day old · 0004 MongoDB on Atlas 8.0, test containers ·
-  0005 monorepo in root · 0006 `.gitattributes` lines · 0007 DM-09 request · 0008 Chainguard
-  MinIO · 0009 TypeScript 6.0.3. **Plan disagreements** (founder's choices): Node 26 and
-  PostgreSQL 19 (plan: 22, 16); MongoDB on Atlas (plan: on our server); MinIO image source;
-  no `kalakar/` folder.
-- **Requests:** none written yet; two due at task 0.18 (DM-09 `NOINHERIT`; Atlas user/role form).
-- **Problems:** the 27 Nov CRLF finding was wrong (files are LF; grep misled); corrected here.
-  pnpm silently bypassed its release-age guard for ESLint 10.16.0; reverted to 10.15.0.
-- **Next:** tasks 0.14–0.16, 0.18, 0.19.
-- **Log:** `docs/build-log/2026-11-28.md` (session 2)
-
+- **2026-11-28 · Stage 0:** questions answered (decisions 0001–0009), repository and tooling built
+  (0.01, 0.03–0.09, 0.11, 0.13) (log `docs/build-log/2026-11-28.md`, session 2).
 - **2026-11-28 · Before stage 0:** the two v2.0 FINAL business documents put in
   `kalakar-reference/04_business/`, the superseded ones removed, at the founder's request (log
   `docs/build-log/2026-11-28.md`).

@@ -1,0 +1,20 @@
+{
+  "pkg": "@kalakar/ui",
+  "shape": "package",
+  "globalName": "KalakarUI",
+  "buildCmd": "pnpm -F \"@kalakar/ui...\" build && pnpm -F @kalakar/web-admin build && cp apps/web-admin/dist/assets/index-*.css packages/ui/dist/styles.css",
+  "cssEntry": "dist/styles.css",
+  "readmeHeader": ".design-sync/conventions.md",
+  "componentSrcMap": {
+    "Button": "src/controls.tsx",
+    "Field": "src/controls.tsx",
+    "Notice": "src/controls.tsx",
+    "Select": "src/controls.tsx"
+  },
+  "dtsPropsFor": {
+    "Button": "/** \"primary\" (the default) for the main action, \"secondary\" for the others, \"danger\" for an action that refuses, rejects or removes. */\n  variant?: \"primary\" | \"secondary\" | \"danger\";\n  /** Defaults to \"button\", not \"submit\": inside a form, set type=\"submit\". */\n  type?: \"button\" | \"submit\" | \"reset\";\n  /** Disabled buttons fade and show a wait cursor: the console disables a button while its request runs. */\n  disabled?: boolean;\n  onClick?: React.MouseEventHandler<HTMLButtonElement>;\n  /** Added after the built-in classes, for layout only (\"self-end\", \"justify-self-start\"). */\n  className?: string;\n  children?: React.ReactNode;\n  /** Every other native <button> attribute (name, value, form, aria-*) is passed to the <button>. */\n  \"aria-current\"?: \"page\" | \"step\" | \"true\" | \"false\";",
+    "Field": "/** The visible label, tied to the input. */\n  label: string;\n  /** Help text under the input, linked to it by aria-describedby. */\n  hint?: string;\n  /** Every other prop is a native <input> attribute and goes to the <input> itself, not the wrapper. Field takes no children. */\n  type?: string;\n  name?: string;\n  value?: string | number;\n  defaultValue?: string | number;\n  placeholder?: string;\n  required?: boolean;\n  disabled?: boolean;\n  pattern?: string;\n  min?: number | string;\n  max?: number | string;\n  maxLength?: number;\n  autoComplete?: string;\n  onChange?: React.ChangeEventHandler<HTMLInputElement>;\n  /** Generated when absent. */\n  id?: string;\n  /** Applied to the <input>. */\n  className?: string;",
+    "Notice": "/** The message: a sentence or two. */\n  children: React.ReactNode;\n  /** true: an error, red, announced at once (role=\"alert\"). Otherwise a calm green status message (role=\"status\"), also used for empty states. */\n  error?: boolean;",
+    "Select": "/** The visible label, tied to the select. */\n  label: string;\n  /** The <option> elements. */\n  children?: React.ReactNode;\n  /** Every other prop is a native <select> attribute and goes to the <select> itself. */\n  name?: string;\n  value?: string;\n  defaultValue?: string;\n  required?: boolean;\n  disabled?: boolean;\n  onChange?: React.ChangeEventHandler<HTMLSelectElement>;\n  /** Generated when absent. */\n  id?: string;\n  /** Applied to the <select>. */\n  className?: string;"
+  }
+}

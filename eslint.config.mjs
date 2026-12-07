@@ -16,6 +16,11 @@ export default defineConfig([
     '**/0001_dm-*',
     // Planted violations for the boundary self-test; never real code.
     'infra/tools/boundaries-fixture/**',
+    // /design-sync: its previews are inputs to the design-system build, in no tsconfig; its
+    // staged converter and its build output are scratch (gitignored).
+    '.design-sync/**',
+    '.ds-sync/**',
+    'ds-bundle/**',
     '**/node_modules/**',
     '**/dist/**',
     '**/build/**',
