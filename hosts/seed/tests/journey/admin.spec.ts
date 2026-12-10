@@ -575,9 +575,31 @@ test('synthetic staff enrol, step up, invite and approve a privileged staff role
       await expect(
         page.getByText('1 applicant captured on this phone is waiting to be sent.'),
       ).toBeVisible();
+      // Sent with no signal, it stays, to be sent again.
+      await context.setOffline(true);
+      await page.getByRole('button', { name: 'Send them now' }).click();
+      await expect(
+        page
+          .getByRole('region', { name: 'Captured with no signal' })
+          .getByText('The console could not reach the server.'),
+      ).toBeVisible();
+      await expect(
+        page.getByText('1 applicant captured on this phone is waiting to be sent.'),
+      ).toBeVisible();
+      await context.setOffline(false);
       await page.getByRole('button', { name: 'Send them now' }).click();
       await expect(page.getByText('1 sent.')).toBeVisible();
       await expect(page.getByText('waiting to be sent.')).toHaveCount(0);
+      // Nothing the API answered was kept on the phone.
+      const keptUrls = await page.evaluate(async () => {
+        const names = await caches.keys();
+        const urls = await Promise.all(
+          names.map(async (name) => (await (await caches.open(name)).keys()).map((r) => r.url)),
+        );
+        return urls.flat();
+      });
+      expect(keptUrls.length).toBeGreaterThan(0);
+      expect(keptUrls.filter((url) => new URL(url).pathname.startsWith('/api/'))).toEqual([]);
       expect((await desk.listApplicants(asAdmin, cluster.id)).length).toBe(waitingBefore + 1);
 
       // Suspended while their console is open: the next thing they do shows the sign-in page.
