@@ -526,6 +526,12 @@ importers:
 
   services/artisan:
     dependencies:
+      '@aws-sdk/client-s3':
+        specifier: 3.1183.0
+        version: 3.1183.0
+      '@aws-sdk/s3-request-presigner':
+        specifier: 3.1183.0
+        version: 3.1183.0
       '@kalakar/audit':
         specifier: workspace:*
         version: link:../../packages/audit

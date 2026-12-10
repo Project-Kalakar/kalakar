@@ -26,7 +26,7 @@ export interface PermissionSpec {
  * A change here needs a new `CATALOGUE_VERSION` and its fixture in `catalogue/`; a key that is
  * removed is retired in the mirror, never deleted.
  */
-export const CATALOGUE_VERSION = 7;
+export const CATALOGUE_VERSION = 8;
 
 export const PERMISSIONS = {
   'account.self.manage': {
@@ -65,6 +65,10 @@ export const PERMISSIONS = {
   'artisan.agreement.manage': {
     sensitivity: 'standard',
     description: 'Record and replace an agreement',
+  },
+  'artisan.agreement.scan.view': {
+    sensitivity: 'step_up',
+    description: "Open a signed agreement's scan, one at a time",
   },
   'artisan.consent.manage': {
     sensitivity: 'standard',

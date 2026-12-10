@@ -45,6 +45,8 @@ const reviewer: Caller = { ...caller, actor: toDisplayId('user', newId('user')) 
 const real: Caller = { ...caller, actor: toDisplayId('user', newId('user')) };
 /** What the access stand-in refuses everybody, and what it was last asked. */
 let denied: Permission | undefined;
+/** A cluster the access stand-in says is outside everybody's scope. */
+let outOfScope: string | undefined;
 let lastAsked: AccessRequest | undefined;
 let vaultConsent: ConsentState | null = null;
 const fixture = {
@@ -87,6 +89,9 @@ beforeAll(async () => {
     evaluate: (request) => {
       const { caller: actor, permission, dualControl } = request;
       lastAsked = request;
+      if (outOfScope !== undefined && request.scope?.cluster === outOfScope) {
+        return Promise.resolve<Decision>({ kind: 'out_of_scope', scope: 'cluster' });
+      }
       const known = [caller.actor, reviewer.actor, real.actor].includes(actor.actor);
       if (
         !known ||
@@ -1069,6 +1074,16 @@ describe('field onboarding', () => {
       await expect(desk.artisanContact(reviewer, artisan)).rejects.toMatchObject({
         decision: { kind: 'step_up_required' },
       });
+      await expect(desk.applicantContact(reviewer, waiting.applicantId)).rejects.toMatchObject({
+        decision: { kind: 'step_up_required' },
+      });
+      // Nothing was shown, so nothing is recorded as shown.
+      const recorded = async () =>
+        [
+          ...(await auditsOf('applicant', waiting.applicantId)),
+          ...(await auditsOf('artisan', artisan)),
+        ].filter(({ action }) => action === 'contact_shown');
+      expect(await recorded()).toHaveLength(2);
       vaultReads = 'withheld_erased';
       expect(await desk.artisanContact(reviewer, artisan)).toEqual({ fullName: null, phone: null });
       vaultReads = 'value';
@@ -1086,6 +1101,15 @@ describe('field onboarding', () => {
         NotPermitted,
       );
       denied = undefined;
+      // Only in the person's own cluster.
+      outOfScope = waiting.clusterId;
+      await expect(desk.applicantContact(reviewer, waiting.applicantId)).rejects.toMatchObject({
+        decision: { kind: 'out_of_scope' },
+      });
+      await expect(desk.artisanContact(reviewer, artisan)).rejects.toMatchObject({
+        decision: { kind: 'out_of_scope' },
+      });
+      outOfScope = undefined;
       await expect(desk.artisanContact(real, artisan)).rejects.toMatchObject({
         code: 'ARTISAN.UNKNOWN',
       });
@@ -1107,6 +1131,7 @@ describe('field onboarding', () => {
       ownTokens = false;
       vaultReads = 'value';
       denied = undefined;
+      outOfScope = undefined;
     }
   });
 

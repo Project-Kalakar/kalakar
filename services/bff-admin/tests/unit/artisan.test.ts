@@ -147,6 +147,28 @@ const answers: Readonly<Record<string, unknown>> = {
     fullName: Personal.of('Synthetic Applicant'),
     phone: Personal.of('+910000000001'),
   },
+  prepareAgreementScan: {
+    uploadUrl: 'http://127.0.0.1:9000/synthetic-bucket/agreements/one?signed',
+    expiresAt: instant,
+  },
+  recordAgreement: {
+    artisan,
+    agreementId: uuid,
+    version: 2,
+    templateVersion: 'synthetic.v1',
+    locale: 'hi-IN',
+    documentHash: 'cd'.repeat(32),
+    documentRef: 's3://synthetic-bucket/agreements/one',
+    signedForm: 'paper',
+    explainedVerbally: true,
+    copiesLeftWithArtisan: 2,
+    status: 'active',
+    signedAt: visited,
+  },
+  openAgreementScan: {
+    url: 'http://127.0.0.1:9000/synthetic-bucket/agreements/one?opened',
+    expiresAt: instant,
+  },
   // The name the vault has erased is shown as nothing.
   artisanContact: { fullName: null, phone: Personal.of('+910000000002') },
 };
@@ -198,6 +220,18 @@ describe('each artisan route', () => {
       [{ artisan, craft, yearsInCraft: null, makePrimary: false }],
     ],
     ['/artisans/agreements', { artisan }, 'listAgreements', [artisan]],
+    [
+      '/artisans/agreements/scan-upload',
+      { artisan, agreementId: uuid, contentType: 'application/pdf', bytes: 2048 },
+      'prepareAgreementScan',
+      [{ artisan, agreementId: uuid, contentType: 'application/pdf', bytes: 2048 }],
+    ],
+    [
+      '/artisans/agreements/scan-open',
+      { artisan, agreementId: uuid },
+      'openAgreementScan',
+      [{ artisan, agreementId: uuid }],
+    ],
     ['/artisans/consents', { artisan }, 'listConsentReferences', [artisan]],
     [
       '/artisans/consents/record',
@@ -389,6 +423,17 @@ describe('each artisan route', () => {
       workObserved: true,
     });
     expect(calls[0]?.method).toBe('captureFieldApplicant');
+    // Work not seen is sent as such, and Artisan refuses it (BAD_VISIT).
+    await ask('/artisans/applicants/capture', {
+      applicantId,
+      clusterId,
+      craft,
+      fullName: 'Synthetic Applicant',
+      phone: '9876500099',
+      visitedAt: visited.toISOString(),
+      workObserved: false,
+    });
+    expect(calls[0]?.args[0]).toMatchObject({ workObserved: false });
   });
 
   it('opens a name and phone only for the one request that asked (decision 0042)', async () => {
@@ -399,6 +444,71 @@ describe('each artisan route', () => {
     expect((await ask('/artisans/contact', { artisan })).body).toEqual({
       fullName: null,
       phone: '+910000000002',
+    });
+  });
+
+  it('records a signed agreement at its signing time, and says nothing of where it is (0044)', async () => {
+    const entry = {
+      artisan,
+      agreementId: uuid,
+      templateVersion: 'synthetic.v1',
+      locale: 'hi-IN',
+      documentHash: 'cd'.repeat(32),
+      signedForm: 'paper',
+      explainedVerbally: true,
+      copiesLeftWithArtisan: 2,
+      signedAt: visited.toISOString(),
+      scanBytes: 2048,
+      scanType: 'image/jpeg',
+    };
+    const response = await ask('/artisans/agreements/record', entry);
+    expect(calls).toEqual([{ method: 'recordAgreement', args: [{ ...entry, signedAt: visited }] }]);
+    expect(response.body).toEqual({
+      agreementId: uuid,
+      version: 2,
+      templateVersion: 'synthetic.v1',
+      locale: 'hi-IN',
+      documentHash: 'cd'.repeat(32),
+      signedForm: 'paper',
+      explainedVerbally: true,
+      copiesLeftWithArtisan: 2,
+      status: 'active',
+      signedAt: visited.toISOString(),
+    });
+    // The rendered PDF is never sent, only its hash; a scan larger than allowed is refused here.
+    expect((await ask('/artisans/agreements/record', { ...entry, scanBytes: 0 })).status).toBe(400);
+    expect(
+      (await ask('/artisans/agreements/record', { ...entry, scanType: 'image/gif' })).status,
+    ).toBe(400);
+    expect(
+      (
+        await ask('/artisans/agreements/scan-upload', {
+          artisan,
+          agreementId: uuid,
+          contentType: 'application/pdf',
+          bytes: 20 * 1024 * 1024 + 1,
+        })
+      ).status,
+    ).toBe(400);
+    expect(calls).toEqual([]);
+    expect(
+      (
+        await ask('/artisans/agreements/scan-upload', {
+          artisan,
+          agreementId: uuid,
+          contentType: 'application/pdf',
+          bytes: 10,
+        })
+      ).body,
+    ).toEqual({
+      uploadUrl: 'http://127.0.0.1:9000/synthetic-bucket/agreements/one?signed',
+      expiresAt: instant.toISOString(),
+    });
+    expect(
+      (await ask('/artisans/agreements/scan-open', { artisan, agreementId: uuid })).body,
+    ).toEqual({
+      url: 'http://127.0.0.1:9000/synthetic-bucket/agreements/one?opened',
+      expiresAt: instant.toISOString(),
     });
   });
 
@@ -524,6 +634,15 @@ describe('what SVC-02 refuses', () => {
     ['ARTISAN.UNKNOWN', 404],
     ['ARTISAN.UNKNOWN_APPLICATION', 404],
     ['ARTISAN.UNKNOWN_AGREEMENT', 404],
+    ['ARTISAN.SCANS_OFF', 503],
+    ['ARTISAN.BAD_SCAN', 422],
+    ['ARTISAN.SCAN_MISSING', 409],
+    ['ARTISAN.SCAN_DIFFERS', 409],
+    ['ARTISAN.SCAN_ELSEWHERE', 409],
+    ['ARTISAN.BAD_AGREEMENT', 422],
+    ['ARTISAN.EXPLANATION_REQUIRED', 422],
+    ['ARTISAN.STALE_AGREEMENT', 409],
+    ['ARTISAN.AGREEMENT_CONFLICT', 409],
     ['ARTISAN.SAME_PERSON', 403],
     ['ARTISAN.VISIT_REQUIRED', 409],
     ['ARTISAN.WRONG_STATE', 409],
@@ -565,6 +684,8 @@ describe('what SVC-02 refuses', () => {
     'ARTISAN.CRAFT_NOT_SAVED',
     'ARTISAN.PHONE_INDEX_CHANGED',
     'ARTISAN.RATE_CURRENCY_DIFFERS',
+    'ARTISAN.WITNESS_REQUIRED',
+    'ARTISAN.AGREEMENT_NOT_SAVED',
   ])('is not told when it is a fault of ours: %s', async (code) => {
     await expect(refusing(code)).rejects.toThrow(code);
   });

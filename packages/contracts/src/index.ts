@@ -19,9 +19,12 @@ export {
   type MediaUploadTicket,
 } from './media.js';
 export {
+  AGREEMENT_SCAN_MAX_BYTES,
+  AGREEMENT_SCAN_TYPES,
   ARTISAN_CONSENT_PURPOSES,
   ARTISAN_DESK,
   type Agreement,
+  type AgreementEntry,
   type Applicant,
   type ArtisanContract,
   type ArtisanConsentPurpose,
@@ -36,6 +39,7 @@ export {
   type PayoutRate,
   type PayoutRateTerms,
   type PersonContact,
+  type ScanType,
   type SetArtisanCraft,
   type SignedAgreement,
 } from './artisan.js';

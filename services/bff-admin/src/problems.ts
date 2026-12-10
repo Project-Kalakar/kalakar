@@ -160,6 +160,38 @@ export function domainProblem(error: unknown): BffResponse | undefined {
       return problem(404, 'Applicant not found', { code: error.code });
     case 'ARTISAN.UNKNOWN_AGREEMENT':
       return problem(404, 'That agreement is not one of this artisan’s', { code: error.code });
+    case 'ARTISAN.SCANS_OFF':
+      return problem(503, 'Signed agreements cannot be stored here yet', { code: error.code });
+    case 'ARTISAN.BAD_SCAN':
+      return problem(422, 'The scan must be a PDF, JPEG or PNG of at most 20 MB', {
+        code: error.code,
+      });
+    case 'ARTISAN.SCAN_MISSING':
+      return problem(409, 'The scan has not arrived: send it again', { code: error.code });
+    case 'ARTISAN.SCAN_DIFFERS':
+      return problem(409, 'A different scan was sent for this agreement: start the form again', {
+        code: error.code,
+      });
+    case 'ARTISAN.SCAN_ELSEWHERE':
+      return problem(409, 'This agreement’s scan is not kept where the console can open it', {
+        code: error.code,
+      });
+    case 'ARTISAN.BAD_AGREEMENT':
+      return problem(422, 'Check the agreement: its version, language, copies and signing time', {
+        code: error.code,
+      });
+    case 'ARTISAN.EXPLANATION_REQUIRED':
+      return problem(422, 'An agreement signed on paper must have been explained aloud', {
+        code: error.code,
+      });
+    case 'ARTISAN.STALE_AGREEMENT':
+      return problem(409, 'A later agreement is already recorded for this artisan', {
+        code: error.code,
+      });
+    case 'ARTISAN.AGREEMENT_CONFLICT':
+      return problem(409, 'This agreement was already recorded with other details', {
+        code: error.code,
+      });
     case 'ARTISAN.SAME_PERSON':
       return problem(403, 'The person who visited cannot decide this applicant', {
         code: error.code,

@@ -107,6 +107,15 @@ export const AUDIT_ACTIONS: readonly AuditAction[] = [
     description: "Show a member of staff an artisan's name and phone (decision 0042)",
   },
   {
+    entityType: 'agreement',
+    serviceId: SERVICE,
+    entityIdPattern: applicant.entityIdPattern,
+    action: 'scan_opened',
+    changeKind: 'command',
+    retentionClass: 'standard',
+    description: "Open a signed agreement's scan (decision 0044)",
+  },
+  {
     entityType: 'artisan_payout_rate',
     serviceId: SERVICE,
     entityIdPattern: applicant.entityIdPattern,

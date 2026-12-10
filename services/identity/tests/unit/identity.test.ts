@@ -453,6 +453,14 @@ describe('the roles (decision 0021)', () => {
     expect([...held('ADMIN')].filter((key) => outside.test(key))).toEqual([]);
   });
 
+  it('only the founders’ roles open a signed agreement’s scan (decision 0044)', () => {
+    expect(
+      ROLES.filter((role) => role.permissions.includes('artisan.agreement.scan.view')).map(
+        (role) => role.name,
+      ),
+    ).toEqual(['SUPER_ADMIN', 'FOUNDER']);
+  });
+
   it('the others hold their own account only, and every role holds that', () => {
     for (const name of ['ARTISAN', 'BUYER', 'CORPORATE_BUYER']) {
       expect([...held(name)]).toEqual(['account.self.manage']);

@@ -554,7 +554,15 @@ function ArtisanSection({ artisan, revision, may, stepUp, onChanged }: Opened) {
           onChanged={onChanged}
         />
       )}
-      {may('artisan.agreement.manage') && <AgreementsPanel artisan={artisan} revision={revision} />}
+      {may('artisan.agreement.manage') && (
+        <AgreementsPanel
+          artisan={artisan}
+          revision={revision}
+          mayOpen={may('artisan.agreement.scan.view')}
+          stepUp={stepUp}
+          onChanged={onChanged}
+        />
+      )}
       {may('payout.view') && (
         <RatesPanel
           artisan={artisan}
@@ -889,21 +897,40 @@ function ConsentsPanel({
   );
 }
 
+const LOCALES: Readonly<Record<Agreement['locale'], string>> = {
+  'hi-IN': 'Hindi',
+  'en-IN': 'English',
+  'bn-IN': 'Bengali',
+  'ta-IN': 'Tamil',
+};
+/** What a scan may be, and how large (decision 0044; Artisan checks it again). */
+const SCAN_TYPES = ['application/pdf', 'image/jpeg', 'image/png'] as const;
+const SCAN_MAX_BYTES = 20 * 1024 * 1024;
+
+/** SHA-256 of a file, in the browser: the file itself is not sent. */
+async function sha256Hex(file: File): Promise<string> {
+  const digest = await crypto.subtle.digest('SHA-256', await file.arrayBuffer());
+  return [...new Uint8Array(digest)].map((byte) => byte.toString(16).padStart(2, '0')).join('');
+}
+
 function AgreementsPanel({
   artisan,
   revision,
+  mayOpen,
+  stepUp,
+  onChanged,
 }: {
   readonly artisan: string;
   readonly revision: number;
+  readonly mayOpen: boolean;
+  readonly stepUp: () => void;
+  readonly onChanged: () => void;
 }) {
   const load = useCallback(() => call('artisanAgreements', { artisan }), [artisan, revision]);
   const agreements = usePanel(load);
   return (
     <div className="grid gap-3">
       <h3 className="text-sm font-semibold">Agreements</h3>
-      <p className="text-sm text-[#57665d]">
-        Recording a signed agreement waits for a decision on where its scan is kept.
-      </p>
       <PanelResult
         data={agreements.result}
         retry={agreements.reload}
@@ -911,19 +938,206 @@ function AgreementsPanel({
           list.length === 0 ? (
             <Notice>No agreement has been recorded.</Notice>
           ) : (
-            <ul className="grid gap-1 text-sm">
+            <ul className="grid gap-2 text-sm">
               {list.map((agreement: Agreement) => (
-                <li key={agreement.agreementId}>
-                  Version {agreement.version} · {agreement.status} · {agreement.templateVersion} ·{' '}
-                  {agreement.locale} · {agreement.signedForm} · signed{' '}
-                  {formatDateTime(agreement.signedAt)}
+                <li key={agreement.agreementId} className="grid gap-1">
+                  <span>
+                    Version {agreement.version} · {agreement.status} · {agreement.templateVersion} ·{' '}
+                    {LOCALES[agreement.locale]} · {agreement.signedForm} · signed{' '}
+                    {formatDateTime(agreement.signedAt)}
+                  </span>
+                  {mayOpen && (
+                    <OpenScan
+                      artisan={artisan}
+                      agreementId={agreement.agreementId}
+                      version={agreement.version}
+                      stepUp={stepUp}
+                    />
+                  )}
                 </li>
               ))}
             </ul>
           )
         }
       />
+      <RecordAgreement artisan={artisan} stepUp={stepUp} onChanged={onChanged} />
     </div>
+  );
+}
+
+/**
+ * A signed agreement (DM-05 §08, decision 0044). The hash is the rendered PDF's, the one that was
+ * printed and signed, made here; that PDF is not sent. The scan goes straight to Artisan's private
+ * bucket. The agreement's ID is kept until it is recorded, so sending again after a lost connection
+ * records it once.
+ */
+function RecordAgreement({
+  artisan,
+  stepUp,
+  onChanged,
+}: {
+  readonly artisan: string;
+  readonly stepUp: () => void;
+  readonly onChanged: () => void;
+}) {
+  const [agreementId, setAgreementId] = useState(uuidV7);
+  const [opened] = useState(Date.now);
+  const [done, setDone] = useState<string>();
+  const record = useForm(async (data) => {
+    const printed = data.get('printed');
+    const scan = data.get('scan');
+    if (!(printed instanceof File) || printed.size === 0 || printed.type !== 'application/pdf') {
+      throw new Error('Choose the agreement as it was printed, a PDF.');
+    }
+    if (!(scan instanceof File) || scan.size === 0) throw new Error('Choose the signed scan.');
+    const scanType = SCAN_TYPES.find((type) => type === scan.type);
+    if (scanType === undefined) throw new Error('The scan must be a PDF, JPEG or PNG.');
+    if (scan.size > SCAN_MAX_BYTES) throw new Error('The scan must be at most 20 MB.');
+    const signed = new Date(value(data, 'signedAt'));
+    const ticket = await call('prepareAgreementScan', {
+      artisan,
+      agreementId,
+      contentType: scanType,
+      bytes: scan.size,
+    });
+    const put = await fetch(ticket.uploadUrl, {
+      method: 'PUT',
+      headers: { 'content-type': scanType, 'if-none-match': '*' },
+      body: scan,
+    });
+    // 412: this agreement's scan arrived before; Artisan checks it is the same size and type.
+    if (!put.ok && put.status !== 412) throw new Error('Storage refused the scan. Try again.');
+    const agreement = await call('recordAgreement', {
+      artisan,
+      agreementId,
+      templateVersion: value(data, 'templateVersion').trim(),
+      locale: value(data, 'locale') as Agreement['locale'],
+      documentHash: await sha256Hex(printed),
+      signedForm: value(data, 'signedForm') as Agreement['signedForm'],
+      explainedVerbally: data.get('explainedVerbally') === 'yes',
+      copiesLeftWithArtisan: Number(value(data, 'copies')),
+      signedAt: Number.isNaN(signed.getTime()) ? '' : signed.toISOString(),
+      scanBytes: scan.size,
+      scanType,
+    });
+    setDone(`Agreement version ${String(agreement.version)} is recorded.`);
+    setAgreementId(uuidV7());
+    onChanged();
+  }, stepUp);
+  return (
+    <details className="grid gap-3">
+      <summary className="cursor-pointer text-sm font-semibold">Record a signed agreement</summary>
+      {done !== undefined && <Notice>{done}</Notice>}
+      {record.feedback !== undefined && <Notice error>{record.feedback}</Notice>}
+      <form
+        key={agreementId}
+        onSubmit={record.submit}
+        className="grid max-w-xl gap-3"
+        aria-label="Record a signed agreement"
+      >
+        <Field
+          name="templateVersion"
+          label="Agreement version"
+          required
+          pattern="[A-Za-z0-9_.\-]{1,80}"
+          hint="As printed on the agreement"
+        />
+        <Select name="locale" label="Language it was signed in" defaultValue="hi-IN">
+          {Object.entries(LOCALES).map(([code, name]) => (
+            <option key={code} value={code}>
+              {name}
+            </option>
+          ))}
+        </Select>
+        <Select name="signedForm" label="Signed" defaultValue="paper">
+          <option value="paper">On paper</option>
+          <option value="digital">Digitally</option>
+        </Select>
+        <label className="flex items-center gap-2 text-sm">
+          <input type="checkbox" name="explainedVerbally" value="yes" />
+          Explained aloud to the artisan
+        </label>
+        <Field
+          name="copies"
+          label="Copies left with the artisan"
+          type="number"
+          min={1}
+          max={9}
+          defaultValue={2}
+          required
+        />
+        <Field
+          name="signedAt"
+          label="Signed at"
+          type="datetime-local"
+          required
+          defaultValue={localInput(opened)}
+          max={localInput(opened + 60_000)}
+        />
+        <Field
+          name="printed"
+          label="The agreement as printed (PDF)"
+          type="file"
+          accept="application/pdf"
+          required
+          hint="Only its fingerprint is kept, to show later what was signed; the file is not sent"
+        />
+        <Field
+          name="scan"
+          label="The signed scan"
+          type="file"
+          accept={SCAN_TYPES.join(',')}
+          required
+          hint="A PDF, JPEG or PNG of at most 20 MB, kept privately"
+        />
+        <div>
+          <Button type="submit" disabled={record.busy}>
+            Record agreement
+          </Button>
+        </div>
+      </form>
+    </details>
+  );
+}
+
+/** One scan, opened by a founder after step-up; each opening is in the audit trail (0044). */
+function OpenScan({
+  artisan,
+  agreementId,
+  version,
+  stepUp,
+}: {
+  readonly artisan: string;
+  readonly agreementId: string;
+  readonly version: number;
+  readonly stepUp: () => void;
+}) {
+  const [link, setLink] = useState<string>();
+  const open = useForm(async () => {
+    setLink((await call('openAgreementScan', { artisan, agreementId })).url);
+  }, stepUp);
+  if (link !== undefined) {
+    return (
+      <a href={link} target="_blank" rel="noopener noreferrer" className="text-xs underline">
+        Scan of version {version}: open it within a minute
+      </a>
+    );
+  }
+  return (
+    <form onSubmit={open.submit} className="inline-flex flex-wrap items-center gap-2">
+      <button
+        type="submit"
+        disabled={open.busy}
+        className="text-xs font-semibold underline underline-offset-4"
+      >
+        Open scan of version {version}
+      </button>
+      {open.feedback !== undefined && (
+        <span role="alert" className="text-xs text-[#862b20]">
+          {open.feedback}
+        </span>
+      )}
+    </form>
   );
 }
 

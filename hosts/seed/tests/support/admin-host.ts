@@ -32,6 +32,7 @@ export async function startAdminHost(port = 0, { media = false } = {}) {
     try {
       await s3.send(new CreateBucketCommand({ Bucket: 'kalakar-test-quarantine' }));
       await s3.send(new CreateBucketCommand({ Bucket: 'kalakar-test-media' }));
+      await s3.send(new CreateBucketCommand({ Bucket: 'kalakar-test-agreements' }));
       await s3.send(
         new PutBucketVersioningCommand({
           Bucket: 'kalakar-test-media',
@@ -84,6 +85,12 @@ export async function startAdminHost(port = 0, { media = false } = {}) {
             MEDIA_MONGODB_URI: mediaDb.appUri('DM-15', 'kalakar_media'),
             MEDIA_QUARANTINE_BUCKET: 'kalakar-test-quarantine',
             MEDIA_BUCKET: 'kalakar-test-media',
+            // Signed agreements' scans, in a bucket of their own (decision 0044).
+            ARTISAN_AGREEMENT_BUCKET: 'kalakar-test-agreements',
+            ARTISAN_S3_REGION: 'ap-south-1',
+            ARTISAN_S3_ENDPOINT: minio.endpoint,
+            ARTISAN_S3_ACCESS_KEY_ID: minio.accessKeyId,
+            ARTISAN_S3_SECRET_ACCESS_KEY: minio.secretAccessKey,
           }),
     },
   };

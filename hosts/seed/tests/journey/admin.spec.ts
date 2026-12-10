@@ -1,5 +1,6 @@
 /// <reference lib="dom" />
 
+import { createHash } from 'node:crypto';
 import {
   expect,
   test,
@@ -437,6 +438,51 @@ test('synthetic staff enrol, step up, invite and approve a privileged staff role
       const decrease = page.getByRole('row').filter({ hasText: 'Decrease' });
       await expect(decrease.getByText('RATE.SYNTHETIC')).toBeVisible();
       await expect(decrease.getByText(/^user_/)).toBeVisible();
+
+      // A signed agreement: the printed PDF's fingerprint, and its scan in Artisan's own bucket
+      // (decision 0044). The other founder opens the scan, after step-up.
+      const printed = Buffer.from('%PDF-1.4\n% Synthetic agreement for the journey\n%%EOF\n');
+      const signedScan = greyPng(40, 60);
+      await page.getByText('Record a signed agreement').click();
+      const agreementForm = page.getByRole('form', { name: 'Record a signed agreement' });
+      await agreementForm.getByLabel('Agreement version').fill('synthetic.v1');
+      await agreementForm.getByLabel('Explained aloud to the artisan').check();
+      await agreementForm.getByLabel('The agreement as printed (PDF)').setInputFiles({
+        name: 'agreement.pdf',
+        mimeType: 'application/pdf',
+        buffer: printed,
+      });
+      await agreementForm.getByLabel('The signed scan').setInputFiles({
+        name: 'signed.png',
+        mimeType: 'image/png',
+        buffer: signedScan,
+      });
+      await agreementForm.getByRole('button', { name: 'Record agreement' }).click();
+      await expect(page.getByText('Agreement version 1 is recorded.')).toBeVisible();
+      await expect(page.getByText(/^Version 1 · active · synthetic\.v1/)).toBeVisible();
+      const agreementsRead = await page.request.post(ADMIN_PREFIX + '/artisans/agreements', {
+        headers: adminHeaders,
+        data: { artisan },
+      });
+      const recorded = adminOperations.artisanAgreements.output.parse(await agreementsRead.json());
+      expect(recorded.map(({ documentHash }) => documentHash)).toEqual([
+        createHash('sha256').update(printed).digest('hex'),
+      ]);
+      expect(JSON.stringify(recorded)).not.toContain('s3://');
+      await invited.getByRole('button', { name: 'Overview' }).click();
+      await invited.getByRole('button', { name: 'Artisans', exact: true }).click();
+      await invited.getByRole('button', { name: `Open ${artisan}` }).click();
+      await invited.getByRole('button', { name: 'Open scan of version 1' }).click();
+      if (await verifyIfAsked(invited, invitedCode)) {
+        await invited.getByRole('button', { name: 'Open scan of version 1' }).click();
+      }
+      const scanLink = invited.getByRole('link', {
+        name: /^Scan of version 1: open it within a minute$/,
+      });
+      await expect(scanLink).toBeVisible();
+      const opened = await fetch((await scanLink.getAttribute('href')) ?? '');
+      expect(opened.status).toBe(200);
+      expect(Buffer.from(await opened.arrayBuffer()).equals(signedScan)).toBe(true);
 
       await page.getByText('Change status').click();
       await page.getByLabel('New status').selectOption('paused');

@@ -80,6 +80,35 @@ export interface ArtisanContract {
   readonly applicantContact: (caller: Caller, applicantId: string) => Promise<PersonContact>;
   /** One verified artisan's name and phone, the same way (0042). */
   readonly artisanContact: (caller: Caller, artisan: string) => Promise<PersonContact>;
+  /** A link the console's browser sends one agreement's scan to, in Artisan's own bucket (0044). */
+  readonly prepareAgreementScan: (
+    caller: Caller,
+    input: {
+      readonly artisan: string;
+      readonly agreementId: string;
+      readonly contentType: ScanType;
+      readonly bytes: number;
+    },
+  ) => Promise<{ readonly uploadUrl: string; readonly expiresAt: Date }>;
+  /** Records the agreement once its scan is there; Artisan says where the scan is, not the caller. */
+  readonly recordAgreement: (caller: Caller, input: AgreementEntry) => Promise<Agreement>;
+  /** A brief link to one scan, for the founders only, after step-up; each opening audited (0044). */
+  readonly openAgreementScan: (
+    caller: Caller,
+    input: { readonly artisan: string; readonly agreementId: string },
+  ) => Promise<{ readonly url: string; readonly expiresAt: Date }>;
+}
+
+/** What a signed agreement's scan may be (decision 0044). */
+export const AGREEMENT_SCAN_TYPES = ['application/pdf', 'image/jpeg', 'image/png'] as const;
+export type ScanType = (typeof AGREEMENT_SCAN_TYPES)[number];
+/** The largest scan Artisan takes (decision 0054). */
+export const AGREEMENT_SCAN_MAX_BYTES = 20 * 1024 * 1024;
+
+/** An agreement as the console records it: the scan it sent, never where it is kept. */
+export interface AgreementEntry extends Omit<SignedAgreement, 'documentRef'> {
+  readonly scanBytes: number;
+  readonly scanType: ScanType;
 }
 
 /** Read from the vault for one request and kept nowhere. Null where the vault has erased it. */
@@ -259,6 +288,39 @@ export const fieldApplicantEntry = z.strictObject({
 export const clusterLookup = z.strictObject({ clusterId: uuidV7 });
 export const artisanLookup = z.strictObject({ artisan: artisanRefWire });
 export const applicantLookup = z.strictObject({ applicantId: uuidV7 });
+const locale = z.enum(['hi-IN', 'en-IN', 'bn-IN', 'ta-IN']);
+const scanType = z.enum(AGREEMENT_SCAN_TYPES);
+const scanBytes = z.int().min(1).max(AGREEMENT_SCAN_MAX_BYTES);
+export const agreementScanRequest = z.strictObject({
+  artisan: artisanRefWire,
+  agreementId: uuidV7,
+  contentType: scanType,
+  bytes: scanBytes,
+});
+export const agreementScanTicket = z.object({
+  uploadUrl: z.url({ protocol: /^https?$/ }),
+  expiresAt: instant,
+});
+/** A signed agreement as the console records it (DM-05 §08, decision 0044). */
+export const agreementEntry = z.strictObject({
+  artisan: artisanRefWire,
+  agreementId: uuidV7,
+  templateVersion: z.string().regex(/^[A-Za-z0-9_.-]{1,80}$/),
+  locale,
+  /** SHA-256 of the rendered PDF that was signed, made in the browser: the PDF is not sent. */
+  documentHash: z.string().regex(/^[0-9a-f]{64}$/),
+  signedForm: z.enum(['paper', 'digital']),
+  explainedVerbally: z.boolean(),
+  copiesLeftWithArtisan: z.int().min(1).max(9),
+  signedAt: instant,
+  scanBytes,
+  scanType,
+});
+export const agreementScanLookup = z.strictObject({ artisan: artisanRefWire, agreementId: uuidV7 });
+export const agreementScanLink = z.object({
+  url: z.url({ protocol: /^https?$/ }),
+  expiresAt: instant,
+});
 export const personContactWire = z.object({
   fullName: z.string().nullable(),
   phone: z.string().nullable(),
@@ -301,7 +363,7 @@ export const agreementWire = z.object({
   agreementId: uuidV7,
   version: z.int(),
   templateVersion: z.string(),
-  locale: z.enum(['hi-IN', 'en-IN', 'bn-IN', 'ta-IN']),
+  locale,
   documentHash: z.string().regex(/^[0-9a-f]{64}$/),
   signedForm: z.enum(['paper', 'digital']),
   explainedVerbally: z.boolean(),

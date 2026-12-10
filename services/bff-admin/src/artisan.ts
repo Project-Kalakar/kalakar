@@ -146,6 +146,23 @@ export function artisanRoutes(contracts: ContractResolver): Route[] {
     operation('artisanAgreements', async ({ artisan }, _request, caller) => ({
       body: (await desk().listAgreements(staffCaller(caller), artisan)).map(agreementOut),
     })),
+    // A signed agreement: its scan goes straight to Artisan's own bucket (decision 0044).
+    operation('prepareAgreementScan', async (input, _request, caller) => {
+      const ticket = await desk().prepareAgreementScan(staffCaller(caller), input);
+      return { body: { uploadUrl: ticket.uploadUrl, expiresAt: iso(ticket.expiresAt) } };
+    }),
+    operation('recordAgreement', async (input, _request, caller) => ({
+      body: agreementOut(
+        await desk().recordAgreement(staffCaller(caller), {
+          ...input,
+          signedAt: new Date(input.signedAt),
+        }),
+      ),
+    })),
+    operation('openAgreementScan', async (input, _request, caller) => {
+      const link = await desk().openAgreementScan(staffCaller(caller), input);
+      return { body: { url: link.url, expiresAt: iso(link.expiresAt) } };
+    }),
     operation('artisanConsents', async ({ artisan }, _request, caller) => ({
       body: (await desk().listConsentReferences(staffCaller(caller), artisan)).map((consent) => ({
         purpose: consent.purpose,

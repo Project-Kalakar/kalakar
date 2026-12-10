@@ -1,5 +1,10 @@
 import { z } from 'zod';
 import {
+  agreementEntry,
+  agreementScanLink,
+  agreementScanLookup,
+  agreementScanRequest,
+  agreementScanTicket,
   agreementWire,
   applicantApproval,
   applicantLookup,
@@ -330,6 +335,20 @@ export const adminOperations = {
     '/artisans/agreements',
     artisanLookup,
     z.array(agreementWire),
+  ),
+  // A signed agreement and its scan, in Artisan's own bucket (decision 0044).
+  prepareAgreementScan: operation(
+    'POST',
+    '/artisans/agreements/scan-upload',
+    agreementScanRequest,
+    agreementScanTicket,
+  ),
+  recordAgreement: operation('POST', '/artisans/agreements/record', agreementEntry, agreementWire),
+  openAgreementScan: operation(
+    'POST',
+    '/artisans/agreements/scan-open',
+    agreementScanLookup,
+    agreementScanLink,
   ),
   artisanConsents: operation(
     'POST',

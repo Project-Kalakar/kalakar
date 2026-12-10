@@ -4,6 +4,7 @@ import {
   PRIVACY_DESK,
   STAFF,
   VAULT,
+  environment,
   type KalakarModule,
 } from '@kalakar/contracts';
 import { createPool, databaseSettings } from '@kalakar/db';
@@ -20,8 +21,10 @@ import { fieldOnboarding } from './application/onboarding.js';
 import { payoutRates } from './application/payout-rates.js';
 import { artisanProfile } from './application/profile.js';
 import { artisanRoster } from './application/roster.js';
+import { agreementScans } from './application/scans.js';
 import { AUDIT_ACTIONS } from './events/audit-actions.js';
 import { artisanErasure, consentProjection } from './events/privacy.js';
+import { scanStoreFromEnv } from './infrastructure/scans.js';
 import { seedClusters } from './infrastructure/seed.js';
 
 /** SVC-02, Artisan (DM-05). */
@@ -29,16 +32,28 @@ export const ARTISAN: KalakarModule = {
   folder: 'services/artisan',
   auditActions: AUDIT_ACTIONS,
   seed: ({ env }) => seedClusters(env, DATABASE),
-  start({ env, contracts, provide }) {
+  async start({ env, contracts, provide }) {
     const pool = createPool(databaseSettings(env, DATABASE));
     const access = () => contracts.resolve(ACCESS);
     const deps = { pool, access, vault: vaultClient(SERVICE, () => contracts.resolve(VAULT)) };
+    // Signed agreements' scans, in Artisan's own bucket (decision 0044); off when none is set.
+    const scans = scanStoreFromEnv(env, environment(env) === 'production');
+    if (scans !== null) {
+      try {
+        await scans.check();
+      } catch (error) {
+        scans.close();
+        await pool.end();
+        throw error;
+      }
+    }
     provide(ARTISAN_DESK, {
       ...fieldOnboarding(deps),
       ...artisanRoster(deps),
       ...contactReads(deps),
       ...artisanCrafts(deps),
       ...agreements(deps),
+      ...agreementScans({ ...deps, scans }),
       ...consents(deps, () => contracts.resolve(PRIVACY_DESK)),
       ...payoutRates(deps, () => contracts.resolve(STAFF)),
       ...artisanProfile(deps, () => contracts.resolve(VAULT)),
@@ -53,7 +68,7 @@ export const ARTISAN: KalakarModule = {
         return listClusters(pool);
       },
     });
-    return Promise.resolve({
+    return {
       outboxes: [postgresSource({ service: 'artisan', pool, form: FORM })],
       consumers: [consentProjection(pool), artisanErasure(pool)],
       health: [
@@ -63,8 +78,14 @@ export const ARTISAN: KalakarModule = {
             await pool.query('SELECT 1 FROM app.cluster LIMIT 1');
           },
         },
+        scans === null
+          ? { name: 'artisan-agreements', off: true, check: () => Promise.resolve() }
+          : { name: 'artisan-agreements', check: scans.check },
       ],
-      stop: () => pool.end(),
-    });
+      async stop() {
+        scans?.close();
+        await pool.end();
+      },
+    };
   },
 };

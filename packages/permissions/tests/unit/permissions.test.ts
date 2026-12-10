@@ -72,7 +72,7 @@ describe('the catalogue', () => {
   it.each<[string, string]>([
     [
       'artisan',
-      'view create verify reject status.edit bank_details.view payout_rate.edit payout_rate.decrease agreement.manage consent.manage availability.confirm_on_behalf',
+      'view create verify reject status.edit bank_details.view payout_rate.edit payout_rate.decrease agreement.manage agreement.scan.view consent.manage availability.confirm_on_behalf',
     ],
     ['piece', 'view create edit price.set list unlist retire sibling.manage'],
     [
