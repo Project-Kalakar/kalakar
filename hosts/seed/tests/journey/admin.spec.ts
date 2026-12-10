@@ -308,7 +308,8 @@ test('synthetic staff enrol, step up, invite and approve a privileged staff role
       const captureForm = page.getByRole('form', { name: 'Capture an applicant' });
       await captureForm.getByLabel('Full name').fill(MAKER_NAME);
       await captureForm.getByLabel('Phone').fill(MAKER_PHONE);
-      await captureForm.getByLabel('Craft').fill(toDisplayId('craft', newId('craft')));
+      const makerCraft = toDisplayId('craft', newId('craft'));
+      await captureForm.getByLabel('Craft').fill(makerCraft);
       await captureForm.getByLabel('I saw their work being made at this visit').check();
       // The first answer is lost on the way back, after Artisan has kept the applicant: sending the
       // form again must find that one, not make a second.
@@ -496,6 +497,49 @@ test('synthetic staff enrol, step up, invite and approve a privileged staff role
       const opened = await fetch((await scanLink.getAttribute('href')) ?? '');
       expect(opened.status).toBe(200);
       expect(Buffer.from(await opened.arrayBuffer()).equals(signedScan)).toBe(true);
+
+      // Pieces (1.36): the hold rules by two founders (0041, 0056), then a piece held at the hub.
+      await page.getByRole('button', { name: 'Pieces', exact: true }).click();
+      await expect(page.getByText(/^No hold rules are in force/)).toBeVisible();
+      await page.getByLabel('Why version 1 now').fill('Synthetic hold rules for the journey');
+      await page.getByRole('button', { name: 'Ask another founder to approve version 1' }).click();
+      if (await verifyIfAsked(page, code)) {
+        await page
+          .getByRole('button', { name: 'Ask another founder to approve version 1' })
+          .click();
+      }
+      await expect(page.getByRole('button', { name: 'Put hold rules in force' })).toBeVisible();
+      await invited.getByRole('button', { name: 'Approvals', exact: true }).click();
+      await invited.getByRole('button', { name: 'Approve', exact: true }).click();
+      if (await verifyIfAsked(invited, invitedCode)) {
+        await invited.getByRole('button', { name: 'Approve', exact: true }).click();
+      }
+      await expect(invited.getByText('No requests awaiting your decision.')).toBeVisible();
+      await page.getByRole('button', { name: 'Put hold rules in force' }).click();
+      if (await verifyIfAsked(page, code)) {
+        await page.getByRole('button', { name: 'Put hold rules in force' }).click();
+      }
+      await expect(page.getByText(/^Version 1 in force since /)).toBeVisible();
+      const pieceForm = page.getByRole('form', { name: 'Create a piece' });
+      await pieceForm.getByLabel('Artisan').fill(artisan);
+      await pieceForm.getByLabel('Craft').fill(makerCraft);
+      await pieceForm.getByLabel('Where it is kept').selectOption('hub_held');
+      await pieceForm.getByLabel('Proven seller').check();
+      await pieceForm.getByLabel('Fragile').check();
+      await pieceForm.getByLabel('Weight (g)').fill('850');
+      await pieceForm.getByRole('button', { name: 'Create piece' }).click();
+      const pieceMade = page.getByText(/^piece_\S+ is created, in draft, with its maker\.$/);
+      await expect(pieceMade).toBeVisible();
+      const pieceRef = (await pieceMade.innerText()).split(' ')[0] ?? '';
+      const pieceRow = page
+        .getByRole('table', { name: `Pieces of ${artisan}` })
+        .getByRole('row')
+        .filter({ hasText: pieceRef });
+      await expect(pieceRow.getByRole('cell', { name: 'draft', exact: true })).toBeVisible();
+      await expect(pieceRow.getByRole('cell', { name: 'with artisan', exact: true })).toBeVisible();
+      await expect(pieceRow.getByText('hub held · fragile (hold rules v1)')).toBeVisible();
+      await page.getByRole('button', { name: 'Artisans', exact: true }).click();
+      await page.getByRole('button', { name: `Open ${artisan}` }).click();
 
       await page.getByText('Change status').click();
       await page.getByLabel('New status').selectOption('paused');

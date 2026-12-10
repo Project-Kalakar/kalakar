@@ -297,6 +297,9 @@ importers:
       '@kalakar/svc-media':
         specifier: workspace:*
         version: link:../../services/media
+      '@kalakar/svc-piece':
+        specifier: workspace:*
+        version: link:../../services/piece
       '@kalakar/svc-privacy-vault':
         specifier: workspace:*
         version: link:../../services/privacy-vault
@@ -729,6 +732,40 @@ importers:
       sharp:
         specifier: 0.35.6
         version: 0.35.6(@types/node@26.6.11)
+    devDependencies:
+      '@kalakar/testing':
+        specifier: workspace:*
+        version: link:../../packages/testing
+
+  services/piece:
+    dependencies:
+      '@kalakar/audit':
+        specifier: workspace:*
+        version: link:../../packages/audit
+      '@kalakar/contracts':
+        specifier: workspace:*
+        version: link:../../packages/contracts
+      '@kalakar/db':
+        specifier: workspace:*
+        version: link:../../packages/db
+      '@kalakar/events':
+        specifier: workspace:*
+        version: link:../../packages/events
+      '@kalakar/ids':
+        specifier: workspace:*
+        version: link:../../packages/ids
+      '@kalakar/money':
+        specifier: workspace:*
+        version: link:../../packages/money
+      '@kalakar/outbox':
+        specifier: workspace:*
+        version: link:../../packages/outbox
+      '@kalakar/permissions':
+        specifier: workspace:*
+        version: link:../../packages/permissions
+      '@kalakar/rules':
+        specifier: workspace:*
+        version: link:../../packages/rules
     devDependencies:
       '@kalakar/testing':
         specifier: workspace:*

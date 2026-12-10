@@ -93,6 +93,14 @@
           "$ref": "#/components/messages/ReliabilityRecomputed_v1"
         }
       }
+    },
+    "kalakar.supply.piece.v1": {
+      "address": "kalakar.supply.piece.v1",
+      "messages": {
+        "PieceCreated_v1": {
+          "$ref": "#/components/messages/PieceCreated_v1"
+        }
+      }
     }
   },
   "operations": {
@@ -324,6 +332,17 @@
       "messages": [
         {
           "$ref": "#/channels/kalakar.platform.media.v1/messages/AssetWithdrawn_v1"
+        }
+      ]
+    },
+    "publishPieceCreated_v1": {
+      "action": "send",
+      "channel": {
+        "$ref": "#/channels/kalakar.supply.piece.v1"
+      },
+      "messages": [
+        {
+          "$ref": "#/channels/kalakar.supply.piece.v1/messages/PieceCreated_v1"
         }
       ]
     }
@@ -3828,6 +3847,194 @@
                   "subject_kind",
                   "subject_id",
                   "reason_code"
+                ]
+              }
+            },
+            "required": [
+              "event_id",
+              "event_type",
+              "event_version",
+              "aggregate_type",
+              "aggregate_id",
+              "occurred_at",
+              "recorded_at",
+              "client_occurred_at",
+              "observation_confidence",
+              "correlation_id",
+              "causation_id",
+              "actor",
+              "on_behalf_of",
+              "is_synthetic",
+              "schema_version",
+              "payload"
+            ],
+            "additionalProperties": false
+          }
+        }
+      },
+      "PieceCreated_v1": {
+        "name": "PieceCreated_v1",
+        "contentType": "application/json",
+        "correlationId": {
+          "location": "$message.payload#/correlation_id"
+        },
+        "payload": {
+          "schemaFormat": "application/schema+json;version=draft2020-12",
+          "schema": {
+            "$schema": "https://json-schema.org/draft/2020-12/schema",
+            "type": "object",
+            "properties": {
+              "event_id": {
+                "type": "string"
+              },
+              "event_type": {
+                "const": "PieceCreated"
+              },
+              "event_version": {
+                "const": 1
+              },
+              "aggregate_type": {
+                "const": "piece"
+              },
+              "aggregate_id": {
+                "type": "string",
+                "pattern": "^[a-z]+_[0-7][0-9A-HJKMNP-TV-Z]{25}$"
+              },
+              "occurred_at": {
+                "type": "string",
+                "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}\\.[0-9]{6}Z$"
+              },
+              "recorded_at": {
+                "type": "string",
+                "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}\\.[0-9]{6}Z$"
+              },
+              "client_occurred_at": {
+                "anyOf": [
+                  {
+                    "type": "string",
+                    "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}\\.[0-9]{6}Z$"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "observation_confidence": {
+                "type": "string",
+                "enum": [
+                  "reported",
+                  "confirmed"
+                ]
+              },
+              "correlation_id": {
+                "type": "string",
+                "pattern": "^req_[0-9A-HJKMNP-TV-Z]+$"
+              },
+              "causation_id": {
+                "anyOf": [
+                  {
+                    "type": "string",
+                    "pattern": "^evt_[0-9A-HJKMNP-TV-Z]+$"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "actor": {
+                "type": "string",
+                "pattern": "^(user_[0-7][0-9A-HJKMNP-TV-Z]{25}|system:[a-z_]+\\.[a-z_]+)$"
+              },
+              "on_behalf_of": {
+                "anyOf": [
+                  {
+                    "type": "string",
+                    "pattern": "^[a-z]+_[0-7][0-9A-HJKMNP-TV-Z]{25}$"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "is_synthetic": {
+                "type": "boolean"
+              },
+              "schema_version": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 9007199254740991
+              },
+              "payload": {
+                "$schema": "https://json-schema.org/draft/2020-12/schema",
+                "type": "object",
+                "properties": {
+                  "piece_ref": {
+                    "type": "string",
+                    "pattern": "^piece_[0-7][0-9A-HJKMNP-TV-Z]{25}$"
+                  },
+                  "artisan_ref": {
+                    "type": "string",
+                    "pattern": "^artisan_[0-7][0-9A-HJKMNP-TV-Z]{25}$"
+                  },
+                  "craft_ref": {
+                    "type": "string",
+                    "pattern": "^craft_[0-7][0-9A-HJKMNP-TV-Z]{25}$"
+                  },
+                  "cluster_ref": {
+                    "type": "string"
+                  },
+                  "stock_posture": {
+                    "type": "string",
+                    "enum": [
+                      "hub_held",
+                      "village_held",
+                      "made_to_order"
+                    ]
+                  },
+                  "location": {
+                    "type": "string",
+                    "enum": [
+                      "with_artisan",
+                      "at_hub"
+                    ]
+                  },
+                  "hold_rule": {
+                    "anyOf": [
+                      {
+                        "type": "string",
+                        "enum": [
+                          "corporate_stock",
+                          "high_value",
+                          "fragile",
+                          "proven_seller"
+                        ]
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "hold_rule_version": {
+                    "anyOf": [
+                      {
+                        "type": "string",
+                        "pattern": "^hold\\.rules@[1-9][0-9]*$"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  }
+                },
+                "required": [
+                  "piece_ref",
+                  "artisan_ref",
+                  "craft_ref",
+                  "cluster_ref",
+                  "stock_posture",
+                  "location",
+                  "hold_rule",
+                  "hold_rule_version"
                 ]
               }
             },

@@ -1,0 +1,40 @@
+import { ACCESS, ARTISAN_DESK, PIECE_DESK, STAFF, type KalakarModule } from '@kalakar/contracts';
+import { createPool, databaseSettings } from '@kalakar/db';
+import { postgresSource } from '@kalakar/outbox';
+import { DATABASE, FORM } from './application/deps.js';
+import { holdRules } from './application/hold-rules.js';
+import { pieces } from './application/pieces.js';
+import { AUDIT_ACTIONS } from './events/audit-actions.js';
+
+/** SVC-03, Piece (DM-06). */
+export const PIECE: KalakarModule = {
+  folder: 'services/piece',
+  auditActions: AUDIT_ACTIONS,
+  start({ env, contracts, provide }) {
+    const pool = createPool(databaseSettings(env, DATABASE));
+    // The owner writes one thing only: a rule version two founders approved (decision 0056).
+    const owner = createPool({ ...databaseSettings(env, DATABASE, 'migrator'), max: 1 });
+    const deps = {
+      pool,
+      owner,
+      access: () => contracts.resolve(ACCESS),
+      artisans: () => contracts.resolve(ARTISAN_DESK),
+      staff: () => contracts.resolve(STAFF),
+    };
+    provide(PIECE_DESK, { ...holdRules(deps), ...pieces(deps) });
+    return Promise.resolve({
+      outboxes: [postgresSource({ service: 'piece', pool, form: FORM })],
+      health: [
+        {
+          name: 'piece',
+          check: async () => {
+            await pool.query('SELECT 1 FROM app.piece_state LIMIT 1');
+          },
+        },
+      ],
+      async stop() {
+        await Promise.all([pool.end(), owner.end()]);
+      },
+    });
+  },
+};

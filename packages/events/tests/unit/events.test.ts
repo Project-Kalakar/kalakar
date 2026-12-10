@@ -303,6 +303,7 @@ describe('event definitions', () => {
       'AssetApproved',
       'AssetRejected',
       'AssetWithdrawn',
+      'PieceCreated',
     ]);
     for (const { topic, eventType } of ALL_EVENTS.all()) {
       expect(keyPrefixes(topic, eventType)).toBeDefined();

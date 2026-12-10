@@ -17,6 +17,7 @@ import { ArtisansScreen } from './artisans.js';
 import { AuditScreen } from './audit.js';
 import { FieldOffline, storedKit } from './field.js';
 import { MediaScreen } from './media.js';
+import { PiecesScreen } from './pieces.js';
 import { RightsScreen } from './rights.js';
 
 export function App({ invitation }: { readonly invitation: Invitation | null }) {
@@ -205,6 +206,12 @@ function Console({
       label: 'Artisans',
       allowed: session.permissions.includes('artisan.view'),
       content: <ArtisansScreen session={session} stepUp={stepUp} />,
+    },
+    {
+      key: 'pieces',
+      label: 'Pieces',
+      allowed: session.permissions.includes('piece.view'),
+      content: <PiecesScreen session={session} stepUp={stepUp} />,
     },
     {
       key: 'media',

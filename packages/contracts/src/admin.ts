@@ -34,6 +34,15 @@ import {
   personContactWire,
 } from './artisan.js';
 import {
+  holdRulesActivation,
+  holdRulesRequest,
+  holdRulesWire,
+  newPieceWire,
+  pieceLookup,
+  pieceWire,
+  piecesOfArtisan,
+} from './piece.js';
+import {
   mediaAssetLookup,
   mediaAssetView,
   mediaIntakeApproval,
@@ -347,6 +356,23 @@ export const adminOperations = {
     artisanLookup,
     z.array(agreementWire),
   ),
+  // Pieces (1.36) and the hold.rules version they are held under (decisions 0041, 0056).
+  holdRules: operation('POST', '/pieces/hold-rules', empty, holdRulesWire),
+  requestHoldRules: operation(
+    'POST',
+    '/pieces/hold-rules/request',
+    holdRulesRequest,
+    approvalTicket,
+  ),
+  activateHoldRules: operation(
+    'POST',
+    '/pieces/hold-rules/activate',
+    holdRulesActivation,
+    holdRulesWire,
+  ),
+  createPiece: operation('POST', '/pieces/create', newPieceWire, pieceWire),
+  pieces: operation('POST', '/pieces/list', piecesOfArtisan, z.array(pieceWire)),
+  piece: operation('POST', '/pieces/view', pieceLookup, pieceWire),
   // A signed agreement and its scan, in Artisan's own bucket (decision 0044).
   prepareAgreementScan: operation(
     'POST',

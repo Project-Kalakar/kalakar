@@ -289,6 +289,38 @@ export function domainProblem(error: unknown): BffResponse | undefined {
       return problem(409, 'This rate was already recorded with other terms', {
         code: error.code,
       });
+    case 'PIECE.UNKNOWN':
+      return problem(404, 'Piece not found', { code: error.code });
+    case 'PIECE.BAD_PIECE':
+      return problem(422, 'Check the piece: its measurements are whole millimetres and grams', {
+        code: error.code,
+      });
+    case 'PIECE.CONFLICT':
+      return problem(409, 'This piece was already created with other details', {
+        code: error.code,
+      });
+    case 'PIECE.ARTISAN_NOT_ACTIVE':
+      return problem(409, 'The artisan is not active', { code: error.code });
+    case 'PIECE.CRAFT_NOT_PRACTISED':
+      return problem(409, 'The artisan does not practise this craft', { code: error.code });
+    case 'PIECE.HOLD_RULES_NOT_IN_FORCE':
+      return problem(409, 'No hold rules are in force yet: two founders put version 1 in force', {
+        code: error.code,
+      });
+    case 'PIECE.HOLD_RULE_REQUIRED':
+      return problem(422, 'A piece held at the hub needs the hold rule that applies', {
+        code: error.code,
+      });
+    case 'PIECE.HOLD_RULE_WITHOUT_HOLD':
+      return problem(422, 'A piece kept in the village has no hold rule', { code: error.code });
+    case 'PIECE.HOLD_RULES_EXIST':
+      return problem(409, 'This version of the hold rules is already in force', {
+        code: error.code,
+      });
+    case 'PIECE.HOLD_RULES_APPROVAL_REQUIRED':
+      return problem(403, 'The hold rules need another founder’s approval first', {
+        code: error.code,
+      });
     case 'INVITE.BAD_EMAIL':
       return problem(422, 'Check the staff email address', { code: error.code });
     case 'INVITE.ALREADY_A_USER':

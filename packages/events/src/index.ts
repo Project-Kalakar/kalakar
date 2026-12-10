@@ -53,3 +53,4 @@ export {
   ReliabilityRecomputed,
 } from './artisan.js';
 export { AssetApproved, AssetRejected, AssetWithdrawn, MEDIA_TOPIC } from './media.js';
+export { PIECE_TOPIC, PieceCreated } from './piece.js';

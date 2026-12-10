@@ -95,3 +95,14 @@ export {
 } from './registry.js';
 export { ACCESS } from './access.js';
 export { PRIVACY_DESK, VAULT } from './vault.js';
+export {
+  HOLD_RULES,
+  PIECE_DESK,
+  type HoldRule,
+  type HoldRulesView,
+  type NewPiece,
+  type PieceContract,
+  type PieceLocation,
+  type PieceState,
+  type PieceView,
+} from './piece.js';

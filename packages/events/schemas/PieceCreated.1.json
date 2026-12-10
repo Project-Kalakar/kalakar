@@ -1,0 +1,61 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+    "piece_ref": {
+      "type": "string",
+      "pattern": "^piece_[0-7][0-9A-HJKMNP-TV-Z]{25}$"
+    },
+    "artisan_ref": {
+      "type": "string",
+      "pattern": "^artisan_[0-7][0-9A-HJKMNP-TV-Z]{25}$"
+    },
+    "craft_ref": {
+      "type": "string",
+      "pattern": "^craft_[0-7][0-9A-HJKMNP-TV-Z]{25}$"
+    },
+    "cluster_ref": {
+      "type": "string"
+    },
+    "stock_posture": {
+      "type": "string",
+      "enum": ["hub_held", "village_held", "made_to_order"]
+    },
+    "location": {
+      "type": "string",
+      "enum": ["with_artisan", "at_hub"]
+    },
+    "hold_rule": {
+      "anyOf": [
+        {
+          "type": "string",
+          "enum": ["corporate_stock", "high_value", "fragile", "proven_seller"]
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "hold_rule_version": {
+      "anyOf": [
+        {
+          "type": "string",
+          "pattern": "^hold\\.rules@[1-9][0-9]*$"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    }
+  },
+  "required": [
+    "piece_ref",
+    "artisan_ref",
+    "craft_ref",
+    "cluster_ref",
+    "stock_posture",
+    "location",
+    "hold_rule",
+    "hold_rule_version"
+  ]
+}
