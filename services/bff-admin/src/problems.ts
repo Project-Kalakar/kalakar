@@ -169,6 +169,20 @@ export function domainProblem(error: unknown): BffResponse | undefined {
       return problem(409, 'This applicant is not waiting for a decision', { code: error.code });
     case 'ARTISAN.CLUSTER_NOT_ACTIVE':
       return problem(409, 'The cluster is not active', { code: error.code });
+    case 'ARTISAN.BAD_APPLICATION':
+      return problem(422, 'Check the applicant details', { code: error.code });
+    case 'ARTISAN.BAD_VISIT':
+      return problem(
+        422,
+        'The work must have been seen, at a visit in the last 30 days and not in the future',
+        { code: error.code },
+      );
+    case 'ARTISAN.APPLICATION_CONFLICT':
+      return problem(
+        409,
+        'This phone already belongs to an applicant or artisan with other details, or this form was sent before with others',
+        { code: error.code },
+      );
     case 'ARTISAN.BAD_CLUSTER':
     case 'ARTISAN.BAD_VILLAGE':
     case 'ARTISAN.BAD_REASON':

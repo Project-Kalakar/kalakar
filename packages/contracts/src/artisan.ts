@@ -76,6 +76,16 @@ export interface ArtisanContract {
     artisan: string,
     profile: ArtisanPublicProfile,
   ) => Promise<void>;
+  /** One applicant's name and phone, when asked, after step-up; each reading logged (0042). */
+  readonly applicantContact: (caller: Caller, applicantId: string) => Promise<PersonContact>;
+  /** One verified artisan's name and phone, the same way (0042). */
+  readonly artisanContact: (caller: Caller, artisan: string) => Promise<PersonContact>;
+}
+
+/** Read from the vault for one request and kept nowhere. Null where the vault has erased it. */
+export interface PersonContact {
+  readonly fullName: Personal | null;
+  readonly phone: Personal | null;
 }
 
 export type ArtisanStatus = 'active' | 'paused' | 'retired' | 'suspended';
@@ -232,8 +242,27 @@ export const applicantApproval = z.strictObject({
   village: z.string().trim().min(1).max(150),
 });
 export const applicantRejection = z.strictObject({ applicantId: uuidV7, reasonCode });
+/**
+ * An applicant as the visitor enters them at the visit (F-04, decisions 0033 and 0043). The browser
+ * mints the applicant ID once and sends it again on a retry, so a dropped connection makes no second
+ * applicant. The vault checks the phone and the name.
+ */
+export const fieldApplicantEntry = z.strictObject({
+  applicantId: uuidV7,
+  clusterId: uuidV7,
+  craft: craftRefWire,
+  fullName: z.string().trim().min(1).max(200),
+  phone: z.string().trim().min(1).max(32),
+  visitedAt: instant,
+  workObserved: z.boolean(),
+});
 export const clusterLookup = z.strictObject({ clusterId: uuidV7 });
 export const artisanLookup = z.strictObject({ artisan: artisanRefWire });
+export const applicantLookup = z.strictObject({ applicantId: uuidV7 });
+export const personContactWire = z.object({
+  fullName: z.string().nullable(),
+  phone: z.string().nullable(),
+});
 
 const summaryFields = {
   artisan: artisanRefWire,

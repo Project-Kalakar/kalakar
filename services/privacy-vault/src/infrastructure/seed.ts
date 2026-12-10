@@ -90,8 +90,8 @@ export const REFERENCE: readonly SeedTable[] = [
       ['SVC-01', 'full_name', 'identity', true, true],
       ['SVC-01', 'ip_address', 'operational', true, false],
       ['SVC-01', 'user_agent', 'operational', true, false],
-      ['SVC-02', 'phone', 'identity', true, false],
-      ['SVC-02', 'full_name', 'identity', true, false],
+      ['SVC-02', 'phone', 'identity', true, true],
+      ['SVC-02', 'full_name', 'identity', true, true],
       ['SVC-10', 'full_name', 'financial', true, false],
       ['SVC-10', 'bank_account', 'financial', true, false],
       ['SVC-12', 'postal_address', 'operational', true, true],
@@ -130,6 +130,9 @@ const WIDENED = [
   // Decision 0032: a member of staff's name, and whom an invitation is for.
   ['SVC-01', 'full_name', 'identity'],
   ['SVC-01', 'email', 'identity'],
+  // Decision 0042: an applicant's or an artisan's name and phone, when staff ask.
+  ['SVC-02', 'full_name', 'identity'],
+  ['SVC-02', 'phone', 'identity'],
 ] as const;
 
 /** Runs as the migrator: the application only reads these tables. Insert-if-absent. */

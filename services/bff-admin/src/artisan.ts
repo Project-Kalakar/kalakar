@@ -9,6 +9,7 @@ import {
 } from '@kalakar/contracts';
 import type { AdminInput } from '@kalakar/contracts/admin';
 import { fromWire, toWire, type Money } from '@kalakar/money';
+import { Personal } from '@kalakar/privacy';
 import { operation, staffCaller, type Route } from './operation.js';
 
 // Artisans (checklist 1.74): the console's side of SVC-02, in its wire forms.
@@ -83,12 +84,45 @@ export function artisanRoutes(contracts: ContractResolver): Route[] {
     operation('artisanApplicants', async ({ clusterId }, _request, caller) => ({
       body: (await desk().listApplicants(staffCaller(caller), clusterId)).map(applicantOut),
     })),
+    // Field intake at the visit, online (decision 0043). The values go straight on to SVC-02.
+    operation('captureApplicant', async (input, _request, caller) => ({
+      body: applicantOut(
+        await desk().captureFieldApplicant(staffCaller(caller), {
+          applicantId: input.applicantId,
+          clusterId: input.clusterId,
+          craft: input.craft,
+          fullName: Personal.of(input.fullName),
+          phone: Personal.of(input.phone),
+          visitedAt: new Date(input.visitedAt),
+          workObserved: input.workObserved,
+        }),
+      ),
+    })),
     operation('approveApplicant', async (input, _request, caller) => ({
       body: { artisan: await desk().approveApplicant(staffCaller(caller), input) },
     })),
     operation('rejectApplicant', async (input, _request, caller) => {
       await desk().rejectApplicant(staffCaller(caller), input);
       return { body: null };
+    }),
+    // One person's name and phone, one at a time, when asked (decision 0042).
+    operation('applicantContact', async ({ applicantId }, _request, caller) => {
+      const contact = await desk().applicantContact(staffCaller(caller), applicantId);
+      return {
+        body: {
+          fullName: contact.fullName?.reveal() ?? null,
+          phone: contact.phone?.reveal() ?? null,
+        },
+      };
+    }),
+    operation('artisanContact', async ({ artisan }, _request, caller) => {
+      const contact = await desk().artisanContact(staffCaller(caller), artisan);
+      return {
+        body: {
+          fullName: contact.fullName?.reveal() ?? null,
+          phone: contact.phone?.reveal() ?? null,
+        },
+      };
     }),
     operation('artisans', async ({ clusterId }, _request, caller) => ({
       body: (await desk().listArtisans(staffCaller(caller), clusterId)).map(summaryOut),

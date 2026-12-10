@@ -7,7 +7,7 @@ import {
   type BffRequest,
 } from '@kalakar/contracts';
 import { INR, fromMinor } from '@kalakar/money';
-import type { PrivacyDesk } from '@kalakar/privacy';
+import { Personal, type PrivacyDesk } from '@kalakar/privacy';
 import { mint } from '@kalakar/testing';
 import { adminBff } from '../../src/routes.js';
 
@@ -91,6 +91,14 @@ const answers: Readonly<Record<string, unknown>> = {
     },
   ],
   approveApplicant: artisan,
+  captureFieldApplicant: {
+    applicantId,
+    clusterId,
+    craft,
+    state: 'visited',
+    registeredAt: instant,
+    visitedAt: visited,
+  },
   listArtisans: [
     { artisan, status: 'active', statusReasonCode: null, primaryCraft: craft, verifiedAt: instant },
   ],
@@ -135,6 +143,12 @@ const answers: Readonly<Record<string, unknown>> = {
   listPayoutRates: [rate],
   recordPayoutRate: rate,
   requestPayoutDecrease: { requestId: uuid, expiresAt: instant },
+  applicantContact: {
+    fullName: Personal.of('Synthetic Applicant'),
+    phone: Personal.of('+910000000001'),
+  },
+  // The name the vault has erased is shown as nothing.
+  artisanContact: { fullName: null, phone: Personal.of('+910000000002') },
 };
 const contracts = new ContractRegistry();
 contracts.bind(
@@ -172,6 +186,8 @@ describe('each artisan route', () => {
       'rejectApplicant',
       [{ applicantId, reasonCode }],
     ],
+    ['/artisans/applicants/contact', { applicantId }, 'applicantContact', [applicantId]],
+    ['/artisans/contact', { artisan }, 'artisanContact', [artisan]],
     ['/artisans/list', { clusterId }, 'listArtisans', [clusterId]],
     ['/artisans/view', { artisan }, 'viewArtisan', [artisan]],
     ['/artisans/crafts', { artisan }, 'listCrafts', [artisan]],
@@ -337,6 +353,55 @@ describe('each artisan route', () => {
     );
   });
 
+  it('hands a field applicant to SVC-02 as personal values, at the visit’s time (0043)', async () => {
+    const response = await ask('/artisans/applicants/capture', {
+      applicantId,
+      clusterId,
+      craft,
+      fullName: ' Synthetic Applicant ',
+      phone: ' 98765 00099 ',
+      visitedAt: visited.toISOString(),
+      workObserved: true,
+    });
+    expect(response.body).toEqual({
+      applicantId,
+      clusterId,
+      craft,
+      state: 'visited',
+      registeredAt: instant.toISOString(),
+      visitedAt: visited.toISOString(),
+    });
+    expect(calls).toHaveLength(1);
+    const [input] = calls[0]?.args ?? [];
+    const sent = input as Record<string, unknown>;
+    expect(Personal.is(sent['fullName']) && Personal.is(sent['phone'])).toBe(true);
+    expect({
+      ...sent,
+      fullName: (sent['fullName'] as Personal).reveal(),
+      phone: (sent['phone'] as Personal).reveal(),
+    }).toEqual({
+      applicantId,
+      clusterId,
+      craft,
+      fullName: 'Synthetic Applicant',
+      phone: '98765 00099',
+      visitedAt: visited,
+      workObserved: true,
+    });
+    expect(calls[0]?.method).toBe('captureFieldApplicant');
+  });
+
+  it('opens a name and phone only for the one request that asked (decision 0042)', async () => {
+    expect((await ask('/artisans/applicants/contact', { applicantId })).body).toEqual({
+      fullName: 'Synthetic Applicant',
+      phone: '+910000000001',
+    });
+    expect((await ask('/artisans/contact', { artisan })).body).toEqual({
+      fullName: null,
+      phone: '+910000000002',
+    });
+  });
+
   it('never passes on where a signed agreement is kept', async () => {
     const { body } = await ask('/artisans/agreements', { artisan });
     expect(body).toEqual([
@@ -463,6 +528,9 @@ describe('what SVC-02 refuses', () => {
     ['ARTISAN.VISIT_REQUIRED', 409],
     ['ARTISAN.WRONG_STATE', 409],
     ['ARTISAN.CLUSTER_NOT_ACTIVE', 409],
+    ['ARTISAN.BAD_APPLICATION', 422],
+    ['ARTISAN.BAD_VISIT', 422],
+    ['ARTISAN.APPLICATION_CONFLICT', 409],
     ['ARTISAN.BAD_CLUSTER', 422],
     ['ARTISAN.BAD_VILLAGE', 422],
     ['ARTISAN.BAD_REASON', 422],

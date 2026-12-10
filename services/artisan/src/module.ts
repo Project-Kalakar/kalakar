@@ -13,6 +13,7 @@ import { vaultClient } from '@kalakar/privacy';
 import { agreements } from './application/agreements.js';
 import { listClusters } from './application/clusters.js';
 import { consents } from './application/consents.js';
+import { contactReads } from './application/contact.js';
 import { artisanCrafts } from './application/crafts.js';
 import { DATABASE, FORM, SERVICE } from './application/deps.js';
 import { fieldOnboarding } from './application/onboarding.js';
@@ -35,6 +36,7 @@ export const ARTISAN: KalakarModule = {
     provide(ARTISAN_DESK, {
       ...fieldOnboarding(deps),
       ...artisanRoster(deps),
+      ...contactReads(deps),
       ...artisanCrafts(deps),
       ...agreements(deps),
       ...consents(deps, () => contracts.resolve(PRIVACY_DESK)),

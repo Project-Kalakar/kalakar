@@ -1205,14 +1205,19 @@ describe('starting', () => {
     await expect(start()).rejects.toMatchObject({ code: 'PRIVACY.SEED_DIFFERS' });
   });
 
-  it('widens the grants a decision widened, and no other (decision 0032)', async () => {
+  it('widens the grants a decision widened, and no other (decisions 0032, 0042)', async () => {
     await sql(`UPDATE app.service_token_grant SET may_detokenise = false
-                WHERE service_id = 'SVC-01'`);
+                WHERE service_id IN ('SVC-01', 'SVC-02')`);
     await PRIVACY_VAULT.seed?.({ env, auditActions: [] });
     expect(
-      await sql(`SELECT token_class FROM app.service_token_grant
-                  WHERE service_id = 'SVC-01' AND may_detokenise ORDER BY 1`),
-    ).toEqual([{ token_class: 'email' }, { token_class: 'full_name' }]);
+      await sql(`SELECT service_id, token_class FROM app.service_token_grant
+                  WHERE service_id IN ('SVC-01', 'SVC-02') AND may_detokenise ORDER BY 1, 2`),
+    ).toEqual([
+      { service_id: 'SVC-01', token_class: 'email' },
+      { service_id: 'SVC-01', token_class: 'full_name' },
+      { service_id: 'SVC-02', token_class: 'full_name' },
+      { service_id: 'SVC-02', token_class: 'phone' },
+    ]);
   });
 
   it('refuses a missing or a changed grant', async () => {

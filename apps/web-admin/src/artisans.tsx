@@ -4,10 +4,9 @@ import { useCallback, useId, useState } from 'react';
 import { call, RequestError, type Session } from './api.js';
 import { useForm, value } from './forms.js';
 import { uuidV7 } from './ids.js';
-import { formatDateTime, labelOf, PanelResult, usePanel } from './panel.js';
+import { formatDateTime, labelOf, PanelResult, Reveal, usePanel } from './panel.js';
 
-// Artisans (checklist 1.74), over DM-05 and decisions 0029, 0030, 0033 and 0036. Capturing an
-// applicant, recording a signed agreement and showing an applicant's name wait for the founders.
+// Artisans (checklist 1.74), over DM-05 and decisions 0029, 0030, 0033, 0036 and 0042–0044.
 type Applicant = AdminOutput<'artisanApplicants'>[number];
 type Maker = AdminOutput<'artisans'>[number];
 type View = AdminOutput<'artisan'>;
@@ -47,6 +46,37 @@ const CRAFT_PATTERN = 'craft_[0-7][0-9A-HJKMNP-TV-Z]{25}';
 const PENDING = 'kalakar-payout-request';
 
 const loadClusters = () => call('artisanClusters', null);
+
+const DAY_MS = 86_400_000;
+/** The oldest visit Artisan accepts (decision 0033). */
+const OLDEST_VISIT_DAYS = 30;
+
+/** A moment as a `datetime-local` value, in the browser's own time. */
+function localInput(instant: number): string {
+  const offset = new Date(instant).getTimezoneOffset() * 60_000;
+  return new Date(instant - offset).toISOString().slice(0, 16);
+}
+
+/** One person's name and phone, read when asked (decision 0042); erased ones are said to be. */
+function ContactReveal({
+  read,
+  stepUp,
+}: {
+  readonly read: () => Promise<{ readonly fullName: string | null; readonly phone: string | null }>;
+  readonly stepUp: () => void;
+}) {
+  return (
+    <Reveal
+      label="Show name and phone"
+      stepUp={stepUp}
+      read={async () => {
+        const { fullName, phone } = await read();
+        if (fullName === null && phone === null) return null;
+        return `${fullName ?? 'Name erased'} · ${phone ?? 'Phone erased'}`;
+      }}
+    />
+  );
+}
 
 /** Today's date in India, which is what a rate's first day means. */
 function todayInIndia(): string {
@@ -117,11 +147,21 @@ export function ArtisansScreen({
                   ))}
                 </Select>
               </div>
+              {may('artisan.create') && (
+                <CaptureSection
+                  key={clusterId}
+                  clusterId={clusterId}
+                  stepUp={stepUp}
+                  onCaptured={changed}
+                />
+              )}
               <ApplicantsSection
                 clusterId={clusterId}
                 revision={revision}
                 mayVerify={may('artisan.verify')}
                 mayReject={may('artisan.reject')}
+                mayRead={may('privacy.token.detokenize')}
+                stepUp={stepUp}
                 onDecided={changed}
               />
               <MakersSection
@@ -148,17 +188,112 @@ export function ArtisansScreen({
   );
 }
 
+/**
+ * An applicant captured at the visit by the person who saw the work (F-04, decisions 0033 and 0043).
+ * The form's applicant ID is made once and sent again on a retry, so a dropped connection never makes
+ * a second applicant; only a kept applicant starts a new form.
+ */
+function CaptureSection({
+  clusterId,
+  stepUp,
+  onCaptured,
+}: {
+  readonly clusterId: string;
+  readonly stepUp: () => void;
+  readonly onCaptured: () => void;
+}) {
+  const [applicantId, setApplicantId] = useState(uuidV7);
+  const [opened] = useState(Date.now);
+  const [kept, setKept] = useState<string>();
+  const capture = useForm(async (data) => {
+    const visited = new Date(value(data, 'visitedAt'));
+    const applicant = await call('captureApplicant', {
+      applicantId,
+      clusterId,
+      craft: value(data, 'craft'),
+      fullName: value(data, 'fullName'),
+      phone: value(data, 'phone'),
+      visitedAt: Number.isNaN(visited.getTime()) ? '' : visited.toISOString(),
+      workObserved: data.get('workObserved') === 'yes',
+    });
+    setKept(`Applicant ${applicant.applicantId} is waiting for a second person's decision.`);
+    setApplicantId(uuidV7());
+    onCaptured();
+  }, stepUp);
+  return (
+    <section className="auth-panel grid gap-4 p-5" aria-labelledby="capture-heading">
+      <h2 id="capture-heading" className="font-semibold">
+        Capture an applicant at the visit
+      </h2>
+      <p className="text-sm text-[#57665d]">
+        Enter the applicant while you are with them, after seeing their work. You become the person
+        who visited, so someone else decides. Sending again after a lost connection does not make a
+        second applicant.
+      </p>
+      {kept !== undefined && <Notice>{kept}</Notice>}
+      {capture.feedback !== undefined && <Notice error>{capture.feedback}</Notice>}
+      <form
+        key={applicantId}
+        onSubmit={capture.submit}
+        className="grid max-w-xl gap-3"
+        aria-label="Capture an applicant"
+      >
+        <Field name="fullName" label="Full name" required maxLength={200} autoComplete="off" />
+        <Field
+          name="phone"
+          label="Phone"
+          type="tel"
+          required
+          maxLength={32}
+          autoComplete="off"
+          hint="A mobile number; +91 is assumed when no country is given"
+        />
+        <Field
+          name="craft"
+          label="Craft"
+          required
+          pattern={CRAFT_PATTERN}
+          hint="The craft's reference, craft_…"
+        />
+        <Field
+          name="visitedAt"
+          label="Visited at"
+          type="datetime-local"
+          required
+          defaultValue={localInput(opened)}
+          min={localInput(opened - OLDEST_VISIT_DAYS * DAY_MS)}
+          max={localInput(opened + 60_000)}
+          hint={`Within the last ${String(OLDEST_VISIT_DAYS)} days`}
+        />
+        <label className="flex items-center gap-2 text-sm">
+          <input type="checkbox" name="workObserved" value="yes" required />I saw their work being
+          made at this visit
+        </label>
+        <div>
+          <Button type="submit" disabled={capture.busy}>
+            Capture applicant
+          </Button>
+        </div>
+      </form>
+    </section>
+  );
+}
+
 function ApplicantsSection({
   clusterId,
   revision,
   mayVerify,
   mayReject,
+  mayRead,
+  stepUp,
   onDecided,
 }: {
   readonly clusterId: string;
   readonly revision: number;
   readonly mayVerify: boolean;
   readonly mayReject: boolean;
+  readonly mayRead: boolean;
+  readonly stepUp: () => void;
   readonly onDecided: () => void;
 }) {
   const load = useCallback(
@@ -173,10 +308,7 @@ function ApplicantsSection({
       <h2 id="applicants-heading" className="font-semibold">
         Applicants waiting for a decision
       </h2>
-      <p className="text-sm text-[#57665d]">
-        Someone other than the person who visited decides. Capturing an applicant in the field is
-        not here yet.
-      </p>
+      <p className="text-sm text-[#57665d]">Someone other than the person who visited decides.</p>
       {done !== undefined && <Notice>{done}</Notice>}
       <PanelResult
         data={applicants.result}
@@ -192,6 +324,8 @@ function ApplicantsSection({
                   applicant={applicant}
                   mayVerify={mayVerify}
                   mayReject={mayReject}
+                  mayRead={mayRead}
+                  stepUp={stepUp}
                   onDecided={(what) => {
                     setDone(what);
                     onDecided();
@@ -210,11 +344,15 @@ function ApplicantItem({
   applicant,
   mayVerify,
   mayReject,
+  mayRead,
+  stepUp,
   onDecided,
 }: {
   readonly applicant: Applicant;
   readonly mayVerify: boolean;
   readonly mayReject: boolean;
+  readonly mayRead: boolean;
+  readonly stepUp: () => void;
   readonly onDecided: (what: string) => void;
 }) {
   const approve = useForm(async (data) => {
@@ -240,6 +378,12 @@ function ApplicantItem({
         <span className="break-all font-mono text-xs">{applicant.craft ?? 'not given'}</span>
         {applicant.visitedAt !== null && <> · visited {formatDateTime(applicant.visitedAt)}</>}
       </p>
+      {mayRead && (
+        <ContactReveal
+          stepUp={stepUp}
+          read={() => call('applicantContact', { applicantId: applicant.applicantId })}
+        />
+      )}
       {feedback !== undefined && <Notice error>{feedback}</Notice>}
       <div className="flex flex-wrap gap-4">
         {mayVerify && (
@@ -374,6 +518,17 @@ function ArtisanSection({ artisan, revision, may, stepUp, onChanged }: Opened) {
               <dd>{formatDateTime(current.verifiedAt)}</dd>
               <dt className="font-semibold">Primary craft</dt>
               <dd className="break-all font-mono text-xs">{current.primaryCraft ?? '—'}</dd>
+              {may('privacy.token.detokenize') && (
+                <>
+                  <dt className="font-semibold">Name and phone</dt>
+                  <dd>
+                    <ContactReveal
+                      stepUp={stepUp}
+                      read={() => call('artisanContact', { artisan: current.artisan })}
+                    />
+                  </dd>
+                </>
+              )}
             </dl>
             {may('artisan.status.edit') && (
               <StatusForm current={current} stepUp={stepUp} onChanged={onChanged} />

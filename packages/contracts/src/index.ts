@@ -35,6 +35,7 @@ export {
   type FieldApplicant,
   type PayoutRate,
   type PayoutRateTerms,
+  type PersonContact,
   type SetArtisanCraft,
   type SignedAgreement,
 } from './artisan.js';

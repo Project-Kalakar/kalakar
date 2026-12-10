@@ -289,6 +289,8 @@ describe('what is seeded', () => {
     expect(readable.sort()).toEqual([
       'SVC-01 email identity', // decision 0032
       'SVC-01 full_name identity', // decision 0032
+      'SVC-02 full_name identity', // decision 0042
+      'SVC-02 phone identity', // decision 0042
       'SVC-12 postal_address operational',
       'SVC-13 bank_account financial',
       'SVC-15 email identity',

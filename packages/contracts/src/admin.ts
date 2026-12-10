@@ -2,6 +2,7 @@ import { z } from 'zod';
 import {
   agreementWire,
   applicantApproval,
+  applicantLookup,
   applicantRejection,
   applicantWire,
   approvalTicket,
@@ -17,10 +18,12 @@ import {
   artisanViewWire,
   clusterLookup,
   consentStateWire,
+  fieldApplicantEntry,
   payoutDecreaseRequest,
   payoutRateEntry,
   payoutRateLookup,
   payoutRateWire,
+  personContactWire,
 } from './artisan.js';
 import {
   mediaAssetLookup,
@@ -297,6 +300,12 @@ export const adminOperations = {
     clusterLookup,
     z.array(applicantWire),
   ),
+  captureApplicant: operation(
+    'POST',
+    '/artisans/applicants/capture',
+    fieldApplicantEntry,
+    applicantWire,
+  ),
   approveApplicant: operation(
     'POST',
     '/artisans/applicants/approve',
@@ -304,6 +313,14 @@ export const adminOperations = {
     z.object({ artisan: artisanRef }),
   ),
   rejectApplicant: operation('POST', '/artisans/applicants/reject', applicantRejection, empty),
+  // One person's name and phone, when asked, after step-up (decision 0042).
+  applicantContact: operation(
+    'POST',
+    '/artisans/applicants/contact',
+    applicantLookup,
+    personContactWire,
+  ),
+  artisanContact: operation('POST', '/artisans/contact', artisanLookup, personContactWire),
   artisans: operation('POST', '/artisans/list', clusterLookup, z.array(artisanSummaryWire)),
   artisan: operation('POST', '/artisans/view', artisanLookup, artisanViewWire),
   artisanCrafts: operation('POST', '/artisans/crafts', artisanLookup, z.array(artisanCraftWire)),

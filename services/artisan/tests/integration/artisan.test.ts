@@ -6,6 +6,7 @@ import {
   STAFF,
   VAULT,
   ContractRegistry,
+  type PersonContact,
   type RunningModule,
   type StaffContract,
 } from '@kalakar/contracts';
@@ -63,6 +64,12 @@ const issuedTo: Subject[] = [];
 /** What another process does while this one is talking to the vault. */
 let meanwhile: (() => Promise<void>) | undefined;
 const phoneIndex = (value: Personal) => createHash('sha256').update(value.reveal()).digest();
+/** When set, the vault stand-in gives each value its own token and can read it back. */
+let ownTokens = false;
+const tokenValues = new Map<string, string>();
+/** What the vault stand-in was asked to read, and what it answers (decision 0042). */
+const readings: { token: string; purpose: string; actor: string }[] = [];
+let vaultReads: 'value' | 'withheld_erased' | 'PRIVACY.NO_STEP_UP' = 'value';
 const approvals = new Map<
   string,
   { subjectRef: string; requestedBy: string; approvedBy: string | null }
@@ -84,7 +91,8 @@ beforeAll(async () => {
       if (
         !known ||
         permission === denied ||
-        (!permission.startsWith('artisan.') && permission !== 'payout.view')
+        (!permission.startsWith('artisan.') &&
+          !['payout.view', 'privacy.token.detokenize'].includes(permission))
       ) {
         return Promise.resolve<Decision>({ kind: 'deny', reason: 'ACCESS.NOT_HELD' });
       }
@@ -141,12 +149,21 @@ beforeAll(async () => {
       issuedTo.push(subject);
       const phone = tokenClass === 'phone';
       await meanwhile?.();
-      return {
-        token: 'tok_' + (phone ? 'A' : 'B').repeat(26),
-        bidx: phone ? phoneIndex(value) : null,
-      };
+      const token = ownTokens
+        ? toDisplayId('tok', newId('tok'))
+        : 'tok_' + (phone ? 'A' : 'B').repeat(26);
+      if (ownTokens) tokenValues.set(token, value.reveal());
+      return { token, bidx: phone ? phoneIndex(value) : null };
     },
-    detokenise: () => Promise.reject(new Error('No fixture detokenisation')),
+    detokenise: (_service, { token, purpose, caller: asker }) => {
+      readings.push({ token, purpose, actor: asker.actor });
+      const value = tokenValues.get(token);
+      if (value === undefined) return Promise.reject(new Error('No fixture detokenisation'));
+      if (vaultReads === 'PRIVACY.NO_STEP_UP')
+        return Promise.resolve({ kind: 'not_permitted' as const, reason: vaultReads });
+      if (vaultReads === 'withheld_erased') return Promise.resolve({ kind: vaultReads });
+      return Promise.resolve({ kind: 'value' as const, value: Personal.of(value) });
+    },
     blindIndex: (_service, _class, value) => Promise.resolve(phoneIndex(value)),
     consentState: () => Promise.resolve(vaultConsent),
   });
@@ -254,6 +271,11 @@ describe('field onboarding', () => {
       visitedAt: new Date(),
       workObserved: true,
     };
+  };
+
+  const reveal = async (contact: Promise<PersonContact>) => {
+    const { fullName, phone } = await contact;
+    return { fullName: fullName?.reveal() ?? null, phone: phone?.reveal() ?? null };
   };
 
   const verified = async (phone: string) => {
@@ -990,6 +1012,102 @@ describe('field onboarding', () => {
     });
     // Another cluster's list holds none of this one's makers.
     expect(await desk.listArtisans(caller, newUuidV7())).toEqual([]);
+  });
+
+  it('shows one applicant’s or maker’s name and phone when asked, and keeps a record (0042)', async () => {
+    ownTokens = true;
+    readings.length = 0;
+    try {
+      const desk = contracts.resolve(ARTISAN_DESK);
+      const waiting = await application('+919876500050');
+      await desk.captureFieldApplicant(caller, waiting);
+      const { artisan, input: made } = await verified('+919876500051');
+
+      expect(await reveal(desk.applicantContact(reviewer, waiting.applicantId))).toEqual({
+        fullName: 'Synthetic Applicant',
+        phone: '+919876500050',
+      });
+      expect(lastAsked).toMatchObject({ permission: 'privacy.token.detokenize' });
+      expect(await reveal(desk.artisanContact(reviewer, artisan))).toEqual({
+        fullName: 'Synthetic Applicant',
+        phone: '+919876500051',
+      });
+      // Two readings each, with a stated reason, by the person who asked.
+      expect(readings.map(({ purpose, actor }) => [purpose, actor])).toEqual([
+        ['Reach an applicant', reviewer.actor],
+        ['Reach an applicant', reviewer.actor],
+        ['Reach an artisan', reviewer.actor],
+        ['Reach an artisan', reviewer.actor],
+      ]);
+      const shown = [
+        ...(await auditsOf('applicant', waiting.applicantId)),
+        ...(await auditsOf('artisan', artisan)),
+      ].filter(({ action }) => action === 'contact_shown');
+      expect(shown).toEqual([
+        {
+          action: 'contact_shown',
+          actor: reviewer.actor,
+          permission: 'privacy.token.detokenize',
+          elevation: 'step_up',
+          before: null,
+          after: null,
+        },
+        {
+          action: 'contact_shown',
+          actor: reviewer.actor,
+          permission: 'privacy.token.detokenize',
+          elevation: 'step_up',
+          before: null,
+          after: null,
+        },
+      ]);
+      // Nothing personal is in the record of it.
+      expect(JSON.stringify(shown)).not.toMatch(/Synthetic Applicant|\+91/);
+
+      // The vault has the last word on the step-up, and an erased value is shown as nothing.
+      vaultReads = 'PRIVACY.NO_STEP_UP';
+      await expect(desk.artisanContact(reviewer, artisan)).rejects.toMatchObject({
+        decision: { kind: 'step_up_required' },
+      });
+      vaultReads = 'withheld_erased';
+      expect(await desk.artisanContact(reviewer, artisan)).toEqual({ fullName: null, phone: null });
+      vaultReads = 'value';
+      const before = readings.length;
+
+      // Without either permission, or as the other kind of account, or for nobody: no reading.
+      denied = 'privacy.token.detokenize';
+      await expect(desk.artisanContact(reviewer, artisan)).rejects.toBeInstanceOf(NotPermitted);
+      await expect(desk.applicantContact(reviewer, waiting.applicantId)).rejects.toBeInstanceOf(
+        NotPermitted,
+      );
+      denied = 'artisan.view';
+      await expect(desk.artisanContact(reviewer, artisan)).rejects.toBeInstanceOf(NotPermitted);
+      await expect(desk.applicantContact(reviewer, waiting.applicantId)).rejects.toBeInstanceOf(
+        NotPermitted,
+      );
+      denied = undefined;
+      await expect(desk.artisanContact(real, artisan)).rejects.toMatchObject({
+        code: 'ARTISAN.UNKNOWN',
+      });
+      await expect(desk.applicantContact(real, waiting.applicantId)).rejects.toMatchObject({
+        code: 'ARTISAN.UNKNOWN_APPLICATION',
+      });
+      // An approved applicant is read as the artisan it became.
+      await expect(desk.applicantContact(reviewer, made.applicantId)).rejects.toMatchObject({
+        code: 'ARTISAN.UNKNOWN_APPLICATION',
+      });
+      await expect(desk.applicantContact(reviewer, newUuidV7())).rejects.toMatchObject({
+        code: 'ARTISAN.UNKNOWN_APPLICATION',
+      });
+      await expect(desk.applicantContact(reviewer, 'nobody')).rejects.toMatchObject({
+        code: 'ARTISAN.UNKNOWN_APPLICATION',
+      });
+      expect(readings).toHaveLength(before);
+    } finally {
+      ownTokens = false;
+      vaultReads = 'value';
+      denied = undefined;
+    }
   });
 
   it('sends a verified maker’s second application nowhere, the vault included', async () => {

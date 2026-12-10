@@ -22,7 +22,6 @@ import {
 } from '@kalakar/contracts/admin';
 import { newId, newUuidV7, toDisplayId } from '@kalakar/ids';
 import type { Caller } from '@kalakar/permissions';
-import { Personal } from '@kalakar/privacy';
 import {
   authenticator,
   secretOf,
@@ -299,22 +298,26 @@ test('synthetic staff enrol, step up, invite and approve a privileged staff role
           .getByText('Approved and published'),
       ).toBeVisible();
 
-      // Artisans (1.74). The field form is the founders' decision still, so the applicant is
-      // captured through Artisan's contract, by the admin's own session; the rest is the console.
+      // Artisans (1.74). The admin captures an applicant at the visit, in the console (0043).
       const asAdmin = await callerOf(context, app.host.contracts());
       const desk = app.host.contracts().resolve(ARTISAN_DESK);
       const [cluster] = await desk.listClusters(asAdmin);
       if (cluster === undefined) throw new Error('Expected the synthetic cluster');
-      const applicantId = newUuidV7();
-      await desk.captureFieldApplicant(asAdmin, {
-        applicantId,
-        clusterId: cluster.id,
-        craft: toDisplayId('craft', newId('craft')),
-        phone: Personal.of(MAKER_PHONE),
-        fullName: Personal.of(MAKER_NAME),
-        visitedAt: new Date(),
-        workObserved: true,
-      });
+      await page.getByRole('button', { name: 'Artisans', exact: true }).click();
+      const captureForm = page.getByRole('form', { name: 'Capture an applicant' });
+      await captureForm.getByLabel('Full name').fill(MAKER_NAME);
+      await captureForm.getByLabel('Phone').fill(MAKER_PHONE);
+      await captureForm.getByLabel('Craft').fill(toDisplayId('craft', newId('craft')));
+      await captureForm.getByLabel('I saw their work being made at this visit').check();
+      await captureForm.getByRole('button', { name: 'Capture applicant' }).click();
+      const captured = page.getByText(
+        /^Applicant \S+ is waiting for a second person's decision\.$/,
+      );
+      await expect(captured).toBeVisible();
+      const applicantId = (await captured.innerText()).split(' ')[1] ?? '';
+      expect(applicantId).toMatch(/^[0-9a-f]{8}-[0-9a-f]{4}-7/);
+      // The form is empty again, for the next applicant.
+      await expect(captureForm.getByLabel('Full name')).toHaveValue('');
       const privacy = app.host.contracts().resolve(PRIVACY_DESK);
       for (const [locale, text] of [
         ['en-IN', 'Synthetic profile consent notice for the journey.'],
@@ -334,10 +337,15 @@ test('synthetic staff enrol, step up, invite and approve a privileged staff role
       });
 
       // The visitor cannot decide; the other founder approves, then records consent and a profile.
-      await page.getByRole('button', { name: 'Artisans', exact: true }).click();
-      await expect(page.getByText(applicantId)).toBeVisible();
+      await expect(page.getByText(applicantId, { exact: true })).toBeVisible();
       await invited.getByRole('button', { name: 'Artisans', exact: true }).click();
       const applicant = invited.getByRole('listitem').filter({ hasText: applicantId });
+      // Who the applicant is, when asked for, after step-up (decision 0042).
+      await applicant.getByRole('button', { name: 'Show name and phone' }).click();
+      if (await verifyIfAsked(invited, invitedCode)) {
+        await applicant.getByRole('button', { name: 'Show name and phone' }).click();
+      }
+      await expect(applicant.getByText(`${MAKER_NAME} · ${MAKER_PHONE}`)).toBeVisible();
       await applicant.getByLabel('Village').fill('Synthetic village');
       await applicant.getByRole('button', { name: 'Approve as artisan' }).click();
       const approved = invited.getByText(/^Approved: artisan_\S+ is a verified artisan\.$/);
@@ -363,6 +371,13 @@ test('synthetic staff enrol, step up, invite and approve a privileged staff role
       await page.getByRole('button', { name: 'Overview' }).click();
       await page.getByRole('button', { name: 'Artisans', exact: true }).click();
       await page.getByRole('button', { name: `Open ${artisan}` }).click();
+      await page.getByRole('button', { name: 'Show name and phone' }).click();
+      if (await verifyIfAsked(page, code)) {
+        await page.getByRole('button', { name: 'Show name and phone' }).click();
+      }
+      await expect(
+        page.getByRole('definition').filter({ hasText: `${MAKER_NAME} · ${MAKER_PHONE}` }),
+      ).toBeVisible();
       const second = toDisplayId('craft', newId('craft'));
       await page.getByLabel('Craft ID').fill(second);
       await page.getByLabel('Years in the craft').fill('5');

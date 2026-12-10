@@ -95,6 +95,18 @@ export const AUDIT_ACTIONS: readonly AuditAction[] = [
     description: 'Clear the application search code after vault erasure',
   },
   {
+    ...applicant,
+    action: 'contact_shown',
+    changeKind: 'command',
+    description: "Show a member of staff an applicant's name and phone (decision 0042)",
+  },
+  {
+    ...ARTISAN_AUDIT,
+    action: 'contact_shown',
+    changeKind: 'command',
+    description: "Show a member of staff an artisan's name and phone (decision 0042)",
+  },
+  {
     entityType: 'artisan_payout_rate',
     serviceId: SERVICE,
     entityIdPattern: applicant.entityIdPattern,
