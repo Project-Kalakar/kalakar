@@ -33,6 +33,7 @@ export {
   type ArtisanStatus,
   type ArtisanSummary,
   type ArtisanView,
+  type FieldKit,
   type ArtisanCraft,
   type Cluster,
   type FieldApplicant,

@@ -14,3 +14,8 @@ if (window.location.pathname === '/invite') {
 }
 
 createRoot(root).render(<App invitation={invite} />);
+
+// Keeps the console's pages on the phone, for capturing applicants with no signal (task 1.76).
+if (import.meta.env.PROD && 'serviceWorker' in navigator) {
+  void navigator.serviceWorker.register('/sw.js', { type: 'module' });
+}

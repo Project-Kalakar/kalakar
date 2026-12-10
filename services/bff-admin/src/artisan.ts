@@ -98,6 +98,14 @@ export function artisanRoutes(contracts: ContractResolver): Route[] {
         }),
       ),
     })),
+    // Field intake with no signal (1.76): the kit, and each sealed entry passed on unopened.
+    operation('fieldKit', async ({ clusterId }, _request, caller) => {
+      const kit = await desk().fieldKit(staffCaller(caller), clusterId);
+      return { body: { ...kit, issuedAt: iso(kit.issuedAt), expiresAt: iso(kit.expiresAt) } };
+    }),
+    operation('captureSealedApplicant', async (sealed, _request, caller) => ({
+      body: applicantOut(await desk().captureSealedApplicant(staffCaller(caller), sealed)),
+    })),
     operation('approveApplicant', async (input, _request, caller) => ({
       body: { artisan: await desk().approveApplicant(staffCaller(caller), input) },
     })),

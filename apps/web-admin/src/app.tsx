@@ -1,12 +1,21 @@
 import { Button, Notice } from '@kalakar/ui';
 import { useEffect, useState } from 'react';
-import { call, errorMessage, expired, onSessionOver, restoreSession, type Session } from './api.js';
+import {
+  call,
+  errorMessage,
+  expired,
+  onSessionOver,
+  RequestError,
+  restoreSession,
+  type Session,
+} from './api.js';
 import { Activate, AuthenticatorCode, Enrol, SignIn, type Invitation } from './auth.js';
 import { useForm, value } from './forms.js';
 import { StaffScreen } from './staff.js';
 import { ApprovalsScreen } from './approvals.js';
 import { ArtisansScreen } from './artisans.js';
 import { AuditScreen } from './audit.js';
+import { FieldOffline, storedKit } from './field.js';
 import { MediaScreen } from './media.js';
 import { RightsScreen } from './rights.js';
 
@@ -30,10 +39,17 @@ export function App({ invitation }: { readonly invitation: Invitation | null }) 
         if (!gone) setSession(current);
       })
       .catch((error: unknown) => {
-        if (!gone && !expired(error)) setLoadError(errorMessage(error));
+        if (gone) return;
+        // No signal, and the phone is ready for it: straight to capturing (task 1.76).
+        if (!(error instanceof RequestError) && storedKit() !== null) {
+          setScreen('field');
+          return;
+        }
+        if (!expired(error)) setLoadError(errorMessage(error));
+        setScreen('sign-in');
       })
-      .finally(() => {
-        if (!gone) setScreen('sign-in');
+      .then(() => {
+        if (!gone) setScreen((current) => (current === 'loading' ? 'sign-in' : current));
       });
     return () => {
       gone = true;
@@ -71,6 +87,7 @@ export function App({ invitation }: { readonly invitation: Invitation | null }) 
     return <Enrol invite={invitation} onDone={finishEnrolment} onBack={signIn} />;
   }
   if (screen === 'first-admin') return <Activate first onDone={finishEnrolment} onBack={signIn} />;
+  if (screen === 'field') return <FieldOffline onBack={signIn} />;
   return (
     <>
       {loadError !== undefined && (
@@ -89,6 +106,18 @@ export function App({ invitation }: { readonly invitation: Invitation | null }) 
           setScreen('first-admin');
         }}
       />
+      {storedKit() !== null && (
+        <div className="mx-auto max-w-md px-5 pb-5">
+          <Button
+            variant="secondary"
+            onClick={() => {
+              setScreen('field');
+            }}
+          >
+            Capture applicants with no signal
+          </Button>
+        </div>
+      )}
     </>
   );
 }

@@ -68,6 +68,10 @@ export async function startAdminHost(port = 0, { media = false } = {}) {
       IDENTITY_SECRETS: 'local',
       IDENTITY_LOCAL_SECRETS_KEY: randomBytes(32).toString('base64'),
       IDENTITY_LOCAL_SECRETS_DIR: folder,
+      // Field intake with no signal (1.76): a test key, made for this host.
+      ARTISAN_FIELD_KEY: generateKeyPairSync('ec', { namedCurve: 'P-256' })
+        .privateKey.export({ format: 'der', type: 'pkcs8' })
+        .toString('base64'),
       ARTISAN_CLUSTER_SEED: JSON.stringify([
         {
           code: 'TEST',

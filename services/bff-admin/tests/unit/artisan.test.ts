@@ -165,6 +165,23 @@ const answers: Readonly<Record<string, unknown>> = {
     status: 'active',
     signedAt: visited,
   },
+  fieldKit: {
+    clusterId,
+    clusterName: 'Synthetic cluster',
+    visitor: person.displayId,
+    publicKey: { kty: 'EC', crv: 'P-256', x: 'x'.repeat(43), y: 'y'.repeat(43) },
+    keyId: 'k'.repeat(16),
+    issuedAt: instant,
+    expiresAt: visited,
+  },
+  captureSealedApplicant: {
+    applicantId,
+    clusterId,
+    craft,
+    state: 'visited',
+    registeredAt: instant,
+    visitedAt: visited,
+  },
   openAgreementScan: {
     url: 'http://127.0.0.1:9000/synthetic-bucket/agreements/one?opened',
     expiresAt: instant,
@@ -436,6 +453,45 @@ describe('each artisan route', () => {
     expect(calls[0]?.args[0]).toMatchObject({ workObserved: false });
   });
 
+  it('gives a phone its kit, and passes a sealed entry on unopened (1.76)', async () => {
+    expect((await ask('/artisans/field-kit', { clusterId })).body).toEqual({
+      clusterId,
+      clusterName: 'Synthetic cluster',
+      visitor: person.displayId,
+      publicKey: { kty: 'EC', crv: 'P-256', x: 'x'.repeat(43), y: 'y'.repeat(43) },
+      keyId: 'k'.repeat(16),
+      issuedAt: instant.toISOString(),
+      expiresAt: visited.toISOString(),
+    });
+    expect(calls).toEqual([{ method: 'fieldKit', args: [clusterId] }]);
+    const sealed = {
+      v: 1,
+      keyId: 'k'.repeat(16),
+      applicantId,
+      epk: { kty: 'EC', crv: 'P-256', x: 'a'.repeat(43), y: 'b'.repeat(43) },
+      iv: 'c'.repeat(16),
+      data: 'd'.repeat(64),
+    };
+    expect((await ask('/artisans/applicants/capture-sealed', sealed)).body).toEqual({
+      applicantId,
+      clusterId,
+      craft,
+      state: 'visited',
+      registeredAt: instant.toISOString(),
+      visitedAt: visited.toISOString(),
+    });
+    expect(calls).toEqual([{ method: 'captureSealedApplicant', args: [sealed] }]);
+    // Anything but a sealed entry is refused before Artisan is asked.
+    for (const wrong of [
+      { ...sealed, v: 2 },
+      { ...sealed, fullName: 'Synthetic Applicant' },
+      { ...sealed, epk: { ...sealed.epk, d: 'e'.repeat(43) } },
+    ]) {
+      expect((await ask('/artisans/applicants/capture-sealed', wrong)).status).toBe(400);
+      expect(calls).toEqual([]);
+    }
+  });
+
   it('opens a name and phone only for the one request that asked (decision 0042)', async () => {
     expect((await ask('/artisans/applicants/contact', { applicantId })).body).toEqual({
       fullName: 'Synthetic Applicant',
@@ -635,6 +691,10 @@ describe('what SVC-02 refuses', () => {
     ['ARTISAN.UNKNOWN_APPLICATION', 404],
     ['ARTISAN.UNKNOWN_AGREEMENT', 404],
     ['ARTISAN.SCANS_OFF', 503],
+    ['ARTISAN.FIELD_INTAKE_OFF', 503],
+    ['ARTISAN.SEALED_UNREADABLE', 422],
+    ['ARTISAN.SEALED_OTHER_KEY', 409],
+    ['ARTISAN.NOT_THE_VISITOR', 403],
     ['ARTISAN.BAD_SCAN', 422],
     ['ARTISAN.SCAN_MISSING', 409],
     ['ARTISAN.SCAN_DIFFERS', 409],

@@ -101,7 +101,6 @@ async function start(env: Record<string, string>): Promise<ArtisanContract> {
 }
 
 let desk: ArtisanContract;
-let health: RunningModule['health'];
 
 beforeAll(async () => {
   [database, minio] = await Promise.all([startPostgres(['DM-05']), startMinio()]);
@@ -140,7 +139,6 @@ beforeAll(async () => {
     auditActions: [],
   });
   desk = await start(storage());
-  health = running[0]?.health;
 }, 180_000);
 
 afterAll(async () => {
@@ -182,11 +180,16 @@ async function verifiedArtisan(): Promise<string> {
 const scan = (bytes = 2048) => randomBytes(bytes);
 const rendered = () => createHash('sha256').update(randomBytes(64)).digest('hex');
 
-async function put(url: string, body: Buffer, contentType: string): Promise<number> {
+async function put(
+  url: string,
+  body: Buffer,
+  contentType: string,
+  { onlyIfAbsent = true } = {},
+): Promise<number> {
   const response = await fetch(url, {
     method: 'PUT',
     body,
-    headers: { 'content-type': contentType, 'if-none-match': '*' },
+    headers: { 'content-type': contentType, ...(onlyIfAbsent ? { 'if-none-match': '*' } : {}) },
   });
   return response.status;
 }
@@ -231,8 +234,12 @@ describe('a signed agreement’s scan (decision 0044)', () => {
     expect(await put(ticket.uploadUrl, scan(100), 'image/jpeg')).toBe(403);
     expect(await put(ticket.uploadUrl, body, 'image/png')).toBe(403);
     expect(await put(ticket.uploadUrl, body, 'image/jpeg')).toBe(200);
-    // A scan, once sent, is never replaced.
+    // A scan, once sent, is never replaced: not by the link again, nor by one that leaves out
+    // "only if absent", which the link was signed with.
     expect(await put(ticket.uploadUrl, body, 'image/jpeg')).toBe(412);
+    expect([400, 403]).toContain(
+      await put(ticket.uploadUrl, body, 'image/jpeg', { onlyIfAbsent: false }),
+    );
 
     // Sent again with another file's size or type, the first stays and the record is refused.
     await expect(
@@ -445,11 +452,15 @@ describe('where scans are kept', () => {
   it('is nowhere when no bucket is set: the health page says so, and every step refuses', async () => {
     const off = await start(base);
     const module = running.at(-1);
-    expect(module?.health?.map(({ name, off: isOff }) => [name, isOff === true])).toEqual([
+    const scansHealth = (of: RunningModule | undefined) =>
+      of?.health
+        ?.filter(({ name }) => name.startsWith('artisan') && name !== 'artisan-field-intake')
+        .map(({ name, off: isOff }) => [name, isOff === true]);
+    expect(scansHealth(module)).toEqual([
       ['artisan', false],
       ['artisan-agreements', true],
     ]);
-    expect(health?.map(({ name, off: isOff }) => [name, isOff === true])).toEqual([
+    expect(scansHealth(running[0])).toEqual([
       ['artisan', false],
       ['artisan-agreements', false],
     ]);

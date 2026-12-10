@@ -24,6 +24,9 @@ import {
   clusterLookup,
   consentStateWire,
   fieldApplicantEntry,
+  fieldKitRequest,
+  fieldKitWire,
+  sealedApplicantEntry,
   payoutDecreaseRequest,
   payoutRateEntry,
   payoutRateLookup,
@@ -309,6 +312,14 @@ export const adminOperations = {
     'POST',
     '/artisans/applicants/capture',
     fieldApplicantEntry,
+    applicantWire,
+  ),
+  // Field intake with no signal (1.76, decision 0055): a phone's kit, then each sealed entry.
+  fieldKit: operation('POST', '/artisans/field-kit', fieldKitRequest, fieldKitWire),
+  captureSealedApplicant: operation(
+    'POST',
+    '/artisans/applicants/capture-sealed',
+    sealedApplicantEntry,
     applicantWire,
   ),
   approveApplicant: operation(

@@ -1,6 +1,7 @@
 import type { Money } from '@kalakar/money';
 import type { Caller } from '@kalakar/permissions';
 import type { ConsentInput, ConsentState, Personal } from '@kalakar/privacy';
+import { sealedFieldEntry, type FieldPublicKey, type SealedFieldEntry } from './field.js';
 import { z } from 'zod';
 import { contract } from './registry.js';
 
@@ -92,11 +93,26 @@ export interface ArtisanContract {
   ) => Promise<{ readonly uploadUrl: string; readonly expiresAt: Date }>;
   /** Records the agreement once its scan is there; Artisan says where the scan is, not the caller. */
   readonly recordAgreement: (caller: Caller, input: AgreementEntry) => Promise<Agreement>;
+  /** What a visitor's phone needs to capture applicants in one cluster with no signal (1.76). */
+  readonly fieldKit: (caller: Caller, clusterId: string) => Promise<FieldKit>;
+  /** One applicant captured with no signal, sent by the person who captured it (1.76, 0055). */
+  readonly captureSealedApplicant: (caller: Caller, sealed: SealedFieldEntry) => Promise<Applicant>;
   /** A brief link to one scan, for the founders only, after step-up; each opening audited (0044). */
   readonly openAgreementScan: (
     caller: Caller,
     input: { readonly artisan: string; readonly agreementId: string },
   ) => Promise<{ readonly url: string; readonly expiresAt: Date }>;
+}
+
+/** A phone's kit for one cluster: Artisan's public field key, and whose phone it is. */
+export interface FieldKit {
+  readonly clusterId: string;
+  readonly clusterName: string;
+  readonly visitor: string;
+  readonly publicKey: FieldPublicKey;
+  readonly keyId: string;
+  readonly issuedAt: Date;
+  readonly expiresAt: Date;
 }
 
 /** What a signed agreement's scan may be (decision 0044). */
@@ -317,6 +333,22 @@ export const agreementEntry = z.strictObject({
   scanType,
 });
 export const agreementScanLookup = z.strictObject({ artisan: artisanRefWire, agreementId: uuidV7 });
+export const fieldKitRequest = z.strictObject({ clusterId: uuidV7 });
+export const fieldKitWire = z.object({
+  clusterId: uuidV7,
+  clusterName: z.string(),
+  visitor: z.string(),
+  publicKey: z.object({
+    kty: z.literal('EC'),
+    crv: z.literal('P-256'),
+    x: z.string(),
+    y: z.string(),
+  }),
+  keyId: z.string(),
+  issuedAt: instant,
+  expiresAt: instant,
+});
+export const sealedApplicantEntry = sealedFieldEntry;
 export const agreementScanLink = z.object({
   url: z.url({ protocol: /^https?$/ }),
   expiresAt: instant,

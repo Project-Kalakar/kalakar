@@ -160,6 +160,22 @@ export function domainProblem(error: unknown): BffResponse | undefined {
       return problem(404, 'Applicant not found', { code: error.code });
     case 'ARTISAN.UNKNOWN_AGREEMENT':
       return problem(404, 'That agreement is not one of this artisan’s', { code: error.code });
+    case 'ARTISAN.FIELD_INTAKE_OFF':
+      return problem(503, 'Capturing without signal is not set up here yet', { code: error.code });
+    case 'ARTISAN.SEALED_UNREADABLE':
+      return problem(422, 'This entry from the phone cannot be read: capture the applicant again', {
+        code: error.code,
+      });
+    case 'ARTISAN.SEALED_OTHER_KEY':
+      return problem(
+        409,
+        'This entry was made with an old setup of the phone: capture the applicant again',
+        { code: error.code },
+      );
+    case 'ARTISAN.NOT_THE_VISITOR':
+      return problem(403, 'Only the person who captured this applicant can send it', {
+        code: error.code,
+      });
     case 'ARTISAN.SCANS_OFF':
       return problem(503, 'Signed agreements cannot be stored here yet', { code: error.code });
     case 'ARTISAN.BAD_SCAN':

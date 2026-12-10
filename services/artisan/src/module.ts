@@ -17,6 +17,7 @@ import { consents } from './application/consents.js';
 import { contactReads } from './application/contact.js';
 import { artisanCrafts } from './application/crafts.js';
 import { DATABASE, FORM, SERVICE } from './application/deps.js';
+import { fieldIntake, fieldKeyFromEnv } from './application/field.js';
 import { fieldOnboarding } from './application/onboarding.js';
 import { payoutRates } from './application/payout-rates.js';
 import { artisanProfile } from './application/profile.js';
@@ -47,8 +48,19 @@ export const ARTISAN: KalakarModule = {
         throw error;
       }
     }
+    // Field intake with no signal (1.76): off when no field key is set.
+    let fieldKey;
+    try {
+      fieldKey = await fieldKeyFromEnv(env);
+    } catch (error) {
+      scans?.close();
+      await pool.end();
+      throw error;
+    }
+    const onboarding = fieldOnboarding(deps);
     provide(ARTISAN_DESK, {
-      ...fieldOnboarding(deps),
+      ...onboarding,
+      ...fieldIntake({ ...deps, fieldKey }, onboarding.captureFieldApplicant),
       ...artisanRoster(deps),
       ...contactReads(deps),
       ...artisanCrafts(deps),
@@ -81,6 +93,9 @@ export const ARTISAN: KalakarModule = {
         scans === null
           ? { name: 'artisan-agreements', off: true, check: () => Promise.resolve() }
           : { name: 'artisan-agreements', check: scans.check },
+        fieldKey === null
+          ? { name: 'artisan-field-intake', off: true, check: () => Promise.resolve() }
+          : { name: 'artisan-field-intake', check: () => Promise.resolve() },
       ],
       async stop() {
         scans?.close();

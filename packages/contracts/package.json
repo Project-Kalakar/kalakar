@@ -13,6 +13,11 @@
       "kalakar-source": "./src/admin.ts",
       "types": "./dist/admin.d.ts",
       "default": "./dist/admin.js"
+    },
+    "./field": {
+      "kalakar-source": "./src/field.ts",
+      "types": "./dist/field.d.ts",
+      "default": "./dist/field.js"
     }
   },
   "scripts": {

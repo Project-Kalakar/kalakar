@@ -4,6 +4,7 @@ import { useCallback, useId, useState } from 'react';
 import { call, RequestError, type Session } from './api.js';
 import { useForm, value } from './forms.js';
 import { uuidV7 } from './ids.js';
+import { FieldQueue, PrepareKit } from './field.js';
 import { formatDateTime, labelOf, PanelResult, Reveal, usePanel } from './panel.js';
 
 // Artisans (checklist 1.74), over DM-05 and decisions 0029, 0030, 0033, 0036 and 0042–0044.
@@ -147,6 +148,7 @@ export function ArtisansScreen({
                   ))}
                 </Select>
               </div>
+              {may('artisan.create') && <FieldQueue userRef={session.userRef} onSent={changed} />}
               {may('artisan.create') && (
                 <CaptureSection
                   key={clusterId}
@@ -275,6 +277,7 @@ function CaptureSection({
           </Button>
         </div>
       </form>
+      <PrepareKit clusterId={clusterId} />
     </section>
   );
 }

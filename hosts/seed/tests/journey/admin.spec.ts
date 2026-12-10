@@ -457,8 +457,21 @@ test('synthetic staff enrol, step up, invite and approve a privileged staff role
         mimeType: 'image/png',
         buffer: signedScan,
       });
+      // The first answer is lost after the agreement is kept: sending again finds the scan already
+      // there and records the agreement once.
+      let recordings = 0;
+      await page.route('**/artisans/agreements/record', async (route) => {
+        recordings += 1;
+        const response = await route.fetch();
+        if (recordings === 1) await route.abort('connectionreset');
+        else await route.fulfill({ response });
+      });
+      await agreementForm.getByRole('button', { name: 'Record agreement' }).click();
+      await expect(page.getByText('The console could not reach the server.')).toBeVisible();
       await agreementForm.getByRole('button', { name: 'Record agreement' }).click();
       await expect(page.getByText('Agreement version 1 is recorded.')).toBeVisible();
+      await page.unroute('**/artisans/agreements/record');
+      expect(recordings).toBe(2);
       await expect(page.getByText(/^Version 1 · active · synthetic\.v1/)).toBeVisible();
       const agreementsRead = await page.request.post(ADMIN_PREFIX + '/artisans/agreements', {
         headers: adminHeaders,
@@ -509,6 +522,64 @@ test('synthetic staff enrol, step up, invite and approve a privileged staff role
         }
       }
 
+      // With no signal (1.76): the admin prepares the phone, then captures an applicant offline. The
+      // phone keeps it sealed; online again, the same person sends it, and it is an applicant.
+      await page.getByRole('button', { name: 'Overview' }).click();
+      await page.getByRole('button', { name: 'Artisans', exact: true }).click();
+      await page
+        .getByRole('button', { name: 'Prepare this phone for visits with no signal' })
+        .click();
+      await expect(
+        page.getByText(/^This phone can capture applicants in Synthetic cluster with no signal/),
+      ).toBeVisible();
+      // The console's page and its scripts are kept by the service worker.
+      expect(
+        await page.evaluate(async () => {
+          await navigator.serviceWorker.ready;
+          const page = await caches.match('/', { ignoreVary: true });
+          const scripts = [...document.querySelectorAll('script[src]')].map(
+            (script) => (script as HTMLScriptElement).src,
+          );
+          const kept = await Promise.all(
+            scripts.map((src) => caches.match(src, { ignoreVary: true })),
+          );
+          return page !== undefined && scripts.length > 0 && kept.every(Boolean);
+        }),
+      ).toBe(true);
+      const waitingBefore = (await desk.listApplicants(asAdmin, cluster.id)).length;
+      await context.setOffline(true);
+      await page.reload();
+      await expect(page.getByRole('heading', { name: 'Capture with no signal' })).toBeVisible();
+      const offlineForm = page.getByRole('form', { name: 'Capture an applicant with no signal' });
+      await offlineForm.getByLabel('Full name').fill(OFFLINE_NAME);
+      await offlineForm.getByLabel('Phone').fill(OFFLINE_PHONE);
+      await offlineForm.getByLabel('Craft').fill(toDisplayId('craft', newId('craft')));
+      await offlineForm.getByLabel('I saw their work being made at this visit').check();
+      await offlineForm.getByRole('button', { name: 'Keep applicant on this phone' }).click();
+      await expect(page.getByText('1 applicant is waiting to be sent.')).toBeVisible();
+      // Nothing the phone keeps names or reaches the applicant.
+      const onPhone = await page.evaluate(() =>
+        JSON.stringify(
+          Array.from({ length: localStorage.length }, (_, i) => {
+            const key = localStorage.key(i) ?? '';
+            return [key, localStorage.getItem(key)];
+          }),
+        ),
+      );
+      for (const secret of [OFFLINE_NAME, OFFLINE_PHONE, '98765010']) {
+        expect(onPhone).not.toContain(secret);
+      }
+      await context.setOffline(false);
+      await page.goto('/');
+      await page.getByRole('button', { name: 'Artisans', exact: true }).click();
+      await expect(
+        page.getByText('1 applicant captured on this phone is waiting to be sent.'),
+      ).toBeVisible();
+      await page.getByRole('button', { name: 'Send them now' }).click();
+      await expect(page.getByText('1 sent.')).toBeVisible();
+      await expect(page.getByText('waiting to be sent.')).toHaveCount(0);
+      expect((await desk.listApplicants(asAdmin, cluster.id)).length).toBe(waitingBefore + 1);
+
       // Suspended while their console is open: the next thing they do shows the sign-in page.
       await page.getByRole('button', { name: 'Staff and roles' }).click();
       const member = page.getByRole('row').filter({ hasText: 'FOUNDER' });
@@ -541,6 +612,9 @@ const adminHeaders = { [ADMIN_REQUEST_HEADER]: '1' };
 // An invented maker: neither may appear in anything the console reads.
 const MAKER_NAME = 'Synthetic Confidential Maker';
 const MAKER_PHONE = '+919876501001';
+// Captured with no signal: neither may be kept on the phone.
+const OFFLINE_NAME = 'Synthetic Offline Maker';
+const OFFLINE_PHONE = '+919876501002';
 
 /** The admin's own signed-in session, as a caller of a service: what the gateway would make. */
 async function callerOf(context: BrowserContext, contracts: ContractResolver): Promise<Caller> {
