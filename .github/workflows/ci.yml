@@ -1,6 +1,7 @@
 # Repository checks on every push and pull request (plan §B8 stage 0 step 6; checklist
-# 0.22–0.25). One job, so a run costs one job's minutes (decision 0001). The data-model suites
-# are in data-models.yml. Actions are pinned to a release's commit (decision 0003).
+# 0.22–0.25). Two jobs side by side, 15 minutes each (decision 0045): a task passes in CI only
+# when both are green. The data-model suites are in data-models.yml. Actions are pinned to a
+# release's commit (decision 0003).
 name: ci
 
 on:
@@ -18,7 +19,7 @@ concurrency:
 
 jobs:
   checks:
-    name: Lint, typecheck, md5, boundaries, build, tests
+    name: Lint, typecheck, md5, boundaries, build, contracts, unit tests
     runs-on: ubuntu-24.04
     timeout-minutes: 15
     steps:
@@ -47,9 +48,26 @@ jobs:
         run: pnpm contracts:check
       - name: Unit tests (0.25)
         run: pnpm test
+
+  integration:
+    name: Build, integration tests, browser journey
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1, pnpm from packageManager
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version-file: .node-version
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      # The journey runs the built console and host (dist/); the integration tests run the source.
+      - name: Build
+        run: pnpm build
       # Each package's own tests on throwaway servers (Testcontainers, plan §B2).
       - name: Integration tests
         run: pnpm test:integration
+      # Chromium alone, without Ubuntu's system packages (decision 0037).
       - name: Install Playwright Chromium
         run: pnpm --filter @kalakar/host-seed exec playwright install chromium
       - name: Admin console journey
