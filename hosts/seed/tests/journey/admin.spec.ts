@@ -309,6 +309,17 @@ test('synthetic staff enrol, step up, invite and approve a privileged staff role
       await captureForm.getByLabel('Phone').fill(MAKER_PHONE);
       await captureForm.getByLabel('Craft').fill(toDisplayId('craft', newId('craft')));
       await captureForm.getByLabel('I saw their work being made at this visit').check();
+      // The first answer is lost on the way back, after Artisan has kept the applicant: sending the
+      // form again must find that one, not make a second.
+      const captures: string[] = [];
+      await page.route('**/artisans/applicants/capture', async (route) => {
+        captures.push(route.request().postData() ?? '');
+        const response = await route.fetch();
+        if (captures.length === 1) await route.abort('connectionreset');
+        else await route.fulfill({ response });
+      });
+      await captureForm.getByRole('button', { name: 'Capture applicant' }).click();
+      await expect(page.getByText('The console could not reach the server.')).toBeVisible();
       await captureForm.getByRole('button', { name: 'Capture applicant' }).click();
       const captured = page.getByText(
         /^Applicant \S+ is waiting for a second person's decision\.$/,
@@ -316,6 +327,16 @@ test('synthetic staff enrol, step up, invite and approve a privileged staff role
       await expect(captured).toBeVisible();
       const applicantId = (await captured.innerText()).split(' ')[1] ?? '';
       expect(applicantId).toMatch(/^[0-9a-f]{8}-[0-9a-f]{4}-7/);
+      await page.unroute('**/artisans/applicants/capture');
+      expect(
+        captures.map((body) => (JSON.parse(body) as { applicantId: string }).applicantId),
+      ).toEqual([applicantId, applicantId]);
+      await expect(page.getByRole('listitem').filter({ hasText: MAKER_PHONE })).toHaveCount(0);
+      expect(
+        (await desk.listApplicants(asAdmin, cluster.id)).filter(
+          (waiting) => waiting.applicantId === applicantId,
+        ),
+      ).toHaveLength(1);
       // The form is empty again, for the next applicant.
       await expect(captureForm.getByLabel('Full name')).toHaveValue('');
       const privacy = app.host.contracts().resolve(PRIVACY_DESK);
