@@ -1,11 +1,5 @@
 import { writeAudit } from '@kalakar/audit';
-import {
-  HOLD_RULES,
-  type HoldRule,
-  type NewPiece,
-  type PieceContract,
-  type PieceView,
-} from '@kalakar/contracts';
+import { HOLD_RULES, type HoldRule, type NewPiece, type PieceContract } from '@kalakar/contracts';
 import { transaction } from '@kalakar/db';
 import { PieceCreated } from '@kalakar/events';
 import { fromDisplayId, isDisplayId, isUuidV7, toDisplayId, type Id } from '@kalakar/ids';
@@ -15,58 +9,7 @@ import { ruleInForceOrNone } from '@kalakar/rules';
 import { PieceError } from '../domain/errors.js';
 import { HOLD_RULES_SET, firstByPrecedence } from '../domain/hold-rules.js';
 import { FORM, SERVICE, type PieceDeps } from './deps.js';
-
-interface PieceRow {
-  piece_id: string;
-  display_id: string;
-  artisan_id: string;
-  craft_id: string;
-  cluster_id: string;
-  state: PieceView['state'];
-  state_changed_at: Date;
-  location: PieceView['location'];
-  location_changed_at: Date;
-  stock_posture: PieceView['stockPosture'];
-  hold_rule: HoldRule | null;
-  hold_version: number | null;
-  length_mm: number | null;
-  width_mm: number | null;
-  height_mm: number | null;
-  weight_g: number | null;
-  verification_ref: string | null;
-  is_synthetic: boolean;
-  created_at: Date;
-}
-
-const columns = `p.piece_id, p.display_id, p.artisan_id, p.craft_id, p.cluster_id, p.state,
-  p.state_changed_at, p.location, p.location_changed_at, p.stock_posture, p.hold_rule,
-  r.version_no AS hold_version, p.length_mm, p.width_mm, p.height_mm, p.weight_g,
-  p.verification_ref, p.is_synthetic, p.created_at`;
-const fromPiece = `FROM app.piece p LEFT JOIN app.rule_version r
-  ON r.rule_version_id = p.hold_rule_version_ref`;
-
-function toView(row: PieceRow): PieceView {
-  return {
-    piece: row.display_id,
-    artisan: toDisplayId('artisan', row.artisan_id as Id<'artisan'>),
-    craft: toDisplayId('craft', row.craft_id as Id<'craft'>),
-    clusterId: row.cluster_id,
-    state: row.state,
-    stateChangedAt: row.state_changed_at,
-    location: row.location,
-    locationChangedAt: row.location_changed_at,
-    stockPosture: row.stock_posture,
-    holdRule: row.hold_rule,
-    holdRulesVersion: row.hold_version,
-    dimensionsMm:
-      row.length_mm === null || row.width_mm === null || row.height_mm === null
-        ? null
-        : { length: row.length_mm, width: row.width_mm, height: row.height_mm },
-    weightG: row.weight_g,
-    verificationRef: row.verification_ref,
-    createdAt: row.created_at,
-  };
-}
+import { columns, fromPiece, readPiece, toView, type PieceRow } from './view.js';
 
 /**
  * A piece (task 1.36, DM-06 §§02–05, §09): created in draft, with its maker, its commercial state and
@@ -79,13 +22,7 @@ export function pieces(
   const { pool } = deps;
   const now = deps.now ?? (() => new Date());
 
-  const read = async (pieceId: string): Promise<PieceRow | undefined> => {
-    const { rows } = await pool.query<PieceRow>(
-      `SELECT ${columns} ${fromPiece} WHERE p.piece_id = $1`,
-      [pieceId],
-    );
-    return rows[0];
-  };
+  const read = (pieceId: string) => readPiece(pool, pieceId);
 
   return {
     async createPiece(caller, input) {

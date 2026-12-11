@@ -13,6 +13,7 @@ const pieceOut = (piece: PieceView) => ({
   ...piece,
   stateChangedAt: iso(piece.stateChangedAt),
   locationChangedAt: iso(piece.locationChangedAt),
+  tag: piece.tag === null ? null : { ...piece.tag, printedAt: iso(piece.tag.printedAt) },
   createdAt: iso(piece.createdAt),
 });
 
@@ -43,5 +44,15 @@ export function pieceRoutes(contracts: ContractResolver): Route[] {
     operation('piece', async ({ piece }, _request, caller) => ({
       body: pieceOut(await desk().viewPiece(staffCaller(caller), piece)),
     })),
+    operation('printTag', async (input, _request, caller) => ({
+      body: pieceOut(await desk().printTag(staffCaller(caller), input)),
+    })),
+    operation('reprintTag', async (input, _request, caller) => ({
+      body: pieceOut(await desk().reprintTag(staffCaller(caller), input)),
+    })),
+    operation('tagCodes', async (_input, _request, caller) => {
+      const codes = await desk().tagCodes(staffCaller(caller));
+      return { body: { reasons: [...codes.reasons], synthetic: codes.synthetic } };
+    }),
   ];
 }

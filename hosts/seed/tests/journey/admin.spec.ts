@@ -608,6 +608,20 @@ test('synthetic staff enrol, step up, invite and approve a privileged staff role
         gi: [{ giName: 'Synthetic GI (test only)', protectedScope: 'Synthetic protected scope' }],
         history: [{ type: 'GiClaimRecorded' }],
       });
+      // Tags (1.37): Piece keeps the reference Provenance minted, and a tag carrying it is put on.
+      const minted = await reference.innerText();
+      expect(await app.host.runJob('outbox-relay')).toBe(true);
+      await page.getByRole('button', { name: 'Pieces', exact: true }).click();
+      const showPieces = page.getByRole('form', { name: "Show a maker's pieces" });
+      await showPieces.getByLabel('Artisan').fill(artisan);
+      await showPieces.getByRole('button', { name: 'Show pieces' }).click();
+      await expect(page.getByLabel(`Reference of ${pieceRef}`)).toHaveText(minted);
+      await expect(page.getByText(`/verify/${minted}`)).toBeVisible();
+      await page
+        .getByRole('form', { name: `Print tag for ${pieceRef}` })
+        .getByRole('button', { name: 'Record tag printed' })
+        .click();
+      await expect(page.getByText(/^Tag 1 put on /)).toBeVisible();
       await page.getByRole('button', { name: 'Artisans', exact: true }).click();
       await page.getByRole('button', { name: `Open ${artisan}` }).click();
 

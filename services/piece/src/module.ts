@@ -4,7 +4,9 @@ import { postgresSource } from '@kalakar/outbox';
 import { DATABASE, FORM } from './application/deps.js';
 import { holdRules } from './application/hold-rules.js';
 import { pieces } from './application/pieces.js';
+import { tags } from './application/tags.js';
 import { AUDIT_ACTIONS } from './events/audit-actions.js';
+import { verificationReference } from './events/provenance.js';
 
 /** SVC-03, Piece (DM-06). */
 export const PIECE: KalakarModule = {
@@ -21,9 +23,10 @@ export const PIECE: KalakarModule = {
       artisans: () => contracts.resolve(ARTISAN_DESK),
       staff: () => contracts.resolve(STAFF),
     };
-    provide(PIECE_DESK, { ...holdRules(deps), ...pieces(deps) });
+    provide(PIECE_DESK, { ...holdRules(deps), ...pieces(deps), ...tags(deps) });
     return Promise.resolve({
       outboxes: [postgresSource({ service: 'piece', pool, form: FORM })],
+      consumers: [verificationReference(pool)],
       health: [
         {
           name: 'piece',

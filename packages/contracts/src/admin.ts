@@ -41,6 +41,9 @@ import {
   pieceLookup,
   pieceWire,
   piecesOfArtisan,
+  tagCodesWire,
+  tagPrint,
+  tagReprint,
 } from './piece.js';
 import {
   giClaimDecision,
@@ -384,6 +387,10 @@ export const adminOperations = {
   createPiece: operation('POST', '/pieces/create', newPieceWire, pieceWire),
   pieces: operation('POST', '/pieces/list', piecesOfArtisan, z.array(pieceWire)),
   piece: operation('POST', '/pieces/view', pieceLookup, pieceWire),
+  // Tags (1.37): a sticker carrying the piece's reference, and its reprint.
+  printTag: operation('POST', '/pieces/tags/print', tagPrint, pieceWire),
+  reprintTag: operation('POST', '/pieces/tags/reprint', tagReprint, pieceWire),
+  tagCodes: operation('POST', '/pieces/tags/codes', empty, tagCodesWire),
   // Provenance (1.40–1.44): a piece's chain, the GI registry and claims (decision 0061).
   provenance: operation('POST', '/provenance/view', pieceLookup, provenanceWire),
   giRegistrations: operation(

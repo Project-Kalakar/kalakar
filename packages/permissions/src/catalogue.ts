@@ -26,7 +26,7 @@ export interface PermissionSpec {
  * A change here needs a new `CATALOGUE_VERSION` and its fixture in `catalogue/`; a key that is
  * removed is retired in the mirror, never deleted.
  */
-export const CATALOGUE_VERSION = 9;
+export const CATALOGUE_VERSION = 10;
 
 export const PERMISSIONS = {
   'account.self.manage': {
@@ -89,6 +89,11 @@ export const PERMISSIONS = {
   'piece.unlist': { sensitivity: 'standard', description: 'Stop offering a piece' },
   'piece.retire': { sensitivity: 'standard', description: 'Retire a piece' },
   'piece.sibling.manage': { sensitivity: 'standard', description: 'Group look-alike pieces' },
+  'piece.record': {
+    sensitivity: 'standard',
+    description: "Apply other services' events to the piece record (system only)",
+    machineOnly: true,
+  },
   'hub.intake': { sensitivity: 'standard', description: 'Receive items at the hub' },
   'hub.qc.perform': { sensitivity: 'standard', description: 'Inspect an item' },
   'hub.qc.verdict.record': { sensitivity: 'standard', description: 'Record a quality verdict' },

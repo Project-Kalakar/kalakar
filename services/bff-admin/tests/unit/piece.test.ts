@@ -51,7 +51,8 @@ const view = {
   holdRulesVersion: 1,
   dimensionsMm: { length: 3, width: 2, height: 1 },
   weightG: 40,
-  verificationRef: null,
+  verificationRef: 'CQ31REXGRJ15',
+  tag: { tagId: uuid, seq: 1, printedAt: moved, printedBy: person.displayId },
   createdAt: created,
 };
 const rules = { inForce: { version: 1, since: created }, proposable: null };
@@ -64,6 +65,9 @@ const answers: Readonly<Record<string, unknown>> = {
   createPiece: view,
   listPieces: [view],
   viewPiece: view,
+  printTag: view,
+  reprintTag: view,
+  tagCodes: { reasons: ['TAG.SYNTHETIC_REASON'], synthetic: true },
 };
 const contracts = new ContractRegistry();
 contracts.bind(
@@ -89,6 +93,7 @@ const wireView = {
   ...view,
   stateChangedAt: changed.toISOString(),
   locationChangedAt: moved.toISOString(),
+  tag: { ...view.tag, printedAt: moved.toISOString() },
   createdAt: created.toISOString(),
 };
 const input = {
@@ -114,6 +119,14 @@ describe('each piece route', () => {
     ['/pieces/create', input, 'createPiece', [input]],
     ['/pieces/list', { artisan }, 'listPieces', [artisan]],
     ['/pieces/view', { piece }, 'viewPiece', [piece]],
+    ['/pieces/tags/print', { piece, tagId: uuid }, 'printTag', [{ piece, tagId: uuid }]],
+    [
+      '/pieces/tags/reprint',
+      { piece, tagId: uuid, ending: 'damaged', reasonCode: 'TAG.SYNTHETIC_REASON' },
+      'reprintTag',
+      [{ piece, tagId: uuid, ending: 'damaged', reasonCode: 'TAG.SYNTHETIC_REASON' }],
+    ],
+    ['/pieces/tags/codes', null, 'tagCodes', []],
   ])('%s asks for exactly that', async (path, body, method, args) => {
     const response = await ask(path, body);
     expect(response.status).toBe(200);
@@ -124,6 +137,11 @@ describe('each piece route', () => {
     expect((await ask('/pieces/create', input)).body).toEqual(wireView);
     expect((await ask('/pieces/list', { artisan })).body).toEqual([wireView]);
     expect((await ask('/pieces/view', { piece })).body).toEqual(wireView);
+    expect((await ask('/pieces/tags/print', { piece, tagId: uuid })).body).toEqual(wireView);
+    expect((await ask('/pieces/tags/codes', null)).body).toEqual({
+      reasons: ['TAG.SYNTHETIC_REASON'],
+      synthetic: true,
+    });
     expect((await ask('/pieces/hold-rules', null)).body).toEqual({
       inForce: { version: 1, since: created.toISOString() },
       proposable: null,
@@ -146,6 +164,9 @@ describe('each piece route', () => {
       ['/pieces/hold-rules/request', { justification: 'short' }],
       ['/pieces/hold-rules/activate', { approvalId: 'x' }],
       ['/pieces/view', { piece: 'piece_x' }],
+      ['/pieces/tags/print', { piece, tagId: 'x' }],
+      ['/pieces/tags/reprint', { piece, tagId: uuid, ending: 'lost', reasonCode: 'TAG.X' }],
+      ['/pieces/tags/reprint', { piece, tagId: uuid, ending: 'damaged', reasonCode: 'free text' }],
     ] as const) {
       expect((await ask(path, body)).status).toBe(400);
       expect(calls).toEqual([]);
@@ -173,6 +194,11 @@ describe('what SVC-03 refuses', () => {
     ['PIECE.HOLD_RULE_WITHOUT_HOLD', 422],
     ['PIECE.HOLD_RULES_EXIST', 409],
     ['PIECE.HOLD_RULES_APPROVAL_REQUIRED', 403],
+    ['PIECE.BAD_TAG', 422],
+    ['PIECE.NO_REFERENCE_YET', 409],
+    ['PIECE.TAG_LIVE', 409],
+    ['PIECE.NO_TAG', 409],
+    ['PIECE.TAG_CODE_UNKNOWN', 422],
   ])('is told in words: %s', async (code, status) => {
     const response = await refusing(code);
     expect(response).toMatchObject({ status, body: { status, code } });
@@ -180,7 +206,7 @@ describe('what SVC-03 refuses', () => {
   });
 
   // A fault of ours, not the person's: it goes to the log.
-  it.each(['PIECE.NOT_SAVED', 'PIECE.HOLD_RULES_UNREADABLE'])(
+  it.each(['PIECE.NOT_SAVED', 'PIECE.HOLD_RULES_UNREADABLE', 'PIECE.REFERENCE_DIFFERS'])(
     'is not told when it is a fault of ours: %s',
     async (code) => {
       await expect(refusing(code)).rejects.toThrow(code);

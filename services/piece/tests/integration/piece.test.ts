@@ -11,8 +11,10 @@ import {
   type PieceContract,
   type RunningModule,
   type StaffContract,
+  verifyPath,
 } from '@kalakar/contracts';
-import { newId, newUuidV7, toDisplayId } from '@kalakar/ids';
+import { VerificationReferenceMinted, rfc3339 } from '@kalakar/events';
+import { newId, newUuidV7, parseDisplayId, toDisplayId } from '@kalakar/ids';
 import {
   NotPermitted,
   needsElevation,
@@ -379,3 +381,165 @@ describe('hold.rules (decisions 0041, 0056)', () => {
     ).rejects.toMatchObject({ code: 'PIECE.HOLD_RULE_REQUIRED' });
   });
 });
+
+/** Provenance minted a reference for this piece: the event as Piece receives it. */
+function minted(piece: string, reference: string, synthetic = true) {
+  return {
+    ...VerificationReferenceMinted.create({
+      aggregateId: toDisplayId('prov', newId('prov')),
+      context: {
+        actor: 'system:provenance.recorder',
+        correlationId: founder.correlationId,
+        isSynthetic: synthetic,
+      },
+      payload: {
+        piece_ref: piece,
+        chain_ref: toDisplayId('prov', newId('prov')),
+        verification_ref: reference,
+        minted_at: rfc3339(new Date()),
+      },
+    }),
+    recorded_at: rfc3339(new Date()),
+  };
+}
+
+const keeper = () => {
+  const found = running?.consumers?.find(({ group }) => group === 'piece.verification_ref');
+  if (found === undefined) throw new Error('Expected the reference consumer');
+  return found;
+};
+
+describe('the verification reference and the tag (1.37, DM-06 §07)', () => {
+  it('keeps the reference Provenance minted, once, and refuses another', async () => {
+    const piece = await desk.createPiece(founder, newPiece());
+    const event = minted(piece.piece, 'CQ31REXGRJ15');
+    expect(await keeper().handle(event)).toBe('handled');
+    expect(await keeper().handle(event)).toBe('duplicate');
+    expect((await desk.viewPiece(founder, piece.piece)).verificationRef).toBe('CQ31REXGRJ15');
+    // The same reference again, from another delivery, changes nothing.
+    expect(await keeper().handle(minted(piece.piece, 'CQ31REXGRJ15'))).toBe('handled');
+    await expect(keeper().handle(minted(piece.piece, '000000000000'))).rejects.toMatchObject({
+      code: 'PIECE.REFERENCE_DIFFERS',
+    });
+    await expect(
+      keeper().handle(minted(toDisplayId('piece', newId('piece')), '000000000000')),
+    ).rejects.toMatchObject({ code: 'PIECE.UNKNOWN' });
+    expect((await desk.viewPiece(founder, piece.piece)).verificationRef).toBe('CQ31REXGRJ15');
+    expect(
+      await sql(
+        `SELECT envelope ->> 'actor' AS actor, envelope -> 'payload' ->> 'permission_used' AS p,
+                envelope -> 'payload' ->> 'action' AS action
+           FROM app.outbox WHERE event_type = 'AuditRecorded'
+            AND envelope -> 'payload' ->> 'entity_id' = $1 ORDER BY outbox_id`,
+        [piece.piece],
+      ),
+    ).toEqual([
+      { actor: founder.actor, p: 'piece.create', action: 'created' },
+      { actor: 'system:piece.recorder', p: 'piece.record', action: 'reference_set' },
+    ]);
+  });
+
+  it('prints a tag only once the reference exists, one live at a time, and a reprint keeps it', async () => {
+    const piece = await desk.createPiece(founder, newPiece());
+    const first = newUuidV7();
+    await expect(
+      desk.printTag(founder, { piece: piece.piece, tagId: first }),
+    ).rejects.toMatchObject({ code: 'PIECE.NO_REFERENCE_YET' });
+    expect(await keeper().handle(minted(piece.piece, '000000000000'))).toBe('handled');
+    const printed = await desk.printTag(founder, { piece: piece.piece, tagId: first });
+    expect(lastAsked).toMatchObject({ permission: 'piece.edit', scope: { cluster } });
+    expect(printed).toMatchObject({
+      verificationRef: '000000000000',
+      tag: { tagId: first, seq: 1, printedBy: founder.actor },
+    });
+    expect(verifyPath('000000000000')).toBe('/verify/000000000000');
+    // Sent again: the same tag. Another while it is live: refused, a reprint retires it.
+    expect(await desk.printTag(founder, { piece: piece.piece, tagId: first })).toEqual(printed);
+    await expect(
+      desk.printTag(founder, { piece: piece.piece, tagId: newUuidV7() }),
+    ).rejects.toMatchObject({ code: 'PIECE.TAG_LIVE' });
+    const codes = await desk.tagCodes(founder);
+    expect(codes).toEqual({ reasons: ['TAG.SYNTHETIC_REASON'], synthetic: true });
+    await expect(
+      desk.reprintTag(founder, {
+        piece: piece.piece,
+        tagId: newUuidV7(),
+        ending: 'damaged',
+        reasonCode: 'TAG.WATER_DAMAGE',
+      }),
+    ).rejects.toMatchObject({ code: 'PIECE.TAG_CODE_UNKNOWN' });
+    const second = newUuidV7();
+    const reprinted = await desk.reprintTag(founder, {
+      piece: piece.piece,
+      tagId: second,
+      ending: 'damaged',
+      reasonCode: 'TAG.SYNTHETIC_REASON',
+    });
+    expect(reprinted).toMatchObject({
+      verificationRef: '000000000000',
+      tag: { tagId: second, seq: 2 },
+    });
+    expect(
+      await desk.reprintTag(founder, {
+        piece: piece.piece,
+        tagId: second,
+        ending: 'damaged',
+        reasonCode: 'TAG.SYNTHETIC_REASON',
+      }),
+    ).toEqual(reprinted);
+    expect(
+      await sql(
+        `SELECT tag_seq, status, retired_reason_code, retired_at IS NOT NULL AS retired
+           FROM app.piece_tag WHERE piece_id = $1 ORDER BY tag_seq`,
+        [parseDisplayId(piece.piece).id],
+      ),
+    ).toEqual([
+      { tag_seq: 1, status: 'damaged', retired_reason_code: 'TAG.SYNTHETIC_REASON', retired: true },
+      { tag_seq: 2, status: 'active', retired_reason_code: null, retired: false },
+    ]);
+    // A tag ID already used on another piece is not this piece's tag.
+    const other = await desk.createPiece(founder, newPiece());
+    await keeper().handle(minted(other.piece, toReference(other.piece)));
+    await expect(
+      desk.printTag(founder, { piece: other.piece, tagId: first }),
+    ).rejects.toMatchObject({ code: 'PIECE.CONFLICT' });
+  });
+
+  it('gives a real account no synthetic code, and tags only under piece.edit', async () => {
+    expect(await desk.tagCodes(real)).toEqual({ reasons: [], synthetic: false });
+    const piece = await desk.createPiece(real, newPiece());
+    expect(await keeper().handle(minted(piece.piece, toReference(piece.piece), false))).toBe(
+      'handled',
+    );
+    await desk.printTag(real, { piece: piece.piece, tagId: newUuidV7() });
+    await expect(
+      desk.reprintTag(real, {
+        piece: piece.piece,
+        tagId: newUuidV7(),
+        ending: 'replaced',
+        reasonCode: 'TAG.SYNTHETIC_REASON',
+      }),
+    ).rejects.toMatchObject({ code: 'PIECE.TAG_CODE_UNKNOWN' });
+    await expect(
+      desk.printTag(founder, { piece: piece.piece, tagId: newUuidV7() }),
+    ).rejects.toMatchObject({ code: 'PIECE.UNKNOWN' });
+    denied = 'piece.edit';
+    try {
+      await expect(
+        desk.printTag(real, { piece: piece.piece, tagId: newUuidV7() }),
+      ).rejects.toBeInstanceOf(NotPermitted);
+    } finally {
+      denied = undefined;
+    }
+  });
+});
+
+/** A well-formed reference unique to a piece: its key's last eleven symbols and their check. */
+function toReference(piece: string): string {
+  const alphabet = '0123456789ABCDEFGHJKMNPQRSTVWXYZ';
+  const body = piece.slice(-11);
+  let value = 0n;
+  for (const symbol of body) value = value * 32n + BigInt(alphabet.indexOf(symbol));
+  const check = `${alphabet}*~$=U`.charAt(Number(value % 37n));
+  return alphabet.includes(check) ? body + check : toReference(`${piece.slice(0, -1)}0`);
+}

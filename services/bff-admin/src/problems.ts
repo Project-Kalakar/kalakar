@@ -327,6 +327,28 @@ export function domainProblem(error: unknown): BffResponse | undefined {
       return problem(403, 'The hold rules need another founder’s approval first', {
         code: error.code,
       });
+    case 'PIECE.BAD_TAG':
+      return problem(422, 'Check the tag: how the old one ended, and its reason code', {
+        code: error.code,
+      });
+    case 'PIECE.NO_REFERENCE_YET':
+      return problem(
+        409,
+        'The piece has no verification reference yet, so there is nothing to print: try again shortly',
+        { code: error.code },
+      );
+    case 'PIECE.TAG_LIVE':
+      return problem(409, 'The piece already has a live tag: reprint it instead', {
+        code: error.code,
+      });
+    case 'PIECE.NO_TAG':
+      return problem(409, 'The piece has no live tag to reprint', { code: error.code });
+    case 'PIECE.TAG_CODE_UNKNOWN':
+      return problem(
+        422,
+        'That code has not been written: no tag can be retired until operations writes the codes',
+        { code: error.code },
+      );
     case 'PROVENANCE.UNKNOWN_PIECE':
       return problem(404, 'Piece not found', { code: error.code });
     case 'PROVENANCE.NOT_YET':

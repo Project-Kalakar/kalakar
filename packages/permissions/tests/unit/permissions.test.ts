@@ -62,6 +62,7 @@ describe('the catalogue', () => {
       'media.intake.process',
       'media.likeness.apply',
       'media.upload.expire',
+      'piece.record',
       'privacy.artisan.apply',
       'privacy.principal.register',
       'provenance.record',
@@ -75,7 +76,7 @@ describe('the catalogue', () => {
       'artisan',
       'view create verify reject status.edit bank_details.view payout_rate.edit payout_rate.decrease agreement.manage agreement.scan.view consent.manage availability.confirm_on_behalf',
     ],
-    ['piece', 'view create edit price.set list unlist retire sibling.manage'],
+    ['piece', 'view create edit price.set list unlist retire sibling.manage record'],
     [
       'hub',
       'intake qc.perform qc.verdict.record qc.approve qc.override pack dispatch damage.record exception.resolve',

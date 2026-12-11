@@ -59,6 +59,13 @@ export const SYSTEM_PRINCIPALS = {
       "Starts a piece's provenance chain and appends to it what other services report happened",
     permissions: ['provenance.record'],
   },
+  'system:piece.recorder': {
+    userId: '019aa000-0000-7000-8000-000000000008',
+    roleId: '019aa000-0000-7000-8000-000000000108',
+    roleName: 'SYS_PIECE_RECORDER',
+    description: 'Applies what other services report about a piece to its record',
+    permissions: ['piece.record'],
+  },
 } as const satisfies Readonly<
   Record<
     `system:${string}.${string}`,

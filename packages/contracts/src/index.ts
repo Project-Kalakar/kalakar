@@ -98,13 +98,19 @@ export { PRIVACY_DESK, VAULT } from './vault.js';
 export {
   HOLD_RULES,
   PIECE_DESK,
+  SYNTHETIC_TAG_REASONS,
+  TAG_ENDINGS,
+  TAG_RETIREMENT_REASONS,
+  verifyPath,
   type HoldRule,
   type HoldRulesView,
   type NewPiece,
   type PieceContract,
   type PieceLocation,
   type PieceState,
+  type PieceTagView,
   type PieceView,
+  type TagEnding,
 } from './piece.js';
 export {
   GI_CLAIM_BASES,

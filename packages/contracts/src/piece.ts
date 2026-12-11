@@ -29,6 +29,36 @@ export type PieceLocation =
   | 'in_transit_return'
   | 'unknown';
 
+/**
+ * The path a tag's QR code points at, below the shop's own address (DM-07 §08: `/verify/<reference>`).
+ * The address itself is the domain, still to be chosen (task 1.67).
+ */
+export function verifyPath(reference: string): string {
+  return `/verify/${reference}`;
+}
+
+/** How a tag leaves the piece (DM-06 §07): replaced by a reprint, damaged, or destroyed. */
+export const TAG_ENDINGS = ['replaced', 'damaged', 'destroyed'] as const;
+export type TagEnding = (typeof TAG_ENDINGS)[number];
+
+/**
+ * The `TAG.` codes a retired tag carries. None is written yet (DM-06 §07 names the field and no
+ * code), so this is empty and no real tag can be retired until operations writes them (decision
+ * 0063). Codes are added here, never invented.
+ */
+export const TAG_RETIREMENT_REASONS: readonly string[] = [];
+/** A labelled synthetic code (§B14), accepted from test accounts only. */
+export const SYNTHETIC_TAG_REASONS = ['TAG.SYNTHETIC_REASON'] as const;
+
+/** The live tag on a piece: a physical sticker with no identifier of its own (DM-06 §07). */
+export interface PieceTagView {
+  readonly tagId: string;
+  readonly seq: number;
+  readonly printedAt: Date;
+  /** `user_…`: who printed it, never a name. */
+  readonly printedBy: string;
+}
+
 /** The version of `hold.rules` a piece is classified under, and whether two people approved it. */
 export interface HoldRulesView {
   /** The version in force now, or null until two founders have approved one (decision 0041). */
@@ -74,6 +104,8 @@ export interface PieceView {
   } | null;
   readonly weightG: number | null;
   readonly verificationRef: string | null;
+  /** The sticker on the piece now, or null; a tag carries the reference and nothing of its own. */
+  readonly tag: PieceTagView | null;
   readonly createdAt: Date;
 }
 
@@ -90,6 +122,29 @@ export interface PieceContract {
   readonly createPiece: (caller: Caller, input: NewPiece) => Promise<PieceView>;
   readonly listPieces: (caller: Caller, artisan: string) => Promise<readonly PieceView[]>;
   readonly viewPiece: (caller: Caller, piece: string) => Promise<PieceView>;
+  /**
+   * Records that a tag carrying the piece's reference was printed and put on it (task 1.37). The
+   * caller makes the tag's ID once and sends it again on a retry. Refused while the reference has not
+   * been minted, and while another tag is live: a reprint retires that one.
+   */
+  readonly printTag: (
+    caller: Caller,
+    input: { readonly piece: string; readonly tagId: string },
+  ) => Promise<PieceView>;
+  /** Retires the live tag, for a reason, and records its replacement: the same reference, always. */
+  readonly reprintTag: (
+    caller: Caller,
+    input: {
+      readonly piece: string;
+      readonly tagId: string;
+      readonly ending: TagEnding;
+      readonly reasonCode: string;
+    },
+  ) => Promise<PieceView>;
+  /** The retirement codes this caller may use, and whether they are the synthetic ones. */
+  readonly tagCodes: (
+    caller: Caller,
+  ) => Promise<{ readonly reasons: readonly string[]; readonly synthetic: boolean }>;
 }
 
 export const PIECE_DESK = contract<PieceContract>('piece.desk');
@@ -137,7 +192,18 @@ export const pieceWire = z.object({
   dimensionsMm: dimensions,
   weightG: z.int().nullable(),
   verificationRef: z.string().nullable(),
+  tag: z
+    .object({ tagId: z.uuidv7(), seq: z.int().min(1), printedAt: instant, printedBy: z.string() })
+    .nullable(),
   createdAt: instant,
 });
+export const tagPrint = z.strictObject({ piece: pieceRefWire, tagId: z.uuidv7() });
+export const tagReprint = z.strictObject({
+  piece: pieceRefWire,
+  tagId: z.uuidv7(),
+  ending: z.enum(TAG_ENDINGS),
+  reasonCode: z.string().regex(/^[A-Z]+\.[A-Z_]+$/),
+});
+export const tagCodesWire = z.object({ reasons: z.array(z.string()), synthetic: z.boolean() });
 export const pieceLookup = z.strictObject({ piece: pieceRefWire });
 export const piecesOfArtisan = z.strictObject({ artisan: artisanRefWire });

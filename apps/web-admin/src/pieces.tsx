@@ -58,7 +58,14 @@ export function PiecesScreen({
           }}
         />
       )}
-      <PieceList artisan={artisan} revision={revision} onChoose={setArtisan} />
+      <PieceList
+        artisan={artisan}
+        revision={revision}
+        mayTag={may('piece.edit')}
+        stepUp={stepUp}
+        onChoose={setArtisan}
+        onChanged={changed}
+      />
     </section>
   );
 }
@@ -244,11 +251,17 @@ function CreatePiece({
 function PieceList({
   artisan,
   revision,
+  mayTag,
+  stepUp,
   onChoose,
+  onChanged,
 }: {
   readonly artisan: string | undefined;
   readonly revision: number;
+  readonly mayTag: boolean;
+  readonly stepUp: () => void;
   readonly onChoose: (artisan: string) => void;
+  readonly onChanged: () => void;
 }) {
   const choose = useForm(async (data) => {
     onChoose(value(data, 'artisan').trim());
@@ -259,20 +272,47 @@ function PieceList({
       <h2 id="piece-list-heading" className="font-semibold">
         A maker’s pieces
       </h2>
-      <form onSubmit={choose.submit} className="flex flex-wrap items-end gap-2">
+      <form
+        onSubmit={choose.submit}
+        className="flex flex-wrap items-end gap-2"
+        aria-label="Show a maker's pieces"
+      >
         <Field name="artisan" label="Artisan" required pattern={ARTISAN_PATTERN} />
         <Button type="submit" variant="secondary">
           Show pieces
         </Button>
       </form>
-      {artisan !== undefined && <Pieces key={artisan} artisan={artisan} revision={revision} />}
+      {artisan !== undefined && (
+        <Pieces
+          key={artisan}
+          artisan={artisan}
+          revision={revision}
+          mayTag={mayTag}
+          stepUp={stepUp}
+          onChanged={onChanged}
+        />
+      )}
     </section>
   );
 }
 
-function Pieces({ artisan, revision }: { readonly artisan: string; readonly revision: number }) {
+function Pieces({
+  artisan,
+  revision,
+  mayTag,
+  stepUp,
+  onChanged,
+}: {
+  readonly artisan: string;
+  readonly revision: number;
+  readonly mayTag: boolean;
+  readonly stepUp: () => void;
+  readonly onChanged: () => void;
+}) {
   const load = useCallback(() => call('pieces', { artisan }), [artisan, revision]);
   const pieces = usePanel(load);
+  const loadCodes = useCallback(() => call('tagCodes', null), []);
+  const codes = usePanel(loadCodes);
   return (
     <PanelResult
       data={pieces.result}
@@ -289,6 +329,7 @@ function Pieces({ artisan, revision }: { readonly artisan: string; readonly revi
                   <th scope="col">State</th>
                   <th scope="col">Where</th>
                   <th scope="col">Kept</th>
+                  <th scope="col">Reference and tag</th>
                   <th scope="col">Created</th>
                 </tr>
               </thead>
@@ -307,6 +348,15 @@ function Pieces({ artisan, revision }: { readonly artisan: string; readonly revi
                         </>
                       )}
                     </td>
+                    <td>
+                      <TagCell
+                        piece={piece}
+                        mayTag={mayTag}
+                        codes={codes.result.kind === 'ready' ? codes.result.data : null}
+                        stepUp={stepUp}
+                        onChanged={onChanged}
+                      />
+                    </td>
                     <td>{formatDateTime(piece.createdAt)}</td>
                   </tr>
                 ))}
@@ -317,4 +367,100 @@ function Pieces({ artisan, revision }: { readonly artisan: string; readonly revi
       }
     />
   );
+}
+
+/**
+ * The piece's verification reference, the path its tag's QR code points at, and the live tag (1.37,
+ * DM-06 §07). A reprint retires the live tag for a reason; the reference never changes.
+ */
+function TagCell({
+  piece,
+  mayTag,
+  codes,
+  stepUp,
+  onChanged,
+}: {
+  readonly piece: Piece;
+  readonly mayTag: boolean;
+  readonly codes: AdminOutput<'tagCodes'> | null;
+  readonly stepUp: () => void;
+  readonly onChanged: () => void;
+}) {
+  const [tagId, setTagId] = useState(uuidV7);
+  const print = useForm(async () => {
+    await call('printTag', { piece: piece.piece, tagId });
+    setTagId(uuidV7());
+    onChanged();
+  }, stepUp);
+  const reprint = useForm(async (data) => {
+    await call('reprintTag', {
+      piece: piece.piece,
+      tagId,
+      ending: value(data, 'ending') as 'replaced' | 'damaged' | 'destroyed',
+      reasonCode: value(data, 'reason'),
+    });
+    setTagId(uuidV7());
+    onChanged();
+  }, stepUp);
+  if (piece.verificationRef === null) {
+    return <span className="text-sm">No reference yet</span>;
+  }
+  const feedback = print.feedback ?? reprint.feedback;
+  return (
+    <div className="grid gap-1 text-sm">
+      <span className="font-mono" aria-label={`Reference of ${piece.piece}`}>
+        {piece.verificationRef}
+      </span>
+      <span className="font-mono text-xs">{verifyPathOf(piece.verificationRef)}</span>
+      {feedback !== undefined && <Notice error>{feedback}</Notice>}
+      {piece.tag === null ? (
+        mayTag && (
+          <form onSubmit={print.submit} aria-label={`Print tag for ${piece.piece}`}>
+            <Button type="submit" variant="secondary" disabled={print.busy}>
+              Record tag printed
+            </Button>
+          </form>
+        )
+      ) : (
+        <>
+          <span>
+            Tag {piece.tag.seq} put on {formatDateTime(piece.tag.printedAt)}
+          </span>
+          {mayTag && codes !== null && codes.reasons.length > 0 && (
+            <details>
+              <summary>Reprint the tag</summary>
+              <form
+                onSubmit={reprint.submit}
+                className="grid gap-2"
+                aria-label={`Reprint tag for ${piece.piece}`}
+              >
+                <Select name="ending" label="What happened to the old one" required>
+                  <option value="damaged">Damaged</option>
+                  <option value="replaced">Replaced</option>
+                  <option value="destroyed">Destroyed</option>
+                </Select>
+                <Select name="reason" label="Reason" required>
+                  {codes.reasons.map((code) => (
+                    <option key={code} value={code}>
+                      {codes.synthetic ? `${code} (synthetic, for testing)` : code}
+                    </option>
+                  ))}
+                </Select>
+                <div>
+                  <Button type="submit" variant="secondary" disabled={reprint.busy}>
+                    Record the reprint
+                  </Button>
+                </div>
+              </form>
+            </details>
+          )}
+        </>
+      )}
+    </div>
+  );
+}
+
+/** Where the tag's QR code points, below the shop's address (DM-07 §08). */
+function verifyPathOf(reference: string): string {
+  return `/verify/${reference}`;
 }
