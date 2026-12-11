@@ -103,8 +103,9 @@ _Updated 11 Dec 2026 at the end of session 13 (Claude Code, working on its own o
 request: `ci` in two jobs, 1.74 finished, 1.76, and 1.36 pieces); then the founder's answers (0054–0056
 confirmed, 0057–0059 recorded)._
 
-- **Stage:** 1 (Supply and showroom), 36 of 76 tasks: 1.01–1.04, 1.06–1.09, 1.11, 1.13–1.16, 1.18–1.36,
-  1.59, 1.74–1.76. Stage 0 is at 69 of 71: 0.10 and 0.21 wait for Atlas (R-0002). 282 tasks in all.
+- **Stage:** 1 (Supply and showroom), 44 of 76 tasks: 1.01–1.04, 1.06–1.09, 1.11, 1.13–1.16, 1.18–1.44,
+  1.59, 1.74–1.76. (Session 14 in progress: provenance 1.40–1.44 and pieces 1.37–1.39 done; the catalogue
+  1.45–1.51 next.) Stage 0 is at 69 of 71: 0.10 and 0.21 wait for Atlas (R-0002). 282 tasks in all.
 - **Local first (decision 0052):** the whole website is built and finished on this laptop before any
   deployment. A stage is done when every task not marked "waits for: deploy" passes CI and the founder
   has seen it working locally. No paid service in development: AWS stays behind its stand-ins until
@@ -260,6 +261,12 @@ confirmed, 0057–0059 recorded)._
 | 0057 | 11 Dec 2026 | Stage 1 prices set by hand under a `pricing.bands` v1 with no figures, two founders; never below the payout | `docs/decisions/0057-prices-set-by-hand-under-pricing-v1.md` |
 | 0058 | 11 Dec 2026 | Condition notes built before the codes exist; synthetic codes in tests only | `docs/decisions/0058-condition-notes-before-the-codes.md` |
 | 0059 | 11 Dec 2026 | Labelled sample craft text allowed in development | `docs/decisions/0059-labelled-sample-craft-text.md` |
+| 0060 | 11 Dec 2026 | `PublicProfileChanged` v2: the consent sequence and why a profile was emptied; emptying a shown profile while consent stands is refused (to be confirmed) | `docs/decisions/0060-public-profile-changed-v2.md` |
+| 0061 | 11 Dec 2026 | GI claims built before their codes; synthetic codes for test accounts only (to be confirmed) | `docs/decisions/0061-gi-claims-before-the-codes.md` |
+| 0062 | 11 Dec 2026 | Provenance as built: its machine, what it consumes, the public page (to be confirmed) | `docs/decisions/0062-provenance-as-built.md` |
+| 0063 | 11 Dec 2026 | Tags recorded now, retired only with written codes, the QR image later (to be confirmed) | `docs/decisions/0063-tags-before-their-codes.md` |
+| 0064 | 11 Dec 2026 | Ready reports and condition notes as built (to be confirmed) | `docs/decisions/0064-ready-reports-and-condition-notes.md` |
+| 0065 | 11 Dec 2026 | The piece's events, its own transitions, the consumers wired now (to be confirmed) | `docs/decisions/0065-piece-events-and-transitions.md` |
 
 ## Lessons and gotchas
 

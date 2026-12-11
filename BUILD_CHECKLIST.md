@@ -15,13 +15,13 @@ Every development task in the Seed Build Plan v2 (Part B), stage by stage.
 | Stage | Tasks | Done |
 |---|---:|---:|
 | 0 · Skeleton | 71 | 69 |
-| 1 · Supply and showroom | 76 | 36 |
+| 1 · Supply and showroom | 76 | 44 |
 | 2 · Fulfilment spine | 51 | 0 |
 | 3 · Consumer checkout | 33 | 0 |
 | 4 · Hardening and launch | 20 | 0 |
 | 5 · Corporate desk | 20 | 0 |
 | After launch | 11 | 0 |
-| **Stages 0–5** | **271** | **105** |
+| **Stages 0–5** | **271** | **113** |
 
 _Claude updates the Done column at the end of each session._
 
@@ -198,17 +198,17 @@ The stage is finished when all of these pass.
 ### Piece · DM-06
 
 - [x] 1.36 · Create a piece, with state and location kept as two separate axes
-- [ ] 1.37 · Tags carrying the verification reference
-- [ ] 1.38 · Condition notes and ready reports
-- [ ] 1.39 · Publishes piece events; consumers wired
+- [x] 1.37 · Tags carrying the verification reference
+- [x] 1.38 · Condition notes and ready reports
+- [x] 1.39 · Publishes piece events; consumers wired
 
 ### Provenance · DM-07
 
-- [ ] 1.40 · Verification references minted (12 characters, checksummed)
-- [ ] 1.41 · Provenance chain: hash-linked appends under `SERIALIZABLE`
-- [ ] 1.42 · GI registrations, and GI claims with two-person approval
-- [ ] 1.43 · Public maker projection, consented fields only
-- [ ] 1.44 · Publishes provenance events; consumers wired
+- [x] 1.40 · Verification references minted (12 characters, checksummed)
+- [x] 1.41 · Provenance chain: hash-linked appends under `SERIALIZABLE`
+- [x] 1.42 · GI registrations, and GI claims with two-person approval
+- [x] 1.43 · Public maker projection, consented fields only
+- [x] 1.44 · Publishes provenance events; consumers wired
 
 ### Catalogue and search · DM-10
 
