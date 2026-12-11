@@ -2,10 +2,12 @@ import { afterAll, beforeAll, describe, expect, it } from '@jest/globals';
 import {
   ACCESS,
   ARTISAN_DESK,
+  MEDIA_DESK,
   ContractRegistry,
   PIECE_DESK,
   STAFF,
   type ArtisanContract,
+  type MediaContract,
   type ArtisanView,
   type NewPiece,
   type PieceContract,
@@ -66,6 +68,14 @@ const makers = new Map<string, ArtisanView>(
     },
   ]),
 );
+
+/** The pictures Media holds in this test: what each is of, and its state. */
+const pictures = new Map<string, { usage: string; subjectId: string; state: string }>();
+function picture(of: string, usage = 'condition_note', state = 'approved'): string {
+  const ref = toDisplayId('asset', newId('asset'));
+  pictures.set(ref, { usage, subjectId: parseDisplayId(of).id, state });
+  return ref;
+}
 
 let database: TestPostgres | undefined;
 let running: RunningModule | undefined;
@@ -144,6 +154,16 @@ beforeAll(async () => {
       ]),
   };
   contracts.bind(ARTISAN_DESK, artisans as ArtisanContract);
+  // Media as a condition note's photograph needs it: what the picture is of, and its state.
+  const media: Pick<MediaContract, 'viewAsset'> = {
+    viewAsset: (_caller, ref) => {
+      const found = pictures.get(ref);
+      return found === undefined
+        ? Promise.reject(Object.assign(new Error('MEDIA.UNKNOWN'), { code: 'MEDIA.UNKNOWN' }))
+        : Promise.resolve(found as Awaited<ReturnType<MediaContract['viewAsset']>>);
+    },
+  };
+  contracts.bind(MEDIA_DESK, media as MediaContract);
   running = await PIECE.start({
     env: {
       KLK_PG_HOST: connection.host,
@@ -447,7 +467,10 @@ describe('the verification reference and the tag (1.37, DM-06 §07)', () => {
     ).rejects.toMatchObject({ code: 'PIECE.NO_REFERENCE_YET' });
     expect(await keeper().handle(minted(piece.piece, '000000000000'))).toBe('handled');
     const printed = await desk.printTag(founder, { piece: piece.piece, tagId: first });
-    expect(lastAsked).toMatchObject({ permission: 'piece.edit', scope: { cluster } });
+    expect(lastAsked).toMatchObject({
+      permission: 'piece.edit',
+      scope: { cluster, craft: parseDisplayId(craft).id },
+    });
     expect(printed).toMatchObject({
       verificationRef: '000000000000',
       tag: { tagId: first, seq: 1, printedBy: founder.actor },
@@ -458,6 +481,18 @@ describe('the verification reference and the tag (1.37, DM-06 §07)', () => {
     await expect(
       desk.printTag(founder, { piece: piece.piece, tagId: newUuidV7() }),
     ).rejects.toMatchObject({ code: 'PIECE.TAG_LIVE' });
+    // A reprint needs a live tag to retire.
+    const untagged = await desk.createPiece(founder, newPiece());
+    await keeper().handle(minted(untagged.piece, toReference(untagged.piece)));
+    await expect(
+      desk.reprintTag(founder, {
+        piece: untagged.piece,
+        tagId: newUuidV7(),
+        ending: 'replaced',
+        reasonCode: 'TAG.SYNTHETIC_REASON',
+      }),
+    ).rejects.toMatchObject({ code: 'PIECE.NO_TAG' });
+    expect((await desk.viewPiece(founder, untagged.piece)).tag).toBeNull();
     const codes = await desk.tagCodes(founder);
     expect(codes).toEqual({ reasons: ['TAG.SYNTHETIC_REASON'], synthetic: true });
     await expect(
@@ -534,12 +569,266 @@ describe('the verification reference and the tag (1.37, DM-06 §07)', () => {
   });
 });
 
-/** A well-formed reference unique to a piece: its key's last eleven symbols and their check. */
+/** A well-formed reference unique to a piece: ten symbols of its key, a last one, and the check. */
 function toReference(piece: string): string {
   const alphabet = '0123456789ABCDEFGHJKMNPQRSTVWXYZ';
-  const body = piece.slice(-11);
-  let value = 0n;
-  for (const symbol of body) value = value * 32n + BigInt(alphabet.indexOf(symbol));
-  const check = `${alphabet}*~$=U`.charAt(Number(value % 37n));
-  return alphabet.includes(check) ? body + check : toReference(`${piece.slice(0, -1)}0`);
+  const stem = piece.slice(-11, -1);
+  for (const last of alphabet) {
+    let value = 0n;
+    for (const symbol of stem + last) value = value * 32n + BigInt(alphabet.indexOf(symbol));
+    const check = `${alphabet}*~$=U`.charAt(Number(value % 37n));
+    if (alphabet.includes(check)) return stem + last + check;
+  }
+  throw new Error('no reference');
 }
+
+describe('evidence about the object (1.38, DM-06 §08; decision 0058)', () => {
+  it('reports a village piece ready, from the console or a phone, and refuses a clock too far out', async () => {
+    const piece = await desk.createPiece(founder, newPiece());
+    const reportId = newUuidV7();
+    const online = await desk.reportReady(founder, {
+      piece: piece.piece,
+      reportId,
+      ready: true,
+      reasonCode: null,
+      device: null,
+    });
+    expect(lastAsked).toMatchObject({
+      permission: 'artisan.availability.confirm_on_behalf',
+      scope: { cluster },
+    });
+    expect(online).toMatchObject({
+      seq: 1,
+      ready: true,
+      reasonCode: null,
+      actor: founder.actor,
+      onBehalfOf: artisan,
+      confidence: 'confirmed',
+      deviceOccurredAt: null,
+      clockOffsetMs: null,
+    });
+    expect(
+      await desk.reportReady(founder, {
+        piece: piece.piece,
+        reportId,
+        ready: true,
+        reasonCode: null,
+        device: null,
+      }),
+    ).toEqual(online);
+    await expect(
+      desk.reportReady(founder, {
+        piece: piece.piece,
+        reportId,
+        ready: false,
+        reasonCode: 'READY.SYNTHETIC_REASON',
+        device: null,
+      }),
+    ).rejects.toMatchObject({ code: 'PIECE.CONFLICT' });
+    // From a phone whose clock runs five minutes fast, telling of something an hour before it was
+    // sent: kept as the phone said it, and dated by the offset the server measured.
+    const sentAt = Date.now();
+    const phone = await desk.reportReady(founder, {
+      piece: piece.piece,
+      reportId: newUuidV7(),
+      ready: true,
+      reasonCode: null,
+      device: {
+        occurredAt: new Date(sentAt + 300_000 - 3_600_000),
+        clockAt: new Date(sentAt + 300_000),
+      },
+    });
+    expect(phone).toMatchObject({ seq: 2, confidence: 'reported' });
+    const offset = phone.clockOffsetMs ?? 0;
+    expect(Math.abs(offset - 300_000)).toBeLessThan(60_000);
+    expect((phone.deviceOccurredAt?.getTime() ?? 0) - phone.occurredAt.getTime()).toBe(offset);
+    // A later report of an older moment never moves the latest readiness back.
+    await desk.reportReady(founder, {
+      piece: piece.piece,
+      reportId: newUuidV7(),
+      ready: true,
+      reasonCode: null,
+      device: { occurredAt: new Date(sentAt - 10 * 3_600_000), clockAt: new Date(sentAt) },
+    });
+    const [latest] = await sql(
+      'SELECT last_ready_reported_at AS at FROM app.piece WHERE display_id = $1',
+      [piece.piece],
+    );
+    expect(latest?.['at']).toEqual(online.occurredAt);
+    const newer = await desk.reportReady(founder, {
+      piece: piece.piece,
+      reportId: newUuidV7(),
+      ready: true,
+      reasonCode: null,
+      device: null,
+    });
+    const [moved] = await sql(
+      'SELECT last_ready_reported_at AS at FROM app.piece WHERE display_id = $1',
+      [piece.piece],
+    );
+    expect(moved?.['at']).toEqual(newer.occurredAt);
+    await expect(
+      desk.reportReady(founder, {
+        piece: piece.piece,
+        reportId: newUuidV7(),
+        ready: true,
+        reasonCode: null,
+        device: { occurredAt: new Date(sentAt - 4 * 24 * 3_600_000), clockAt: new Date(sentAt) },
+      }),
+    ).rejects.toMatchObject({ code: 'PIECE.SKEW_EXCEEDED' });
+    const notReady = await desk.reportReady(founder, {
+      piece: piece.piece,
+      reportId: newUuidV7(),
+      ready: false,
+      reasonCode: 'READY.SYNTHETIC_REASON',
+      device: null,
+    });
+    expect(notReady).toMatchObject({ seq: 5, ready: false, reasonCode: 'READY.SYNTHETIC_REASON' });
+    expect((await desk.listReadyReports(founder, piece.piece)).map(({ seq }) => seq)).toEqual([
+      1, 2, 3, 4, 5,
+    ]);
+    for (const [input, code] of [
+      [{ ready: false, reasonCode: null }, 'PIECE.BAD_REPORT'],
+      [{ ready: true, reasonCode: 'READY.SYNTHETIC_REASON' }, 'PIECE.BAD_REPORT'],
+      [{ ready: false, reasonCode: 'READY.NOT_WRITTEN' }, 'PIECE.EVIDENCE_CODE_UNKNOWN'],
+    ] as const) {
+      await expect(
+        desk.reportReady(founder, {
+          piece: piece.piece,
+          reportId: newUuidV7(),
+          device: null,
+          ...input,
+        }),
+      ).rejects.toMatchObject({ code });
+    }
+  });
+
+  it('takes reports only for stock kept in the village', async () => {
+    const atHub = await desk.createPiece(
+      founder,
+      newPiece({ stockPosture: 'hub_held', holdRules: ['fragile'] }),
+    );
+    await expect(
+      desk.reportReady(founder, {
+        piece: atHub.piece,
+        reportId: newUuidV7(),
+        ready: true,
+        reasonCode: null,
+        device: null,
+      }),
+    ).rejects.toMatchObject({ code: 'PIECE.NOT_VILLAGE_STOCK' });
+  });
+
+  it('records condition notes, corrected by a new note that never forks, damage only with its photograph', async () => {
+    const piece = await desk.createPiece(founder, newPiece());
+    const other = await desk.createPiece(founder, newPiece());
+    const note = (over: Partial<Parameters<PieceContract['recordConditionNote']>[1]> = {}) => ({
+      piece: piece.piece,
+      noteId: newUuidV7(),
+      type: 'natural_variation' as const,
+      severity: 'none' as const,
+      reasonCode: 'COND.SYNTHETIC_CODE',
+      asset: null,
+      supersedes: null,
+      ...over,
+    });
+    const first = note();
+    const variation = await desk.recordConditionNote(founder, first);
+    expect(lastAsked).toMatchObject({
+      permission: 'piece.edit',
+      scope: { cluster, craft: parseDisplayId(craft).id },
+    });
+    expect(variation).toMatchObject({ seq: 1, superseded: false, recordedBy: founder.actor });
+    expect(await desk.recordConditionNote(founder, first)).toEqual(variation);
+    await expect(
+      desk.recordConditionNote(founder, { ...first, severity: 'cosmetic' }),
+    ).rejects.toMatchObject({ code: 'PIECE.VARIATION_IS_NOT_A_DEFECT' });
+    await expect(
+      desk.recordConditionNote(founder, { ...first, reasonCode: 'COND.OTHER' }),
+    ).rejects.toMatchObject({ code: 'PIECE.EVIDENCE_CODE_UNKNOWN' });
+    await expect(
+      desk.recordConditionNote(founder, note({ type: 'damage', severity: 'minor' })),
+    ).rejects.toMatchObject({ code: 'PIECE.DAMAGE_NEEDS_PHOTO' });
+    for (const wrong of [
+      picture(other.piece),
+      picture(piece.piece, 'piece_primary'),
+      picture(piece.piece, 'condition_note', 'withdrawn'),
+    ]) {
+      await expect(
+        desk.recordConditionNote(
+          founder,
+          note({ type: 'damage', severity: 'minor', asset: wrong }),
+        ),
+      ).rejects.toMatchObject({ code: 'PIECE.PHOTO_NOT_OF_PIECE' });
+    }
+    const photo = picture(piece.piece);
+    const damage = await desk.recordConditionNote(
+      founder,
+      note({ type: 'damage', severity: 'minor', asset: photo }),
+    );
+    expect(damage).toMatchObject({ seq: 2, type: 'damage', asset: photo });
+    const correction = await desk.recordConditionNote(
+      founder,
+      note({ type: 'damage', severity: 'cosmetic', asset: photo, supersedes: damage.noteId }),
+    );
+    expect(correction).toMatchObject({ seq: 3, supersedes: damage.noteId });
+    await expect(
+      desk.recordConditionNote(founder, note({ supersedes: damage.noteId })),
+    ).rejects.toMatchObject({ code: 'PIECE.NOTE_SUPERSEDED' });
+    await expect(
+      desk.recordConditionNote(founder, note({ supersedes: newUuidV7() })),
+    ).rejects.toMatchObject({ code: 'PIECE.UNKNOWN_NOTE' });
+    const otherNote = await desk.recordConditionNote(founder, note({ piece: other.piece }));
+    await expect(
+      desk.recordConditionNote(founder, note({ supersedes: otherNote.noteId })),
+    ).rejects.toMatchObject({ code: 'PIECE.UNKNOWN_NOTE' });
+    expect(
+      (await desk.listConditionNotes(founder, piece.piece)).map(({ seq, superseded }) => [
+        seq,
+        superseded,
+      ]),
+    ).toEqual([
+      [1, false],
+      [2, true],
+      [3, false],
+    ]);
+    expect(
+      (
+        await sql(
+          `SELECT envelope -> 'payload' ->> 'action' AS action FROM app.outbox
+            WHERE event_type = 'AuditRecorded' AND envelope -> 'payload' ->> 'entity_id' = $1
+            ORDER BY outbox_id`,
+          [piece.piece],
+        )
+      ).map(({ action }) => action),
+    ).toEqual(['created', 'condition_noted', 'condition_noted', 'condition_noted']);
+  });
+
+  it('gives a real account no synthetic code, so no real note or not-ready report exists yet', async () => {
+    expect(await desk.evidenceCodes(real)).toEqual({
+      condition: [],
+      notReady: [],
+      synthetic: false,
+    });
+    expect(await desk.evidenceCodes(founder)).toEqual({
+      condition: ['COND.SYNTHETIC_CODE'],
+      notReady: ['READY.SYNTHETIC_REASON'],
+      synthetic: true,
+    });
+    const piece = await desk.createPiece(real, newPiece());
+    await expect(
+      desk.recordConditionNote(real, {
+        piece: piece.piece,
+        noteId: newUuidV7(),
+        type: 'intake',
+        severity: 'none',
+        reasonCode: 'COND.SYNTHETIC_CODE',
+        asset: null,
+        supersedes: null,
+      }),
+    ).rejects.toMatchObject({ code: 'PIECE.EVIDENCE_CODE_UNKNOWN' });
+    await expect(desk.listConditionNotes(founder, piece.piece)).rejects.toMatchObject({
+      code: 'PIECE.UNKNOWN',
+    });
+  });
+});

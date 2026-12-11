@@ -50,6 +50,67 @@ export const TAG_RETIREMENT_REASONS: readonly string[] = [];
 /** A labelled synthetic code (§B14), accepted from test accounts only. */
 export const SYNTHETIC_TAG_REASONS = ['TAG.SYNTHETIC_REASON'] as const;
 
+/**
+ * DM-06 §15 item 5: the condition codes (and a not-ready report's reasons) are not written yet.
+ * Empty until operations writes them with the QC checklists, so no real note can be recorded
+ * (decision 0058). Codes are added here, never invented.
+ */
+export const CONDITION_REASON_CODES: readonly string[] = [];
+export const NOT_READY_REASON_CODES: readonly string[] = [];
+/** Labelled synthetic codes (§B14), accepted from test accounts only. */
+export const SYNTHETIC_CONDITION_CODES = ['COND.SYNTHETIC_CODE'] as const;
+export const SYNTHETIC_NOT_READY_CODES = ['READY.SYNTHETIC_REASON'] as const;
+
+export const CONDITION_NOTE_TYPES = [
+  'intake',
+  'damage',
+  'natural_variation',
+  'repair',
+  'return_inspection',
+] as const;
+export type ConditionNoteType = (typeof CONDITION_NOTE_TYPES)[number];
+export const CONDITION_SEVERITIES = ['none', 'cosmetic', 'minor', 'major'] as const;
+export type ConditionSeverity = (typeof CONDITION_SEVERITIES)[number];
+
+/** What a person observed about the object, as recorded: never edited, only superseded (§08). */
+export interface ConditionNoteView {
+  readonly noteId: string;
+  readonly seq: number;
+  readonly type: ConditionNoteType;
+  readonly severity: ConditionSeverity;
+  readonly reasonCode: string;
+  /** The photograph a damage note must carry (`asset_…`). */
+  readonly asset: string | null;
+  readonly supersedes: string | null;
+  /** A later note corrects this one. */
+  readonly superseded: boolean;
+  readonly recordedBy: string;
+  readonly occurredAt: Date;
+}
+
+/** A maker's report that a piece in the village is ready, or not (DM-06 §08). */
+export interface ReadyReportView {
+  readonly reportId: string;
+  readonly seq: number;
+  readonly ready: boolean;
+  readonly reasonCode: string | null;
+  /** `user_…`: who reported, for the maker named in `onBehalfOf`. */
+  readonly actor: string;
+  readonly onBehalfOf: string | null;
+  /** `reported` when a device supplied the time, `confirmed` when the server saw it. */
+  readonly confidence: 'reported' | 'confirmed';
+  readonly occurredAt: Date;
+  readonly deviceOccurredAt: Date | null;
+  readonly clockOffsetMs: number | null;
+}
+
+/** The codes this caller may use, and whether they are the labelled synthetic ones. */
+export interface EvidenceCodes {
+  readonly condition: readonly string[];
+  readonly notReady: readonly string[];
+  readonly synthetic: boolean;
+}
+
 /** The live tag on a piece: a physical sticker with no identifier of its own (DM-06 §07). */
 export interface PieceTagView {
   readonly tagId: string;
@@ -141,6 +202,40 @@ export interface PieceContract {
       readonly reasonCode: string;
     },
   ) => Promise<PieceView>;
+  /**
+   * A report that the piece is ready in the village, or not (task 1.38). A report captured on a
+   * phone carries the phone's time and what its clock read when it was sent; the server measures
+   * how far out it was.
+   */
+  readonly reportReady: (
+    caller: Caller,
+    input: {
+      readonly piece: string;
+      readonly reportId: string;
+      readonly ready: boolean;
+      readonly reasonCode: string | null;
+      readonly device: { readonly occurredAt: Date; readonly clockAt: Date } | null;
+    },
+  ) => Promise<ReadyReportView>;
+  readonly listReadyReports: (caller: Caller, piece: string) => Promise<readonly ReadyReportView[]>;
+  /** A condition note; a correction cites the note it supersedes (task 1.38, DM-06 §08). */
+  readonly recordConditionNote: (
+    caller: Caller,
+    input: {
+      readonly piece: string;
+      readonly noteId: string;
+      readonly type: ConditionNoteType;
+      readonly severity: ConditionSeverity;
+      readonly reasonCode: string;
+      readonly asset: string | null;
+      readonly supersedes: string | null;
+    },
+  ) => Promise<ConditionNoteView>;
+  readonly listConditionNotes: (
+    caller: Caller,
+    piece: string,
+  ) => Promise<readonly ConditionNoteView[]>;
+  readonly evidenceCodes: (caller: Caller) => Promise<EvidenceCodes>;
   /** The retirement codes this caller may use, and whether they are the synthetic ones. */
   readonly tagCodes: (
     caller: Caller,
@@ -205,5 +300,54 @@ export const tagReprint = z.strictObject({
   reasonCode: z.string().regex(/^[A-Z]+\.[A-Z_]+$/),
 });
 export const tagCodesWire = z.object({ reasons: z.array(z.string()), synthetic: z.boolean() });
+const reasonCodeWire = z.string().regex(/^[A-Z]+\.[A-Z_]+$/);
+export const readyReportEntry = z.strictObject({
+  piece: pieceRefWire,
+  reportId: z.uuidv7(),
+  ready: z.boolean(),
+  reasonCode: reasonCodeWire.nullable(),
+  device: z.strictObject({ occurredAt: instant, clockAt: instant }).nullable(),
+});
+export const readyReportWire = z.object({
+  reportId: z.uuidv7(),
+  seq: z.int().min(1),
+  ready: z.boolean(),
+  reasonCode: reasonCodeWire.nullable(),
+  actor: z.string(),
+  onBehalfOf: z.string().nullable(),
+  confidence: z.enum(['reported', 'confirmed']),
+  occurredAt: instant,
+  deviceOccurredAt: instant.nullable(),
+  clockOffsetMs: z.int().nullable(),
+});
+export const conditionNoteEntry = z.strictObject({
+  piece: pieceRefWire,
+  noteId: z.uuidv7(),
+  type: z.enum(CONDITION_NOTE_TYPES),
+  severity: z.enum(CONDITION_SEVERITIES),
+  reasonCode: reasonCodeWire,
+  asset: z
+    .string()
+    .regex(/^asset_[0-7][0-9A-HJKMNP-TV-Z]{25}$/)
+    .nullable(),
+  supersedes: z.uuidv7().nullable(),
+});
+export const conditionNoteWire = z.object({
+  noteId: z.uuidv7(),
+  seq: z.int().min(1),
+  type: z.enum(CONDITION_NOTE_TYPES),
+  severity: z.enum(CONDITION_SEVERITIES),
+  reasonCode: reasonCodeWire,
+  asset: z.string().nullable(),
+  supersedes: z.uuidv7().nullable(),
+  superseded: z.boolean(),
+  recordedBy: z.string(),
+  occurredAt: instant,
+});
+export const evidenceCodesWire = z.object({
+  condition: z.array(z.string()),
+  notReady: z.array(z.string()),
+  synthetic: z.boolean(),
+});
 export const pieceLookup = z.strictObject({ piece: pieceRefWire });
 export const piecesOfArtisan = z.strictObject({ artisan: artisanRefWire });

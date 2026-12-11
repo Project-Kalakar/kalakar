@@ -622,6 +622,34 @@ test('synthetic staff enrol, step up, invite and approve a privileged staff role
         .getByRole('button', { name: 'Record tag printed' })
         .click();
       await expect(page.getByText(/^Tag 1 put on /)).toBeVisible();
+
+      // Evidence (1.38): a natural-variation note on that piece, under a labelled synthetic code
+      // (0058), and a piece kept in the village reported ready for its maker.
+      await page.getByRole('button', { name: `Reports and notes of ${pieceRef}` }).click();
+      const noteForm = page.getByRole('form', { name: `Record a condition note on ${pieceRef}` });
+      await noteForm.getByLabel('Kind of note').selectOption('natural_variation');
+      await noteForm.getByLabel('How serious').selectOption('none');
+      await noteForm.getByLabel('Code').selectOption('COND.SYNTHETIC_CODE');
+      await noteForm.getByRole('button', { name: 'Record the note' }).click();
+      await expect(
+        page
+          .getByRole('list', { name: 'Condition notes' })
+          .getByText(/^1\. natural variation · none · COND\.SYNTHETIC_CODE/),
+      ).toBeVisible();
+      await pieceForm.getByLabel('Artisan').fill(artisan);
+      await pieceForm.getByLabel('Craft').fill(makerCraft);
+      await pieceForm.getByRole('button', { name: 'Create piece' }).click();
+      const villageMade = page.getByText(/^piece_\S+ is created, in draft, with its maker\.$/);
+      await expect(villageMade).toBeVisible();
+      const villageRef = (await villageMade.innerText()).split(' ')[0] ?? '';
+      await page.getByRole('button', { name: `Reports and notes of ${villageRef}` }).click();
+      await page
+        .getByRole('form', { name: `Report ${villageRef} ready` })
+        .getByRole('button', { name: 'Record the report' })
+        .click();
+      await expect(
+        page.getByRole('list', { name: 'Ready reports' }).getByText(/^1\. Ready · .* · confirmed$/),
+      ).toBeVisible();
       await page.getByRole('button', { name: 'Artisans', exact: true }).click();
       await page.getByRole('button', { name: `Open ${artisan}` }).click();
 

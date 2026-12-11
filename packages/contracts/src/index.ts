@@ -96,12 +96,22 @@ export {
 export { ACCESS } from './access.js';
 export { PRIVACY_DESK, VAULT } from './vault.js';
 export {
+  CONDITION_NOTE_TYPES,
+  CONDITION_REASON_CODES,
+  CONDITION_SEVERITIES,
   HOLD_RULES,
+  NOT_READY_REASON_CODES,
   PIECE_DESK,
+  SYNTHETIC_CONDITION_CODES,
+  SYNTHETIC_NOT_READY_CODES,
   SYNTHETIC_TAG_REASONS,
   TAG_ENDINGS,
   TAG_RETIREMENT_REASONS,
   verifyPath,
+  type ConditionNoteType,
+  type ConditionNoteView,
+  type ConditionSeverity,
+  type EvidenceCodes,
   type HoldRule,
   type HoldRulesView,
   type NewPiece,
@@ -110,6 +120,7 @@ export {
   type PieceState,
   type PieceTagView,
   type PieceView,
+  type ReadyReportView,
   type TagEnding,
 } from './piece.js';
 export {

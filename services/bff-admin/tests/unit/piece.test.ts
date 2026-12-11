@@ -56,6 +56,39 @@ const view = {
   createdAt: created,
 };
 const rules = { inForce: { version: 1, since: created }, proposable: null };
+const report = {
+  reportId: uuid,
+  seq: 1,
+  ready: true,
+  reasonCode: null,
+  actor: person.displayId,
+  onBehalfOf: artisan,
+  confidence: 'reported',
+  occurredAt: moved,
+  deviceOccurredAt: changed,
+  clockOffsetMs: 3_600_000,
+};
+const note = {
+  noteId: uuid,
+  seq: 1,
+  type: 'natural_variation',
+  severity: 'none',
+  reasonCode: 'COND.SYNTHETIC_CODE',
+  asset: null,
+  supersedes: null,
+  superseded: false,
+  recordedBy: person.displayId,
+  occurredAt: changed,
+};
+const noteInput = {
+  piece,
+  noteId: uuid,
+  type: 'damage',
+  severity: 'minor',
+  reasonCode: 'COND.SYNTHETIC_CODE',
+  asset: mint('asset').displayId,
+  supersedes: null,
+};
 
 const calls: { method: string; args: unknown[] }[] = [];
 const answers: Readonly<Record<string, unknown>> = {
@@ -68,6 +101,11 @@ const answers: Readonly<Record<string, unknown>> = {
   printTag: view,
   reprintTag: view,
   tagCodes: { reasons: ['TAG.SYNTHETIC_REASON'], synthetic: true },
+  reportReady: report,
+  listReadyReports: [report],
+  recordConditionNote: note,
+  listConditionNotes: [note],
+  evidenceCodes: { condition: ['COND.SYNTHETIC_CODE'], notReady: [], synthetic: true },
 };
 const contracts = new ContractRegistry();
 contracts.bind(
@@ -127,6 +165,30 @@ describe('each piece route', () => {
       [{ piece, tagId: uuid, ending: 'damaged', reasonCode: 'TAG.SYNTHETIC_REASON' }],
     ],
     ['/pieces/tags/codes', null, 'tagCodes', []],
+    [
+      '/pieces/ready/report',
+      {
+        piece,
+        reportId: uuid,
+        ready: true,
+        reasonCode: null,
+        device: { occurredAt: changed.toISOString(), clockAt: moved.toISOString() },
+      },
+      'reportReady',
+      [
+        {
+          piece,
+          reportId: uuid,
+          ready: true,
+          reasonCode: null,
+          device: { occurredAt: changed, clockAt: moved },
+        },
+      ],
+    ],
+    ['/pieces/ready/list', { piece }, 'listReadyReports', [piece]],
+    ['/pieces/condition/record', noteInput, 'recordConditionNote', [noteInput]],
+    ['/pieces/condition/list', { piece }, 'listConditionNotes', [piece]],
+    ['/pieces/evidence/codes', null, 'evidenceCodes', []],
   ])('%s asks for exactly that', async (path, body, method, args) => {
     const response = await ask(path, body);
     expect(response.status).toBe(200);
@@ -138,6 +200,17 @@ describe('each piece route', () => {
     expect((await ask('/pieces/list', { artisan })).body).toEqual([wireView]);
     expect((await ask('/pieces/view', { piece })).body).toEqual(wireView);
     expect((await ask('/pieces/tags/print', { piece, tagId: uuid })).body).toEqual(wireView);
+    expect((await ask('/pieces/ready/list', { piece })).body).toEqual([
+      {
+        ...report,
+        occurredAt: moved.toISOString(),
+        deviceOccurredAt: changed.toISOString(),
+      },
+    ]);
+    expect((await ask('/pieces/condition/record', noteInput)).body).toEqual({
+      ...note,
+      occurredAt: changed.toISOString(),
+    });
     expect((await ask('/pieces/tags/codes', null)).body).toEqual({
       reasons: ['TAG.SYNTHETIC_REASON'],
       synthetic: true,
@@ -167,6 +240,12 @@ describe('each piece route', () => {
       ['/pieces/tags/print', { piece, tagId: 'x' }],
       ['/pieces/tags/reprint', { piece, tagId: uuid, ending: 'lost', reasonCode: 'TAG.X' }],
       ['/pieces/tags/reprint', { piece, tagId: uuid, ending: 'damaged', reasonCode: 'free text' }],
+      [
+        '/pieces/ready/report',
+        { piece, reportId: uuid, ready: 'yes', reasonCode: null, device: null },
+      ],
+      ['/pieces/condition/record', { ...noteInput, type: 'scratch' }],
+      ['/pieces/condition/record', { ...noteInput, asset: 'tok_x' }],
     ] as const) {
       expect((await ask(path, body)).status).toBe(400);
       expect(calls).toEqual([]);
@@ -199,6 +278,18 @@ describe('what SVC-03 refuses', () => {
     ['PIECE.TAG_LIVE', 409],
     ['PIECE.NO_TAG', 409],
     ['PIECE.TAG_CODE_UNKNOWN', 422],
+    ['PIECE.BAD_REPORT', 422],
+    ['PIECE.BAD_NOTE', 422],
+    ['PIECE.NOT_VILLAGE_STOCK', 409],
+    ['PIECE.NOT_WITH_ARTISAN', 409],
+    ['PIECE.SKEW_EXCEEDED', 422],
+    ['PIECE.VARIATION_IS_NOT_A_DEFECT', 422],
+    ['PIECE.DAMAGE_NEEDS_PHOTO', 422],
+    ['PIECE.PHOTO_NOT_OF_PIECE', 422],
+    ['PIECE.PICTURES_OFF', 503],
+    ['PIECE.UNKNOWN_NOTE', 404],
+    ['PIECE.NOTE_SUPERSEDED', 409],
+    ['PIECE.EVIDENCE_CODE_UNKNOWN', 422],
   ])('is told in words: %s', async (code, status) => {
     const response = await refusing(code);
     expect(response).toMatchObject({ status, body: { status, code } });

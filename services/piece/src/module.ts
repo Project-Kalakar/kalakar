@@ -1,7 +1,15 @@
-import { ACCESS, ARTISAN_DESK, PIECE_DESK, STAFF, type KalakarModule } from '@kalakar/contracts';
+import {
+  ACCESS,
+  ARTISAN_DESK,
+  MEDIA_DESK,
+  PIECE_DESK,
+  STAFF,
+  type KalakarModule,
+} from '@kalakar/contracts';
 import { createPool, databaseSettings } from '@kalakar/db';
 import { postgresSource } from '@kalakar/outbox';
 import { DATABASE, FORM } from './application/deps.js';
+import { evidence } from './application/evidence.js';
 import { holdRules } from './application/hold-rules.js';
 import { pieces } from './application/pieces.js';
 import { tags } from './application/tags.js';
@@ -22,8 +30,14 @@ export const PIECE: KalakarModule = {
       access: () => contracts.resolve(ACCESS),
       artisans: () => contracts.resolve(ARTISAN_DESK),
       staff: () => contracts.resolve(STAFF),
+      media: () => contracts.resolve(MEDIA_DESK),
     };
-    provide(PIECE_DESK, { ...holdRules(deps), ...pieces(deps), ...tags(deps) });
+    provide(PIECE_DESK, {
+      ...holdRules(deps),
+      ...pieces(deps),
+      ...tags(deps),
+      ...evidence(deps),
+    });
     return Promise.resolve({
       outboxes: [postgresSource({ service: 'piece', pool, form: FORM })],
       consumers: [verificationReference(pool)],

@@ -4,6 +4,7 @@ import { useCallback, useState } from 'react';
 import { call, type Session } from './api.js';
 import { useForm, value } from './forms.js';
 import { uuidV7 } from './ids.js';
+import { PieceEvidence } from './evidence.js';
 import { formatDateTime, labelOf, PanelResult, usePanel } from './panel.js';
 
 // Pieces (checklist 1.36, DM-06): created in draft, the commercial state and the location shown apart,
@@ -62,6 +63,7 @@ export function PiecesScreen({
         artisan={artisan}
         revision={revision}
         mayTag={may('piece.edit')}
+        mayReport={may('artisan.availability.confirm_on_behalf')}
         stepUp={stepUp}
         onChoose={setArtisan}
         onChanged={changed}
@@ -252,6 +254,7 @@ function PieceList({
   artisan,
   revision,
   mayTag,
+  mayReport,
   stepUp,
   onChoose,
   onChanged,
@@ -259,6 +262,7 @@ function PieceList({
   readonly artisan: string | undefined;
   readonly revision: number;
   readonly mayTag: boolean;
+  readonly mayReport: boolean;
   readonly stepUp: () => void;
   readonly onChoose: (artisan: string) => void;
   readonly onChanged: () => void;
@@ -288,6 +292,7 @@ function PieceList({
           artisan={artisan}
           revision={revision}
           mayTag={mayTag}
+          mayReport={mayReport}
           stepUp={stepUp}
           onChanged={onChanged}
         />
@@ -300,12 +305,14 @@ function Pieces({
   artisan,
   revision,
   mayTag,
+  mayReport,
   stepUp,
   onChanged,
 }: {
   readonly artisan: string;
   readonly revision: number;
   readonly mayTag: boolean;
+  readonly mayReport: boolean;
   readonly stepUp: () => void;
   readonly onChanged: () => void;
 }) {
@@ -313,6 +320,7 @@ function Pieces({
   const pieces = usePanel(load);
   const loadCodes = useCallback(() => call('tagCodes', null), []);
   const codes = usePanel(loadCodes);
+  const [open, setOpen] = useState<Piece>();
   return (
     <PanelResult
       data={pieces.result}
@@ -331,6 +339,7 @@ function Pieces({
                   <th scope="col">Kept</th>
                   <th scope="col">Reference and tag</th>
                   <th scope="col">Created</th>
+                  <th scope="col">Evidence</th>
                 </tr>
               </thead>
               <tbody>
@@ -358,10 +367,30 @@ function Pieces({
                       />
                     </td>
                     <td>{formatDateTime(piece.createdAt)}</td>
+                    <td>
+                      <Button
+                        variant="secondary"
+                        aria-label={`Reports and notes of ${piece.piece}`}
+                        onClick={() => {
+                          setOpen(piece);
+                        }}
+                      >
+                        Reports and notes
+                      </Button>
+                    </td>
                   </tr>
                 ))}
               </tbody>
             </table>
+            {open !== undefined && (
+              <PieceEvidence
+                key={open.piece}
+                piece={open}
+                mayNote={mayTag}
+                mayReport={mayReport}
+                stepUp={stepUp}
+              />
+            )}
           </div>
         )
       }

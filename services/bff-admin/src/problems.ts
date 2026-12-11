@@ -343,6 +343,58 @@ export function domainProblem(error: unknown): BffResponse | undefined {
       });
     case 'PIECE.NO_TAG':
       return problem(409, 'The piece has no live tag to reprint', { code: error.code });
+    case 'PIECE.BAD_REPORT':
+      return problem(422, 'Check the report: a piece not ready needs its reason code', {
+        code: error.code,
+      });
+    case 'PIECE.BAD_NOTE':
+      return problem(422, 'Check the note: its kind, how serious, and its reason code', {
+        code: error.code,
+      });
+    case 'PIECE.NOT_VILLAGE_STOCK':
+      return problem(409, 'Only a piece kept in the village is reported ready', {
+        code: error.code,
+      });
+    case 'PIECE.NOT_WITH_ARTISAN':
+      return problem(409, 'The piece is no longer with its maker', { code: error.code });
+    case 'PIECE.SKEW_EXCEEDED':
+      return problem(
+        422,
+        "The phone's clock is more than three days out: set its time and report again",
+        { code: error.code },
+      );
+    case 'PIECE.VARIATION_IS_NOT_A_DEFECT':
+      return problem(
+        422,
+        'Natural variation is what makes a piece handmade: it is never a defect, so its severity is none',
+        { code: error.code },
+      );
+    case 'PIECE.DAMAGE_NEEDS_PHOTO':
+      return problem(422, 'A damage note needs its photograph', { code: error.code });
+    case 'PIECE.PHOTO_NOT_OF_PIECE':
+      return problem(
+        422,
+        'That picture is not a condition picture of this piece, or it was withdrawn',
+        { code: error.code },
+      );
+    case 'PIECE.PICTURES_OFF':
+      return problem(503, 'Pictures are off here, so a damage note cannot be recorded', {
+        code: error.code,
+      });
+    case 'PIECE.UNKNOWN_NOTE':
+      return problem(404, 'The note it corrects was not found on this piece', {
+        code: error.code,
+      });
+    case 'PIECE.NOTE_SUPERSEDED':
+      return problem(409, 'That note was already corrected: correct the latest one', {
+        code: error.code,
+      });
+    case 'PIECE.EVIDENCE_CODE_UNKNOWN':
+      return problem(
+        422,
+        'That code has not been written: no real note or not-ready report until operations writes the codes',
+        { code: error.code },
+      );
     case 'PIECE.TAG_CODE_UNKNOWN':
       return problem(
         422,

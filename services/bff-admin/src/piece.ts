@@ -1,8 +1,10 @@
 import {
   PIECE_DESK,
+  type ConditionNoteView,
   type ContractResolver,
   type HoldRulesView,
   type PieceView,
+  type ReadyReportView,
 } from '@kalakar/contracts';
 import { operation, staffCaller, type Route } from './operation.js';
 
@@ -16,6 +18,14 @@ const pieceOut = (piece: PieceView) => ({
   tag: piece.tag === null ? null : { ...piece.tag, printedAt: iso(piece.tag.printedAt) },
   createdAt: iso(piece.createdAt),
 });
+
+const reportOut = (report: ReadyReportView) => ({
+  ...report,
+  occurredAt: iso(report.occurredAt),
+  deviceOccurredAt: report.deviceOccurredAt === null ? null : iso(report.deviceOccurredAt),
+});
+
+const noteOut = (note: ConditionNoteView) => ({ ...note, occurredAt: iso(note.occurredAt) });
 
 const holdRulesOut = (view: HoldRulesView) => ({
   inForce: view.inForce === null ? null : { ...view.inForce, since: iso(view.inForce.since) },
@@ -50,6 +60,39 @@ export function pieceRoutes(contracts: ContractResolver): Route[] {
     operation('reprintTag', async (input, _request, caller) => ({
       body: pieceOut(await desk().reprintTag(staffCaller(caller), input)),
     })),
+    operation('reportReady', async (input, _request, caller) => ({
+      body: reportOut(
+        await desk().reportReady(staffCaller(caller), {
+          ...input,
+          device:
+            input.device === null
+              ? null
+              : {
+                  occurredAt: new Date(input.device.occurredAt),
+                  clockAt: new Date(input.device.clockAt),
+                },
+        }),
+      ),
+    })),
+    operation('readyReports', async ({ piece }, _request, caller) => ({
+      body: (await desk().listReadyReports(staffCaller(caller), piece)).map(reportOut),
+    })),
+    operation('recordConditionNote', async (input, _request, caller) => ({
+      body: noteOut(await desk().recordConditionNote(staffCaller(caller), input)),
+    })),
+    operation('conditionNotes', async ({ piece }, _request, caller) => ({
+      body: (await desk().listConditionNotes(staffCaller(caller), piece)).map(noteOut),
+    })),
+    operation('evidenceCodes', async (_input, _request, caller) => {
+      const codes = await desk().evidenceCodes(staffCaller(caller));
+      return {
+        body: {
+          condition: [...codes.condition],
+          notReady: [...codes.notReady],
+          synthetic: codes.synthetic,
+        },
+      };
+    }),
     operation('tagCodes', async (_input, _request, caller) => {
       const codes = await desk().tagCodes(staffCaller(caller));
       return { body: { reasons: [...codes.reasons], synthetic: codes.synthetic } };

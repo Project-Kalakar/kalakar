@@ -44,6 +44,11 @@ import {
   tagCodesWire,
   tagPrint,
   tagReprint,
+  conditionNoteEntry,
+  conditionNoteWire,
+  evidenceCodesWire,
+  readyReportEntry,
+  readyReportWire,
 } from './piece.js';
 import {
   giClaimDecision,
@@ -391,6 +396,22 @@ export const adminOperations = {
   printTag: operation('POST', '/pieces/tags/print', tagPrint, pieceWire),
   reprintTag: operation('POST', '/pieces/tags/reprint', tagReprint, pieceWire),
   tagCodes: operation('POST', '/pieces/tags/codes', empty, tagCodesWire),
+  // Ready reports and condition notes (1.38; decision 0058).
+  reportReady: operation('POST', '/pieces/ready/report', readyReportEntry, readyReportWire),
+  readyReports: operation('POST', '/pieces/ready/list', pieceLookup, z.array(readyReportWire)),
+  recordConditionNote: operation(
+    'POST',
+    '/pieces/condition/record',
+    conditionNoteEntry,
+    conditionNoteWire,
+  ),
+  conditionNotes: operation(
+    'POST',
+    '/pieces/condition/list',
+    pieceLookup,
+    z.array(conditionNoteWire),
+  ),
+  evidenceCodes: operation('POST', '/pieces/evidence/codes', empty, evidenceCodesWire),
   // Provenance (1.40–1.44): a piece's chain, the GI registry and claims (decision 0061).
   provenance: operation('POST', '/provenance/view', pieceLookup, provenanceWire),
   giRegistrations: operation(
