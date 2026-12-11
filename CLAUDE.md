@@ -174,9 +174,9 @@ provenance, tags, condition notes, ready reports, piece events and the catalogue
   Artisans online and offline, agreements, Pieces with tags, notes, a ready report and a price,
   Provenance and GI, the Catalogue up to a listed piece; 2.1 min). Faults: build
   log 2026-12-11, session 14, sections 5 and 9.
-- **CI on GitHub:** `ci` is two jobs (0045). Run 87 green on `384aa30`: checks 3 min 21 s, integration 10 min
-  41 s of its 15 (7 min 44 s in session 13: watch it). `data-models` last ran at run 6 (nothing it covers has
-  changed; `manifest:check` green).
+- **CI on GitHub:** `ci` is two jobs (0045). The last commit is `a5a87f4` (records only); the last code is
+  `384aa30`, run 87 green: checks 3 min 21 s, integration 10 min 41 s of its 15 (7 min 44 s in session 13:
+  watch it). `data-models` last ran at run 6 (nothing it covers has changed; `manifest:check` green).
 - **Design system for Claude Design (session 12):** `@kalakar/ui` published to the artifact "Kalakar"
   (https://claude.ai/artifact/J13b1xKDWNQp8yaqwfBsQx) by `/design-sync`; see `.design-sync/`.
 - **The founder's design:** the founder has been arranging `docs/design/` (zips under `admin-console/` and
@@ -197,10 +197,16 @@ provenance, tags, condition notes, ready reports, piece events and the catalogue
   1. Tests for batch I's four misses (I09, I18, I20, I21), each failing first, then plant each again, and
      plant I33 again (`D:\Kalakar-temp\faults-s14`, clone moved to the commit first). Then tick 1.46–1.48
      and 1.51.
-  2. Finish 1.50 (build log session 14, section 8): the host, `.env.example`, the journey's search, decision
-     0068, the rule 7 checks, batch J, commit, push, both `ci` jobs green; tick 1.50. Commit Catalogue's feed
-     and its tests apart from the new service if that is cleaner; `services/search/` must not be committed
-     without the host wiring (a host test checks the module list).
+  2. Finish 1.50 (build log session 14, section 8). Left to do: `SEARCH_MODULE` in
+     `hosts/seed/src/modules.ts`, `@kalakar/svc-search` in the host's `package.json` and its reference in
+     `hosts/seed/tsconfig.build.json`; `SEARCH_MONGODB_URI` in `hosts/seed/tests/support/admin-host.ts`
+     (the test MongoDB's `rootUri`, as `CATALOGUE_MONGODB_URI` is set beside it); `SEARCH_MONGODB_URI` and
+     `SEARCH_OFF` in `.env.example`; the journey searching for its listing after the relay; decision 0068
+     (to be confirmed: the seed's text index in its own database `kalakar_search`, after DM-15 §12's
+     template without DM-11's fields; no transliteration or synonyms until OpenSearch; Atlas needs a user
+     for it, R-0002); the rule 7 checks and the journey; batch J; commit, push, both `ci` jobs green; tick
+     1.50. Catalogue's feed and its tests may be committed first, apart; `services/search/` must not be
+     committed without the host wiring (a host test checks the module list).
   3. Sync the checklist page if it can be reached; otherwise say so.
   4. Stop before 1.52 and tell the founder it is time for the design.
 
@@ -500,9 +506,15 @@ provenance, tags, condition notes, ready reports, piece events and the catalogue
   small change use `edit_version` on the live version;
   no local copy is needed. Ticks are documents in collection `ticks`, id = task ID,
   `{ "done": true, "at": "<ISO time>" }`; list them first, in case the founder ticked some.
-- **The fault harness** (session 10's is `D:\Kalakar-temp\faults-s10\plant3.py`) must run commands
+- **The fault harness** (session 14's: `D:\Kalakar-temp\faults-s14\`) must run commands
   through Git Bash (`C:/Program Files/Git/bin/bash.exe -c`), not `cmd`, which ran build-then-journey
   wrongly; start a batch with a control that changes nothing and must pass, and keep why each failed.
+  `python faults_<x>.py <clone> faults-<x>.json` writes a batch (each fault `{id, file, old, new, run}`, `old`
+  exactly once) and says which `old` texts are not found once; `python plant.py <clone> faults-<x>.json
+  report-<x>.txt [ids...]` plants them one at a time and restores each. The clone is `faults-s14\repo`, at
+  `384aa30` at the pause: move it to the commit under test first (`git fetch` from the repository, `git
+  checkout`), and run `pnpm install` there if the lockfile changed. To plant some again, name their IDs and
+  write a new report (`report-i2.txt`).
 - **A test that passes proves little until a fault makes it fail.** Codex's tests passed and 37 of 65 planted
   faults had nothing behind them. Plant faults against a clone (`D:\Kalakar-temp`), one at a time, and treat a
   suite that fails whole (a container that did not start) as not a catch: run it again.
