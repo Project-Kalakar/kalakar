@@ -9,7 +9,7 @@ import {
   type ProvenancePageContract,
   type RunningModule,
 } from '@kalakar/contracts';
-import { createPool, transaction } from '@kalakar/db';
+import { constraintOf, createPool, transaction } from '@kalakar/db';
 import {
   AssetApproved,
   AssetWithdrawn,
@@ -29,7 +29,7 @@ import {
   type Permission,
 } from '@kalakar/permissions';
 import { startPostgres, type TestPostgres } from '@kalakar/testing';
-import { appendLink, chainOf } from '../../src/application/append.js';
+import { appendLink, chainOf, recomputeOnRace } from '../../src/application/append.js';
 import { rowHash } from '../../src/domain/chain.js';
 import { referenceHolds } from '../../src/domain/reference.js';
 import { PROVENANCE } from '../../src/index.js';
@@ -848,5 +848,252 @@ describe('the scan-a-tag lookup (DM-07 §08)', () => {
     expect(await page.verify(wrong)).toBeNull();
     expect(await page.verify('CQ31REXGRJ15')).toBeNull();
     expect(await page.verify('')).toBeNull();
+  });
+});
+
+describe('what a link holds, and what it refuses to hold', () => {
+  it('keeps a delegate only when it is the maker, and a second PieceCreated starts nothing', async () => {
+    const maker = toDisplayId('artisan', newId('artisan'));
+    const delegated = (onBehalfOf: string) => {
+      const { piece, event } = pieceCreated({ artisan: maker });
+      const draft = PieceCreated.create({
+        aggregateId: piece,
+        context: { ...context(), onBehalfOf },
+        payload: PieceCreated.read(event),
+      });
+      return { piece, event: delivered(draft) };
+    };
+    const genesis = consumerOf('provenance.chain_genesis');
+    const forMaker = delegated(maker);
+    const forStaff = delegated(verifier.actor);
+    expect(await genesis.handle(forMaker.event)).toBe('handled');
+    expect(await genesis.handle(forStaff.event)).toBe('handled');
+    expect((await desk.viewProvenance(coordinator, forMaker.piece)).links[0]?.onBehalfOf).toBe(
+      maker,
+    );
+    expect(
+      (await desk.viewProvenance(coordinator, forStaff.piece)).links[0]?.onBehalfOf,
+    ).toBeNull();
+    // Told again in another envelope: the record began once and is left as it was.
+    const again = delivered(
+      PieceCreated.create({
+        aggregateId: forMaker.piece,
+        context: context(),
+        payload: PieceCreated.read(forMaker.event),
+      }),
+    );
+    const before = await desk.viewProvenance(coordinator, forMaker.piece);
+    expect(await genesis.handle(again)).toBe('handled');
+    expect(await desk.viewProvenance(coordinator, forMaker.piece)).toEqual(before);
+  });
+
+  it("marks the recorder's events as the piece is: a test account's, or a real one's", async () => {
+    const synthetic = pieceCreated();
+    const realPiece = pieceCreated({ synthetic: false });
+    for (const { event } of [synthetic, realPiece]) {
+      expect(await consumerOf('provenance.chain_genesis').handle(event)).toBe('handled');
+    }
+    // Every event about the chain, its audit records included.
+    const flags = async (piece: string) => {
+      const [row] = await sql('SELECT display_id FROM app.provenance_chain WHERE piece_id = $1', [
+        idOf(piece),
+      ]);
+      return (
+        await sql(
+          `SELECT DISTINCT (envelope ->> 'is_synthetic')::boolean AS s FROM app.outbox
+            WHERE aggregate_id = $1 OR envelope -> 'payload' ->> 'entity_id' = $1`,
+          [String(row?.['display_id'])],
+        )
+      ).map(({ s }) => s);
+    };
+    expect(await flags(synthetic.piece)).toEqual([true]);
+    expect(await flags(realPiece.piece)).toEqual([false]);
+  });
+
+  it('withholds only the withdrawing maker, and says why on the wire', async () => {
+    const maker = toDisplayId('artisan', newId('artisan'));
+    const theirs = await started({ artisan: maker });
+    const someoneElses = await started();
+    const project = consumerOf('provenance.maker_projection');
+    await project.handle(
+      profile(maker, {
+        public_display_name: 'Synthetic Maker',
+        public_village: null,
+        public_story: null,
+        consent_seq: 1,
+        withheld_reason: null,
+      }),
+    );
+    await project.handle(
+      profile(maker, {
+        public_display_name: null,
+        public_village: null,
+        public_story: null,
+        consent_seq: 2,
+        withheld_reason: 'PRIVACY.CONSENT_WITHDRAWN',
+      }),
+    );
+    expect((await desk.viewProvenance(coordinator, someoneElses)).links).toHaveLength(1);
+    const { chain } = await desk.viewProvenance(coordinator, theirs);
+    expect((await outboxOf(chain)).at(-1)).toMatchObject({
+      event_type: 'ProvenanceRecorded',
+      payload: {
+        provenance_event_type: 'MakerIdentityWithheld',
+        chain_seq: 2,
+        reason_code: 'PRIVACY.CONSENT_WITHDRAWN',
+      },
+    });
+  });
+
+  it("withholds only a work-in-progress picture of a piece, with Media's own reason", async () => {
+    const piece = await started();
+    const making = workInProgress(piece);
+    const primary = workInProgress(piece, 'piece_primary');
+    const withdrawal = (asset: string, usage: 'work_in_progress' | 'piece_primary') =>
+      delivered(
+        AssetWithdrawn.create({
+          aggregateId: asset,
+          context: context(),
+          payload: {
+            usage,
+            subject_kind: 'piece',
+            subject_id: idOf(piece),
+            reason_code: 'MEDIA.CONSENT_WITHDRAWN',
+          },
+        }),
+      );
+    const withholding = consumerOf('provenance.withheld_assets');
+    expect(await withholding.handle(withdrawal(primary.aggregate_id, 'piece_primary'))).toBe(
+      'handled',
+    );
+    expect(await withholding.handle(withdrawal(making.aggregate_id, 'work_in_progress'))).toBe(
+      'handled',
+    );
+    expect(
+      await sql(
+        `SELECT asset_id, withheld_state, reason_code FROM app.withheld_asset
+          WHERE asset_id = ANY($1::uuid[]) ORDER BY asset_id`,
+        [[idOf(primary.aggregate_id), idOf(making.aggregate_id)]],
+      ),
+    ).toEqual([
+      {
+        asset_id: idOf(making.aggregate_id),
+        withheld_state: 'withdrawn',
+        reason_code: 'MEDIA.CONSENT_WITHDRAWN',
+      },
+    ]);
+  });
+});
+
+describe('a race lost where DM-07 §06 says it is lost', () => {
+  it("meets the partition's chain index by name and is run again from the new tip", async () => {
+    // At READ COMMITTED a loser is told 23505 on provenance_event_pNN_chain rather than a
+    // serialization failure, which `transaction` would retry by itself: the recompute is DM-07's.
+    const piece = await started();
+    const pool = createPool(conn());
+    const header = await chainOf(pool, idOf(piece));
+    if (header === undefined) throw new Error('no chain');
+    const link = {
+      eventType: 'DispatchedToBuyer' as const,
+      reasonCode: null,
+      actor: verifier.actor,
+      onBehalfOf: null,
+      assetRef: null,
+      occurredAt: new Date(),
+      device: null,
+      sourceEventId: null,
+      supersedesEventId: null,
+      payload: {},
+    };
+    let attempts = 0;
+    const lost: string[] = [];
+    const held = Promise.withResolvers<undefined>();
+    const racing = held.promise.then(() =>
+      recomputeOnRace(async () => {
+        attempts += 1;
+        try {
+          return await transaction(pool, { isolation: 'READ COMMITTED' }, (tx) =>
+            appendLink(tx, header, link, context()),
+          );
+        } catch (error) {
+          lost.push(String(constraintOf(error)));
+          throw error;
+        }
+      }),
+    );
+    try {
+      await transaction(pool, { isolation: 'READ COMMITTED' }, async (tx) => {
+        await appendLink(tx, header, link, context());
+        held.resolve(undefined);
+        for (let blocked = 0; blocked < 1;) {
+          const [row] = await sql(
+            `SELECT count(*)::int AS n FROM pg_stat_activity
+              WHERE datname = current_database() AND wait_event_type = 'Lock'`,
+          );
+          blocked = Number(row?.['n']);
+        }
+      });
+      expect(await racing).toMatchObject({ seq: 3 });
+    } finally {
+      await pool.end();
+    }
+    expect(attempts).toBe(2);
+    expect(lost).toEqual([expect.stringMatching(/^provenance_event_p[0-9]{2}_chain$/)]);
+    expect((await desk.viewProvenance(coordinator, piece)).brokenAt).toBeNull();
+  });
+});
+
+describe('GI claims an entitlement cannot reach', () => {
+  it('refuses a lapsed registration, an unwritten withdrawal reason, and keeps real claims apart', async () => {
+    const live = await desk.recordGiRegistration(coordinator, registrationOf());
+    const lapsed = await desk.recordGiRegistration(coordinator, registrationOf());
+    await desk.changeGiRegistration(coordinator, {
+      registration: lapsed.registration,
+      status: 'lapsed',
+      journalNumber: lapsed.journalNumber,
+      validUntil: lapsed.validUntil,
+    });
+    const piece = await started();
+    await expect(
+      desk.claimGi(coordinator, {
+        claim: newUuidV7(),
+        piece,
+        registration: lapsed.registration,
+        basis: 'GI.SYNTHETIC_BASIS',
+      }),
+    ).rejects.toMatchObject({ code: 'PROVENANCE.GI_NOT_IN_FORCE' });
+    const claimed = await desk.claimGi(coordinator, {
+      claim: newUuidV7(),
+      piece,
+      registration: live.registration,
+      basis: 'GI.SYNTHETIC_BASIS',
+    });
+    const verified = await desk.decideGiClaim(verifier, {
+      decisionId: newUuidV7(),
+      claim: claimed.claim,
+      decision: 'verified',
+      reasonCode: null,
+    });
+    await expect(
+      desk.withdrawGiClaim(coordinator, {
+        withdrawalId: newUuidV7(),
+        claim: verified.claim,
+        reasonCode: 'GI.ENTITLEMENT_LAPSED',
+      }),
+    ).rejects.toMatchObject({ code: 'PROVENANCE.GI_CODE_UNKNOWN' });
+    // A real claim (written here by hand: no real code exists to make one) waits only for real
+    // accounts; a test account's queue never shows it, and a real account's never shows theirs.
+    const realPiece = await started({ synthetic: false });
+    const realClaim = newUuidV7();
+    await sql(
+      `INSERT INTO app.piece_gi_claim (gi_claim_id, piece_id, claim_seq, gi_registration_id,
+         decision, basis, claimed_by, occurred_at)
+       VALUES ($1, $2, 1, $3, 'claimed', 'GI.SYNTHETIC_BASIS', $4, now())`,
+      [realClaim, idOf(realPiece), live.registration, real.actor],
+    );
+    const waiting = async (who: Caller) =>
+      (await desk.listGiClaimsAwaiting(who)).map(({ claim }) => claim);
+    expect(await waiting(verifier)).not.toContain(realClaim);
+    expect(await waiting(real)).toEqual([realClaim]);
   });
 });
