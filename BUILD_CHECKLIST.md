@@ -15,13 +15,13 @@ Every development task in the Seed Build Plan v2 (Part B), stage by stage.
 | Stage | Tasks | Done |
 |---|---:|---:|
 | 0 · Skeleton | 71 | 69 |
-| 1 · Supply and showroom | 76 | 44 |
+| 1 · Supply and showroom | 76 | 46 |
 | 2 · Fulfilment spine | 51 | 0 |
 | 3 · Consumer checkout | 33 | 0 |
 | 4 · Hardening and launch | 20 | 0 |
 | 5 · Corporate desk | 20 | 0 |
 | After launch | 11 | 0 |
-| **Stages 0–5** | **271** | **113** |
+| **Stages 0–5** | **271** | **115** |
 
 _Claude updates the Done column at the end of each session._
 
@@ -212,11 +212,11 @@ The stage is finished when all of these pass.
 
 ### Catalogue and search · DM-10
 
-- [ ] 1.45 · Crafts and categories
+- [x] 1.45 · Crafts and categories
 - [ ] 1.46 · Listings, each written with its outbox entry in one transaction
 - [ ] 1.47 · Collections
 - [ ] 1.48 · Permanent slugs; old slugs redirect
-- [ ] 1.49 · A refused write shows its rule’s name in the admin console
+- [x] 1.49 · A refused write shows its rule’s name in the admin console
 - [ ] 1.50 · Search: a MongoDB text index behind the search contract
 - [ ] 1.51 · Publishes catalogue events; consumers wired
 
