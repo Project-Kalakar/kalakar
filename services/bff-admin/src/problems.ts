@@ -262,6 +262,12 @@ export function domainProblem(error: unknown): BffResponse | undefined {
       return problem(409, 'The consent has not reached the artisan record yet: try again shortly', {
         code: error.code,
       });
+    case 'ARTISAN.WITHDRAW_DISPLAY_CONSENT':
+      return problem(
+        409,
+        "To stop showing this maker's name, record the withdrawal of their consent to be shown",
+        { code: error.code },
+      );
     case 'ARTISAN.BAD_RATE':
       return problem(422, 'Check the rate: whole rupees, and an end after its start', {
         code: error.code,
@@ -319,6 +325,73 @@ export function domainProblem(error: unknown): BffResponse | undefined {
       });
     case 'PIECE.HOLD_RULES_APPROVAL_REQUIRED':
       return problem(403, 'The hold rules need another founder’s approval first', {
+        code: error.code,
+      });
+    case 'PROVENANCE.UNKNOWN_PIECE':
+      return problem(404, 'Piece not found', { code: error.code });
+    case 'PROVENANCE.NOT_YET':
+      return problem(409, "The piece's provenance record has not begun yet: try again shortly", {
+        code: error.code,
+      });
+    case 'PROVENANCE.BAD_REGISTRATION':
+      return problem(
+        422,
+        'Check the registration: every field filled in, a class from 1 to 45, and an expiry after the grant',
+        { code: error.code },
+      );
+    case 'PROVENANCE.CONFLICT':
+      return problem(409, 'This was already recorded with other details', { code: error.code });
+    case 'PROVENANCE.GI_NUMBER_TAKEN':
+      return problem(409, 'A registration with this number is already recorded', {
+        code: error.code,
+      });
+    case 'PROVENANCE.UNKNOWN_REGISTRATION':
+      return problem(404, 'GI registration not found', { code: error.code });
+    case 'PROVENANCE.GI_REMOVED':
+      return problem(409, 'A removed registration cannot change again', { code: error.code });
+    case 'PROVENANCE.BAD_CLAIM':
+    case 'PROVENANCE.BAD_DECISION':
+      return problem(422, 'Check the claim: a refusal or a withdrawal needs its reason code', {
+        code: error.code,
+      });
+    case 'PROVENANCE.GI_CODE_UNKNOWN':
+      return problem(
+        422,
+        'That code has not been written: no GI claim can be made until operations writes the codes',
+        { code: error.code },
+      );
+    case 'PROVENANCE.GI_NOT_IN_FORCE':
+      return problem(409, 'The registration has lapsed, expired or been removed', {
+        code: error.code,
+      });
+    case 'PROVENANCE.GI_OTHER_CRAFT':
+      return problem(409, 'The registration is for another craft than the piece', {
+        code: error.code,
+      });
+    case 'PROVENANCE.GI_CLAIMED':
+      return problem(409, 'This claim is already waiting for a second person', {
+        code: error.code,
+      });
+    case 'PROVENANCE.GI_VERIFIED':
+      return problem(409, 'This piece already has a verified claim to this registration', {
+        code: error.code,
+      });
+    case 'PROVENANCE.GI_VERIFIED_ONCE':
+      return problem(
+        409,
+        'A piece can be verified under a registration only once, and this one was',
+        { code: error.code },
+      );
+    case 'PROVENANCE.UNKNOWN_CLAIM':
+      return problem(404, 'GI claim not found', { code: error.code });
+    case 'PROVENANCE.SAME_PERSON':
+      return problem(403, 'A claim is verified by someone other than the person who made it', {
+        code: error.code,
+      });
+    case 'PROVENANCE.GI_DECIDED':
+      return problem(409, 'This claim has already been decided', { code: error.code });
+    case 'PROVENANCE.GI_NOT_VERIFIED':
+      return problem(409, 'Only the verified claim in force can be withdrawn', {
         code: error.code,
       });
     case 'INVITE.BAD_EMAIL':

@@ -43,6 +43,17 @@ import {
   piecesOfArtisan,
 } from './piece.js';
 import {
+  giClaimDecision,
+  giClaimEntry,
+  giClaimWire,
+  giClaimWithdrawal,
+  giCodesWire,
+  giRegistrationChangeWire,
+  giRegistrationWire,
+  newGiRegistrationWire,
+  provenanceWire,
+} from './provenance.js';
+import {
   mediaAssetLookup,
   mediaAssetView,
   mediaIntakeApproval,
@@ -373,6 +384,41 @@ export const adminOperations = {
   createPiece: operation('POST', '/pieces/create', newPieceWire, pieceWire),
   pieces: operation('POST', '/pieces/list', piecesOfArtisan, z.array(pieceWire)),
   piece: operation('POST', '/pieces/view', pieceLookup, pieceWire),
+  // Provenance (1.40–1.44): a piece's chain, the GI registry and claims (decision 0061).
+  provenance: operation('POST', '/provenance/view', pieceLookup, provenanceWire),
+  giRegistrations: operation(
+    'POST',
+    '/provenance/gi/registrations',
+    empty,
+    z.array(giRegistrationWire),
+  ),
+  recordGiRegistration: operation(
+    'POST',
+    '/provenance/gi/registrations/record',
+    newGiRegistrationWire,
+    giRegistrationWire,
+  ),
+  changeGiRegistration: operation(
+    'POST',
+    '/provenance/gi/registrations/change',
+    giRegistrationChangeWire,
+    giRegistrationWire,
+  ),
+  giCodes: operation('POST', '/provenance/gi/codes', empty, giCodesWire),
+  claimGi: operation('POST', '/provenance/gi/claims/claim', giClaimEntry, giClaimWire),
+  decideGiClaim: operation('POST', '/provenance/gi/claims/decide', giClaimDecision, giClaimWire),
+  withdrawGiClaim: operation(
+    'POST',
+    '/provenance/gi/claims/withdraw',
+    giClaimWithdrawal,
+    giClaimWire,
+  ),
+  giClaimsAwaiting: operation(
+    'POST',
+    '/provenance/gi/claims/awaiting',
+    empty,
+    z.array(giClaimWire),
+  ),
   // A signed agreement and its scan, in Artisan's own bucket (decision 0044).
   prepareAgreementScan: operation(
     'POST',

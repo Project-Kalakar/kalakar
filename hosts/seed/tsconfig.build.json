@@ -45,6 +45,9 @@
       "path": "../../services/piece/tsconfig.build.json"
     },
     {
+      "path": "../../services/provenance/tsconfig.build.json"
+    },
+    {
       "path": "../../services/privacy-vault/tsconfig.build.json"
     }
   ]

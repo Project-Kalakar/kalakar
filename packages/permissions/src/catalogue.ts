@@ -26,7 +26,7 @@ export interface PermissionSpec {
  * A change here needs a new `CATALOGUE_VERSION` and its fixture in `catalogue/`; a key that is
  * removed is retired in the mirror, never deleted.
  */
-export const CATALOGUE_VERSION = 8;
+export const CATALOGUE_VERSION = 9;
 
 export const PERMISSIONS = {
   'account.self.manage': {
@@ -179,6 +179,11 @@ export const PERMISSIONS = {
   },
   'provenance.gi.verify': { sensitivity: 'dual_control', description: 'Verify a GI claim' },
   'provenance.gi.registry.edit': { sensitivity: 'step_up', description: 'Edit the GI registry' },
+  'provenance.record': {
+    sensitivity: 'standard',
+    description: "Append to a piece's provenance from another service's event (system only)",
+    machineOnly: true,
+  },
   'availability.reservation.force_release': {
     sensitivity: 'step_up',
     description: 'Release a stuck reservation (break-glass)',

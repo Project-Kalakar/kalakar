@@ -11,7 +11,7 @@ import {
   PutBucketVersioningCommand,
   S3Client,
 } from '@aws-sdk/client-s3';
-import { afterAll, beforeAll, describe, expect, it } from '@jest/globals';
+import { afterAll, beforeAll, describe, expect, it, jest } from '@jest/globals';
 import {
   ARTISAN_DESK,
   AUDIT_TRAIL,
@@ -79,7 +79,7 @@ const whoami: KalakarModule = {
 
 beforeAll(async () => {
   [server, minio, mediaDb] = await Promise.all([
-    startPostgres(['DM-01', 'DM-02', 'DM-05', 'DM-06', 'DM-17']),
+    startPostgres(['DM-01', 'DM-02', 'DM-05', 'DM-06', 'DM-07', 'DM-17']),
     startMinio(),
     startMongo(['DM-15']),
   ]);
@@ -237,6 +237,9 @@ describe('the host with the vault, identity and audit', () => {
 // Two people come in and work, from nothing. Node's own clock runs, so a fresh authenticator code
 // each time would mean waiting: the code's step is moved back in the row instead.
 describe('two people, end to end', () => {
+  // Each step hashes passwords and crosses several containers: how long that takes is the
+  // machine's, not a result. A busy laptop took over five seconds for the first (session 14).
+  jest.setTimeout(60_000);
   const PASSWORD = `Qwv ${randomBytes(12).toString('hex')}`;
   const NEXT = `Qwv ${randomBytes(12).toString('hex')}`;
   interface Person {
@@ -589,15 +592,26 @@ describe('two people, end to end', () => {
         WHERE aggregate_id = $1 AND event_type = 'PublicProfileChanged' ORDER BY outbox_id`,
       [artisan],
     );
+    // Version 2: under which consent, and why it was emptied (decision 0060).
     expect(profiles).toEqual([
       {
         payload: {
           public_display_name: profile.displayName,
           public_village: null,
           public_story: null,
+          consent_seq: 1,
+          withheld_reason: null,
         },
       },
-      { payload: { public_display_name: null, public_village: null, public_story: null } },
+      {
+        payload: {
+          public_display_name: null,
+          public_village: null,
+          public_story: null,
+          consent_seq: 2,
+          withheld_reason: 'PRIVACY.CONSENT_WITHDRAWN',
+        },
+      },
     ]);
     // Delivered whole, archived without the name (decision 0034).
     const archived = await archiveText();
@@ -911,6 +925,7 @@ describe('two people, end to end', () => {
       'kalakar_audit',
       'kalakar_identity',
       'kalakar_piece',
+      'kalakar_provenance',
       'kalakar_vault',
     ]);
     let rows = 0;

@@ -28,15 +28,26 @@ export const AgreementSigned = defineEvent({
   },
 });
 
+/** Why a maker's public fields are empty (DM-07 §08's `withheld_reason`). */
+export const PROFILE_WITHHELD_REASONS = ['PRIVACY.CONSENT_WITHDRAWN', 'PRIVACY.ERASED'] as const;
+
+/**
+ * DM-05 §11: the consented public fields, or their absence. Version 2 adds what DM-07 §08's mirror
+ * needs (decision 0060): the vault sequence of the `platform_display` consent the fields are shown
+ * or withheld under, so a mirror only moves forward, and why they are empty. Both are optional only
+ * because a version-1 message has neither; Artisan always sends them.
+ */
 export const PublicProfileChanged = defineEvent({
   topic: ARTISAN_TOPIC,
   eventType: 'PublicProfileChanged',
-  eventVersion: 1,
+  eventVersion: 2,
   aggregateType: 'artisan',
   payload: {
     public_display_name: z.string().nullable(),
     public_village: z.string().nullable(),
     public_story: z.string().nullable(),
+    consent_seq: z.int().min(0).optional(),
+    withheld_reason: z.enum(PROFILE_WITHHELD_REASONS).nullable().optional(),
   },
   notArchived: ['public_display_name', 'public_village', 'public_story'],
 });

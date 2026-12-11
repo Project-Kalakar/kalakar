@@ -304,6 +304,8 @@ describe('event definitions', () => {
       'AssetRejected',
       'AssetWithdrawn',
       'PieceCreated',
+      'VerificationReferenceMinted',
+      'ProvenanceRecorded',
     ]);
     for (const { topic, eventType } of ALL_EVENTS.all()) {
       expect(keyPrefixes(topic, eventType)).toBeDefined();
@@ -343,6 +345,43 @@ describe('what the archive keeps (decision 0034)', () => {
       public_village: null,
       public_story: null,
     });
+  });
+
+  it("keeps version 2's sequence and reason, which name no one (decision 0060)", () => {
+    const withdrawn = {
+      ...PublicProfileChanged.create({
+        aggregateId: maker,
+        context,
+        payload: {
+          public_display_name: null,
+          public_village: null,
+          public_story: null,
+          consent_seq: 4,
+          withheld_reason: 'PRIVACY.CONSENT_WITHDRAWN',
+        },
+      }),
+      recorded_at: '2026-12-11T06:40:11.284913Z',
+    };
+    expect(withdrawn.event_version).toBe(2);
+    expect(archivedForm(withdrawn).payload).toEqual({
+      public_display_name: null,
+      public_village: null,
+      public_story: null,
+      consent_seq: 4,
+      withheld_reason: 'PRIVACY.CONSENT_WITHDRAWN',
+    });
+    expect(() =>
+      PublicProfileChanged.create({
+        aggregateId: maker,
+        context,
+        payload: {
+          public_display_name: null,
+          public_village: null,
+          public_story: null,
+          withheld_reason: 'PRIVACY.SOMETHING_ELSE' as 'PRIVACY.ERASED',
+        },
+      }),
+    ).toThrow(EventError);
   });
 
   it('keeps every other event as it is, one it does not know included', () => {

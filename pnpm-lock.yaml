@@ -303,6 +303,9 @@ importers:
       '@kalakar/svc-privacy-vault':
         specifier: workspace:*
         version: link:../../services/privacy-vault
+      '@kalakar/svc-provenance':
+        specifier: workspace:*
+        version: link:../../services/provenance
       '@nestjs/common':
         specifier: 12.6.3
         version: 12.6.3(reflect-metadata@0.2.2)(rxjs@7.8.2)(supports-color@8.1.1)
@@ -800,6 +803,34 @@ importers:
       '@kalakar/privacy':
         specifier: workspace:*
         version: link:../../packages/privacy
+    devDependencies:
+      '@kalakar/testing':
+        specifier: workspace:*
+        version: link:../../packages/testing
+
+  services/provenance:
+    dependencies:
+      '@kalakar/audit':
+        specifier: workspace:*
+        version: link:../../packages/audit
+      '@kalakar/contracts':
+        specifier: workspace:*
+        version: link:../../packages/contracts
+      '@kalakar/db':
+        specifier: workspace:*
+        version: link:../../packages/db
+      '@kalakar/events':
+        specifier: workspace:*
+        version: link:../../packages/events
+      '@kalakar/ids':
+        specifier: workspace:*
+        version: link:../../packages/ids
+      '@kalakar/outbox':
+        specifier: workspace:*
+        version: link:../../packages/outbox
+      '@kalakar/permissions':
+        specifier: workspace:*
+        version: link:../../packages/permissions
     devDependencies:
       '@kalakar/testing':
         specifier: workspace:*

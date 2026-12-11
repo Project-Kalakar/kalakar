@@ -12,6 +12,7 @@ import {
   ACCESS_TOKENS,
   ARTISAN_DESK,
   PRIVACY_DESK,
+  PROVENANCE_PAGE,
   type ContractResolver,
 } from '@kalakar/contracts';
 import {
@@ -538,6 +539,75 @@ test('synthetic staff enrol, step up, invite and approve a privileged staff role
       await expect(pieceRow.getByRole('cell', { name: 'draft', exact: true })).toBeVisible();
       await expect(pieceRow.getByRole('cell', { name: 'with artisan', exact: true })).toBeVisible();
       await expect(pieceRow.getByText('hub held · fragile (hold rules v1)')).toBeVisible();
+
+      // Provenance (1.40–1.44): the relay delivers PieceCreated and the piece's record begins with
+      // a checksummed reference. A synthetic GI registration is recorded, the piece is claimed
+      // under it with a labelled synthetic code (0061), and the other founder verifies the claim.
+      expect(await app.host.runJob('outbox-relay')).toBe(true);
+      await page.getByRole('button', { name: 'Provenance', exact: true }).click();
+      const registryForm = page.getByRole('form', { name: 'Record a GI registration' });
+      for (const [label, text] of [
+        ['Registration number', 'SYNTH-GI-1'],
+        ['Application number', 'SYNTH-GI-APPLICATION'],
+        ['Indication, as registered', 'Synthetic GI (test only)'],
+        ['Class', '24'],
+        ['Goods covered', 'Synthetic goods'],
+        ['What it protects', 'Synthetic protected scope'],
+        ['Registered proprietor', 'Synthetic proprietor'],
+        ['Territory', 'Synthetic territory'],
+        ['Journal', 'SYNTH-J1'],
+        ['Craft', makerCraft],
+        ['Registered on', '2020-01-01'],
+        ['Valid until', '2099-12-31'],
+      ] as const) {
+        await registryForm.getByLabel(label, { exact: true }).fill(text);
+      }
+      await registryForm.getByRole('button', { name: 'Record registration' }).click();
+      if (await verifyIfAsked(page, code)) {
+        await registryForm.getByRole('button', { name: 'Record registration' }).click();
+      }
+      await expect(
+        page.getByText(/^Synthetic GI \(test only\) · SYNTH-GI-1 · class 24/),
+      ).toBeVisible();
+      await page.getByLabel('Piece', { exact: true }).fill(pieceRef);
+      await page.getByRole('button', { name: 'Show record' }).click();
+      const reference = page.getByLabel('Verification reference');
+      await expect(reference).toHaveText(/^[0-9A-HJKMNP-TV-Z]{12}$/);
+      const chainTable = page.getByRole('table', { name: `Record of ${pieceRef}` });
+      await expect(chainTable.getByRole('cell', { name: 'Piece registered' })).toBeVisible();
+      await expect(page.getByText('The whole chain verifies.')).toBeVisible();
+      const claimForm = page.getByRole('form', { name: 'Claim a GI' });
+      await claimForm.getByLabel('Basis').selectOption('GI.SYNTHETIC_BASIS');
+      await claimForm.getByRole('button', { name: 'Claim this GI for the piece' }).click();
+      await expect(
+        page.getByRole('table', { name: `GI claims of ${pieceRef}` }).getByText('claimed'),
+      ).toBeVisible();
+      await invited.getByRole('button', { name: 'Provenance', exact: true }).click();
+      const decideForm = invited.getByRole('form', { name: 'Decide a GI claim' });
+      await decideForm.getByRole('button', { name: 'Verify the claim' }).click();
+      if (await verifyIfAsked(invited, invitedCode)) {
+        await decideForm.getByRole('button', { name: 'Verify the claim' }).click();
+      }
+      await expect(invited.getByText('No claim is waiting.')).toBeVisible();
+      await page.getByRole('button', { name: 'Overview' }).click();
+      await page.getByRole('button', { name: 'Provenance', exact: true }).click();
+      await page.getByLabel('Piece', { exact: true }).fill(pieceRef);
+      await page.getByRole('button', { name: 'Show record' }).click();
+      await expect(chainTable.getByRole('cell', { name: 'GI claim recorded' })).toBeVisible();
+      await expect(page.getByText('The whole chain verifies.')).toBeVisible();
+      // What the scan-a-tag page will show, whatever case the buyer types it in: the craft, the
+      // maker as they agreed to be shown (mirrored from Artisan's PublicProfileChanged v2, 0060),
+      // and the claim with what it protects.
+      const shown = await app.host
+        .contracts()
+        .resolve(PROVENANCE_PAGE)
+        .verify((await reference.innerText()).toLowerCase());
+      expect(shown).toMatchObject({
+        craft: makerCraft,
+        maker: { kind: 'shown', displayName: 'Synthetic Workshop', village: null, story: null },
+        gi: [{ giName: 'Synthetic GI (test only)', protectedScope: 'Synthetic protected scope' }],
+        history: [{ type: 'GiClaimRecorded' }],
+      });
       await page.getByRole('button', { name: 'Artisans', exact: true }).click();
       await page.getByRole('button', { name: `Open ${artisan}` }).click();
 

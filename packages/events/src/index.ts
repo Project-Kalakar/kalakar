@@ -49,8 +49,16 @@ export {
   ArtisanStatusChanged,
   ArtisanVerified,
   PayoutRateChanged,
+  PROFILE_WITHHELD_REASONS,
   PublicProfileChanged,
   ReliabilityRecomputed,
 } from './artisan.js';
 export { AssetApproved, AssetRejected, AssetWithdrawn, MEDIA_TOPIC } from './media.js';
 export { PIECE_TOPIC, PieceCreated } from './piece.js';
+export {
+  PROVENANCE_EVENT_TYPES,
+  PROVENANCE_TOPIC,
+  ProvenanceRecorded,
+  VerificationReferenceMinted,
+  type ProvenanceEventType,
+} from './provenance.js';

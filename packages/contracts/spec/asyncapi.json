@@ -80,8 +80,8 @@
         "AgreementSigned_v1": {
           "$ref": "#/components/messages/AgreementSigned_v1"
         },
-        "PublicProfileChanged_v1": {
-          "$ref": "#/components/messages/PublicProfileChanged_v1"
+        "PublicProfileChanged_v2": {
+          "$ref": "#/components/messages/PublicProfileChanged_v2"
         },
         "PayoutRateChanged_v1": {
           "$ref": "#/components/messages/PayoutRateChanged_v1"
@@ -99,6 +99,17 @@
       "messages": {
         "PieceCreated_v1": {
           "$ref": "#/components/messages/PieceCreated_v1"
+        }
+      }
+    },
+    "kalakar.supply.provenance.v1": {
+      "address": "kalakar.supply.provenance.v1",
+      "messages": {
+        "VerificationReferenceMinted_v1": {
+          "$ref": "#/components/messages/VerificationReferenceMinted_v1"
+        },
+        "ProvenanceRecorded_v1": {
+          "$ref": "#/components/messages/ProvenanceRecorded_v1"
         }
       }
     }
@@ -258,14 +269,14 @@
         }
       ]
     },
-    "publishPublicProfileChanged_v1": {
+    "publishPublicProfileChanged_v2": {
       "action": "send",
       "channel": {
         "$ref": "#/channels/kalakar.supply.artisan.v1"
       },
       "messages": [
         {
-          "$ref": "#/channels/kalakar.supply.artisan.v1/messages/PublicProfileChanged_v1"
+          "$ref": "#/channels/kalakar.supply.artisan.v1/messages/PublicProfileChanged_v2"
         }
       ]
     },
@@ -343,6 +354,28 @@
       "messages": [
         {
           "$ref": "#/channels/kalakar.supply.piece.v1/messages/PieceCreated_v1"
+        }
+      ]
+    },
+    "publishVerificationReferenceMinted_v1": {
+      "action": "send",
+      "channel": {
+        "$ref": "#/channels/kalakar.supply.provenance.v1"
+      },
+      "messages": [
+        {
+          "$ref": "#/channels/kalakar.supply.provenance.v1/messages/VerificationReferenceMinted_v1"
+        }
+      ]
+    },
+    "publishProvenanceRecorded_v1": {
+      "action": "send",
+      "channel": {
+        "$ref": "#/channels/kalakar.supply.provenance.v1"
+      },
+      "messages": [
+        {
+          "$ref": "#/channels/kalakar.supply.provenance.v1/messages/ProvenanceRecorded_v1"
         }
       ]
     }
@@ -2765,8 +2798,8 @@
           }
         }
       },
-      "PublicProfileChanged_v1": {
-        "name": "PublicProfileChanged_v1",
+      "PublicProfileChanged_v2": {
+        "name": "PublicProfileChanged_v2",
         "contentType": "application/json",
         "correlationId": {
           "location": "$message.payload#/correlation_id"
@@ -2784,7 +2817,7 @@
                 "const": "PublicProfileChanged"
               },
               "event_version": {
-                "const": 1
+                "const": 2
               },
               "aggregate_type": {
                 "const": "artisan"
@@ -2877,6 +2910,25 @@
                     "type": [
                       "string",
                       "null"
+                    ]
+                  },
+                  "consent_seq": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 9007199254740991
+                  },
+                  "withheld_reason": {
+                    "anyOf": [
+                      {
+                        "type": "string",
+                        "enum": [
+                          "PRIVACY.CONSENT_WITHDRAWN",
+                          "PRIVACY.ERASED"
+                        ]
+                      },
+                      {
+                        "type": "null"
+                      }
                     ]
                   }
                 },
@@ -4035,6 +4087,318 @@
                   "location",
                   "hold_rule",
                   "hold_rule_version"
+                ]
+              }
+            },
+            "required": [
+              "event_id",
+              "event_type",
+              "event_version",
+              "aggregate_type",
+              "aggregate_id",
+              "occurred_at",
+              "recorded_at",
+              "client_occurred_at",
+              "observation_confidence",
+              "correlation_id",
+              "causation_id",
+              "actor",
+              "on_behalf_of",
+              "is_synthetic",
+              "schema_version",
+              "payload"
+            ],
+            "additionalProperties": false
+          }
+        }
+      },
+      "VerificationReferenceMinted_v1": {
+        "name": "VerificationReferenceMinted_v1",
+        "contentType": "application/json",
+        "correlationId": {
+          "location": "$message.payload#/correlation_id"
+        },
+        "payload": {
+          "schemaFormat": "application/schema+json;version=draft2020-12",
+          "schema": {
+            "$schema": "https://json-schema.org/draft/2020-12/schema",
+            "type": "object",
+            "properties": {
+              "event_id": {
+                "type": "string"
+              },
+              "event_type": {
+                "const": "VerificationReferenceMinted"
+              },
+              "event_version": {
+                "const": 1
+              },
+              "aggregate_type": {
+                "const": "provenance_chain"
+              },
+              "aggregate_id": {
+                "type": "string",
+                "pattern": "^[a-z]+_[0-7][0-9A-HJKMNP-TV-Z]{25}$"
+              },
+              "occurred_at": {
+                "type": "string",
+                "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}\\.[0-9]{6}Z$"
+              },
+              "recorded_at": {
+                "type": "string",
+                "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}\\.[0-9]{6}Z$"
+              },
+              "client_occurred_at": {
+                "anyOf": [
+                  {
+                    "type": "string",
+                    "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}\\.[0-9]{6}Z$"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "observation_confidence": {
+                "type": "string",
+                "enum": [
+                  "reported",
+                  "confirmed"
+                ]
+              },
+              "correlation_id": {
+                "type": "string",
+                "pattern": "^req_[0-9A-HJKMNP-TV-Z]+$"
+              },
+              "causation_id": {
+                "anyOf": [
+                  {
+                    "type": "string",
+                    "pattern": "^evt_[0-9A-HJKMNP-TV-Z]+$"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "actor": {
+                "type": "string",
+                "pattern": "^(user_[0-7][0-9A-HJKMNP-TV-Z]{25}|system:[a-z_]+\\.[a-z_]+)$"
+              },
+              "on_behalf_of": {
+                "anyOf": [
+                  {
+                    "type": "string",
+                    "pattern": "^[a-z]+_[0-7][0-9A-HJKMNP-TV-Z]{25}$"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "is_synthetic": {
+                "type": "boolean"
+              },
+              "schema_version": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 9007199254740991
+              },
+              "payload": {
+                "$schema": "https://json-schema.org/draft/2020-12/schema",
+                "type": "object",
+                "properties": {
+                  "piece_ref": {
+                    "type": "string",
+                    "pattern": "^piece_[0-7][0-9A-HJKMNP-TV-Z]{25}$"
+                  },
+                  "chain_ref": {
+                    "type": "string",
+                    "pattern": "^prov_[0-7][0-9A-HJKMNP-TV-Z]{25}$"
+                  },
+                  "verification_ref": {
+                    "type": "string",
+                    "pattern": "^[0-9A-HJKMNP-TV-Z]{12}$"
+                  },
+                  "minted_at": {
+                    "type": "string",
+                    "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9:.]+Z$"
+                  }
+                },
+                "required": [
+                  "piece_ref",
+                  "chain_ref",
+                  "verification_ref",
+                  "minted_at"
+                ]
+              }
+            },
+            "required": [
+              "event_id",
+              "event_type",
+              "event_version",
+              "aggregate_type",
+              "aggregate_id",
+              "occurred_at",
+              "recorded_at",
+              "client_occurred_at",
+              "observation_confidence",
+              "correlation_id",
+              "causation_id",
+              "actor",
+              "on_behalf_of",
+              "is_synthetic",
+              "schema_version",
+              "payload"
+            ],
+            "additionalProperties": false
+          }
+        }
+      },
+      "ProvenanceRecorded_v1": {
+        "name": "ProvenanceRecorded_v1",
+        "contentType": "application/json",
+        "correlationId": {
+          "location": "$message.payload#/correlation_id"
+        },
+        "payload": {
+          "schemaFormat": "application/schema+json;version=draft2020-12",
+          "schema": {
+            "$schema": "https://json-schema.org/draft/2020-12/schema",
+            "type": "object",
+            "properties": {
+              "event_id": {
+                "type": "string"
+              },
+              "event_type": {
+                "const": "ProvenanceRecorded"
+              },
+              "event_version": {
+                "const": 1
+              },
+              "aggregate_type": {
+                "const": "provenance_chain"
+              },
+              "aggregate_id": {
+                "type": "string",
+                "pattern": "^[a-z]+_[0-7][0-9A-HJKMNP-TV-Z]{25}$"
+              },
+              "occurred_at": {
+                "type": "string",
+                "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}\\.[0-9]{6}Z$"
+              },
+              "recorded_at": {
+                "type": "string",
+                "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}\\.[0-9]{6}Z$"
+              },
+              "client_occurred_at": {
+                "anyOf": [
+                  {
+                    "type": "string",
+                    "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}\\.[0-9]{6}Z$"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "observation_confidence": {
+                "type": "string",
+                "enum": [
+                  "reported",
+                  "confirmed"
+                ]
+              },
+              "correlation_id": {
+                "type": "string",
+                "pattern": "^req_[0-9A-HJKMNP-TV-Z]+$"
+              },
+              "causation_id": {
+                "anyOf": [
+                  {
+                    "type": "string",
+                    "pattern": "^evt_[0-9A-HJKMNP-TV-Z]+$"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "actor": {
+                "type": "string",
+                "pattern": "^(user_[0-7][0-9A-HJKMNP-TV-Z]{25}|system:[a-z_]+\\.[a-z_]+)$"
+              },
+              "on_behalf_of": {
+                "anyOf": [
+                  {
+                    "type": "string",
+                    "pattern": "^[a-z]+_[0-7][0-9A-HJKMNP-TV-Z]{25}$"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "is_synthetic": {
+                "type": "boolean"
+              },
+              "schema_version": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 9007199254740991
+              },
+              "payload": {
+                "$schema": "https://json-schema.org/draft/2020-12/schema",
+                "type": "object",
+                "properties": {
+                  "piece_ref": {
+                    "type": "string",
+                    "pattern": "^piece_[0-7][0-9A-HJKMNP-TV-Z]{25}$"
+                  },
+                  "provenance_event_type": {
+                    "type": "string",
+                    "enum": [
+                      "PieceRegistered",
+                      "MakingRecorded",
+                      "ReadinessReported",
+                      "BatchDeparted",
+                      "IntakeCaptured",
+                      "QualityCheckRecorded",
+                      "DispatchedToBuyer",
+                      "DeliveryConfirmed",
+                      "ReturnInspected",
+                      "GiClaimRecorded",
+                      "MakerIdentityWithheld",
+                      "RecordCorrected"
+                    ]
+                  },
+                  "chain_seq": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 9007199254740991
+                  },
+                  "occurred_at": {
+                    "type": "string",
+                    "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9:.]+Z$"
+                  },
+                  "reason_code": {
+                    "anyOf": [
+                      {
+                        "type": "string",
+                        "pattern": "^[A-Z]+\\.[A-Z_]+$"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  }
+                },
+                "required": [
+                  "piece_ref",
+                  "provenance_event_type",
+                  "chain_seq",
+                  "occurred_at",
+                  "reason_code"
                 ]
               }
             },

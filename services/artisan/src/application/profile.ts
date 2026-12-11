@@ -96,6 +96,19 @@ export function artisanProfile(
           );
           if (rows.length === 0) throw new ArtisanError('ARTISAN.DISPLAY_CONSENT_NOT_PROJECTED');
         }
+        // Emptying a shown profile is a withdrawal, and is recorded as one (decision 0060): the
+        // provenance page then says why the maker is no longer named.
+        const { rows: standing } = await tx.query<{ seq: number; granted: boolean }>(
+          `SELECT c.vault_consent_seq AS seq, c.decision = 'granted' AS granted
+             FROM app.artisan a JOIN app.consent_reference c
+               ON c.artisan_id = a.artisan_id AND c.purpose_code = 'platform_display'
+            WHERE a.artisan_id = $1 AND a.public_display_name IS NOT NULL`,
+          [id],
+        );
+        const [shown] = standing;
+        if (displayName === null && shown?.granted === true) {
+          throw new ArtisanError('ARTISAN.WITHDRAW_DISPLAY_CONSENT');
+        }
         const { rowCount } = await tx.query(
           `UPDATE app.artisan SET public_display_name = $2, public_village = $3, public_story = $4
              WHERE artisan_id = $1
@@ -114,6 +127,8 @@ export function artisanProfile(
               public_display_name: displayName,
               public_village: village,
               public_story: story,
+              consent_seq: consent?.consentSeq ?? shown?.seq ?? 0,
+              withheld_reason: displayName === null ? 'PRIVACY.CONSENT_WITHDRAWN' : null,
             },
           }),
         );

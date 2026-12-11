@@ -665,13 +665,16 @@ describe('field onboarding', () => {
         [artisan],
       ),
     ).toEqual([{ public_display_name: null, public_village: null, public_story: null }]);
-    expect(
-      await database?.asSuperuser(
-        DATABASE,
-        `SELECT count(*)::int FROM app.outbox WHERE event_type = 'PublicProfileChanged' AND aggregate_id = $1`,
-        [artisan],
-      ),
-    ).toEqual([{ count: 1 }]);
+    // Version 2 says under which consent and why, so DM-07's mirror only moves forward (0060).
+    expect(await eventsOf(artisan, 'PublicProfileChanged')).toEqual([
+      {
+        public_display_name: null,
+        public_village: null,
+        public_story: null,
+        consent_seq: 2,
+        withheld_reason: 'PRIVACY.CONSENT_WITHDRAWN',
+      },
+    ]);
   });
 
   it('pins a decrease to its approval and keeps the benchmark and rate chain', async () => {
@@ -1228,8 +1231,19 @@ describe('field onboarding', () => {
       vaultConsent = null;
     }
     expect(await eventsOf(artisan, 'PublicProfileChanged')).toEqual([
-      { public_display_name: 'Synthetic Maker', public_village: null, public_story: null },
+      {
+        public_display_name: 'Synthetic Maker',
+        public_village: null,
+        public_story: null,
+        consent_seq: 1,
+        withheld_reason: null,
+      },
     ]);
+    // Emptying a shown profile while the consent stands is a withdrawal, recorded as one (0060).
+    await expect(
+      desk.setPublicProfile(caller, artisan, { displayName: null, village: null, story: null }),
+    ).rejects.toMatchObject({ code: 'ARTISAN.WITHDRAW_DISPLAY_CONSENT' });
+    expect(await eventsOf(artisan, 'PublicProfileChanged')).toHaveLength(1);
     // The console shows what the shop will show (1.74).
     expect((await desk.viewArtisan(caller, artisan)).publicProfile).toEqual(profile);
     // What was shown is in the event and nowhere in the audit record.
@@ -1478,6 +1492,16 @@ describe('field onboarding', () => {
         [input.applicantId, phoneIndex(input.phone)],
       ),
     ).toEqual([{ still_searchable: false, state: 'approved' }]);
+    // Never consented to be shown, so no sequence: the erasure still says why the name went.
+    expect(await eventsOf(artisan, 'PublicProfileChanged')).toEqual([
+      {
+        public_display_name: null,
+        public_village: null,
+        public_story: null,
+        consent_seq: 0,
+        withheld_reason: 'PRIVACY.ERASED',
+      },
+    ]);
   });
 });
 

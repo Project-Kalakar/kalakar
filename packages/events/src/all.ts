@@ -11,6 +11,7 @@ import { EventRegistry } from './define.js';
 import type { Envelope } from './envelope.js';
 import { AssetApproved, AssetRejected, AssetWithdrawn } from './media.js';
 import { PieceCreated } from './piece.js';
+import { ProvenanceRecorded, VerificationReferenceMinted } from './provenance.js';
 import {
   InvitationAccepted,
   MfaEnrolled,
@@ -50,7 +51,9 @@ export const ALL_EVENTS = new EventRegistry()
   .add(AssetApproved)
   .add(AssetRejected)
   .add(AssetWithdrawn)
-  .add(PieceCreated);
+  .add(PieceCreated)
+  .add(VerificationReferenceMinted)
+  .add(ProvenanceRecorded);
 
 /** An event as the archive keeps it: without the fields its definition leaves out (decision 0034). */
 export function archivedForm(envelope: Envelope): Envelope {

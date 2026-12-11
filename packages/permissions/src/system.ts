@@ -51,6 +51,14 @@ export const SYSTEM_PRINCIPALS = {
       'Mirrors likeness consent, and withdraws the pictures of a person who takes it back',
     permissions: ['media.likeness.apply'],
   },
+  'system:provenance.recorder': {
+    userId: '019aa000-0000-7000-8000-000000000007',
+    roleId: '019aa000-0000-7000-8000-000000000107',
+    roleName: 'SYS_PROVENANCE_RECORDER',
+    description:
+      "Starts a piece's provenance chain and appends to it what other services report happened",
+    permissions: ['provenance.record'],
+  },
 } as const satisfies Readonly<
   Record<
     `system:${string}.${string}`,

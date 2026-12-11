@@ -71,7 +71,10 @@ export function consentProjection(pool: Pool): Consumer {
       );
       const authority = privacyAuthority(envelope);
       if (purpose === 'platform_display' && withdrawn) {
-        await clearPublicProfile(tx, payload.subject_ref, artisan.display_id, authority);
+        await clearPublicProfile(tx, payload.subject_ref, artisan.display_id, authority, {
+          consentSeq: payload.consent_seq,
+          reason: 'PRIVACY.CONSENT_WITHDRAWN',
+        });
       }
       await writeAudit(tx, FORM, {
         ...authority,
@@ -97,11 +100,19 @@ export function consentProjection(pool: Pool): Consumer {
   });
 }
 
+/**
+ * Empties a maker's public fields and says so on the artisan topic, with the consent sequence it
+ * happened under and why (PublicProfileChanged v2, decision 0060).
+ */
 export async function clearPublicProfile(
   tx: Tx,
   id: string,
   artisan: string,
   authority: Authority,
+  why: {
+    readonly consentSeq: number;
+    readonly reason: 'PRIVACY.CONSENT_WITHDRAWN' | 'PRIVACY.ERASED';
+  },
 ): Promise<boolean> {
   const { rowCount } = await tx.query(
     `UPDATE app.artisan SET public_display_name = NULL, public_village = NULL, public_story = NULL
@@ -116,7 +127,13 @@ export async function clearPublicProfile(
     PublicProfileChanged.create({
       aggregateId: artisan,
       context: authority.context,
-      payload: { public_display_name: null, public_village: null, public_story: null },
+      payload: {
+        public_display_name: null,
+        public_village: null,
+        public_story: null,
+        consent_seq: why.consentSeq,
+        withheld_reason: why.reason,
+      },
     }),
   );
   return true;
@@ -145,7 +162,17 @@ export function artisanErasure(pool: Pool): Consumer {
       );
       const [artisan] = artisans;
       if (artisan !== undefined) {
-        await clearPublicProfile(tx, id, artisan.display_id, authority);
+        // The last display consent's sequence, read before the mirror is cleared, so the
+        // erasure is never older than what the provenance page already shows.
+        const { rows: shown } = await tx.query<{ seq: number }>(
+          `SELECT vault_consent_seq AS seq FROM app.consent_reference
+            WHERE artisan_id = $1 AND purpose_code = 'platform_display'`,
+          [id],
+        );
+        await clearPublicProfile(tx, id, artisan.display_id, authority, {
+          consentSeq: shown[0]?.seq ?? 0,
+          reason: 'PRIVACY.ERASED',
+        });
         await tx.query('DELETE FROM app.consent_reference WHERE artisan_id = $1', [id]);
         await writeAudit(tx, FORM, {
           ...authority,

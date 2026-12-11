@@ -64,6 +64,7 @@ describe('the catalogue', () => {
       'media.upload.expire',
       'privacy.artisan.apply',
       'privacy.principal.register',
+      'provenance.record',
     ]);
     expect(new Set(machine.map(({ sensitivity }) => sensitivity))).toEqual(new Set(['standard']));
   });
@@ -95,7 +96,7 @@ describe('the catalogue', () => {
       'catalogue',
       'view edit publish content.edit content.publish translation.edit craft.manage craft.restructure',
     ],
-    ['provenance', 'view gi.claim gi.verify gi.registry.edit'],
+    ['provenance', 'view gi.claim gi.verify gi.registry.edit record'],
     ['availability', 'reservation.force_release rules.approve'],
     ['media', 'upload upload.expire intake.process likeness.apply review withdraw intake.approve'],
     ['notification', 'rules.approve template.approve'],

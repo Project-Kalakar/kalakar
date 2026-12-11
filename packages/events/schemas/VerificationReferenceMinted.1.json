@@ -1,0 +1,23 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+    "piece_ref": {
+      "type": "string",
+      "pattern": "^piece_[0-7][0-9A-HJKMNP-TV-Z]{25}$"
+    },
+    "chain_ref": {
+      "type": "string",
+      "pattern": "^prov_[0-7][0-9A-HJKMNP-TV-Z]{25}$"
+    },
+    "verification_ref": {
+      "type": "string",
+      "pattern": "^[0-9A-HJKMNP-TV-Z]{12}$"
+    },
+    "minted_at": {
+      "type": "string",
+      "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9:.]+Z$"
+    }
+  },
+  "required": ["piece_ref", "chain_ref", "verification_ref", "minted_at"]
+}

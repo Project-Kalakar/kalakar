@@ -18,6 +18,7 @@ import { AuditScreen } from './audit.js';
 import { FieldOffline, storedKit } from './field.js';
 import { MediaScreen } from './media.js';
 import { PiecesScreen } from './pieces.js';
+import { ProvenanceScreen } from './provenance.js';
 import { RightsScreen } from './rights.js';
 
 export function App({ invitation }: { readonly invitation: Invitation | null }) {
@@ -212,6 +213,12 @@ function Console({
       label: 'Pieces',
       allowed: session.permissions.includes('piece.view'),
       content: <PiecesScreen session={session} stepUp={stepUp} />,
+    },
+    {
+      key: 'provenance',
+      label: 'Provenance',
+      allowed: session.permissions.includes('provenance.view'),
+      content: <ProvenanceScreen session={session} stepUp={stepUp} />,
     },
     {
       key: 'media',
