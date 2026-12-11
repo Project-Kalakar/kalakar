@@ -311,6 +311,11 @@ describe('event definitions', () => {
       'PieceReadyReported',
       'VerificationReferenceMinted',
       'ProvenanceRecorded',
+      'ListingPublished',
+      'ListingUpdated',
+      'ListingUnpublished',
+      'CraftUpdated',
+      'CollectionChanged',
     ]);
     for (const { topic, eventType } of ALL_EVENTS.all()) {
       expect(keyPrefixes(topic, eventType)).toBeDefined();

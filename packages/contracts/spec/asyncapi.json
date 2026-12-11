@@ -6,6 +6,26 @@
   },
   "defaultContentType": "application/json",
   "channels": {
+    "kalakar.demand.catalogue.v1": {
+      "address": "kalakar.demand.catalogue.v1",
+      "messages": {
+        "ListingPublished_v1": {
+          "$ref": "#/components/messages/ListingPublished_v1"
+        },
+        "ListingUpdated_v1": {
+          "$ref": "#/components/messages/ListingUpdated_v1"
+        },
+        "ListingUnpublished_v1": {
+          "$ref": "#/components/messages/ListingUnpublished_v1"
+        },
+        "CraftUpdated_v1": {
+          "$ref": "#/components/messages/CraftUpdated_v1"
+        },
+        "CollectionChanged_v1": {
+          "$ref": "#/components/messages/CollectionChanged_v1"
+        }
+      }
+    },
     "kalakar.identity.user.v1": {
       "address": "kalakar.identity.user.v1",
       "messages": {
@@ -446,6 +466,61 @@
       "messages": [
         {
           "$ref": "#/channels/kalakar.supply.provenance.v1/messages/ProvenanceRecorded_v1"
+        }
+      ]
+    },
+    "publishListingPublished_v1": {
+      "action": "send",
+      "channel": {
+        "$ref": "#/channels/kalakar.demand.catalogue.v1"
+      },
+      "messages": [
+        {
+          "$ref": "#/channels/kalakar.demand.catalogue.v1/messages/ListingPublished_v1"
+        }
+      ]
+    },
+    "publishListingUpdated_v1": {
+      "action": "send",
+      "channel": {
+        "$ref": "#/channels/kalakar.demand.catalogue.v1"
+      },
+      "messages": [
+        {
+          "$ref": "#/channels/kalakar.demand.catalogue.v1/messages/ListingUpdated_v1"
+        }
+      ]
+    },
+    "publishListingUnpublished_v1": {
+      "action": "send",
+      "channel": {
+        "$ref": "#/channels/kalakar.demand.catalogue.v1"
+      },
+      "messages": [
+        {
+          "$ref": "#/channels/kalakar.demand.catalogue.v1/messages/ListingUnpublished_v1"
+        }
+      ]
+    },
+    "publishCraftUpdated_v1": {
+      "action": "send",
+      "channel": {
+        "$ref": "#/channels/kalakar.demand.catalogue.v1"
+      },
+      "messages": [
+        {
+          "$ref": "#/channels/kalakar.demand.catalogue.v1/messages/CraftUpdated_v1"
+        }
+      ]
+    },
+    "publishCollectionChanged_v1": {
+      "action": "send",
+      "channel": {
+        "$ref": "#/channels/kalakar.demand.catalogue.v1"
+      },
+      "messages": [
+        {
+          "$ref": "#/channels/kalakar.demand.catalogue.v1/messages/CollectionChanged_v1"
         }
       ]
     }
@@ -5263,6 +5338,815 @@
                   "chain_seq",
                   "occurred_at",
                   "reason_code"
+                ]
+              }
+            },
+            "required": [
+              "event_id",
+              "event_type",
+              "event_version",
+              "aggregate_type",
+              "aggregate_id",
+              "occurred_at",
+              "recorded_at",
+              "client_occurred_at",
+              "observation_confidence",
+              "correlation_id",
+              "causation_id",
+              "actor",
+              "on_behalf_of",
+              "is_synthetic",
+              "schema_version",
+              "payload"
+            ],
+            "additionalProperties": false
+          }
+        }
+      },
+      "ListingPublished_v1": {
+        "name": "ListingPublished_v1",
+        "contentType": "application/json",
+        "correlationId": {
+          "location": "$message.payload#/correlation_id"
+        },
+        "payload": {
+          "schemaFormat": "application/schema+json;version=draft2020-12",
+          "schema": {
+            "$schema": "https://json-schema.org/draft/2020-12/schema",
+            "type": "object",
+            "properties": {
+              "event_id": {
+                "type": "string"
+              },
+              "event_type": {
+                "const": "ListingPublished"
+              },
+              "event_version": {
+                "const": 1
+              },
+              "aggregate_type": {
+                "const": "listing"
+              },
+              "aggregate_id": {
+                "type": "string",
+                "pattern": "^[a-z]+_[0-7][0-9A-HJKMNP-TV-Z]{25}$"
+              },
+              "occurred_at": {
+                "type": "string",
+                "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}\\.[0-9]{6}Z$"
+              },
+              "recorded_at": {
+                "type": "string",
+                "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}\\.[0-9]{6}Z$"
+              },
+              "client_occurred_at": {
+                "anyOf": [
+                  {
+                    "type": "string",
+                    "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}\\.[0-9]{6}Z$"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "observation_confidence": {
+                "type": "string",
+                "enum": [
+                  "reported",
+                  "confirmed"
+                ]
+              },
+              "correlation_id": {
+                "type": "string",
+                "pattern": "^req_[0-9A-HJKMNP-TV-Z]+$"
+              },
+              "causation_id": {
+                "anyOf": [
+                  {
+                    "type": "string",
+                    "pattern": "^evt_[0-9A-HJKMNP-TV-Z]+$"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "actor": {
+                "type": "string",
+                "pattern": "^(user_[0-7][0-9A-HJKMNP-TV-Z]{25}|system:[a-z_]+\\.[a-z_]+)$"
+              },
+              "on_behalf_of": {
+                "anyOf": [
+                  {
+                    "type": "string",
+                    "pattern": "^[a-z]+_[0-7][0-9A-HJKMNP-TV-Z]{25}$"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "is_synthetic": {
+                "type": "boolean"
+              },
+              "schema_version": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 9007199254740991
+              },
+              "payload": {
+                "$schema": "https://json-schema.org/draft/2020-12/schema",
+                "type": "object",
+                "properties": {
+                  "listing_kind": {
+                    "type": "string",
+                    "enum": [
+                      "unique",
+                      "sibling_set"
+                    ]
+                  },
+                  "piece_ref": {
+                    "anyOf": [
+                      {
+                        "type": "string",
+                        "pattern": "^piece_[0-7][0-9A-HJKMNP-TV-Z]{25}$"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "sibling_set_ref": {
+                    "anyOf": [
+                      {
+                        "type": "string",
+                        "pattern": "^sibset_[0-7][0-9A-HJKMNP-TV-Z]{25}$"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "craft_ref": {
+                    "type": "string",
+                    "pattern": "^craft_[0-7][0-9A-HJKMNP-TV-Z]{25}$"
+                  },
+                  "category_id": {
+                    "type": "string"
+                  },
+                  "slug": {
+                    "type": "string",
+                    "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$"
+                  }
+                },
+                "required": [
+                  "listing_kind",
+                  "piece_ref",
+                  "sibling_set_ref",
+                  "craft_ref",
+                  "category_id",
+                  "slug"
+                ]
+              }
+            },
+            "required": [
+              "event_id",
+              "event_type",
+              "event_version",
+              "aggregate_type",
+              "aggregate_id",
+              "occurred_at",
+              "recorded_at",
+              "client_occurred_at",
+              "observation_confidence",
+              "correlation_id",
+              "causation_id",
+              "actor",
+              "on_behalf_of",
+              "is_synthetic",
+              "schema_version",
+              "payload"
+            ],
+            "additionalProperties": false
+          }
+        }
+      },
+      "ListingUpdated_v1": {
+        "name": "ListingUpdated_v1",
+        "contentType": "application/json",
+        "correlationId": {
+          "location": "$message.payload#/correlation_id"
+        },
+        "payload": {
+          "schemaFormat": "application/schema+json;version=draft2020-12",
+          "schema": {
+            "$schema": "https://json-schema.org/draft/2020-12/schema",
+            "type": "object",
+            "properties": {
+              "event_id": {
+                "type": "string"
+              },
+              "event_type": {
+                "const": "ListingUpdated"
+              },
+              "event_version": {
+                "const": 1
+              },
+              "aggregate_type": {
+                "const": "listing"
+              },
+              "aggregate_id": {
+                "type": "string",
+                "pattern": "^[a-z]+_[0-7][0-9A-HJKMNP-TV-Z]{25}$"
+              },
+              "occurred_at": {
+                "type": "string",
+                "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}\\.[0-9]{6}Z$"
+              },
+              "recorded_at": {
+                "type": "string",
+                "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}\\.[0-9]{6}Z$"
+              },
+              "client_occurred_at": {
+                "anyOf": [
+                  {
+                    "type": "string",
+                    "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}\\.[0-9]{6}Z$"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "observation_confidence": {
+                "type": "string",
+                "enum": [
+                  "reported",
+                  "confirmed"
+                ]
+              },
+              "correlation_id": {
+                "type": "string",
+                "pattern": "^req_[0-9A-HJKMNP-TV-Z]+$"
+              },
+              "causation_id": {
+                "anyOf": [
+                  {
+                    "type": "string",
+                    "pattern": "^evt_[0-9A-HJKMNP-TV-Z]+$"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "actor": {
+                "type": "string",
+                "pattern": "^(user_[0-7][0-9A-HJKMNP-TV-Z]{25}|system:[a-z_]+\\.[a-z_]+)$"
+              },
+              "on_behalf_of": {
+                "anyOf": [
+                  {
+                    "type": "string",
+                    "pattern": "^[a-z]+_[0-7][0-9A-HJKMNP-TV-Z]{25}$"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "is_synthetic": {
+                "type": "boolean"
+              },
+              "schema_version": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 9007199254740991
+              },
+              "payload": {
+                "$schema": "https://json-schema.org/draft/2020-12/schema",
+                "type": "object",
+                "properties": {
+                  "listing_kind": {
+                    "type": "string",
+                    "enum": [
+                      "unique",
+                      "sibling_set"
+                    ]
+                  },
+                  "piece_ref": {
+                    "anyOf": [
+                      {
+                        "type": "string",
+                        "pattern": "^piece_[0-7][0-9A-HJKMNP-TV-Z]{25}$"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "sibling_set_ref": {
+                    "anyOf": [
+                      {
+                        "type": "string",
+                        "pattern": "^sibset_[0-7][0-9A-HJKMNP-TV-Z]{25}$"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "craft_ref": {
+                    "type": "string",
+                    "pattern": "^craft_[0-7][0-9A-HJKMNP-TV-Z]{25}$"
+                  },
+                  "category_id": {
+                    "type": "string"
+                  },
+                  "slug": {
+                    "type": "string",
+                    "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$"
+                  },
+                  "review_reason_code": {
+                    "anyOf": [
+                      {
+                        "type": "string",
+                        "pattern": "^LISTING\\.[A-Z][A-Z_]*$"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  }
+                },
+                "required": [
+                  "listing_kind",
+                  "piece_ref",
+                  "sibling_set_ref",
+                  "craft_ref",
+                  "category_id",
+                  "slug",
+                  "review_reason_code"
+                ]
+              }
+            },
+            "required": [
+              "event_id",
+              "event_type",
+              "event_version",
+              "aggregate_type",
+              "aggregate_id",
+              "occurred_at",
+              "recorded_at",
+              "client_occurred_at",
+              "observation_confidence",
+              "correlation_id",
+              "causation_id",
+              "actor",
+              "on_behalf_of",
+              "is_synthetic",
+              "schema_version",
+              "payload"
+            ],
+            "additionalProperties": false
+          }
+        }
+      },
+      "ListingUnpublished_v1": {
+        "name": "ListingUnpublished_v1",
+        "contentType": "application/json",
+        "correlationId": {
+          "location": "$message.payload#/correlation_id"
+        },
+        "payload": {
+          "schemaFormat": "application/schema+json;version=draft2020-12",
+          "schema": {
+            "$schema": "https://json-schema.org/draft/2020-12/schema",
+            "type": "object",
+            "properties": {
+              "event_id": {
+                "type": "string"
+              },
+              "event_type": {
+                "const": "ListingUnpublished"
+              },
+              "event_version": {
+                "const": 1
+              },
+              "aggregate_type": {
+                "const": "listing"
+              },
+              "aggregate_id": {
+                "type": "string",
+                "pattern": "^[a-z]+_[0-7][0-9A-HJKMNP-TV-Z]{25}$"
+              },
+              "occurred_at": {
+                "type": "string",
+                "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}\\.[0-9]{6}Z$"
+              },
+              "recorded_at": {
+                "type": "string",
+                "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}\\.[0-9]{6}Z$"
+              },
+              "client_occurred_at": {
+                "anyOf": [
+                  {
+                    "type": "string",
+                    "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}\\.[0-9]{6}Z$"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "observation_confidence": {
+                "type": "string",
+                "enum": [
+                  "reported",
+                  "confirmed"
+                ]
+              },
+              "correlation_id": {
+                "type": "string",
+                "pattern": "^req_[0-9A-HJKMNP-TV-Z]+$"
+              },
+              "causation_id": {
+                "anyOf": [
+                  {
+                    "type": "string",
+                    "pattern": "^evt_[0-9A-HJKMNP-TV-Z]+$"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "actor": {
+                "type": "string",
+                "pattern": "^(user_[0-7][0-9A-HJKMNP-TV-Z]{25}|system:[a-z_]+\\.[a-z_]+)$"
+              },
+              "on_behalf_of": {
+                "anyOf": [
+                  {
+                    "type": "string",
+                    "pattern": "^[a-z]+_[0-7][0-9A-HJKMNP-TV-Z]{25}$"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "is_synthetic": {
+                "type": "boolean"
+              },
+              "schema_version": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 9007199254740991
+              },
+              "payload": {
+                "$schema": "https://json-schema.org/draft/2020-12/schema",
+                "type": "object",
+                "properties": {
+                  "listing_kind": {
+                    "type": "string",
+                    "enum": [
+                      "unique",
+                      "sibling_set"
+                    ]
+                  },
+                  "piece_ref": {
+                    "anyOf": [
+                      {
+                        "type": "string",
+                        "pattern": "^piece_[0-7][0-9A-HJKMNP-TV-Z]{25}$"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "sibling_set_ref": {
+                    "anyOf": [
+                      {
+                        "type": "string",
+                        "pattern": "^sibset_[0-7][0-9A-HJKMNP-TV-Z]{25}$"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "craft_ref": {
+                    "type": "string",
+                    "pattern": "^craft_[0-7][0-9A-HJKMNP-TV-Z]{25}$"
+                  },
+                  "category_id": {
+                    "type": "string"
+                  },
+                  "slug": {
+                    "type": "string",
+                    "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$"
+                  },
+                  "reason_code": {
+                    "type": "string",
+                    "pattern": "^LISTING\\.[A-Z][A-Z_]*$"
+                  }
+                },
+                "required": [
+                  "listing_kind",
+                  "piece_ref",
+                  "sibling_set_ref",
+                  "craft_ref",
+                  "category_id",
+                  "slug",
+                  "reason_code"
+                ]
+              }
+            },
+            "required": [
+              "event_id",
+              "event_type",
+              "event_version",
+              "aggregate_type",
+              "aggregate_id",
+              "occurred_at",
+              "recorded_at",
+              "client_occurred_at",
+              "observation_confidence",
+              "correlation_id",
+              "causation_id",
+              "actor",
+              "on_behalf_of",
+              "is_synthetic",
+              "schema_version",
+              "payload"
+            ],
+            "additionalProperties": false
+          }
+        }
+      },
+      "CraftUpdated_v1": {
+        "name": "CraftUpdated_v1",
+        "contentType": "application/json",
+        "correlationId": {
+          "location": "$message.payload#/correlation_id"
+        },
+        "payload": {
+          "schemaFormat": "application/schema+json;version=draft2020-12",
+          "schema": {
+            "$schema": "https://json-schema.org/draft/2020-12/schema",
+            "type": "object",
+            "properties": {
+              "event_id": {
+                "type": "string"
+              },
+              "event_type": {
+                "const": "CraftUpdated"
+              },
+              "event_version": {
+                "const": 1
+              },
+              "aggregate_type": {
+                "const": "craft"
+              },
+              "aggregate_id": {
+                "type": "string",
+                "pattern": "^[a-z]+_[0-7][0-9A-HJKMNP-TV-Z]{25}$"
+              },
+              "occurred_at": {
+                "type": "string",
+                "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}\\.[0-9]{6}Z$"
+              },
+              "recorded_at": {
+                "type": "string",
+                "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}\\.[0-9]{6}Z$"
+              },
+              "client_occurred_at": {
+                "anyOf": [
+                  {
+                    "type": "string",
+                    "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}\\.[0-9]{6}Z$"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "observation_confidence": {
+                "type": "string",
+                "enum": [
+                  "reported",
+                  "confirmed"
+                ]
+              },
+              "correlation_id": {
+                "type": "string",
+                "pattern": "^req_[0-9A-HJKMNP-TV-Z]+$"
+              },
+              "causation_id": {
+                "anyOf": [
+                  {
+                    "type": "string",
+                    "pattern": "^evt_[0-9A-HJKMNP-TV-Z]+$"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "actor": {
+                "type": "string",
+                "pattern": "^(user_[0-7][0-9A-HJKMNP-TV-Z]{25}|system:[a-z_]+\\.[a-z_]+)$"
+              },
+              "on_behalf_of": {
+                "anyOf": [
+                  {
+                    "type": "string",
+                    "pattern": "^[a-z]+_[0-7][0-9A-HJKMNP-TV-Z]{25}$"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "is_synthetic": {
+                "type": "boolean"
+              },
+              "schema_version": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 9007199254740991
+              },
+              "payload": {
+                "$schema": "https://json-schema.org/draft/2020-12/schema",
+                "type": "object",
+                "properties": {
+                  "slug": {
+                    "type": "string",
+                    "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$"
+                  },
+                  "root_name": {
+                    "type": "string",
+                    "minLength": 1
+                  }
+                },
+                "required": [
+                  "slug",
+                  "root_name"
+                ]
+              }
+            },
+            "required": [
+              "event_id",
+              "event_type",
+              "event_version",
+              "aggregate_type",
+              "aggregate_id",
+              "occurred_at",
+              "recorded_at",
+              "client_occurred_at",
+              "observation_confidence",
+              "correlation_id",
+              "causation_id",
+              "actor",
+              "on_behalf_of",
+              "is_synthetic",
+              "schema_version",
+              "payload"
+            ],
+            "additionalProperties": false
+          }
+        }
+      },
+      "CollectionChanged_v1": {
+        "name": "CollectionChanged_v1",
+        "contentType": "application/json",
+        "correlationId": {
+          "location": "$message.payload#/correlation_id"
+        },
+        "payload": {
+          "schemaFormat": "application/schema+json;version=draft2020-12",
+          "schema": {
+            "$schema": "https://json-schema.org/draft/2020-12/schema",
+            "type": "object",
+            "properties": {
+              "event_id": {
+                "type": "string"
+              },
+              "event_type": {
+                "const": "CollectionChanged"
+              },
+              "event_version": {
+                "const": 1
+              },
+              "aggregate_type": {
+                "const": "collection"
+              },
+              "aggregate_id": {
+                "type": "string",
+                "pattern": "^[a-z]+_[0-7][0-9A-HJKMNP-TV-Z]{25}$"
+              },
+              "occurred_at": {
+                "type": "string",
+                "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}\\.[0-9]{6}Z$"
+              },
+              "recorded_at": {
+                "type": "string",
+                "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}\\.[0-9]{6}Z$"
+              },
+              "client_occurred_at": {
+                "anyOf": [
+                  {
+                    "type": "string",
+                    "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}\\.[0-9]{6}Z$"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "observation_confidence": {
+                "type": "string",
+                "enum": [
+                  "reported",
+                  "confirmed"
+                ]
+              },
+              "correlation_id": {
+                "type": "string",
+                "pattern": "^req_[0-9A-HJKMNP-TV-Z]+$"
+              },
+              "causation_id": {
+                "anyOf": [
+                  {
+                    "type": "string",
+                    "pattern": "^evt_[0-9A-HJKMNP-TV-Z]+$"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "actor": {
+                "type": "string",
+                "pattern": "^(user_[0-7][0-9A-HJKMNP-TV-Z]{25}|system:[a-z_]+\\.[a-z_]+)$"
+              },
+              "on_behalf_of": {
+                "anyOf": [
+                  {
+                    "type": "string",
+                    "pattern": "^[a-z]+_[0-7][0-9A-HJKMNP-TV-Z]{25}$"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "is_synthetic": {
+                "type": "boolean"
+              },
+              "schema_version": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 9007199254740991
+              },
+              "payload": {
+                "$schema": "https://json-schema.org/draft/2020-12/schema",
+                "type": "object",
+                "properties": {
+                  "status": {
+                    "type": "string",
+                    "enum": [
+                      "draft",
+                      "published",
+                      "unpublished"
+                    ]
+                  },
+                  "slug": {
+                    "anyOf": [
+                      {
+                        "type": "string",
+                        "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "listing_refs": {
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "pattern": "^listing_[0-7][0-9A-HJKMNP-TV-Z]{25}$"
+                    }
+                  }
+                },
+                "required": [
+                  "status",
+                  "slug",
+                  "listing_refs"
                 ]
               }
             },

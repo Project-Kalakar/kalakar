@@ -16,6 +16,7 @@ import { pieces } from './application/pieces.js';
 import { tags } from './application/tags.js';
 import { AUDIT_ACTIONS } from './events/audit-actions.js';
 import { verificationReference } from './events/provenance.js';
+import { listingState } from './events/listings.js';
 import { makerSuspension, primaryPhoto } from './events/subjects.js';
 
 /** SVC-03, Piece (DM-06). */
@@ -43,7 +44,12 @@ export const PIECE: KalakarModule = {
     });
     return Promise.resolve({
       outboxes: [postgresSource({ service: 'piece', pool, form: FORM })],
-      consumers: [verificationReference(pool), primaryPhoto(pool), makerSuspension(pool)],
+      consumers: [
+        verificationReference(pool),
+        primaryPhoto(pool),
+        makerSuspension(pool),
+        listingState(pool),
+      ],
       health: [
         {
           name: 'piece',

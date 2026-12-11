@@ -66,6 +66,20 @@ export const SYSTEM_PRINCIPALS = {
     description: 'Applies what other services report about a piece to its record',
     permissions: ['piece.record'],
   },
+  'system:catalogue.listing_lifecycle': {
+    userId: '019aa000-0000-7000-8000-000000000009',
+    roleId: '019aa000-0000-7000-8000-000000000109',
+    roleName: 'SYS_CATALOGUE_LISTING_LIFECYCLE',
+    description: 'Unpublishes the listing of a piece that was retired, rejected or written off',
+    permissions: ['catalogue.record'],
+  },
+  'system:catalogue.maker_consent': {
+    userId: '019aa000-0000-7000-8000-000000000010',
+    roleId: '019aa000-0000-7000-8000-000000000110',
+    roleName: 'SYS_CATALOGUE_MAKER_CONSENT',
+    description: 'Flags for review every listing of a maker who withdrew consent to be shown',
+    permissions: ['catalogue.record'],
+  },
 } as const satisfies Readonly<
   Record<
     `system:${string}.${string}`,

@@ -326,13 +326,15 @@ function Pieces({
   const pieces = usePanel(load);
   const loadCodes = useCallback(() => call('tagCodes', null), []);
   const codes = usePanel(loadCodes);
-  const [open, setOpen] = useState<Piece>();
+  // The piece as the list last read it, so the panel shows what has changed.
+  const [open, setOpen] = useState<string>();
   return (
     <PanelResult
       data={pieces.result}
       retry={pieces.reload}
-      render={(list) =>
-        list.length === 0 ? (
+      render={(list) => {
+        const openPiece = list.find(({ piece }) => piece === open);
+        return list.length === 0 ? (
           <Notice>No piece of {artisan} yet.</Notice>
         ) : (
           <div className="overflow-x-auto">
@@ -378,7 +380,7 @@ function Pieces({
                         variant="secondary"
                         aria-label={`Reports and notes of ${piece.piece}`}
                         onClick={() => {
-                          setOpen(piece);
+                          setOpen(piece.piece);
                         }}
                       >
                         Reports and notes
@@ -388,10 +390,10 @@ function Pieces({
                 ))}
               </tbody>
             </table>
-            {open !== undefined && (
+            {openPiece !== undefined && (
               <PieceEvidence
-                key={open.piece}
-                piece={open}
+                key={openPiece.piece}
+                piece={openPiece}
                 mayNote={mayTag}
                 mayReport={mayReport}
                 mayRetire={mayRetire}
@@ -400,8 +402,8 @@ function Pieces({
               />
             )}
           </div>
-        )
-      }
+        );
+      }}
     />
   );
 }

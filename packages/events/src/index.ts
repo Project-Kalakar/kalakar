@@ -64,6 +64,14 @@ export {
   PieceStateChanged,
 } from './piece.js';
 export {
+  CATALOGUE_TOPIC,
+  CollectionChanged,
+  CraftUpdated,
+  ListingPublished,
+  ListingUnpublished,
+  ListingUpdated,
+} from './listing.js';
+export {
   PROVENANCE_EVENT_TYPES,
   PROVENANCE_TOPIC,
   ProvenanceRecorded,

@@ -19,6 +19,7 @@ import { mediaRoutes } from './media.js';
 import { artisanRoutes } from './artisan.js';
 import { pieceRoutes } from './piece.js';
 import { provenanceRoutes } from './provenance.js';
+import { catalogueRoutes } from './catalogue.js';
 
 function client(request: BffRequest): ClientInfo {
   return {
@@ -52,6 +53,7 @@ export function adminBff(contracts: ContractResolver): Bff {
     ...artisanRoutes(contracts),
     ...pieceRoutes(contracts),
     ...provenanceRoutes(contracts),
+    ...catalogueRoutes(contracts),
     operation('session', async (_input, _request, caller) => {
       const session = await staff().consoleSession(staffCaller(caller));
       return {

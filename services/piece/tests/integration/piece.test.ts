@@ -19,6 +19,8 @@ import {
   ArtisanStatusChanged,
   AssetApproved,
   AssetWithdrawn,
+  ListingPublished,
+  ListingUnpublished,
   VerificationReferenceMinted,
   rfc3339,
 } from '@kalakar/events';
@@ -1101,5 +1103,100 @@ describe("the piece's events and the transitions it makes itself (1.39, DM-06 §
     await expect(
       desk.retirePiece(founder, { piece: lost.piece, reasonCode: 'PIECE.SYNTHETIC_WITHDRAWAL' }),
     ).rejects.toMatchObject({ code: 'PIECE.WRONG_STATE' });
+  });
+});
+
+describe('the price, and the page Catalogue publishes (1.46, 1.51; decisions 0057, 0066)', () => {
+  it('takes a price typed by a person, after step-up, under pricing.bands@1, never below the payout', async () => {
+    const piece = await desk.createPiece(founder, newPiece());
+    const priced = await desk.setPrice(founder, { piece: piece.piece, priceMinor: '250000' });
+    expect(lastAsked).toMatchObject({
+      permission: 'piece.price.set',
+      stepUp: true,
+      scope: { cluster, craft: parseDisplayId(craft).id },
+    });
+    expect(priced).toMatchObject({ shopPriceMinor: '250000', pricingVersion: 'pricing.bands@1' });
+    expect(await desk.setPrice(founder, { piece: piece.piece, priceMinor: '250000' })).toEqual(
+      priced,
+    );
+    await sql(
+      `UPDATE app.piece SET agreed_payout_minor = 200000, payout_rate_version_ref = $2
+                WHERE display_id = $1`,
+      [piece.piece, newUuidV7()],
+    );
+    await expect(
+      desk.setPrice(founder, { piece: piece.piece, priceMinor: '150000' }),
+    ).rejects.toMatchObject({ code: 'PIECE.PRICE_BELOW_PAYOUT' });
+    for (const wrong of ['0', '12345', '-100', '100.00', '1e5']) {
+      await expect(
+        desk.setPrice(founder, { piece: piece.piece, priceMinor: wrong }),
+      ).rejects.toMatchObject({
+        code: 'PIECE.BAD_PRICE',
+      });
+    }
+    expect(
+      await sql(
+        `SELECT envelope -> 'payload' -> 'after' AS after FROM app.outbox
+          WHERE event_type = 'AuditRecorded' AND envelope -> 'payload' ->> 'action' = 'price_set'
+            AND envelope -> 'payload' ->> 'entity_id' = $1`,
+        [piece.piece],
+      ),
+    ).toEqual([{ after: { shop_price_minor: '250000', pricing_version: 'pricing.bands@1' } }]);
+    // A listed piece is unlisted to be repriced.
+    const listed = await desk.createPiece(founder, newPiece());
+    await listedByHand(listed.piece);
+    await expect(
+      desk.setPrice(founder, { piece: listed.piece, priceMinor: '300000' }),
+    ).rejects.toMatchObject({ code: 'PIECE.WRONG_STATE' });
+  });
+
+  it('is listed when its page is published and unlisted when it is unpublished, if it can be', async () => {
+    const ready = await desk.createPiece(founder, newPiece());
+    await listedByHand(ready.piece);
+    await sql(`UPDATE app.piece SET state = 'documented' WHERE display_id = $1`, [ready.piece]);
+    const notReady = await desk.createPiece(founder, newPiece());
+    const listingEvent = (kind: 'published' | 'unpublished', piece: string) => {
+      const payload = {
+        listing_kind: 'unique' as const,
+        piece_ref: piece,
+        sibling_set_ref: null,
+        craft_ref: craft,
+        category_id: newUuidV7(),
+        slug: 'sample-listing',
+      };
+      const context = {
+        actor: founder.actor,
+        correlationId: founder.correlationId,
+        isSynthetic: true,
+      };
+      const aggregateId = toDisplayId('listing', newId('listing'));
+      const draft =
+        kind === 'published'
+          ? ListingPublished.create({ aggregateId, context, payload })
+          : ListingUnpublished.create({
+              aggregateId,
+              context,
+              payload: { ...payload, reason_code: 'LISTING.SYNTHETIC_REASON' },
+            });
+      return { ...draft, recorded_at: rfc3339(new Date()) };
+    };
+    const state = consumerOf('piece.listing_state');
+    const published = listingEvent('published', ready.piece);
+    expect(await state.handle(published)).toBe('handled');
+    expect(await state.handle(published)).toBe('duplicate');
+    expect((await desk.viewPiece(founder, ready.piece)).state).toBe('listed');
+    expect((await pieceEvents(ready.piece)).at(-1)).toEqual({
+      type: 'PieceListed',
+      payload: { piece_ref: ready.piece, from_state: 'documented', craft_ref: craft },
+    });
+    // A draft piece, unpriced and unphotographed, is left as it is.
+    expect(await state.handle(listingEvent('published', notReady.piece))).toBe('handled');
+    expect((await desk.viewPiece(founder, notReady.piece)).state).toBe('draft');
+    expect(await state.handle(listingEvent('unpublished', ready.piece))).toBe('handled');
+    expect((await desk.viewPiece(founder, ready.piece)).state).toBe('documented');
+    expect((await pieceEvents(ready.piece)).at(-1)).toMatchObject({
+      type: 'PieceStateChanged',
+      payload: { from_state: 'listed', to_state: 'documented' },
+    });
   });
 });

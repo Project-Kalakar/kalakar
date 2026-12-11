@@ -312,13 +312,35 @@ function Lifecycle({
     await call('retirePiece', { piece: piece.piece, reasonCode: value(data, 'reason') });
     onChanged();
   }, stepUp);
-  const feedback = document.feedback ?? retire.feedback;
+  const price = useForm(async (data) => {
+    const rupees = value(data, 'rupees').trim();
+    if (!/^[1-9][0-9]{0,11}$/.test(rupees)) throw new Error('A price is in whole rupees.');
+    await call('setPrice', { piece: piece.piece, priceMinor: `${rupees}00` });
+    onChanged();
+  }, stepUp);
+  const feedback = document.feedback ?? retire.feedback ?? price.feedback;
   const withdrawable = ['draft', 'documented', 'listed', 'returned', 'rejected'].includes(
     piece.state,
   );
   return (
     <div className="grid gap-2">
-      <p className="text-sm">State: {labelOf(piece.state)}</p>
+      <p className="text-sm">
+        State: {labelOf(piece.state)}
+        {piece.shopPriceMinor !== null &&
+          ` · price ₹${(BigInt(piece.shopPriceMinor) / 100n).toString()} under ${piece.pricingVersion ?? ''}`}
+      </p>
+      {mayEdit && ['draft', 'documented', 'returned'].includes(piece.state) && (
+        <form
+          onSubmit={price.submit}
+          className="flex flex-wrap items-end gap-2"
+          aria-label={`Price ${piece.piece}`}
+        >
+          <Field name="rupees" label="Shop price (₹, whole rupees)" required inputMode="numeric" />
+          <Button type="submit" variant="secondary" disabled={price.busy}>
+            Set the price
+          </Button>
+        </form>
+      )}
       {feedback !== undefined && <Notice error>{feedback}</Notice>}
       {mayEdit && piece.state === 'draft' && (
         <form onSubmit={document.submit} aria-label={`Complete documentation of ${piece.piece}`}>

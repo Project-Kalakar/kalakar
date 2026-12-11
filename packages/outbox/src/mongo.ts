@@ -2,13 +2,14 @@ import { rfc3339, type Envelope, type EnvelopeDraft, type Topic } from '@kalakar
 import type { ClientSession, Db } from '@kalakar/mongo';
 import type { OutboxSource } from './source.js';
 
+/** DM-15 keeps an envelope's instants as BSON dates; DM-10 keeps them as RFC 3339 text. */
 interface MongoEnvelope extends Omit<
   Envelope,
   'occurred_at' | 'recorded_at' | 'client_occurred_at'
 > {
-  occurred_at: Date;
-  recorded_at: Date;
-  client_occurred_at: Date | null;
+  occurred_at: Date | string;
+  recorded_at: Date | string;
+  client_occurred_at: Date | string | null;
 }
 
 interface MongoOutboxRow {
@@ -27,15 +28,21 @@ interface MongoOutboxRow {
   last_error?: string;
 }
 
-/** The MongoDB outbox stores timestamps as BSON dates and mirrors the aggregate version. */
+/**
+ * The MongoDB outbox mirrors the aggregate version into the payload, and stores the envelope's
+ * instants as its data model says: BSON dates (DM-15, the default) or RFC 3339 text (DM-10's
+ * envelope shape pins them to an ISO pattern).
+ */
 export async function writeMongoOutbox(
   db: Db,
   session: ClientSession,
   topic: Topic,
   draft: EnvelopeDraft,
   aggregateVersion: number,
+  options: { readonly instants?: 'date' | 'text' } = {},
 ): Promise<void> {
   const now = new Date();
+  const text = options.instants === 'text';
   await db.collection<MongoOutboxRow>('outbox').insertOne(
     {
       _id: draft.event_id,
@@ -47,10 +54,14 @@ export async function writeMongoOutbox(
       topic,
       envelope: {
         ...draft,
-        occurred_at: new Date(draft.occurred_at),
-        recorded_at: now,
+        occurred_at: text ? draft.occurred_at : new Date(draft.occurred_at),
+        recorded_at: text ? rfc3339(now) : now,
         client_occurred_at:
-          draft.client_occurred_at === null ? null : new Date(draft.client_occurred_at),
+          draft.client_occurred_at === null
+            ? null
+            : text
+              ? draft.client_occurred_at
+              : new Date(draft.client_occurred_at),
         payload: { ...draft.payload, aggregate_version: aggregateVersion },
       },
       status: 'unsent',
@@ -117,10 +128,10 @@ function wireEnvelope(stored: MongoEnvelope): Envelope {
   if (stored.event_type === 'AuditRecorded') delete payload['aggregate_version'];
   return {
     ...stored,
-    occurred_at: rfc3339(stored.occurred_at),
-    recorded_at: rfc3339(stored.recorded_at),
+    occurred_at: rfc3339(new Date(stored.occurred_at)),
+    recorded_at: rfc3339(new Date(stored.recorded_at)),
     client_occurred_at:
-      stored.client_occurred_at === null ? null : rfc3339(stored.client_occurred_at),
+      stored.client_occurred_at === null ? null : rfc3339(new Date(stored.client_occurred_at)),
     payload,
   };
 }

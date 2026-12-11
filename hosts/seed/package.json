@@ -27,6 +27,7 @@
     "@kalakar/svc-artisan": "workspace:*",
     "@kalakar/svc-audit": "workspace:*",
     "@kalakar/svc-bff-admin": "workspace:*",
+    "@kalakar/svc-catalogue": "workspace:*",
     "@kalakar/svc-gateway": "workspace:*",
     "@kalakar/svc-identity": "workspace:*",
     "@kalakar/svc-media": "workspace:*",

@@ -1,0 +1,63 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+    "listing_kind": {
+      "type": "string",
+      "enum": ["unique", "sibling_set"]
+    },
+    "piece_ref": {
+      "anyOf": [
+        {
+          "type": "string",
+          "pattern": "^piece_[0-7][0-9A-HJKMNP-TV-Z]{25}$"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "sibling_set_ref": {
+      "anyOf": [
+        {
+          "type": "string",
+          "pattern": "^sibset_[0-7][0-9A-HJKMNP-TV-Z]{25}$"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "craft_ref": {
+      "type": "string",
+      "pattern": "^craft_[0-7][0-9A-HJKMNP-TV-Z]{25}$"
+    },
+    "category_id": {
+      "type": "string"
+    },
+    "slug": {
+      "type": "string",
+      "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$"
+    },
+    "review_reason_code": {
+      "anyOf": [
+        {
+          "type": "string",
+          "pattern": "^LISTING\\.[A-Z][A-Z_]*$"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    }
+  },
+  "required": [
+    "listing_kind",
+    "piece_ref",
+    "sibling_set_ref",
+    "craft_ref",
+    "category_id",
+    "slug",
+    "review_reason_code"
+  ]
+}

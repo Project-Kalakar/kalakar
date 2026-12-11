@@ -17,3 +17,16 @@ export function uuidV7(): string {
     hex.slice(20),
   ].join('-');
 }
+
+const CROCKFORD = '0123456789ABCDEFGHJKMNPQRSTVWXYZ';
+
+/** A new display ID (`listing_…`): a fresh UUIDv7 in Crockford base32, 26 symbols (DM-00 §06). */
+export function newRef(prefix: 'craft' | 'listing' | 'coll'): string {
+  let value = BigInt(`0x${uuidV7().replaceAll('-', '')}`);
+  let body = '';
+  for (let i = 0; i < 26; i += 1) {
+    body = CROCKFORD.charAt(Number(value & 31n)) + body;
+    value >>= 5n;
+  }
+  return `${prefix}_${body}`;
+}

@@ -22,7 +22,7 @@ import {
   adminOperations,
   adminProblem,
 } from '@kalakar/contracts/admin';
-import { newId, newUuidV7, toDisplayId } from '@kalakar/ids';
+import { newId, newUuidV7, parseDisplayId, toDisplayId } from '@kalakar/ids';
 import type { Caller } from '@kalakar/permissions';
 import {
   authenticator,
@@ -661,6 +661,113 @@ test('synthetic staff enrol, step up, invite and approve a privileged staff role
           .filter({ hasText: villageRef })
           .getByRole('cell', { name: 'retired', exact: true }),
       ).toBeVisible();
+
+      // Catalogue (1.45–1.51): the hub-held piece's primary photograph, approved by the other
+      // founder; its price, typed under step-up (0057, 0066); its documentation; then a craft, a
+      // category and a listing with its words, published. The relay then lists the piece.
+      await page.getByRole('button', { name: 'Pictures', exact: true }).click();
+      await page.getByLabel('Piece ID').fill(parseDisplayId(pieceRef).id);
+      await page.getByLabel('Picture', { exact: true }).setInputFiles({
+        name: 'primary.png',
+        mimeType: 'image/png',
+        buffer: greyPng(1100, 1100),
+      });
+      await page.getByRole('button', { name: 'Upload', exact: true }).click();
+      const primarySent = page.getByText(/^asset_\S+ · Received, being checked/);
+      await expect(primarySent).toBeVisible();
+      const primaryRef = (await primarySent.innerText()).split(' ')[0] ?? '';
+      expect(await app.host.runJob('media-intake')).toBe(true);
+      await invited.getByRole('button', { name: 'Overview' }).click();
+      await invited.getByRole('button', { name: 'Pictures', exact: true }).click();
+      await invited
+        .getByRole('listitem')
+        .filter({ hasText: primaryRef })
+        .getByRole('button', { name: 'Approve and publish' })
+        .click();
+      await expect(invited.getByRole('listitem').filter({ hasText: primaryRef })).toHaveCount(0);
+      expect(await app.host.runJob('outbox-relay')).toBe(true);
+      await page.getByRole('button', { name: 'Pieces', exact: true }).click();
+      await showPieces.getByLabel('Artisan').fill(artisan);
+      await showPieces.getByRole('button', { name: 'Show pieces' }).click();
+      await page.getByRole('button', { name: `Reports and notes of ${pieceRef}` }).click();
+      const priceForm = page.getByRole('form', { name: `Price ${pieceRef}` });
+      await priceForm.getByLabel('Shop price (₹, whole rupees)').fill('2500');
+      await priceForm.getByRole('button', { name: 'Set the price' }).click();
+      if (await verifyIfAsked(page, code)) {
+        await priceForm.getByRole('button', { name: 'Set the price' }).click();
+      }
+      await expect(page.getByText(/· price ₹2500 under pricing\.bands@1$/)).toBeVisible();
+      await page
+        .getByRole('form', { name: `Complete documentation of ${pieceRef}` })
+        .getByRole('button', { name: 'Documentation complete' })
+        .click();
+      const pieceRowNow = page
+        .getByRole('table', { name: `Pieces of ${artisan}` })
+        .getByRole('row')
+        .filter({ hasText: pieceRef });
+      await expect(
+        pieceRowNow.getByRole('cell', { name: 'documented', exact: true }),
+      ).toBeVisible();
+
+      await page.getByRole('button', { name: 'Catalogue', exact: true }).click();
+      const craftForm = page.getByRole('form', { name: 'Create a craft' });
+      await craftForm.getByLabel('Craft ID').fill(makerCraft);
+      await craftForm.getByLabel('Address').fill('sample-craft-journey');
+      await craftForm.getByLabel('Name in English').fill('Sample craft (placeholder)');
+      await craftForm.getByRole('button', { name: 'Create craft' }).click();
+      await expect(
+        page
+          .getByRole('list', { name: 'Crafts' })
+          .getByText(/^Sample craft \(placeholder\) · \/crafts\/sample-craft-journey$/),
+      ).toBeVisible();
+      const categoryForm = page.getByRole('form', { name: 'Create a category' });
+      await categoryForm.getByLabel('Category address').fill('sample-category-journey');
+      await categoryForm.getByLabel('Category name').fill('Sample category (placeholder)');
+      await categoryForm.getByRole('button', { name: 'Create category' }).click();
+      await expect(
+        page
+          .getByRole('list', { name: 'Categories' })
+          .getByText(/^Sample category \(placeholder\)/),
+      ).toBeVisible();
+      const listingForm = page.getByRole('form', { name: 'Create a listing' });
+      await listingForm.getByLabel('Piece').fill(pieceRef);
+      await listingForm
+        .getByLabel('Category')
+        .selectOption({ label: 'Sample category (placeholder)' });
+      await listingForm.getByRole('button', { name: 'Create listing' }).click();
+      const listingItem = page
+        .getByRole('list', { name: 'Listings' })
+        .getByRole('listitem')
+        .filter({ hasText: pieceRef });
+      await expect(listingItem.getByText('draft', { exact: true })).toBeVisible();
+      const listingRef = ((await listingItem.getAttribute('aria-label')) ?? '').split(' ')[1] ?? '';
+      // A listing is published only with its English title (DM-10 §09).
+      const wordsForm = page.getByRole('form', { name: `Save words of ${listingRef}` });
+      await wordsForm.getByLabel('title').fill('Sample piece (placeholder title)');
+      await wordsForm.getByRole('button', { name: 'Save draft' }).click();
+      await expect(
+        page
+          .getByRole('list', { name: `Texts of ${listingRef}` })
+          .getByText('en-IN · draft · Sample piece (placeholder title)'),
+      ).toBeVisible();
+      await page
+        .getByRole('form', { name: `Publish words of ${listingRef}` })
+        .getByRole('button', { name: 'Publish the draft' })
+        .click();
+      await expect(
+        page
+          .getByRole('list', { name: `Texts of ${listingRef}` })
+          .getByText('en-IN · published · Sample piece (placeholder title)'),
+      ).toBeVisible();
+      const publishForm = page.getByRole('form', { name: `Publish ${listingRef}` });
+      await publishForm.getByLabel('Page address').fill('sample-piece-journey');
+      await publishForm.getByRole('button', { name: 'Publish' }).click();
+      await expect(listingItem.getByText('published', { exact: true })).toBeVisible();
+      expect(await app.host.runJob('outbox-relay')).toBe(true);
+      await page.getByRole('button', { name: 'Pieces', exact: true }).click();
+      await showPieces.getByLabel('Artisan').fill(artisan);
+      await showPieces.getByRole('button', { name: 'Show pieces' }).click();
+      await expect(pieceRowNow.getByRole('cell', { name: 'listed', exact: true })).toBeVisible();
       await page.getByRole('button', { name: 'Artisans', exact: true }).click();
       await page.getByRole('button', { name: `Open ${artisan}` }).click();
 

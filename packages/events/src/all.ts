@@ -20,6 +20,13 @@ import {
 } from './piece.js';
 import { ProvenanceRecorded, VerificationReferenceMinted } from './provenance.js';
 import {
+  CollectionChanged,
+  CraftUpdated,
+  ListingPublished,
+  ListingUnpublished,
+  ListingUpdated,
+} from './listing.js';
+import {
   InvitationAccepted,
   MfaEnrolled,
   RoleGranted,
@@ -65,7 +72,12 @@ export const ALL_EVENTS = new EventRegistry()
   .add(PieceLocationChanged)
   .add(PieceReadyReported)
   .add(VerificationReferenceMinted)
-  .add(ProvenanceRecorded);
+  .add(ProvenanceRecorded)
+  .add(ListingPublished)
+  .add(ListingUpdated)
+  .add(ListingUnpublished)
+  .add(CraftUpdated)
+  .add(CollectionChanged);
 
 /** An event as the archive keeps it: without the fields its definition leaves out (decision 0034). */
 export function archivedForm(envelope: Envelope): Envelope {

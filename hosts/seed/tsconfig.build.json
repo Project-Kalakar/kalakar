@@ -42,6 +42,9 @@
       "path": "../../services/media/tsconfig.build.json"
     },
     {
+      "path": "../../services/catalogue/tsconfig.build.json"
+    },
+    {
       "path": "../../services/piece/tsconfig.build.json"
     },
     {

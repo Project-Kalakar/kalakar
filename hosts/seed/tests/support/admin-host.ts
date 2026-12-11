@@ -14,7 +14,7 @@ export async function startAdminHost(port = 0, { media = false } = {}) {
   const [database, minio, mediaDb] = await Promise.all([
     startPostgres(['DM-01', 'DM-02', 'DM-05', 'DM-06', 'DM-07', 'DM-17']),
     startMinio(),
-    media ? startMongo(['DM-15']) : Promise.resolve<TestMongo | null>(null),
+    media ? startMongo(['DM-10', 'DM-15']) : Promise.resolve<TestMongo | null>(null),
   ]);
   const storage = {
     MEDIA_S3_REGION: 'ap-south-1',
@@ -87,6 +87,7 @@ export async function startAdminHost(port = 0, { media = false } = {}) {
         : {
             ...storage,
             MEDIA_MONGODB_URI: mediaDb.appUri('DM-15', 'kalakar_media'),
+            CATALOGUE_MONGODB_URI: mediaDb.appUri('DM-10', 'kalakar_catalogue'),
             MEDIA_QUARANTINE_BUCKET: 'kalakar-test-quarantine',
             MEDIA_BUCKET: 'kalakar-test-media',
             // Signed agreements' scans, in a bucket of their own (decision 0044).

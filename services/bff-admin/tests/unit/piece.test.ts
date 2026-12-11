@@ -53,6 +53,8 @@ const view = {
   weightG: 40,
   verificationRef: 'CQ31REXGRJ15',
   primaryAsset: null,
+  shopPriceMinor: '250000',
+  pricingVersion: 'pricing.bands@1',
   tag: { tagId: uuid, seq: 1, printedAt: moved, printedBy: person.displayId },
   createdAt: created,
 };
@@ -113,6 +115,7 @@ const answers: Readonly<Record<string, unknown>> = {
     synthetic: true,
   },
   completeDocumentation: view,
+  setPrice: view,
   retirePiece: view,
 };
 const contracts = new ContractRegistry();
@@ -199,6 +202,12 @@ describe('each piece route', () => {
     ['/pieces/evidence/codes', null, 'evidenceCodes', []],
     ['/pieces/documented', { piece }, 'completeDocumentation', [piece]],
     [
+      '/pieces/price',
+      { piece, priceMinor: '250000' },
+      'setPrice',
+      [{ piece, priceMinor: '250000' }],
+    ],
+    [
       '/pieces/retire',
       { piece, reasonCode: 'PIECE.SYNTHETIC_WITHDRAWAL' },
       'retirePiece',
@@ -261,6 +270,8 @@ describe('each piece route', () => {
       ],
       ['/pieces/condition/record', { ...noteInput, type: 'scratch' }],
       ['/pieces/retire', { piece, reasonCode: 'withdrawn' }],
+      ['/pieces/price', { piece, priceMinor: '2500.50' }],
+      ['/pieces/price', { piece, priceMinor: '12345' }],
       ['/pieces/condition/record', { ...noteInput, asset: 'tok_x' }],
     ] as const) {
       expect((await ask(path, body)).status).toBe(400);

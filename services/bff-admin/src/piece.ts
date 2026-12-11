@@ -97,6 +97,9 @@ export function pieceRoutes(contracts: ContractResolver): Route[] {
     operation('completeDocumentation', async ({ piece }, _request, caller) => ({
       body: pieceOut(await desk().completeDocumentation(staffCaller(caller), piece)),
     })),
+    operation('setPrice', async (input, _request, caller) => ({
+      body: pieceOut(await desk().setPrice(staffCaller(caller), input)),
+    })),
     operation('retirePiece', async (input, _request, caller) => ({
       body: pieceOut(await desk().retirePiece(staffCaller(caller), input)),
     })),

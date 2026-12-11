@@ -19,6 +19,7 @@ import { FieldOffline, storedKit } from './field.js';
 import { MediaScreen } from './media.js';
 import { PiecesScreen } from './pieces.js';
 import { ProvenanceScreen } from './provenance.js';
+import { CatalogueScreen } from './catalogue.js';
 import { RightsScreen } from './rights.js';
 
 export function App({ invitation }: { readonly invitation: Invitation | null }) {
@@ -219,6 +220,12 @@ function Console({
       label: 'Provenance',
       allowed: session.permissions.includes('provenance.view'),
       content: <ProvenanceScreen session={session} stepUp={stepUp} />,
+    },
+    {
+      key: 'catalogue',
+      label: 'Catalogue',
+      allowed: session.permissions.includes('catalogue.view'),
+      content: <CatalogueScreen session={session} stepUp={stepUp} />,
     },
     {
       key: 'media',

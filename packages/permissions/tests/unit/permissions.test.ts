@@ -59,6 +59,7 @@ describe('the catalogue', () => {
       'audit.anchor.write',
       'audit.day.seal',
       'audit.disposal.execute',
+      'catalogue.record',
       'media.intake.process',
       'media.likeness.apply',
       'media.upload.expire',
@@ -95,7 +96,7 @@ describe('the catalogue', () => {
     ['campaign', 'view create publish coupon.create coupon.publish discount.rule.edit'],
     [
       'catalogue',
-      'view edit publish content.edit content.publish translation.edit craft.manage craft.restructure',
+      'view edit publish content.edit content.publish translation.edit craft.manage craft.restructure record',
     ],
     ['provenance', 'view gi.claim gi.verify gi.registry.edit record'],
     ['availability', 'reservation.force_release rules.approve'],

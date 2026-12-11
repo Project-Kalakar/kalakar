@@ -115,6 +115,16 @@ export interface EvidenceCodes {
   readonly synthetic: boolean;
 }
 
+/**
+ * DM-18 §04 seeds `pricing.bands` version 1 in ENG-03's database under this fixed ID: blueprint §16's
+ * six bands and its floor, with no craft yet in any band. A price typed by a person in stage 1 is
+ * recorded under it (decisions 0057, 0066); ENG-03 itself is built in stage 2.
+ */
+export const PRICING_BANDS_V1 = {
+  ruleVersionId: '019fb970-b840-7000-8000-000000000001',
+  label: 'pricing.bands@1',
+} as const;
+
 /** The live tag on a piece: a physical sticker with no identifier of its own (DM-06 §07). */
 export interface PieceTagView {
   readonly tagId: string;
@@ -171,6 +181,9 @@ export interface PieceView {
   readonly verificationRef: string | null;
   /** The approved primary photograph (`asset_…`), from Media's AssetApproved. */
   readonly primaryAsset: string | null;
+  /** The shop price in paise, whole rupees, and the pricing version it was set under. */
+  readonly shopPriceMinor: string | null;
+  readonly pricingVersion: string | null;
   /** The sticker on the piece now, or null; a tag carries the reference and nothing of its own. */
   readonly tag: PieceTagView | null;
   readonly createdAt: Date;
@@ -247,6 +260,15 @@ export interface PieceContract {
    * verification reference and an approved primary photograph. The price is set at listing.
    */
   readonly completeDocumentation: (caller: Caller, piece: string) => Promise<PieceView>;
+  /**
+   * A shop price typed by a person (task 1.46, decision 0057), in paise, whole rupees: never below
+   * the maker's agreed payout. No band covers any craft yet, so it is always outside the rules and
+   * needs step-up (the permission's own terms).
+   */
+  readonly setPrice: (
+    caller: Caller,
+    input: { readonly piece: string; readonly priceMinor: string },
+  ) => Promise<PieceView>;
   /** Withdraws a piece for a `PIECE.` reason: it is retired, never deleted (DM-06 §03). */
   readonly retirePiece: (
     caller: Caller,
@@ -304,6 +326,8 @@ export const pieceWire = z.object({
   weightG: z.int().nullable(),
   verificationRef: z.string().nullable(),
   primaryAsset: z.string().nullable(),
+  shopPriceMinor: z.string().nullable(),
+  pricingVersion: z.string().nullable(),
   tag: z
     .object({ tagId: z.uuidv7(), seq: z.int().min(1), printedAt: instant, printedBy: z.string() })
     .nullable(),
@@ -368,5 +392,9 @@ export const evidenceCodesWire = z.object({
   synthetic: z.boolean(),
 });
 export const pieceRetirement = z.strictObject({ piece: pieceRefWire, reasonCode: reasonCodeWire });
+export const piecePrice = z.strictObject({
+  piece: pieceRefWire,
+  priceMinor: z.string().regex(/^[1-9][0-9]{0,11}00$/),
+});
 export const pieceLookup = z.strictObject({ piece: pieceRefWire });
 export const piecesOfArtisan = z.strictObject({ artisan: artisanRefWire });

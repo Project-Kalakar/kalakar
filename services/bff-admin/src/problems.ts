@@ -343,6 +343,91 @@ export function domainProblem(error: unknown): BffResponse | undefined {
       });
     case 'PIECE.NO_TAG':
       return problem(409, 'The piece has no live tag to reprint', { code: error.code });
+    case 'PIECE.BAD_PRICE':
+      return problem(422, 'A price is in whole rupees, above nothing', { code: error.code });
+    case 'PIECE.PRICE_BELOW_PAYOUT':
+      return problem(409, 'A price is never below what the maker is paid for the piece', {
+        code: error.code,
+      });
+    case 'CATALOGUE.REFUSED': {
+      // Task 1.49: the rule that refused the write, by its name in the database.
+      const rules =
+        'rules' in error && Array.isArray(error.rules)
+          ? error.rules.filter((rule): rule is string => typeof rule === 'string')
+          : [];
+      return problem(
+        422,
+        rules.length === 0
+          ? 'The catalogue refused this'
+          : `The catalogue refused this under its rule ${rules.join(', ')}`,
+        { code: error.code },
+      );
+    }
+    case 'CATALOGUE.NOT_CONFIGURED':
+      return problem(503, 'The catalogue is off here', { code: error.code });
+    case 'CATALOGUE.UNKNOWN_SUBJECT':
+      return problem(404, 'Not found in the catalogue', { code: error.code });
+    case 'CATALOGUE.BAD_CRAFT':
+    case 'CATALOGUE.BAD_CATEGORY':
+    case 'CATALOGUE.BAD_SLUG':
+    case 'CATALOGUE.BAD_LISTING':
+    case 'CATALOGUE.BAD_COLLECTION':
+      return problem(
+        422,
+        'Check the entry: a slug is lowercase words joined by hyphens, and a name is not blank',
+        { code: error.code },
+      );
+    case 'CATALOGUE.BAD_TEXT':
+      return problem(422, 'Check the words: only this kind’s fields, its first one filled in', {
+        code: error.code,
+      });
+    case 'CATALOGUE.CONFLICT':
+      return problem(409, 'This was already created with other details', { code: error.code });
+    case 'CATALOGUE.SLUG_TAKEN':
+      return problem(409, 'That address is taken, now or once: choose another', {
+        code: error.code,
+      });
+    case 'CATALOGUE.SLUG_DIFFERS':
+      return problem(409, 'It already has an address: change it on its own first', {
+        code: error.code,
+      });
+    case 'CATALOGUE.CHANGED_MEANWHILE':
+      return problem(409, 'Someone changed this meanwhile: look again and retry', {
+        code: error.code,
+      });
+    case 'CATALOGUE.CODE_UNKNOWN':
+      return problem(
+        422,
+        'That reason code has not been written: no real one exists until editorial writes them',
+        { code: error.code },
+      );
+    case 'CATALOGUE.NO_DRAFT':
+      return problem(409, 'There is no draft in that language to publish', { code: error.code });
+    case 'CATALOGUE.UNKNOWN_CRAFT':
+      return problem(409, "The piece's craft is not in the taxonomy yet: create it first", {
+        code: error.code,
+      });
+    case 'CATALOGUE.UNKNOWN_CATEGORY':
+      return problem(409, 'Choose an active category', { code: error.code });
+    case 'CATALOGUE.UNKNOWN_LISTING':
+      return problem(409, 'A listing in the list was not found', { code: error.code });
+    case 'CATALOGUE.PIECE_HAS_LISTING':
+      return problem(409, 'This piece already has its listing', { code: error.code });
+    case 'CATALOGUE.NO_ROOT_TEXT':
+      return problem(409, 'Publish its English title first', { code: error.code });
+    case 'CATALOGUE.NOT_PUBLISHED':
+      return problem(409, 'It is not published', { code: error.code });
+    case 'CATALOGUE.PIECE_NOT_READY': {
+      const missing =
+        'rules' in error && Array.isArray(error.rules)
+          ? error.rules.filter((item): item is string => typeof item === 'string')
+          : [];
+      return problem(
+        409,
+        `The piece is not ready to be offered${missing.length === 0 ? '' : `: ${missing.join(', ')}`}`,
+        { code: error.code },
+      );
+    }
     case 'PIECE.NO_PRIMARY_PHOTO':
       return problem(409, 'The piece has no approved primary photograph yet', {
         code: error.code,

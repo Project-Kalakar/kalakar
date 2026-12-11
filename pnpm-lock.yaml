@@ -288,6 +288,9 @@ importers:
       '@kalakar/svc-bff-admin':
         specifier: workspace:*
         version: link:../../services/bff-admin
+      '@kalakar/svc-catalogue':
+        specifier: workspace:*
+        version: link:../../services/catalogue
       '@kalakar/svc-gateway':
         specifier: workspace:*
         version: link:../../services/gateway
@@ -618,6 +621,34 @@ importers:
       '@kalakar/privacy':
         specifier: workspace:*
         version: link:../../packages/privacy
+    devDependencies:
+      '@kalakar/testing':
+        specifier: workspace:*
+        version: link:../../packages/testing
+
+  services/catalogue:
+    dependencies:
+      '@kalakar/audit':
+        specifier: workspace:*
+        version: link:../../packages/audit
+      '@kalakar/contracts':
+        specifier: workspace:*
+        version: link:../../packages/contracts
+      '@kalakar/events':
+        specifier: workspace:*
+        version: link:../../packages/events
+      '@kalakar/ids':
+        specifier: workspace:*
+        version: link:../../packages/ids
+      '@kalakar/mongo':
+        specifier: workspace:*
+        version: link:../../packages/mongo
+      '@kalakar/outbox':
+        specifier: workspace:*
+        version: link:../../packages/outbox
+      '@kalakar/permissions':
+        specifier: workspace:*
+        version: link:../../packages/permissions
     devDependencies:
       '@kalakar/testing':
         specifier: workspace:*

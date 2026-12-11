@@ -1,8 +1,8 @@
 import { writeAudit } from '@kalakar/audit';
-import type { PieceContract, PieceState } from '@kalakar/contracts';
+import { PRICING_BANDS_V1, type PieceContract, type PieceState } from '@kalakar/contracts';
 import { transaction, type Tx } from '@kalakar/db';
-import { PieceRetired, PieceStateChanged, type EventContext } from '@kalakar/events';
-import { fromDisplayId, isDisplayId } from '@kalakar/ids';
+import { PieceListed, PieceRetired, PieceStateChanged, type EventContext } from '@kalakar/events';
+import { fromDisplayId, isDisplayId, toDisplayId, type Id } from '@kalakar/ids';
 import { writeOutbox } from '@kalakar/outbox';
 import { authorise, type Caller, type Permission } from '@kalakar/permissions';
 import { PieceError } from '../domain/errors.js';
@@ -19,6 +19,8 @@ const WITHDRAWABLE: readonly PieceState[] = [
   'returned',
   'rejected',
 ];
+/** A price is set before the piece is offered; a listed piece is unlisted to be repriced. */
+const PRICEABLE: readonly PieceState[] = ['draft', 'documented', 'returned'];
 
 /**
  * Moves a piece's commercial state and says so on the piece topic, in one transaction (DM-06 §03).
@@ -26,7 +28,7 @@ const WITHDRAWABLE: readonly PieceState[] = [
  */
 export async function moveState(
   tx: Tx,
-  row: Pick<PieceRow, 'piece_id' | 'display_id'>,
+  row: Pick<PieceRow, 'piece_id' | 'display_id'> & { readonly craft_id?: string },
   from: PieceState,
   to: PieceState,
   reasonCode: string | null,
@@ -39,7 +41,26 @@ export async function moveState(
     [row.piece_id, from, to, reasonCode],
   );
   if (rowCount !== 1) return false;
-  if (to === 'retired') {
+  if (to === 'listed') {
+    // DM-06 §03: documented → listed and returned → listed are PieceListed, nothing else.
+    if ((from !== 'documented' && from !== 'returned') || row.craft_id === undefined) {
+      throw new PieceError('PIECE.WRONG_STATE');
+    }
+    await writeOutbox(
+      tx,
+      FORM,
+      PieceListed.topic,
+      PieceListed.create({
+        aggregateId: row.display_id,
+        context,
+        payload: {
+          piece_ref: row.display_id,
+          from_state: from,
+          craft_ref: toDisplayId('craft', row.craft_id as Id<'craft'>),
+        },
+      }),
+    );
+  } else if (to === 'retired') {
     if (reasonCode === null) throw new PieceError('PIECE.BAD_RETIREMENT');
     await writeOutbox(
       tx,
@@ -77,10 +98,15 @@ export async function moveState(
  */
 export function lifecycle(
   deps: PieceDeps,
-): Pick<PieceContract, 'completeDocumentation' | 'retirePiece'> {
+): Pick<PieceContract, 'completeDocumentation' | 'retirePiece' | 'setPrice'> {
   const { pool } = deps;
 
-  const pieceFor = async (caller: Caller, piece: string, permission: Permission) => {
+  const pieceFor = async (
+    caller: Caller,
+    piece: string,
+    permission: Permission,
+    stepUp = false,
+  ) => {
     if (!isDisplayId('piece', piece)) throw new PieceError('PIECE.UNKNOWN');
     const row = await readPiece(pool, fromDisplayId('piece', piece));
     if (row === undefined) throw new PieceError('PIECE.UNKNOWN');
@@ -88,6 +114,7 @@ export function lifecycle(
       caller,
       permission,
       scope: { cluster: row.cluster_id, craft: row.craft_id },
+      ...(stepUp ? { stepUp: true } : {}),
     });
     if (row.is_synthetic !== authority.context.isSynthetic) throw new PieceError('PIECE.UNKNOWN');
     return { row, authority };
@@ -100,6 +127,51 @@ export function lifecycle(
   };
 
   return {
+    async setPrice(caller, { piece, priceMinor }) {
+      if (!/^[1-9][0-9]{0,11}00$/.test(priceMinor)) throw new PieceError('PIECE.BAD_PRICE');
+      // No band covers any craft under pricing.bands@1, so every price is outside the rules.
+      const { row, authority } = await pieceFor(caller, piece, 'piece.price.set', true);
+      if (!PRICEABLE.includes(row.state)) throw new PieceError('PIECE.WRONG_STATE');
+      if (
+        row.shop_price_minor?.toString() === priceMinor &&
+        row.pricing_rule_version_ref === PRICING_BANDS_V1.ruleVersionId
+      ) {
+        return toView(row);
+      }
+      await transaction(pool, { isolation: 'READ COMMITTED' }, async (tx) => {
+        // DM-06's piece_price_covers_payout refuses a price below the agreed payout.
+        const { rows } = await tx.query<{ payout: string | null }>(
+          `SELECT agreed_payout_minor AS payout FROM app.piece WHERE piece_id = $1 FOR UPDATE`,
+          [row.piece_id],
+        );
+        const payout = rows[0]?.payout ?? null;
+        if (payout !== null && BigInt(priceMinor) < BigInt(payout)) {
+          throw new PieceError('PIECE.PRICE_BELOW_PAYOUT');
+        }
+        await tx.query(
+          `UPDATE app.piece SET shop_price_minor = $2, pricing_rule_version_ref = $3
+            WHERE piece_id = $1`,
+          [row.piece_id, priceMinor, PRICING_BANDS_V1.ruleVersionId],
+        );
+        await writeAudit(tx, FORM, {
+          ...authority,
+          serviceId: SERVICE,
+          entityType: 'piece',
+          entityId: row.display_id,
+          action: 'price_set',
+          change: {
+            kind: 'update',
+            before: {
+              shop_price_minor: row.shop_price_minor?.toString() ?? null,
+              pricing_version: row.pricing_rule_version_ref === null ? null : 'earlier',
+            },
+            after: { shop_price_minor: priceMinor, pricing_version: PRICING_BANDS_V1.label },
+          },
+        });
+      });
+      return saved(row.piece_id);
+    },
+
     async completeDocumentation(caller, piece) {
       const { row, authority } = await pieceFor(caller, piece, 'piece.edit');
       if (row.state === 'documented') return toView(row);

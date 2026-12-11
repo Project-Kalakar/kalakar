@@ -1,6 +1,7 @@
 import type { KalakarModule } from '@kalakar/contracts';
 import { ARTISAN } from '@kalakar/svc-artisan';
 import { BFF_ADMIN } from '@kalakar/svc-bff-admin';
+import { CATALOGUE } from '@kalakar/svc-catalogue';
 import { AUDIT } from '@kalakar/svc-audit';
 import { IDENTITY } from '@kalakar/svc-identity';
 import { MEDIA } from '@kalakar/svc-media';
@@ -20,5 +21,6 @@ export const MODULES: readonly KalakarModule[] = [
   MEDIA,
   PIECE,
   PROVENANCE,
+  CATALOGUE,
   BFF_ADMIN,
 ];
