@@ -682,6 +682,18 @@ describe('evidence about the object (1.38, DM-06 §08; decision 0058)', () => {
         device: { occurredAt: new Date(sentAt - 4 * 24 * 3_600_000), clockAt: new Date(sentAt) },
       }),
     ).rejects.toMatchObject({ code: 'PIECE.SKEW_EXCEEDED' });
+    // A phone four days fast, consistently: the corrected time looks right, and its own claim,
+    // which the event carries, is still four days out.
+    const fast = new Date(sentAt + 4 * 24 * 3_600_000);
+    await expect(
+      desk.reportReady(founder, {
+        piece: piece.piece,
+        reportId: newUuidV7(),
+        ready: true,
+        reasonCode: null,
+        device: { occurredAt: fast, clockAt: fast },
+      }),
+    ).rejects.toMatchObject({ code: 'PIECE.SKEW_EXCEEDED' });
     const notReady = await desk.reportReady(founder, {
       piece: piece.piece,
       reportId: newUuidV7(),
@@ -1013,6 +1025,10 @@ describe("the piece's events and the transitions it makes itself (1.39, DM-06 §
         },
       },
     ]);
+    // A test account's picture never becomes a real piece's.
+    const realPiece = await desk.createPiece(real, newPiece());
+    expect(await photo.handle(photoEvent('approved', realPiece.piece))).toBe('handled');
+    expect((await desk.viewPiece(real, realPiece.piece)).primaryAsset).toBeNull();
     // A picture of a piece this service never held attaches to nothing, and holds nothing up.
     const nowhere = toDisplayId('piece', newId('piece'));
     expect(await photo.handle(photoEvent('approved', nowhere))).toBe('handled');
@@ -1074,5 +1090,16 @@ describe("the piece's events and the transitions it makes itself (1.39, DM-06 §
     ]);
     expect((await desk.evidenceCodes(founder)).retirement).toEqual(['PIECE.SYNTHETIC_WITHDRAWAL']);
     expect((await desk.evidenceCodes(real)).retirement).toEqual([]);
+    // A piece written off has no way out, and is told so in words, not by the schema's matrix.
+    const lost = await desk.createPiece(founder, newPiece());
+    await sql(`UPDATE app.piece SET state = 'documented' WHERE display_id = $1`, [lost.piece]);
+    await sql(
+      `UPDATE app.piece SET state = 'written_off', state_reason_code = 'LOSS.SYNTHETIC'
+        WHERE display_id = $1`,
+      [lost.piece],
+    );
+    await expect(
+      desk.retirePiece(founder, { piece: lost.piece, reasonCode: 'PIECE.SYNTHETIC_WITHDRAWAL' }),
+    ).rejects.toMatchObject({ code: 'PIECE.WRONG_STATE' });
   });
 });
