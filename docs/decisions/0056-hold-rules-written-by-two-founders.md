@@ -1,7 +1,8 @@
 # 0056 · How `hold.rules` v1 is written: two founders, then Piece writes it as its owner
 
 - **Date:** 11 December 2026
-- **Decided by:** Claude Code, while the founder was away, **to be confirmed by the founder**
+- **Decided by:** Claude Code, while the founder was away; **confirmed by the founder** on 11 December
+  2026, as built.
 - **Asked for:** task 1.36, after decision 0041
 
 ## What was needed

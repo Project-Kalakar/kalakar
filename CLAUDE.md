@@ -100,7 +100,8 @@ Before the session ends, always do both of these:
 ## Current state
 
 _Updated 11 Dec 2026 at the end of session 13 (Claude Code, working on its own overnight at the founder's
-request: `ci` in two jobs, 1.74 finished, 1.76, and 1.36 pieces)._
+request: `ci` in two jobs, 1.74 finished, 1.76, and 1.36 pieces); then the founder's answers (0054–0056
+confirmed, 0057–0059 recorded)._
 
 - **Stage:** 1 (Supply and showroom), 36 of 76 tasks: 1.01–1.04, 1.06–1.09, 1.11, 1.13–1.16, 1.18–1.36,
   1.59, 1.74–1.76. Stage 0 is at 69 of 71: 0.10 and 0.21 wait for Atlas (R-0002). 282 tasks in all.
@@ -129,12 +130,13 @@ request: `ci` in two jobs, 1.74 finished, 1.76, and 1.36 pieces)._
   0044, 0054; the hash is the printed PDF's, DM-05 §08), a scan opened only by the founders
   (`artisan.agreement.scan.view`, catalogue 8); consent mirror; erasure; payout rates (0029, 0036);
   status; public profile; name and phone on request (0042). Without the bucket or the field key, that part
-  is off and the health page says so. Settings in 0054 and 0055 are **Claude's, to be confirmed**.
+  is off and the health page says so. 0054 and 0055 confirmed by the founder.
 - **Piece (1.36):** created in draft and `with_artisan`, state and location apart, idempotent by its ID;
   hub-held only under `hold.rules` v1 (no figures, 0041), which one founder asks for, the other approves and
-  the first puts in force; Piece writes that row as its owner (0056, **to be confirmed**). `PieceCreated`
+  the first puts in force; Piece writes that row as its owner (0056, confirmed). `PieceCreated`
   published. Not yet: tags (1.37 needs provenance's reference, 1.40), condition notes and ready reports
-  (1.38: DM-06 §15 says nobody has written the condition codes), the other events (1.39), prices.
+  (1.38: build now with labelled synthetic codes in tests, real codes later, 0058), the other events
+  (1.39), prices (set by hand under a `pricing.bands` v1 with no figures, two founders, 0057).
 - **Media:** as in session 10 (intake, review, likeness consent, events, screens), proven on MinIO and
   MongoDB containers only. Production refuses to start Media until a CDN exists (0040); WIP waits for the
   watermark (0047); real pictures allowed before 2.51, erased by hand (0048).
@@ -144,12 +146,12 @@ request: `ci` in two jobs, 1.74 finished, 1.76, and 1.36 pieces)._
   sharp 0.35.6, libheif-js 1.23.5. PostgreSQL 16.16. MongoDB 8.0.38 in test containers.
 - **Tests:** 956 unit, 403 integration, one Chromium journey (Media, Artisans with field
   intake online and offline, agreements, Pieces). Faults: session 13 log, section 4.
-- **CI on GitHub:** `ci` is two jobs (0045). Run 76 green on `07ac5ed`: checks 2 min 45 s, integration
-  8 min 40 s. `data-models` last ran at run 6 (nothing it covers has changed; `manifest:check` green).
+- **CI on GitHub:** `ci` is two jobs (0045). Run 77 green on `b493461` (the last code is `07ac5ed`, run
+  76): checks 2 min 52 s, integration 7 min 44 s. `data-models` last ran at run 6 (nothing it covers has changed; `manifest:check` green).
 - **Design system for Claude Design (session 12):** `@kalakar/ui` published to the artifact "Kalakar"
   (https://claude.ai/artifact/J13b1xKDWNQp8yaqwfBsQx) by `/design-sync`; see `.design-sync/`.
-- **The founder's design arrived?** `docs/design/# Kalakar eCommerce design system.zip` appeared at 03:37 on
-  11 Dec, not opened and not committed: the buyer site waits until 1.51 (the founder's order).
+- **The founder's design:** `docs/design/# Kalakar eCommerce design system.zip` arrived on 11 Dec. Leave it
+  untouched (not opened, not committed) until 1.45–1.51 are done, then use it for 1.52 (the founder's word).
 - **Laptop:** Docker and temporary files are on D:, Chromium under `D:\Kalakar-temp\playwright`. The
   development server is stopped: run `--seed` (new audit actions, catalogue 8, vault grants) before starting
   the host.
@@ -158,9 +160,11 @@ request: `ci` in two jobs, 1.74 finished, 1.76, and 1.36 pieces)._
 - **Pending data-model work:** R-0001–R-0004 and R-0006–R-0017. R-0009 is needed before stage 2 messages,
   R-0010 before marketing consent, R-0006 for video, R-0016 and R-0017 before any real artisan. DM-18's next
   revision must carry its T15 fix (0020).
-- **Next:** the founder's answers to session 13's questions (Open questions); then 1.40–1.44 provenance
-  (which mints the reference 1.37's tags carry), 1.37–1.39, the catalogue (1.45–1.51; ask before using
-  labelled sample craft text; listing needs a price, which needs a `pricing.bands` version: asked).
+- **Next (session 14):** 1.40–1.44 provenance (SVC-04, DM-07: it mints the verification reference 1.37's
+  tags carry, and consumes `PieceCreated`); then 1.37–1.39 (tags, condition notes per 0058, piece events);
+  then the catalogue and search 1.45–1.51 (labelled sample craft text allowed, 0059; prices by hand under
+  `pricing.bands` v1, 0057: settle where v1 lives from DM-06, DM-18 and the plan, ask if they do not). Stop
+  before 1.52 and tell the founder it is time for the design.
 
 ## Open questions for the founder
 
@@ -183,10 +187,9 @@ request: `ci` in two jobs, 1.74 finished, 1.76, and 1.36 pieces)._
 | 6 Dec 2026 | Counsel: how long a signed agreement's scan is kept, and what an erasure does to it (0044) | Before any real agreement |
 | 6 Dec 2026 | Founder: the domain name | 1.67 |
 | 6 Dec 2026 | Founder: the designs (0051): the buyer site first, the admin console any time, the hub console before stage 2 (session 11 log, section 9). **11 Dec:** a zip arrived in `docs/design/` (not opened; used after 1.51) | 1.52; stage 2 |
-| 11 Dec 2026 | Founder: confirm or change what Claude decided overnight: 0054 (scan types, 20 MB, link lifetimes 15 min and 60 s, 2 copies as the form's default), 0055 (offline entries sealed to Artisan's key, kit 30 days, no PIN), 0056 (hold.rules written by Piece as its owner after two founders) | Before real use of each |
-| 11 Dec 2026 | Founder: a piece's shop price must name a `pricing.bands` version (DM-06 §11), ENG-03's, a stage 2 engine. Listing (1.46) and stage 1's exit ("a piece listed") need one: a `pricing.bands` v1 with your figures now, or a price set by hand under a v1 that says so (as 0041 did for holds)? | 1.46 |
-| 11 Dec 2026 | Operations: the condition-note reason codes (DM-06 §15 item 5: nobody has written that namespace) | 1.38 |
-| 11 Dec 2026 | Founder: Artisan now uses the S3 client package Media already pins (same version): confirm that counts as no new dependency | Done; confirm |
+| 11 Dec 2026 | Operations: the real condition-note reason codes (DM-06 §15 item 5). 1.38 is built without them (0058); no real note can be recorded until they exist | Before real condition notes |
+| 11 Dec 2026 | Founder: the real craft texts (DM-10 §15 item 4); labelled samples until then (0059) | Before launch |
+| 11 Dec 2026 | Founder: the pricing bands, floor and rounding (a later `pricing.bands` version, when ENG-03 is built, 0057) | Stage 2 |
 
 ## Decisions made
 
@@ -248,9 +251,12 @@ request: `ci` in two jobs, 1.74 finished, 1.76, and 1.36 pieces)._
 | 0051 | 6 Dec 2026 | The founder designs every frontend; Claude Code builds what screens do and applies the design | `docs/decisions/0051-the-founder-designs-the-frontends.md` |
 | 0052 | 6 Dec 2026 | The whole website is built locally first, deployment last; no paid service (AWS) in development; Atlas free tier | `docs/decisions/0052-build-everything-locally-first.md` |
 | 0053 | 6 Dec 2026 | The offline field form is task 1.76, in stage 1 | `docs/decisions/0053-offline-field-form-in-stage-1.md` |
-| 0054 | 11 Dec 2026 | Scans: the printed PDF is hashed (DM-05 §08); PDF/JPEG/PNG up to 20 MB, links 15 min and 60 s (**Claude's, to confirm**) | `docs/decisions/0054-agreement-scan-settings.md` |
-| 0055 | 11 Dec 2026 | Offline field form: each entry sealed on the phone to Artisan's key, kit 30 days, sent by the visitor (**Claude's, to confirm**) | `docs/decisions/0055-offline-field-form-protection.md` |
-| 0056 | 11 Dec 2026 | `hold.rules`: asked and approved through Identity, written by Piece as its owner (**Claude's, to confirm**) | `docs/decisions/0056-hold-rules-written-by-two-founders.md` |
+| 0054 | 11 Dec 2026 | Scans: the printed PDF is hashed (DM-05 §08); PDF/JPEG/PNG up to 20 MB, links 15 min and 60 s (confirmed) | `docs/decisions/0054-agreement-scan-settings.md` |
+| 0055 | 11 Dec 2026 | Offline field form: each entry sealed on the phone to Artisan's key, kit 30 days, sent by the visitor (confirmed) | `docs/decisions/0055-offline-field-form-protection.md` |
+| 0056 | 11 Dec 2026 | `hold.rules`: asked and approved through Identity, written by Piece as its owner (confirmed) | `docs/decisions/0056-hold-rules-written-by-two-founders.md` |
+| 0057 | 11 Dec 2026 | Stage 1 prices set by hand under a `pricing.bands` v1 with no figures, two founders; never below the payout | `docs/decisions/0057-prices-set-by-hand-under-pricing-v1.md` |
+| 0058 | 11 Dec 2026 | Condition notes built before the codes exist; synthetic codes in tests only | `docs/decisions/0058-condition-notes-before-the-codes.md` |
+| 0059 | 11 Dec 2026 | Labelled sample craft text allowed in development | `docs/decisions/0059-labelled-sample-craft-text.md` |
 
 ## Lessons and gotchas
 
@@ -504,19 +510,19 @@ request: `ci` in two jobs, 1.74 finished, 1.76, and 1.36 pieces)._
 
 - **Done:** 1.74 (names on request 0042, field intake in the console 0043, signed agreements 0044), 1.76
   (the offline field form, 0055), 1.36 (pieces, `hold.rules` v1, 0041, 0056). `ci` split into two jobs
-  (0045). Stage 1 at 36 of 76. Worked overnight without the founder, at their request: three choices are
-  recorded as Claude's, to confirm (0054–0056).
+  (0045). Stage 1 at 36 of 76. Worked overnight without the founder, at their request; the three choices
+  made then (0054–0056) were confirmed by the founder at the end.
 - **Tests:** 956 unit (was 901), 403 integration (was 376). Faults: 91 planted, 84 caught at first, 5
   missed then caught after a test, 2 shown equivalent. The journey now captures online and with no signal, records an
   agreement and opens its scan, and creates a hub-held piece. `ci` runs 72, 73, 75, 76 green.
-- **Decisions:** 0054 scan settings · 0055 offline form protection · 0056 how `hold.rules` is written (all
-  three Claude's, to confirm). **Plan disagreements:** none.
-- **Requests:** none new. Two questions for the founder: a price needs a `pricing.bands` version (1.46),
-  and the condition codes (1.38).
+- **Decisions:** 0054 scan settings · 0055 offline form protection · 0056 how `hold.rules` is written
+  (all three confirmed) · 0057 prices by hand under `pricing.bands` v1 · 0058 condition notes before the
+  codes · 0059 labelled sample craft text. **Plan disagreements:** none.
+- **Requests:** none new.
 - **Problems:** Python wrote CRLF (fixed, helper writes LF); a stale-function `useCallback` (found by the
   journey); the service worker's cache needed `ignoreVary`; an editor tool's ignored folder fails local
   lint; one false "caught" in the harness (planted again properly).
-- **Next:** the founder's answers; then provenance 1.40–1.44, 1.37–1.39, the catalogue 1.45–1.51.
+- **Next:** provenance 1.40–1.44, then 1.37–1.39, then the catalogue and search 1.45–1.51; stop before 1.52.
 - **Log:** `docs/build-log/2026-12-11.md` (session 13)
 
 ### 2026-12-07 · Stage 1 · The design system synced to Claude Design (session 12)

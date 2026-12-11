@@ -1,7 +1,8 @@
 # 0055 · The offline field form: how an applicant is kept on the phone
 
 - **Date:** 11 December 2026
-- **Decided by:** Claude Code, while the founder was away, **to be confirmed by the founder**
+- **Decided by:** Claude Code, while the founder was away; **confirmed by the founder** on 11 December
+  2026, as built (no PIN, 30 days).
 - **Asked for:** task 1.76 (decision 0053: "how it is protected there is designed, and asked where it
   needs a decision, when the task is built")
 

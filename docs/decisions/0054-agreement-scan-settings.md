@@ -1,8 +1,10 @@
 # 0054 · Signed agreement scans: what is hashed, and the scan's settings
 
 - **Date:** 11 December 2026
-- **Decided by:** Claude Code, while the founder was away, **to be confirmed by the founder**. Nothing
-  here is a real-world figure; each is a setting of the software and can be changed in one place.
+- **Decided by:** Claude Code, while the founder was away; **confirmed by the founder** on 11 December
+  2026, as built. Nothing here is a real-world figure; each is a setting of the software and can be
+  changed in one place. The founder also confirmed that Artisan using the S3 client package Media
+  already pins (same version) is not a new dependency.
 - **Asked for:** task 1.74, recording a signed agreement (decision 0044)
 
 ## What DM-05 settles
@@ -14,7 +16,7 @@ artisan is held to." So the hash is the **printed PDF's**, the document the arti
 PDF's SHA-256 in the browser; the PDF itself is not sent or kept. The scan goes to Artisan's own
 bucket.
 
-## Settings chosen, to confirm
+## Settings chosen (confirmed by the founder)
 
 | Setting | Chosen | Why |
 |---|---|---|
