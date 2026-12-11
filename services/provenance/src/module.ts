@@ -9,6 +9,7 @@ import {
   chainGenesis,
   makerProjection,
   makingRecorded,
+  readinessReported,
   withheldAssets,
 } from './events/consumers.js';
 
@@ -27,6 +28,7 @@ export const PROVENANCE: KalakarModule = {
         makerProjection(pool),
         makingRecorded(pool),
         withheldAssets(pool),
+        readinessReported(pool),
       ],
       health: [
         {

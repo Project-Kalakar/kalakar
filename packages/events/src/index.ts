@@ -54,7 +54,15 @@ export {
   ReliabilityRecomputed,
 } from './artisan.js';
 export { AssetApproved, AssetRejected, AssetWithdrawn, MEDIA_TOPIC } from './media.js';
-export { PIECE_TOPIC, PieceCreated } from './piece.js';
+export {
+  PIECE_TOPIC,
+  PieceCreated,
+  PieceListed,
+  PieceLocationChanged,
+  PieceReadyReported,
+  PieceRetired,
+  PieceStateChanged,
+} from './piece.js';
 export {
   PROVENANCE_EVENT_TYPES,
   PROVENANCE_TOPIC,

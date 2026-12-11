@@ -15,8 +15,14 @@ import {
   type StaffContract,
   verifyPath,
 } from '@kalakar/contracts';
-import { VerificationReferenceMinted, rfc3339 } from '@kalakar/events';
-import { newId, newUuidV7, parseDisplayId, toDisplayId } from '@kalakar/ids';
+import {
+  ArtisanStatusChanged,
+  AssetApproved,
+  AssetWithdrawn,
+  VerificationReferenceMinted,
+  rfc3339,
+} from '@kalakar/events';
+import { newId, newUuidV7, parseDisplayId, toDisplayId, type Id } from '@kalakar/ids';
 import {
   NotPermitted,
   needsElevation,
@@ -717,6 +723,20 @@ describe('evidence about the object (1.38, DM-06 §08; decision 0058)', () => {
         device: null,
       }),
     ).rejects.toMatchObject({ code: 'PIECE.NOT_VILLAGE_STOCK' });
+    // A village piece on its way to the hub is no longer with its maker to report.
+    const travelling = await desk.createPiece(founder, newPiece());
+    await sql(`UPDATE app.piece SET location = 'in_transit_inbound' WHERE display_id = $1`, [
+      travelling.piece,
+    ]);
+    await expect(
+      desk.reportReady(founder, {
+        piece: travelling.piece,
+        reportId: newUuidV7(),
+        ready: true,
+        reasonCode: null,
+        device: null,
+      }),
+    ).rejects.toMatchObject({ code: 'PIECE.NOT_WITH_ARTISAN' });
   });
 
   it('records condition notes, corrected by a new note that never forks, damage only with its photograph', async () => {
@@ -808,11 +828,13 @@ describe('evidence about the object (1.38, DM-06 §08; decision 0058)', () => {
     expect(await desk.evidenceCodes(real)).toEqual({
       condition: [],
       notReady: [],
+      retirement: [],
       synthetic: false,
     });
     expect(await desk.evidenceCodes(founder)).toEqual({
       condition: ['COND.SYNTHETIC_CODE'],
       notReady: ['READY.SYNTHETIC_REASON'],
+      retirement: ['PIECE.SYNTHETIC_WITHDRAWAL'],
       synthetic: true,
     });
     const piece = await desk.createPiece(real, newPiece());
@@ -830,5 +852,227 @@ describe('evidence about the object (1.38, DM-06 §08; decision 0058)', () => {
     await expect(desk.listConditionNotes(founder, piece.piece)).rejects.toMatchObject({
       code: 'PIECE.UNKNOWN',
     });
+  });
+});
+
+const consumerOf = (group: string) => {
+  const found = running?.consumers?.find((consumer) => consumer.group === group);
+  if (found === undefined) throw new Error(`Expected ${group}`);
+  return found;
+};
+
+/** Media's decision about a primary photograph of a piece, as Piece receives it. */
+function photoEvent(
+  kind: 'approved' | 'withdrawn',
+  piece: string,
+  asset: string = toDisplayId('asset', newId('asset')),
+  usage: 'piece_primary' | 'work_in_progress' = 'piece_primary',
+) {
+  const context = { actor: founder.actor, correlationId: founder.correlationId, isSynthetic: true };
+  const subject = { usage, subject_kind: 'piece' as const, subject_id: parseDisplayId(piece).id };
+  const draft =
+    kind === 'approved'
+      ? AssetApproved.create({
+          aggregateId: asset,
+          context,
+          payload: { ...subject, cdn_prefix: `pub/${newUuidV7()}/`, profiles: ['card'] },
+        })
+      : AssetWithdrawn.create({
+          aggregateId: asset,
+          context,
+          payload: { ...subject, reason_code: 'MEDIA.TAKEDOWN' },
+        });
+  return { ...draft, recorded_at: rfc3339(new Date()) };
+}
+
+const pieceEvents = async (piece: string) =>
+  (
+    await sql(
+      `SELECT event_type, envelope -> 'payload' AS payload FROM app.outbox
+        WHERE aggregate_id = $1 AND event_type <> 'PieceCreated' ORDER BY outbox_id`,
+      [piece],
+    )
+  ).map(({ event_type: type, payload }) => ({ type, payload }));
+
+/** A piece made ready to be offered, and listed, by hand: listing itself is Catalogue's (1.46). */
+async function listedByHand(piece: string): Promise<void> {
+  await sql(
+    `UPDATE app.piece SET verification_ref = $2, primary_asset_ref = $3,
+       primary_asset_approved_id = $3, primary_asset_approval_event_id = $4,
+       shop_price_minor = 100000, pricing_rule_version_ref = $4, state = 'documented'
+     WHERE display_id = $1`,
+    [piece, toReference(piece), newUuidV7(), newUuidV7()],
+  );
+  await sql(`UPDATE app.piece SET state = 'listed' WHERE display_id = $1`, [piece]);
+}
+
+describe("the piece's events and the transitions it makes itself (1.39, DM-06 §03, §13)", () => {
+  it('publishes a ready report as field-observed, with the maker and the measured offset', async () => {
+    const piece = await desk.createPiece(founder, newPiece());
+    const sentAt = Date.now();
+    const report = await desk.reportReady(founder, {
+      piece: piece.piece,
+      reportId: newUuidV7(),
+      ready: true,
+      reasonCode: null,
+      device: { occurredAt: new Date(sentAt - 3_600_000), clockAt: new Date(sentAt) },
+    });
+    const [event] = await sql(
+      `SELECT envelope FROM app.outbox WHERE aggregate_id = $1 AND event_type = 'PieceReadyReported'`,
+      [piece.piece],
+    );
+    const envelope = event?.['envelope'] as Record<string, unknown>;
+    expect(envelope).toMatchObject({
+      actor: founder.actor,
+      on_behalf_of: artisan,
+      occurred_at: rfc3339(report.occurredAt),
+      client_occurred_at: rfc3339(new Date(sentAt - 3_600_000)),
+      payload: {
+        piece_ref: piece.piece,
+        artisan_ref: artisan,
+        cluster_ref: cluster,
+        report_seq: 1,
+        ready: true,
+        reason_code: null,
+        clock_offset_ms: report.clockOffsetMs,
+      },
+    });
+  });
+
+  it('is documented only with its reference and an approved primary photograph, and says so', async () => {
+    const piece = await desk.createPiece(founder, newPiece());
+    await expect(desk.completeDocumentation(founder, piece.piece)).rejects.toMatchObject({
+      code: 'PIECE.NO_REFERENCE_YET',
+    });
+    await keeper().handle(minted(piece.piece, toReference(piece.piece)));
+    await expect(desk.completeDocumentation(founder, piece.piece)).rejects.toMatchObject({
+      code: 'PIECE.NO_PRIMARY_PHOTO',
+    });
+    const photo = consumerOf('piece.primary_photo');
+    // A work-in-progress picture is not the primary photograph.
+    expect(
+      await photo.handle(photoEvent('approved', piece.piece, undefined, 'work_in_progress')),
+    ).toBe('handled');
+    expect((await desk.viewPiece(founder, piece.piece)).primaryAsset).toBeNull();
+    const approved = photoEvent('approved', piece.piece);
+    expect(await photo.handle(approved)).toBe('handled');
+    expect(await photo.handle(approved)).toBe('duplicate');
+    expect((await desk.viewPiece(founder, piece.piece)).primaryAsset).toBe(approved.aggregate_id);
+    const documented = await desk.completeDocumentation(founder, piece.piece);
+    expect(lastAsked).toMatchObject({
+      permission: 'piece.edit',
+      scope: { cluster, craft: parseDisplayId(craft).id },
+    });
+    expect(documented.state).toBe('documented');
+    expect(await desk.completeDocumentation(founder, piece.piece)).toEqual(documented);
+    expect(await pieceEvents(piece.piece)).toEqual([
+      {
+        type: 'PieceStateChanged',
+        payload: {
+          piece_ref: piece.piece,
+          from_state: 'draft',
+          to_state: 'documented',
+          reason_code: null,
+        },
+      },
+    ]);
+  });
+
+  it('takes a withdrawn primary photograph off the piece, and unlists it when listed', async () => {
+    const piece = await desk.createPiece(founder, newPiece());
+    const photo = consumerOf('piece.primary_photo');
+    const older = photoEvent('approved', piece.piece);
+    const current = photoEvent('approved', piece.piece);
+    await photo.handle(older);
+    await photo.handle(current);
+    // The older picture withdrawn: the piece still shows the current one.
+    expect(await photo.handle(photoEvent('withdrawn', piece.piece, older.aggregate_id))).toBe(
+      'handled',
+    );
+    expect((await desk.viewPiece(founder, piece.piece)).primaryAsset).toBe(current.aggregate_id);
+    const listed = await desk.createPiece(founder, newPiece());
+    await listedByHand(listed.piece);
+    const [shown] = await sql(
+      'SELECT primary_asset_ref AS asset FROM app.piece WHERE display_id = $1',
+      [listed.piece],
+    );
+    const asset = toDisplayId('asset', String(shown?.['asset']) as Id<'asset'>);
+    expect(await photo.handle(photoEvent('withdrawn', listed.piece, asset))).toBe('handled');
+    expect(await desk.viewPiece(founder, listed.piece)).toMatchObject({
+      state: 'documented',
+      primaryAsset: null,
+    });
+    expect(await pieceEvents(listed.piece)).toEqual([
+      {
+        type: 'PieceStateChanged',
+        payload: {
+          piece_ref: listed.piece,
+          from_state: 'listed',
+          to_state: 'documented',
+          reason_code: null,
+        },
+      },
+    ]);
+    // A picture of a piece this service never held attaches to nothing, and holds nothing up.
+    const nowhere = toDisplayId('piece', newId('piece'));
+    expect(await photo.handle(photoEvent('approved', nowhere))).toBe('handled');
+    expect(await sql('SELECT 1 FROM app.piece WHERE display_id = $1', [nowhere])).toEqual([]);
+  });
+
+  it('unlists only a suspended maker’s listed pieces', async () => {
+    const mine = await desk.createPiece(founder, newPiece());
+    const draft = await desk.createPiece(founder, newPiece());
+    await listedByHand(mine.piece);
+    const elsewhere = toDisplayId('artisan', newId('artisan'));
+    const statusEvent = (maker: string, status: 'paused' | 'suspended') => ({
+      ...ArtisanStatusChanged.create({
+        aggregateId: maker,
+        context: { actor: founder.actor, correlationId: founder.correlationId, isSynthetic: true },
+        payload: { status, reason_code: 'ARTISAN.SYNTHETIC' },
+      }),
+      recorded_at: rfc3339(new Date()),
+    });
+    const suspension = consumerOf('piece.maker_status');
+    expect(await suspension.handle(statusEvent(artisan, 'paused'))).toBe('handled');
+    expect(await suspension.handle(statusEvent(elsewhere, 'suspended'))).toBe('handled');
+    expect((await desk.viewPiece(founder, mine.piece)).state).toBe('listed');
+    expect(await suspension.handle(statusEvent(artisan, 'suspended'))).toBe('handled');
+    expect((await desk.viewPiece(founder, mine.piece)).state).toBe('documented');
+    expect((await desk.viewPiece(founder, draft.piece)).state).toBe('draft');
+    expect((await pieceEvents(mine.piece)).map(({ type }) => type)).toEqual(['PieceStateChanged']);
+  });
+
+  it('is withdrawn for a written reason, retired and never deleted, and says so', async () => {
+    const piece = await desk.createPiece(founder, newPiece());
+    await expect(
+      desk.retirePiece(founder, { piece: piece.piece, reasonCode: 'PIECE.NOT_WRITTEN' }),
+    ).rejects.toMatchObject({ code: 'PIECE.EVIDENCE_CODE_UNKNOWN' });
+    const retired = await desk.retirePiece(founder, {
+      piece: piece.piece,
+      reasonCode: 'PIECE.SYNTHETIC_WITHDRAWAL',
+    });
+    expect(lastAsked).toMatchObject({
+      permission: 'piece.retire',
+      scope: { cluster, craft: parseDisplayId(craft).id },
+    });
+    expect(retired.state).toBe('retired');
+    expect(
+      await desk.retirePiece(founder, {
+        piece: piece.piece,
+        reasonCode: 'PIECE.SYNTHETIC_WITHDRAWAL',
+      }),
+    ).toEqual(retired);
+    expect(await pieceEvents(piece.piece)).toEqual([
+      {
+        type: 'PieceRetired',
+        payload: {
+          piece_ref: piece.piece,
+          from_state: 'draft',
+          reason_code: 'PIECE.SYNTHETIC_WITHDRAWAL',
+        },
+      },
+    ]);
+    expect((await desk.evidenceCodes(founder)).retirement).toEqual(['PIECE.SYNTHETIC_WITHDRAWAL']);
+    expect((await desk.evidenceCodes(real)).retirement).toEqual([]);
   });
 });

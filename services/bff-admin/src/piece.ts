@@ -89,10 +89,17 @@ export function pieceRoutes(contracts: ContractResolver): Route[] {
         body: {
           condition: [...codes.condition],
           notReady: [...codes.notReady],
+          retirement: [...codes.retirement],
           synthetic: codes.synthetic,
         },
       };
     }),
+    operation('completeDocumentation', async ({ piece }, _request, caller) => ({
+      body: pieceOut(await desk().completeDocumentation(staffCaller(caller), piece)),
+    })),
+    operation('retirePiece', async (input, _request, caller) => ({
+      body: pieceOut(await desk().retirePiece(staffCaller(caller), input)),
+    })),
     operation('tagCodes', async (_input, _request, caller) => {
       const codes = await desk().tagCodes(staffCaller(caller));
       return { body: { reasons: [...codes.reasons], synthetic: codes.synthetic } };

@@ -28,6 +28,7 @@ needed by.
 | R-0015 | 3 Dec 2026 | DM-05 1.2 | The user reference on `ArtisanVerified` | 1.17 | Open |
 | R-0016 | 4 Dec 2026 | DM-01 1.2 | Discard tokens issued for a subject that was never kept | Before any real applicant | Open |
 | R-0017 | 4 Dec 2026 | DM-00 2.5, DM-05 1.2 | What the event archive keeps of a consented public field | Before any real artisan's profile | Open |
+| R-0018 | 11 Dec 2026 | DM-06 1.1, DM-07 1.1 | A ready report no device timed cannot be a `ReadinessReported` link | Before village stock is reported from the console for real | Open |
 
 ---
 
@@ -540,3 +541,26 @@ built later learns the present profiles.
 **Meanwhile.** Decision 0034: the event is delivered whole and archived without the three values.
 
 **Needed by.** Before any real artisan's profile. **Status:** open.
+
+## R-0018 · DM-06, DM-07: a ready report that no device timed
+
+- **Raised:** 11 December 2026, session 14, task 1.39. **Data models:** DM-06 v1.1 §08 (T-06.08); DM-07
+  v1.1 §03, §05, §10; DM-00 v2.5 §07.
+
+**What is missing.** DM-06's `piece_ready_report` allows a report the server observed
+(`observation_confidence = 'confirmed'`, no `client_occurred_at`): a coordinator telling the console,
+on the maker's behalf, that a piece is ready. DM-07 records readiness on the chain as
+`ReadinessReported`, which its catalogue marks field-observed, and its `provenance_event_confidence_type`
+and `_confidence_pairing` CHECKs then require `reported` and a device time. So a report made in the
+console cannot enter the chain at all, and DM-07 §10 ("carrying the device time and offset through
+unchanged") assumes every report has one.
+
+**Asked for.** Either that `ReadinessReported` admits a server-observed report (the type not
+field-observed, or a second type for it), or that DM-06 says a ready report is always device-timed and
+refuses a confirmed one.
+
+**Meanwhile.** Provenance writes a `ReadinessReported` link only for a ready report a phone timed, and
+acknowledges the others without a link; nothing is invented (no device time is made up for a console
+report). The console sends no device time yet, so no readiness reaches a chain from it.
+
+**Needed by.** Before village stock is reported ready from the console for real. **Status:** open.

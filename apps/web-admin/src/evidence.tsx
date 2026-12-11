@@ -30,12 +30,16 @@ export function PieceEvidence({
   piece,
   mayNote,
   mayReport,
+  mayRetire,
   stepUp,
+  onChanged,
 }: {
   readonly piece: Piece;
   readonly mayNote: boolean;
   readonly mayReport: boolean;
+  readonly mayRetire: boolean;
   readonly stepUp: () => void;
+  readonly onChanged: () => void;
 }) {
   const [revision, setRevision] = useState(0);
   const changed = () => {
@@ -67,6 +71,14 @@ export function PieceEvidence({
         retry={codes.reload}
         render={(known) => (
           <div className="grid gap-4">
+            <Lifecycle
+              piece={piece}
+              codes={known}
+              mayEdit={mayNote}
+              mayRetire={mayRetire}
+              stepUp={stepUp}
+              onChanged={onChanged}
+            />
             {mayReport && village && (
               <ReadyForm piece={piece.piece} codes={known} stepUp={stepUp} onSaved={changed} />
             )}
@@ -273,5 +285,72 @@ function NoteForm({
         </Button>
       </div>
     </form>
+  );
+}
+
+/** The transitions the piece makes itself (1.39): documentation complete, and withdrawal. */
+function Lifecycle({
+  piece,
+  codes,
+  mayEdit,
+  mayRetire,
+  stepUp,
+  onChanged,
+}: {
+  readonly piece: Piece;
+  readonly codes: AdminOutput<'evidenceCodes'>;
+  readonly mayEdit: boolean;
+  readonly mayRetire: boolean;
+  readonly stepUp: () => void;
+  readonly onChanged: () => void;
+}) {
+  const document = useForm(async () => {
+    await call('completeDocumentation', { piece: piece.piece });
+    onChanged();
+  }, stepUp);
+  const retire = useForm(async (data) => {
+    await call('retirePiece', { piece: piece.piece, reasonCode: value(data, 'reason') });
+    onChanged();
+  }, stepUp);
+  const feedback = document.feedback ?? retire.feedback;
+  const withdrawable = ['draft', 'documented', 'listed', 'returned', 'rejected'].includes(
+    piece.state,
+  );
+  return (
+    <div className="grid gap-2">
+      <p className="text-sm">State: {labelOf(piece.state)}</p>
+      {feedback !== undefined && <Notice error>{feedback}</Notice>}
+      {mayEdit && piece.state === 'draft' && (
+        <form onSubmit={document.submit} aria-label={`Complete documentation of ${piece.piece}`}>
+          <Button type="submit" variant="secondary" disabled={document.busy}>
+            Documentation complete
+          </Button>
+        </form>
+      )}
+      {mayRetire &&
+        withdrawable &&
+        (codes.retirement.length === 0 ? (
+          <Notice>
+            No withdrawal reason has been written yet, so a piece cannot be withdrawn.
+          </Notice>
+        ) : (
+          <form
+            onSubmit={retire.submit}
+            className="flex flex-wrap items-end gap-2"
+            aria-label={`Withdraw ${piece.piece}`}
+          >
+            <Select name="reason" label="Why withdraw it" required>
+              {codes.retirement.map((code) => (
+                <option key={code} value={code}>
+                  {codeLabel(code, codes.synthetic)}
+                </option>
+              ))}
+            </Select>
+            <Button type="submit" variant="secondary" disabled={retire.busy}>
+              Withdraw the piece
+            </Button>
+          </form>
+        ))}
+    </div>
   );
 }

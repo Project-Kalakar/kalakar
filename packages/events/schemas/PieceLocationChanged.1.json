@@ -1,0 +1,35 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+    "piece_ref": {
+      "type": "string",
+      "pattern": "^piece_[0-7][0-9A-HJKMNP-TV-Z]{25}$"
+    },
+    "from_location": {
+      "type": "string",
+      "enum": [
+        "with_artisan",
+        "in_transit_inbound",
+        "at_hub",
+        "with_courier",
+        "with_customer",
+        "in_transit_return",
+        "unknown"
+      ]
+    },
+    "to_location": {
+      "type": "string",
+      "enum": [
+        "with_artisan",
+        "in_transit_inbound",
+        "at_hub",
+        "with_courier",
+        "with_customer",
+        "in_transit_return",
+        "unknown"
+      ]
+    }
+  },
+  "required": ["piece_ref", "from_location", "to_location"]
+}

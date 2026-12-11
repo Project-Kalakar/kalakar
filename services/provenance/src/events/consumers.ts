@@ -4,6 +4,7 @@ import {
   AssetApproved,
   AssetWithdrawn,
   PieceCreated,
+  PieceReadyReported,
   PublicProfileChanged,
   VerificationReferenceMinted,
   rfc3339,
@@ -52,7 +53,9 @@ function peopleOf(envelope: Envelope): Pick<Link, 'actor' | 'onBehalfOf'> {
 export async function recordLink(
   tx: Tx,
   header: ChainHeader,
-  link: Omit<Link, 'actor' | 'onBehalfOf' | 'sourceEventId' | 'supersedesEventId' | 'device'>,
+  link: Omit<Link, 'actor' | 'onBehalfOf' | 'sourceEventId' | 'supersedesEventId' | 'device'> & {
+    readonly device?: Link['device'];
+  },
   envelope: Envelope,
   authority: Authority,
 ): Promise<number> {
@@ -62,7 +65,7 @@ export async function recordLink(
     {
       ...link,
       ...peopleOf(envelope),
-      device: null,
+      device: link.device ?? null,
       sourceEventId: envelope.event_id,
       supersedesEventId: null,
     },
@@ -331,6 +334,44 @@ export function withheldAssets(pool: Pool): Consumer {
         action: 'withheld',
         change: { kind: 'create', after: { reason_code: asset.reason_code } },
       });
+    },
+  });
+}
+
+/**
+ * DM-07 §10: a maker reported a piece ready in the village, so its chain records it, carrying the
+ * phone's own time and its clock's offset through unchanged. ReadinessReported is field-observed
+ * (DM-07 §03): only a report a phone timed can be one, so a report made in the console, which no
+ * device timed, is acknowledged and not written (R-0018). A not-ready report is not a provenance
+ * fact either: nothing happened to the object.
+ */
+export function readinessReported(pool: Pool): Consumer {
+  return appending({
+    group: 'provenance.readiness',
+    topic: PieceReadyReported.topic,
+    eventTypes: [PieceReadyReported.eventType],
+    pool,
+    form: FORM,
+    effect: async (tx, envelope) => {
+      const report = PieceReadyReported.read(envelope);
+      const deviceAt = envelope.client_occurred_at;
+      if (!report.ready || deviceAt === null || report.clock_offset_ms === null) return;
+      const header = await chainOf(tx, fromDisplayId('piece', report.piece_ref));
+      if (header === undefined) throw new ProvenanceError('PROVENANCE.NO_CHAIN');
+      await recordLink(
+        tx,
+        header,
+        {
+          eventType: 'ReadinessReported',
+          reasonCode: null,
+          assetRef: null,
+          occurredAt: new Date(envelope.occurred_at),
+          device: { occurredAt: new Date(deviceAt), clockOffsetMs: report.clock_offset_ms },
+          payload: { report_seq: report.report_seq },
+        },
+        envelope,
+        recorderAuthority(envelope),
+      );
     },
   });
 }

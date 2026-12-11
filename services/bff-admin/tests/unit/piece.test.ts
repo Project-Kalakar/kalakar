@@ -52,6 +52,7 @@ const view = {
   dimensionsMm: { length: 3, width: 2, height: 1 },
   weightG: 40,
   verificationRef: 'CQ31REXGRJ15',
+  primaryAsset: null,
   tag: { tagId: uuid, seq: 1, printedAt: moved, printedBy: person.displayId },
   createdAt: created,
 };
@@ -105,7 +106,14 @@ const answers: Readonly<Record<string, unknown>> = {
   listReadyReports: [report],
   recordConditionNote: note,
   listConditionNotes: [note],
-  evidenceCodes: { condition: ['COND.SYNTHETIC_CODE'], notReady: [], synthetic: true },
+  evidenceCodes: {
+    condition: ['COND.SYNTHETIC_CODE'],
+    notReady: [],
+    retirement: ['PIECE.SYNTHETIC_WITHDRAWAL'],
+    synthetic: true,
+  },
+  completeDocumentation: view,
+  retirePiece: view,
 };
 const contracts = new ContractRegistry();
 contracts.bind(
@@ -189,6 +197,13 @@ describe('each piece route', () => {
     ['/pieces/condition/record', noteInput, 'recordConditionNote', [noteInput]],
     ['/pieces/condition/list', { piece }, 'listConditionNotes', [piece]],
     ['/pieces/evidence/codes', null, 'evidenceCodes', []],
+    ['/pieces/documented', { piece }, 'completeDocumentation', [piece]],
+    [
+      '/pieces/retire',
+      { piece, reasonCode: 'PIECE.SYNTHETIC_WITHDRAWAL' },
+      'retirePiece',
+      [{ piece, reasonCode: 'PIECE.SYNTHETIC_WITHDRAWAL' }],
+    ],
   ])('%s asks for exactly that', async (path, body, method, args) => {
     const response = await ask(path, body);
     expect(response.status).toBe(200);
@@ -245,6 +260,7 @@ describe('each piece route', () => {
         { piece, reportId: uuid, ready: 'yes', reasonCode: null, device: null },
       ],
       ['/pieces/condition/record', { ...noteInput, type: 'scratch' }],
+      ['/pieces/retire', { piece, reasonCode: 'withdrawn' }],
       ['/pieces/condition/record', { ...noteInput, asset: 'tok_x' }],
     ] as const) {
       expect((await ask(path, body)).status).toBe(400);
@@ -290,6 +306,9 @@ describe('what SVC-03 refuses', () => {
     ['PIECE.UNKNOWN_NOTE', 404],
     ['PIECE.NOTE_SUPERSEDED', 409],
     ['PIECE.EVIDENCE_CODE_UNKNOWN', 422],
+    ['PIECE.NO_PRIMARY_PHOTO', 409],
+    ['PIECE.WRONG_STATE', 409],
+    ['PIECE.BAD_RETIREMENT', 422],
   ])('is told in words: %s', async (code, status) => {
     const response = await refusing(code);
     expect(response).toMatchObject({ status, body: { status, code } });

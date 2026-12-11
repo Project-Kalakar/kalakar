@@ -21,6 +21,7 @@ export interface PieceRow {
   height_mm: number | null;
   weight_g: number | null;
   verification_ref: string | null;
+  primary_asset_approved_id: string | null;
   is_synthetic: boolean;
   created_at: Date;
   tag_id: string | null;
@@ -32,7 +33,7 @@ export interface PieceRow {
 export const columns = `p.piece_id, p.display_id, p.artisan_id, p.craft_id, p.cluster_id, p.state,
   p.state_changed_at, p.location, p.location_changed_at, p.stock_posture, p.hold_rule,
   r.version_no AS hold_version, p.length_mm, p.width_mm, p.height_mm, p.weight_g,
-  p.verification_ref, p.is_synthetic, p.created_at, t.piece_tag_id AS tag_id, t.tag_seq,
+  p.verification_ref, p.primary_asset_approved_id, p.is_synthetic, p.created_at, t.piece_tag_id AS tag_id, t.tag_seq,
   t.printed_at AS tag_printed_at, t.printed_by AS tag_printed_by`;
 export const fromPiece = `FROM app.piece p LEFT JOIN app.rule_version r
   ON r.rule_version_id = p.hold_rule_version_ref
@@ -57,6 +58,10 @@ export function toView(row: PieceRow): PieceView {
         : { length: row.length_mm, width: row.width_mm, height: row.height_mm },
     weightG: row.weight_g,
     verificationRef: row.verification_ref,
+    primaryAsset:
+      row.primary_asset_approved_id === null
+        ? null
+        : toDisplayId('asset', row.primary_asset_approved_id as Id<'asset'>),
     tag:
       row.tag_id === null || row.tag_seq === null || row.tag_printed_at === null
         ? null

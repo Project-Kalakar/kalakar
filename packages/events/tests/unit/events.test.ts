@@ -304,6 +304,11 @@ describe('event definitions', () => {
       'AssetRejected',
       'AssetWithdrawn',
       'PieceCreated',
+      'PieceStateChanged',
+      'PieceListed',
+      'PieceRetired',
+      'PieceLocationChanged',
+      'PieceReadyReported',
       'VerificationReferenceMinted',
       'ProvenanceRecorded',
     ]);

@@ -14,6 +14,7 @@ import {
   AssetApproved,
   AssetWithdrawn,
   PieceCreated,
+  PieceReadyReported,
   PublicProfileChanged,
   rfc3339,
   type EnvelopeDraft,
@@ -1095,5 +1096,67 @@ describe('GI claims an entitlement cannot reach', () => {
       (await desk.listGiClaimsAwaiting(who)).map(({ claim }) => claim);
     expect(await waiting(verifier)).not.toContain(realClaim);
     expect(await waiting(real)).toEqual([realClaim]);
+  });
+});
+
+describe('readiness reported in the village (1.39, DM-07 §10)', () => {
+  const readiness = (
+    piece: string,
+    over: { ready?: boolean; device?: Date | null; offset?: number | null } = {},
+  ) => {
+    const device = over.device === undefined ? new Date(Date.now() - 3_600_000) : over.device;
+    const offset = over.offset === undefined ? 120_000 : over.offset;
+    return delivered(
+      PieceReadyReported.create({
+        aggregateId: piece,
+        context: { ...context(), onBehalfOf: toDisplayId('artisan', newId('artisan')) },
+        occurredAt: device === null ? new Date() : new Date(device.getTime() - (offset ?? 0)),
+        ...(device === null ? {} : { clientOccurredAt: device }),
+        payload: {
+          piece_ref: piece,
+          artisan_ref: toDisplayId('artisan', newId('artisan')),
+          cluster_ref: cluster,
+          report_seq: 1,
+          ready: over.ready ?? true,
+          reason_code: over.ready === false ? 'READY.SYNTHETIC_REASON' : null,
+          clock_offset_ms: device === null ? null : offset,
+        },
+      }),
+    );
+  };
+
+  it("writes a phone's report as a reported link, its time and offset carried unchanged", async () => {
+    const piece = await started();
+    const report = readiness(piece);
+    const consumer = consumerOf('provenance.readiness');
+    expect(await consumer.handle(report)).toBe('handled');
+    expect(await consumer.handle(report)).toBe('duplicate');
+    const view = await desk.viewProvenance(coordinator, piece);
+    expect(view.links.at(-1)).toMatchObject({
+      seq: 2,
+      type: 'ReadinessReported',
+      confidence: 'reported',
+      occurredAt: new Date(report.occurred_at),
+      onBehalfOf: report.on_behalf_of,
+    });
+    expect(
+      await sql(
+        `SELECT client_occurred_at AS device, clock_offset_ms::int AS offset
+           FROM app.provenance_event WHERE piece_id = $1 AND chain_seq = 2`,
+        [idOf(piece)],
+      ),
+    ).toEqual([{ device: new Date(report.client_occurred_at ?? ''), offset: 120_000 }]);
+    expect(view.brokenAt).toBeNull();
+  });
+
+  it('writes no link for a report no device timed, nor for a piece not ready', async () => {
+    const piece = await started();
+    const consumer = consumerOf('provenance.readiness');
+    expect(await consumer.handle(readiness(piece, { device: null }))).toBe('handled');
+    expect(await consumer.handle(readiness(piece, { ready: false }))).toBe('handled');
+    expect((await desk.viewProvenance(coordinator, piece)).links).toHaveLength(1);
+    await expect(
+      consumer.handle(readiness(toDisplayId('piece', newId('piece')))),
+    ).rejects.toMatchObject({ code: 'PROVENANCE.NO_CHAIN' });
   });
 });

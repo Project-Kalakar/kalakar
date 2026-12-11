@@ -4,15 +4,19 @@ import {
   CONDITION_REASON_CODES,
   CONDITION_SEVERITIES,
   NOT_READY_REASON_CODES,
+  RETIREMENT_REASON_CODES,
   SYNTHETIC_CONDITION_CODES,
   SYNTHETIC_NOT_READY_CODES,
+  SYNTHETIC_RETIREMENT_CODES,
   type ConditionNoteView,
   type EvidenceCodes,
   type PieceContract,
   type ReadyReportView,
 } from '@kalakar/contracts';
 import { transaction, type Tx } from '@kalakar/db';
+import { PieceReadyReported } from '@kalakar/events';
 import { fromDisplayId, isDisplayId, isUuidV7, toDisplayId, type Id } from '@kalakar/ids';
+import { writeOutbox } from '@kalakar/outbox';
 import { authorise, type Authority, type Caller, type Permission } from '@kalakar/permissions';
 import { PieceError } from '../domain/errors.js';
 import { FORM, SERVICE, type PieceDeps } from './deps.js';
@@ -24,11 +28,12 @@ const SKEW_WINDOW_MS = 72 * 60 * 60 * 1000;
 /** A picture that no longer counts as evidence. */
 const NOT_EVIDENCE = ['rejected', 'withdrawn', 'erased'];
 
-function codesFor(authority: Authority): EvidenceCodes {
+export function codesFor(authority: Authority): EvidenceCodes {
   const synthetic = authority.context.isSynthetic;
   return {
     condition: [...CONDITION_REASON_CODES, ...(synthetic ? SYNTHETIC_CONDITION_CODES : [])],
     notReady: [...NOT_READY_REASON_CODES, ...(synthetic ? SYNTHETIC_NOT_READY_CODES : [])],
+    retirement: [...RETIREMENT_REASON_CODES, ...(synthetic ? SYNTHETIC_RETIREMENT_CODES : [])],
     synthetic,
   };
 }
@@ -215,7 +220,12 @@ export function evidence(
         device === null || offsetMs === null
           ? server
           : new Date(device.occurredAt.getTime() - offsetMs);
-      if (Math.abs(occurredAt.getTime() - server.getTime()) > SKEW_WINDOW_MS) {
+      // The phone's own claim must be in the window too: the event carries it (DM-00 §07).
+      const claimed = device?.occurredAt ?? server;
+      if (
+        Math.abs(occurredAt.getTime() - server.getTime()) > SKEW_WINDOW_MS ||
+        Math.abs(claimed.getTime() - server.getTime()) > SKEW_WINDOW_MS
+      ) {
         throw new PieceError('PIECE.SKEW_EXCEEDED');
       }
       await transaction(pool, { isolation: 'READ COMMITTED' }, async (tx) => {
@@ -242,6 +252,27 @@ export function evidence(
             device?.occurredAt ?? null,
             offsetMs,
           ],
+        );
+        const maker = toDisplayId('artisan', row.artisan_id as Id<'artisan'>);
+        await writeOutbox(
+          tx,
+          FORM,
+          PieceReadyReported.topic,
+          PieceReadyReported.create({
+            aggregateId: row.display_id,
+            context: { ...authority.context, onBehalfOf: maker },
+            occurredAt,
+            ...(device === null ? {} : { clientOccurredAt: device.occurredAt }),
+            payload: {
+              piece_ref: row.display_id,
+              artisan_ref: maker,
+              cluster_ref: row.cluster_id,
+              report_seq: rows[0]?.seq ?? 0,
+              ready: input.ready,
+              reason_code: input.reasonCode,
+              clock_offset_ms: offsetMs,
+            },
+          }),
         );
         // The sixty-day sweep reads the latest readiness; a late, older report never moves it back.
         if (input.ready) {

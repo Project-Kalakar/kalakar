@@ -650,6 +650,17 @@ test('synthetic staff enrol, step up, invite and approve a privileged staff role
       await expect(
         page.getByRole('list', { name: 'Ready reports' }).getByText(/^1\. Ready · .* · confirmed$/),
       ).toBeVisible();
+      // The piece's own transitions (1.39): withdrawn for a labelled synthetic reason, and retired.
+      const withdraw = page.getByRole('form', { name: `Withdraw ${villageRef}` });
+      await withdraw.getByLabel('Why withdraw it').selectOption('PIECE.SYNTHETIC_WITHDRAWAL');
+      await withdraw.getByRole('button', { name: 'Withdraw the piece' }).click();
+      await expect(
+        page
+          .getByRole('table', { name: `Pieces of ${artisan}` })
+          .getByRole('row')
+          .filter({ hasText: villageRef })
+          .getByRole('cell', { name: 'retired', exact: true }),
+      ).toBeVisible();
       await page.getByRole('button', { name: 'Artisans', exact: true }).click();
       await page.getByRole('button', { name: `Open ${artisan}` }).click();
 

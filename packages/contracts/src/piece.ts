@@ -57,6 +57,9 @@ export const SYNTHETIC_TAG_REASONS = ['TAG.SYNTHETIC_REASON'] as const;
  */
 export const CONDITION_REASON_CODES: readonly string[] = [];
 export const NOT_READY_REASON_CODES: readonly string[] = [];
+/** A withdrawn piece's `PIECE.` reason (DM-06 §03): none written yet, so empty (decision 0065). */
+export const RETIREMENT_REASON_CODES: readonly string[] = [];
+export const SYNTHETIC_RETIREMENT_CODES = ['PIECE.SYNTHETIC_WITHDRAWAL'] as const;
 /** Labelled synthetic codes (§B14), accepted from test accounts only. */
 export const SYNTHETIC_CONDITION_CODES = ['COND.SYNTHETIC_CODE'] as const;
 export const SYNTHETIC_NOT_READY_CODES = ['READY.SYNTHETIC_REASON'] as const;
@@ -108,6 +111,7 @@ export interface ReadyReportView {
 export interface EvidenceCodes {
   readonly condition: readonly string[];
   readonly notReady: readonly string[];
+  readonly retirement: readonly string[];
   readonly synthetic: boolean;
 }
 
@@ -165,6 +169,8 @@ export interface PieceView {
   } | null;
   readonly weightG: number | null;
   readonly verificationRef: string | null;
+  /** The approved primary photograph (`asset_…`), from Media's AssetApproved. */
+  readonly primaryAsset: string | null;
   /** The sticker on the piece now, or null; a tag carries the reference and nothing of its own. */
   readonly tag: PieceTagView | null;
   readonly createdAt: Date;
@@ -236,6 +242,16 @@ export interface PieceContract {
     piece: string,
   ) => Promise<readonly ConditionNoteView[]>;
   readonly evidenceCodes: (caller: Caller) => Promise<EvidenceCodes>;
+  /**
+   * draft → documented (task 1.39): the record is complete enough to be offered, which needs the
+   * verification reference and an approved primary photograph. The price is set at listing.
+   */
+  readonly completeDocumentation: (caller: Caller, piece: string) => Promise<PieceView>;
+  /** Withdraws a piece for a `PIECE.` reason: it is retired, never deleted (DM-06 §03). */
+  readonly retirePiece: (
+    caller: Caller,
+    input: { readonly piece: string; readonly reasonCode: string },
+  ) => Promise<PieceView>;
   /** The retirement codes this caller may use, and whether they are the synthetic ones. */
   readonly tagCodes: (
     caller: Caller,
@@ -287,6 +303,7 @@ export const pieceWire = z.object({
   dimensionsMm: dimensions,
   weightG: z.int().nullable(),
   verificationRef: z.string().nullable(),
+  primaryAsset: z.string().nullable(),
   tag: z
     .object({ tagId: z.uuidv7(), seq: z.int().min(1), printedAt: instant, printedBy: z.string() })
     .nullable(),
@@ -347,7 +364,9 @@ export const conditionNoteWire = z.object({
 export const evidenceCodesWire = z.object({
   condition: z.array(z.string()),
   notReady: z.array(z.string()),
+  retirement: z.array(z.string()),
   synthetic: z.boolean(),
 });
+export const pieceRetirement = z.strictObject({ piece: pieceRefWire, reasonCode: reasonCodeWire });
 export const pieceLookup = z.strictObject({ piece: pieceRefWire });
 export const piecesOfArtisan = z.strictObject({ artisan: artisanRefWire });

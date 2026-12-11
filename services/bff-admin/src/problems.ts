@@ -343,6 +343,16 @@ export function domainProblem(error: unknown): BffResponse | undefined {
       });
     case 'PIECE.NO_TAG':
       return problem(409, 'The piece has no live tag to reprint', { code: error.code });
+    case 'PIECE.NO_PRIMARY_PHOTO':
+      return problem(409, 'The piece has no approved primary photograph yet', {
+        code: error.code,
+      });
+    case 'PIECE.WRONG_STATE':
+      return problem(409, 'The piece is not in a state where this can be done', {
+        code: error.code,
+      });
+    case 'PIECE.BAD_RETIREMENT':
+      return problem(422, 'A withdrawal needs its reason code', { code: error.code });
     case 'PIECE.BAD_REPORT':
       return problem(422, 'Check the report: a piece not ready needs its reason code', {
         code: error.code,

@@ -1,0 +1,32 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+    "piece_ref": {
+      "type": "string",
+      "pattern": "^piece_[0-7][0-9A-HJKMNP-TV-Z]{25}$"
+    },
+    "from_state": {
+      "type": "string",
+      "enum": [
+        "draft",
+        "documented",
+        "listed",
+        "reserved",
+        "sold",
+        "in_fulfilment",
+        "dispatched",
+        "delivered",
+        "returned",
+        "rejected",
+        "retired",
+        "written_off"
+      ]
+    },
+    "reason_code": {
+      "type": "string",
+      "pattern": "^[A-Z]+\\.[A-Z_]+$"
+    }
+  },
+  "required": ["piece_ref", "from_state", "reason_code"]
+}

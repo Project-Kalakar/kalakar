@@ -1,0 +1,57 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+    "piece_ref": {
+      "type": "string",
+      "pattern": "^piece_[0-7][0-9A-HJKMNP-TV-Z]{25}$"
+    },
+    "artisan_ref": {
+      "type": "string",
+      "pattern": "^artisan_[0-7][0-9A-HJKMNP-TV-Z]{25}$"
+    },
+    "cluster_ref": {
+      "type": "string"
+    },
+    "report_seq": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 9007199254740991
+    },
+    "ready": {
+      "type": "boolean"
+    },
+    "reason_code": {
+      "anyOf": [
+        {
+          "type": "string",
+          "pattern": "^[A-Z]+\\.[A-Z_]+$"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "clock_offset_ms": {
+      "anyOf": [
+        {
+          "type": "integer",
+          "minimum": -9007199254740991,
+          "maximum": 9007199254740991
+        },
+        {
+          "type": "null"
+        }
+      ]
+    }
+  },
+  "required": [
+    "piece_ref",
+    "artisan_ref",
+    "cluster_ref",
+    "report_seq",
+    "ready",
+    "reason_code",
+    "clock_offset_ms"
+  ]
+}

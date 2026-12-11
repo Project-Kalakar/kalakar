@@ -64,6 +64,7 @@ export function PiecesScreen({
         revision={revision}
         mayTag={may('piece.edit')}
         mayReport={may('artisan.availability.confirm_on_behalf')}
+        mayRetire={may('piece.retire')}
         stepUp={stepUp}
         onChoose={setArtisan}
         onChanged={changed}
@@ -255,6 +256,7 @@ function PieceList({
   revision,
   mayTag,
   mayReport,
+  mayRetire,
   stepUp,
   onChoose,
   onChanged,
@@ -263,6 +265,7 @@ function PieceList({
   readonly revision: number;
   readonly mayTag: boolean;
   readonly mayReport: boolean;
+  readonly mayRetire: boolean;
   readonly stepUp: () => void;
   readonly onChoose: (artisan: string) => void;
   readonly onChanged: () => void;
@@ -293,6 +296,7 @@ function PieceList({
           revision={revision}
           mayTag={mayTag}
           mayReport={mayReport}
+          mayRetire={mayRetire}
           stepUp={stepUp}
           onChanged={onChanged}
         />
@@ -306,6 +310,7 @@ function Pieces({
   revision,
   mayTag,
   mayReport,
+  mayRetire,
   stepUp,
   onChanged,
 }: {
@@ -313,6 +318,7 @@ function Pieces({
   readonly revision: number;
   readonly mayTag: boolean;
   readonly mayReport: boolean;
+  readonly mayRetire: boolean;
   readonly stepUp: () => void;
   readonly onChanged: () => void;
 }) {
@@ -388,7 +394,9 @@ function Pieces({
                 piece={open}
                 mayNote={mayTag}
                 mayReport={mayReport}
+                mayRetire={mayRetire}
                 stepUp={stepUp}
+                onChanged={onChanged}
               />
             )}
           </div>

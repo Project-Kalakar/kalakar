@@ -10,11 +10,13 @@ import { createPool, databaseSettings } from '@kalakar/db';
 import { postgresSource } from '@kalakar/outbox';
 import { DATABASE, FORM } from './application/deps.js';
 import { evidence } from './application/evidence.js';
+import { lifecycle } from './application/lifecycle.js';
 import { holdRules } from './application/hold-rules.js';
 import { pieces } from './application/pieces.js';
 import { tags } from './application/tags.js';
 import { AUDIT_ACTIONS } from './events/audit-actions.js';
 import { verificationReference } from './events/provenance.js';
+import { makerSuspension, primaryPhoto } from './events/subjects.js';
 
 /** SVC-03, Piece (DM-06). */
 export const PIECE: KalakarModule = {
@@ -37,10 +39,11 @@ export const PIECE: KalakarModule = {
       ...pieces(deps),
       ...tags(deps),
       ...evidence(deps),
+      ...lifecycle(deps),
     });
     return Promise.resolve({
       outboxes: [postgresSource({ service: 'piece', pool, form: FORM })],
-      consumers: [verificationReference(pool)],
+      consumers: [verificationReference(pool), primaryPhoto(pool), makerSuspension(pool)],
       health: [
         {
           name: 'piece',

@@ -49,6 +49,7 @@ import {
   evidenceCodesWire,
   readyReportEntry,
   readyReportWire,
+  pieceRetirement,
 } from './piece.js';
 import {
   giClaimDecision,
@@ -412,6 +413,9 @@ export const adminOperations = {
     z.array(conditionNoteWire),
   ),
   evidenceCodes: operation('POST', '/pieces/evidence/codes', empty, evidenceCodesWire),
+  // The piece's own transitions (1.39): documentation complete, and withdrawal.
+  completeDocumentation: operation('POST', '/pieces/documented', pieceLookup, pieceWire),
+  retirePiece: operation('POST', '/pieces/retire', pieceRetirement, pieceWire),
   // Provenance (1.40–1.44): a piece's chain, the GI registry and claims (decision 0061).
   provenance: operation('POST', '/provenance/view', pieceLookup, provenanceWire),
   giRegistrations: operation(

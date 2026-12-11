@@ -1,0 +1,19 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+    "piece_ref": {
+      "type": "string",
+      "pattern": "^piece_[0-7][0-9A-HJKMNP-TV-Z]{25}$"
+    },
+    "from_state": {
+      "type": "string",
+      "enum": ["documented", "returned"]
+    },
+    "craft_ref": {
+      "type": "string",
+      "pattern": "^craft_[0-7][0-9A-HJKMNP-TV-Z]{25}$"
+    }
+  },
+  "required": ["piece_ref", "from_state", "craft_ref"]
+}
