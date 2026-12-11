@@ -99,77 +99,68 @@ Before the session ends, always do both of these:
 
 ## Current state
 
-_Updated 6 Dec 2026 at the end of session 11 (Claude Code: the artisan screens, in part), then with the
-founder's answers (decisions 0041–0053); on 7 Dec after session 12 (the design system synced to Claude
-Design; no task changed)._
+_Updated 11 Dec 2026 at the end of session 13 (Claude Code, working on its own overnight at the founder's
+request: `ci` in two jobs, 1.74 finished, 1.76, and 1.36 pieces)._
 
-- **Stage:** 1 (Supply and showroom), 33 of 76 tasks: 1.01–1.04, 1.06–1.09, 1.11, 1.13–1.16, 1.18–1.35,
-  1.59, 1.75. Stage 0 is at 69 of 71: 0.10 and 0.21 wait for Atlas (R-0002). 282 tasks in all.
+- **Stage:** 1 (Supply and showroom), 36 of 76 tasks: 1.01–1.04, 1.06–1.09, 1.11, 1.13–1.16, 1.18–1.36,
+  1.59, 1.74–1.76. Stage 0 is at 69 of 71: 0.10 and 0.21 wait for Atlas (R-0002). 282 tasks in all.
 - **Local first (decision 0052):** the whole website is built and finished on this laptop before any
   deployment. A stage is done when every task not marked "waits for: deploy" passes CI and the founder
   has seen it working locally. No paid service in development: AWS stays behind its stand-ins until
-  deploy; outside companies (Google, Razorpay test mode, messaging, couriers) may be connected, and one
-  that would charge money is asked about first. MongoDB: Atlas free tier, connected by the founder.
+  deploy. MongoDB: Atlas free tier when the founder connects it; **not connected yet** (`MONGODB_URI`
+  empty on 11 Dec), so test containers. No Google OAuth client in `.env` yet (1.12 waits).
 - **Built but not ticked:** 1.05 (AWS KMS code never run against a real KMS, decision 0019), 1.10
   (`OrderClosed`, stage 3), 1.17 (`ArtisanVerified` names no account, R-0015; Identity does **not** consume
-  it), 1.74 (in part: field intake, signing an agreement and names on request, answered 6 Dec, not yet
-  built), 1.71 (begun in session 9: the search runs in the host test; against the site it needs a server).
-  **Waiting:** 1.12 (Google OAuth client; the session length is decided, 0050).
+  it), 1.71 (begun in session 9: the search runs in the host test, now over `kalakar_piece` too; against
+  the site it needs a server). **Waiting:** 1.12 (Google OAuth client).
 - **Repository:** private `Project-Kalakar/kalakar` on GitHub, branch `main`, direct pushes after the checks
   (decision 0012), never force.
 - **Built:** shared packages for IDs, money, contracts, events, database and MongoDB access, outbox, rules,
   audit, flags, testing, privacy, permissions and UI. Services: gateway, privacy-vault (SVC-20), identity
-  (SVC-01), audit (SVC-18), artisan (SVC-02), media (SVC-07), bff-admin. The seed host loads them and keeps
-  `--seed` and `--first-admin`.
+  (SVC-01), audit (SVC-18), artisan (SVC-02), media (SVC-07), piece (SVC-03), bff-admin. The seed host loads
+  them and keeps `--seed` and `--first-admin`.
 - **Admin console (`apps/web-admin`):** staff sign-in, enrolment, step-up, staff and roles, approvals, audit
-  trail, rights requests, Pictures (1.75) and Artisans (1.74, in part). A name, or the email of one's own
-  pending invitation, is shown on request (0032). Cookies 0025, invitation links 0026. Erasure execution
-  still needs SVC-15.
-- **Artisan:** field intake in one step at the visit, at most 30 days old (0033); second-person approval;
-  crafts, agreements, consent mirror, erasure, payout rates (two people to lower one or end it early, 0029
-  and 0036), status, public profile. Refusals are `ArtisanError` with a code. **Console (1.74, in part):**
-  a cluster's applicants (approve, reject), its makers, and one maker's status, crafts, consents, public
-  profile, rates (a decrease through Approvals) and agreements (read only). Decided, not yet built:
-  capturing an applicant in the console, online (0043); a signed agreement's scan in its own private
-  bucket, opened only by the founders (0044); an applicant's or artisan's name and phone on request (0042).
-- **Media:** intake rules by two people; signed uploads to a private quarantine; a pipeline that makes each
-  picture safe (re-encoded from pixels, checked by its own reader, only "arrived with location" kept),
-  judges it by its pinned rule and makes five variants in three formats in a versioned media bucket
-  (`MEDIA_BUCKET`); review by a second person, publishing to `pub/`; likeness consent mirrored from the
-  vault, and withdrawal; `AssetApproved`/`Rejected`/`Withdrawn` events (0038–0040). Proven on MinIO and
-  MongoDB containers only, never on AWS, CloudFront or Atlas; production refuses to start Media until a
-  CDN exists (0040). Work in progress is refused until the watermark (0047) is built. Real people's
-  pictures are allowed before 2.51, erased by hand (0048). Without `MEDIA_MONGODB_URI`
-  it is off, which the health page says; production refuses that unless `MEDIA_OFF=true`.
+  trail, rights requests, Pictures (1.75), Artisans (1.74) and Pieces (1.36). Names are shown on request:
+  staff (0032), applicants and artisans (0042). A service worker (`src/sw.ts`, built as `/sw.js`) keeps the
+  console's page and scripts for capturing with no signal; never the API.
+- **Artisan:** field intake at the visit, online in the console (0043) or with no signal (1.76, 0055: each
+  entry sealed on the phone to `ARTISAN_FIELD_KEY`, sent later by the same visitor); second-person
+  approval; crafts; signed agreements with their scan in Artisan's own bucket (`ARTISAN_AGREEMENT_BUCKET`,
+  0044, 0054; the hash is the printed PDF's, DM-05 §08), a scan opened only by the founders
+  (`artisan.agreement.scan.view`, catalogue 8); consent mirror; erasure; payout rates (0029, 0036);
+  status; public profile; name and phone on request (0042). Without the bucket or the field key, that part
+  is off and the health page says so. Settings in 0054 and 0055 are **Claude's, to be confirmed**.
+- **Piece (1.36):** created in draft and `with_artisan`, state and location apart, idempotent by its ID;
+  hub-held only under `hold.rules` v1 (no figures, 0041), which one founder asks for, the other approves and
+  the first puts in force; Piece writes that row as its owner (0056, **to be confirmed**). `PieceCreated`
+  published. Not yet: tags (1.37 needs provenance's reference, 1.40), condition notes and ready reports
+  (1.38: DM-06 §15 says nobody has written the condition codes), the other events (1.39), prices.
+- **Media:** as in session 10 (intake, review, likeness consent, events, screens), proven on MinIO and
+  MongoDB containers only. Production refuses to start Media until a CDN exists (0040); WIP waits for the
+  watermark (0047); real pictures allowed before 2.51, erased by hand (0048).
 - **Versions:** Node 26.13.1, pnpm 12.23.0 (project only), TypeScript 6.0.3, ESLint 10.15.0, Jest 30.5.2
-  (ts-jest 29.4.15), NestJS 12.6.3, pg 8.23.1, mongodb 7.9.1, zod 4.6.7, jose 6.2.19, AWS SDK 3.1183.0,
-  testcontainers 12.2.2, React 19.3.1, Vite 8.4.1, Tailwind 4.3.5, Playwright 1.65.2, sharp 0.35.6,
-  libheif-js 1.23.5. PostgreSQL 16.16. MongoDB 8.0 on Atlas, 8.0.38 in test containers.
-- **Tests:** 901 unit, 376 integration, one Chromium journey (with Media and Artisans). Faults: see the
-  session 11 log (39 of 39 caught).
-- **CI on GitHub:** `ci` run 63 green on `1ccc3c3`, the last code: 12 min 29 s of the job's 15 (see Open
-  questions). Chromium is installed without Ubuntu's system packages (0037). `data-models` last ran at
-  run 6 (`c49b507`, all 20 suites on both clocks; nothing it covers has changed since); all 20 passed
-  locally on 4 Dec.
-- **Design system for Claude Design (session 12):** `@kalakar/ui`'s four controls, in the admin console's
-  placeholder look, are published to the private claude.ai artifact "Kalakar"
-  (https://claude.ai/artifact/J13b1xKDWNQp8yaqwfBsQx) by `/design-sync`; its settings and notes are in
-  `.design-sync/`. Run `/design-sync` again once the founder's design has reshaped `@kalakar/ui`.
+  (ts-jest 29.4.15), NestJS 12.6.3, pg 8.23.1, mongodb 7.9.1, zod 4.6.7, jose 6.2.19, AWS SDK 3.1183.0 (now
+  also in Artisan), testcontainers 12.2.2, React 19.3.1, Vite 8.4.1, Tailwind 4.3.5, Playwright 1.65.2,
+  sharp 0.35.6, libheif-js 1.23.5. PostgreSQL 16.16. MongoDB 8.0.38 in test containers.
+- **Tests:** 956 unit, 403 integration, one Chromium journey (Media, Artisans with field
+  intake online and offline, agreements, Pieces). Faults: session 13 log, section 4.
+- **CI on GitHub:** `ci` is two jobs (0045). Run 76 green on `07ac5ed`: checks 2 min 45 s, integration
+  8 min 40 s. `data-models` last ran at run 6 (nothing it covers has changed; `manifest:check` green).
+- **Design system for Claude Design (session 12):** `@kalakar/ui` published to the artifact "Kalakar"
+  (https://claude.ai/artifact/J13b1xKDWNQp8yaqwfBsQx) by `/design-sync`; see `.design-sync/`.
+- **The founder's design arrived?** `docs/design/# Kalakar eCommerce design system.zip` appeared at 03:37 on
+  11 Dec, not opened and not committed: the buyer site waits until 1.51 (the founder's order).
 - **Laptop:** Docker and temporary files are on D:, Chromium under `D:\Kalakar-temp\playwright`. The
-  development server is stopped, seeded at catalogue 1, with no people: run `--seed` before starting the host.
+  development server is stopped: run `--seed` (new audit actions, catalogue 8, vault grants) before starting
+  the host.
 - **Roles (decision 0021):** Swayam SUPER_ADMIN, the other founder FOUNDER, each approves the other's
-  two-person actions; ADMIN is daily work, held by nobody. No person's role is seeded. Nothing bypasses
-  step-up, the second person or the four impossible acts.
+  two-person actions; ADMIN is daily work, held by nobody. No person's role is seeded.
 - **Pending data-model work:** R-0001–R-0004 and R-0006–R-0017. R-0009 is needed before stage 2 messages,
   R-0010 before marketing consent, R-0006 for video, R-0016 and R-0017 before any real artisan. DM-18's next
   revision must carry its T15 fix (0020).
-- **Next (answered 6 Dec, decisions 0041–0053):** split `ci` into two jobs (0045) first; then the rest of
-  1.74 (0042–0044) and 1.36 pieces with a `hold.rules` v1 that holds no figures (0041); the offline field
-  form (1.76) in stage 1. Provenance (1.40) follows pieces; the catalogue's crafts (1.45) are content
-  nobody has written (DM-10 §15 item 4): ask before using labelled sample text in development. The buyer
-  site (1.52, Next.js yes, 0046) is built after pieces, provenance and the catalogue, from the founder's
-  design: a zip in `docs/design/`, made from `docs/design/buyer-site-brief.md` (0051). Everything
-  marked "waits for: deploy" (0052), 1.71's server part included, is done at the end.
+- **Next:** the founder's answers to session 13's questions (Open questions); then 1.40–1.44 provenance
+  (which mints the reference 1.37's tags carry), 1.37–1.39, the catalogue (1.45–1.51; ask before using
+  labelled sample craft text; listing needs a price, which needs a `pricing.bands` version: asked).
 
 ## Open questions for the founder
 
@@ -191,7 +182,11 @@ Design; no task changed)._
 | 6 Dec 2026 | Lawyer: the artisan agreement's wording, in each language DM-05 allows (0044) | Before any real agreement |
 | 6 Dec 2026 | Counsel: how long a signed agreement's scan is kept, and what an erasure does to it (0044) | Before any real agreement |
 | 6 Dec 2026 | Founder: the domain name | 1.67 |
-| 6 Dec 2026 | Founder: the designs (0051): the buyer site first, the admin console any time, the hub console before stage 2 (session 11 log, section 9) | 1.52; stage 2 |
+| 6 Dec 2026 | Founder: the designs (0051): the buyer site first, the admin console any time, the hub console before stage 2 (session 11 log, section 9). **11 Dec:** a zip arrived in `docs/design/` (not opened; used after 1.51) | 1.52; stage 2 |
+| 11 Dec 2026 | Founder: confirm or change what Claude decided overnight: 0054 (scan types, 20 MB, link lifetimes 15 min and 60 s, 2 copies as the form's default), 0055 (offline entries sealed to Artisan's key, kit 30 days, no PIN), 0056 (hold.rules written by Piece as its owner after two founders) | Before real use of each |
+| 11 Dec 2026 | Founder: a piece's shop price must name a `pricing.bands` version (DM-06 §11), ENG-03's, a stage 2 engine. Listing (1.46) and stage 1's exit ("a piece listed") need one: a `pricing.bands` v1 with your figures now, or a price set by hand under a v1 that says so (as 0041 did for holds)? | 1.46 |
+| 11 Dec 2026 | Operations: the condition-note reason codes (DM-06 §15 item 5: nobody has written that namespace) | 1.38 |
+| 11 Dec 2026 | Founder: Artisan now uses the S3 client package Media already pins (same version): confirm that counts as no new dependency | Done; confirm |
 
 ## Decisions made
 
@@ -253,6 +248,9 @@ Design; no task changed)._
 | 0051 | 6 Dec 2026 | The founder designs every frontend; Claude Code builds what screens do and applies the design | `docs/decisions/0051-the-founder-designs-the-frontends.md` |
 | 0052 | 6 Dec 2026 | The whole website is built locally first, deployment last; no paid service (AWS) in development; Atlas free tier | `docs/decisions/0052-build-everything-locally-first.md` |
 | 0053 | 6 Dec 2026 | The offline field form is task 1.76, in stage 1 | `docs/decisions/0053-offline-field-form-in-stage-1.md` |
+| 0054 | 11 Dec 2026 | Scans: the printed PDF is hashed (DM-05 §08); PDF/JPEG/PNG up to 20 MB, links 15 min and 60 s (**Claude's, to confirm**) | `docs/decisions/0054-agreement-scan-settings.md` |
+| 0055 | 11 Dec 2026 | Offline field form: each entry sealed on the phone to Artisan's key, kit 30 days, sent by the visitor (**Claude's, to confirm**) | `docs/decisions/0055-offline-field-form-protection.md` |
+| 0056 | 11 Dec 2026 | `hold.rules`: asked and approved through Identity, written by Piece as its owner (**Claude's, to confirm**) | `docs/decisions/0056-hold-rules-written-by-two-founders.md` |
 
 ## Lessons and gotchas
 
@@ -468,6 +466,23 @@ Design; no task changed)._
   ships the admin console's compiled CSS (the `buildCmd` in `.design-sync/config.json`). A control added to
   `@kalakar/ui` is left out until it is named in `componentSrcMap` (with `dtsPropsFor` and a preview). Publishing
   means reading every sent file in full; React 19's 1.2 MB is sent only when it changes.
+- **Python on Windows writes CRLF** in text mode: always `open(..., 'w', encoding='utf-8', newline='\n')`.
+  `D:\Kalakar-temp\ed.py` (`edit(path, old, new)`) does it; check edited files for CR as well as NUL.
+- **`useCallback(stableFunction, [revision])` returns the same function** whatever the revision, so a panel
+  never reads again: write `useCallback(() => call(...), [revision])` (session 13's hold-rules panel).
+- **The console's service worker:** a kept response may carry `Vary`, so match with `{ ignoreVary: true }`.
+  Playwright's `context.setOffline` applies to the worker's own fetches too (the journey's log shows them
+  failing), so an offline reload really comes from the cache. A stray `vite preview` blocks the journey's.
+- **The fault harness copies nothing by hand:** a test file newer than the clone's code makes a false
+  "caught" (session 13's first B03). Commit, move the clone to the commit, then plant.
+- **A redundant layer gives faults no test can catch** (session 13: F09, the HKDF salt beside the associated
+  data; S02, `content-length` that the SDK signs whatever the signed set says). Show it is equivalent (a
+  probe, or the other layer) and say so; never call it caught.
+- **A new service:** `new-package.mjs --integration`, then align its tsconfigs with Artisan's, add it to
+  `hosts/seed/src/modules.ts`, the host's `package.json` and `tsconfig.build.json`, the admin test host's and
+  `access.test.ts`'s `startPostgres` lists, and the searched-database list in `access.test.ts`.
+- **A new event:** define it in `packages/events/src`, add it to `all.ts` and the list in `events.test.ts`,
+  write its schema with `KALAKAR_WRITE_SCHEMAS=1 pnpm --filter @kalakar/events test`, then format that file.
 
 ---
 
@@ -484,6 +499,25 @@ Design; no task changed)._
 - **Next:** the first thing the next session should do.
 - **Log:** `docs/build-log/YYYY-MM-DD.md`
 -->
+
+### 2026-12-11 · Stage 1 · `ci` in two jobs, 1.74 finished, 1.76 offline form, 1.36 pieces (session 13)
+
+- **Done:** 1.74 (names on request 0042, field intake in the console 0043, signed agreements 0044), 1.76
+  (the offline field form, 0055), 1.36 (pieces, `hold.rules` v1, 0041, 0056). `ci` split into two jobs
+  (0045). Stage 1 at 36 of 76. Worked overnight without the founder, at their request: three choices are
+  recorded as Claude's, to confirm (0054–0056).
+- **Tests:** 956 unit (was 901), 403 integration (was 376). Faults: 91 planted, 84 caught at first, 5
+  missed then caught after a test, 2 shown equivalent. The journey now captures online and with no signal, records an
+  agreement and opens its scan, and creates a hub-held piece. `ci` runs 72, 73, 75, 76 green.
+- **Decisions:** 0054 scan settings · 0055 offline form protection · 0056 how `hold.rules` is written (all
+  three Claude's, to confirm). **Plan disagreements:** none.
+- **Requests:** none new. Two questions for the founder: a price needs a `pricing.bands` version (1.46),
+  and the condition codes (1.38).
+- **Problems:** Python wrote CRLF (fixed, helper writes LF); a stale-function `useCallback` (found by the
+  journey); the service worker's cache needed `ignoreVary`; an editor tool's ignored folder fails local
+  lint; one false "caught" in the harness (planted again properly).
+- **Next:** the founder's answers; then provenance 1.40–1.44, 1.37–1.39, the catalogue 1.45–1.51.
+- **Log:** `docs/build-log/2026-12-11.md` (session 13)
 
 ### 2026-12-07 · Stage 1 · The design system synced to Claude Design (session 12)
 
@@ -641,27 +675,9 @@ Design; no task changed)._
 - **Next:** stage 1, starting with 1.59, 1.02, 1.03 and the privacy vault.
 - **Log:** `docs/build-log/2026-12-03.md`
 
-### 2026-11-28 · Stage 0 · data-model files copied, bootstraps, every suite run, CI written
-- **Done:** 0.14–0.20, 0.26, 0.27: every schema and suite copied byte for byte; `MANIFEST.md`
-  and its check (fresh clone, planted faults); `REQUESTS.md`; `bootstrap-pg.sh`,
-  `bootstrap-mongo.sh` (8.0 replica set); a suite runner in fresh containers and a result
-  reader for every format; four test images. Also written and run locally, not ticked: 0.21
-  PostgreSQL half (dev passwords from `.env`), 0.22–0.25 and 0.28 (workflows, clock one year
-  ahead). Dev server rebuilt on PostgreSQL 16.16. Thirteen commits plus the records.
-- **Tests:** all 20 suite runs at their stated totals on the real clock (DM-17's PostgreSQL
-  count 230). Clock +1 year: all pass except DM-18 T15 (487/488). PostgreSQL 19.0 and 18.7:
-  5 checks fail; 17.12: DM-12 N04 fails; 16.16: everything passes.
-- **Decisions:** 0010 file destinations; 0011 PostgreSQL 16.16 until a revision (founder).
-  **Plan disagreements:** none new; PostgreSQL is back on the plan's 16.
-- **Requests:** R-0001 DM-09 `NOINHERIT`; R-0002 Atlas user/role form; R-0003 PostgreSQL 18+
-  FK-clone names; R-0004 DM-12 sort by a constant; **R-0005 DM-18 T15 dated 2026-12-01
-  (urgent)**.
-- **Problems:** the PostgreSQL 18+ naming change; DM-18's dated fixture; mongod and the 4.4 shell
-  hang under libfaketime (only the shells' suite steps are shifted, to confirm); DM-15's
-  suite re-loads its schema by name (`SCHEMA_PATH`).
-- **Next:** founder pushes; check both workflows on GitHub; then packages 0.48–0.57.
-- **Log:** `docs/build-log/2026-11-28.md` (session 3)
-
+- **2026-11-28 · Stage 0:** data-model files copied byte for byte, bootstraps, every suite run, CI
+  written (0.14–0.20, 0.26, 0.27; decisions 0010, 0011; R-0001–R-0005) (log `docs/build-log/2026-11-28.md`,
+  session 3).
 - **2026-11-28 · Stage 0:** questions answered (decisions 0001–0009), repository and tooling built
   (0.01, 0.03–0.09, 0.11, 0.13) (log `docs/build-log/2026-11-28.md`, session 2).
 - **2026-11-28 · Before stage 0:** the two v2.0 FINAL business documents put in

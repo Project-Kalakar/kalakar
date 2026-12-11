@@ -15,13 +15,13 @@ Every development task in the Seed Build Plan v2 (Part B), stage by stage.
 | Stage | Tasks | Done |
 |---|---:|---:|
 | 0 · Skeleton | 71 | 69 |
-| 1 · Supply and showroom | 76 | 33 |
+| 1 · Supply and showroom | 76 | 36 |
 | 2 · Fulfilment spine | 51 | 0 |
 | 3 · Consumer checkout | 33 | 0 |
 | 4 · Hardening and launch | 20 | 0 |
 | 5 · Corporate desk | 20 | 0 |
 | After launch | 11 | 0 |
-| **Stages 0–5** | **271** | **102** |
+| **Stages 0–5** | **271** | **105** |
 
 _Claude updates the Done column at the end of each session._
 
@@ -183,8 +183,8 @@ The stage is finished when all of these pass.
 - [x] 1.28 · Payout rate with the trader benchmark; lowering it needs two people
 - [x] 1.29 · Reads the `artisan_self_registration` switch
 - [x] 1.30 · Publishes artisan events; consumers wired as their producers are built
-- [ ] 1.74 · Artisan screens in the admin console: field intake, approval, crafts, agreements, consents, rates, status, public profile
-- [ ] 1.76 · Offline field intake: an applicant captured with no signal, kept protected on the phone and sent once online (F-04, decisions 0043 and 0053)
+- [x] 1.74 · Artisan screens in the admin console: field intake, approval, crafts, agreements, consents, rates, status, public profile
+- [x] 1.76 · Offline field intake: an applicant captured with no signal, kept protected on the phone and sent once online (F-04, decisions 0043 and 0053)
 
 ### Media · DM-15
 
@@ -197,7 +197,7 @@ The stage is finished when all of these pass.
 
 ### Piece · DM-06
 
-- [ ] 1.36 · Create a piece, with state and location kept as two separate axes
+- [x] 1.36 · Create a piece, with state and location kept as two separate axes
 - [ ] 1.37 · Tags carrying the verification reference
 - [ ] 1.38 · Condition notes and ready reports
 - [ ] 1.39 · Publishes piece events; consumers wired
