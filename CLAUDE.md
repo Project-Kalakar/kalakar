@@ -174,8 +174,8 @@ provenance, tags, condition notes, ready reports, piece events and the catalogue
   Artisans online and offline, agreements, Pieces with tags, notes, a ready report and a price,
   Provenance and GI, the Catalogue up to a listed piece; 2.1 min). Faults: build
   log 2026-12-11, session 14, sections 5 and 9.
-- **CI on GitHub:** `ci` is two jobs (0045). The last commit is `a5a87f4` (records only); the last code is
-  `384aa30`, run 87 green: checks 3 min 21 s, integration 10 min 41 s of its 15 (7 min 44 s in session 13:
+- **CI on GitHub:** `ci` is two jobs (0045). Every commit after `384aa30` holds records only; that last code
+  commit's run 87 is green: checks 3 min 21 s, integration 10 min 41 s of its 15 (7 min 44 s in session 13:
   watch it). `data-models` last ran at run 6 (nothing it covers has changed; `manifest:check` green).
 - **Design system for Claude Design (session 12):** `@kalakar/ui` published to the artifact "Kalakar"
   (https://claude.ai/artifact/J13b1xKDWNQp8yaqwfBsQx) by `/design-sync`; see `.design-sync/`.
