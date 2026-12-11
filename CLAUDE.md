@@ -152,6 +152,9 @@ confirmed, 0057–0059 recorded)._
   (https://claude.ai/artifact/J13b1xKDWNQp8yaqwfBsQx) by `/design-sync`; see `.design-sync/`.
 - **The founder's design:** `docs/design/# Kalakar eCommerce design system.zip` arrived on 11 Dec. Leave it
   untouched (not opened, not committed) until 1.45–1.51 are done, then use it for 1.52 (the founder's word).
+  Briefs for the other two frontends, for the founder's Claude Design work: `docs/design/admin-console/`
+  and `docs/design/hub-console/` (pages and what each shows, no look). A design that arrives for either is
+  applied when that frontend is built (the admin console's at any time, the hub console's in stage 2).
 - **Laptop:** Docker and temporary files are on D:, Chromium under `D:\Kalakar-temp\playwright`. The
   development server is stopped: run `--seed` (new audit actions, catalogue 8, vault grants) before starting
   the host.
