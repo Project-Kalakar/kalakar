@@ -65,6 +65,11 @@
     seal are inlined so the page's fonts set their text (README §3). Fonts come through `next/font`, so the
     site serves them itself.
 
+13. **A headline's size on a phone:** the design's file sets the home headline at 54 px at 390 px wide, and is
+    built so; the handoff's mobile screenshot shows it at about 71 px, over three lines (captured in a wider
+    window). The handoff says the file wins. If the founder prefers the screenshot, the smallest size is one
+    number.
+
 ## Consequences
 
 - The founder should look at each page beside the prototype (README, "Checking that it matches") and say

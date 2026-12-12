@@ -10,6 +10,7 @@ import {
   type ProvenancePage,
   type ProvenancePageContract,
   type PublicArtisan,
+  type PublicCollection,
   type PublicListing,
   type PublicPicture,
   type PublicPiece,
@@ -39,6 +40,7 @@ interface World {
   pieces: PublicPiece[];
   pictures: PublicPicture[];
   views: PublicView[];
+  collections?: PublicCollection[];
 }
 
 function listingOf(world: World, over: Partial<PublicListing>, piece: Partial<PublicPiece> = {}) {
@@ -137,6 +139,16 @@ function bff(
           redirect: false,
         });
       }
+      const collection = world.collections?.find((c) => c.slug === slug);
+      if (namespace === 'collection' && collection !== undefined) {
+        return Promise.resolve({
+          namespace,
+          subject: collection.collection,
+          slug,
+          currentSlug: slug,
+          redirect: false,
+        });
+      }
       if (namespace === 'category' && slug === 'sample-category') {
         return Promise.resolve({
           namespace,
@@ -189,7 +201,7 @@ function bff(
     },
     categories: () =>
       Promise.resolve([{ category, slug: 'sample-category', name: 'Sample category' }]),
-    collections: () => Promise.resolve([]),
+    collections: () => Promise.resolve(world.collections ?? []),
     listings: (query, v) => {
       world.views.push(v);
       return Promise.resolve(
@@ -481,6 +493,46 @@ describe('the buyer BFF (1.52)', () => {
     const none = world();
     listingOf(none, {}, { availability: 'sold', soldAt: new Date('2026-12-12T00:00:00Z') });
     expect((await bff(none).handle(get('/home'))).body).toMatchObject({ hero: null, walk: [] });
+  });
+
+  it('shows a collection in the editor’s order, with its line, and one with nothing in it', async () => {
+    const w = world();
+    const [a, b, c] = [listingOf(w, {}), listingOf(w, {}), listingOf(w, {})];
+    const collection = (slug: string, listings: string[]): PublicCollection => ({
+      collection: ref('coll'),
+      slug,
+      title: 'Sample collection',
+      descriptionMd: 'Pieces for a sample table.\n\nA second paragraph.',
+      listings,
+      isSynthetic: true,
+    });
+    // Neither the newest first nor the oldest first.
+    w.collections = [
+      collection('sample-set', [b.listing, c.listing, a.listing]),
+      collection('empty-set', []),
+    ];
+    const api = bff(w);
+    const set = (await api.handle(get('/collection', { slug: 'sample-set' }))).body;
+    expect(set).toMatchObject({
+      kind: 'collection',
+      title: 'Sample collection',
+      line: 'Pieces for a sample table.',
+    });
+    expect((set as BuyerListingPage).pieces.map(({ listing }) => listing)).toEqual([
+      b.listing,
+      c.listing,
+      a.listing,
+    ]);
+    expect((await api.handle(get('/collection', { slug: 'empty-set' }))).body).toMatchObject({
+      pieces: [],
+    });
+    expect((await api.handle(get('/collection', { slug: 'no-set' }))).status).toBe(404);
+    expect((await api.handle(get('/nav'))).body).toMatchObject({
+      collections: [
+        { slug: 'sample-set', line: 'Pieces for a sample table.' },
+        { slug: 'empty-set' },
+      ],
+    });
   });
 
   it('serves an approved picture’s bytes, and nothing for anything else', async () => {

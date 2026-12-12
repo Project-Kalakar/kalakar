@@ -11,6 +11,7 @@ import {
 import {
   ACCESS_TOKENS,
   ARTISAN_DESK,
+  CATALOGUE_DESK,
   PRIVACY_DESK,
   PROVENANCE_PAGE,
   SEARCH,
@@ -781,6 +782,23 @@ test('synthetic staff enrol, step up, invite and approve a privileged staff role
         await finder.searchListings('placeholder title', { limit: 10, includeSynthetic: false }),
       ).toEqual([]);
 
+      // A collection of that piece, made through the catalogue's contract with the admin's session.
+      const curator = await callerOf(context, app.host.contracts());
+      const shelf = app.host.contracts().resolve(CATALOGUE_DESK);
+      const collection = toDisplayId('coll', newId('coll'));
+      const setWords = { kind: 'collection', subject: collection, locale: 'en-IN' } as const;
+      await shelf.createCollection(curator, { collection });
+      await shelf.setCollectionListings(curator, { collection, listings: [listingRef] });
+      await shelf.saveText(curator, {
+        ...setWords,
+        fields: {
+          title: 'Sample collection (placeholder)',
+          description_md: 'A sample line (placeholder).',
+        },
+      });
+      await shelf.publishText(curator, setWords);
+      await shelf.publishCollection(curator, { collection, slug: 'sample-collection-journey' });
+
       // The buyer site (1.52–1.56): the listed piece as a buyer finds it, with no account.
       // Reduced motion: nothing waits to be scrolled into view (README §4).
       const shop = await browser.newPage({
@@ -822,6 +840,14 @@ test('synthetic staff enrol, step up, invite and approve a privileged staff role
       });
       await expect(shop.getByRole('button', { name: 'Crafts', exact: true })).toBeInViewport();
       await shot('02-product');
+      // The maker, by the name they agreed to show, and their pieces (1.54).
+      await shop.getByRole('link', { name: 'by Synthetic Workshop' }).click();
+      await expect(
+        shop.getByRole('heading', { level: 1, name: 'Synthetic Workshop' }),
+      ).toBeVisible();
+      await expect(shop.getByText('Sample piece (placeholder title)').first()).toBeVisible();
+      await shot('11-maker');
+      await shop.goBack();
       await shop.getByRole('link', { name: /Check the tag/ }).click();
       await expect(shop.getByText('Certificate of provenance')).toBeVisible();
       await expect(
@@ -844,6 +870,13 @@ test('synthetic staff enrol, step up, invite and approve a privileged staff role
         shop.getByRole('heading', { level: 1, name: 'Sample category (placeholder)' }),
       ).toBeVisible();
       await shot('04-category');
+      await shop.goto(`${shopUrl}/collections/sample-collection-journey`);
+      await expect(
+        shop.getByRole('heading', { level: 1, name: 'Sample collection (placeholder)' }),
+      ).toBeVisible();
+      await expect(shop.getByText('A sample line (placeholder).')).toBeVisible();
+      await expect(shop.getByText('Sample piece (placeholder title)').first()).toBeVisible();
+      await shot('05-collection');
       await shop.goto(`${shopUrl}/no-such-page`);
       await expect(shop.getByText('This thread')).toBeVisible();
       // At 390 px (README §6): the mobile header and its menu sheet, and no page scrolls sideways.
@@ -854,6 +887,7 @@ test('synthetic staff enrol, step up, invite and approve a privileged staff role
         ['/crafts', 'm-atlas'],
         ['/crafts/sample-craft-journey', 'm-craft'],
         ['/search?q=placeholder', 'm-search'],
+        ['/collections/sample-collection-journey', 'm-collection'],
         ['/verify', 'm-verify'],
         ['/gifting', 'm-gifting'],
         ['/sign-in', 'm-sign-in'],
