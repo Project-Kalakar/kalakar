@@ -49,7 +49,14 @@ function stepOf(step: BuyerTimelineStep, gi: string | undefined): { t: string; n
 
 /** Verify.dc.html's result (README §8, 08): a certificate, or the entry page with what went wrong. */
 export default async function VerifyResult({ params }: Props) {
-  const typed = decodeURIComponent((await params).code).slice(0, 40);
+  const raw = (await params).code;
+  // A stray % in an address is read as it is, never as an error page.
+  let typed: string;
+  try {
+    typed = decodeURIComponent(raw).slice(0, 40);
+  } catch {
+    typed = raw.slice(0, 40);
+  }
   const [result, home] = await Promise.all([
     read('verify', { code: typed }),
     readOrNull('home', {}),

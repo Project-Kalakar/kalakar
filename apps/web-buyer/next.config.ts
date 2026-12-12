@@ -1,3 +1,4 @@
+import { fileURLToPath } from 'node:url';
 import type { NextConfig } from 'next';
 
 /**
@@ -7,6 +8,14 @@ import type { NextConfig } from 'next';
  */
 
 const config: NextConfig = {
+  // The container's build (apps/web-buyer/Dockerfile) asks for Next.js's own server and its traced
+  // files only; a local build serves with `next start`.
+  ...(process.env['NEXT_OUTPUT'] === 'standalone'
+    ? {
+        output: 'standalone' as const,
+        outputFileTracingRoot: fileURLToPath(new URL('../../', import.meta.url)),
+      }
+    : {}),
   poweredByHeader: false,
   reactStrictMode: true,
   // Workspace packages resolve to their built output; nothing else is transpiled.

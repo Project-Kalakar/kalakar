@@ -451,6 +451,37 @@ describe('the buyer BFF (1.52)', () => {
     expect(maker.makers.map(({ name }) => name)).toEqual(['Sample Maker']);
   });
 
+  it('filters a search by maker, and shows only makers whose name was typed', async () => {
+    const w = world();
+    const listing = listingOf(w, {});
+    const api = bff(w);
+    const by = async (maker: string) =>
+      ((await api.handle(get('/search', { maker }))).body as BuyerListingPage).pieces.map(
+        ({ listing: ref }) => ref,
+      );
+    expect(await by(shownMaker)).toEqual([listing.listing]);
+    expect(await by(hiddenMaker)).toEqual([]);
+    const other = (await api.handle(get('/search', { q: 'zellige' }))).body as BuyerListingPage;
+    expect(other.makers).toEqual([]);
+  });
+
+  it('puts a sold piece last even when it is the newest, and never makes it the hero', async () => {
+    const w = world();
+    const available = listingOf(w, {});
+    const sold = listingOf(
+      w,
+      {},
+      { availability: 'sold', soldAt: new Date('2026-12-12T00:00:00Z') },
+    );
+    const page = (await bff(w).handle(get('/category', { slug: 'sample-category' })))
+      .body as BuyerListingPage;
+    expect(page.pieces.map(({ listing: ref }) => ref)).toEqual([available.listing, sold.listing]);
+    // Nothing available: no hero, however many pieces have found a home.
+    const none = world();
+    listingOf(none, {}, { availability: 'sold', soldAt: new Date('2026-12-12T00:00:00Z') });
+    expect((await bff(none).handle(get('/home'))).body).toMatchObject({ hero: null, walk: [] });
+  });
+
   it('serves an approved picture’s bytes, and nothing for anything else', async () => {
     const api = bff(world());
     const found = await api.handle(get(`/pictures/${portrait}/card`));

@@ -51,10 +51,13 @@ export async function readOrNull<K extends BuyerOperation>(
 ): Promise<BuyerOutput<K> | null> {
   const definition = buyerOperations[operation];
   const params = new URLSearchParams(query as Record<string, string>);
-  const response = await fetch(
-    `${origin()}${BUYER_PREFIX}${definition.path}${params.size === 0 ? '' : `?${params.toString()}`}`,
-    { headers: { accept: 'application/json' }, cache: 'no-store' },
-  );
-  if (!response.ok) return null;
-  return definition.output.parse(await response.json()) as BuyerOutput<K>;
+  const search = params.size === 0 ? '' : `?${params.toString()}`;
+  // Unreachable, refused or not as agreed: the page does without it.
+  const response = await fetch(`${origin()}${BUYER_PREFIX}${definition.path}${search}`, {
+    headers: { accept: 'application/json' },
+    cache: 'no-store',
+  }).catch(() => null);
+  if (!response?.ok) return null;
+  const parsed = definition.output.safeParse(await response.json().catch(() => null));
+  return parsed.success ? (parsed.data as BuyerOutput<K>) : null;
 }
