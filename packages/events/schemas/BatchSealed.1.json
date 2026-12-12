@@ -1,0 +1,44 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+    "batch_ref": {
+      "type": "string",
+      "pattern": "^batch_[0-7][0-9A-HJKMNP-TV-Z]{25}$"
+    },
+    "cluster_ref": {
+      "type": "string"
+    },
+    "departure_date": {
+      "type": "string",
+      "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"
+    },
+    "line_count": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 9007199254740991
+    },
+    "lines": {
+      "minItems": 1,
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "line_ref": {
+            "type": "string"
+          },
+          "piece_ref": {
+            "type": "string",
+            "pattern": "^piece_[0-7][0-9A-HJKMNP-TV-Z]{25}$"
+          },
+          "line_kind": {
+            "type": "string",
+            "enum": ["sold_piece", "new_stock", "return_to_maker"]
+          }
+        },
+        "required": ["line_ref", "piece_ref", "line_kind"]
+      }
+    }
+  },
+  "required": ["batch_ref", "cluster_ref", "departure_date", "line_count", "lines"]
+}

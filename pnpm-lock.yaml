@@ -794,6 +794,9 @@ importers:
       '@kalakar/ids':
         specifier: workspace:*
         version: link:../../packages/ids
+      '@kalakar/money':
+        specifier: workspace:*
+        version: link:../../packages/money
       '@kalakar/outbox':
         specifier: workspace:*
         version: link:../../packages/outbox

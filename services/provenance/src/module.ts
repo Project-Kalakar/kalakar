@@ -6,6 +6,7 @@ import { provenanceDesk } from './application/desk.js';
 import { provenancePage } from './application/page.js';
 import { AUDIT_ACTIONS } from './events/audit-actions.js';
 import {
+  batchDeparted,
   chainGenesis,
   makerProjection,
   makingRecorded,
@@ -29,6 +30,7 @@ export const PROVENANCE: KalakarModule = {
         makingRecorded(pool),
         withheldAssets(pool),
         readinessReported(pool),
+        batchDeparted(pool),
       ],
       health: [
         {

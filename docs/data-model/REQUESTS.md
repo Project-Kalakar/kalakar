@@ -707,3 +707,37 @@ allowed for this one event, in DM-08's check and DM-18's table.
 built); the delivery promise does not need it, because ENG-04 reads the departures themselves (DM-08 §12).
 
 **Status:** open.
+
+## R-0027 · DM-08: a phone's time for a departure is measured against the day the batch was made
+
+- **Raised:** 13 December 2026, task 2.02.
+- **Data model:** DM-08 Batch & Logistics, v1.2, `batch_dispatch_skew_window` (§04).
+
+**What is wrong.** The check accepts the phone's time of departure only within 72 hours of `recorded_at`, which
+is stamped when the batch's row is inserted. A batch is opened days before its bus, so an honest departure,
+timed to the second, would be refused as a clock that is three days out.
+
+**Asked for.** Measure it against the server's time of the departure (`dispatched_at`) instead, or give the
+departure a recorded time of its own.
+
+**Meanwhile.** The service sets `recorded_at` to the moment the departure is recorded, in the same update. When
+the batch was made is still in its ID (a UUIDv7) and in its audit trail.
+
+**Status:** open.
+
+## R-0028 · DM-08: an abandoned batch keeps its departure, so that week has none
+
+- **Raised:** 13 December 2026, task 2.02.
+- **Data model:** DM-08 Batch & Logistics, v1.2, `batch_departure_uq` (§04).
+
+**What is missing.** One batch per departure is unique over every batch, cancelled ones included. A batch
+opened by mistake and abandoned takes the cluster's bus for that week with it, and no second batch can be made
+on that day.
+
+**Asked for.** The same rule for batches that are not cancelled (a partial unique index), so the departure can
+be planned again.
+
+**Meanwhile.** The departure stays marked as used. A batch opened by mistake is better kept and used than
+abandoned; the screen will say so (2.18).
+
+**Status:** open.

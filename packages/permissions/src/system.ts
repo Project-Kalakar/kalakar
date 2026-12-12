@@ -80,6 +80,13 @@ export const SYSTEM_PRINCIPALS = {
     description: 'Flags for review every listing of a maker who withdrew consent to be shown',
     permissions: ['catalogue.record'],
   },
+  'system:logistics.recorder': {
+    userId: '019aa000-0000-7000-8000-000000000011',
+    roleId: '019aa000-0000-7000-8000-000000000111',
+    roleName: 'SYS_LOGISTICS_RECORDER',
+    description: 'Takes a piece that may no longer travel off a batch not yet sealed',
+    permissions: ['batch.record'],
+  },
 } as const satisfies Readonly<
   Record<
     `system:${string}.${string}`,

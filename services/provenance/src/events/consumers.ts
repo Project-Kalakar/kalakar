@@ -3,6 +3,7 @@ import type { Pool, Tx } from '@kalakar/db';
 import {
   AssetApproved,
   AssetWithdrawn,
+  BatchDispatched,
   PieceCreated,
   PieceReadyReported,
   PublicProfileChanged,
@@ -372,6 +373,47 @@ export function readinessReported(pool: Pool): Consumer {
         envelope,
         recorderAuthority(envelope),
       );
+    },
+  });
+}
+
+/**
+ * DM-07 §10: a batch left its cluster, so every piece on its manifest has a BatchDeparted link:
+ * custody passed from the maker to the platform. It carries the departure's own phone time and how
+ * far out that phone was (DM-00 §07). One event, one transaction: a batch departs whole.
+ */
+export function batchDeparted(pool: Pool): Consumer {
+  return appending({
+    group: 'provenance.batch_departed',
+    topic: BatchDispatched.topic,
+    eventTypes: [BatchDispatched.eventType],
+    pool,
+    form: FORM,
+    effect: async (tx, envelope) => {
+      const batch = BatchDispatched.read(envelope);
+      const deviceAt = envelope.client_occurred_at;
+      // A departure is always timed by a phone (decision 0073); one that is not is no link (R-0018).
+      if (deviceAt === null) throw new ProvenanceError('PROVENANCE.NO_DEVICE_TIME');
+      const authority = recorderAuthority(envelope);
+      const pieces = batch.lines.map((line) => fromDisplayId('piece', line.piece_ref)).sort();
+      for (const pieceId of pieces) {
+        const header = await chainOf(tx, pieceId);
+        if (header === undefined) throw new ProvenanceError('PROVENANCE.NO_CHAIN');
+        await recordLink(
+          tx,
+          header,
+          {
+            eventType: 'BatchDeparted',
+            reasonCode: null,
+            assetRef: null,
+            occurredAt: new Date(envelope.occurred_at),
+            device: { occurredAt: new Date(deviceAt), clockOffsetMs: batch.clock_offset_ms },
+            payload: { batch_ref: batch.batch_ref, transport_mode: batch.transport_mode },
+          },
+          envelope,
+          authority,
+        );
+      }
     },
   });
 }

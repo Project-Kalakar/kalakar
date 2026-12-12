@@ -137,4 +137,13 @@ export const AUDIT_ACTIONS: readonly AuditAction[] = [
     retentionClass: 'standard',
     description: 'Unlist a piece when Catalogue unpublished its page',
   },
+  {
+    entityType: 'piece',
+    serviceId: SERVICE,
+    entityIdPattern: '^piece_[0-7][0-9A-HJKMNP-TV-Z]{25}$',
+    action: 'moved',
+    changeKind: 'update',
+    retentionClass: 'standard',
+    description: "Move a piece's location when its batch or the hub reported it",
+  },
 ];

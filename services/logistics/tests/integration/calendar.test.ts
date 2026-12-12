@@ -130,10 +130,10 @@ describe('the calendar of departures (2.01, DM-08 §03)', () => {
 
   it('counts today by India’s calendar day', async () => {
     const cluster = tuesdays();
-    // 20:00 UTC on Monday 11 January is already Tuesday in India.
-    clock = new Date('2027-01-11T20:00:00.000Z');
+    // 20:00 UTC on Tuesday 12 January is already Wednesday in India: this week's batch has gone.
+    clock = new Date('2027-01-12T20:00:00.000Z');
     await service().extend();
-    expect((await statuses(cluster))[0]).toEqual(['2027-01-12', 'planned']);
+    expect((await statuses(cluster))[0]).toEqual(['2027-01-19', 'planned']);
   });
 
   it('never re-dates a slot when the weekday changes: the new day begins the week after the last one', async () => {

@@ -4,6 +4,7 @@ import {
   MEDIA_DESK,
   PIECE_DESK,
   PIECE_PAGE,
+  PIECE_TRAVEL,
   STAFF,
   type KalakarModule,
 } from '@kalakar/contracts';
@@ -16,7 +17,9 @@ import { holdRules } from './application/hold-rules.js';
 import { piecePage } from './application/page.js';
 import { pieces } from './application/pieces.js';
 import { tags } from './application/tags.js';
+import { pieceTravel } from './application/travel.js';
 import { AUDIT_ACTIONS } from './events/audit-actions.js';
+import { leftOnBatch } from './events/journey.js';
 import { verificationReference } from './events/provenance.js';
 import { listingState } from './events/listings.js';
 import { makerSuspension, primaryPhoto } from './events/subjects.js';
@@ -45,6 +48,7 @@ export const PIECE: KalakarModule = {
       ...lifecycle(deps),
     });
     provide(PIECE_PAGE, piecePage(pool));
+    provide(PIECE_TRAVEL, pieceTravel(pool));
     return Promise.resolve({
       outboxes: [postgresSource({ service: 'piece', pool, form: FORM })],
       consumers: [
@@ -52,6 +56,7 @@ export const PIECE: KalakarModule = {
         primaryPhoto(pool),
         makerSuspension(pool),
         listingState(pool),
+        leftOnBatch(pool),
       ],
       health: [
         {

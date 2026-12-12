@@ -316,6 +316,11 @@ describe('event definitions', () => {
       'ListingUnpublished',
       'CraftUpdated',
       'CollectionChanged',
+      'BatchSealed',
+      'BatchDispatched',
+      'BatchArrived',
+      'BatchReconciled',
+      'DiscrepancyRaised',
     ]);
     for (const { topic, eventType } of ALL_EVENTS.all()) {
       expect(keyPrefixes(topic, eventType)).toBeDefined();

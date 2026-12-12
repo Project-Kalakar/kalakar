@@ -7,6 +7,13 @@ import {
   ReliabilityRecomputed,
 } from './artisan.js';
 import { AuditRecorded } from './audit-recorded.js';
+import {
+  BatchArrived,
+  BatchDispatched,
+  BatchReconciled,
+  BatchSealed,
+  DiscrepancyRaised,
+} from './batch.js';
 import { EventRegistry } from './define.js';
 import type { Envelope } from './envelope.js';
 import { AssetApproved, AssetRejected, AssetWithdrawn } from './media.js';
@@ -77,7 +84,12 @@ export const ALL_EVENTS = new EventRegistry()
   .add(ListingUpdated)
   .add(ListingUnpublished)
   .add(CraftUpdated)
-  .add(CollectionChanged);
+  .add(CollectionChanged)
+  .add(BatchSealed)
+  .add(BatchDispatched)
+  .add(BatchArrived)
+  .add(BatchReconciled)
+  .add(DiscrepancyRaised);
 
 /** An event as the archive keeps it: without the fields its definition leaves out (decision 0034). */
 export function archivedForm(envelope: Envelope): Envelope {

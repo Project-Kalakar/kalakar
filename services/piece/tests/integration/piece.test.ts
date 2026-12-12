@@ -6,6 +6,7 @@ import {
   ContractRegistry,
   PIECE_DESK,
   PIECE_PAGE,
+  PIECE_TRAVEL,
   STAFF,
   type ArtisanContract,
   type MediaContract,
@@ -13,6 +14,7 @@ import {
   type NewPiece,
   type PieceContract,
   type PiecePageContract,
+  type PieceTravelContract,
   type RunningModule,
   type StaffContract,
   verifyPath,
@@ -21,6 +23,7 @@ import {
   ArtisanStatusChanged,
   AssetApproved,
   AssetWithdrawn,
+  BatchDispatched,
   ListingPublished,
   ListingUnpublished,
   VerificationReferenceMinted,
@@ -91,6 +94,7 @@ let database: TestPostgres | undefined;
 let running: RunningModule | undefined;
 let desk: PieceContract;
 let shop: PiecePageContract;
+let travel: PieceTravelContract;
 
 beforeAll(async () => {
   database = await startPostgres(['DM-06']);
@@ -188,6 +192,7 @@ beforeAll(async () => {
   });
   desk = contracts.resolve(PIECE_DESK);
   shop = contracts.resolve(PIECE_PAGE);
+  travel = contracts.resolve(PIECE_TRAVEL);
 }, 120_000);
 
 afterAll(async () => {
@@ -1258,5 +1263,112 @@ describe('what the buyer site reads of a piece (1.52, 1.55)', () => {
     // A test account's piece is never shown to buyers in production.
     expect(await shop.pieces([listed.piece], { includeSynthetic: false })).toEqual([]);
     expect(await shop.pieces([], view)).toEqual([]);
+  });
+});
+
+describe('a piece and its batch (2.02, DM-06 §04, DM-08 §12)', () => {
+  const departed = (pieces: readonly string[], synthetic = true) => {
+    const batch = toDisplayId('batch', newId('batch'));
+    const left = new Date(Date.now() - 3_600_000);
+    return {
+      ...BatchDispatched.create({
+        aggregateId: batch,
+        context: {
+          actor: founder.actor,
+          correlationId: founder.correlationId,
+          isSynthetic: synthetic,
+        },
+        occurredAt: left,
+        clientOccurredAt: left,
+        payload: {
+          batch_ref: batch,
+          cluster_ref: cluster,
+          transport_mode: 'bus_parcel',
+          dispatched_at: rfc3339(left),
+          clock_offset_ms: 0,
+          lines: pieces.map((piece_ref) => ({
+            line_ref: newUuidV7(),
+            piece_ref,
+            line_kind: 'new_stock' as const,
+          })),
+        },
+      }),
+      recorded_at: rfc3339(new Date()),
+    };
+  };
+
+  it('tells Logistics of every piece it holds, and which are still with their makers', async () => {
+    const home = newUuidV7();
+    const [here, gone, other] = [
+      await desk.createPiece(founder, newPiece()),
+      await desk.createPiece(founder, newPiece({ weightG: null })),
+      await desk.createPiece(founder, newPiece()),
+    ];
+    for (const { piece } of [here, gone]) {
+      await sql('UPDATE app.piece SET cluster_id = $2 WHERE display_id = $1', [piece, home]);
+    }
+    await sql(`UPDATE app.piece SET location = 'in_transit_inbound' WHERE display_id = $1`, [
+      gone.piece,
+    ]);
+    const told = await travel.pieces([gone.piece, here.piece, 'not-a-piece', other.piece]);
+    expect(told).toHaveLength(3);
+    expect(told.find(({ piece }) => piece === gone.piece)).toEqual({
+      piece: gone.piece,
+      artisan,
+      clusterId: home,
+      state: 'draft',
+      location: 'in_transit_inbound',
+      stockPosture: 'village_held',
+      weightG: null,
+      isSynthetic: true,
+    });
+    expect(await travel.pieces([])).toEqual([]);
+    const village = await travel.inVillage(home, { synthetic: true });
+    expect(village.map(({ piece }) => piece)).toEqual([here.piece]);
+    expect(await travel.inVillage(home, { synthetic: false })).toEqual([]);
+  });
+
+  it('is on the road once its batch has left, and says so; one moved since stays', async () => {
+    const [first, second, atHub] = [
+      await desk.createPiece(founder, newPiece()),
+      await desk.createPiece(founder, newPiece()),
+      await desk.createPiece(founder, newPiece()),
+    ];
+    for (const location of ['in_transit_inbound', 'at_hub']) {
+      await sql('UPDATE app.piece SET location = $2 WHERE display_id = $1', [
+        atHub.piece,
+        location,
+      ]);
+    }
+    const road = consumerOf('piece.batch_departure');
+    const event = departed([first.piece, second.piece, atHub.piece]);
+    expect(await road.handle(event)).toBe('handled');
+    expect(await road.handle(event)).toBe('duplicate');
+    const where = async (piece: string) => (await desk.viewPiece(founder, piece)).location;
+    expect([await where(first.piece), await where(second.piece), await where(atHub.piece)]).toEqual(
+      ['in_transit_inbound', 'in_transit_inbound', 'at_hub'],
+    );
+    expect((await desk.viewPiece(founder, first.piece)).state).toBe('draft');
+    expect(await pieceEvents(first.piece)).toEqual([
+      {
+        type: 'PieceLocationChanged',
+        payload: {
+          piece_ref: first.piece,
+          from_location: 'with_artisan',
+          to_location: 'in_transit_inbound',
+        },
+      },
+    ]);
+    const [audit] = await sql(
+      `SELECT envelope ->> 'actor' AS actor, envelope -> 'payload' ->> 'action' AS action
+         FROM app.outbox WHERE event_type = 'AuditRecorded'
+          AND envelope -> 'payload' ->> 'entity_id' = $1 ORDER BY outbox_id DESC LIMIT 1`,
+      [first.piece],
+    );
+    expect(audit).toEqual({ actor: 'system:piece.recorder', action: 'moved' });
+    // A real batch never moves a test account's piece.
+    const mine = await desk.createPiece(founder, newPiece());
+    await road.handle(departed([mine.piece], false));
+    expect(await where(mine.piece)).toBe('with_artisan');
   });
 });

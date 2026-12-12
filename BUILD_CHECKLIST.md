@@ -15,13 +15,13 @@ Every development task in the Seed Build Plan v2 (Part B), stage by stage.
 | Stage | Tasks | Done |
 |---|---:|---:|
 | 0 · Skeleton | 71 | 69 |
-| 1 · Supply and showroom | 76 | 46 |
+| 1 · Supply and showroom | 76 | 59 |
 | 2 · Fulfilment spine | 51 | 0 |
 | 3 · Consumer checkout | 33 | 0 |
 | 4 · Hardening and launch | 20 | 0 |
 | 5 · Corporate desk | 20 | 0 |
 | After launch | 11 | 0 |
-| **Stages 0–5** | **271** | **115** |
+| **Stages 0–5** | **271** | **128** |
 
 _Claude updates the Done column at the end of each session._
 
@@ -222,11 +222,11 @@ The stage is finished when all of these pass.
 
 ### Buyer website
 
-- [ ] 1.52 · `bff-buyer` and `web-buyer` (Next.js, Tailwind)
-- [ ] 1.53 · Craft, category and collection pages
-- [ ] 1.54 · Artisan profiles, consented fields only
-- [ ] 1.55 · Product pages with provenance
-- [ ] 1.56 · Scan-a-tag lookup
+- [x] 1.52 · `bff-buyer` and `web-buyer` (Next.js, Tailwind)
+- [x] 1.53 · Craft, category and collection pages
+- [x] 1.54 · Artisan profiles, consented fields only
+- [x] 1.55 · Product pages with provenance
+- [x] 1.56 · Scan-a-tag lookup
 - [ ] 1.57 · Corporate gifting page with an enquiry form
 - [ ] 1.58 · Privacy notice draft — *waits for: lawyer’s wording*
 
@@ -244,15 +244,15 @@ The stage is finished when all of these pass.
 - [ ] 1.65 · Production server: Docker Compose, reverse proxy, TLS, CDN — *waits for: deploy (decision 0052): AWS EC2 in Mumbai (decision 0049)*
 - [ ] 1.66 · Release pipeline: a tagged release builds images, applies migrations, restarts the seed host — *waits for: deploy (decision 0052)*
 - [ ] 1.67 · Domain pointed at the buyer site — *waits for: deploy (decision 0052), and a domain*
-- [ ] 1.73 · Containers for `web-buyer` and `web-admin`
+- [x] 1.73 · Containers for `web-buyer` and `web-admin`
 
 ### Exit test
 
 The stage is finished when all of these pass.
 
-- [ ] 1.68 · A verified artisan is onboarded and a piece listed, with roles, audit and tokenisation working end to end
+- [x] 1.68 · A verified artisan is onboarded and a piece listed, with roles, audit and tokenisation working end to end
 - [ ] 1.69 · The public catalogue is live — *waits for: deploy (decision 0052)*
-- [ ] 1.70 · A Playwright journey covers it
+- [x] 1.70 · A Playwright journey covers it
 - [ ] 1.71 · A search of every database finds no personal data outside vault tokens — *waits for: deploy (decision 0052), for the search on the live site; it runs locally in the host test*
 - [ ] 1.72 · Demonstrated to you
 

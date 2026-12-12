@@ -1,4 +1,4 @@
-import type { ClusterRhythmContract } from '@kalakar/contracts';
+import type { ClusterRhythmContract, PieceTravelContract } from '@kalakar/contracts';
 import type { Pool } from '@kalakar/db';
 import { formOf } from '@kalakar/outbox';
 import type { AccessContract } from '@kalakar/permissions';
@@ -11,6 +11,7 @@ export interface LogisticsDeps {
   readonly pool: Pool;
   readonly access: () => AccessContract;
   readonly clusters: () => ClusterRhythmContract;
+  readonly pieces: () => PieceTravelContract;
   /**
    * DM-08 cannot say which rows are a test account's (request R-0025), so where real ones live a
    * test account changes nothing here.

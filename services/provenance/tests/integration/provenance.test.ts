@@ -13,6 +13,7 @@ import { constraintOf, createPool, transaction } from '@kalakar/db';
 import {
   AssetApproved,
   AssetWithdrawn,
+  BatchDispatched,
   PieceCreated,
   PieceReadyReported,
   PublicProfileChanged,
@@ -1192,5 +1193,75 @@ describe('readiness reported in the village (1.39, DM-07 §10)', () => {
     await expect(
       consumer.handle(readiness(toDisplayId('piece', newId('piece')))),
     ).rejects.toMatchObject({ code: 'PROVENANCE.NO_CHAIN' });
+  });
+});
+
+describe('a batch left its cluster (2.02, DM-07 §10)', () => {
+  const departed = (pieces: readonly string[]) => {
+    const batch = toDisplayId('batch', newId('batch'));
+    // The phone runs five minutes fast; the batch left two hours ago.
+    const left = new Date(Date.now() - 2 * 3_600_000);
+    return delivered(
+      BatchDispatched.create({
+        aggregateId: batch,
+        context: context(),
+        occurredAt: left,
+        clientOccurredAt: new Date(left.getTime() + 300_000),
+        payload: {
+          batch_ref: batch,
+          cluster_ref: cluster,
+          transport_mode: 'shared_tempo',
+          dispatched_at: rfc3339(left),
+          clock_offset_ms: 300_000,
+          lines: pieces.map((piece_ref) => ({
+            line_ref: newUuidV7(),
+            piece_ref,
+            line_kind: 'new_stock' as const,
+          })),
+        },
+      }),
+    );
+  };
+
+  it('writes one link on every piece it carries, with the phone’s own time', async () => {
+    const pieces = [await started(), await started()];
+    const event = departed(pieces);
+    const consumer = consumerOf('provenance.batch_departed');
+    expect(await consumer.handle(event)).toBe('handled');
+    expect(await consumer.handle(event)).toBe('duplicate');
+    for (const piece of pieces) {
+      const view = await desk.viewProvenance(coordinator, piece);
+      expect(view.brokenAt).toBeNull();
+      expect(view.links).toHaveLength(2);
+      expect(view.links[1]).toMatchObject({
+        type: 'BatchDeparted',
+        actor: coordinator.actor,
+        confidence: 'reported',
+        occurredAt: new Date(event.occurred_at),
+      });
+      const [row] = await sql(
+        `SELECT client_occurred_at AS at, clock_offset_ms::text AS offset, payload
+           FROM app.provenance_event WHERE piece_id = $1 AND chain_seq = 2`,
+        [idOf(piece)],
+      );
+      expect(row).toEqual({
+        at: new Date(event.client_occurred_at ?? ''),
+        offset: '300000',
+        payload: { batch_ref: event.aggregate_id, transport_mode: 'shared_tempo' },
+      });
+    }
+  });
+
+  it('is written whole or not at all: a chain not begun holds the batch, which is tried again', async () => {
+    const known = await started();
+    const { piece, event: created } = pieceCreated();
+    const event = departed([known, piece]);
+    const consumer = consumerOf('provenance.batch_departed');
+    await expect(consumer.handle(event)).rejects.toMatchObject({ code: 'PROVENANCE.NO_CHAIN' });
+    expect((await desk.viewProvenance(coordinator, known)).links).toHaveLength(1);
+    await consumerOf('provenance.chain_genesis').handle(created);
+    expect(await consumer.handle(event)).toBe('handled');
+    expect((await desk.viewProvenance(coordinator, known)).links).toHaveLength(2);
+    expect((await desk.viewProvenance(coordinator, piece)).links).toHaveLength(2);
   });
 });

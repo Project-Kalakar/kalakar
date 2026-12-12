@@ -53,7 +53,10 @@ const reasonsFor = (authority: Authority): readonly string[] =>
  * batch leaves on. Each date keeps the weekday it was made from, so a changed weekday never re-dates
  * a departure a promise was quoted against, and a day already past is never rewritten.
  */
-export function calendar(deps: LogisticsDeps): LogisticsContract & {
+export function calendar(deps: Omit<LogisticsDeps, 'pieces'>): Pick<
+  LogisticsContract,
+  'couriers' | 'calendar' | 'closureCodes' | 'recordClosure' | 'changeClosure' | 'removeClosure'
+> & {
   readonly extend: () => Promise<void>;
 } {
   const { pool } = deps;

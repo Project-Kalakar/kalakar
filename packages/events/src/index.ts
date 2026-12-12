@@ -72,6 +72,14 @@ export {
   ListingUpdated,
 } from './listing.js';
 export {
+  BATCH_TOPIC,
+  BatchArrived,
+  BatchDispatched,
+  BatchReconciled,
+  BatchSealed,
+  DiscrepancyRaised,
+} from './batch.js';
+export {
   PROVENANCE_EVENT_TYPES,
   PROVENANCE_TOPIC,
   ProvenanceRecorded,
