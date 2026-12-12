@@ -22,4 +22,3 @@ export const badgeOf = (card: Pick<BuyerCard, 'availability'>): string =>
     : card.availability === 'reserved'
       ? 'Reserved'
       : 'One of one';
-
