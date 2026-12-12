@@ -850,3 +850,148 @@ describe('access', () => {
     });
   });
 });
+
+describe('what the buyer site reads (1.52–1.55)', () => {
+  it('gives crafts and categories by their published names, test accounts only when asked', async () => {
+    const craft = await sampleCraft();
+    const realCraft = await desk.createCraft(real, {
+      craft: craftRef(),
+      slug: slugOf(),
+      name: 'Real sample craft (placeholder)',
+    });
+    // Words saved but not published are not read.
+    await desk.saveText(editor, {
+      kind: 'craft',
+      subject: craft.craft,
+      locale: 'en-IN',
+      fields: { name: 'Sample craft (placeholder)', summary: 'A draft summary' },
+    });
+    const shown = await page.crafts({ includeSynthetic: true });
+    expect(shown.find(({ craft: ref }) => ref === craft.craft)).toMatchObject({
+      slug: craft.slug,
+      name: 'Sample craft (placeholder)',
+      summary: null,
+      isSynthetic: true,
+    });
+    const forBuyers = await page.crafts({ includeSynthetic: false });
+    expect(forBuyers.some(({ craft: ref }) => ref === craft.craft)).toBe(false);
+    expect(forBuyers.find(({ craft: ref }) => ref === realCraft.craft)).toMatchObject({
+      isSynthetic: false,
+    });
+    const names = shown.map(({ name }) => name);
+    expect(names).toEqual([...names].sort((a, b) => a.localeCompare(b, 'en-IN')));
+    const category = await sampleCategory();
+    const retired = await sampleCategory();
+    await desk.retireCategory(editor, {
+      category: retired.category,
+      reasonCode: 'CATEGORY.SYNTHETIC_REASON',
+    });
+    const categories = await page.categories();
+    expect(categories.find(({ category: id }) => id === category.category)).toEqual({
+      category: category.category,
+      slug: category.slug,
+      name: 'Sample category (placeholder)',
+    });
+    expect(categories.some(({ category: id }) => id === retired.category)).toBe(false);
+  });
+
+  it('gives published listings only, newest first, by craft, category, maker, piece or ID', async () => {
+    const craft = await sampleCraft();
+    const other = await sampleCraft();
+    const category = await sampleCategory();
+    const maker = toDisplayId('artisan', newId('artisan'));
+    const first = await draftListing(craft.craft, category.category, { artisan: maker });
+    const second = await draftListing(craft.craft, category.category);
+    const elsewhere = await draftListing(other.craft, category.category);
+    const draft = await draftListing(craft.craft, category.category, { artisan: maker });
+    for (const { listing } of [first, second, elsewhere]) {
+      await titled(listing.listing);
+      await desk.publishListing(editor, { listing: listing.listing, slug: slugOf() });
+    }
+    const view = { includeSynthetic: true };
+    const ofCraft = await page.listings({ craft: craft.craft }, view);
+    expect(ofCraft.map(({ listing }) => listing)).toEqual([
+      second.listing.listing,
+      first.listing.listing,
+    ]);
+    expect(ofCraft[1]).toMatchObject({
+      piece: first.piece.piece,
+      craft: craft.craft,
+      category: category.category,
+      artisan: maker,
+      title: 'Sample piece (placeholder title)',
+      descriptionMd: null,
+      isSynthetic: true,
+    });
+    expect((await page.listings({ artisan: maker }, view)).map(({ listing }) => listing)).toEqual([
+      first.listing.listing,
+    ]);
+    expect(
+      (await page.listings({ piece: elsewhere.piece.piece }, view)).map(({ listing }) => listing),
+    ).toEqual([elsewhere.listing.listing]);
+    expect(
+      (await page.listings({ listings: [draft.listing.listing, first.listing.listing] }, view)).map(
+        ({ listing }) => listing,
+      ),
+    ).toEqual([first.listing.listing]);
+    expect(
+      (await page.listings({ category: category.category, limit: 1 }, view)).map(
+        ({ listing }) => listing,
+      ),
+    ).toEqual([elsewhere.listing.listing]);
+    expect(await page.listings({ craft: craft.craft }, { includeSynthetic: false })).toEqual([]);
+    expect(await page.listings({ craft: 'not-a-craft' }, view)).toEqual([]);
+    expect(await page.listings({ piece: 'not-a-piece' }, view)).toEqual([]);
+    // Unpublished, it is gone from every public read.
+    await desk.unpublishListing(editor, {
+      listing: second.listing.listing,
+      reasonCode: 'LISTING.SYNTHETIC_REASON',
+    });
+    expect(
+      (await page.listings({ craft: craft.craft }, view)).map(({ listing }) => listing),
+    ).toEqual([first.listing.listing]);
+  });
+
+  it('gives a published collection with its published listings in the editor’s order', async () => {
+    const craft = await sampleCraft();
+    const category = await sampleCategory();
+    const a = await draftListing(craft.craft, category.category);
+    const b = await draftListing(craft.craft, category.category);
+    const hidden = await draftListing(craft.craft, category.category);
+    for (const { listing } of [a, b]) {
+      await titled(listing.listing);
+      await desk.publishListing(editor, { listing: listing.listing, slug: slugOf() });
+    }
+    const ref = toDisplayId('coll', newId('coll'));
+    await desk.createCollection(editor, { collection: ref });
+    await desk.setCollectionListings(editor, {
+      collection: ref,
+      listings: [b.listing.listing, hidden.listing.listing, a.listing.listing],
+    });
+    expect(
+      (await page.collections({ includeSynthetic: true })).some((c) => c.collection === ref),
+    ).toBe(false);
+    await desk.saveText(editor, {
+      kind: 'collection',
+      subject: ref,
+      locale: 'en-IN',
+      fields: { title: 'Sample collection (placeholder)', description_md: 'A sample line.' },
+    });
+    await desk.publishText(editor, { kind: 'collection', subject: ref, locale: 'en-IN' });
+    const slug = slugOf();
+    await desk.publishCollection(editor, { collection: ref, slug });
+    expect(
+      (await page.collections({ includeSynthetic: true })).find((c) => c.collection === ref),
+    ).toEqual({
+      collection: ref,
+      slug,
+      title: 'Sample collection (placeholder)',
+      descriptionMd: 'A sample line.',
+      listings: [b.listing.listing, a.listing.listing],
+      isSynthetic: true,
+    });
+    expect(
+      (await page.collections({ includeSynthetic: false })).some((c) => c.collection === ref),
+    ).toBe(false);
+  });
+});

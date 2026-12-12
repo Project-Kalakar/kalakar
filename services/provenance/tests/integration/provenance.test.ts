@@ -583,6 +583,34 @@ const registrationOf = (over: Partial<NewGiRegistration> = {}): NewGiRegistratio
 });
 
 describe('Geographical Indication (1.42, DM-07 §07)', () => {
+  it('gives a craft page its registrations word for word, and nothing for another craft (1.53)', async () => {
+    const own = toDisplayId('craft', newId('craft'));
+    const first = registrationOf({ craft: own, registeredOn: '2019-01-01' });
+    const second = registrationOf({ craft: own });
+    await desk.recordGiRegistration(coordinator, second);
+    await desk.recordGiRegistration(coordinator, first);
+    await desk.changeGiRegistration(coordinator, {
+      registration: second.registration,
+      status: 'lapsed',
+      journalNumber: 'SYNTH-1',
+      validUntil: '2099-12-31',
+    });
+    expect(await page.registrationsOfCraft(own)).toEqual([
+      {
+        giName: first.giName,
+        registrationNumber: first.registrationNumber,
+        protectedScope: first.protectedScope,
+        registeredProprietor: first.registeredProprietor,
+        territory: first.territory,
+        status: 'registered',
+        validUntil: first.validUntil,
+      },
+      expect.objectContaining({ registrationNumber: second.registrationNumber, status: 'lapsed' }),
+    ]);
+    expect(await page.registrationsOfCraft(toDisplayId('craft', newId('craft')))).toEqual([]);
+    expect(await page.registrationsOfCraft('not-a-craft')).toEqual([]);
+  });
+
   it('records the Registry’s facts once, under step-up, and lets a lapse and a renewal move', async () => {
     const input = registrationOf();
     asked = [];
@@ -832,6 +860,7 @@ describe('the scan-a-tag lookup (DM-07 §08)', () => {
     const found = await page.verify(typed.toLowerCase());
     expect(found).toMatchObject({
       verificationRef,
+      piece,
       craft,
       clusterId: cluster,
       maker: { kind: 'none' },
@@ -849,6 +878,11 @@ describe('the scan-a-tag lookup (DM-07 §08)', () => {
     expect(await page.verify(wrong)).toBeNull();
     expect(await page.verify('CQ31REXGRJ15')).toBeNull();
     expect(await page.verify('')).toBeNull();
+    // A mistyped code is told apart from one no piece has (the buyer site's two messages).
+    expect(page.wellFormed(typed.toLowerCase())).toBe(true);
+    expect(page.wellFormed('CQ31REXGRJ15')).toBe(true);
+    expect(page.wellFormed(wrong)).toBe(false);
+    expect(page.wellFormed('')).toBe(false);
   });
 });
 

@@ -59,7 +59,13 @@ export const CATALOGUE: KalakarModule = {
         CATALOGUE_DESK,
         Object.fromEntries(OFF.map((name) => [name, unavailable])) as unknown as CatalogueContract,
       );
-      provide(CATALOGUE_PAGE, { resolveSlug: () => Promise.resolve(null) });
+      provide(CATALOGUE_PAGE, {
+        resolveSlug: () => Promise.resolve(null),
+        crafts: () => Promise.resolve([]),
+        categories: () => Promise.resolve([]),
+        collections: () => Promise.resolve([]),
+        listings: () => Promise.resolve([]),
+      });
       provide(CATALOGUE_FEED, {
         publishedListing: () => Promise.resolve(null),
         publishedListings: () => Promise.resolve([]),

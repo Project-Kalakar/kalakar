@@ -36,6 +36,8 @@ export class GatewayController {
     response.setHeader('cache-control', typeof cache === 'string' ? cache : 'no-store');
     response.status(result.status);
     if (result.body === undefined) response.end();
+    // A picture's bytes (the buyer BFF stands in for the CDN, decision 0040), sent as they are.
+    else if (result.body instanceof Uint8Array) response.end(Buffer.from(result.body));
     else response.json(result.body);
   }
 }

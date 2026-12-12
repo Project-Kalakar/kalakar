@@ -240,6 +240,39 @@ export interface Applicant {
 
 export const ARTISAN_DESK = contract<ArtisanContract>('artisan.desk');
 
+/**
+ * A maker as the buyer site may show them (DM-05 §10): only the fields they agreed to make public,
+ * or nothing at all. Never their name as recorded, their phone, their village as recorded or where
+ * they live (brief, facts 1 and 2).
+ */
+export type PublicMakerProfile =
+  | {
+      readonly kind: 'shown';
+      readonly displayName: string;
+      readonly village: string | null;
+      readonly story: string | null;
+    }
+  | { readonly kind: 'not_shown' };
+
+export interface PublicArtisan {
+  readonly artisan: string;
+  readonly maker: PublicMakerProfile;
+  /** The crafts they practise now (`craft_…`), the primary one first. */
+  readonly crafts: readonly string[];
+  readonly isSynthetic: boolean;
+}
+
+/** What the buyer site asks of Artisan without an account. */
+export interface ArtisanPageContract {
+  /** The makers of these IDs; one never verified, or suspended, is left out. */
+  readonly makers: (
+    artisans: readonly string[],
+    view: { readonly includeSynthetic: boolean },
+  ) => Promise<readonly PublicArtisan[]>;
+}
+
+export const ARTISAN_PAGE = contract<ArtisanPageContract>('artisan.page');
+
 // The console's wire forms (checklist 1.74). An instant is ISO text and an amount is a string of
 // paise, because JSON numbers are doubles. A signed agreement's scan reference never leaves SVC-02.
 const uuidV7 = z.uuidv7();

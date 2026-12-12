@@ -196,10 +196,82 @@ export interface CatalogueContract {
 
 export const CATALOGUE_DESK = contract<CatalogueContract>('catalogue.desk');
 
+/**
+ * What a public page may show: test accounts' subjects only where asked for (development and
+ * tests), never in production (decision 0070).
+ */
+export interface PublicView {
+  readonly includeSynthetic: boolean;
+}
+
+/** A craft as buyers read it: its published words in the root locale (DM-10 §10). */
+export interface PublicCraft {
+  readonly craft: string;
+  readonly slug: string;
+  readonly name: string;
+  readonly summary: string | null;
+  readonly historyMd: string | null;
+  readonly techniqueMd: string | null;
+  readonly identificationMd: string | null;
+  readonly giContextMd: string | null;
+  readonly careMd: string | null;
+  readonly isSynthetic: boolean;
+}
+
+export interface PublicCategory {
+  readonly category: string;
+  readonly slug: string;
+  readonly name: string;
+}
+
+/** A published collection and its published listings, in the editor's order. */
+export interface PublicCollection {
+  readonly collection: string;
+  readonly slug: string;
+  readonly title: string;
+  readonly descriptionMd: string | null;
+  readonly listings: readonly string[];
+  readonly isSynthetic: boolean;
+}
+
+/** A published listing with its published words in the root locale. */
+export interface PublicListing {
+  readonly listing: string;
+  readonly slug: string;
+  readonly piece: string | null;
+  readonly craft: string;
+  readonly category: string;
+  readonly artisan: string;
+  readonly title: string;
+  readonly descriptionMd: string | null;
+  readonly publishedAt: Date;
+  readonly isSynthetic: boolean;
+}
+
+/** Which published listings to read; none given means every one. Newest first. */
+export interface PublicListingQuery {
+  readonly craft?: string;
+  readonly category?: string;
+  readonly artisan?: string;
+  readonly listings?: readonly string[];
+  readonly piece?: string;
+  readonly limit?: number;
+}
+
 /** What the buyer site asks without an account. */
 export interface CataloguePageContract {
   /** Null when no subject ever had this slug. */
   readonly resolveSlug: (namespace: SlugNamespace, slug: string) => Promise<SlugResolution | null>;
+  /** Every craft with a published name, by name. */
+  readonly crafts: (view: PublicView) => Promise<readonly PublicCraft[]>;
+  /** Every active category with a published name, by name. */
+  readonly categories: () => Promise<readonly PublicCategory[]>;
+  /** Every published collection with a published title, newest first. */
+  readonly collections: (view: PublicView) => Promise<readonly PublicCollection[]>;
+  readonly listings: (
+    query: PublicListingQuery,
+    view: PublicView,
+  ) => Promise<readonly PublicListing[]>;
 }
 
 export const CATALOGUE_PAGE = contract<CataloguePageContract>('catalogue.page');

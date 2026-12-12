@@ -208,3 +208,41 @@ export interface MediaContract {
 }
 
 export const MEDIA_DESK = contract<MediaContract>('media.desk');
+
+/** An approved picture as the buyer site may show it: its public copies, never its master. */
+export interface PublicPicture {
+  readonly asset: string;
+  readonly usage: keyof typeof imageSubjects;
+  /** The subject's key as Media holds it (a UUID). */
+  readonly subjectId: string;
+  readonly variants: readonly {
+    readonly profile: string;
+    readonly format: string;
+    readonly width: number;
+    readonly height: number;
+  }[];
+  readonly publishedAt: Date;
+  readonly isSynthetic: boolean;
+}
+
+/** What the buyer site asks of Media without an account. */
+export interface MediaPageContract {
+  /** The approved pictures of these subjects for these usages, oldest first. */
+  readonly pictures: (
+    query: {
+      readonly subjectIds: readonly string[];
+      readonly usages: readonly (keyof typeof imageSubjects)[];
+    },
+    view: { readonly includeSynthetic: boolean },
+  ) => Promise<readonly PublicPicture[]>;
+  /**
+   * One public copy of an approved picture, or null: what the CDN serves from `pub/` once there is
+   * one (decision 0040). Until hosting, the buyer site's BFF serves it.
+   */
+  readonly picture: (
+    asset: string,
+    profile: string,
+  ) => Promise<{ readonly contentType: string; readonly bytes: Uint8Array } | null>;
+}
+
+export const MEDIA_PAGE = contract<MediaPageContract>('media.page');

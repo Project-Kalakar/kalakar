@@ -1,6 +1,7 @@
 import {
   ACCESS,
   ARTISAN_DESK,
+  ARTISAN_PAGE,
   PRIVACY_DESK,
   STAFF,
   VAULT,
@@ -19,6 +20,7 @@ import { artisanCrafts } from './application/crafts.js';
 import { DATABASE, FORM, SERVICE } from './application/deps.js';
 import { fieldIntake, fieldKeyFromEnv } from './application/field.js';
 import { fieldOnboarding } from './application/onboarding.js';
+import { artisanPage } from './application/page.js';
 import { payoutRates } from './application/payout-rates.js';
 import { artisanProfile } from './application/profile.js';
 import { artisanRoster } from './application/roster.js';
@@ -58,6 +60,7 @@ export const ARTISAN: KalakarModule = {
       throw error;
     }
     const onboarding = fieldOnboarding(deps);
+    provide(ARTISAN_PAGE, artisanPage(pool));
     provide(ARTISAN_DESK, {
       ...onboarding,
       ...fieldIntake({ ...deps, fieldKey }, onboarding.captureFieldApplicant),

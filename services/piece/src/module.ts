@@ -3,6 +3,7 @@ import {
   ARTISAN_DESK,
   MEDIA_DESK,
   PIECE_DESK,
+  PIECE_PAGE,
   STAFF,
   type KalakarModule,
 } from '@kalakar/contracts';
@@ -12,6 +13,7 @@ import { DATABASE, FORM } from './application/deps.js';
 import { evidence } from './application/evidence.js';
 import { lifecycle } from './application/lifecycle.js';
 import { holdRules } from './application/hold-rules.js';
+import { piecePage } from './application/page.js';
 import { pieces } from './application/pieces.js';
 import { tags } from './application/tags.js';
 import { AUDIT_ACTIONS } from './events/audit-actions.js';
@@ -42,6 +44,7 @@ export const PIECE: KalakarModule = {
       ...evidence(deps),
       ...lifecycle(deps),
     });
+    provide(PIECE_PAGE, piecePage(pool));
     return Promise.resolve({
       outboxes: [postgresSource({ service: 'piece', pool, form: FORM })],
       consumers: [

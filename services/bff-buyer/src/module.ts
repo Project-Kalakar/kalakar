@@ -1,0 +1,43 @@
+import {
+  ARTISAN_PAGE,
+  CATALOGUE_PAGE,
+  MEDIA_PAGE,
+  PIECE_PAGE,
+  PROVENANCE_PAGE,
+  SEARCH,
+  environment,
+  type KalakarModule,
+} from '@kalakar/contracts';
+import { buyerBff } from './routes.js';
+
+/**
+ * The buyer site's BFF (task 1.52): public reads only. Test accounts' pieces, crafts and makers are
+ * shown in development and tests, never in production (decision 0070).
+ */
+export const BFF_BUYER: KalakarModule = {
+  folder: 'services/bff-buyer',
+  auditActions: [],
+  start({ env, contracts }) {
+    const includeSynthetic = environment(env) !== 'production';
+    const sources = {
+      catalogue: () => contracts.resolve(CATALOGUE_PAGE),
+      pieces: () => contracts.resolve(PIECE_PAGE),
+      artisans: () => contracts.resolve(ARTISAN_PAGE),
+      media: () => contracts.resolve(MEDIA_PAGE),
+      provenance: () => contracts.resolve(PROVENANCE_PAGE),
+      search: () => contracts.resolve(SEARCH),
+    };
+    return Promise.resolve({
+      bffs: [buyerBff(sources, { includeSynthetic })],
+      health: [
+        {
+          name: 'bff-buyer',
+          check: () => {
+            for (const source of Object.values(sources)) source();
+            return Promise.resolve();
+          },
+        },
+      ],
+    });
+  },
+};

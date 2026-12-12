@@ -1,0 +1,255 @@
+import { z } from 'zod';
+
+/**
+ * The buyer site's BFF (task 1.52 onward): what the public pages read, checked on the way out.
+ * Every read is public: a buyer browses without an account (brief, fact 10). Nothing here names a
+ * person except a maker's consented public fields (brief, facts 1 and 2).
+ */
+export const BUYER_PREFIX = '/api/buyer';
+
+const slug = z.string().regex(/^[a-z0-9]+(-[a-z0-9]+)*$/);
+const instant = z.iso.datetime();
+const displayOf = (prefix: string) =>
+  z.string().regex(new RegExp(`^${prefix}_[0-7][0-9A-HJKMNP-TV-Z]{25}$`));
+
+/** Paragraphs and list items from the catalogue's Markdown: no HTML ever reaches a page. */
+export const buyerText = z.strictObject({
+  paragraphs: z.array(z.string()),
+  items: z.array(z.string()),
+});
+
+/** A picture by its public copies: the site picks the profile that fits. */
+export const buyerPicture = z.strictObject({
+  asset: displayOf('asset'),
+  variants: z.array(
+    z.strictObject({
+      profile: z.string(),
+      width: z.int().positive(),
+      height: z.int().positive(),
+    }),
+  ),
+});
+
+/** A maker as a page may show them, or `null` for "Maker not shown". */
+export const buyerMaker = z.strictObject({
+  artisan: displayOf('artisan'),
+  name: z.string(),
+  village: z.string().nullable(),
+  story: buyerText,
+  portrait: buyerPicture.nullable(),
+});
+
+export const buyerAvailability = z.enum(['available', 'reserved', 'sold']);
+
+/** One piece in a grid or a rail (the design's Piece Card). */
+export const buyerCard = z.strictObject({
+  listing: displayOf('listing'),
+  slug,
+  title: z.string(),
+  craft: z.strictObject({ name: z.string(), slug }).nullable(),
+  /** Null: the maker is not shown. */
+  maker: z
+    .strictObject({
+      artisan: displayOf('artisan'),
+      name: z.string(),
+      village: z.string().nullable(),
+    })
+    .nullable(),
+  /** Whole rupees. */
+  priceRupees: z.int().nonnegative().nullable(),
+  availability: buyerAvailability,
+  soldAt: instant.nullable(),
+  picture: buyerPicture.nullable(),
+  isSample: z.boolean(),
+});
+
+export const buyerNav = z.strictObject({
+  crafts: z.array(z.strictObject({ name: z.string(), slug })),
+  collections: z.array(z.strictObject({ title: z.string(), line: z.string().nullable(), slug })),
+  categories: z.array(z.strictObject({ name: z.string(), slug })),
+});
+
+export const buyerHome = z.strictObject({
+  hero: buyerCard.nullable(),
+  walk: z.array(buyerCard),
+  newest: z.array(buyerCard),
+  archive: z.array(buyerCard),
+  feature: buyerMaker.nullable(),
+  craftStory: z
+    .strictObject({
+      name: z.string(),
+      slug,
+      line: z.string().nullable(),
+      picture: buyerPicture.nullable(),
+    })
+    .nullable(),
+  collectionStory: z
+    .strictObject({
+      title: z.string(),
+      slug,
+      line: z.string().nullable(),
+      picture: buyerPicture.nullable(),
+    })
+    .nullable(),
+  crafts: z.array(z.strictObject({ name: z.string(), slug })),
+  sampleCode: z.string().nullable(),
+});
+
+export const buyerGi = z.strictObject({
+  giName: z.string(),
+  registrationNumber: z.string(),
+  protectedScope: z.string(),
+  registeredProprietor: z.string(),
+  territory: z.string(),
+  status: z.enum(['registered', 'lapsed', 'removed']),
+  validUntil: z.iso.date(),
+});
+
+export const buyerCraftPage = z.strictObject({
+  craft: displayOf('craft'),
+  slug,
+  name: z.string(),
+  summary: z.string().nullable(),
+  history: buyerText,
+  technique: buyerText,
+  genuine: buyerText,
+  giContext: buyerText,
+  care: buyerText,
+  gi: z.array(buyerGi),
+  pieces: z.array(buyerCard),
+  makers: z.array(buyerMaker),
+  isSample: z.boolean(),
+});
+
+export const buyerCraftSummary = z.strictObject({
+  name: z.string(),
+  slug,
+  summary: z.string().nullable(),
+  pieces: z.int().nonnegative(),
+});
+
+export const buyerListingPage = z.strictObject({
+  kind: z.enum(['category', 'collection', 'search', 'archive']),
+  title: z.string(),
+  line: z.string().nullable(),
+  slug: slug.nullable(),
+  pieces: z.array(buyerCard),
+  makers: z.array(buyerMaker),
+  /** For search: the filters a buyer may pick, from what was found. */
+  filters: z.strictObject({
+    crafts: z.array(z.strictObject({ name: z.string(), slug })),
+    categories: z.array(z.strictObject({ name: z.string(), slug })),
+    makers: z.array(z.strictObject({ artisan: displayOf('artisan'), name: z.string() })),
+  }),
+});
+
+export const buyerTimelineStep = z.strictObject({
+  kind: z.enum(['created', 'wip', 'hub', 'qc', 'gi', 'withheld', 'dispatched', 'other']),
+  occurredAt: instant,
+  pictures: z.array(buyerPicture),
+});
+
+export const buyerPiecePage = z.strictObject({
+  card: buyerCard,
+  description: buyerText,
+  category: z.strictObject({ name: z.string(), slug }).nullable(),
+  sizeMm: z.strictObject({ length: z.int(), width: z.int(), height: z.int() }).nullable(),
+  weightG: z.int().nullable(),
+  heldAt: z.enum(['hub', 'maker']),
+  verificationRef: z.string().nullable(),
+  pictures: z.array(buyerPicture),
+  maker: buyerMaker.nullable(),
+  timeline: z.array(buyerTimelineStep),
+  care: buyerText,
+  gi: z.array(z.strictObject({ giName: z.string() })),
+  byMaker: z.array(buyerCard),
+  inCraft: z.array(buyerCard),
+});
+
+export const buyerMakerPage = z.strictObject({
+  artisan: displayOf('artisan'),
+  maker: buyerMaker.nullable(),
+  crafts: z.array(z.strictObject({ name: z.string(), slug })),
+  available: z.array(buyerCard),
+  sold: z.array(buyerCard),
+});
+
+export const buyerVerifyResult = z.discriminatedUnion('kind', [
+  z.strictObject({ kind: z.literal('mistyped') }),
+  z.strictObject({ kind: z.literal('not_found') }),
+  z.strictObject({
+    kind: z.literal('found'),
+    verificationRef: z.string(),
+    card: buyerCard.nullable(),
+    craft: z.strictObject({ name: z.string(), slug }).nullable(),
+    maker: buyerMaker.nullable(),
+    makerWithheld: z.boolean(),
+    sizeMm: z.strictObject({ length: z.int(), width: z.int(), height: z.int() }).nullable(),
+    weightG: z.int().nullable(),
+    timeline: z.array(buyerTimelineStep),
+    gi: z.array(z.strictObject({ giName: z.string() })),
+  }),
+]);
+
+/** A page found under an old address answers with where it lives now (DM-10 §05). */
+export const buyerMoved = z.strictObject({ moved: slug });
+
+export type BuyerText = z.infer<typeof buyerText>;
+export type BuyerPicture = z.infer<typeof buyerPicture>;
+export type BuyerMaker = z.infer<typeof buyerMaker>;
+export type BuyerCard = z.infer<typeof buyerCard>;
+export type BuyerNav = z.infer<typeof buyerNav>;
+export type BuyerHome = z.infer<typeof buyerHome>;
+export type BuyerGi = z.infer<typeof buyerGi>;
+export type BuyerCraftPage = z.infer<typeof buyerCraftPage>;
+export type BuyerCraftSummary = z.infer<typeof buyerCraftSummary>;
+export type BuyerListingPage = z.infer<typeof buyerListingPage>;
+export type BuyerTimelineStep = z.infer<typeof buyerTimelineStep>;
+export type BuyerPiecePage = z.infer<typeof buyerPiecePage>;
+export type BuyerMakerPage = z.infer<typeof buyerMakerPage>;
+export type BuyerVerifyResult = z.infer<typeof buyerVerifyResult>;
+export type BuyerMoved = z.infer<typeof buyerMoved>;
+
+/**
+ * Every read the site makes: a GET under `/api/buyer`, its query, and what it answers. A page
+ * read answers 404 when there is no such page, and `buyerMoved` when the address changed.
+ */
+export const buyerOperations = {
+  nav: { path: '/nav', query: z.strictObject({}), output: buyerNav },
+  home: { path: '/home', query: z.strictObject({}), output: buyerHome },
+  crafts: { path: '/crafts', query: z.strictObject({}), output: z.array(buyerCraftSummary) },
+  craft: { path: '/craft', query: z.strictObject({ slug }), output: buyerCraftPage },
+  category: { path: '/category', query: z.strictObject({ slug }), output: buyerListingPage },
+  collection: { path: '/collection', query: z.strictObject({ slug }), output: buyerListingPage },
+  search: {
+    path: '/search',
+    query: z.strictObject({
+      q: z.string().max(200).optional(),
+      craft: slug.optional(),
+      category: slug.optional(),
+      maker: displayOf('artisan').optional(),
+    }),
+    output: buyerListingPage,
+  },
+  foundAHome: { path: '/found-a-home', query: z.strictObject({}), output: buyerListingPage },
+  piece: { path: '/piece', query: z.strictObject({ slug }), output: buyerPiecePage },
+  maker: {
+    path: '/maker',
+    query: z.strictObject({ artisan: displayOf('artisan') }),
+    output: buyerMakerPage,
+  },
+  verify: {
+    path: '/verify',
+    query: z.strictObject({ code: z.string().max(40) }),
+    output: buyerVerifyResult,
+  },
+} as const;
+
+export type BuyerOperation = keyof typeof buyerOperations;
+export type BuyerQuery<K extends BuyerOperation> = z.input<(typeof buyerOperations)[K]['query']>;
+export type BuyerOutput<K extends BuyerOperation> = z.infer<(typeof buyerOperations)[K]['output']>;
+
+/** A picture's public copy, served by the BFF until there is a CDN (decision 0040). */
+export const BUYER_PICTURE_PATH = '/pictures';
+export const buyerPicturePath = (asset: string, profile: string) =>
+  `${BUYER_PREFIX}${BUYER_PICTURE_PATH}/${asset}/${profile}`;

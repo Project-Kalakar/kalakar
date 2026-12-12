@@ -36,6 +36,9 @@
       "path": "../../services/bff-admin/tsconfig.build.json"
     },
     {
+      "path": "../../services/bff-buyer/tsconfig.build.json"
+    },
+    {
       "path": "../../services/identity/tsconfig.build.json"
     },
     {

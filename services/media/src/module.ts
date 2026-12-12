@@ -1,9 +1,17 @@
 import type { S3ClientConfig } from '@aws-sdk/client-s3';
-import { ACCESS, MEDIA_DESK, STAFF, environment, type KalakarModule } from '@kalakar/contracts';
+import {
+  ACCESS,
+  MEDIA_DESK,
+  MEDIA_PAGE,
+  STAFF,
+  environment,
+  type KalakarModule,
+} from '@kalakar/contracts';
 import { createMongo } from '@kalakar/mongo';
 import { mongoSource } from '@kalakar/outbox';
 import { intake } from './application/intake.js';
 import { intakeRules } from './application/intake-rules.js';
+import { mediaPage } from './application/page.js';
 import { review } from './application/review.js';
 import { withdrawal } from './application/withdrawal.js';
 import { uploads } from './application/uploads.js';
@@ -37,6 +45,10 @@ export const MEDIA: KalakarModule = {
         withdrawAsset: unavailable,
         currentIntakeRule: unavailable,
         myUploads: unavailable,
+      });
+      provide(MEDIA_PAGE, {
+        pictures: () => Promise.resolve([]),
+        picture: () => Promise.resolve(null),
       });
       return { health: [{ name: 'media', off: true, check: () => Promise.resolve() }] };
     }
@@ -76,6 +88,7 @@ export const MEDIA: KalakarModule = {
       ...review({ mongo, library: stored, access }),
       ...withdrawals,
     });
+    provide(MEDIA_PAGE, mediaPage(mongo.db, stored));
     return {
       outboxes: [mongoSource('media', mongo.db)],
       consumers: [likeness],

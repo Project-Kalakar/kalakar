@@ -28,6 +28,13 @@ const buyer: Bff = {
     seen.push(request);
     if (request.path === '/throws') throw new Error('secret detail');
     if (request.path === '/empty') return Promise.resolve({ status: 204 });
+    if (request.path === '/picture') {
+      return Promise.resolve({
+        status: 200,
+        body: new Uint8Array([0x52, 0x49, 0x46, 0x46, 0x00, 0xff]),
+        headers: { 'content-type': 'image/webp', 'cache-control': 'public, max-age=300' },
+      });
+    }
     return Promise.resolve({ status: 200, body: { path: request.path }, headers: { etag: 'x' } });
   },
 };
@@ -107,6 +114,23 @@ describe('routing', () => {
     expect(response.headers['etag']).toBe('x');
     expect(response.headers['cache-control']).toBe('no-store');
     expect(response.body).toEqual({ path: '/cart/lines' });
+  });
+
+  it('sends bytes as they are, with their own type and cache rule (a picture, decision 0040)', async () => {
+    const response = await http()
+      .get('/api/buyer/picture')
+      .set('authorization', 'Bearer good')
+      .buffer(true)
+      .parse((res, done) => {
+        const chunks: Buffer[] = [];
+        res.on('data', (chunk: Buffer) => chunks.push(chunk));
+        res.on('end', () => {
+          done(null, Buffer.concat(chunks));
+        });
+      });
+    expect(response.headers['content-type']).toBe('image/webp');
+    expect(response.headers['cache-control']).toBe('public, max-age=300');
+    expect([...(response.body as Buffer)]).toEqual([0x52, 0x49, 0x46, 0x46, 0x00, 0xff]);
   });
 
   it('answers 204 with no body', async () => {

@@ -282,6 +282,41 @@ export interface PieceContract {
 
 export const PIECE_DESK = contract<PieceContract>('piece.desk');
 
+/** What a buyer is told of a piece: one of one, so a word, never a count (brief, fact 3). */
+export type PublicAvailability = 'available' | 'reserved' | 'sold';
+
+/** A piece as the buyer site shows it: only once listed, and its page stays up once sold. */
+export interface PublicPiece {
+  readonly piece: string;
+  readonly availability: PublicAvailability;
+  /** When it found a home, for a sold piece. */
+  readonly soldAt: Date | null;
+  /** At the hub, or still with its maker: what sets the delivery promise. */
+  readonly heldAt: 'hub' | 'maker';
+  /** Paise, whole rupees. */
+  readonly shopPriceMinor: string | null;
+  readonly verificationRef: string | null;
+  readonly primaryAsset: string | null;
+  readonly dimensionsMm: {
+    readonly length: number;
+    readonly width: number;
+    readonly height: number;
+  } | null;
+  readonly weightG: number | null;
+  readonly isSynthetic: boolean;
+}
+
+/** What the buyer site asks of Piece without an account. */
+export interface PiecePageContract {
+  /** The pieces of these IDs that a buyer may see; others are left out. */
+  readonly pieces: (
+    pieces: readonly string[],
+    view: { readonly includeSynthetic: boolean },
+  ) => Promise<readonly PublicPiece[]>;
+}
+
+export const PIECE_PAGE = contract<PiecePageContract>('piece.page');
+
 // The console's wire forms. DM-06 sets no bound on a measurement but a positive integer column.
 const INT_MAX = 2_147_483_647;
 const instant = z.iso.datetime();

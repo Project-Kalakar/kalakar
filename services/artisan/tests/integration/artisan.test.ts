@@ -3,6 +3,7 @@ import { afterAll, beforeAll, describe, expect, it } from '@jest/globals';
 import {
   ACCESS,
   ARTISAN_DESK,
+  ARTISAN_PAGE,
   STAFF,
   VAULT,
   ContractRegistry,
@@ -1178,6 +1179,35 @@ describe('field onboarding', () => {
         after: { status: 'active', reason_code: null },
       },
     ]);
+  });
+
+  it('shows buyers only the consented public fields and current crafts (1.54)', async () => {
+    const { desk, input, artisan } = await verified('+919876500060');
+    const shop = contracts.resolve(ARTISAN_PAGE);
+    const view = { includeSynthetic: true };
+    expect(await shop.makers([artisan, 'not-a-maker'], view)).toEqual([
+      { artisan, maker: { kind: 'not_shown' }, crafts: [input.craft], isSynthetic: true },
+    ]);
+    await database?.asSuperuser(
+      DATABASE,
+      `UPDATE app.artisan SET public_display_name = 'Synthetic Maker', public_village = 'Sample place',
+         public_story = 'A sample story.' WHERE display_id = $1`,
+      [artisan],
+    );
+    const [shown] = await shop.makers([artisan], view);
+    expect(shown?.maker).toEqual({
+      kind: 'shown',
+      displayName: 'Synthetic Maker',
+      village: 'Sample place',
+      story: 'A sample story.',
+    });
+    // The village as recorded at the visit is not public: only what the maker agreed to show.
+    expect(JSON.stringify(shown)).not.toContain('Synthetic village');
+    expect(await shop.makers([artisan], { includeSynthetic: false })).toEqual([]);
+    await desk.setStatus(caller, { artisan, status: 'paused', reasonCode: 'ARTISAN.SYNTHETIC' });
+    expect(await shop.makers([artisan], view)).toHaveLength(1);
+    await desk.setStatus(caller, { artisan, status: 'suspended', reasonCode: 'ARTISAN.SYNTHETIC' });
+    expect(await shop.makers([artisan], view)).toEqual([]);
   });
 
   it('publishes a profile only under the consent the vault and the mirror agree on', async () => {

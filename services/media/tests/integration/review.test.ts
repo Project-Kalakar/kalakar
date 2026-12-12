@@ -4,6 +4,7 @@ import { toDisplayId, type Id } from '@kalakar/ids';
 import { NotPermitted } from '@kalakar/permissions';
 import { mint } from '@kalakar/testing';
 import sharp from 'sharp';
+import { mediaPage } from '../../src/application/page.js';
 import type { Library } from '../../src/infrastructure/library.js';
 import { gradient, jpeg } from '../support/pictures.js';
 import { MEDIA, mediaStage } from '../support/stage.js';
@@ -307,5 +308,50 @@ describe('one asset', () => {
         code: 'MEDIA.UNKNOWN_ASSET',
       });
     }
+  }, 90_000);
+});
+
+describe('what the buyer site reads (1.52, decision 0040)', () => {
+  it('names an approved picture by its public copies only, serves those, and forgets it once withdrawn', async () => {
+    const { assetId, assetRef } = await waiting();
+    const shop = mediaPage(stage.mongo.db, stage.stored);
+    const subjectId = (await assetOf(assetId)).subject_id;
+    const query = { subjectIds: [subjectId], usages: ['piece_primary' as const] };
+    const view = { includeSynthetic: true };
+    // Waiting for review: not public yet.
+    expect(await shop.pictures(query, view)).toEqual([]);
+    await reviews().decideAsset(founder, { assetRef, decision: 'approve' });
+    const asset = await assetOf(assetId);
+    const [shown] = await shop.pictures(query, view);
+    expect(shown).toEqual({
+      asset: assetRef,
+      usage: 'piece_primary',
+      subjectId,
+      variants: (asset.variants ?? []).map(({ profile, format, width_px, height_px }) => ({
+        profile,
+        format,
+        width: width_px,
+        height: height_px,
+      })),
+      publishedAt: asset.published_at,
+      isSynthetic: true,
+    });
+    const [variant] = asset.variants ?? [];
+    if (variant === undefined) throw new Error('Expected a variant');
+    const served = await shop.picture(assetRef, variant.profile);
+    expect(served?.contentType).toBe(`image/${variant.format}`);
+    expect(
+      Buffer.from(served?.bytes ?? []).equals(
+        (await stage.stored.get(`pub/${assetId}/${variant.profile}.${variant.format}`)) ??
+          Buffer.alloc(1),
+      ),
+    ).toBe(true);
+    expect(await shop.picture(assetRef, 'no_such_profile')).toBeNull();
+    expect(await shop.picture(assetRef, '../master')).toBeNull();
+    expect(await shop.pictures({ ...query, usages: ['artisan_portrait'] }, view)).toEqual([]);
+    expect(await shop.pictures(query, { includeSynthetic: false })).toEqual([]);
+    await stage.withdrawals().withdrawAsset(founder, { assetRef, reasonCode: 'MEDIA.REPLACED' });
+    expect(await shop.pictures(query, view)).toEqual([]);
+    expect(await shop.picture(assetRef, variant.profile)).toBeNull();
   }, 90_000);
 });

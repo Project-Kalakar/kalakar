@@ -14,6 +14,11 @@
       "types": "./dist/admin.d.ts",
       "default": "./dist/admin.js"
     },
+    "./buyer": {
+      "kalakar-source": "./src/buyer.ts",
+      "types": "./dist/buyer.d.ts",
+      "default": "./dist/buyer.js"
+    },
     "./field": {
       "kalakar-source": "./src/field.ts",
       "types": "./dist/field.d.ts",

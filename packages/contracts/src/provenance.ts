@@ -181,6 +181,8 @@ export type PublicMaker =
 /** The scan-a-tag page (DM-07 §08): everything on it is either public or consented. */
 export interface ProvenancePage {
   readonly verificationRef: string;
+  /** The piece the tag is on (`piece_…`), for its title and photograph. */
+  readonly piece: string;
   readonly craft: string;
   readonly clusterId: string;
   readonly maker: PublicMaker;
@@ -201,6 +203,21 @@ export interface ProvenancePage {
 /** The public verification page's read: no caller, no account. Null for a reference never issued. */
 export interface ProvenancePageContract {
   readonly verify: (typed: string) => Promise<ProvenancePage | null>;
+  /** Whether what was typed reads as a reference at all: its check symbol holds (DM-07 §04). */
+  readonly wellFormed: (typed: string) => boolean;
+  /** The GI registrations of one craft (`craft_…`), word for word as typed from the Registry. */
+  readonly registrationsOfCraft: (craft: string) => Promise<readonly PublicGiRegistration[]>;
+}
+
+/** A registration as the craft page shows it (brief, page 2): the Registry's facts and status. */
+export interface PublicGiRegistration {
+  readonly giName: string;
+  readonly registrationNumber: string;
+  readonly protectedScope: string;
+  readonly registeredProprietor: string;
+  readonly territory: string;
+  readonly status: GiRegistrationStatus;
+  readonly validUntil: string;
 }
 
 export const PROVENANCE_PAGE = contract<ProvenancePageContract>('provenance.page');

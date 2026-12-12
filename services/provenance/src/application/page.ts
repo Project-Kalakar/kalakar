@@ -1,6 +1,11 @@
-import type { ProvenancePage, ProvenancePageContract, PublicMaker } from '@kalakar/contracts';
+import type {
+  ProvenancePage,
+  ProvenancePageContract,
+  PublicGiRegistration,
+  PublicMaker,
+} from '@kalakar/contracts';
 import type { Pool } from '@kalakar/db';
-import { toDisplayId, type Id } from '@kalakar/ids';
+import { fromDisplayId, isDisplayId, toDisplayId, type Id } from '@kalakar/ids';
 import { readReference } from '../domain/reference.js';
 
 interface PageRow {
@@ -68,6 +73,7 @@ export function provenancePage(pool: Pool): ProvenancePageContract {
       const last = (type: string) => links.rows.filter((row) => row.event_type === type).at(-1);
       return {
         verificationRef: chain.verification_ref,
+        piece: toDisplayId('piece', chain.piece_id as Id<'piece'>),
         craft: toDisplayId('craft', chain.craft_id as Id<'craft'>),
         clusterId: chain.cluster_id,
         maker: makerOf(chain),
@@ -82,6 +88,35 @@ export function provenancePage(pool: Pool): ProvenancePageContract {
         })),
         history: links.rows.map((row) => ({ type: row.event_type, occurredAt: row.occurred_at })),
       } satisfies ProvenancePage;
+    },
+
+    wellFormed: (typed) => readReference(typed) !== null,
+
+    async registrationsOfCraft(craft) {
+      if (!isDisplayId('craft', craft)) return [];
+      const { rows } = await pool.query<{
+        gi_name: string;
+        registration_number: string;
+        protected_scope: string;
+        registered_proprietor: string;
+        territory: string;
+        status: PublicGiRegistration['status'];
+        valid_until: string;
+      }>(
+        `SELECT gi_name, registration_number, protected_scope, registered_proprietor, territory,
+                status, to_char(valid_until, 'YYYY-MM-DD') AS valid_until
+           FROM app.gi_registration WHERE craft_id = $1 ORDER BY registered_on, registration_number`,
+        [fromDisplayId('craft', craft)],
+      );
+      return rows.map((row) => ({
+        giName: row.gi_name,
+        registrationNumber: row.registration_number,
+        protectedScope: row.protected_scope,
+        registeredProprietor: row.registered_proprietor,
+        territory: row.territory,
+        status: row.status,
+        validUntil: row.valid_until,
+      }));
     },
   };
 }

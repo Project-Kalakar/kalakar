@@ -8,6 +8,12 @@ import {
   adminOperations,
   adminProblem,
 } from '@kalakar/contracts/admin';
+import {
+  BUYER_PICTURE_PATH,
+  BUYER_PREFIX,
+  buyerMoved,
+  buyerOperations,
+} from '@kalakar/contracts/buyer';
 import { ALL_EVENTS, envelopeJsonSchema } from '@kalakar/events';
 
 const json = /** @param {Record<string, unknown>} schema */ (schema) => ({
@@ -74,6 +80,57 @@ function openApi() {
       ];
     }),
   );
+  // The buyer site's reads (1.52): GET, public, the query in the address.
+  const buyerPaths = Object.fromEntries(
+    Object.entries(buyerOperations).map(([id, operation]) => {
+      const query = /** @type {{ properties?: Record<string, unknown>, required?: string[] }} */ (
+        z.toJSONSchema(operation.query, { io: 'input' })
+      );
+      const parameters = Object.entries(query.properties ?? {}).map(([name, schema]) => ({
+        in: 'query',
+        name,
+        required: (query.required ?? []).includes(name),
+        schema,
+      }));
+      return [
+        BUYER_PREFIX + operation.path,
+        {
+          get: {
+            operationId: 'buyer_' + id,
+            security: [],
+            ...(parameters.length === 0 ? {} : { parameters }),
+            responses: {
+              200: {
+                description: 'Result, or where a page moved',
+                headers: { 'X-Correlation-ID': correlation },
+                content: json({
+                  oneOf: [z.toJSONSchema(operation.output), z.toJSONSchema(buyerMoved)],
+                }),
+              },
+              default: problem,
+            },
+          },
+        },
+      ];
+    }),
+  );
+  buyerPaths[BUYER_PREFIX + BUYER_PICTURE_PATH + '/{asset}/{profile}'] = {
+    get: {
+      operationId: 'buyer_picture',
+      security: [],
+      parameters: [
+        { in: 'path', name: 'asset', required: true, schema: { type: 'string' } },
+        { in: 'path', name: 'profile', required: true, schema: { type: 'string' } },
+      ],
+      responses: {
+        200: {
+          description: 'A public copy of an approved picture (decision 0040)',
+          content: { 'image/*': { schema: { type: 'string', format: 'binary' } } },
+        },
+        default: problem,
+      },
+    },
+  };
   const ready = {
     type: 'object',
     required: ['status', 'checks'],
@@ -111,6 +168,7 @@ function openApi() {
         },
       },
       ...adminPaths,
+      ...buyerPaths,
     },
     components: {
       securitySchemes: {

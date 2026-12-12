@@ -29,6 +29,12 @@ needed by.
 | R-0016 | 4 Dec 2026 | DM-01 1.2 | Discard tokens issued for a subject that was never kept | Before any real applicant | Open |
 | R-0017 | 4 Dec 2026 | DM-00 2.5, DM-05 1.2 | What the event archive keeps of a consented public field | Before any real artisan's profile | Open |
 | R-0018 | 11 Dec 2026 | DM-06 1.1, DM-07 1.1 | A ready report no device timed cannot be a `ReadinessReported` link | Before village stock is reported from the console for real | Open |
+| R-0019 | 13 Dec 2026 | DM-10 1.1 | A craft has no region, so the craft atlas and menu cannot group crafts as the design does | Before the buyer site shows the atlas as designed | Open |
+| R-0020 | 13 Dec 2026 | DM-05 1.1 | A maker's public projection has no quote | Before a maker's quote is shown | Open |
+| R-0021 | 13 Dec 2026 | DM-07 1.1, DM-15 1.1 | A work-in-progress photograph has no caption | Before work-in-progress captions are shown | Open |
+| R-0022 | 13 Dec 2026 | DM-10 1.1 | A category has no one-line description | Before category pages show their line | Open |
+| R-0023 | 13 Dec 2026 | DM-13 1.1 | A corporate gifting enquiry from the website has nowhere to be kept | Before the gifting form can be sent (1.57) | Open |
+| R-0024 | 13 Dec 2026 | DM-02 1.1 | A signed-in buyer's shortlist has nowhere to be kept | Before the shortlist is kept across devices | Open |
 
 ---
 
@@ -564,3 +570,101 @@ acknowledges the others without a link; nothing is invented (no device time is m
 report). The console sends no device time yet, so no readiness reaches a chain from it.
 
 **Needed by.** Before village stock is reported ready from the console for real. **Status:** open.
+
+---
+
+## R-0019 · DM-10: a craft has no region
+
+- **Raised:** 13 December 2026, task 1.53, from the founder's buyer-site design (decision 0069).
+- **Data model:** DM-10 Catalogue & Craft Taxonomy, v1.1.
+
+**What is missing.** The design groups crafts by region of India (North, West, Central, East, Deccan,
+South) in the header's Crafts menu, the home page's atlas and the craft atlas page, and says crafts are
+never shown by village or address. DM-10's `craft` holds a slug and words; nothing says a craft's region.
+
+**Asked for.** A region on `craft`, from a closed list the founder chooses (the design's six are a
+proposal), editable under `catalogue.craft.manage`, and published in `CraftUpdated`.
+
+**Meanwhile.** Crafts are listed by name without regions (decision 0070). No region is derived from
+clusters or GI territories: that would be a guess.
+
+**Status:** open.
+
+## R-0020 · DM-05: a maker's public projection has no quote
+
+- **Raised:** 13 December 2026, task 1.54.
+- **Data model:** DM-05 Artisan, v1.1 (§10, the consented public projection).
+
+**What is missing.** The design shows a short quote from each maker (home page, product page, artisan
+profile). DM-05's public projection has a display name, a village and a story, and nothing else.
+
+**Asked for.** `public_quote`, consented with the rest of the profile, nulled on withdrawal and erasure,
+carried in `PublicProfileChanged` (a new version) and left out of the event archive like the other three
+(decision 0034).
+
+**Meanwhile.** No quote is shown; the story is.
+
+**Status:** open.
+
+## R-0021 · DM-07, DM-15: a work-in-progress photograph has no caption
+
+- **Raised:** 13 December 2026, task 1.55.
+- **Data models:** DM-07 Provenance (`MakingRecorded`), DM-15 Media (`asset`), v1.1.
+
+**What is missing.** The design captions each work-in-progress photograph on the product page's timeline
+("Channels cut", "First wire"). Neither the provenance link nor the asset holds words about the picture.
+
+**Asked for.** A short caption on the work-in-progress asset (DM-15), written when it is reviewed, or on the
+`MakingRecorded` link (DM-07): the data-model session decides which owns it.
+
+**Meanwhile.** The photographs are shown without captions, labelled "Work in progress" (decision 0047).
+
+**Status:** open.
+
+## R-0022 · DM-10: a category has no one-line description
+
+- **Raised:** 13 December 2026, task 1.53.
+- **Data model:** DM-10 Catalogue & Craft Taxonomy, v1.1 (§10, `localised_text` fields).
+
+**What is missing.** The design gives each category a line ("Turned, carved and coloured with lac."). A
+category's words are `name`, `seo_title` and `seo_description`.
+
+**Asked for.** A `description` field for `category` in DM-10's word fields.
+
+**Meanwhile.** A category page shows its name and its pieces.
+
+**Status:** open.
+
+## R-0023 · DM-13: a corporate gifting enquiry has nowhere to be kept
+
+- **Raised:** 13 December 2026, task 1.57.
+- **Data model:** DM-13 Corporate, v1.1.
+
+**What is missing.** The brief's enquiry form asks for a company name, contact name, work email, phone
+(optional), occasion, approximate number of gifts, date needed and a message, with a consent notice. DM-13's
+`corporate_account` is a company with a staff owner, and `corporate_contact` holds vault tokens for a
+person; nothing holds an enquiry from the website before anyone owns it, and nothing records the consent it
+is sent under.
+
+**Asked for.** Where a website enquiry is kept (an `enquiry` table in DM-13, or a lead with no owner yet),
+its fields, the vault tokens for the person's name, email and phone, the consent purpose and notice version
+(DM-01), and its retention.
+
+**Meanwhile.** The gifting page and its form are built and check what is typed; the form cannot be sent.
+
+**Status:** open.
+
+## R-0024 · DM-02: a signed-in buyer's shortlist has nowhere to be kept
+
+- **Raised:** 13 December 2026, task 1.52.
+- **Data model:** DM-02 Identity, v1.2 (or a new home: the data-model session decides).
+
+**What is missing.** The design's shortlist drawer says the list is kept on the device and, signed in,
+everywhere. No data model holds a buyer's saved pieces.
+
+**Asked for.** A per-buyer list of listings, its retention, and whether an erasure clears it.
+
+**Meanwhile.** The shortlist is kept in the browser only, and its note says so.
+
+**Status:** open.
+

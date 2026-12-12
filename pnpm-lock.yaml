@@ -288,6 +288,9 @@ importers:
       '@kalakar/svc-bff-admin':
         specifier: workspace:*
         version: link:../../services/bff-admin
+      '@kalakar/svc-bff-buyer':
+        specifier: workspace:*
+        version: link:../../services/bff-buyer
       '@kalakar/svc-catalogue':
         specifier: workspace:*
         version: link:../../services/catalogue
@@ -628,6 +631,15 @@ importers:
       '@kalakar/testing':
         specifier: workspace:*
         version: link:../../packages/testing
+
+  services/bff-buyer:
+    dependencies:
+      '@kalakar/contracts':
+        specifier: workspace:*
+        version: link:../../packages/contracts
+      '@kalakar/ids':
+        specifier: workspace:*
+        version: link:../../packages/ids
 
   services/catalogue:
     dependencies:

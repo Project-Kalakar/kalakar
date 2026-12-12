@@ -5,12 +5,14 @@ import {
   MEDIA_DESK,
   ContractRegistry,
   PIECE_DESK,
+  PIECE_PAGE,
   STAFF,
   type ArtisanContract,
   type MediaContract,
   type ArtisanView,
   type NewPiece,
   type PieceContract,
+  type PiecePageContract,
   type RunningModule,
   type StaffContract,
   verifyPath,
@@ -88,6 +90,7 @@ function picture(of: string, usage = 'condition_note', state = 'approved'): stri
 let database: TestPostgres | undefined;
 let running: RunningModule | undefined;
 let desk: PieceContract;
+let shop: PiecePageContract;
 
 beforeAll(async () => {
   database = await startPostgres(['DM-06']);
@@ -184,6 +187,7 @@ beforeAll(async () => {
     },
   });
   desk = contracts.resolve(PIECE_DESK);
+  shop = contracts.resolve(PIECE_PAGE);
 }, 120_000);
 
 afterAll(async () => {
@@ -1198,5 +1202,61 @@ describe('the price, and the page Catalogue publishes (1.46, 1.51; decisions 005
       type: 'PieceStateChanged',
       payload: { from_state: 'listed', to_state: 'documented' },
     });
+  });
+});
+
+describe('what the buyer site reads of a piece (1.52, 1.55)', () => {
+  it('shows a listed piece and a sold one, as a word and never a count, and nothing else', async () => {
+    const listed = await desk.createPiece(founder, newPiece());
+    await listedByHand(listed.piece);
+    const draft = await desk.createPiece(founder, newPiece());
+    const sold = await desk.createPiece(founder, newPiece({ dimensionsMm: null, weightG: null }));
+    await listedByHand(sold.piece);
+    // DM-06 mirrors reserved and sold from Availability: each move carries its event (stage 3).
+    for (const state of ['reserved', 'sold']) {
+      await sql(
+        `UPDATE app.piece SET state = $2, reservation_ref = coalesce(reservation_ref, $3),
+           availability_event_id = $4, availability_event_seq = availability_event_seq + 1
+         WHERE display_id = $1`,
+        [sold.piece, state, newUuidV7(), newUuidV7()],
+      );
+    }
+    const view = { includeSynthetic: true };
+    const found = await shop.pieces([listed.piece, draft.piece, sold.piece, 'not-a-piece'], view);
+    const byRef = new Map(found.map((piece) => [piece.piece, piece]));
+    expect(byRef.has(draft.piece)).toBe(false);
+    const [row] = await sql(
+      `SELECT verification_ref, primary_asset_approved_id FROM app.piece WHERE display_id = $1`,
+      [listed.piece],
+    );
+    expect(byRef.get(listed.piece)).toEqual({
+      piece: listed.piece,
+      availability: 'available',
+      soldAt: null,
+      heldAt: 'maker',
+      shopPriceMinor: '100000',
+      verificationRef: row?.['verification_ref'],
+      primaryAsset: toDisplayId('asset', row?.['primary_asset_approved_id'] as Id<'asset'>),
+      dimensionsMm: { length: 300, width: 200, height: 150 },
+      weightG: 1200,
+      isSynthetic: true,
+    });
+    expect(byRef.get(sold.piece)).toMatchObject({
+      availability: 'sold',
+      soldAt: expect.any(Date),
+      dimensionsMm: null,
+      weightG: null,
+    });
+    // At the hub, a piece is promised sooner (README §9).
+    for (const location of ['in_transit_inbound', 'at_hub']) {
+      await sql(`UPDATE app.piece SET location = $2 WHERE display_id = $1`, [
+        listed.piece,
+        location,
+      ]);
+    }
+    expect((await shop.pieces([listed.piece], view))[0]?.heldAt).toBe('hub');
+    // A test account's piece is never shown to buyers in production.
+    expect(await shop.pieces([listed.piece], { includeSynthetic: false })).toEqual([]);
+    expect(await shop.pieces([], view)).toEqual([]);
   });
 });
