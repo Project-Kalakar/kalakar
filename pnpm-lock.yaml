@@ -328,6 +328,9 @@ importers:
       '@kalakar/svc-identity':
         specifier: workspace:*
         version: link:../../services/identity
+      '@kalakar/svc-logistics':
+        specifier: workspace:*
+        version: link:../../services/logistics
       '@kalakar/svc-media':
         specifier: workspace:*
         version: link:../../services/media
@@ -769,6 +772,34 @@ importers:
       jose:
         specifier: 6.2.19
         version: 6.2.19
+    devDependencies:
+      '@kalakar/testing':
+        specifier: workspace:*
+        version: link:../../packages/testing
+
+  services/logistics:
+    dependencies:
+      '@kalakar/audit':
+        specifier: workspace:*
+        version: link:../../packages/audit
+      '@kalakar/contracts':
+        specifier: workspace:*
+        version: link:../../packages/contracts
+      '@kalakar/db':
+        specifier: workspace:*
+        version: link:../../packages/db
+      '@kalakar/events':
+        specifier: workspace:*
+        version: link:../../packages/events
+      '@kalakar/ids':
+        specifier: workspace:*
+        version: link:../../packages/ids
+      '@kalakar/outbox':
+        specifier: workspace:*
+        version: link:../../packages/outbox
+      '@kalakar/permissions':
+        specifier: workspace:*
+        version: link:../../packages/permissions
     devDependencies:
       '@kalakar/testing':
         specifier: workspace:*

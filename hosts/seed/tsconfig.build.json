@@ -42,6 +42,9 @@
       "path": "../../services/identity/tsconfig.build.json"
     },
     {
+      "path": "../../services/logistics/tsconfig.build.json"
+    },
+    {
       "path": "../../services/media/tsconfig.build.json"
     },
     {

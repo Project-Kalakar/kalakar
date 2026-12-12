@@ -197,3 +197,16 @@ export {
   type SearchContract,
   type SearchHit,
 } from './search.js';
+export {
+  CLOSURE_REASON_CODES,
+  CLUSTER_RHYTHM,
+  LOGISTICS_DESK,
+  SYNTHETIC_CLOSURE_CODES,
+  type ClosureView,
+  type ClosureWindow,
+  type ClusterCalendar,
+  type ClusterRhythmContract,
+  type CourierView,
+  type DepartureView,
+  type LogisticsContract,
+} from './logistics.js';

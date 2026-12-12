@@ -35,6 +35,8 @@ needed by.
 | R-0022 | 13 Dec 2026 | DM-10 1.1 | A category has no one-line description | Before category pages show their line | Open |
 | R-0023 | 13 Dec 2026 | DM-13 1.1 | A corporate gifting enquiry from the website has nowhere to be kept | Before the gifting form can be sent (1.57) | Open |
 | R-0024 | 13 Dec 2026 | DM-02 1.1 | A signed-in buyer's shortlist has nowhere to be kept | Before the shortlist is kept across devices | Open |
+| R-0025 | 13 Dec 2026 | DM-08 1.2 | No row says it is a test account's, so a test batch cannot be told from a real one | Before production has real batches | Open |
+| R-0026 | 13 Dec 2026 | DM-08 1.2, DM-18 1.2 | `ClusterCalendarChanged` must be keyed by a batch, and a closure has none | Before SVC-15 tells makers of a closure | Open |
 
 ---
 
@@ -668,3 +670,40 @@ everywhere. No data model holds a buyer's saved pieces.
 
 **Status:** open.
 
+## R-0025 · DM-08: a test account's rows look like real ones
+
+- **Raised:** 13 December 2026, task 2.01.
+- **Data model:** DM-08 Batch & Logistics, v1.2.
+
+**What is missing.** DM-05, DM-06, DM-07 and DM-10 mark a test account's rows (`is_synthetic`), and every
+service shows a test account only its own. DM-08 has no such column on any table (its schema and document
+never use the word), so a batch, a manifest line or a consignment made by a test account in production would
+stand among the real ones, and reach the ledger and the trial balance as one of them.
+
+**Asked for.** `is_synthetic boolean NOT NULL DEFAULT false` on `batch` and `consignment` at least, set once.
+A closure belongs to a cluster, which is shared reference: either the same column there, or a rule that a
+test account never edits the calendar.
+
+**Meanwhile.** In production a test account may read Logistics and change nothing (decision 0072). In
+development every account is a test account, so nothing is mixed.
+
+**Status:** open.
+
+## R-0026 · DM-08, DM-18: `ClusterCalendarChanged` is keyed by a batch that does not exist
+
+- **Raised:** 13 December 2026, task 2.01.
+- **Data models:** DM-08 v1.2 (`outbox_event_keyed`, §03, §12), DM-18 v1.2 (§13, the key column).
+
+**What is wrong.** DM-08 §03 says every insert, update and delete of a closure publishes
+`ClusterCalendarChanged`. Its outbox accepts that event only under a batch's display ID
+(`^batch_…`), and DM-18 lists the key as `batch_`. A closure belongs to a cluster; it usually concerns several
+departures and no batch at all. Publishing it would need an invented batch ID, which every later reader would
+take for a real one. A cluster has no display ID of its own (DM-05 keys it by a UUID and a code).
+
+**Asked for.** A key that names the cluster: either a display prefix for clusters, or the cluster's UUID
+allowed for this one event, in DM-08's check and DM-18's table.
+
+**Meanwhile.** The event is not defined and not published. Its one consumer is Notification (SVC-15, not
+built); the delivery promise does not need it, because ENG-04 reads the departures themselves (DM-08 §12).
+
+**Status:** open.

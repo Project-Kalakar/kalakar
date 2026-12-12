@@ -2,6 +2,7 @@ import {
   ACCESS,
   ARTISAN_DESK,
   ARTISAN_PAGE,
+  CLUSTER_RHYTHM,
   PRIVACY_DESK,
   STAFF,
   VAULT,
@@ -61,6 +62,14 @@ export const ARTISAN: KalakarModule = {
     }
     const onboarding = fieldOnboarding(deps);
     provide(ARTISAN_PAGE, artisanPage(pool));
+    provide(CLUSTER_RHYTHM, {
+      clusters: async () =>
+        (await listClusters(pool)).map(({ id, batchWeekday, status }) => ({
+          id,
+          batchWeekday,
+          active: status === 'active',
+        })),
+    });
     provide(ARTISAN_DESK, {
       ...onboarding,
       ...fieldIntake({ ...deps, fieldKey }, onboarding.captureFieldApplicant),

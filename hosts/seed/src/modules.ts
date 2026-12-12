@@ -5,6 +5,7 @@ import { BFF_BUYER } from '@kalakar/svc-bff-buyer';
 import { CATALOGUE } from '@kalakar/svc-catalogue';
 import { AUDIT } from '@kalakar/svc-audit';
 import { IDENTITY } from '@kalakar/svc-identity';
+import { LOGISTICS } from '@kalakar/svc-logistics';
 import { MEDIA } from '@kalakar/svc-media';
 import { PIECE } from '@kalakar/svc-piece';
 import { PRIVACY_VAULT } from '@kalakar/svc-privacy-vault';
@@ -25,6 +26,7 @@ export const MODULES: readonly KalakarModule[] = [
   PROVENANCE,
   CATALOGUE,
   SEARCH_MODULE,
+  LOGISTICS,
   BFF_ADMIN,
   BFF_BUYER,
 ];
