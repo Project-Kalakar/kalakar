@@ -1,6 +1,7 @@
 import {
   ACCESS,
   CATALOGUE_DESK,
+  CATALOGUE_FEED,
   CATALOGUE_PAGE,
   PIECE_DESK,
   environment,
@@ -11,6 +12,7 @@ import { createMongo } from '@kalakar/mongo';
 import { mongoSource } from '@kalakar/outbox';
 import { collections } from './application/collections.js';
 import { listings } from './application/listings.js';
+import { catalogueFeed } from './application/feed.js';
 import { cataloguePage } from './application/page.js';
 import { taxonomy } from './application/taxonomy.js';
 import { CatalogueError } from './domain/errors.js';
@@ -58,6 +60,11 @@ export const CATALOGUE: KalakarModule = {
         Object.fromEntries(OFF.map((name) => [name, unavailable])) as unknown as CatalogueContract,
       );
       provide(CATALOGUE_PAGE, { resolveSlug: () => Promise.resolve(null) });
+      provide(CATALOGUE_FEED, {
+        publishedListing: () => Promise.resolve(null),
+        publishedListings: () => Promise.resolve([]),
+        publishedListingIdsOfCraft: () => Promise.resolve([]),
+      });
       return { health: [{ name: 'catalogue', off: true, check: () => Promise.resolve() }] };
     }
     const mongo = createMongo({ uri, database: 'kalakar_catalogue' });
@@ -82,6 +89,7 @@ export const CATALOGUE: KalakarModule = {
       ...collections(deps),
     });
     provide(CATALOGUE_PAGE, cataloguePage(mongo.db));
+    provide(CATALOGUE_FEED, catalogueFeed(mongo.db));
     return {
       outboxes: [mongoSource('catalogue', mongo.db)],
       consumers: [listingLifecycle(deps), makerConsent(deps)],

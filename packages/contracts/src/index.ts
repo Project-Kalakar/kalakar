@@ -171,3 +171,11 @@ export {
   type TextKind,
   type TextView,
 } from './catalogue.js';
+export {
+  CATALOGUE_FEED,
+  SEARCH,
+  type CatalogueFeedContract,
+  type FeedListing,
+  type SearchContract,
+  type SearchHit,
+} from './search.js';

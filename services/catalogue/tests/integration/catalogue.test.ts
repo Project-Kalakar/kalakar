@@ -2,10 +2,12 @@ import { afterAll, beforeAll, describe, expect, it } from '@jest/globals';
 import {
   ACCESS,
   CATALOGUE_DESK,
+  CATALOGUE_FEED,
   CATALOGUE_PAGE,
   ContractRegistry,
   PIECE_DESK,
   type CatalogueContract,
+  type CatalogueFeedContract,
   type CataloguePageContract,
   type PieceContract,
   type PieceView,
@@ -18,7 +20,7 @@ import {
   rfc3339,
   type EnvelopeDraft,
 } from '@kalakar/events';
-import { newId, newUuidV7, toDisplayId } from '@kalakar/ids';
+import { newId, newUuidV7, parseDisplayId, toDisplayId } from '@kalakar/ids';
 import { createMongo, readClauseNames, type ServiceMongo } from '@kalakar/mongo';
 import type { Consumer } from '@kalakar/outbox';
 import {
@@ -51,6 +53,7 @@ let root: ServiceMongo | undefined;
 let running: RunningModule | undefined;
 let desk: CatalogueContract;
 let page: CataloguePageContract;
+let feed: CatalogueFeedContract;
 const pieces = new Map<string, PieceView>();
 
 beforeAll(async () => {
@@ -99,6 +102,7 @@ beforeAll(async () => {
   });
   desk = contracts.resolve(CATALOGUE_DESK);
   page = contracts.resolve(CATALOGUE_PAGE);
+  feed = contracts.resolve(CATALOGUE_FEED);
 }, 300_000);
 
 afterAll(async () => {
@@ -347,6 +351,8 @@ describe('crafts, categories and their words (1.45, 1.48)', () => {
     ]);
     for (const fields of [
       { title: 'A listing field on a craft' },
+      // Another kind's field beside a proper name is refused here, not left to the database.
+      { name: 'Sample craft (placeholder)', title: 'A listing field on a craft' },
       { summary: 'No name' },
       { name: ' ' },
     ]) {
@@ -420,6 +426,12 @@ describe('listings (1.46, DM-10 §09)', () => {
     expect(await desk.publishListing(editor, { listing: listing.listing, slug })).toEqual(
       published,
     );
+    // Only an editor's own codes: never one no one wrote, nor one only a consumer may write.
+    for (const reasonCode of ['LISTING.NEVER_WRITTEN', 'LISTING.PIECE_RETIRED']) {
+      await expect(
+        desk.unpublishListing(editor, { listing: listing.listing, reasonCode }),
+      ).rejects.toMatchObject({ code: 'CATALOGUE.CODE_UNKNOWN' });
+    }
     const unpublished = await desk.unpublishListing(editor, {
       listing: listing.listing,
       reasonCode: 'LISTING.SYNTHETIC_REASON',
@@ -537,6 +549,12 @@ describe('collections (1.47, DM-10 §11)', () => {
         listings: [toDisplayId('listing', newId('listing'))],
       }),
     ).rejects.toMatchObject({ code: 'CATALOGUE.UNKNOWN_LISTING' });
+    // A real account's collection never holds a test account's listing.
+    const realRef = toDisplayId('coll', newId('coll'));
+    await desk.createCollection(real, { collection: realRef });
+    await expect(
+      desk.setCollectionListings(real, { collection: realRef, listings: [a] }),
+    ).rejects.toMatchObject({ code: 'CATALOGUE.UNKNOWN_LISTING' });
     const slug = slugOf();
     expect(await desk.publishCollection(editor, { collection: ref, slug })).toMatchObject({
       status: 'published',
@@ -617,6 +635,31 @@ describe('what Catalogue hears (1.51, DM-10 §13)', () => {
       actor: 'system:catalogue.listing_lifecycle',
       payload: { permission_used: 'catalogue.record' },
     });
+    // A piece rejected at the hub, or written off, takes its page down too, each with its own code.
+    for (const [toState, code] of [
+      ['rejected', 'LISTING.PIECE_REJECTED'],
+      ['written_off', 'LISTING.PIECE_WRITTEN_OFF'],
+    ] as const) {
+      const other = await draftListing(craft.craft, category.category);
+      await titled(other.listing.listing);
+      await desk.publishListing(editor, { listing: other.listing.listing, slug: slugOf() });
+      const changed = delivered(
+        PieceStateChanged.create({
+          aggregateId: other.piece.piece,
+          context,
+          payload: {
+            piece_ref: other.piece.piece,
+            from_state: 'listed',
+            to_state: toState,
+            reason_code: 'PIECE.SYNTHETIC_REASON',
+          },
+        }),
+      );
+      expect(await lifecycle.handle(changed)).toBe('handled');
+      expect(
+        (await desk.listListings(editor)).find(({ listing: ref }) => ref === other.listing.listing),
+      ).toMatchObject({ status: 'unpublished', unpublishReasonCode: code });
+    }
   });
 
   it('flags every listing of a maker no longer shown for review, and says so of a published one', async () => {
@@ -668,6 +711,114 @@ describe('what Catalogue hears (1.51, DM-10 §13)', () => {
       type: 'ListingUpdated',
       payload: { review_reason_code: 'LISTING.MAKER_CONSENT_WITHDRAWN' },
     });
+  });
+});
+
+describe('what Search reads (1.50, DM-15 §12)', () => {
+  it('gives a published listing with its published words and every name of its craft', async () => {
+    const craft = await sampleCraft();
+    await desk.saveText(editor, {
+      kind: 'craft',
+      subject: craft.craft,
+      locale: 'hi-IN',
+      fields: { name: 'नमूना शिल्प (प्लेसहोल्डर)' },
+    });
+    await desk.publishText(editor, { kind: 'craft', subject: craft.craft, locale: 'hi-IN' });
+    const category = await sampleCategory();
+    const { piece, listing } = await draftListing(craft.craft, category.category);
+    const listingId = parseDisplayId(listing.listing).id;
+    await titled(listing.listing);
+    // A draft listing is not there for Search.
+    expect(await feed.publishedListing(listingId)).toBeNull();
+    const slug = slugOf();
+    await desk.publishListing(editor, { listing: listing.listing, slug });
+    // A description saved but not published is not there either.
+    await desk.saveText(editor, {
+      kind: 'listing',
+      subject: listing.listing,
+      locale: 'en-IN',
+      fields: {
+        title: 'Sample piece (placeholder title)',
+        description_md: 'Sample description (placeholder)',
+      },
+    });
+    const read = await feed.publishedListing(listingId);
+    expect(read).toEqual({
+      listingId,
+      kind: 'unique',
+      pieceId: parseDisplayId(piece.piece).id,
+      craftId: parseDisplayId(craft.craft).id,
+      categoryId: category.category,
+      artisanId: parseDisplayId(piece.artisan).id,
+      slug,
+      text: {
+        en_IN: { title: 'Sample piece (placeholder title)', description: null },
+        hi_IN: null,
+      },
+      craftNames: expect.any(Array),
+      publishedAt: expect.any(Date),
+      version: 3,
+      isSynthetic: true,
+    });
+    expect([...(read?.craftNames ?? [])].sort()).toEqual(
+      ['Sample craft (placeholder)', 'नमूना शिल्प (प्लेसहोल्डर)'].sort(),
+    );
+    await desk.publishText(editor, { kind: 'listing', subject: listing.listing, locale: 'en-IN' });
+    await desk.saveText(editor, {
+      kind: 'listing',
+      subject: listing.listing,
+      locale: 'hi-IN',
+      fields: { title: 'नमूना वस्तु (प्लेसहोल्डर)' },
+    });
+    await desk.publishText(editor, { kind: 'listing', subject: listing.listing, locale: 'hi-IN' });
+    expect(await feed.publishedListing(listingId)).toMatchObject({
+      text: {
+        en_IN: {
+          title: 'Sample piece (placeholder title)',
+          description: 'Sample description (placeholder)',
+        },
+        hi_IN: { title: 'नमूना वस्तु (प्लेसहोल्डर)', description: null },
+      },
+      version: 5,
+    });
+    expect(await feed.publishedListingIdsOfCraft(parseDisplayId(craft.craft).id)).toEqual([
+      listingId,
+    ]);
+    await desk.unpublishListing(editor, {
+      listing: listing.listing,
+      reasonCode: 'LISTING.SYNTHETIC_REASON',
+    });
+    expect(await feed.publishedListing(listingId)).toBeNull();
+    expect(await feed.publishedListingIdsOfCraft(parseDisplayId(craft.craft).id)).toEqual([]);
+    expect(await feed.publishedListing(newUuidV7())).toBeNull();
+  });
+
+  it('gives every published listing a page at a time, in the order of their IDs', async () => {
+    const craft = await sampleCraft();
+    const category = await sampleCategory();
+    const made: string[] = [];
+    for (let n = 0; n < 3; n += 1) {
+      const { listing } = await draftListing(craft.craft, category.category);
+      await titled(listing.listing);
+      await desk.publishListing(editor, { listing: listing.listing, slug: slugOf() });
+      made.push(parseDisplayId(listing.listing).id);
+    }
+    const { listing: draft } = await draftListing(craft.craft, category.category);
+    const all = (await feed.publishedListings(null, 1000)).map(({ listingId }) => listingId);
+    expect(all).toEqual([...all].sort());
+    expect(all).toEqual(expect.arrayContaining(made));
+    expect(all).not.toContain(parseDisplayId(draft.listing).id);
+    const sorted = [...made].sort();
+    const [first, second] = sorted;
+    if (first === undefined || second === undefined) throw new Error('Expected listings');
+    const after = all[all.indexOf(first) + 1];
+    expect((await feed.publishedListings(first, 1)).map(({ listingId }) => listingId)).toEqual([
+      after,
+    ]);
+    expect(await feed.publishedListings(null, 2)).toHaveLength(2);
+    expect(await feed.publishedListingIdsOfCraft(parseDisplayId(craft.craft).id)).toEqual(
+      expect.arrayContaining(made),
+    );
   });
 });
 
