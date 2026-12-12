@@ -43,7 +43,24 @@
     village or address, and the atlas lists crafts, not regions); no maker quote; no caption on a
     work-in-progress photograph; a category has no line; the shortlist stays on the device (its note says
     only "Saved on this device."); the gifting enquiry form is shown but cannot be sent.
-11. **The design's own files** stay in `docs/design/`, untouched. The tokens file is copied into the app byte
+11. **Where the design's words or sections had to change**, so that nothing on a page is untrue today (each
+    returns as designed when its data or stage arrives):
+    - home: the craft atlas band ("Browse by region") is left out until R-0019; "Found a home" shows only once
+      something has sold; the gallery walk says how many pieces it holds ("Eight pieces" when there are eight);
+      the craft story's title is "How to tell a genuine piece" (the design's is a sample's own words);
+    - the Crafts menu's note says "Crafts are never shown by village or address."; the atlas page says how many
+      traditions there are, without regions; a craft page has no region in its breadcrumb or eyebrow;
+    - the shortlist drawer's note is "Saved on this device." (no signed-in copy until R-0024);
+    - the error page mentions only the shortlist (no bag or hold in stage 1), and its reference is the error's
+      own digest, not an invented one;
+    - Sign in keeps only "You only need to sign in to place an order." and shows no sample maker's quote; the
+      Google button cannot be pressed until 1.12;
+    - the gifting form, once complete, says "Online enquiries are not open yet, so nothing has been sent."
+      (R-0023); its "Budget per gift: ₹5,000 to ₹25,000" and the four promises are the designer's proposal
+      (README §12) and need the founder's word;
+    - a GI card on a test account's craft adds "This sample registration is invented, for testing.";
+    - the footer has no Bag or Your orders, and no prototype note.
+12. **The design's own files** stay in `docs/design/`, untouched. The tokens file is copied into the app byte
     for byte (and kept out of formatting); the favicon has no text, so it is used as it is; the logo and
     seal are inlined so the page's fonts set their text (README §3). Fonts come through `next/font`, so the
     site serves them itself.

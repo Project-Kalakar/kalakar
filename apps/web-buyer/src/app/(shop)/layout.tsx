@@ -1,0 +1,19 @@
+import type { ReactNode } from 'react';
+import { SiteFooter } from '../../components/site-footer';
+import { SiteHeader } from '../../components/site-header';
+import { read } from '../../lib/api';
+
+// Every page reads the BFF as it is asked for: nothing is built ahead of time.
+export const dynamic = 'force-dynamic';
+
+/** Every browsing page: the header, the page, the footer (brief, "Shared on every page"). */
+export default async function ShopLayout({ children }: { children: ReactNode }) {
+  const nav = await read('nav', {});
+  return (
+    <>
+      <SiteHeader nav={nav} />
+      <main>{children}</main>
+      <SiteFooter nav={nav} />
+    </>
+  );
+}

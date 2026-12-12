@@ -18,3 +18,6 @@ build/
 out/
 .next/
 coverage/
+
+# The founder's design tokens, kept byte for byte as the design delivered them (README §4).
+apps/web-buyer/src/app/kalakar-tokens.css

@@ -26,6 +26,8 @@ export default defineConfig([
     '**/build/**',
     '**/out/**',
     '**/.next/**',
+    // Written by Next.js on every build (apps/web-buyer/.gitignore).
+    '**/next-env.d.ts',
     '**/coverage/**',
   ]),
   eslint.configs.recommended,

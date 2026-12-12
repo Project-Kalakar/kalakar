@@ -780,6 +780,64 @@ test('synthetic staff enrol, step up, invite and approve a privileged staff role
       expect(
         await finder.searchListings('placeholder title', { limit: 10, includeSynthetic: false }),
       ).toEqual([]);
+
+      // The buyer site (1.52–1.56): the listed piece as a buyer finds it, with no account.
+      // Reduced motion: nothing waits to be scrolled into view (README §4).
+      const shop = await browser.newPage({ reducedMotion: 'reduce' });
+      const shot = async (name: string) => {
+        const folder = process.env['KALAKAR_SHOTS'];
+        if (folder === undefined) return;
+        // Lazy pictures load as they come into view: pass over the page first.
+        await shop.evaluate(async () => {
+          for (let y = 0; y < document.body.scrollHeight; y += 500) {
+            window.scrollTo(0, y);
+            await new Promise((done) => setTimeout(done, 60));
+          }
+          window.scrollTo(0, 0);
+        });
+        await shop.waitForLoadState('networkidle');
+        await shop.screenshot({ path: `${folder}/${name}.png`, fullPage: true });
+      };
+      const shopUrl = 'http://127.0.0.1:4320';
+      await shop.goto(`${shopUrl}/`);
+      await expect(
+        shop.getByRole('heading', { level: 1, name: /Every piece has a/ }),
+      ).toBeVisible();
+      await expect(shop.getByText('Sample piece (placeholder title)').first()).toBeVisible();
+      await shot('01-home');
+      await shop.goto(`${shopUrl}/pieces/sample-piece-journey`);
+      await expect(
+        shop.getByRole('heading', { level: 1, name: 'Sample piece (placeholder title)' }),
+      ).toBeVisible();
+      await expect(shop.getByText('₹2,500').first()).toBeVisible();
+      await expect(shop.getByText('Verified piece')).toBeVisible();
+      await expect(shop.getByText('Follow the thread')).toBeVisible();
+      await shot('02-product');
+      await shop.getByRole('link', { name: /Check the tag/ }).click();
+      await expect(shop.getByText('Certificate of provenance')).toBeVisible();
+      await expect(
+        shop.getByRole('heading', { level: 1, name: 'Sample piece (placeholder title)' }),
+      ).toBeVisible();
+      await shot('08-verify-result');
+      await shop.goto(`${shopUrl}/verify/CQ31REXGRJ1A`);
+      await expect(shop.getByText('That code doesn’t check out.')).toBeVisible();
+      await shop.goto(`${shopUrl}/crafts/sample-craft-journey`);
+      await expect(
+        shop.getByRole('heading', { level: 1, name: 'Sample craft (placeholder)' }),
+      ).toBeVisible();
+      await expect(shop.getByText('The registration, word for word').first()).toBeVisible();
+      await shot('09-craft');
+      await shop.goto(`${shopUrl}/search?q=placeholder`);
+      await expect(shop.getByText('Sample piece (placeholder title)').first()).toBeVisible();
+      await shot('03-search');
+      await shop.goto(`${shopUrl}/categories/sample-category-journey`);
+      await expect(
+        shop.getByRole('heading', { level: 1, name: 'Sample category (placeholder)' }),
+      ).toBeVisible();
+      await shot('04-category');
+      await shop.goto(`${shopUrl}/no-such-page`);
+      await expect(shop.getByText('This thread')).toBeVisible();
+      await shop.close();
       await page.getByRole('button', { name: 'Artisans', exact: true }).click();
       await page.getByRole('button', { name: `Open ${artisan}` }).click();
 

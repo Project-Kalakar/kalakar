@@ -1,0 +1,147 @@
+/* The buyer site's global layer (README §4): Tailwind, then the founder's tokens unchanged, then the
+   fonts wired to the tokens, the interaction states the design writes as style-hover/-active, and
+   the two switch points (header at 960 px, the product's buy bar at 760 px). Everything else is
+   inline in the components, value for value. */
+/* Tailwind without its preflight: the tokens file carries the design's own resets. */
+@layer theme, base, components, utilities;
+@import 'tailwindcss/theme.css' layer(theme);
+@import 'tailwindcss/utilities.css' layer(utilities);
+@import './kalakar-tokens.css';
+
+@theme inline {
+  --color-bg: var(--bg);
+  --color-surface: var(--surface);
+  --color-sunken: var(--sunken);
+  --color-line: var(--line);
+  --color-text: var(--text);
+  --color-brand: var(--brand);
+  --color-action: var(--action);
+  --color-trust: var(--trust);
+}
+
+/* next/font gives each family its own name; the tokens' families point at them. */
+:root {
+  --serif: var(--next-bodoni), Georgia, 'Times New Roman', serif;
+  --sans: var(--next-jost), system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --mono: var(--next-dm-mono), ui-monospace, Menlo, monospace;
+  --font-logo: var(--next-dm-serif);
+}
+
+/* Header (README §6): the desktop header from 960 px, the mobile one below. */
+.hdr-desktop,
+.hdr-desktop-only {
+  display: none;
+}
+.hdr-mobile {
+  display: block;
+}
+.hdr-mobile-only {
+  display: flex;
+}
+@media (min-width: 960px) {
+  .hdr-desktop,
+  .hdr-desktop-only {
+    display: block;
+  }
+  .hdr-mobile,
+  .hdr-mobile-only {
+    display: none;
+  }
+}
+
+/* Interaction states (the design's style-hover / style-active). */
+.hover-brand:hover {
+  color: var(--brand) !important;
+}
+.night-link:hover {
+  color: var(--peacock-300) !important;
+}
+.pc-zoom:hover {
+  transform: scale(1.045) !important;
+}
+.pc-press:active {
+  transform: scale(0.9) !important;
+}
+.ink-button:hover {
+  background: var(--brand) !important;
+}
+.action-button:hover {
+  background: var(--action-hover) !important;
+}
+.trust-button:hover {
+  background: var(--trust-hover) !important;
+}
+.trust-link:hover {
+  color: var(--trust-hover) !important;
+}
+.underline-hover:hover {
+  text-decoration: underline;
+}
+.hero-zoom:hover {
+  transform: scale(1.03) !important;
+}
+.field-focus:focus {
+  border-color: var(--text) !important;
+}
+.field-focus-trust:focus {
+  border-color: var(--trust) !important;
+}
+
+/* The product's sticky buy bar (README §6) shows below 760 px only. */
+.below-760 {
+  display: none;
+}
+@media (max-width: 759px) {
+  .below-760 {
+    display: flex;
+  }
+}
+
+.rail::-webkit-scrollbar {
+  display: none;
+}
+.ring-hover:hover {
+  border-color: var(--on-night) !important;
+}
+.invert-hover:hover {
+  background: var(--on-night) !important;
+  color: var(--night) !important;
+}
+.on-trust-focus:focus {
+  border-color: var(--on-trust) !important;
+}
+/* The hero rule draws itself (README §4): scaleX 0 → 1 from the left, 1600 ms after 350 ms. */
+.hero-rule {
+  animation: hero-rule 1600ms var(--ease-thread) 350ms backwards;
+}
+@keyframes hero-rule {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}
+/* The thread mark draws itself (404 page). */
+.thread-draw {
+  stroke-dasharray: 1;
+  animation: thread-draw 2200ms var(--ease-thread) 200ms backwards;
+}
+@keyframes thread-draw {
+  from {
+    stroke-dashoffset: 1;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+.chip-hover:hover {
+  border-color: var(--text) !important;
+}
+.verified-card:hover {
+  border-color: var(--trust) !important;
+  color: var(--trust) !important;
+}
+.atlas-zoom:hover {
+  transform: scale(1.04) !important;
+}

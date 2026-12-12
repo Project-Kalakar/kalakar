@@ -1,0 +1,25 @@
+{
+  "name": "@kalakar/web-buyer",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "node next-run.mjs dev --port 3100",
+    "build": "node next-run.mjs build",
+    "start": "node next-run.mjs start",
+    "typecheck": "tsc -p tsconfig.json",
+    "test": "node --experimental-vm-modules ../../node_modules/jest/bin/jest.js tests/unit"
+  },
+  "dependencies": {
+    "@kalakar/contracts": "workspace:*",
+    "next": "16.5.1",
+    "react": "19.3.1",
+    "react-dom": "19.3.1"
+  },
+  "devDependencies": {
+    "@tailwindcss/postcss": "4.3.5",
+    "@types/react": "19.3.3",
+    "@types/react-dom": "19.3.0",
+    "tailwindcss": "4.3.5"
+  }
+}

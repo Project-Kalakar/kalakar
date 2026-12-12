@@ -10,10 +10,20 @@ export default defineConfig({
   use: { baseURL: 'http://localhost:4318', browserName: 'chromium', actionTimeout: 15_000 },
   // The console as it is built and served, not Vite's development server, which bundles on demand
   // and can reload a page under a test. `pnpm build` comes first, as it does for the host.
-  webServer: {
-    command: 'pnpm --filter @kalakar/web-admin preview --port 4318 --strictPort',
-    stdout: 'pipe',
-    url: 'http://localhost:4318',
-    env: { KALAKAR_ADMIN_API_TARGET: 'http://127.0.0.1:4317' },
-  },
+  webServer: [
+    {
+      command: 'pnpm --filter @kalakar/web-admin preview --port 4318 --strictPort',
+      stdout: 'pipe',
+      url: 'http://localhost:4318',
+      env: { KALAKAR_ADMIN_API_TARGET: 'http://127.0.0.1:4317' },
+    },
+    // The buyer site as built (1.52), reading the same host's buyer BFF.
+    {
+      command:
+        'pnpm --filter @kalakar/web-buyer exec node next-run.mjs start --hostname 127.0.0.1 --port 4320',
+      stdout: 'pipe',
+      url: 'http://127.0.0.1:4320/favicon.svg',
+      env: { BUYER_API_ORIGIN: 'http://127.0.0.1:4317' },
+    },
+  ],
 });

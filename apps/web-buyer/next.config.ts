@@ -1,0 +1,28 @@
+import type { NextConfig } from 'next';
+
+/**
+ * The buyer site (task 1.52, decision 0046). It talks only to its own BFF (apps/README): pages read
+ * it on the server (`BUYER_API_ORIGIN`, read at request time), and a picture is passed on by a route
+ * handler until there is a CDN (decision 0040).
+ */
+
+const config: NextConfig = {
+  poweredByHeader: false,
+  reactStrictMode: true,
+  // Workspace packages resolve to their built output; nothing else is transpiled.
+  transpilePackages: [],
+  headers() {
+    return Promise.resolve([
+      {
+        source: '/:path*',
+        headers: [
+          { key: 'X-Content-Type-Options', value: 'nosniff' },
+          { key: 'Referrer-Policy', value: 'strict-origin-when-cross-origin' },
+          { key: 'X-Frame-Options', value: 'DENY' },
+        ],
+      },
+    ]);
+  },
+};
+
+export default config;

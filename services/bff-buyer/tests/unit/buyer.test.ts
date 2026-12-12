@@ -1,22 +1,25 @@
 import { describe, expect, it } from '@jest/globals';
-import type {
-  ArtisanPageContract,
-  BffRequest,
-  CataloguePageContract,
-  MediaPageContract,
-  PiecePageContract,
-  ProvenancePage,
-  ProvenancePageContract,
-  PublicArtisan,
-  PublicListing,
-  PublicPicture,
-  PublicPiece,
-  PublicView,
-  SearchContract,
+import {
+  CATALOGUE_PAGE,
+  ContractRegistry,
+  type ArtisanPageContract,
+  type BffRequest,
+  type CataloguePageContract,
+  type MediaPageContract,
+  type PiecePageContract,
+  type ProvenancePage,
+  type ProvenancePageContract,
+  type PublicArtisan,
+  type PublicListing,
+  type PublicPicture,
+  type PublicPiece,
+  type PublicView,
+  type SearchContract,
 } from '@kalakar/contracts';
 import type { BuyerCard, BuyerListingPage, BuyerPiecePage } from '@kalakar/contracts/buyer';
 import { fromDisplayId, newId, newUuidV7, toDisplayId } from '@kalakar/ids';
 import type { Sources } from '../../src/compose.js';
+import { BFF_BUYER } from '../../src/module.js';
 import { buyerBff } from '../../src/routes.js';
 import { textOf } from '../../src/text.js';
 
@@ -501,5 +504,42 @@ describe('the catalogue’s Markdown on a page', () => {
     expect(textOf(null)).toEqual({ paragraphs: [], items: [] });
     // Markup is kept as text: the page escapes it.
     expect(textOf('<script>x</script>').paragraphs).toEqual(['<script>x</script>']);
+  });
+});
+
+describe('the module (decision 0070)', () => {
+  it('shows test accounts’ content in development and tests, never in production', async () => {
+    const asked: boolean[] = [];
+    const registry = new ContractRegistry();
+    registry.bind(CATALOGUE_PAGE, {
+      resolveSlug: () => Promise.resolve(null),
+      crafts: (v) => {
+        asked.push(v.includeSynthetic);
+        return Promise.resolve([]);
+      },
+      categories: () => Promise.resolve([]),
+      collections: (v) => {
+        asked.push(v.includeSynthetic);
+        return Promise.resolve([]);
+      },
+      listings: (_q, v) => {
+        asked.push(v.includeSynthetic);
+        return Promise.resolve([]);
+      },
+    });
+    const views: Record<string, boolean> = {};
+    for (const env of ['production', 'development', 'test']) {
+      asked.length = 0;
+      const running = await BFF_BUYER.start({
+        env: env === 'production' ? {} : { KALAKAR_ENV: env },
+        contracts: registry,
+        provide: () => undefined,
+      });
+      const [api] = running.bffs ?? [];
+      expect((await api?.handle(get('/nav')))?.status).toBe(200);
+      views[env] = asked.every(Boolean) && asked.length > 0;
+      expect(asked.every((x) => x === asked[0])).toBe(true);
+    }
+    expect(views).toEqual({ production: false, development: true, test: true });
   });
 });

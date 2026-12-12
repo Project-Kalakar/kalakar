@@ -213,12 +213,12 @@ The stage is finished when all of these pass.
 ### Catalogue and search · DM-10
 
 - [x] 1.45 · Crafts and categories
-- [ ] 1.46 · Listings, each written with its outbox entry in one transaction
-- [ ] 1.47 · Collections
-- [ ] 1.48 · Permanent slugs; old slugs redirect
+- [x] 1.46 · Listings, each written with its outbox entry in one transaction
+- [x] 1.47 · Collections
+- [x] 1.48 · Permanent slugs; old slugs redirect
 - [x] 1.49 · A refused write shows its rule’s name in the admin console
-- [ ] 1.50 · Search: a MongoDB text index behind the search contract
-- [ ] 1.51 · Publishes catalogue events; consumers wired
+- [x] 1.50 · Search: a MongoDB text index behind the search contract
+- [x] 1.51 · Publishes catalogue events; consumers wired
 
 ### Buyer website
 
