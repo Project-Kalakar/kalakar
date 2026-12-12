@@ -742,6 +742,13 @@ describe('what Search reads (1.50, DM-15 §12)', () => {
         description_md: 'Sample description (placeholder)',
       },
     });
+    // Nor a craft's new name still in draft.
+    await desk.saveText(editor, {
+      kind: 'craft',
+      subject: craft.craft,
+      locale: 'en-IN',
+      fields: { name: 'Sample craft, renamed in draft (placeholder)' },
+    });
     const read = await feed.publishedListing(listingId);
     expect(read).toEqual({
       listingId,
@@ -770,6 +777,8 @@ describe('what Search reads (1.50, DM-15 §12)', () => {
       locale: 'hi-IN',
       fields: { title: 'नमूना वस्तु (प्लेसहोल्डर)' },
     });
+    // A locale with only a draft has no words for Search yet.
+    expect((await feed.publishedListing(listingId))?.text.hi_IN).toBeNull();
     await desk.publishText(editor, { kind: 'listing', subject: listing.listing, locale: 'hi-IN' });
     expect(await feed.publishedListing(listingId)).toMatchObject({
       text: {
