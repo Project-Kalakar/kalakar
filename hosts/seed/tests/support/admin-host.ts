@@ -4,6 +4,7 @@ import { mkdtemp, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { Host, HttpModule, MODULES, type HostConfig } from '@kalakar/host-seed';
+import { HTTP_OPTIONS } from '@kalakar/svc-gateway';
 import { firstAdmin } from '@kalakar/svc-identity';
 import { CreateBucketCommand, PutBucketVersioningCommand, S3Client } from '@aws-sdk/client-s3';
 import { startMinio, startMongo, startPostgres, type TestMongo } from '@kalakar/testing';
@@ -44,6 +45,7 @@ export async function startAdminHost(port = 0, { media = false } = {}) {
     }
   }
   const folder = await mkdtemp(join(tmpdir(), 'klk-admin-test-'));
+  const courierSecret = randomBytes(32).toString('base64');
   const pg = database.connection('kalakar_identity', 'kalakar_identity_app');
   const config: HostConfig = {
     http: { host: '127.0.0.1', port },
@@ -68,6 +70,8 @@ export async function startAdminHost(port = 0, { media = false } = {}) {
       IDENTITY_SECRETS: 'local',
       IDENTITY_LOCAL_SECRETS_KEY: randomBytes(32).toString('base64'),
       IDENTITY_LOCAL_SECRETS_DIR: folder,
+      // The labelled sample courier's signed calls (2.04).
+      COURIER_SAMPLE_SECRET: courierSecret,
       // Field intake with no signal (1.76): a test key, made for this host.
       ARTISAN_FIELD_KEY: generateKeyPairSync('ec', { namedCurve: 'P-256' })
         .privateKey.export({ format: 'der', type: 'pkcs8' })
@@ -106,6 +110,7 @@ export async function startAdminHost(port = 0, { media = false } = {}) {
   await host.load();
   const app = await NestFactory.create(
     HttpModule.with({ gateway: host.gateway(), health: () => host.health() }),
+    HTTP_OPTIONS,
   );
   app.useLogger(false);
   await app.listen(port, '127.0.0.1');
@@ -114,6 +119,7 @@ export async function startAdminHost(port = 0, { media = false } = {}) {
     database,
     host,
     origin: await app.getUrl(),
+    courierSecret,
     firstAdmin: (credentials: Parameters<typeof firstAdmin>[2]) =>
       firstAdmin(config.env, host.contracts(), credentials),
     async close() {

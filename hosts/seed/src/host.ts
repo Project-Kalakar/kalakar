@@ -51,7 +51,7 @@ export class Host {
     const archive = s3Archive(config.archive);
     this.#archive = archive;
     if (config.createArchiveBucket) await archive.createBucketIfMissing();
-    const loaded = await loadModules(modules, config.env);
+    const loaded = await loadModules(modules, config.env, log);
     this.#loaded = loaded;
     const running = loaded.modules.map((m) => m.running);
     const consumers: Consumer[] = running.flatMap((m) => m.consumers ?? []);

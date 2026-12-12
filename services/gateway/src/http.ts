@@ -1,17 +1,25 @@
 import { All, Controller, Inject, Module, Req, Res, type DynamicModule } from '@nestjs/common';
 import { ADMIN_REQUEST_HEADER } from '@kalakar/contracts/admin';
 import { Personal } from '@kalakar/privacy';
+import type { RawBodyRequest } from '@nestjs/common';
+import { NestApplicationContextOptions } from '@nestjs/common/interfaces/nest-application-context-options.interface.js';
 import type { Request, Response } from 'express';
 import { Gateway, type GatewayOptions } from './gateway.js';
 
 export const GATEWAY = Symbol('gateway');
+
+/**
+ * How a program that serves the gateway creates its HTTP app: the exact bytes of a request are kept
+ * beside its parsed body, because a webhook's signature is checked against them (task 2.04).
+ */
+export const HTTP_OPTIONS = Object.assign(new NestApplicationContextOptions(), { rawBody: true });
 
 @Controller('api')
 export class GatewayController {
   constructor(@Inject(GATEWAY) private readonly gateway: Gateway) {}
 
   @All('*path')
-  async route(@Req() request: Request, @Res() response: Response): Promise<void> {
+  async route(@Req() request: RawBodyRequest<Request>, @Res() response: Response): Promise<void> {
     const result = await this.gateway.handle({
       method: request.method,
       path: request.path.replace(/^\/api/, ''),
@@ -19,6 +27,11 @@ export class GatewayController {
       body: request.body as unknown,
       authorization: request.get('authorization'),
       correlationId: request.get('x-correlation-id'),
+      raw: {
+        // The bytes are kept only where the program was created with `rawBody` (main.ts).
+        body: request.rawBody ?? new Uint8Array(),
+        header: (name) => request.get(name),
+      },
       browser: {
         cookie: request.get('cookie'),
         host: request.get('host'),

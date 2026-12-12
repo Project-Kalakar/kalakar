@@ -1,3 +1,4 @@
+import { createHmac } from 'node:crypto';
 import { afterAll, beforeAll, describe, expect, it } from '@jest/globals';
 import {
   ADMIN_ACCESS_COOKIE,
@@ -258,4 +259,40 @@ describe('admin over the seed host and real schemas', () => {
       { actor: firstUser, outcome: 'value', purpose_stated: 'Tell pending invitations apart' },
     ]);
   }, 90_000);
+});
+
+describe('a courier’s signed call, through the real edge (2.04)', () => {
+  it('is checked against the bytes as they arrived, and needs no sign-in', async () => {
+    // A space a parser would drop: the signature is over what was sent, not what was read.
+    const sent = JSON.stringify({
+      scans: [
+        {
+          courier: 'SAMPLE_A',
+          awb: 'SAMPLE-999999',
+          status: 'SAMPLE PICKED',
+          occurred_at: '2026-12-13T04:30:00.000Z',
+          event_id: 'synthetic-1',
+          place: null,
+        },
+      ],
+    }).replace('{"scans"', '{ "scans"');
+    const call = (body: string) => {
+      const seconds = String(Math.floor(Date.now() / 1000));
+      const mac = createHmac('sha256', app.courierSecret).update(`${seconds}.${sent}`);
+      return fetch(app.origin + '/api/courier/sample/scans', {
+        method: 'POST',
+        headers: {
+          'content-type': 'application/json',
+          'x-sample-signature': `t=${seconds},v1=${mac.digest('hex')}`,
+        },
+        body,
+      });
+    };
+    const known = await call(sent);
+    // Believed, and read: the parcel is one nobody here has.
+    expect(known.status).toBe(422);
+    expect(await known.json()).toEqual({ outcomes: ['unknown_parcel'] });
+    expect((await call(sent.replace('999999', '999998'))).status).toBe(401);
+    expect((await call(JSON.stringify(JSON.parse(sent)))).status).toBe(401);
+  });
 });

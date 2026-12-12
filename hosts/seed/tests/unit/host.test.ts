@@ -166,6 +166,22 @@ describe('loadModules', () => {
     await loaded.stop();
   });
 
+  it('puts what a module raises into the host’s log, with whose it is', async () => {
+    const said: unknown[] = [];
+    const loaded = await loadModules(
+      [
+        module('services/a', [], ({ alarm }) => {
+          alarm?.('synthetic.thing', { count: 2 });
+          return Promise.resolve({});
+        }),
+      ],
+      {},
+      (level, event, fields) => said.push([level, event, fields]),
+    );
+    expect(said).toEqual([['alarm', 'synthetic.thing', { count: 2, module: 'services/a' }]]);
+    await loaded.stop();
+  });
+
   it('stops in reverse order', async () => {
     const log: string[] = [];
     await (await loadModules([module('services/a', log), module('services/b', log)], {})).stop();

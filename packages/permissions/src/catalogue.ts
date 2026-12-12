@@ -26,7 +26,7 @@ export interface PermissionSpec {
  * A change here needs a new `CATALOGUE_VERSION` and its fixture in `catalogue/`; a key that is
  * removed is retired in the mirror, never deleted.
  */
-export const CATALOGUE_VERSION = 12;
+export const CATALOGUE_VERSION = 13;
 
 export const PERMISSIONS = {
   'account.self.manage': {
@@ -129,6 +129,11 @@ export const PERMISSIONS = {
   'batch.record': {
     sensitivity: 'standard',
     description: "Apply other services' events to batches (system only)",
+    machineOnly: true,
+  },
+  'batch.track': {
+    sensitivity: 'standard',
+    description: "Record couriers' scans of parcels (system only)",
     machineOnly: true,
   },
   'order.view': { sensitivity: 'standard', description: 'See orders' },

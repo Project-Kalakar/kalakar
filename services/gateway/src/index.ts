@@ -4,4 +4,4 @@ export {
   type GatewayRequest,
   type GatewayResponse,
 } from './gateway.js';
-export { GatewayModule } from './http.js';
+export { GatewayModule, HTTP_OPTIONS } from './http.js';

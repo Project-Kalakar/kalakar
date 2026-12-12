@@ -28,6 +28,8 @@ export interface ModuleContext {
   readonly contracts: ContractResolver;
   /** Binds a contract this module provides. */
   readonly provide: ContractRegistry['bind'];
+  /** Something a person should look at, for the host's log: names and counts, never a value. */
+  readonly alarm?: (event: string, fields: Readonly<Record<string, string | number>>) => void;
 }
 
 /** What a started module gives the host to run. */

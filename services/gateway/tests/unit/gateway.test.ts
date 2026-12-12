@@ -6,7 +6,7 @@ import type { INestApplication } from '@nestjs/common';
 import { Test } from '@nestjs/testing';
 import supertest from 'supertest';
 import type { App } from 'supertest/types.js';
-import { Gateway, GatewayModule } from '../../src/index.js';
+import { Gateway, GatewayModule, HTTP_OPTIONS } from '../../src/index.js';
 
 const caller: CallerIdentity = {
   actor: toDisplayId('user', newId('user')),
@@ -39,18 +39,29 @@ const buyer: Bff = {
   },
 };
 
+/** Another company's signed calls: it is given the request as it was sent. */
+const signed: Bff = {
+  name: 'signed',
+  wantsRaw: true,
+  isPublic: () => true,
+  handle: (request) => {
+    seen.push(request);
+    return Promise.resolve({ status: 204 });
+  },
+};
+
 let app: INestApplication<App>;
 beforeAll(async () => {
   const module = await Test.createTestingModule({
     imports: [
       GatewayModule.with({
-        bffs: [buyer],
+        bffs: [buyer, signed],
         verifier,
         onError: (bff, id, error) => errors.push(`${bff} ${id} ${String(error)}`),
       }),
     ],
   }).compile();
-  app = module.createNestApplication();
+  app = module.createNestApplication(HTTP_OPTIONS);
   await app.init();
 });
 afterAll(() => app.close());
@@ -172,6 +183,24 @@ describe('routing', () => {
 
   it('refuses two BFFs with one name', () => {
     expect(() => new Gateway({ bffs: [buyer, buyer] })).toThrow('share a name');
+  });
+});
+
+describe('a signed call (task 2.04)', () => {
+  it('gives a BFF that asks the exact bytes and the headers, and no other BFF', async () => {
+    // Two spaces and an escape that parsing and printing again would lose.
+    const body = '{"a":  1, "b": "\\u0915"}';
+    await http()
+      .post('/api/signed/x')
+      .set('content-type', 'application/json')
+      .set('x-signature', 'abc')
+      .send(body)
+      .expect(204);
+    expect(Buffer.from(last()?.raw?.body ?? []).toString()).toBe(body);
+    expect(last()?.raw?.header('X-Signature')).toBe('abc');
+    expect(last()?.raw?.header('x-nothing')).toBeUndefined();
+    await http().get('/api/buyer/open').expect(200);
+    expect(last()).not.toHaveProperty('raw');
   });
 });
 

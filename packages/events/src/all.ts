@@ -12,6 +12,7 @@ import {
   BatchDispatched,
   BatchReconciled,
   BatchSealed,
+  ConsignmentStatusChanged,
   DiscrepancyRaised,
 } from './batch.js';
 import { EventRegistry } from './define.js';
@@ -89,7 +90,8 @@ export const ALL_EVENTS = new EventRegistry()
   .add(BatchDispatched)
   .add(BatchArrived)
   .add(BatchReconciled)
-  .add(DiscrepancyRaised);
+  .add(DiscrepancyRaised)
+  .add(ConsignmentStatusChanged);
 
 /** An event as the archive keeps it: without the fields its definition leaves out (decision 0034). */
 export function archivedForm(envelope: Envelope): Envelope {

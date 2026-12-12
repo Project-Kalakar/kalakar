@@ -33,7 +33,7 @@ let pool: Pool;
 const START = new Date('2027-01-06T04:30:00.000Z');
 const daysLater = (n: number) => new Date(START.getTime() + n * 86_400_000);
 let clock = START;
-let rhythm: { id: string; batchWeekday: number; active: boolean }[] = [];
+let rhythm: { id: string; name: string; batchWeekday: number; active: boolean }[] = [];
 
 const access: AccessContract = {
   evaluate: (request) => {
@@ -70,7 +70,7 @@ const sql = async (text: string, params: readonly unknown[] = []) =>
 /** A cluster whose batch leaves on Tuesdays. */
 function tuesdays(active = true): string {
   const id = newUuidV7();
-  rhythm = [{ id, batchWeekday: 2, active }];
+  rhythm = [{ id, name: 'Sample valley', batchWeekday: 2, active }];
   return id;
 }
 const closureOf = (clusterId: string, closedFrom: string, closedTo: string) => ({
@@ -140,7 +140,7 @@ describe('the calendar of departures (2.01, DM-08 §03)', () => {
     const cluster = tuesdays();
     await service().extend();
     const before = await statuses(cluster);
-    rhythm = [{ id: cluster, batchWeekday: 4, active: true }];
+    rhythm = [{ id: cluster, name: 'Sample valley', batchWeekday: 4, active: true }];
     await service().extend();
     expect(await statuses(cluster)).toEqual(before);
     // Thursday 8 July is in the week of the last Tuesday: no week gets two departures.

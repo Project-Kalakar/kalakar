@@ -1,0 +1,68 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+    "consignment_ref": {
+      "type": "string"
+    },
+    "courier_code": {
+      "type": "string",
+      "pattern": "^[A-Z][A-Z0-9_]{1,15}$"
+    },
+    "awb": {
+      "type": "string",
+      "pattern": "^[A-Z0-9-]{6,24}$"
+    },
+    "corporate_delivery_ref": {
+      "type": ["string", "null"]
+    },
+    "from_status": {
+      "anyOf": [
+        {
+          "type": "string",
+          "enum": ["label_generated", "handed_over", "in_transit", "delivered"]
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "status": {
+      "type": "string",
+      "enum": [
+        "label_generated",
+        "handed_over",
+        "in_transit",
+        "delivered",
+        "returned",
+        "lost",
+        "cancelled"
+      ]
+    },
+    "reason_code": {
+      "anyOf": [
+        {
+          "type": "string",
+          "pattern": "^SHIP\\.[A-Z_]+$"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "occurred_at": {
+      "type": "string",
+      "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9:.]+Z$"
+    }
+  },
+  "required": [
+    "consignment_ref",
+    "courier_code",
+    "awb",
+    "corporate_delivery_ref",
+    "from_status",
+    "status",
+    "reason_code",
+    "occurred_at"
+  ]
+}

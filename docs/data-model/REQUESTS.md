@@ -741,3 +741,38 @@ be planned again.
 abandoned; the screen will say so (2.18).
 
 **Status:** open.
+
+## R-0029 · DM-08: a label cancelled before handover must say when it was handed over
+
+- **Raised:** 13 December 2026, task 2.03.
+- **Data model:** DM-08 Batch & Logistics, v1.2, `consignment_handed_over_at` (§10).
+
+**What is wrong.** The check is `(status = 'label_generated') = (handed_over_at IS NULL)`: every other status
+needs a handover time, `cancelled` among them. DM-08 §10 itself names "cancelled before handover" as a reason.
+Such a parcel was never handed over.
+
+**Asked for.** `cancelled` allowed without a handover time, and required to have none when nothing was handed
+over.
+
+**Meanwhile.** A label cannot be cancelled in the service. It stays as generated, and a new label needs a new
+shipment.
+
+**Status:** open.
+
+## R-0030 · DM-08: a courier's scan that cannot be understood has nowhere to wait
+
+- **Raised:** 13 December 2026, tasks 2.04 and 2.05.
+- **Data model:** DM-08 Batch & Logistics, v1.2 (§11), and DM-09's `hub_exception` (§10).
+
+**What is missing.** DM-08 §11 says a courier's words the map has never seen are "an ops exception", and that
+somebody then adds a row. `tracking_event` requires a normalised status, so the scan cannot be kept there, and
+DM-09's exception queue has no kind for it (seven kinds, all of the hub's). The same holds for a scan of a
+parcel nobody here knows.
+
+**Asked for.** Somewhere to keep a scan as it was sent until it is understood: a table in DM-08 with the
+provider, the raw words, the tracking number, the times and who settled it.
+
+**Meanwhile.** The call is answered 422, so the sender still holds the scan, and the log raises an alarm with
+counts only.
+
+**Status:** open.

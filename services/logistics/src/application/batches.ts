@@ -8,6 +8,7 @@ import { addDays, indiaDay } from '../domain/days.js';
 import { LogisticsError } from '../domain/errors.js';
 import { travelOf } from '../domain/travel.js';
 import { FORM, type LogisticsDeps } from './deps.js';
+import { villageLeg } from './tracking.js';
 import {
   UNSEALED,
   batchOut,
@@ -375,6 +376,7 @@ export function batches(
       ) {
         throw new LogisticsError('LOGISTICS.SKEW_EXCEEDED');
       }
+      const cluster = (await deps.clusters().clusters()).find(({ id }) => id === row.cluster_id);
       await transaction(pool, { isolation: 'READ COMMITTED' }, async (tx) => {
         const current = await lock(tx, row.batch_id);
         if (current.state === 'dispatched') return;
@@ -390,6 +392,12 @@ export function batches(
              observation_confidence = 'reported', recorded_at = $6`,
           [dispatchedAt, device.occurredAt, offsetMs, server],
         );
+        await villageLeg(tx, {
+          batchId: row.batch_id,
+          status: 'left_cluster',
+          cluster: cluster?.name ?? null,
+          occurredAt: dispatchedAt,
+        });
         await writeOutbox(
           tx,
           FORM,
@@ -433,6 +441,12 @@ export function batches(
         if (current.state === 'dispatched') await move(tx, row.batch_id, 'in_transit');
         const arrivedAt = now();
         await move(tx, row.batch_id, 'arrived', ', arrived_at = $3', [arrivedAt]);
+        await villageLeg(tx, {
+          batchId: row.batch_id,
+          status: 'arrived_at_hub',
+          cluster: null,
+          occurredAt: arrivedAt,
+        });
         await writeOutbox(
           tx,
           FORM,

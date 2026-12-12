@@ -87,6 +87,13 @@ export const SYSTEM_PRINCIPALS = {
     description: 'Takes a piece that may no longer travel off a batch not yet sealed',
     permissions: ['batch.record'],
   },
+  'system:logistics.courier_feed': {
+    userId: '019aa000-0000-7000-8000-000000000012',
+    roleId: '019aa000-0000-7000-8000-000000000112',
+    roleName: 'SYS_LOGISTICS_COURIER_FEED',
+    description: "Records a courier's signed scans of a parcel and moves its status along",
+    permissions: ['batch.track'],
+  },
 } as const satisfies Readonly<
   Record<
     `system:${string}.${string}`,

@@ -119,3 +119,36 @@ export const DiscrepancyRaised = defineEvent({
     sla_due_at: instant,
   },
 });
+
+/**
+ * A parcel's status changed (DM-08 §12, rev. 1.1). Keyed by its owner, a shipment or a corporate
+ * order, so it lands beside everything else about the thing it is delivering.
+ */
+export const ConsignmentStatusChanged = defineEvent({
+  topic: BATCH_TOPIC,
+  eventType: 'ConsignmentStatusChanged',
+  eventVersion: 1,
+  aggregateType: 'consignment',
+  payload: {
+    consignment_ref: uuid,
+    courier_code: z.string().regex(/^[A-Z][A-Z0-9_]{1,15}$/),
+    awb: z.string().regex(/^[A-Z0-9-]{6,24}$/),
+    corporate_delivery_ref: uuid.nullable(),
+    from_status: z.enum(['label_generated', 'handed_over', 'in_transit', 'delivered']).nullable(),
+    status: z.enum([
+      'label_generated',
+      'handed_over',
+      'in_transit',
+      'delivered',
+      'returned',
+      'lost',
+      'cancelled',
+    ]),
+    reason_code: z
+      .string()
+      .regex(/^SHIP\.[A-Z_]+$/)
+      .nullable(),
+    /** When the carrier says it happened, which the delivery + 7 clock runs from. */
+    occurred_at: instant,
+  },
+});

@@ -1,4 +1,5 @@
 import { ContractRegistry, type KalakarModule, type RunningModule } from '@kalakar/contracts';
+import type { Log } from './log.js';
 
 export interface LoadedModules {
   readonly modules: readonly { readonly folder: string; readonly running: RunningModule }[];
@@ -15,6 +16,7 @@ export interface LoadedModules {
 export async function loadModules(
   modules: readonly KalakarModule[],
   env: Readonly<Record<string, string | undefined>>,
+  log: Log = () => undefined,
 ): Promise<LoadedModules> {
   const folders = modules.map(({ folder }) => folder);
   if (new Set(folders).size !== folders.length) throw new Error('a module is listed twice');
@@ -41,6 +43,9 @@ export async function loadModules(
         contracts: { resolve: contracts.resolve },
         provide: (token, implementation) => {
           contracts.bind(token, implementation);
+        },
+        alarm: (event, fields) => {
+          log('alarm', event, { ...fields, module: module.folder });
         },
       });
       started.push({ folder: module.folder, running });

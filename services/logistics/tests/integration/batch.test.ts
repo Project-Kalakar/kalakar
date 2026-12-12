@@ -12,6 +12,7 @@ import {
 } from '@kalakar/permissions';
 import { startPostgres, type TestPostgres } from '@kalakar/testing';
 import { batches } from '../../src/application/batches.js';
+import { consignments } from '../../src/application/consignments.js';
 import { calendar } from '../../src/application/calendar.js';
 import { reconciliation } from '../../src/application/reconciliation.js';
 import { addDays, indiaDay } from '../../src/domain/days.js';
@@ -47,6 +48,8 @@ const later = (ms: number) => new Date(START.getTime() + ms);
 /** What SVC-03 would answer, by piece; `onAsk` runs while it is being asked. */
 const world = new Map<string, TravelPiece>();
 let onAsk: (() => Promise<unknown>) | undefined;
+/** The clusters Artisan would name, by ID. */
+const named = new Map<string, string>();
 
 const access: AccessContract = {
   evaluate: (request) => {
@@ -77,7 +80,12 @@ const access: AccessContract = {
 const depsFor = (production: boolean) => ({
   pool,
   access: () => access,
-  clusters: () => ({ clusters: () => Promise.resolve([]) }),
+  clusters: () => ({
+    clusters: () =>
+      Promise.resolve(
+        [...named].map(([id, name]) => ({ id, name, batchWeekday: 2, active: true })),
+      ),
+  }),
   pieces: () => ({
     pieces: async (refs: readonly string[]) => {
       await onAsk?.();
@@ -100,6 +108,7 @@ const desk = (production = false) => ({
   ...calendar(depsFor(production)),
   ...batches(depsFor(production)),
   ...reconciliation(depsFor(production)),
+  ...consignments(depsFor(production)),
 });
 const sql = async (text: string, params: readonly unknown[] = []) =>
   (await database?.asSuperuser(DATABASE, text, params)) ?? [];
@@ -609,7 +618,8 @@ describe('the road (2.02, DM-08 §04, DM-00 §07)', () => {
   });
 
   it('arrives from the road, confirmed or not, once', async () => {
-    const { batch, lines } = await loaded(1000);
+    const { batch, cluster, lines } = await loaded(1000);
+    named.set(cluster, 'Sample valley');
     await desk().sealBatch(coordinator, batch);
     await expect(desk().recordArrival(assistant, batch)).rejects.toMatchObject({
       code: 'LOGISTICS.WRONG_STATE',
@@ -633,6 +643,16 @@ describe('the road (2.02, DM-08 §04, DM-00 §07)', () => {
         lines: [{ line_ref: lines[0]?.line, piece_ref: lines[0]?.piece, line_kind: 'new_stock' }],
       },
     });
+    // All that can honestly be said of the road: it left its cluster, and it is here (F-02).
+    expect(await desk().batchTimeline(assistant, batch)).toMatchObject([
+      {
+        status: 'arrived_at_hub',
+        place: null,
+        occurredAt: later(27 * HOUR),
+        source: 'platform_batch',
+      },
+      { status: 'left_cluster', place: 'Sample valley', occurredAt: START, outOfOrder: false },
+    ]);
     // One nobody confirmed on the way passes through the road all the same.
     expect((await desk().viewBatch(assistant, (await arrived(500)).batch)).state).toBe('arrived');
   });
@@ -983,10 +1003,16 @@ describe('who may (2.02; decisions 0072, 0073)', () => {
   });
 
   it('gives a real account no synthetic code, and a test account no hand where real ones are', async () => {
-    expect(await desk().batchCodes(real)).toEqual({ batch: [], discrepancy: [], synthetic: false });
+    expect(await desk().batchCodes(real)).toEqual({
+      batch: [],
+      discrepancy: [],
+      shipment: [],
+      synthetic: false,
+    });
     expect(await desk().batchCodes(coordinator)).toEqual({
       batch: [BATCH],
       discrepancy: [DISC],
+      shipment: ['SHIP.SYNTHETIC_REASON'],
       synthetic: true,
     });
     const { batch } = await loaded(1000);

@@ -2,8 +2,10 @@ import { writeAudit } from '@kalakar/audit';
 import {
   BATCH_REASON_CODES,
   DISCREPANCY_REASON_CODES,
+  SHIPMENT_REASON_CODES,
   SYNTHETIC_BATCH_CODES,
   SYNTHETIC_DISCREPANCY_CODES,
+  SYNTHETIC_SHIPMENT_CODES,
   type BatchDetail,
   type BatchState,
   type BatchView,
@@ -152,6 +154,7 @@ export function codesFor(authority: Authority) {
   return {
     batch: [...BATCH_REASON_CODES, ...(synthetic ? SYNTHETIC_BATCH_CODES : [])],
     discrepancy: [...DISCREPANCY_REASON_CODES, ...(synthetic ? SYNTHETIC_DISCREPANCY_CODES : [])],
+    shipment: [...SHIPMENT_REASON_CODES, ...(synthetic ? SYNTHETIC_SHIPMENT_CODES : [])],
     synthetic,
   };
 }

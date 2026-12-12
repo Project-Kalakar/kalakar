@@ -3,6 +3,7 @@ import { afterAll, beforeAll, describe, expect, it } from '@jest/globals';
 import {
   ACCESS,
   ARTISAN_DESK,
+  CLUSTER_RHYTHM,
   ARTISAN_PAGE,
   STAFF,
   VAULT,
@@ -1564,5 +1565,28 @@ describe('DM-05 cluster reference data', () => {
     expect(
       await database?.asSuperuser(DATABASE, "SELECT 1 FROM app.cluster WHERE cluster_code = 'NEW'"),
     ).toEqual([]);
+  });
+});
+
+describe('each cluster’s rhythm, for Logistics (2.01, DM-08 §03)', () => {
+  it('tells its name, its weekday and whether it is working, to a service with no caller', async () => {
+    const rhythm = contracts.resolve(CLUSTER_RHYTHM);
+    const [cluster] = await contracts.resolve(ARTISAN_DESK).listClusters(caller);
+    if (cluster === undefined || database === undefined) throw new Error('Expected a cluster');
+    const ours = async () => (await rhythm.clusters()).find(({ id }) => id === cluster.id);
+    const told = { id: cluster.id, name: cluster.name, batchWeekday: 3, active: true };
+    expect(await ours()).toEqual(told);
+    const status = (to: string, reason: string | null) =>
+      database?.asSuperuser(
+        DATABASE,
+        'UPDATE app.cluster SET status = $2, status_reason_code = $3 WHERE cluster_id = $1',
+        [cluster.id, to, reason],
+      );
+    try {
+      await status('paused', 'CLUSTER.SYNTHETIC');
+      expect(await ours()).toEqual({ ...told, active: false });
+    } finally {
+      await status('active', null);
+    }
   });
 });

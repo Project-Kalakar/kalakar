@@ -31,6 +31,20 @@ const batch = (
   description,
 });
 
+const consignment = (
+  action: string,
+  changeKind: AuditAction['changeKind'],
+  description: string,
+): AuditAction => ({
+  entityType: 'consignment',
+  serviceId: SERVICE,
+  entityIdPattern: UUID_V7,
+  action,
+  changeKind,
+  retentionClass: 'financial',
+  description,
+});
+
 export const AUDIT_ACTIONS: readonly AuditAction[] = [
   closure(
     'recorded',
@@ -55,4 +69,6 @@ export const AUDIT_ACTIONS: readonly AuditAction[] = [
   batch('freight_recorded', 'create', 'Record what moving a batch cost'),
   batch('freight_removed', 'delete', 'Remove a freight cost entered by mistake'),
   batch('closed', 'update', 'Close a batch, its freight spread over its lines'),
+  consignment('labelled', 'create', 'Record a parcel a carrier printed a label for'),
+  consignment('status_changed', 'update', "Move a parcel's status along, or end it for a reason"),
 ];

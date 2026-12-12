@@ -31,6 +31,12 @@ export function cookieValue(header: string | undefined, name: string): string | 
   return matches?.length === 1 ? matches[0]?.slice(prefix.length) : undefined;
 }
 
+/** A request as it was sent: what a signature over the body is checked against. */
+export interface RawRequest {
+  readonly body: Uint8Array;
+  readonly header: (name: string) => string | undefined;
+}
+
 export interface BffRequest {
   readonly method: string;
   /** The path after the BFF's own prefix, always starting with `/`. */
@@ -40,6 +46,8 @@ export interface BffRequest {
   /** Null only on a route the BFF declares public. */
   readonly caller: CallerIdentity | null;
   readonly browser?: BrowserRequest;
+  /** Only for a BFF that declares `wantsRaw`: another company's signed call to us. */
+  readonly raw?: RawRequest;
   /** `req_…`, constant across everything this request causes (DM-00 §16). */
   readonly correlationId: string;
 }
@@ -56,6 +64,8 @@ export interface Bff {
   readonly name: string;
   /** Browser-only BFFs can ask the gateway to authenticate a scoped access cookie. */
   readonly accessCookie?: string;
+  /** It checks signatures over the exact bytes sent (plan §B7's inbound webhooks). */
+  readonly wantsRaw?: true;
   /** Routes needing no caller. Everything else needs one; there is no other way to be public. */
   readonly isPublic: (method: string, path: string) => boolean;
   readonly handle: (request: BffRequest) => Promise<BffResponse>;

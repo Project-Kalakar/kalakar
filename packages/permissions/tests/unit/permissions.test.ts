@@ -60,6 +60,7 @@ describe('the catalogue', () => {
       'audit.day.seal',
       'audit.disposal.execute',
       'batch.record',
+      'batch.track',
       'catalogue.record',
       'media.intake.process',
       'media.likeness.apply',
@@ -86,7 +87,7 @@ describe('the catalogue', () => {
     ['stock', 'receive issue adjust adjust.approve count reorder.manage'],
     [
       'batch',
-      'view create seal dispatch reconcile discrepancy.resolve discrepancy.write_off calendar.edit record',
+      'view create seal dispatch reconcile discrepancy.resolve discrepancy.write_off calendar.edit record track',
     ],
     ['order', 'view edit cancel refund return.approve return.reject'],
     ['payout', 'view schedule release override reserve.view reserve.adjust'],

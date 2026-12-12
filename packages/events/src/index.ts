@@ -77,6 +77,7 @@ export {
   BatchDispatched,
   BatchReconciled,
   BatchSealed,
+  ConsignmentStatusChanged,
   DiscrepancyRaised,
 } from './batch.js';
 export {

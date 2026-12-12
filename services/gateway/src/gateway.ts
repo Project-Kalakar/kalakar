@@ -6,6 +6,7 @@ import {
   type Bff,
   type BffResponse,
   type CallerIdentity,
+  type RawRequest,
 } from '@kalakar/contracts';
 import { isDisplayId, newId, toDisplayId } from '@kalakar/ids';
 
@@ -17,6 +18,7 @@ export interface GatewayRequest {
   readonly body: unknown;
   readonly authorization: string | undefined;
   readonly browser?: BrowserRequest;
+  readonly raw?: RawRequest;
   readonly correlationId: string | undefined;
 }
 
@@ -86,7 +88,7 @@ export class Gateway {
       if (caller === null && !publicRoute) {
         return problem(401, 'authentication required', { 'www-authenticate': 'Bearer' });
       }
-      const { method, query, body, browser } = request;
+      const { method, query, body, browser, raw } = request;
       return await bff.handle({
         method,
         path,
@@ -95,6 +97,7 @@ export class Gateway {
         caller,
         correlationId,
         ...(browser === undefined ? {} : { browser }),
+        ...(raw === undefined || bff.wantsRaw !== true ? {} : { raw }),
       });
     } catch (error) {
       this.#onError(name, correlationId, error);

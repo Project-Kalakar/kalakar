@@ -185,8 +185,106 @@ export interface RaisedDiscrepancy {
   readonly dueAt: Date;
 }
 
+/** DM-08 T-08.11: where the carrier's record of a parcel stands. */
+export const CONSIGNMENT_STATUSES = [
+  'label_generated',
+  'handed_over',
+  'in_transit',
+  'delivered',
+  'returned',
+  'lost',
+  'cancelled',
+] as const;
+export type ConsignmentStatus = (typeof CONSIGNMENT_STATUSES)[number];
+/**
+ * The ends a person confirms, each for a `SHIP.` reason; a courier's word alone is not one. A label
+ * cancelled before handover waits for R-0029: DM-08 would have it carry a handover that never was.
+ */
+export const CONSIGNMENT_ENDINGS = ['returned', 'lost'] as const;
+export type ConsignmentEnding = (typeof CONSIGNMENT_ENDINGS)[number];
+/** No `SHIP.` code is written (DM-08 §15 item 3): as for the others, test accounts get one. */
+export const SHIPMENT_REASON_CODES: readonly string[] = [];
+export const SYNTHETIC_SHIPMENT_CODES = ['SHIP.SYNTHETIC_REASON'] as const;
+
+/** Who a parcel belongs to: a buyer's shipment (SVC-09), or a corporate delivery (SVC-14). */
+export type ParcelOwner =
+  | { readonly kind: 'shipment'; readonly shipment: string }
+  | { readonly kind: 'corporate'; readonly delivery: string; readonly order: string };
+
+/** One thing a source said about where something is, at the precision it had (DM-08 §11). */
+export interface TrackingLine {
+  readonly occurredAt: Date;
+  readonly recordedAt: Date;
+  readonly source: 'carrier_feed' | 'platform_batch' | 'ops_manual';
+  readonly status: string;
+  /** A city, a facility, or the cluster it left; null when nothing true can be said. */
+  readonly place: string | null;
+  readonly carrierStatus: string | null;
+  /** It happened before something already recorded. */
+  readonly outOfOrder: boolean;
+}
+
+export interface ConsignmentView {
+  readonly consignment: string;
+  readonly owner: ParcelOwner;
+  readonly courier: string;
+  readonly awb: string;
+  readonly destinationPincode: string;
+  readonly status: ConsignmentStatus;
+  readonly reasonCode: string | null;
+  readonly dimensionsMm: {
+    readonly length: number;
+    readonly width: number;
+    readonly height: number;
+  };
+  readonly actualWeightG: number;
+  readonly volumetricWeightG: number;
+  readonly chargeableWeightG: number;
+  /** Paise. */
+  readonly freightMinor: string;
+  readonly labelledAt: Date;
+  readonly handedOverAt: Date | null;
+  readonly timeline: readonly TrackingLine[];
+}
+
 /** SVC-11, Batch and Logistics (DM-08): what staff read and do. */
 export interface LogisticsContract {
+  /**
+   * The carrier accepted a parcel and printed its label (T-08.11). The caller makes the ID once. The
+   * rate card in force and the latest serviceability sync are pinned; the weights are computed here.
+   */
+  readonly recordLabel: (
+    caller: Caller,
+    input: {
+      readonly consignment: string;
+      readonly owner: ParcelOwner;
+      readonly courier: string;
+      readonly awb: string;
+      readonly destinationPincode: string;
+      /** How the address was checked: last night's master, or the carrier asked again just now. */
+      readonly checked: 'local_master' | 'live_reconfirm';
+      readonly dimensionsMm: {
+        readonly length: number;
+        readonly width: number;
+        readonly height: number;
+      };
+      readonly weightG: number;
+      readonly freightMinor: string;
+    },
+  ) => Promise<ConsignmentView>;
+  /** The parcels with this tracking number: two couriers may use one string. */
+  readonly findParcel: (caller: Caller, awb: string) => Promise<readonly ConsignmentView[]>;
+  /** A parcel returned or lost, confirmed by a person for a `SHIP.` reason. */
+  readonly endConsignment: (
+    caller: Caller,
+    input: {
+      readonly consignment: string;
+      readonly ending: ConsignmentEnding;
+      readonly reasonCode: string;
+    },
+  ) => Promise<ConsignmentView>;
+  /** The village leg of a batch: when it left its cluster and when it reached the hub. */
+  readonly batchTimeline: (caller: Caller, batch: string) => Promise<readonly TrackingLine[]>;
   /** A cluster's batches, the latest departure first; every cluster's when none is named. */
   readonly batches: (caller: Caller, clusterId: string | null) => Promise<readonly BatchView[]>;
   readonly viewBatch: (caller: Caller, batch: string) => Promise<BatchDetail>;
@@ -195,6 +293,7 @@ export interface LogisticsContract {
   readonly batchCodes: (caller: Caller) => Promise<{
     readonly batch: readonly string[];
     readonly discrepancy: readonly string[];
+    readonly shipment: readonly string[];
     readonly synthetic: boolean;
   }>;
   /** Takes a planned departure for a batch, in draft. The caller makes the ID once. */
@@ -330,6 +429,7 @@ export interface ClusterRhythmContract {
   readonly clusters: () => Promise<
     readonly {
       readonly id: string;
+      readonly name: string;
       /** ISO weekday, Monday = 1. */
       readonly batchWeekday: number;
       readonly active: boolean;

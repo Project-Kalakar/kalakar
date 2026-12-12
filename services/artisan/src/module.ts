@@ -64,8 +64,9 @@ export const ARTISAN: KalakarModule = {
     provide(ARTISAN_PAGE, artisanPage(pool));
     provide(CLUSTER_RHYTHM, {
       clusters: async () =>
-        (await listClusters(pool)).map(({ id, batchWeekday, status }) => ({
+        (await listClusters(pool)).map(({ id, name, batchWeekday, status }) => ({
           id,
+          name,
           batchWeekday,
           active: status === 'active',
         })),
