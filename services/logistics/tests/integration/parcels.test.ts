@@ -1,6 +1,6 @@
 import { createHmac } from 'node:crypto';
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from '@jest/globals';
-import { ContractRegistry, type ParcelOwner } from '@kalakar/contracts';
+import { ContractRegistry, LOGISTICS_DESK, type ParcelOwner } from '@kalakar/contracts';
 import { createPool, type Pool } from '@kalakar/db';
 import { newId, newUuidV7, toDisplayId } from '@kalakar/ids';
 import {
@@ -642,5 +642,67 @@ describe('a courier’s signed call (2.04, plan §B7)', () => {
       }),
     ).toEqual({ status: 404 });
     await running.stop?.();
+  });
+});
+
+describe('the module as the host loads it', () => {
+  it('brings everything built so far: its desk, its consumer, its job and its door', async () => {
+    if (database === undefined) throw new Error('Expected the database');
+    const connection = database.connection(DATABASE, `${DATABASE}_app`);
+    const contracts = new ContractRegistry();
+    const running = await LOGISTICS.start({
+      env: {
+        KALAKAR_ENV: 'test',
+        KLK_PG_HOST: connection.host,
+        KLK_PG_PORT: String(connection.port),
+        KLK_PG_TRUST: 'true',
+      },
+      contracts,
+      provide: (token, implementation) => {
+        contracts.bind(token, implementation);
+      },
+    });
+    try {
+      expect(running.consumers?.map(({ group }) => group)).toEqual(['logistics.piece_projection']);
+      expect(running.jobs?.map(({ name }) => name)).toEqual(['logistics-calendar']);
+      expect(running.bffs?.map(({ name }) => name)).toEqual(['courier']);
+      await running.health?.[0]?.check();
+      // Each part of the desk is there: the calendar, the batches, the reconciliation, the parcels.
+      expect(Object.keys(contracts.resolve(LOGISTICS_DESK)).sort()).toEqual([
+        'abandonBatch',
+        'addLine',
+        'batchCodes',
+        'batchTimeline',
+        'batches',
+        'calendar',
+        'changeClosure',
+        'checkLine',
+        'closeBatch',
+        'closureCodes',
+        'completeReconciliation',
+        'confirmTransit',
+        'couriers',
+        'createBatch',
+        'dispatchBatch',
+        'endConsignment',
+        'findParcel',
+        'openBatch',
+        'openDiscrepancies',
+        'recordArrival',
+        'recordClosure',
+        'recordFreight',
+        'recordLabel',
+        'recordUnexpected',
+        'removeClosure',
+        'removeFreight',
+        'removeLine',
+        'sealBatch',
+        'settleDiscrepancy',
+        'travelCandidates',
+        'viewBatch',
+      ]);
+    } finally {
+      await running.stop?.();
+    }
   });
 });
