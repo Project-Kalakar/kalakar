@@ -185,6 +185,8 @@ export const buyerVerifyResult = z.discriminatedUnion('kind', [
     maker: buyerMaker.nullable(),
     makerWithheld: z.boolean(),
     sizeMm: z.strictObject({ length: z.int(), width: z.int(), height: z.int() }).nullable(),
+    /** Where the piece is now; null when no buyer may see it. */
+    heldAt: z.enum(['hub', 'maker']).nullable(),
     weightG: z.int().nullable(),
     timeline: z.array(buyerTimelineStep),
     gi: z.array(z.strictObject({ giName: z.string() })),

@@ -390,6 +390,7 @@ export function buyerBff(sources: Sources, view: PublicView): Bff {
         maker,
         makerWithheld: page.maker.kind === 'withheld',
         sizeMm: piece?.dimensionsMm ?? null,
+        heldAt: piece?.heldAt ?? null,
         weightG: piece?.weightG ?? null,
         timeline,
         gi: page.gi.map(({ giName }) => ({ giName })),

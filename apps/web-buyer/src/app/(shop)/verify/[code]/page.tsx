@@ -89,7 +89,9 @@ export default async function VerifyResult({ params }: Props) {
         ? 'Found a home'
         : card.availability === 'reserved'
           ? 'Reserved'
-          : 'Available';
+          : result.heldAt === 'hub'
+            ? 'At the Kalakar hub'
+            : 'With its maker';
   return (
     <Reveal>
       <section

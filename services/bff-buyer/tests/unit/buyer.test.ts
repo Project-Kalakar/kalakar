@@ -415,6 +415,7 @@ describe('the buyer BFF (1.52)', () => {
       maker: null,
       makerWithheld: true,
       card: { listing: listing.listing },
+      heldAt: 'hub',
       timeline: [{ kind: 'wip' }, { kind: 'withheld' }],
     });
   });

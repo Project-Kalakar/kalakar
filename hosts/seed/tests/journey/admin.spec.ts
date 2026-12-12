@@ -783,7 +783,10 @@ test('synthetic staff enrol, step up, invite and approve a privileged staff role
 
       // The buyer site (1.52–1.56): the listed piece as a buyer finds it, with no account.
       // Reduced motion: nothing waits to be scrolled into view (README §4).
-      const shop = await browser.newPage({ reducedMotion: 'reduce' });
+      const shop = await browser.newPage({
+        reducedMotion: 'reduce',
+        viewport: { width: 1440, height: 900 },
+      });
       const shot = async (name: string) => {
         const folder = process.env['KALAKAR_SHOTS'];
         if (folder === undefined) return;
@@ -812,6 +815,12 @@ test('synthetic staff enrol, step up, invite and approve a privileged staff role
       await expect(shop.getByText('₹2,500').first()).toBeVisible();
       await expect(shop.getByText('Verified piece')).toBeVisible();
       await expect(shop.getByText('Follow the thread')).toBeVisible();
+      // The header stays at the top of every page (README §7).
+      await shop.getByText('Follow the thread').scrollIntoViewIfNeeded();
+      await shop.evaluate(() => {
+        window.scrollTo(0, document.body.scrollHeight);
+      });
+      await expect(shop.getByRole('button', { name: 'Crafts', exact: true })).toBeInViewport();
       await shot('02-product');
       await shop.getByRole('link', { name: /Check the tag/ }).click();
       await expect(shop.getByText('Certificate of provenance')).toBeVisible();
@@ -837,6 +846,30 @@ test('synthetic staff enrol, step up, invite and approve a privileged staff role
       await shot('04-category');
       await shop.goto(`${shopUrl}/no-such-page`);
       await expect(shop.getByText('This thread')).toBeVisible();
+      // At 390 px (README §6): the mobile header and its menu sheet, and no page scrolls sideways.
+      await shop.setViewportSize({ width: 390, height: 844 });
+      for (const [path, name] of [
+        ['/', 'm-home'],
+        ['/pieces/sample-piece-journey', 'm-product'],
+        ['/crafts', 'm-atlas'],
+        ['/crafts/sample-craft-journey', 'm-craft'],
+        ['/search?q=placeholder', 'm-search'],
+        ['/verify', 'm-verify'],
+        ['/gifting', 'm-gifting'],
+        ['/sign-in', 'm-sign-in'],
+        ['/privacy', 'm-privacy'],
+      ] as const) {
+        await shop.goto(`${shopUrl}${path}`);
+        await expect(shop.getByRole('button', { name: 'Menu', exact: true })).toBeVisible();
+        const wide = await shop.evaluate(() => document.documentElement.scrollWidth);
+        expect(wide, `${path} at 390 px`).toBeLessThanOrEqual(390);
+        await shot(name);
+      }
+      await shop.getByRole('button', { name: 'Menu', exact: true }).click();
+      const sheet = shop.getByRole('dialog', { name: 'Menu' });
+      await expect(sheet.getByRole('link', { name: 'Corporate gifting' })).toBeVisible();
+      await shop.keyboard.press('Escape');
+      await expect(sheet).toHaveCount(0);
       await shop.close();
       await page.getByRole('button', { name: 'Artisans', exact: true }).click();
       await page.getByRole('button', { name: `Open ${artisan}` }).click();

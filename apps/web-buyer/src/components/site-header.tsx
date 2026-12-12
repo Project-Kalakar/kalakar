@@ -172,7 +172,10 @@ export function SiteHeader({ nav }: { nav: BuyerNav }) {
     <header
       onMouseLeave={closeMenu}
       style={{
-        position: 'relative',
+        // The design places it sticky on every page (README §7).
+        position: 'sticky',
+        top: '0',
+        zIndex: 50,
         background: 'var(--bg)',
         borderBottom: '1px solid var(--line)',
         fontFamily: 'var(--font-body)',

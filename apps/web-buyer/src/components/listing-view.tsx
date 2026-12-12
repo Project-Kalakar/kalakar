@@ -425,7 +425,14 @@ export function ListingView({
       )}
 
       {showToolbar && (
-        <div style={{ position: 'sticky', top: '0', zIndex: 30, background: 'var(--bg)' }}>
+        <div
+          style={{
+            position: 'sticky',
+            top: mobile ? '63px' : '77px',
+            zIndex: 30,
+            background: 'var(--bg)',
+          }}
+        >
           <div
             style={{ maxWidth: 'var(--page-max)', margin: '0 auto', padding: '0 var(--gutter)' }}
           >

@@ -21763,6 +21763,20 @@
                                 }
                               ]
                             },
+                            "heldAt": {
+                              "anyOf": [
+                                {
+                                  "type": "string",
+                                  "enum": [
+                                    "hub",
+                                    "maker"
+                                  ]
+                                },
+                                {
+                                  "type": "null"
+                                }
+                              ]
+                            },
                             "weightG": {
                               "anyOf": [
                                 {
@@ -21875,6 +21889,7 @@
                             "maker",
                             "makerWithheld",
                             "sizeMm",
+                            "heldAt",
                             "weightG",
                             "timeline",
                             "gi"

@@ -6,7 +6,7 @@ import { read } from '../../../lib/api';
 export const metadata: Metadata = { title: 'Craft atlas' };
 
 const WORDS = [
-  'No',
+  '',
   'One',
   'Two',
   'Three',
@@ -28,9 +28,11 @@ const WORDS = [
 export default async function Atlas() {
   const crafts = await read('crafts', {});
   const count =
-    crafts.length === 1
-      ? 'One tradition.'
-      : `${WORDS[crafts.length] ?? String(crafts.length)} traditions.`;
+    crafts.length === 0
+      ? ''
+      : crafts.length === 1
+        ? 'One tradition. '
+        : `${WORDS[crafts.length] ?? String(crafts.length)} traditions. `;
   return (
     <Reveal
       style={{ background: 'var(--bg)', color: 'var(--text)', fontFamily: 'var(--font-body)' }}
@@ -74,7 +76,7 @@ export default async function Atlas() {
               textWrap: 'pretty',
             }}
           >
-            {count} Every craft has a home, and every maker’s home stays private.
+            {count}Every craft has a home, and every maker’s home stays private.
           </p>
         </div>
       </section>
