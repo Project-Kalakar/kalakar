@@ -117,6 +117,7 @@ export async function ensureProjection(db: Db): Promise<void> {
         'text.hi_IN.description': 1,
       },
     },
+    undefined,
   );
 }
 

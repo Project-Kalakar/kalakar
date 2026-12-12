@@ -342,7 +342,7 @@ describe('finding a listing (1.50)', () => {
 
   it('gives at most the limit asked, and never more than fifty', async () => {
     const many = Array.from({ length: 52 }, (_, n) =>
-      shelved({ title: `Sample piece Tellumar ${n} (placeholder)` }),
+      shelved({ title: `Sample piece Tellumar ${String(n)} (placeholder)` }),
     );
     await hear(...many.map(cue.published));
     const search = (limit: number) =>
@@ -441,7 +441,7 @@ describe('keeping up with Catalogue (1.50)', () => {
 describe('rebuilt from Catalogue (1.50, DM-15 §12)', () => {
   it('brings back what is missing, removes what is not published, and pages past 200', async () => {
     const extra = Array.from({ length: 205 }, (_, n) =>
-      shelved({ title: `Sample cup Grethmor ${n} (placeholder)` }),
+      shelved({ title: `Sample cup Grethmor ${String(n)} (placeholder)` }),
     );
     const missing = extra[17];
     if (missing === undefined) throw new Error('Expected a listing');
