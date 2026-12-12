@@ -88,6 +88,8 @@ export async function startAdminHost(port = 0, { media = false } = {}) {
             ...storage,
             MEDIA_MONGODB_URI: mediaDb.appUri('DM-15', 'kalakar_media'),
             CATALOGUE_MONGODB_URI: mediaDb.appUri('DM-10', 'kalakar_catalogue'),
+            // Search's own database has no data-model user yet (decision 0068): the test root.
+            SEARCH_MONGODB_URI: mediaDb.rootUri,
             MEDIA_QUARANTINE_BUCKET: 'kalakar-test-quarantine',
             MEDIA_BUCKET: 'kalakar-test-media',
             // Signed agreements' scans, in a bucket of their own (decision 0044).

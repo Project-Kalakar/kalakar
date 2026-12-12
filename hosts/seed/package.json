@@ -34,6 +34,7 @@
     "@kalakar/svc-piece": "workspace:*",
     "@kalakar/svc-provenance": "workspace:*",
     "@kalakar/svc-privacy-vault": "workspace:*",
+    "@kalakar/svc-search": "workspace:*",
     "@nestjs/common": "12.6.3",
     "@nestjs/core": "12.6.3",
     "@nestjs/platform-express": "12.6.3",

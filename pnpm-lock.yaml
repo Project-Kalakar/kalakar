@@ -309,6 +309,9 @@ importers:
       '@kalakar/svc-provenance':
         specifier: workspace:*
         version: link:../../services/provenance
+      '@kalakar/svc-search':
+        specifier: workspace:*
+        version: link:../../services/search
       '@nestjs/common':
         specifier: 12.6.3
         version: 12.6.3(reflect-metadata@0.2.2)(rxjs@7.8.2)(supports-color@8.1.1)
@@ -862,6 +865,28 @@ importers:
       '@kalakar/permissions':
         specifier: workspace:*
         version: link:../../packages/permissions
+    devDependencies:
+      '@kalakar/testing':
+        specifier: workspace:*
+        version: link:../../packages/testing
+
+  services/search:
+    dependencies:
+      '@kalakar/contracts':
+        specifier: workspace:*
+        version: link:../../packages/contracts
+      '@kalakar/events':
+        specifier: workspace:*
+        version: link:../../packages/events
+      '@kalakar/ids':
+        specifier: workspace:*
+        version: link:../../packages/ids
+      '@kalakar/mongo':
+        specifier: workspace:*
+        version: link:../../packages/mongo
+      '@kalakar/outbox':
+        specifier: workspace:*
+        version: link:../../packages/outbox
     devDependencies:
       '@kalakar/testing':
         specifier: workspace:*

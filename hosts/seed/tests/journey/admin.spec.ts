@@ -13,6 +13,7 @@ import {
   ARTISAN_DESK,
   PRIVACY_DESK,
   PROVENANCE_PAGE,
+  SEARCH,
   type ContractResolver,
 } from '@kalakar/contracts';
 import {
@@ -768,6 +769,17 @@ test('synthetic staff enrol, step up, invite and approve a privileged staff role
       await showPieces.getByLabel('Artisan').fill(artisan);
       await showPieces.getByRole('button', { name: 'Show pieces' }).click();
       await expect(pieceRowNow.getByRole('cell', { name: 'listed', exact: true })).toBeVisible();
+      // Search (1.50): the same relay gave the published listing to Search, which finds it by its
+      // words and by its craft's name; a test account's listing is never found for real buyers.
+      const finder = app.host.contracts().resolve(SEARCH);
+      for (const words of ['placeholder title', 'sample craft']) {
+        expect(await finder.searchListings(words, { limit: 10, includeSynthetic: true })).toEqual([
+          expect.objectContaining({ listing: listingRef, slug: 'sample-piece-journey' }),
+        ]);
+      }
+      expect(
+        await finder.searchListings('placeholder title', { limit: 10, includeSynthetic: false }),
+      ).toEqual([]);
       await page.getByRole('button', { name: 'Artisans', exact: true }).click();
       await page.getByRole('button', { name: `Open ${artisan}` }).click();
 

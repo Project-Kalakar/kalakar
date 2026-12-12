@@ -8,6 +8,7 @@ import { MEDIA } from '@kalakar/svc-media';
 import { PIECE } from '@kalakar/svc-piece';
 import { PRIVACY_VAULT } from '@kalakar/svc-privacy-vault';
 import { PROVENANCE } from '@kalakar/svc-provenance';
+import { SEARCH_MODULE } from '@kalakar/svc-search';
 
 /**
  * Every built service and engine, in the order they start. A test checks that a service or engine
@@ -22,5 +23,6 @@ export const MODULES: readonly KalakarModule[] = [
   PIECE,
   PROVENANCE,
   CATALOGUE,
+  SEARCH_MODULE,
   BFF_ADMIN,
 ];

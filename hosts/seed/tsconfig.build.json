@@ -52,6 +52,9 @@
     },
     {
       "path": "../../services/privacy-vault/tsconfig.build.json"
+    },
+    {
+      "path": "../../services/search/tsconfig.build.json"
     }
   ]
 }
