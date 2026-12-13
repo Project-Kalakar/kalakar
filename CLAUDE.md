@@ -106,7 +106,8 @@ misses, search, the buyer site built to the founder's design, the containers, th
   1.06–1.09, 1.11, 1.13–1.16, 1.18–1.56, 1.59, 1.68, 1.70, 1.73–1.76; the rest of it waits (below). Stage 0 is at
   69 of 71: 0.10 and 0.21 wait for Atlas (R-0002). 282 tasks in all.
 - **Built, not yet ticked:** 2.09–2.16, the hub and the story card (`5410d11`, `77d4305`): tick each once `ci` is
-  green and fault batch P is planted (`D:\Kalakar-temp\faults-s14\faults-p.json`).
+  green and fault batch P is planted (`D:\Kalakar-temp\faults-s14\faults-p.json`). 2.17 is half done: its
+  backend `bff-ops` is built (`34fad01`, decision 0078); the screens `apps/web-ops` are not started.
 - **Stage 1, built and waiting:** 1.57 (the gifting page and its form; sending waits for R-0023), 1.58 (the privacy page
   shows the design's placeholder; the draft waits for the lawyer), 1.05 (real KMS, 0019), 1.10 (`OrderClosed`,
   stage 3), 1.17 (R-0015), 1.71 (the search of every database runs in the host test; on the site it needs a
@@ -120,7 +121,8 @@ misses, search, the buyer site built to the founder's design, the containers, th
 - **Built:** shared packages for IDs, money, contracts, events, database and MongoDB access, outbox, rules,
   audit, flags, testing, privacy, permissions and UI. Services: gateway, privacy-vault (SVC-20), identity
   (SVC-01), audit (SVC-18), artisan (SVC-02), media (SVC-07), piece (SVC-03), provenance (SVC-04), catalogue
-  (SVC-05), search (SVC-06), logistics (SVC-11), hub-ops (SVC-12), bff-admin, bff-buyer. Apps: `web-admin` (the staff console) and `web-buyer` (the
+  (SVC-05), search (SVC-06), logistics (SVC-11), hub-ops (SVC-12), bff-admin, bff-buyer, bff-ops (on
+  `packages/staff-bff`, the session and refusals both staff consoles share). Apps: `web-admin` (the staff console) and `web-buyer` (the
   buyer site). The seed host loads every service and keeps `--seed` and `--first-admin`.
 - **Admin console (`apps/web-admin`):** as in session 14 (staff, approvals, audit, rights, Pictures, Artisans,
   Pieces, Provenance, Catalogue), with its service worker for capture with no signal.
@@ -150,7 +152,9 @@ misses, search, the buyer site built to the founder's design, the containers, th
 - **Hub (2.09–2.16; 0075, 0076):** hubs from `HUB_SEED`, bins, one intake for each piece, inspection, packing,
   dispatch, the queue, and the story card PDF. The checklists and the packing specification are written by one
   founder and approved by the other; none exists, so nothing real can be inspected or packed yet. There is **no
-  screen yet** for any of logistics or the hub: that is 2.17–2.21, from the founder's hub design.
+  screen yet** for any of logistics or the hub: that is 2.17–2.21, from the founder's hub design. Their backend
+  is ready: `bff-ops` at `/api/ops`, its own session and cookies, 55 operations in `packages/contracts/src/ops.ts`
+  (0078).
 - **Containers (1.73, 0071):** the host, the buyer site (Next.js standalone) and the staff console (its files and
   a small server that passes `/api/admin` on). `pnpm dev:web` runs the shop against the development host.
 - **Versions:** Node 26.13.1, pnpm 12.23.0 (project only), TypeScript 6.0.3, ESLint 10.15.0, Jest 30.5.2
@@ -178,10 +182,12 @@ misses, search, the buyer site built to the founder's design, the containers, th
   design shows and no model holds; R-0025 to R-0032, logistics and the hub). R-0009 before stage 2 messages, R-0016 and
   R-0017 before any real artisan, R-0023 before the gifting form can be sent.
 - **Next, in this order:**
-  1. The hub's fault batch P, each miss a test; `ci` green on `77d4305`; tick 2.09–2.16 where done.
-  2. 2.17–2.21 and 2.50: `services/bff-ops` and `apps/web-ops`, every page as the founder designed it
-     (`D:\Kalakar-temp\design-hub\`, source `docs/design/hub-console/`), with a page in the admin console for the
-     founders' checklists and packing specification, which the design has none for.
+  1. `ci` green on the last pushed commit; plant fault batch P (the hub, `faults-p.json`, written and checked) and a
+     batch Q on `bff-ops`, each miss a test; then tick 2.09–2.16 where done.
+  2. 2.17–2.21 and 2.50: `apps/web-ops`, every page exactly as the founder designed it
+     (`D:\Kalakar-temp\design-hub\design_handoff_kalakar_hub_console\`, source `docs/design/hub-console/`; read its
+     README and CLAUDE_CODE_PROMPT first), on `bff-ops`; then a page in the admin console for the founders'
+     checklists and packing specification, which the design has none for.
   3. Then stage 2 in the checklist's order: 2.23–2.25 invoices, 2.26–2.32 the ledger and payouts, 2.37–2.40
      notifications, 2.41–2.44 the engines, then the exit test.
 
@@ -211,7 +217,7 @@ misses, search, the buyer site built to the founder's design, the containers, th
 | 11 Dec 2026 | Operations: the real condition-note reason codes (DM-06 §15 item 5). 1.38 is built without them (0058); no real note can be recorded until they exist | Before real condition notes |
 | 11 Dec 2026 | Founder: the real craft texts (DM-10 §15 item 4); labelled samples until then (0059) | Before launch |
 | 11 Dec 2026 | Founder: the pricing bands, floor and rounding (a later `pricing.bands` version, when ENG-03 is built, 0057) | Stage 2 |
-| 13 Dec 2026 | Founder: confirm decisions 0060–0068 and 0070–0077, written while you were away and marked "to be confirmed". Session 15's message left the place for session 14's answers empty | Session 16 |
+| 13 Dec 2026 | Founder: confirm decisions 0060–0068 and 0070–0078, written while you were away and marked "to be confirmed". Session 15's message left the place for session 14's answers empty | Session 16 |
 | 13 Dec 2026 | Founder: look at the buyer site beside the prototype (`pnpm dev:web`, or ask for it to be shown) and say what differs; 0070 item 11 lists every wording or section that had to change for now (1.72) | Before stage 1 is called done |
 | 13 Dec 2026 | Founder: the gifting page's "Budget per gift: ₹5,000 to ₹25,000" and its promises are the designer's proposal (design README §12): right? | Before the gifting page is public |
 | 13 Dec 2026 | Founder: the home headline on a phone: 54 px, as the design's file says and as built, or about 71 px, as its screenshot shows (0070 item 13)? | Before launch |
@@ -308,6 +314,7 @@ misses, search, the buyer site built to the founder's design, the containers, th
 | 0075 | 13 Dec 2026 | The hub: standards the two founders write, verdicts that follow from the findings, the queue (to be confirmed) | `docs/decisions/0075-the-hub-as-built.md` |
 | 0076 | 13 Dec 2026 | The story card: plain A6 from words already public, until the founder designs one (to be confirmed) | `docs/decisions/0076-the-story-card.md` |
 | 0077 | 13 Dec 2026 | `ci`'s integration job may take 25 minutes, changing 0045 (to be confirmed) | `docs/decisions/0077-ci-time-for-the-integration-job.md` |
+| 0078 | 13 Dec 2026 | The hub console's backend: its own session, one kit shared with the admin console (to be confirmed) | `docs/decisions/0078-the-hub-consoles-backend.md` |
 
 ## Lessons and gotchas
 
@@ -612,19 +619,20 @@ misses, search, the buyer site built to the founder's design, the containers, th
 
 - **Done:** batch I's misses and 1.46–1.48, 1.51; 1.50 search; the buyer site from the founder's design (1.52–1.56,
   1.68, 1.70) and the containers (1.73); then stage 2: the calendar, batches, parcels, couriers' calls and tracking
-  (2.01–2.05, 2.08). Built, not yet ticked: the hub and the story card (2.09–2.16). The founder asked for no stops
-  (0069), so the session went on past 1.52.
+  (2.01–2.05, 2.08). Built, not yet ticked: the hub and the story card (2.09–2.16), and the hub console's backend
+  (half of 2.17). The founder asked for no stops (0069), so the session went on past 1.52; it ended at the
+  founder's request before the hub's screens.
 - **Tests:** 1,159 unit (was 1,106); new suites for Search, Logistics (56) and the hub (28); the journey goes on into
   the shop. Faults J to O: every miss has a test and was caught, or is shown equivalent (K29, O23). `ci` runs 91 to
   100 green.
 - **Decisions:** 0068 search · 0069 the founder's word: build on from the design · 0070 the buyer site · 0071
   containers · 0072 the calendar · 0073 batches · 0074 parcels and couriers · 0075 the hub · 0076 the story card ·
-  0077 `ci` time; all but 0069 to be confirmed. **Plan disagreements:** `ClusterCalendarChanged` cannot be published
+  0077 `ci` time · 0078 the hub console's backend; all but 0069 to be confirmed. **Plan disagreements:** `ClusterCalendarChanged` cannot be published
   (R-0026); Piece is at the hub on its intake, not on `BatchArrived` (0073).
 - **Requests:** R-0019 to R-0032.
 - **Problems:** one push made with two local checks failing (an editor's ignored folder; both pass on the commit);
   the checklist page came and went; three faults survived through the test's own making.
-- **Next:** the hub's screens (2.17–2.21).
+- **Next:** fault batches P and Q, then the hub's screens (2.17–2.21) from the founder's design.
 - **Log:** `docs/build-log/2026-12-13.md`
 
 ### 2026-12-11/12 · Stage 1 · Provenance, tags, notes, piece events, the catalogue; search begun (session 14)

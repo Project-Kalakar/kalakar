@@ -24,5 +24,5 @@
 
 ## Consequences
 
-- `GET/POST /api/ops/…`: 70 operations, each tested to have a route and to need a staff session but signing in.
+- `GET/POST /api/ops/…`: 55 operations, each tested to have a route and to need a staff session but signing in.
 - The parcel labels (2.07) and the standards have words already, though no screen of this console reaches them.
