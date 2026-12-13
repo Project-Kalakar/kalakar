@@ -2,7 +2,7 @@ import { PRIVACY_DESK, type ContractResolver } from '@kalakar/contracts';
 import { fromDisplayId, toDisplayId, type Id } from '@kalakar/ids';
 import type { RightsRequest, Subject } from '@kalakar/privacy';
 import { operation, staffCaller, type Route } from './operation.js';
-import { problem } from './problems.js';
+import { problem } from '@kalakar/staff-bff';
 
 function subjectOf(subject: Subject) {
   switch (subject.type) {

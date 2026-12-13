@@ -20,7 +20,8 @@
     "@kalakar/ids": "workspace:*",
     "@kalakar/money": "workspace:*",
     "@kalakar/permissions": "workspace:*",
-    "@kalakar/privacy": "workspace:*"
+    "@kalakar/privacy": "workspace:*",
+    "@kalakar/staff-bff": "workspace:*"
   },
   "devDependencies": {
     "@kalakar/testing": "workspace:*"

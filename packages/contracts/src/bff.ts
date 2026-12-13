@@ -17,6 +17,8 @@ export interface BrowserRequest {
   readonly origin: string | undefined;
   readonly fetchSite: string | undefined;
   readonly adminRequest: boolean;
+  /** The hub console's own header. */
+  readonly opsRequest?: boolean;
   readonly ip: Personal | null;
   readonly userAgent: Personal | null;
 }

@@ -923,9 +923,9 @@ describe('two people, end to end', () => {
     expect(searched).toEqual([
       'kalakar_artisan',
       'kalakar_audit',
+      'kalakar_hub',
       'kalakar_identity',
       'kalakar_logistics',
-      'kalakar_hub',
       'kalakar_piece',
       'kalakar_provenance',
       'kalakar_vault',

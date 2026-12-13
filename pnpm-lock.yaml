@@ -544,6 +544,21 @@ importers:
         specifier: workspace:*
         version: link:../testing
 
+  packages/staff-bff:
+    dependencies:
+      '@kalakar/contracts':
+        specifier: workspace:*
+        version: link:../contracts
+      '@kalakar/permissions':
+        specifier: workspace:*
+        version: link:../permissions
+      '@kalakar/privacy':
+        specifier: workspace:*
+        version: link:../privacy
+      zod:
+        specifier: 4.6.7
+        version: 4.6.7
+
   packages/testing:
     dependencies:
       '@kalakar/events':
@@ -661,6 +676,9 @@ importers:
       '@kalakar/privacy':
         specifier: workspace:*
         version: link:../../packages/privacy
+      '@kalakar/staff-bff':
+        specifier: workspace:*
+        version: link:../../packages/staff-bff
     devDependencies:
       '@kalakar/testing':
         specifier: workspace:*

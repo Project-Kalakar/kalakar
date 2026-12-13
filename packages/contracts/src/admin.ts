@@ -244,7 +244,8 @@ export const ADMIN_ACCESS_COOKIE = '__Secure-kalakar-admin-access';
 export const ADMIN_REFRESH_COOKIE = '__Secure-kalakar-admin-refresh';
 export const ADMIN_REQUEST_HEADER = 'x-kalakar-admin';
 
-export const adminOperations = {
+/** Signing in, staying in, stepping up and leaving: the same for every staff console. */
+export const staffSessionOperations = {
   session: operation(
     'GET',
     '/session',
@@ -261,6 +262,18 @@ export const adminOperations = {
   signIn: operation('POST', '/auth/sign-in', z.strictObject({ email, password, code }), empty, {
     public: true,
   }),
+  refresh: operation('POST', '/auth/refresh', empty, empty, { public: true }),
+  stepUp: operation(
+    'POST',
+    '/auth/step-up',
+    z.strictObject({ code }),
+    z.object({ elevatedUntil: instant }),
+  ),
+  signOut: operation('POST', '/auth/sign-out', empty, empty),
+} as const;
+
+export const adminOperations = {
+  ...staffSessionOperations,
   acceptInvitation: operation(
     'POST',
     '/auth/accept-invitation',
@@ -275,14 +288,6 @@ export const adminOperations = {
     empty,
     { public: true },
   ),
-  refresh: operation('POST', '/auth/refresh', empty, empty, { public: true }),
-  stepUp: operation(
-    'POST',
-    '/auth/step-up',
-    z.strictObject({ code }),
-    z.object({ elevatedUntil: instant }),
-  ),
-  signOut: operation('POST', '/auth/sign-out', empty, empty),
   rightsRequests: operation('GET', '/rights', empty, z.array(rightsRequest)),
   lodgeRights: operation(
     'POST',

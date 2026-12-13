@@ -22,6 +22,9 @@
     },
     {
       "path": "../../packages/privacy/tsconfig.build.json"
+    },
+    {
+      "path": "../../packages/staff-bff/tsconfig.build.json"
     }
   ]
 }
