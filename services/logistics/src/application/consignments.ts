@@ -83,7 +83,10 @@ function divisorOf(body: unknown): number {
  */
 export function consignments(
   deps: LogisticsDeps,
-): Pick<LogisticsContract, 'recordLabel' | 'findParcel' | 'endConsignment' | 'batchTimeline'> {
+): Pick<
+  LogisticsContract,
+  'recordLabel' | 'findParcel' | 'recentParcels' | 'endConsignment' | 'batchTimeline'
+> {
   const { pool, now, batchFor } = desk(deps);
 
   const out = async (db: Reader, row: ParcelRow): Promise<ConsignmentView> => ({
@@ -282,6 +285,14 @@ export function consignments(
       const { rows } = await pool.query<ParcelRow>(
         `${fromParcel} WHERE c.awb = $1 ORDER BY c.label_generated_at DESC, c.consignment_id`,
         [asked],
+      );
+      return Promise.all(rows.map((row) => out(pool, row)));
+    },
+
+    async recentParcels(caller) {
+      await authorise(deps.access(), { caller, permission: 'batch.view' });
+      const { rows } = await pool.query<ParcelRow>(
+        `${fromParcel} ORDER BY c.label_generated_at DESC, c.consignment_id DESC LIMIT 200`,
       );
       return Promise.all(rows.map((row) => out(pool, row)));
     },

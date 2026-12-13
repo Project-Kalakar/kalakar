@@ -1,0 +1,24 @@
+{
+  "extends": "../../tsconfig.build.json",
+  "compilerOptions": {
+    "rootDir": "src",
+    "outDir": "dist",
+    "experimentalDecorators": true,
+    "emitDecoratorMetadata": true
+  },
+  "include": ["src"],
+  "references": [
+    {
+      "path": "../../packages/contracts/tsconfig.build.json"
+    },
+    {
+      "path": "../../packages/ids/tsconfig.build.json"
+    },
+    {
+      "path": "../../packages/permissions/tsconfig.build.json"
+    },
+    {
+      "path": "../../packages/staff-bff/tsconfig.build.json"
+    }
+  ]
+}

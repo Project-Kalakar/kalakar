@@ -1,5 +1,6 @@
 import { All, Controller, Inject, Module, Req, Res, type DynamicModule } from '@nestjs/common';
 import { ADMIN_REQUEST_HEADER } from '@kalakar/contracts/admin';
+import { OPS_REQUEST_HEADER } from '@kalakar/contracts/ops';
 import { Personal } from '@kalakar/privacy';
 import type { RawBodyRequest } from '@nestjs/common';
 import { NestApplicationContextOptions } from '@nestjs/common/interfaces/nest-application-context-options.interface.js';
@@ -38,6 +39,7 @@ export class GatewayController {
         origin: request.get('origin'),
         fetchSite: request.get('sec-fetch-site'),
         adminRequest: request.get(ADMIN_REQUEST_HEADER) === '1',
+        opsRequest: request.get(OPS_REQUEST_HEADER) === '1',
         ip: request.ip === undefined ? null : Personal.of(request.ip),
         userAgent: personal(request.get('user-agent')),
       },

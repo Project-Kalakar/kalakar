@@ -10,7 +10,7 @@ import {
 } from '@kalakar/contracts';
 import { constraintOf, transaction, type Tx } from '@kalakar/db';
 import { DamageRecorded, ItemReceived, rfc3339 } from '@kalakar/events';
-import { fromDisplayId, isUuidV7 } from '@kalakar/ids';
+import { fromDisplayId, isDisplayId, isUuidV7 } from '@kalakar/ids';
 import { writeOutbox } from '@kalakar/outbox';
 import { HubError } from '../domain/errors.js';
 import { FORM, type HubDeps } from './deps.js';
@@ -62,7 +62,15 @@ export function floor(
   deps: HubDeps,
 ): Pick<
   HubContract,
-  'hubs' | 'bins' | 'addBin' | 'retireBin' | 'receive' | 'viewPiece' | 'floor' | 'moveToBin'
+  | 'hubs'
+  | 'bins'
+  | 'addBin'
+  | 'retireBin'
+  | 'receive'
+  | 'viewPiece'
+  | 'floor'
+  | 'bookedFrom'
+  | 'moveToBin'
 > {
   const { pool, now, may, pieceFor, alone, view, audited, intakeOf } = desk(deps);
 
@@ -351,6 +359,20 @@ export function floor(
         [hub],
       );
       return hubPieces(pool, rows);
+    },
+
+    async bookedFrom(caller, batches) {
+      await may(caller, 'hub.view');
+      const ids = [...new Set(batches)]
+        .filter((batch) => isDisplayId('batch', batch))
+        .map((batch) => fromDisplayId('batch', batch));
+      if (ids.length === 0) return [];
+      const { rows } = await pool.query<{ batch: string; piece: string }>(
+        `SELECT batch_ref AS batch, piece_ref AS piece FROM app.intake_record
+          WHERE batch_id = ANY($1::uuid[]) ORDER BY batch_ref, received_at`,
+        [ids],
+      );
+      return rows;
     },
 
     async moveToBin(caller, { piece, bin }) {

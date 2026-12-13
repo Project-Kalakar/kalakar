@@ -243,6 +243,11 @@ export interface HubContract {
   readonly viewPiece: (caller: Caller, piece: string) => Promise<HubPieceView>;
   /** What is in the hub and not yet dispatched, the longest here first. */
   readonly floor: (caller: Caller, hub: string) => Promise<readonly HubPieceView[]>;
+  /** Which pieces of these batches the hub has booked in, whatever became of them since. */
+  readonly bookedFrom: (
+    caller: Caller,
+    batches: readonly string[],
+  ) => Promise<readonly { readonly batch: string; readonly piece: string }[]>;
   readonly moveToBin: (
     caller: Caller,
     input: { readonly piece: string; readonly bin: string },

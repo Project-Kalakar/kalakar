@@ -485,6 +485,8 @@ describe('the goods-in bench (2.10, DM-09 §03, D-25)', () => {
     expect(await audits(ref)).toEqual(['received']);
     expect((await desk().floor(lead, hub)).some(({ piece: one }) => one === ref)).toBe(true);
     expect(await queueOf(ref)).toEqual([]);
+    expect(await desk().bookedFrom(lead, [batch, 'not-a-batch'])).toEqual([{ batch, piece: ref }]);
+    expect(await desk().bookedFrom(lead, [])).toEqual([]);
   });
 
   it('refuses a line that is not this piece’s, and a batch still on the road', async () => {
@@ -1218,6 +1220,7 @@ describe('who may (2.09 to 2.15; decision 0075)', () => {
       ['hub.view', () => desk().hubs(lead)],
       ['hub.view', () => desk().bins(lead, hub)],
       ['hub.view', () => desk().floor(lead, hub)],
+      ['hub.view', () => desk().bookedFrom(lead, [])],
       ['hub.view', () => desk().viewPiece(lead, ref)],
       ['hub.view', () => desk().exceptions(lead, hub)],
       ['hub.view', () => desk().checklist(lead, craft)],

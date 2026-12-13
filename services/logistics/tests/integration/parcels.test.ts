@@ -325,6 +325,9 @@ describe('a parcel and its label (2.03, DM-08 §08, §10)', () => {
       code: 'LOGISTICS.HAS_PARCEL',
     });
     expect(await desk().findParcel(packer, 'NOT A NUMBER!')).toEqual([]);
+    const recent = await desk().recentParcels(packer);
+    expect(recent.some(({ owner }) => refOf(owner) === refOf(corporate))).toBe(true);
+    expect(recent.filter(({ awb }) => awb === first.awb)).toHaveLength(2);
   });
 
   it('refuses a courier, a card or an address it cannot stand on', async () => {
@@ -370,6 +373,7 @@ describe('a parcel and its label (2.03, DM-08 §08, §10)', () => {
     await expect(desk().recordLabel(packer, input)).rejects.toBeInstanceOf(NotPermitted);
     denied = 'batch.view';
     await expect(desk().findParcel(packer, input.awb)).rejects.toBeInstanceOf(NotPermitted);
+    await expect(desk().recentParcels(packer)).rejects.toBeInstanceOf(NotPermitted);
     denied = undefined;
     await expect(desk(true).recordLabel(packer, input)).rejects.toMatchObject({
       code: 'LOGISTICS.TEST_ACCOUNT',
@@ -689,6 +693,7 @@ describe('the module as the host loads it', () => {
         'findParcel',
         'openBatch',
         'openDiscrepancies',
+        'recentParcels',
         'recordArrival',
         'recordClosure',
         'recordFreight',

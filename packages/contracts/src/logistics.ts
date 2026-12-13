@@ -274,6 +274,8 @@ export interface LogisticsContract {
   ) => Promise<ConsignmentView>;
   /** The parcels with this tracking number: two couriers may use one string. */
   readonly findParcel: (caller: Caller, awb: string) => Promise<readonly ConsignmentView[]>;
+  /** The parcels most recently labelled, newest first: every one still moving, and those settled. */
+  readonly recentParcels: (caller: Caller) => Promise<readonly ConsignmentView[]>;
   /** A parcel returned or lost, confirmed by a person for a `SHIP.` reason. */
   readonly endConsignment: (
     caller: Caller,
