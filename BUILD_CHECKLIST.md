@@ -16,12 +16,12 @@ Every development task in the Seed Build Plan v2 (Part B), stage by stage.
 |---|---:|---:|
 | 0 · Skeleton | 71 | 69 |
 | 1 · Supply and showroom | 76 | 59 |
-| 2 · Fulfilment spine | 51 | 6 |
+| 2 · Fulfilment spine | 51 | 20 |
 | 3 · Consumer checkout | 33 | 0 |
 | 4 · Hardening and launch | 20 | 0 |
 | 5 · Corporate desk | 20 | 0 |
 | After launch | 11 | 0 |
-| **Stages 0–5** | **271** | **134** |
+| **Stages 0–5** | **271** | **148** |
 
 _Claude updates the Done column at the end of each session._
 
@@ -275,23 +275,23 @@ The stage is finished when all of these pass.
 
 ### Hub · DM-09
 
-- [ ] 2.09 · Hubs and bins
-- [ ] 2.10 · Intake scan
-- [ ] 2.11 · QC against the pinned checklist, with coded findings — *waits for: QC checklists*
-- [ ] 2.12 · Packing against the pinned packing spec — *waits for: packing spec*
-- [ ] 2.13 · Story card PDF per piece, with care instructions, printed at packing
-- [ ] 2.14 · Dispatch records
-- [ ] 2.15 · Exception queue
-- [ ] 2.16 · Publishes hub events; consumers wired
+- [x] 2.09 · Hubs and bins
+- [x] 2.10 · Intake scan
+- [x] 2.11 · QC against the pinned checklist, with coded findings — *waits for: QC checklists*
+- [x] 2.12 · Packing against the pinned packing spec — *waits for: packing spec*
+- [x] 2.13 · Story card PDF per piece, with care instructions, printed at packing
+- [x] 2.14 · Dispatch records
+- [x] 2.15 · Exception queue
+- [x] 2.16 · Publishes hub events; consumers wired
 
 ### Ops console
 
-- [ ] 2.17 · `bff-ops` and `web-ops` shell
-- [ ] 2.18 · Batch manifest and arrival screens
-- [ ] 2.19 · Intake, QC and bin screens
-- [ ] 2.20 · Packing and dispatch screens
-- [ ] 2.21 · Exception queue screen
-- [ ] 2.50 · Container for `web-ops`
+- [x] 2.17 · `bff-ops` and `web-ops` shell
+- [x] 2.18 · Batch manifest and arrival screens
+- [x] 2.19 · Intake, QC and bin screens
+- [x] 2.20 · Packing and dispatch screens
+- [x] 2.21 · Exception queue screen
+- [x] 2.50 · Container for `web-ops`
 
 ### Invoices · DM-04
 
