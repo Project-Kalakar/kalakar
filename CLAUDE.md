@@ -130,8 +130,8 @@ the hub's standards page, built but not yet committed)._
   `routes.ts`, `problems.ts` and `tests/unit/hub.test.ts`; `packages/contracts/src/admin.ts` and
   `spec/openapi.json`; the journey's standards, QC, packing and dispatch steps; `hosts/seed/playwright.config.ts`
   (the journey's limit raised to 7 minutes); `docs/decisions/0081-the-hub-standards-page.md`. Typecheck, lint
-  and the admin backend's tests pass; the journey rerun was still running at the pause (the first run stopped on a
-  selector, since fixed).
+  and the admin backend's tests pass; two journey runs stopped on selectors (a "Craft" label
+  and two "Asked for approval" notices), both fixed; the next run is the first test of the whole of it.
 - **Artisan, Piece, Provenance, Catalogue, Media, Search, the buyer site:** as in session 15 (decisions 0068, 0070);
   the gifting page says the Startup Plan's tiers, and the home headline is 71 px at the least on a phone (0079).
 - **Logistics (2.01–2.05, 2.08; 0072–0074):** the cluster calendar, batches, parcels, couriers' signed calls,
