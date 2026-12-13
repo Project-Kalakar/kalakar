@@ -1,0 +1,39 @@
+/* The design's style-hover and style-focus rules (README §1: "port every value exactly"). Inline
+   styles win over a stylesheet, so each rule is marked important, as the design's runtime does. */
+.kh-chrome-link:hover {
+  color: var(--peacock-300) !important;
+}
+.kh-brand-link:hover {
+  color: var(--on-chrome) !important;
+}
+.kh-nav-item:hover {
+  background: var(--hover) !important;
+  color: var(--text) !important;
+}
+.kh-row:hover {
+  background: var(--hover) !important;
+}
+.kh-id:hover {
+  color: var(--trust) !important;
+}
+.kh-primary:hover {
+  background: var(--primary-hover) !important;
+}
+.kh-input:focus {
+  border-color: var(--text) !important;
+}
+.kh-code:focus {
+  border-color: var(--trust) !important;
+}
+.kh-sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+.kh-tile:hover {
+  border-color: var(--text) !important;
+  color: var(--text) !important;
+}

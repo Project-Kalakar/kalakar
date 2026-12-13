@@ -814,3 +814,36 @@ corporate buyer's check would read.
 **Meanwhile.** In production a test account may look at the hub and change nothing (decision 0075).
 
 **Status:** open.
+
+## R-0033 · DM-09: a damaged arrival has no photograph
+
+- **Raised:** 13 December 2026, task 2.19 (the hub console's intake page).
+- **Data model:** DM-09 Hub Operations & Stock, v1.2 (§03 `intake_record`, §12 `DamageRecorded`).
+
+**What is missing.** The founder's hub design asks for a note **and a photo** when a piece arrives damaged or as the
+wrong item, and DM-09 §12 says `DamageRecorded` carries "the photograph". But `intake_record` has a condition note
+and no photograph column, so a picture taken at the bench has nowhere to be kept with the arrival. Only a QC
+attempt has one (`qc_attempt.photo_asset_id`).
+
+**Asked for.** `condition_photo_asset_id uuid NULL` on `intake_record` (a cross-service reference to SVC-07), required
+when `arrival_condition` is not `sound`, and carried by `DamageRecorded`.
+
+**Meanwhile.** The intake page asks for the note only and says the photograph is taken at QC (decision 0080).
+
+**Status:** open.
+
+## R-0034 · DM-09: a QC result cannot be overridden
+
+- **Raised:** 13 December 2026, task 2.19 (the hub console's QC page).
+- **Data model:** DM-09 Hub Operations & Stock, v1.2 (§05, §06).
+
+**What is missing.** The founder's hub design has "Override attempt 1": an elevated action, after step-up, recorded
+as a new record that leaves the attempt as it was. DM-09 has no such record: an attempt is settled by its own
+findings (`KLK.QC_SETTLED`), and its only honest path for a wrong finding is a new attempt.
+
+**Asked for.** Either an override record (who, why as a code, which attempt, with step-up and a second person), or
+DM-09 saying that a new attempt is the only correction.
+
+**Meanwhile.** The QC page shows earlier attempts without an Override button (decision 0080).
+
+**Status:** open.

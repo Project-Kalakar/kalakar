@@ -1,0 +1,10 @@
+{
+  "extends": "../../tsconfig.browser.json",
+  "compilerOptions": {
+    "noEmit": true,
+    "allowJs": true,
+    "checkJs": true,
+    "types": ["node", "vite/client"]
+  },
+  "include": ["src", "vite.config.ts", "serve.mjs"]
+}

@@ -3,7 +3,7 @@
 #   pnpm dev:up     start            pnpm dev:down   stop (data kept)
 #   pnpm dev:ps     status           pnpm dev:reset  stop and delete all data
 #   pnpm dev:host   also build and start the seed host (its own profile)
-#   pnpm dev:web    the host, the buyer site (:3100) and the staff console (:3200)
+#   pnpm dev:web    the host, the buyer site (:3100), the staff console (:3200) and the hub (:3300)
 #
 # Secrets come from the repository's .env (copy .env.example; .env is never committed).
 # Ports are bound to 127.0.0.1 only. MongoDB is not here: the app uses Atlas (decision 0004).
@@ -94,7 +94,7 @@ services:
     restart: unless-stopped
 
   # The apps, in a profile of their own (checklist 1.73): `pnpm dev:web` starts them with the host.
-  # web-ops joins them at stage 2. The reverse proxy in front of all three is task 1.65.
+  # The reverse proxy in front of all three is task 1.65.
   web-buyer:
     profiles: [web]
     build:
@@ -125,6 +125,26 @@ services:
       KALAKAR_ADMIN_API_TARGET: http://host-seed:3000
     ports:
       - '127.0.0.1:3200:3200'
+    depends_on:
+      host-seed:
+        condition: service_healthy
+    init: true
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: ['no-new-privileges:true']
+    restart: unless-stopped
+
+  # The hub console (checklist 2.50), served as the staff console is, at its own address.
+  web-ops:
+    profiles: [web]
+    build:
+      context: ../..
+      dockerfile: apps/web-ops/Dockerfile
+    image: kalakar/web-ops:dev
+    environment:
+      KALAKAR_OPS_API_TARGET: http://host-seed:3000
+    ports:
+      - '127.0.0.1:3300:3300'
     depends_on:
       host-seed:
         condition: service_healthy

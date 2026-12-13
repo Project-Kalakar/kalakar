@@ -925,6 +925,116 @@ test('synthetic staff enrol, step up, invite and approve a privileged staff role
       await shop.keyboard.press('Escape');
       await expect(sheet).toHaveCount(0);
       await shop.close();
+
+      // The hub console (2.17 to 2.21, decision 0078): the same staff account signs in to it on its
+      // own, and the piece is booked in, refused inspection while its craft has no checklist, and
+      // found again by scanning.
+      const hub = await context.newPage();
+      const hubUrl = 'http://localhost:4319';
+      const hubShot = async (name: string) => {
+        const folder = process.env['KALAKAR_SHOTS'];
+        if (folder !== undefined) {
+          await hub.screenshot({ path: `${folder}/hub-${name}.png`, fullPage: true });
+        }
+      };
+      await hub.setViewportSize({ width: 1440, height: 900 });
+      await hub.goto(`${hubUrl}/`);
+      await expect(hub.getByRole('heading', { level: 1, name: 'Sign in' })).toBeVisible();
+      await hubShot('13-sign-in');
+      await hub.getByLabel('Email').fill(email);
+      await hub.getByLabel('Password').fill(password);
+      await hub.getByLabel('Authenticator code').fill(await code());
+      await hub.getByRole('button', { name: 'Sign in' }).click();
+      await expect(hub.getByRole('heading', { level: 1, name: 'Today' })).toBeVisible();
+      await expect(hub.getByText('Synthetic session')).toBeVisible();
+      const hubCookies = (await context.cookies()).filter(({ name }) =>
+        name.startsWith('__Secure-kalakar-ops-'),
+      );
+      expect(hubCookies.map(({ path }) => path).sort()).toEqual(['/api/ops', '/api/ops/auth']);
+      const rail = hub.getByRole('navigation', { name: 'Hub sections' });
+      await rail.getByRole('link', { name: 'Bins' }).click();
+      await hub.getByRole('button', { name: 'Add a bin' }).click();
+      const binForm = hub.getByRole('form', { name: 'Add a bin' });
+      await binForm.getByLabel('Bin code').fill('in-01-01');
+      await binForm.getByRole('button', { name: 'Add bin' }).click();
+      await expect(hub.getByText('Bin IN-01-01 added. Print its label next.')).toBeVisible();
+      await rail.getByRole('link', { name: 'Intake scan' }).click();
+      await hub.getByRole('radio', { name: 'Dropped directly' }).click();
+      const intakeScan = hub.getByLabel('Scan a tag or type the piece ID');
+      await intakeScan.fill(pieceRef.toLowerCase());
+      await intakeScan.press('Enter');
+      await expect(hub.getByText('Not on a batch · Dropped directly')).toBeVisible();
+      await hub.getByRole('button', { name: 'Receive piece' }).click();
+      await expect(hub.getByText(/ → IN-01-01$/)).toBeVisible();
+      await expect(
+        hub.getByRole('table', { name: 'This session' }).getByTitle(`${pieceRef} · click to copy`),
+      ).toBeVisible();
+      // Received exactly once.
+      await intakeScan.fill(pieceRef);
+      await intakeScan.press('Enter');
+      await expect(hub.getByText('Already received', { exact: true })).toBeVisible();
+      // A tag nobody has: it goes on the queue.
+      await intakeScan.fill('K000-0000-0000');
+      await intakeScan.press('Enter');
+      await hub.getByRole('button', { name: 'Raise “unscannable tag”' }).click();
+      await expect(hub.getByText(/^Unscannable tag · owner: you · due /)).toBeVisible();
+      await hubShot('02-intake-scan');
+      await rail.getByRole('link', { name: 'QC' }).click();
+      const waitingQc = hub.getByRole('table', { name: 'Waiting for QC' });
+      await expect(waitingQc.getByTitle(`${pieceRef} · click to copy`)).toBeVisible();
+      await waitingQc.getByRole('button', { name: 'Inspect' }).click();
+      await expect(hub.getByText('No checklist', { exact: true })).toBeVisible();
+      await expect(hub.getByText('HUB.NO_CHECKLIST')).toBeVisible();
+      await hubShot('03-qc');
+      await rail.getByRole('link', { name: 'Exceptions' }).click();
+      await expect(
+        hub.getByRole('table', { name: 'Exceptions' }).getByText('K00000000000').first(),
+      ).toBeVisible();
+      await rail.getByRole('link', { name: 'Today' }).click();
+      await expect(hub.getByText('Waiting for QC', { exact: true })).toBeVisible();
+      await hubShot('01-today');
+      const todayScan = hub.getByLabel('Scan any tag to open the piece');
+      await todayScan.fill(pieceRef);
+      await todayScan.press('Enter');
+      await expect(hub).toHaveURL(`${hubUrl}/pieces/${pieceRef}`);
+      await expect(hub.getByText('Dropped directly', { exact: true })).toBeVisible();
+      await expect(hub.getByText('BIN IN-01-01')).toBeVisible();
+      await hubShot('09-one-piece');
+      await hub.goto(`${hubUrl}/no-such-page`);
+      await expect(hub.getByRole('heading', { name: 'There’s no page here.' })).toBeVisible();
+      // At 390 px (README §2): the tab bar and More, and no page scrolls sideways.
+      await hub.setViewportSize({ width: 390, height: 844 });
+      for (const [path, name] of [
+        ['/', '01-today'],
+        ['/intake', '02-intake-scan'],
+        ['/qc', '03-qc-inspect'],
+        ['/packing', '04-packing'],
+        ['/dispatch', '05-dispatch-and-labels'],
+        ['/batches', '06-batches-calendar'],
+        ['/bins', '08-bins'],
+        [`/pieces/${pieceRef}`, '09-one-piece'],
+        ['/supplies', '10-supplies-and-stock'],
+        ['/shipments', '11-shipments'],
+        ['/exceptions', '12-exceptions'],
+      ] as const) {
+        await hub.goto(`${hubUrl}${path}`);
+        const tabs = hub.getByRole('navigation', { name: 'Hub sections' });
+        await expect(tabs.getByRole('link', { name: 'Intake' })).toBeVisible();
+        const wide = await hub.evaluate(() => document.documentElement.scrollWidth);
+        expect(wide, `${path} at 390 px`).toBeLessThanOrEqual(390);
+        await hubShot(`m-${name}`);
+      }
+      await hub.getByRole('link', { name: 'More' }).click();
+      const more = hub.getByRole('dialog', { name: 'More' });
+      await expect(more.getByText('Supplies and stock')).toBeVisible();
+      // Signing out of the hub ends its session only: the admin console's stays.
+      await more.getByRole('link', { name: 'Sign out' }).click();
+      await expect(hub.getByRole('heading', { level: 1, name: 'Sign in' })).toBeVisible();
+      await expect(hub.getByText('You’ve signed out.')).toBeVisible();
+      const left = (await context.cookies()).map(({ name }) => name);
+      expect(left.filter((name) => name.startsWith('__Secure-kalakar-ops-'))).toEqual([]);
+      expect(left.filter((name) => name.startsWith('__Secure-kalakar-admin-'))).toHaveLength(2);
+      await hub.close();
       await page.getByRole('button', { name: 'Artisans', exact: true }).click();
       await page.getByRole('button', { name: `Open ${artisan}` }).click();
 
