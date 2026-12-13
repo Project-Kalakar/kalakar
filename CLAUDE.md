@@ -99,116 +99,93 @@ Before the session ends, always do both of these:
 
 ## Current state
 
-_Updated 12 Dec 2026, when session 14 paused at the founder's request (Claude Code, working on its own:
-provenance, tags, condition notes, ready reports, piece events and the catalogue; search begun, not committed)._
+_Updated 13 Dec 2026, during session 15 (Claude Code, working on its own while the founder slept: batch I's
+misses, search, the buyer site built to the founder's design, the containers, then stage 2's logistics and hub)._
 
-- **Stage:** 1 (Supply and showroom), 46 of 76 tasks: 1.01–1.04, 1.06–1.09, 1.11, 1.13–1.16, 1.18–1.45,
-  1.49, 1.59, 1.74–1.76. Stage 0 is at 69 of 71: 0.10 and 0.21 wait for Atlas (R-0002). 282 tasks in all.
-- **Built, green in CI, not yet ticked:** 1.46, 1.47, 1.48, 1.51 (`384aa30`, run 87). Each has one planted
-  fault no test catches yet (batch I: I18, I20, I09, I21); tick each once its fault is caught.
-- **In progress, NOT committed:** 1.50 Search. Its files are in the working tree (`services/search/`,
-  `packages/contracts/src/search.ts`, `services/catalogue/src/application/feed.ts`, edits to Catalogue's
-  `module.ts` and test, the contracts index, `pnpm-lock.yaml`), with a copy in `D:\Kalakar-temp\s14-wip\`.
-  Build log 2026-12-11, session 14, section 8, says what is done and what is left.
-- **Local first (decision 0052):** the whole website is built and finished on this laptop before any
-  deployment. A stage is done when every task not marked "waits for: deploy" passes CI and the founder
-  has seen it working locally. No paid service in development: AWS stays behind its stand-ins until
-  deploy. MongoDB: Atlas free tier when the founder connects it; **not connected yet** (`MONGODB_URI`
-  empty on 11 Dec), so test containers. No Google OAuth client in `.env` yet (1.12 waits).
-- **Built but not ticked, for other reasons:** 1.05 (AWS KMS code never run against a real KMS, decision
-  0019), 1.10 (`OrderClosed`, stage 3), 1.17 (`ArtisanVerified` names no account, R-0015; Identity does
-  **not** consume it), 1.71 (begun in session 9: the search of every database runs in the host test, now
-  over `kalakar_provenance` too; against the site it needs a server). **Waiting:** 1.12 (Google OAuth
-  client).
+- **Stage:** 2 (Fulfilment spine), 6 of 51 tasks ticked: 2.01–2.05 and 2.08. Stage 1 is at 59 of 76: 1.01–1.04,
+  1.06–1.09, 1.11, 1.13–1.16, 1.18–1.56, 1.59, 1.68, 1.70, 1.73–1.76; the rest of it waits (below). Stage 0 is at
+  69 of 71: 0.10 and 0.21 wait for Atlas (R-0002). 282 tasks in all.
+- **Built, not yet ticked:** 2.09–2.16, the hub and the story card (`5410d11`, `77d4305`): tick each once `ci` is
+  green and fault batch P is planted (`D:\Kalakar-temp\faults-s14\faults-p.json`).
+- **Stage 1, built and waiting:** 1.57 (the gifting page and its form; sending waits for R-0023), 1.58 (the privacy page
+  shows the design's placeholder; the draft waits for the lawyer), 1.05 (real KMS, 0019), 1.10 (`OrderClosed`,
+  stage 3), 1.17 (R-0015), 1.71 (the search of every database runs in the host test; on the site it needs a
+  server). **Waiting:** 1.12 (Google OAuth client), 1.60–1.64 (video: DM-15 v1.2), 1.65–1.67 and 1.69 (deploy,
+  0052), 1.72 (shown to the founder).
+- **Local first (decision 0052):** everything is built and finished on this laptop before deployment; no paid
+  service in development. MongoDB: Atlas free tier when the founder connects it; **not connected yet**, so test
+  containers. No Google OAuth client yet.
 - **Repository:** private `Project-Kalakar/kalakar` on GitHub, branch `main`, direct pushes after the checks
   (decision 0012), never force.
 - **Built:** shared packages for IDs, money, contracts, events, database and MongoDB access, outbox, rules,
   audit, flags, testing, privacy, permissions and UI. Services: gateway, privacy-vault (SVC-20), identity
   (SVC-01), audit (SVC-18), artisan (SVC-02), media (SVC-07), piece (SVC-03), provenance (SVC-04), catalogue
-  (SVC-05), bff-admin; search (SVC-06) begun. The seed host loads them and keeps `--seed` and `--first-admin`.
-- **Admin console (`apps/web-admin`):** staff sign-in, enrolment, step-up, staff and roles, approvals, audit
-  trail, rights requests, Pictures (1.75), Artisans (1.74), Pieces (1.36, with tags, condition notes, ready
-  reports and the price), Provenance and Catalogue (session 14). Names are shown on request: staff (0032),
-  applicants and artisans (0042). A service worker (`src/sw.ts`, built as `/sw.js`) keeps the console's page
-  and scripts for capturing with no signal; never the API.
-- **Artisan:** field intake at the visit, online in the console (0043) or with no signal (1.76, 0055: each
-  entry sealed on the phone to `ARTISAN_FIELD_KEY`, sent later by the same visitor); second-person
-  approval; crafts; signed agreements with their scan in Artisan's own bucket (`ARTISAN_AGREEMENT_BUCKET`,
-  0044, 0054; the hash is the printed PDF's, DM-05 §08), a scan opened only by the founders
-  (`artisan.agreement.scan.view`, catalogue 8); consent mirror; erasure; payout rates (0029, 0036);
-  status; public profile, now announced by `PublicProfileChanged` **v2** with the consent sequence and why a
-  profile was emptied, and a shown profile is never emptied while its consent stands (0060); name and phone on
-  request (0042). Without the bucket or the field key, that part is off and the health page says so.
-- **Piece:** created in draft and `with_artisan`, state and location apart, idempotent by its ID; hub-held
-  only under `hold.rules` v1 (no figures, 0041), which one founder asks for, the other approves and the first
-  puts in force; Piece writes that row as its owner (0056).
-  The verification reference from Provenance, kept once; tags, one live at a time, reprinted only for a code
-  (test accounts only until operations writes the codes, 0063); ready reports with the phone's time corrected,
-  condition notes, a damage note only with a held condition picture (0058, 0064); documentation completed,
-  withdrawal, and every move published (`PieceStateChanged`, `PieceListed`, `PieceRetired`,
-  `PieceLocationChanged`, `PieceReadyReported`; 0065). The price is typed by hand under step-up against DM-18's
-  seeded `pricing.bands` v1, never below the payout, never on a listed piece (0057, 0066, question open).
-  Listed and unlisted by Catalogue's events.
-- **Provenance (1.40–1.44, 0060–0062):** verification references (Crockford, mod-37 check, DM-07 §04), the
-  hash chain with a recompute on a lost race, GI registrations and claims with a second person's verification
-  (synthetic GI codes for test accounts only, 0061), the maker's public fields mirrored, the scan-a-tag read
-  (`PROVENANCE_PAGE.verify`). Machine `system:provenance.recorder`.
-- **Catalogue (1.45–1.49, 1.51; 0067):** MongoDB `kalakar_catalogue` (DM-10), off without
-  `CATALOGUE_MONGODB_URI`. Crafts, categories, listings (published only when Piece says the piece is ready),
-  collections, words per locale, permanent slugs that redirect, refusals by clause name (`CLAUSES`, 139, checked
-  against the live validators), its five events, and consumers for retired or rejected pieces and withheld
-  makers. Labelled sample words only (0059).
-- **Search (1.50, uncommitted):** MongoDB `kalakar_search`, one closed collection after DM-15 §12's listing
-  template, a text index, fed by re-reading Catalogue on each catalogue event, rebuilt nightly; off without
-  `SEARCH_MONGODB_URI`. DM-15's OpenSearch templates stay idle (the plan).
-- **Media:** as in session 10 (intake, review, likeness consent, events, screens), proven on MinIO and
-  MongoDB containers only. Production refuses to start Media until a CDN exists (0040); WIP waits for the
-  watermark (0047); real pictures allowed before 2.51, erased by hand (0048).
+  (SVC-05), search (SVC-06), logistics (SVC-11), hub-ops (SVC-12), bff-admin, bff-buyer. Apps: `web-admin` (the staff console) and `web-buyer` (the
+  buyer site). The seed host loads every service and keeps `--seed` and `--first-admin`.
+- **Admin console (`apps/web-admin`):** as in session 14 (staff, approvals, audit, rights, Pictures, Artisans,
+  Pieces, Provenance, Catalogue), with its service worker for capture with no signal.
+- **Artisan, Piece, Provenance, Catalogue, Media:** as in session 14, and each now gives the buyer site a public
+  read with no caller (0070): only what is published or consented; a maker by the consented public fields only,
+  a suspended maker left out; a piece as a word (available, reserved, sold), never a count; approved pictures by
+  their public copies; a craft's GI registrations; whether a typed code reads as a reference.
+- **Search (1.50, 0068):** MongoDB `kalakar_search`, one closed collection after DM-15 §12's listing template, a
+  text index (title 10, craft names 5, description 1, no language), fed by re-reading Catalogue on each catalogue
+  event, rebuilt nightly at 03:30 India time (asking Catalogue again before removing anything its pages missed);
+  off without `SEARCH_MONGODB_URI`. Test accounts' listings only when asked for.
+- **Buyer site (1.52–1.56, 0069, 0070):** `apps/web-buyer`, Next.js 16.5.1 through `next-run.mjs` (telemetry off),
+  Tailwind 4 without its preflight, built page by page from the founder's design (`docs/design/buyers-console/`,
+  extracted to `D:\Kalakar-temp\design-buyers\`, never changed): home, craft atlas and craft pages, category,
+  collection, search, Found a home, product with provenance, maker, verify (entry and certificate), gifting, sign
+  in, privacy, not found, error. Pages read only `bff-buyer` (`/api/buyer/*`, GET only, public), which assembles
+  them from the services' public reads, shows test accounts' content outside production only, and serves an
+  approved picture's bytes until there is a CDN (0040). Stage 1 has no bag, so no "Add to bag" (the brief).
+  What the design shows and no data model holds is requested (R-0019 to R-0024), and each page change made
+  meanwhile is listed in decision 0070, item 11.
+- **Logistics (2.01–2.05, 2.08; 0072–0074):** the cluster calendar (26 weeks, closures), batches from a planned
+  departure to the close, parcels by courier and tracking number, couriers' signed calls at
+  `POST /api/courier/<provider>/scans` (only a labelled sample provider until 2.07) and tracking with no default.
+  No `CAL.`, `BATCH.`, `DISC.` or `SHIP.` code is written, so real accounts cannot close a cluster, close or
+  abandon a batch, or raise a disagreement. Machines `system:logistics.recorder` and
+  `system:logistics.courier_feed`.
+- **Hub (2.09–2.16; 0075, 0076):** hubs from `HUB_SEED`, bins, one intake for each piece, inspection, packing,
+  dispatch, the queue, and the story card PDF. The checklists and the packing specification are written by one
+  founder and approved by the other; none exists, so nothing real can be inspected or packed yet. There is **no
+  screen yet** for any of logistics or the hub: that is 2.17–2.21, from the founder's hub design.
+- **Containers (1.73, 0071):** the host, the buyer site (Next.js standalone) and the staff console (its files and
+  a small server that passes `/api/admin` on). `pnpm dev:web` runs the shop against the development host.
 - **Versions:** Node 26.13.1, pnpm 12.23.0 (project only), TypeScript 6.0.3, ESLint 10.15.0, Jest 30.5.2
-  (ts-jest 29.4.15), NestJS 12.6.3, pg 8.23.1, mongodb 7.9.1, zod 4.6.7, jose 6.2.19, AWS SDK 3.1183.0 (also
-  in Artisan), testcontainers 12.2.2, React 19.3.1, Vite 8.4.1, Tailwind 4.3.5, Playwright 1.65.2, sharp 0.35.6,
-  libheif-js 1.23.5. PostgreSQL 16.16. MongoDB 8.0.38 in test containers.
-- **Tests:** 1,106 unit at `384aa30`; integration: 403 at session 13, and 50 more test cases in the sources
-  since (the suites run at `384aa30`, all passing: Provenance 22, Catalogue 14, Piece 19, Identity 83, host
-  27); in the working tree Catalogue 16 and Search 17, both passing. One Chromium journey (Media,
-  Artisans online and offline, agreements, Pieces with tags, notes, a ready report and a price,
-  Provenance and GI, the Catalogue up to a listed piece; 2.1 min). Faults: build
-  log 2026-12-11, session 14, sections 5 and 9.
-- **CI on GitHub:** `ci` is two jobs (0045). Every commit after `384aa30` holds records only; that last code
-  commit's run 87 is green: checks 3 min 21 s, integration 10 min 41 s of its 15 (7 min 44 s in session 13:
-  watch it). `data-models` last ran at run 6 (nothing it covers has changed; `manifest:check` green).
-- **Design system for Claude Design (session 12):** `@kalakar/ui` published to the artifact "Kalakar"
-  (https://claude.ai/artifact/J13b1xKDWNQp8yaqwfBsQx) by `/design-sync`; see `.design-sync/`.
-- **The founder's design:** the founder has been arranging `docs/design/` (zips under `admin-console/` and
-  `hub-console/`, a new `buyers-console/` folder, `buyer-site-brief.md` deleted in the working tree). All of it
-  is the founder's: never opened, staged or committed by Claude until 1.46–1.51 are done; then it is used for
-  1.52 (the founder's word). The briefs for the other two frontends are in `admin-console/` and `hub-console/`.
-- **The checklist page could not be reached** in session 14 (`not found` by slug and by address, after the
-  session's account changed). It needs 1.37–1.45 and 1.49 ticked, compared ID by ID.
-- **Laptop:** Docker and temporary files are on D:, Chromium under `D:\Kalakar-temp\playwright`. The
-  development server is stopped: run `--seed` (permission catalogues 9–11, new audit actions and machines)
-  before starting the host.
-- **Roles (decision 0021):** Swayam SUPER_ADMIN, the other founder FOUNDER, each approves the other's
-  two-person actions; ADMIN is daily work, held by nobody. No person's role is seeded.
-- **Pending data-model work:** R-0001–R-0004 and R-0006–R-0018. R-0009 is needed before stage 2 messages,
-  R-0010 before marketing consent, R-0006 for video, R-0016 and R-0017 before any real artisan, R-0018 before
-  village stock is reported from the console for real. DM-18's next revision must carry its T15 fix (0020).
-- **Next (session 15), in this order:**
-  1. Tests for batch I's four misses (I09, I18, I20, I21), each failing first, then plant each again, and
-     plant I33 again (`D:\Kalakar-temp\faults-s14`, clone moved to the commit first). Then tick 1.46–1.48
-     and 1.51.
-  2. Finish 1.50 (build log session 14, section 8). Left to do: `SEARCH_MODULE` in
-     `hosts/seed/src/modules.ts`, `@kalakar/svc-search` in the host's `package.json` and its reference in
-     `hosts/seed/tsconfig.build.json`; `SEARCH_MONGODB_URI` in `hosts/seed/tests/support/admin-host.ts`
-     (the test MongoDB's `rootUri`, as `CATALOGUE_MONGODB_URI` is set beside it); `SEARCH_MONGODB_URI` and
-     `SEARCH_OFF` in `.env.example`; the journey searching for its listing after the relay; decision 0068
-     (to be confirmed: the seed's text index in its own database `kalakar_search`, after DM-15 §12's
-     template without DM-11's fields; no transliteration or synonyms until OpenSearch; Atlas needs a user
-     for it, R-0002); the rule 7 checks and the journey; batch J; commit, push, both `ci` jobs green; tick
-     1.50. Catalogue's feed and its tests may be committed first, apart; `services/search/` must not be
-     committed without the host wiring (a host test checks the module list).
-  3. Sync the checklist page if it can be reached; otherwise say so.
-  4. Stop before 1.52 and tell the founder it is time for the design.
+  (ts-jest 29.4.15), NestJS 12.6.3, pg 8.23.1, mongodb 7.9.1, zod 4.6.7, jose 6.2.19, AWS SDK 3.1183.0, testcontainers
+  12.2.2, React 19.3.1, Vite 8.4.1, Next.js 16.5.1, Tailwind 4.3.5, Playwright 1.65.2, sharp 0.35.6, libheif-js
+  1.23.5. PostgreSQL 16.16. MongoDB 8.0.38 in test containers.
+- **Tests:** 1,159 unit; integration, by suite, as last run: Catalogue 19, Piece 26, Artisan 51, Media 53, Provenance 26,
+  Search 18, Logistics 56, Hub 28, Identity 83, host 28; one Chromium journey through the console and the shop.
+  Faults this session: build log 2026-12-13, sections 1, 2, 7 and 9 to 12.
+- **CI on GitHub:** `ci` is two jobs (0045); the integration job took 12 min 10 s at run 100 and may take
+  25 (0077). Runs 91 to 100 are green; 100 is `8457482`.
+- **Design system for Claude Design (session 12):** `@kalakar/ui` published to the artifact "Kalakar" by
+  `/design-sync`; see `.design-sync/`. The buyer site does not use it yet (its own components, from the design).
+- **The founder's design files:** `docs/design/` (zips and briefs for the buyer site, the admin console and the
+  hub console; `buyer-site-brief.md` deleted in the working tree by the founder). Still never staged or committed
+  by Claude. The hub console's is extracted to `D:\Kalakar-temp\design-hub\` for 2.17; the admin console's is not
+  applied yet.
+- **The checklist page** answered early in session 15 and then "not found" again. `BUILD_CHECKLIST.md` holds 134
+  ticks; the page still needs 1.52–1.56, 1.68, 1.70, 1.73, 2.01–2.05 and 2.08, compared ID by ID.
+- **Laptop:** Docker and temporary files on D:, Chromium under `D:\Kalakar-temp\playwright`. The development
+  server is stopped: run `--seed` before starting the host.
+- **Roles (decision 0021):** Swayam SUPER_ADMIN, the other founder FOUNDER, each approves the other's two-person
+  actions; ADMIN is daily work, held by nobody.
+- **Pending data-model work:** R-0001–R-0004, R-0006–R-0032 (new this session: R-0019 to R-0024, what the shop's
+  design shows and no model holds; R-0025 to R-0032, logistics and the hub). R-0009 before stage 2 messages, R-0016 and
+  R-0017 before any real artisan, R-0023 before the gifting form can be sent.
+- **Next, in this order:**
+  1. The hub's fault batch P, each miss a test; `ci` green on `77d4305`; tick 2.09–2.16 where done.
+  2. 2.17–2.21 and 2.50: `services/bff-ops` and `apps/web-ops`, every page as the founder designed it
+     (`D:\Kalakar-temp\design-hub\`, source `docs/design/hub-console/`), with a page in the admin console for the
+     founders' checklists and packing specification, which the design has none for.
+  3. Then stage 2 in the checklist's order: 2.23–2.25 invoices, 2.26–2.32 the ledger and payouts, 2.37–2.40
+     notifications, 2.41–2.44 the engines, then the exit test.
+
+---
 
 ## Open questions for the founder
 
@@ -230,15 +207,22 @@ provenance, tags, condition notes, ready reports, piece events and the catalogue
 | 6 Dec 2026 | Lawyer: the artisan agreement's wording, in each language DM-05 allows (0044) | Before any real agreement |
 | 6 Dec 2026 | Counsel: how long a signed agreement's scan is kept, and what an erasure does to it (0044) | Before any real agreement |
 | 6 Dec 2026 | Founder: the domain name | 1.67 |
-| 6 Dec 2026 | Founder: the designs (0051): the buyer site first, the admin console any time, the hub console before stage 2 (session 11 log, section 9). **11 Dec:** a zip arrived in `docs/design/` (not opened; used after 1.51) | 1.52; stage 2 |
+| 6 Dec 2026 | Founder: the designs (0051). **13 Dec:** all three arrived; the buyer site is built from its design (0069). The admin and hub consoles' designs are in `docs/design/`: apply the hub's when `web-ops` is built (2.17), and say when to restyle the admin console | 2.17 |
 | 11 Dec 2026 | Operations: the real condition-note reason codes (DM-06 §15 item 5). 1.38 is built without them (0058); no real note can be recorded until they exist | Before real condition notes |
 | 11 Dec 2026 | Founder: the real craft texts (DM-10 §15 item 4); labelled samples until then (0059) | Before launch |
 | 11 Dec 2026 | Founder: the pricing bands, floor and rounding (a later `pricing.bands` version, when ENG-03 is built, 0057) | Stage 2 |
-| 11 Dec 2026 | Founder: confirm decisions 0060–0067, written in session 14 while you were away and marked "to be confirmed" | Session 15 |
+| 13 Dec 2026 | Founder: confirm decisions 0060–0068 and 0070–0077, written while you were away and marked "to be confirmed". Session 15's message left the place for session 14's answers empty | Session 16 |
+| 13 Dec 2026 | Founder: look at the buyer site beside the prototype (`pnpm dev:web`, or ask for it to be shown) and say what differs; 0070 item 11 lists every wording or section that had to change for now (1.72) | Before stage 1 is called done |
+| 13 Dec 2026 | Founder: the gifting page's "Budget per gift: ₹5,000 to ₹25,000" and its promises are the designer's proposal (design README §12): right? | Before the gifting page is public |
+| 13 Dec 2026 | Founder: the home headline on a phone: 54 px, as the design's file says and as built, or about 71 px, as its screenshot shows (0070 item 13)? | Before launch |
+| 13 Dec 2026 | Data-model session: R-0019 to R-0024, what the buyer site's design shows and no model holds (craft region, maker quote, work-in-progress caption, category line, website enquiry, shortlist) | R-0023 for 1.57; the rest before launch |
+| 13 Dec 2026 | Data-model session: R-0025 to R-0032, found while building logistics and the hub. R-0031 first: DM-06 says a rejected piece comes back after its rework, DM-09 refuses to look at it | Before real batches |
+| 13 Dec 2026 | Founder: the first QC checklist for each craft (what is checked, what can be found wrong, minor or major) and the packing specification (layers, corner blocks and void fill for each fragility). Typed in the console by one founder, approved by the other (0075) | Before any real piece is inspected or packed |
+| 13 Dec 2026 | Operations: the `CAL.`, `BATCH.`, `DISC.`, `SHIP.` and `HUB.` reason codes (DM-08 §15, DM-09 §15), the `DISC.` ones written by hub assistants beside the `QC.` ones | Before real batches |
+| 13 Dec 2026 | Founder: a design for the printed story card (a plain one is built, 0076) | Before the first real parcel |
 | 11 Dec 2026 | Founder (0066): stage 1 hand prices (a) as built, only the payout floor; (b) also refuse a price below DM-18 v1's floor for a piece listed alone; or (c) wait for v2's craft map? And is DM-18's seeded v1 acceptable in place of the two-founder approval 0057 imagined? | Before a real price |
 | 11 Dec 2026 | Founder (0063): no real tag can be reprinted until operations writes tag codes; allow three that only restate DM-06's endings (`TAG.REPLACED`, `TAG.DAMAGED`, `TAG.DESTROYED`)? | Before a real tag is reprinted |
 | 11 Dec 2026 | Data-model session: R-0018, a ready report no device timed cannot be a `ReadinessReported` link | Before village stock is reported from the console for real |
-| 12 Dec 2026 | Founder: the checklist page is "not found" from Claude's account since session 14's account change: reconnect it, or tick 1.37–1.45 and 1.49 by hand | Session 15 |
 
 ## Decisions made
 
@@ -314,6 +298,16 @@ provenance, tags, condition notes, ready reports, piece events and the catalogue
 | 0065 | 11 Dec 2026 | The piece's events, its own transitions, the consumers wired now (to be confirmed) | `docs/decisions/0065-piece-events-and-transitions.md` |
 | 0066 | 11 Dec 2026 | Stage 1 prices typed by a person under DM-18's seeded `pricing.bands` v1, with a question (to be confirmed) | `docs/decisions/0066-hand-prices-under-pricing-bands-1.md` |
 | 0067 | 11 Dec 2026 | The catalogue as built in stage 1: synthetic codes, consumers, refusals by name (to be confirmed) | `docs/decisions/0067-catalogue-as-built.md` |
+| 0068 | 13 Dec 2026 | Search: a MongoDB text index in its own database `kalakar_search`, after DM-15 §12's listing template (to be confirmed) | `docs/decisions/0068-search-text-index-in-its-own-database.md` |
+| 0069 | 13 Dec 2026 | The buyer site is built from the founder's design without stopping (the founder, session 15) | `docs/decisions/0069-buyer-site-from-the-founders-design-without-stopping.md` |
+| 0070 | 13 Dec 2026 | The buyer site as built: public reads, routes, the home page's picks, and where the design had to wait for data (to be confirmed) | `docs/decisions/0070-the-buyer-site-as-built.md` |
+| 0071 | 13 Dec 2026 | Containers for the buyer site and the staff console (to be confirmed) | `docs/decisions/0071-containers-for-the-two-apps.md` |
+| 0072 | 13 Dec 2026 | The cluster calendar: 26 weeks ahead, closures, what cannot be published yet (to be confirmed) | `docs/decisions/0072-the-cluster-calendar.md` |
+| 0073 | 13 Dec 2026 | Batches: what may travel, departures timed by the phone, disagreements settled by a second person (to be confirmed) | `docs/decisions/0073-batches-and-their-reconciliation.md` |
+| 0074 | 13 Dec 2026 | Parcels, tracking, and couriers' signed calls: five minutes, nothing guessed, a sample provider (to be confirmed) | `docs/decisions/0074-parcels-tracking-and-courier-calls.md` |
+| 0075 | 13 Dec 2026 | The hub: standards the two founders write, verdicts that follow from the findings, the queue (to be confirmed) | `docs/decisions/0075-the-hub-as-built.md` |
+| 0076 | 13 Dec 2026 | The story card: plain A6 from words already public, until the founder designs one (to be confirmed) | `docs/decisions/0076-the-story-card.md` |
+| 0077 | 13 Dec 2026 | `ci`'s integration job may take 25 minutes, changing 0045 (to be confirmed) | `docs/decisions/0077-ci-time-for-the-integration-job.md` |
 
 ## Lessons and gotchas
 
@@ -501,8 +495,8 @@ provenance, tags, condition notes, ready reports, piece events and the catalogue
 - **Python scripts here:** `export PYTHONUTF8=1` and always pass `encoding='utf-8'`.
 - **The checklist page** (version 11, 6 Dec 2026, with task 1.76 and the deploy marks of 0052): its tool is now `mcp__claude-artifacts__*`
   (`db_list`, `db_write`, `read_artifact`, `edit_version`), slug
-  `dbbf7150-7483-421c-bb9c-f497cdc88487`. **In session 14 it was "not found"** after the session's account
-  changed: tick the Markdown list, record what the page needs, and sync it when it can be reached. For a
+  `dbbf7150-7483-421c-bb9c-f497cdc88487`. **It comes and goes:** "not found" in session 14 and again
+  late in session 15. Tick the Markdown list, record what the page needs, and sync it when it can be reached. For a
   small change use `edit_version` on the live version;
   no local copy is needed. Ticks are documents in collection `ticks`, id = task ID,
   `{ "done": true, "at": "<ISO time>" }`; list them first, in case the founder ticked some.
@@ -511,8 +505,8 @@ provenance, tags, condition notes, ready reports, piece events and the catalogue
   wrongly; start a batch with a control that changes nothing and must pass, and keep why each failed.
   `python faults_<x>.py <clone> faults-<x>.json` writes a batch (each fault `{id, file, old, new, run}`, `old`
   exactly once) and says which `old` texts are not found once; `python plant.py <clone> faults-<x>.json
-  report-<x>.txt [ids...]` plants them one at a time and restores each. The clone is `faults-s14\repo`, at
-  `384aa30` at the pause: move it to the commit under test first (`git fetch` from the repository, `git
+  report-<x>.txt [ids...]` plants them one at a time and restores each. The clone is `faults-s14\repo`:
+  move it to the commit under test first (`git fetch` from the repository, `git
   checkout`), and run `pnpm install` there if the lockfile changed. To plant some again, name their IDs and
   write a new report (`report-i2.txt`).
 - **A test that passes proves little until a fault makes it fail.** Codex's tests passed and 37 of 65 planted
@@ -566,7 +560,37 @@ provenance, tags, condition notes, ready reports, piece events and the catalogue
   the race at READ COMMITTED so the unique index is what refuses.
 - **A journey fault that fails at an earlier, unrelated step** (a reset connection) is not a catch: plant it
   again (I33).
+- **`D:\Kalakar-temp\ci-watch.py` needs the full commit hash** (a short one waits for ever);
+  `ci-status.py <full hash>` prints the runs once and returns.
+- **A journey fault is judged by the line the journey stopped at,** not by `ERR_CONNECTION_RESET` lines: those are
+  the offline capture's own requests (session 14 misread I33 that way). `plant.py` now reports that line;
+  `plant_keep.py <clone> <faults.json> <id> <out>` keeps the whole output of one fault.
+- **The buyer site:** a server page cannot call a helper exported from a `'use client'` file (put it in
+  `src/lib/`); Next.js fixes `rewrites()` when it builds, so an address from the environment is read in a route
+  handler instead; `next-run.mjs` keeps its telemetry off; below-the-fold sections stay invisible in a full-page
+  screenshot unless the page asks for reduced motion. With `KALAKAR_SHOTS=<folder>` the journey saves a
+  screenshot of every page at 1440 and 390 px, to compare with the design's `screenshots/`.
+- **The design handoffs** are zips in `docs/design/`: extract outside the repository
+  (`D:\Kalakar-temp\design-scripts\unzip_safe.py`), and `dc2jsx.py` there turns a `.dc.html` into JSX with its
+  inline styles unchanged. The source file wins over a screenshot.
+- **A commit of part of the working tree with a new workspace package in it:** move the unfinished package out,
+  `pnpm install`, commit the lockfile, move it back. To commit part of one file, build it from `git show
+  HEAD:<file>` and `git update-index --cacheinfo`.
+- **A whole stack to try:** clone, `.env` from `.env.example` with invented values, `docker compose -p <name>`,
+  and change `NETWORK` in the clone's `dev-db-bootstrap.sh` to `<name>_default`; remove it with `down --volumes`.
 - **`tar` in Git Bash reads `D:` as a remote host:** use `--force-local` or `/d/...`.
+- **Push only after every check has passed:** `bash /d/Kalakar-temp/full-check.sh <clone> <integration packages...>`
+  runs rule 7's checks, the suites named and the journey, and stops at the first failure. In the main tree `lint`
+  and `format:check` also read an editor's git-ignored folder (`.github/modernize/.runtime/`) and fail on it alone.
+- **`D:\Kalakar-temp\jest-short.sh <package>`** prints one suite's outcomes and the start of each failure.
+- **A fault that survives may be the test's fault:** rows stored in the order that hides it (O03), a moment where
+  two calendars agree (M03), or a second guard behind the first (O23). Say which, and plant one that tells.
+- **Nest's HTTP app needs `HTTP_OPTIONS`** (the gateway exports it): without `rawBody` a signed webhook cannot be
+  checked. A backend reads the exact bytes only when it declares `wantsRaw`.
+- **A DM-08 or DM-09 reason code is shown to test accounts only** until operations writes it; the lists are in
+  `packages/contracts/src/logistics.ts` and `hub.ts`.
+- **A PDF is checked by where its words land,** not by its page count: pdfkit takes a numeric `baseline` in points,
+  and one given in thousandths put every word off the page.
 
 ---
 
@@ -583,6 +607,25 @@ provenance, tags, condition notes, ready reports, piece events and the catalogue
 - **Next:** the first thing the next session should do.
 - **Log:** `docs/build-log/YYYY-MM-DD.md`
 -->
+
+### 2026-12-13 · Stages 1 and 2 · Search, the buyer site, logistics and the hub (session 15)
+
+- **Done:** batch I's misses and 1.46–1.48, 1.51; 1.50 search; the buyer site from the founder's design (1.52–1.56,
+  1.68, 1.70) and the containers (1.73); then stage 2: the calendar, batches, parcels, couriers' calls and tracking
+  (2.01–2.05, 2.08). Built, not yet ticked: the hub and the story card (2.09–2.16). The founder asked for no stops
+  (0069), so the session went on past 1.52.
+- **Tests:** 1,159 unit (was 1,106); new suites for Search, Logistics (56) and the hub (28); the journey goes on into
+  the shop. Faults J to O: every miss has a test and was caught, or is shown equivalent (K29, O23). `ci` runs 91 to
+  100 green.
+- **Decisions:** 0068 search · 0069 the founder's word: build on from the design · 0070 the buyer site · 0071
+  containers · 0072 the calendar · 0073 batches · 0074 parcels and couriers · 0075 the hub · 0076 the story card ·
+  0077 `ci` time; all but 0069 to be confirmed. **Plan disagreements:** `ClusterCalendarChanged` cannot be published
+  (R-0026); Piece is at the hub on its intake, not on `BatchArrived` (0073).
+- **Requests:** R-0019 to R-0032.
+- **Problems:** one push made with two local checks failing (an editor's ignored folder; both pass on the commit);
+  the checklist page came and went; three faults survived through the test's own making.
+- **Next:** the hub's screens (2.17–2.21).
+- **Log:** `docs/build-log/2026-12-13.md`
 
 ### 2026-12-11/12 · Stage 1 · Provenance, tags, notes, piece events, the catalogue; search begun (session 14)
 
@@ -742,25 +785,9 @@ provenance, tags, condition notes, ready reports, piece events and the catalogue
   and AWS-backed keys and authenticator storage.
 - **Log:** `docs/build-log/2026-12-04.md`
 
-### 2026-12-03 · Stage 1 started · video request, privacy, permissions, vault, identity, audit
-- **Done:** 1.02, 1.03, 1.06–1.08, 1.11, 1.13–1.16, 1.18, 1.19, 1.59 (13 of 73). Built, not ticked: 1.05,
-  1.09, 1.10, 1.17. The host runs the three services in its container; a test takes two people from
-  nothing through sign-in, a logged read, an erasure lodged and approved by two people (carrying it out is
-  refused until SVC-15, stage 2) and the audit trail.
-- **Tests:** 702 unit, 280 integration; planted faults: vault 9 of 11 at first, all 11 after a test was added
-  (one is caught by the unit tests), identity 12 of 12. `ci` run 25 and `data-models` run 6 green. Run 21
-  failed on our own lint's memory, run 5 on an Ubuntu mirror.
-- **Decisions:** 0021 roles · 0022 search code · 0023 authenticator secrets · 0024 sign-in limits. The
-  founder asked for a SUPER_ADMIN that bypasses the checks; the schemas and D-16 refuse it; confirmed on
-  the documented terms. **Plan disagreements:** the guards are functions, not
-  decorators (§B5); the sign-in limits are constants with a decision, not `rule_version` rows (§B1.11), because
-  DM-02 has no rule set; the vault has a sixth operation (0022).
-- **Requests:** R-0006 (video) to R-0015. **R-0009 needs answering before stage 2's messages.**
-- **Problems:** ESLint out of memory on the runner; a mirror outage; one file written in cp1252; the root
-  `README.md` was still UTF-16 (now UTF-8).
-- **Next:** 1.20–1.23, the admin console.
-- **Log:** `docs/build-log/2026-12-03.md` (session 5)
-
+- **2026-12-03 · Stage 1 started:** video request, privacy, permissions, vault, identity, audit (1.02, 1.03,
+  1.06–1.08, 1.11, 1.13–1.16, 1.18, 1.19, 1.59; decisions 0021–0024; R-0006–R-0015) (log
+  `docs/build-log/2026-12-03.md`, session 5).
 - **2026-12-03 · Stage 0 finished:** GitHub connected, ten shared packages, gateway, seed host, exit
   tests, the DM-18 fix; 69 of 71 (decisions 0012–0020) (log `docs/build-log/2026-12-03.md`).
 - **2026-11-28 · Stage 0:** data-model files copied byte for byte, bootstraps, every suite run, CI
