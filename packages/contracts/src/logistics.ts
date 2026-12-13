@@ -464,6 +464,8 @@ export interface TravelPiece {
   readonly location: PieceLocation;
   readonly stockPosture: 'hub_held' | 'village_held' | 'made_to_order';
   readonly weightG: number | null;
+  /** What its tag and its card carry; null until Provenance has minted it. */
+  readonly verificationRef: string | null;
   readonly isSynthetic: boolean;
 }
 

@@ -3,10 +3,15 @@ import {
   ContractRegistry,
   HUB_DESK,
   type BatchState,
+  type CataloguePageContract,
   type ChecklistBody,
   type ConsignmentView,
   type MediaContract,
   type PackingSpecBody,
+  type ProvenancePage,
+  type PublicCraft,
+  type PublicListing,
+  type PublicMaker,
   type TravelPiece,
 } from '@kalakar/contracts';
 import { createPool, type Pool } from '@kalakar/db';
@@ -24,9 +29,16 @@ import { exceptions } from '../../src/application/exceptions.js';
 import { floor } from '../../src/application/floor.js';
 import { quality } from '../../src/application/quality.js';
 import { standards } from '../../src/application/standards.js';
+import { storyCards } from '../../src/application/story-cards.js';
 import { bookedIn } from '../../src/events/consumers.js';
 import { HUB_OPS } from '../../src/index.js';
 import { seedHubs } from '../../src/infrastructure/seed.js';
+import {
+  plainParagraphs,
+  scriptRuns,
+  storyCardPdf,
+  type StoryCard,
+} from '../../src/infrastructure/story-card.js';
 
 // The hub (tasks 2.09 to 2.12, 2.14, 2.15; DM-09). Every hub, bin, piece, checklist, code and person
 // is invented (§B14). The other services are played by what they would answer.
@@ -59,6 +71,11 @@ const pieces = new Map<string, TravelPiece>();
 const lines = new Map<string, { batch: string; piece: string; batchState: BatchState }>();
 const pictures = new Map<string, { usage: string; subjectId: string; state: string }>();
 const parcels: { courier: string; awb: string; status: string }[] = [];
+/** What the maker agreed to show, what the shop publishes, and the shop's address. */
+let maker: PublicMaker = { kind: 'none' };
+let shop: Pick<CataloguePageContract, 'crafts' | 'listings'> | null = null;
+let site: string | null = null;
+let drawn: StoryCard | undefined;
 const approvals = new Map<string, { subjectRef: string; by: string; approvedBy: string | null }>();
 
 const access: AccessContract = {
@@ -150,6 +167,25 @@ const depsFor = (production: boolean) => ({
       ),
   }),
   media: () => media,
+  provenance: () => ({
+    verify: (reference: string) => {
+      const [made] = [...pieces.values()].filter((one) => one.verificationRef === reference);
+      return Promise.resolve(
+        made === undefined
+          ? null
+          : ({ piece: made.piece, verificationRef: reference, maker } as unknown as ProvenancePage),
+      );
+    },
+  }),
+  catalogue: () => {
+    if (shop === null) throw new Error('Catalogue is off');
+    return shop;
+  },
+  siteUrl: site,
+  draw: (card: StoryCard) => {
+    drawn = card;
+    return storyCardPdf(card, { compress: false });
+  },
   production,
   now: () => clock,
 });
@@ -158,6 +194,7 @@ const desk = (production = false) => ({
   ...standards(depsFor(production)),
   ...quality(depsFor(production)),
   ...exceptions(depsFor(production)),
+  ...storyCards(depsFor(production)),
 });
 const sql = async (text: string, params: readonly unknown[] = []) =>
   (await database?.asSuperuser(DATABASE, text, params)) ?? [];
@@ -173,6 +210,7 @@ function piece(over: Partial<TravelPiece> = {}): string {
     location: 'in_transit_inbound',
     stockPosture: 'hub_held',
     weightG: 900,
+    verificationRef: null,
     isSynthetic: true,
     ...over,
   };
@@ -320,6 +358,10 @@ beforeEach(() => {
   clock = START;
   asked = [];
   denied = undefined;
+  maker = { kind: 'none' };
+  shop = null;
+  site = null;
+  drawn = undefined;
 });
 
 describe('hubs and their bins (2.09, DM-09 §03)', () => {
@@ -937,6 +979,121 @@ describe('the box and the door (2.12, 2.14, DM-09 §07, §11)', () => {
   });
 });
 
+describe('the story card (2.13, plan stage 2)', () => {
+  let made = 0;
+  let reference = '';
+  /** A reference is one piece's own. */
+  beforeEach(() => {
+    made += 1;
+    reference = `K7M2P9QX4R${String(made).padStart(2, '0')}`;
+  });
+  const passed = async (verificationRef: string | null = reference) => {
+    const ref = await received({ verificationRef });
+    await desk().inspect(assistant, inspection(ref));
+    return ref;
+  };
+  const inShop = (of: string) => {
+    const words: Partial<PublicCraft> = {
+      craft,
+      name: 'Sample craft',
+      summary: 'A sample summary.',
+      careMd: '- Keep it dry.',
+    };
+    const listing: Partial<PublicListing> = { piece: of, title: 'Sample bowl' };
+    shop = {
+      crafts: () => Promise.resolve([{ craft: 'craft_other' }, words] as PublicCraft[]),
+      listings: ({ piece: one }) =>
+        Promise.resolve((one === of ? [listing] : []) as PublicListing[]),
+    };
+  };
+
+  it('says what the maker agreed to, what the craft is and how to care for it', async () => {
+    const ref = await passed();
+    inShop(ref);
+    site = 'https://kalakar.example';
+    maker = { kind: 'shown', displayName: 'Sample Maker', village: 'Sample village', story: null };
+    const card = await desk().storyCard(assistant, ref);
+    expect(asked.at(-1)).toMatchObject({ permission: 'hub.pack' });
+    expect(card).toMatchObject({ reference, missing: [] });
+    expect(drawn).toEqual({
+      title: 'Sample bowl',
+      craft: { name: 'Sample craft', about: 'A sample summary.' },
+      maker: { name: 'Sample Maker', village: 'Sample village', story: null },
+      care: '- Keep it dry.',
+      reference,
+      certificate: `https://kalakar.example/verify/${reference}`,
+      sample: true,
+    });
+  });
+
+  it('says nothing of a maker who took their words back, and what else it left out', async () => {
+    const ref = await passed();
+    maker = { kind: 'withheld', reason: 'PRIVACY.CONSENT_WITHDRAWN' };
+    const { missing } = await desk().storyCard(assistant, ref);
+    expect(drawn).toMatchObject({ maker: null, title: null, craft: null, certificate: null });
+    expect(missing).toEqual(['title', 'maker', 'craft', 'care', 'certificate_address']);
+  });
+
+  it('is for a piece that passed, and has its reference', async () => {
+    const waiting = await received({ verificationRef: reference });
+    await expect(desk().storyCard(assistant, waiting)).rejects.toMatchObject({
+      code: 'HUB.NOT_PASSED',
+    });
+    await expect(desk().storyCard(assistant, await passed(null))).rejects.toMatchObject({
+      code: 'HUB.NO_REFERENCE_YET',
+    });
+    expect(drawn).toBeUndefined();
+  });
+
+  it('is two A6 sides with every word on them, whatever the script', async () => {
+    const full: StoryCard = {
+      title: 'A sample title long enough to need a second line on a small card',
+      craft: { name: 'Sample craft', about: 'One paragraph.\n\nAnother one.' },
+      maker: {
+        name: 'नमूना कारीगर',
+        village: 'Sample village',
+        story: 'I began at ten. मैं यह काम करती हूँ। My brother Śrīdhara helps.',
+      },
+      care: '- Keep it dry.\n- Keep it out of the sun.',
+      reference,
+      certificate: `https://kalakar.example/verify/${reference}`,
+      sample: false,
+    };
+    const read = async (card: StoryCard) =>
+      Buffer.from(await storyCardPdf(card, { compress: false })).toString('latin1');
+    const pdf = await read(full);
+    expect(pdf.startsWith('%PDF-')).toBe(true);
+    expect(pdf.match(/\/Type \/Page\b/g)).toHaveLength(2);
+    expect(pdf).toContain('/MediaBox [0 0 297.64 419.53]');
+    // Each part of each line is set at a place: all of them lie between the card's margins.
+    const heights = [...pdf.matchAll(/1 0 0 1 ([\d.-]+) ([\d.-]+) Tm/g)].map((at) => Number(at[2]));
+    expect(heights.length).toBeGreaterThan(12);
+    expect(Math.min(...heights)).toBeGreaterThan(20);
+    expect(Math.max(...heights)).toBeLessThan(400);
+    // The Hindi and the accented letters are drawn in faces that have them.
+    for (const face of ['NotoSansDevanagari', 'Jost', 'BodoniModa', 'DMMono']) {
+      expect(pdf).toMatch(new RegExp(`/BaseFont /[A-Z]+\\+${face}`));
+    }
+    const sample = await read({ ...full, sample: true });
+    expect(sample.length).toBeGreaterThan(pdf.length);
+  });
+
+  it('cuts a line where its script changes, and takes Markdown’s marks off', () => {
+    expect(scriptRuns('मैं Śrī ok', 'body')).toEqual([
+      { font: 'hindi', text: 'मैं ' },
+      { font: 'bodyExt', text: 'Ś' },
+      { font: 'body', text: 'r' },
+      { font: 'bodyExt', text: 'ī ' },
+      { font: 'body', text: 'ok' },
+    ]);
+    expect(
+      plainParagraphs(
+        '# Care\n\nWash **gently**, see [the page](https://x.example).\n- Dry\n- Keep',
+      ),
+    ).toEqual(['Care', 'Wash gently, see the page.', '• Dry', '• Keep']);
+  });
+});
+
 describe('the queue (2.15, DM-09 §11)', () => {
   const raised = () => ({
     exception: newUuidV7(),
@@ -1070,6 +1227,7 @@ describe('who may (2.09 to 2.15; decision 0075)', () => {
       ['hub.intake', () => desk().moveToBin(assistant, { piece: ref, bin: newUuidV7() })],
       ['hub.qc.verdict.record', () => desk().inspect(assistant, inspection(ref))],
       ['hub.pack', () => desk().pack(assistant, box(ref))],
+      ['hub.pack', () => desk().storyCard(assistant, ref)],
       [
         'hub.dispatch',
         () =>

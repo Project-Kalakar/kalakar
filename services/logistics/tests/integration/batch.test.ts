@@ -140,6 +140,7 @@ function piece(cluster: string, over: Partial<TravelPiece> = {}): TravelPiece {
     location: 'with_artisan',
     stockPosture: 'hub_held',
     weightG: 900,
+    verificationRef: null,
     isSynthetic: true,
     ...over,
   };

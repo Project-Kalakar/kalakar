@@ -280,6 +280,18 @@ export interface HubContract {
       };
     },
   ) => Promise<HubPieceView>;
+  /**
+   * The card that goes in the parcel, as a PDF (task 2.13): the maker's consented words, the craft's
+   * and how to care for it. `missing` says what it had to leave out.
+   */
+  readonly storyCard: (
+    caller: Caller,
+    piece: string,
+  ) => Promise<{
+    readonly pdf: Uint8Array;
+    readonly reference: string;
+    readonly missing: readonly ('title' | 'maker' | 'craft' | 'care' | 'certificate_address')[];
+  }>;
   /** Handed to a courier, against the parcel Logistics holds; or to somebody who collects it. */
   readonly dispatch: (
     caller: Caller,

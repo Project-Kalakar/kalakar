@@ -1325,6 +1325,7 @@ describe('a piece and its batch (2.02, DM-06 §04, DM-08 §12)', () => {
       location: 'in_transit_inbound',
       stockPosture: 'village_held',
       weightG: null,
+      verificationRef: null,
       isSynthetic: true,
     });
     expect(await travel.pieces([])).toEqual([]);

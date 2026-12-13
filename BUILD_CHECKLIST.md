@@ -16,12 +16,12 @@ Every development task in the Seed Build Plan v2 (Part B), stage by stage.
 |---|---:|---:|
 | 0 · Skeleton | 71 | 69 |
 | 1 · Supply and showroom | 76 | 59 |
-| 2 · Fulfilment spine | 51 | 0 |
+| 2 · Fulfilment spine | 51 | 6 |
 | 3 · Consumer checkout | 33 | 0 |
 | 4 · Hardening and launch | 20 | 0 |
 | 5 · Corporate desk | 20 | 0 |
 | After launch | 11 | 0 |
-| **Stages 0–5** | **271** | **128** |
+| **Stages 0–5** | **271** | **134** |
 
 _Claude updates the Done column at the end of each session._
 
@@ -264,14 +264,14 @@ The stage is finished when all of these pass.
 
 ### Logistics · DM-08
 
-- [ ] 2.01 · Couriers, cluster closures and batch departures
-- [ ] 2.02 · Batches with sealed manifests; arrival and reconciliation
-- [ ] 2.03 · Consignments keyed by courier and AWB
-- [ ] 2.04 · Courier webhooks: signature check, replay window, dedup
-- [ ] 2.05 · Tracking events with monthly partitions
+- [x] 2.01 · Couriers, cluster closures and batch departures
+- [x] 2.02 · Batches with sealed manifests; arrival and reconciliation
+- [x] 2.03 · Consignments keyed by courier and AWB
+- [x] 2.04 · Courier webhooks: signature check, replay window, dedup
+- [x] 2.05 · Tracking events with monthly partitions
 - [ ] 2.06 · Courier rate cards pinned at label time — *waits for: rate cards*
 - [ ] 2.07 · Shipping-aggregator adapter: label, AWB, pickup — *waits for: shipping aggregator*
-- [ ] 2.08 · Publishes batch events and `ConsignmentStatusChanged`; consumers wired
+- [x] 2.08 · Publishes batch events and `ConsignmentStatusChanged`; consumers wired
 
 ### Hub · DM-09
 

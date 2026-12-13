@@ -14,6 +14,7 @@ const travelling = (row: PieceRow): TravelPiece => ({
   location: row.location,
   stockPosture: row.stock_posture,
   weightG: row.weight_g,
+  verificationRef: row.verification_ref,
   isSynthetic: row.is_synthetic,
 });
 
