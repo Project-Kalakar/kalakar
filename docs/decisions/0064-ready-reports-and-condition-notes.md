@@ -1,7 +1,8 @@
 # 0064 · Ready reports and condition notes, as built
 
 - **Date:** 11 December 2026
-- **Decided by:** Claude Code, while the founder was away; **to be confirmed by the founder**
+- **Decided by:** Claude Code, while the founder was away; **confirmed by the founder** on 13
+  December 2026 (0079)
 - **Asked for:** task 1.38 (DM-06 §08), under decision 0058 (built before the codes exist)
 
 ## Choices made

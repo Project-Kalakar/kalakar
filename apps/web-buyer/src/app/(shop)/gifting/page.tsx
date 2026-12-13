@@ -4,11 +4,16 @@ import { Seal } from '../../../components/brand';
 import { GiftingForm } from '../../../components/gifting-form';
 import { Reveal } from '../../../components/reveal';
 import { read } from '../../../lib/api';
+import { rupees } from '../../../lib/format';
 
 export const metadata: Metadata = { title: 'Corporate gifting' };
 
 const pad = (i: number) => String(i + 1).padStart(2, '0');
-// The designer's proposed wording (README §12: to be confirmed by the founder).
+// The founder's corporate offer (decision 0079; Startup Plan v2.0, "Channel 2: Corporate gifting"):
+// three tiers for each gift, tax included, from 25 gifts. The other words are the designer's.
+const TIERS = [800, 1500, 3000].map(rupees);
+const TIERS_SAID = `${TIERS.slice(0, -1).join(', ')} and ${TIERS.at(-1) ?? ''}`;
+const FEWEST_GIFTS = 25;
 const OFFERS = [
   [
     'One of one, for everyone',
@@ -20,7 +25,7 @@ const OFFERS = [
   ],
   [
     'Chosen for your budget',
-    'Tell us a budget per gift between ₹5,000 and ₹25,000, and we shortlist pieces that fit it.',
+    `Three tiers, near ${TIERS_SAID} per gift, tax included. Tell us yours and we shortlist pieces that fit it.`,
   ],
   [
     'One enquiry, one invoice',
@@ -382,7 +387,8 @@ export default async function Gifting() {
               color: 'var(--text-2)',
             }}
           >
-            <span>Budget per gift: ₹5,000 to ₹25,000</span>
+            <span>Three tiers: near {TIERS_SAID} per gift, tax included</span>
+            <span>From {FEWEST_GIFTS} gifts</span>
             <span>Every gift different, every one verifiable</span>
           </div>
         </div>

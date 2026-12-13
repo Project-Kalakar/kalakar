@@ -794,6 +794,9 @@ says how a reworked piece is received and inspected again.
 
 **Meanwhile.** A major failure is the end: a rejected piece goes on no batch, and is withdrawn or written off.
 
+**The founder's answer (13 December 2026, decision 0079):** it may come back. So the request is for DM-09: how a
+reworked piece is received and inspected again, with its earlier failure kept as it was recorded.
+
 **Status:** open.
 
 ## R-0032 · DM-09: a test account's rows look like real ones

@@ -1,7 +1,8 @@
 # 0075 · The hub: who writes its standards, how a verdict is reached, and what goes on the queue
 
 - **Date:** 13 December 2026
-- **Decided by:** Claude Code, while the founder was away; **to be confirmed by the founder**
+- **Decided by:** Claude Code, while the founder was away; **confirmed by the founder** on 13
+  December 2026 (0079)
 - **Asked for:** tasks 2.09, 2.10, 2.11, 2.12, 2.14, 2.15 and 2.16 (DM-09)
 
 ## Choices made

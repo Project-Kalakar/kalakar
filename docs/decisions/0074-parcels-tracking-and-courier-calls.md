@@ -1,7 +1,8 @@
 # 0074 · Parcels, their tracking, and couriers' calls to us
 
 - **Date:** 13 December 2026
-- **Decided by:** Claude Code, while the founder was away; **to be confirmed by the founder**
+- **Decided by:** Claude Code, while the founder was away; **confirmed by the founder** on 13
+  December 2026 (0079)
 - **Asked for:** tasks 2.03, 2.04 and 2.05 (DM-08 §08, §10, §11; plan §B7's rule for inbound webhooks)
 
 ## Choices made

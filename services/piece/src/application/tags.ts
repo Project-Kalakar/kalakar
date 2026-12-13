@@ -1,6 +1,7 @@
 import { writeAudit } from '@kalakar/audit';
 import {
   SYNTHETIC_TAG_REASONS,
+  TAG_ENDING_REASONS,
   TAG_ENDINGS,
   TAG_RETIREMENT_REASONS,
   type PieceContract,
@@ -99,6 +100,11 @@ export function tags(deps: PieceDeps): Pick<PieceContract, 'printTag' | 'reprint
       const { row, authority } = await pieceFor(caller, piece);
       if (!reasonsFor(authority).includes(reasonCode)) {
         throw new PieceError('PIECE.TAG_CODE_UNKNOWN');
+      }
+      // "Destroyed" is no reason for a tag that was replaced: the two would disagree for good.
+      const endings: readonly string[] = Object.values(TAG_ENDING_REASONS);
+      if (endings.includes(reasonCode) && reasonCode !== TAG_ENDING_REASONS[ending]) {
+        throw new PieceError('PIECE.TAG_CODE_OTHER_ENDING');
       }
       await transaction(pool, { isolation: 'READ COMMITTED' }, async (tx) => {
         if ((await lockFor(tx, row, tagId)) === 'done') return;

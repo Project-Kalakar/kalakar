@@ -1,7 +1,8 @@
 # 0068 · Search in the seed: a MongoDB text index in a database of its own
 
 - **Date:** 13 December 2026
-- **Decided by:** Claude Code, while the founder was away; **to be confirmed by the founder**
+- **Decided by:** Claude Code, while the founder was away; **confirmed by the founder** on 13
+  December 2026 (0079)
 - **Asked for:** task 1.50 (plan stage 1 item 10, plan §B6's DM-15 entry, DM-15 §12)
 
 ## What the documents settle

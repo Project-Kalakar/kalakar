@@ -1,8 +1,8 @@
 # 0072 · The cluster calendar: how far ahead, closures, and what cannot be published yet
 
 - **Date:** 13 December 2026
-- **Decided by:** Claude Code, while the founder was away; **to be confirmed by the founder** (the horizon
-  by operations, DM-08 §15 item 4)
+- **Decided by:** Claude Code, while the founder was away; **confirmed by the founder** on 13
+  December 2026 (0079), the horizon included
 - **Asked for:** task 2.01 (DM-08 §03)
 
 ## Choices made

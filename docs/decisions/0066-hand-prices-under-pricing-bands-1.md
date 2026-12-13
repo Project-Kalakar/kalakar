@@ -1,8 +1,9 @@
 # 0066 · Stage 1 prices: typed by a person, under DM-18's seeded `pricing.bands` version 1
 
 - **Date:** 11 December 2026
-- **Decided by:** Claude Code, while the founder was away; **to be confirmed by the founder**, with a
-  question (below)
+- **Decided by:** Claude Code, while the founder was away; **confirmed by the founder** on 13
+  December 2026 (0079), who answered its question: the floor is to be a setting, confirmed with the
+  revenue model
 - **Asked for:** task 1.46 and decision 0057 ("settle where v1 lives from DM-06, DM-18 and the plan, and
   ask if they do not settle it")
 

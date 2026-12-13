@@ -426,6 +426,7 @@ function TagCell({
   readonly onChanged: () => void;
 }) {
   const [tagId, setTagId] = useState(uuidV7);
+  const [ending, setEnding] = useState<TagEnding>('damaged');
   const print = useForm(async () => {
     await call('printTag', { piece: piece.piece, tagId });
     setTagId(uuidV7());
@@ -435,7 +436,7 @@ function TagCell({
     await call('reprintTag', {
       piece: piece.piece,
       tagId,
-      ending: value(data, 'ending') as 'replaced' | 'damaged' | 'destroyed',
+      ending,
       reasonCode: value(data, 'reason'),
     });
     setTagId(uuidV7());
@@ -473,15 +474,23 @@ function TagCell({
                 className="grid gap-2"
                 aria-label={`Reprint tag for ${piece.piece}`}
               >
-                <Select name="ending" label="What happened to the old one" required>
+                <Select
+                  name="ending"
+                  label="What happened to the old one"
+                  value={ending}
+                  onChange={(event) => {
+                    setEnding(event.currentTarget.value as TagEnding);
+                  }}
+                  required
+                >
                   <option value="damaged">Damaged</option>
                   <option value="replaced">Replaced</option>
                   <option value="destroyed">Destroyed</option>
                 </Select>
                 <Select name="reason" label="Reason" required>
-                  {codes.reasons.map((code) => (
+                  {codes.reasons.filter(fits(ending)).map((code) => (
                     <option key={code} value={code}>
-                      {codes.synthetic ? `${code} (synthetic, for testing)` : code}
+                      {code.startsWith('TAG.SYNTHETIC') ? `${code} (synthetic, for testing)` : code}
                     </option>
                   ))}
                 </Select>
@@ -497,6 +506,15 @@ function TagCell({
       )}
     </div>
   );
+}
+
+type TagEnding = AdminInput<'reprintTag'>['ending'];
+const ENDINGS: readonly TagEnding[] = ['damaged', 'replaced', 'destroyed'];
+
+/** Whether a reason may go with this ending: one that only says how a tag ended has its own. */
+function fits(ending: TagEnding): (code: string) => boolean {
+  const said = (one: TagEnding) => `TAG.${one.toUpperCase()}`;
+  return (code) => code === said(ending) || !ENDINGS.some((one) => code === said(one));
 }
 
 /** Where the tag's QR code points, below the shop's address (DM-07 §08). */

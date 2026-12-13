@@ -624,6 +624,16 @@ test('synthetic staff enrol, step up, invite and approve a privileged staff role
         .getByRole('button', { name: 'Record tag printed' })
         .click();
       await expect(page.getByText(/^Tag 1 put on /)).toBeVisible();
+      // A reprint: the reason that says how the old tag ended is offered only with its own ending.
+      await page.getByText('Reprint the tag').click();
+      const reprint = page.getByRole('form', { name: `Reprint tag for ${pieceRef}` });
+      await reprint.getByLabel('What happened to the old one').selectOption('replaced');
+      await expect(reprint.getByLabel('Reason').locator('option')).toHaveText([
+        'TAG.REPLACED',
+        'TAG.SYNTHETIC_REASON (synthetic, for testing)',
+      ]);
+      await reprint.getByRole('button', { name: 'Record the reprint' }).click();
+      await expect(page.getByText(/^Tag 2 put on /)).toBeVisible();
 
       // Evidence (1.38): a natural-variation note on that piece, under a labelled synthetic code
       // (0058), and a piece kept in the village reported ready for its maker.
@@ -877,6 +887,12 @@ test('synthetic staff enrol, step up, invite and approve a privileged staff role
       await expect(shop.getByText('A sample line (placeholder).')).toBeVisible();
       await expect(shop.getByText('Sample piece (placeholder title)').first()).toBeVisible();
       await shot('05-collection');
+      await shop.goto(`${shopUrl}/gifting`);
+      await expect(
+        shop.getByText('Three tiers: near ₹800, ₹1,500 and ₹3,000 per gift, tax included'),
+      ).toBeVisible();
+      await expect(shop.getByText('From 25 gifts')).toBeVisible();
+      await expect(shop.getByText('₹25,000')).toHaveCount(0);
       await shop.goto(`${shopUrl}/no-such-page`);
       await expect(shop.getByText('This thread')).toBeVisible();
       // At 390 px (README §6): the mobile header and its menu sheet, and no page scrolls sideways.
@@ -897,6 +913,10 @@ test('synthetic staff enrol, step up, invite and approve a privileged staff role
         await expect(shop.getByRole('button', { name: 'Menu', exact: true })).toBeVisible();
         const wide = await shop.evaluate(() => document.documentElement.scrollWidth);
         expect(wide, `${path} at 390 px`).toBeLessThanOrEqual(390);
+        if (path === '/') {
+          const headline = shop.getByRole('heading', { level: 1 });
+          expect(await headline.evaluate((one) => getComputedStyle(one).fontSize)).toBe('71px');
+        }
         await shot(name);
       }
       await shop.getByRole('button', { name: 'Menu', exact: true }).click();

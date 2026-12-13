@@ -1,7 +1,8 @@
 # 0070 · The buyer site as built in stage 1
 
 - **Date:** 13 December 2026
-- **Decided by:** Claude Code, while the founder was away; **to be confirmed by the founder**
+- **Decided by:** Claude Code, while the founder was away; **confirmed by the founder** on 13
+  December 2026 (0079)
 - **Asked for:** tasks 1.52–1.57 (plan stage 1 item 11), under decisions 0046, 0051 and 0069
 
 ## Choices made

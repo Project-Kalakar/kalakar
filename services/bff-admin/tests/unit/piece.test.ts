@@ -305,6 +305,7 @@ describe('what SVC-03 refuses', () => {
     ['PIECE.TAG_LIVE', 409],
     ['PIECE.NO_TAG', 409],
     ['PIECE.TAG_CODE_UNKNOWN', 422],
+    ['PIECE.TAG_CODE_OTHER_ENDING', 422],
     ['PIECE.BAD_REPORT', 422],
     ['PIECE.BAD_NOTE', 422],
     ['PIECE.NOT_VILLAGE_STOCK', 409],

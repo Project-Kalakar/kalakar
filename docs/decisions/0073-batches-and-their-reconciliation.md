@@ -1,7 +1,8 @@
 # 0073 · Batches: what may travel, who times a departure, and how a disagreement is settled
 
 - **Date:** 13 December 2026
-- **Decided by:** Claude Code, while the founder was away; **to be confirmed by the founder**
+- **Decided by:** Claude Code, while the founder was away; **confirmed by the founder** on 13
+  December 2026 (0079)
 - **Asked for:** task 2.02 (DM-08 §04–§07, §12)
 
 ## Choices made

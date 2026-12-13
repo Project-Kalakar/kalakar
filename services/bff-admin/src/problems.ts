@@ -455,11 +455,13 @@ export function domainProblem(error: unknown): BffResponse | undefined {
         { code: error.code },
       );
     case 'PIECE.TAG_CODE_UNKNOWN':
-      return problem(
-        422,
-        'That code has not been written: no tag can be retired until operations writes the codes',
-        { code: error.code },
-      );
+      return problem(422, 'That code has not been written: choose one of the reasons offered', {
+        code: error.code,
+      });
+    case 'PIECE.TAG_CODE_OTHER_ENDING':
+      return problem(422, 'That reason says the old tag ended another way: choose its own', {
+        code: error.code,
+      });
     case 'PROVENANCE.UNKNOWN_PIECE':
       return problem(404, 'Piece not found', { code: error.code });
     case 'PROVENANCE.NOT_YET':

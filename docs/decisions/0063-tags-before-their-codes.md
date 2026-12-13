@@ -1,7 +1,8 @@
 # 0063 · Tags: recorded now, retired only with written codes, the printed QR image later
 
 - **Date:** 11 December 2026
-- **Decided by:** Claude Code, while the founder was away; **to be confirmed by the founder**
+- **Decided by:** Claude Code, while the founder was away; **confirmed by the founder** on 13
+  December 2026 (0079)
 - **Asked for:** task 1.37 (DM-06 §07)
 
 ## What was needed

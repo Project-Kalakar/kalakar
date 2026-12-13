@@ -515,7 +515,10 @@ describe('the verification reference and the tag (1.37, DM-06 §07)', () => {
     ).rejects.toMatchObject({ code: 'PIECE.NO_TAG' });
     expect((await desk.viewPiece(founder, untagged.piece)).tag).toBeNull();
     const codes = await desk.tagCodes(founder);
-    expect(codes).toEqual({ reasons: ['TAG.SYNTHETIC_REASON'], synthetic: true });
+    expect(codes).toEqual({
+      reasons: ['TAG.REPLACED', 'TAG.DAMAGED', 'TAG.DESTROYED', 'TAG.SYNTHETIC_REASON'],
+      synthetic: true,
+    });
     await expect(
       desk.reprintTag(founder, {
         piece: piece.piece,
@@ -562,7 +565,10 @@ describe('the verification reference and the tag (1.37, DM-06 §07)', () => {
   });
 
   it('gives a real account no synthetic code, and tags only under piece.edit', async () => {
-    expect(await desk.tagCodes(real)).toEqual({ reasons: [], synthetic: false });
+    expect(await desk.tagCodes(real)).toEqual({
+      reasons: ['TAG.REPLACED', 'TAG.DAMAGED', 'TAG.DESTROYED'],
+      synthetic: false,
+    });
     const piece = await desk.createPiece(real, newPiece());
     expect(await keeper().handle(minted(piece.piece, toReference(piece.piece), false))).toBe(
       'handled',
@@ -576,6 +582,22 @@ describe('the verification reference and the tag (1.37, DM-06 §07)', () => {
         reasonCode: 'TAG.SYNTHETIC_REASON',
       }),
     ).rejects.toMatchObject({ code: 'PIECE.TAG_CODE_UNKNOWN' });
+    // The founder's three reasons only say how the old tag ended, so each goes with its own ending.
+    await expect(
+      desk.reprintTag(real, {
+        piece: piece.piece,
+        tagId: newUuidV7(),
+        ending: 'replaced',
+        reasonCode: 'TAG.DESTROYED',
+      }),
+    ).rejects.toMatchObject({ code: 'PIECE.TAG_CODE_OTHER_ENDING' });
+    const reprinted = await desk.reprintTag(real, {
+      piece: piece.piece,
+      tagId: newUuidV7(),
+      ending: 'destroyed',
+      reasonCode: 'TAG.DESTROYED',
+    });
+    expect(reprinted.tag).toMatchObject({ seq: 2 });
     await expect(
       desk.printTag(founder, { piece: piece.piece, tagId: newUuidV7() }),
     ).rejects.toMatchObject({ code: 'PIECE.UNKNOWN' });

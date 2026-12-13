@@ -87,7 +87,8 @@ export default async function Home() {
           <h1
             style={{
               margin: '0',
-              font: '500 clamp(54px,7.6vw,120px)/.94 var(--font-display)',
+              // 71 px at the least, as the design's phone screenshot (decision 0079; its file says 54).
+              font: '500 clamp(71px,7.6vw,120px)/.94 var(--font-display)',
               fontVariationSettings: 'var(--display-axes)',
               letterSpacing: '-.025em',
               textWrap: 'balance',

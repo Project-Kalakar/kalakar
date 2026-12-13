@@ -1,8 +1,8 @@
 # 0076 · The story card: a plain A6 card from words already public, until the founder designs one
 
 - **Date:** 13 December 2026
-- **Decided by:** Claude Code, while the founder was away; **to be confirmed by the founder**, who designs what
-  buyers see (0051)
+- **Decided by:** Claude Code, while the founder was away; **confirmed by the founder** on 13
+  December 2026 (0079), who will design the card
 - **Asked for:** task 2.13 (Startup Plan; plan stage 2, packing)
 
 ## Choices made

@@ -1,7 +1,8 @@
 # 0078 · The hub console's backend: its own session, the same rules as the admin console's
 
 - **Date:** 13 December 2026
-- **Decided by:** Claude Code, while the founder was away; **to be confirmed by the founder**
+- **Decided by:** Claude Code, while the founder was away; **confirmed by the founder** on 13
+  December 2026 (0079)
 - **Asked for:** task 2.17 (`bff-ops`; plan stage 2), the backend half. The screens (`apps/web-ops`) come next,
   from the founder's hub console design.
 

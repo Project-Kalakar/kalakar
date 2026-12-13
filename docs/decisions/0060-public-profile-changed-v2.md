@@ -1,7 +1,8 @@
 # 0060 · PublicProfileChanged version 2: the consent sequence and why a maker is withheld
 
 - **Date:** 11 December 2026
-- **Decided by:** Claude Code, while the founder was away; **to be confirmed by the founder**
+- **Decided by:** Claude Code, while the founder was away; **confirmed by the founder** on 13
+  December 2026 (0079)
 - **Asked for:** tasks 1.43 and 1.44, Provenance's mirror of the maker's public fields (DM-07 §08)
 
 ## What was needed

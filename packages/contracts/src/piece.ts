@@ -42,11 +42,16 @@ export const TAG_ENDINGS = ['replaced', 'damaged', 'destroyed'] as const;
 export type TagEnding = (typeof TAG_ENDINGS)[number];
 
 /**
- * The `TAG.` codes a retired tag carries. None is written yet (DM-06 §07 names the field and no
- * code), so this is empty and no real tag can be retired until operations writes them (decision
- * 0063). Codes are added here, never invented.
+ * The `TAG.` codes a retired tag carries. The founder's three (decision 0079) only say how the tag
+ * ended, so each goes with its own ending and no other. A code that gives a cause is added to
+ * `TAG_RETIREMENT_REASONS` when somebody writes it, never invented.
  */
-export const TAG_RETIREMENT_REASONS: readonly string[] = [];
+export const TAG_ENDING_REASONS = {
+  replaced: 'TAG.REPLACED',
+  damaged: 'TAG.DAMAGED',
+  destroyed: 'TAG.DESTROYED',
+} as const satisfies Readonly<Record<TagEnding, string>>;
+export const TAG_RETIREMENT_REASONS: readonly string[] = Object.values(TAG_ENDING_REASONS);
 /** A labelled synthetic code (§B14), accepted from test accounts only. */
 export const SYNTHETIC_TAG_REASONS = ['TAG.SYNTHETIC_REASON'] as const;
 
