@@ -11,6 +11,7 @@ import { auditRoutes } from './audit.js';
 import { approvalRoutes } from './approvals.js';
 import { mediaRoutes } from './media.js';
 import { artisanRoutes } from './artisan.js';
+import { hubRoutes } from './hub.js';
 import { pieceRoutes } from './piece.js';
 import { provenanceRoutes } from './provenance.js';
 import { catalogueRoutes } from './catalogue.js';
@@ -26,6 +27,7 @@ export function adminBff(contracts: ContractResolver): Bff {
     ...mediaRoutes(contracts),
     ...artisanRoutes(contracts),
     ...pieceRoutes(contracts),
+    ...hubRoutes(contracts),
     ...provenanceRoutes(contracts),
     ...catalogueRoutes(contracts),
     operation('acceptInvitation', async (input, request) => ({

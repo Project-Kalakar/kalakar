@@ -23,6 +23,7 @@ import {
   artisanViewWire,
   clusterLookup,
   consentStateWire,
+  craftRefWire,
   fieldApplicantEntry,
   fieldKitRequest,
   fieldKitWire,
@@ -272,6 +273,69 @@ export const staffSessionOperations = {
   signOut: operation('POST', '/auth/sign-out', empty, empty),
 } as const;
 
+// The hub's two standards, written by one founder and approved by the other (DM-09 §04, §07; decisions
+// 0075, 0081): the shapes are the hub's own, so a text the hub would refuse is refused here first.
+const standardLabel = z.string().trim().min(1).max(200);
+export const checklistBodyWire = z.strictObject({
+  items: z
+    .array(z.strictObject({ item: z.string().regex(/^[a-z0-9_.]{2,64}$/), label: standardLabel }))
+    .min(1)
+    .max(60),
+  findings: z
+    .array(
+      z.strictObject({
+        code: z.string().regex(/^QC\.[A-Z][A-Z_]{1,60}$/),
+        severity: z.enum(['minor', 'major']),
+        label: standardLabel,
+        everyCraft: z.boolean(),
+      }),
+    )
+    .min(1)
+    .max(60),
+});
+const packingLayersWire = z.strictObject({
+  layers: z.int().min(1).max(20),
+  cornerBlocks: z.boolean(),
+  voidFill: z.boolean(),
+});
+export const packingSpecBodyWire = z.strictObject({
+  robust: packingLayersWire,
+  moderate: packingLayersWire,
+  fragile: packingLayersWire,
+  very_fragile: packingLayersWire,
+});
+const inForce = { version: z.string(), versionNo: z.int(), since: instant };
+const hubStandardsWire = z.object({
+  checklists: z.array(z.object({ ...inForce, craft: craftRefWire, body: checklistBodyWire })),
+  packingSpec: z.object({ ...inForce, body: packingSpecBodyWire }).nullable(),
+  drafts: z.array(
+    z.object({
+      draft: uuid,
+      kind: z.enum(['checklist', 'packing_spec']),
+      craft: craftRefWire.nullable(),
+      versionNo: z.int(),
+      body: z.union([checklistBodyWire, packingSpecBodyWire]),
+      writtenBy: userRef,
+      writtenAt: instant,
+    }),
+  ),
+});
+const standardWriting = z.discriminatedUnion('kind', [
+  z.strictObject({
+    kind: z.literal('checklist'),
+    draft: uuid,
+    craft: craftRefWire,
+    body: checklistBodyWire,
+    justification: z.string().trim().min(10).max(500),
+  }),
+  z.strictObject({
+    kind: z.literal('packing_spec'),
+    draft: uuid,
+    body: packingSpecBodyWire,
+    justification: z.string().trim().min(10).max(500),
+  }),
+]);
+
 export const adminOperations = {
   ...staffSessionOperations,
   acceptInvitation: operation(
@@ -417,6 +481,21 @@ export const adminOperations = {
     '/pieces/hold-rules/activate',
     holdRulesActivation,
     holdRulesWire,
+  ),
+  // The hub's standards (decision 0081): read, written by one founder, put in force by the same
+  // founder once the other has approved exactly that text.
+  hubStandards: operation(
+    'POST',
+    '/hub/standards',
+    z.strictObject({ crafts: z.array(craftRefWire).max(200) }),
+    hubStandardsWire,
+  ),
+  writeStandard: operation('POST', '/hub/standards/write', standardWriting, approvalTicket),
+  activateStandard: operation(
+    'POST',
+    '/hub/standards/activate',
+    z.strictObject({ draft: uuid, approvalId: uuid }),
+    empty,
   ),
   createPiece: operation('POST', '/pieces/create', newPieceWire, pieceWire),
   pieces: operation('POST', '/pieces/list', piecesOfArtisan, z.array(pieceWire)),

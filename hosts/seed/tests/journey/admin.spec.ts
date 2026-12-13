@@ -926,6 +926,67 @@ test('synthetic staff enrol, step up, invite and approve a privileged staff role
       await expect(sheet).toHaveCount(0);
       await shop.close();
 
+      // The hub's standards (decision 0081): the admin writes a checklist for the maker's craft and
+      // the packing specification, the other founder approves each, and the admin puts them in force.
+      await page.getByRole('button', { name: 'Hub standards', exact: true }).click();
+      await expect(page.getByText(/^No craft has a checklist in force/)).toBeVisible();
+      const askApproval = async (form: ReturnType<Page['getByRole']>) => {
+        await form.getByRole('button', { name: 'Ask the other founder to approve it' }).click();
+        if (await verifyIfAsked(page, code)) {
+          await form.getByRole('button', { name: 'Ask the other founder to approve it' }).click();
+        }
+        await expect(page.getByText(/^Asked for approval: request /).last()).toBeVisible();
+      };
+      const checklistForm = page.getByRole('form', { name: 'Write a QC checklist' });
+      await checklistForm.getByLabel('Craft', { exact: true }).selectOption(makerCraft);
+      await checklistForm
+        .getByLabel(/^What is checked/)
+        .fill('sample_finish | Sample: the finish is even (placeholder)');
+      await checklistForm
+        .getByLabel(/^What can be found wrong/)
+        .fill(
+          'QC.SAMPLE_SCUFF | minor | Sample scuff (placeholder) | every craft\n' +
+            'QC.SAMPLE_CRACK | major | Sample crack (placeholder) | this craft',
+        );
+      await checklistForm
+        .getByLabel('Why this checklist')
+        .fill('Synthetic checklist for the journey');
+      await askApproval(checklistForm);
+      const specForm = page.getByRole('form', { name: 'Write a packing specification' });
+      for (const [fragility, layers] of [
+        ['robust', '1'],
+        ['moderate', '2'],
+        ['fragile', '3'],
+        ['very fragile', '4'],
+      ] as const) {
+        await specForm.getByLabel(`Layers (${fragility})`).fill(layers);
+      }
+      await specForm.getByLabel('Void fill (fragile)').check();
+      await specForm
+        .getByLabel('Why this specification')
+        .fill('Synthetic specification for the journey');
+      await askApproval(specForm);
+      await invited.getByRole('button', { name: 'Approvals', exact: true }).click();
+      for (let n = 0; n < 2; n += 1) {
+        await invited.getByRole('button', { name: 'Approve', exact: true }).first().click();
+        if (await verifyIfAsked(invited, invitedCode)) {
+          await invited.getByRole('button', { name: 'Approve', exact: true }).first().click();
+        }
+      }
+      await expect(invited.getByText('No requests awaiting your decision.')).toBeVisible();
+      await page.getByRole('button', { name: 'Overview' }).click();
+      await page.getByRole('button', { name: 'Hub standards', exact: true }).click();
+      for (let n = 0; n < 2; n += 1) {
+        await page.getByRole('button', { name: 'Put it in force' }).first().click();
+        if (await verifyIfAsked(page, code)) {
+          await page.getByRole('button', { name: 'Put it in force' }).first().click();
+        }
+      }
+      await expect(
+        page.getByText(/version 1 in force since .*, 1 items, QC\.SAMPLE_SCUFF/),
+      ).toBeVisible();
+      await expect(page.getByText(/^Version 1 in force since /)).toBeVisible();
+
       // The hub console (2.17 to 2.21, decision 0078): the same staff account signs in to it on its
       // own, and the piece is booked in, refused inspection while its craft has no checklist, and
       // found again by scanning.
@@ -982,10 +1043,74 @@ test('synthetic staff enrol, step up, invite and approve a privileged staff role
       await rail.getByRole('link', { name: 'QC' }).click();
       const waitingQc = hub.getByRole('table', { name: 'Waiting for QC' });
       await expect(waitingQc.getByTitle(`${pieceRef} · click to copy`)).toBeVisible();
+      // Bins for what follows inspection and packing.
+      await rail.getByRole('link', { name: 'Bins' }).click();
+      for (const [binCode, zone] of [
+        ['RD-01-01', 'ready'],
+        ['DS-01-01', 'dispatch'],
+      ] as const) {
+        await hub.getByRole('button', { name: 'Add a bin' }).click();
+        const more = hub.getByRole('form', { name: 'Add a bin' });
+        await more.getByLabel('Bin code').fill(binCode);
+        await more.getByLabel('Zone').selectOption(zone);
+        await more.getByRole('button', { name: 'Add bin' }).click();
+        await expect(hub.getByText(`Bin ${binCode} added. Print its label next.`)).toBeVisible();
+      }
+      await rail.getByRole('link', { name: 'QC' }).click();
       await waitingQc.getByRole('button', { name: 'Inspect' }).click();
-      await expect(hub.getByText('No checklist', { exact: true })).toBeVisible();
-      await expect(hub.getByText('HUB.NO_CHECKLIST')).toBeVisible();
+      await expect(
+        hub.getByRole('heading', { name: 'Checklist v1 · Sample craft (placeholder)' }),
+      ).toBeVisible();
+      // A verdict softer than the findings is refused; then nothing found, a photo, a pass.
+      await hub.getByRole('checkbox', { name: 'Sample: the finish is even (placeholder)' }).click();
+      await hub.getByRole('button', { name: /^QC\.SAMPLE_CRACK/ }).click();
+      await hub.getByRole('radio', { name: 'Passed' }).click();
+      await hub.getByRole('button', { name: 'Record QC result' }).click();
+      await expect(hub.getByText('The verdict doesn’t agree with the findings.')).toBeVisible();
+      await hub.getByRole('button', { name: /^QC\.SAMPLE_CRACK/ }).click();
+      await hub.getByLabel('Photo of the piece').setInputFiles({
+        name: 'qc.png',
+        mimeType: 'image/png',
+        buffer: greyPng(1100, 1100),
+      });
+      await expect(hub.getByText('✓ Photo taken · retake')).toBeVisible();
+      await hub.getByRole('radio', { name: 'Passed' }).click();
+      await hub.getByRole('button', { name: 'Record QC result' }).click();
+      await expect(hub.getByText(/ → ready bin RD-01-01$/)).toBeVisible();
       await hubShot('03-qc');
+      await rail.getByRole('link', { name: 'Packing' }).click();
+      await expect(hub.getByText('Floor · packing spec v1')).toBeVisible();
+      await hub
+        .getByRole('table', { name: 'Ready to pack' })
+        .getByRole('button', { name: 'Pack' })
+        .click();
+      await hub.getByRole('radio', { name: 'fragile', exact: true }).click();
+      await hub.getByRole('checkbox', { name: /^Wrap in 3 layers/ }).click();
+      await hub.getByRole('checkbox', { name: /^Fill every gap in the box/ }).click();
+      const cardTab = hub.waitForEvent('popup');
+      await hub.getByRole('button', { name: 'Print story card (pdf)' }).click();
+      await (await cardTab).close();
+      await expect(hub.getByText('✓ Care instructions printed')).toBeVisible();
+      for (const [field, typed] of [
+        ['Length (mm)', '350'],
+        ['Width (mm)', '250'],
+        ['Height (mm)', '200'],
+        ['Gross weight (g)', '1400'],
+      ] as const) {
+        await hub.getByLabel(field).fill(typed);
+      }
+      await hub.getByRole('button', { name: 'Packed · send to dispatch' }).click();
+      await expect(hub.getByText(/ → dispatch cage DS-01-01$/)).toBeVisible();
+      await hubShot('04-packing');
+      await rail.getByRole('link', { name: 'Dispatch and labels' }).click();
+      await hub
+        .getByRole('table', { name: 'Waiting for the courier' })
+        .getByRole('button', { name: 'Dispatch' })
+        .click();
+      await hub.getByLabel('Received by (courier staff ID on their app)').fill('SAMPLE-RIDER-1');
+      await hub.getByRole('button', { name: 'Hand over to the courier' }).click();
+      await expect(hub.getByText(/ is with the courier\.$/)).toBeVisible();
+      await hubShot('05-dispatch-and-labels');
       await rail.getByRole('link', { name: 'Exceptions' }).click();
       await expect(
         hub.getByRole('table', { name: 'Exceptions' }).getByText('K00000000000').first(),
@@ -998,7 +1123,8 @@ test('synthetic staff enrol, step up, invite and approve a privileged staff role
       await todayScan.press('Enter');
       await expect(hub).toHaveURL(`${hubUrl}/pieces/${pieceRef}`);
       await expect(hub.getByText('Dropped directly', { exact: true })).toBeVisible();
-      await expect(hub.getByText('BIN IN-01-01')).toBeVisible();
+      await expect(hub.getByText('Handed over', { exact: true })).toBeVisible();
+      await expect(hub.getByText('BIN DS-01-01')).toBeVisible();
       await hubShot('09-one-piece');
       await hub.goto(`${hubUrl}/no-such-page`);
       await expect(hub.getByRole('heading', { name: 'There’s no page here.' })).toBeVisible();

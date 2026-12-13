@@ -15,6 +15,28 @@ export function domainProblem(error: unknown): BffResponse | undefined {
       return problem(503, 'Password checking is unavailable', { code: error.code });
     case 'INVITE.NOT_USABLE':
       return problem(409, 'This invitation cannot be used', { code: error.code });
+    // The hub's standards (decision 0081): the same words as the hub console's (bff-ops).
+    case 'HUB.BAD_ENTRY':
+    case 'HUB.BAD_STANDARD':
+      return problem(422, 'Check the items, the codes and the layers', { code: error.code });
+    case 'HUB.WRITTEN_MEANWHILE':
+      return problem(409, 'Someone wrote another version meanwhile: look, then write again', {
+        code: error.code,
+      });
+    case 'HUB.UNKNOWN_DRAFT':
+      return problem(404, 'That draft is not waiting to be put in force', { code: error.code });
+    case 'HUB.APPROVAL_REQUIRED':
+      return problem(403, 'The other founder approves it first, and its writer puts it in force', {
+        code: error.code,
+      });
+    case 'HUB.CODE_MEANS_OTHERWISE':
+      return problem(409, 'A code keeps its meaning: use a new code for a new meaning', {
+        code: error.code,
+      });
+    case 'HUB.TEST_ACCOUNT':
+      return problem(403, 'A test account changes nothing where real pieces are', {
+        code: error.code,
+      });
     case 'PRIVACY.UNKNOWN_PERSON':
     case 'PRIVACY.UNKNOWN_REQUEST':
       return problem(404, 'The subject or request was not found', { code: error.code });

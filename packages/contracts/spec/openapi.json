@@ -6644,6 +6644,935 @@
         }
       }
     },
+    "/api/admin/hub/standards": {
+      "post": {
+        "operationId": "hubStandards",
+        "security": [
+          {
+            "accessCookie": []
+          }
+        ],
+        "parameters": [
+          {
+            "in": "header",
+            "name": "x-kalakar-admin",
+            "required": true,
+            "schema": {
+              "const": "1",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$schema": "https://json-schema.org/draft/2020-12/schema",
+                "type": "object",
+                "properties": {
+                  "crafts": {
+                    "maxItems": 200,
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "pattern": "^craft_[0-7][0-9A-HJKMNP-TV-Z]{25}$"
+                    }
+                  }
+                },
+                "required": [
+                  "crafts"
+                ],
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Result",
+            "headers": {
+              "X-Correlation-ID": {
+                "schema": {
+                  "type": "string"
+                },
+                "description": "Request correlation ID."
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$schema": "https://json-schema.org/draft/2020-12/schema",
+                  "type": "object",
+                  "properties": {
+                    "checklists": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "version": {
+                            "type": "string"
+                          },
+                          "versionNo": {
+                            "type": "integer",
+                            "minimum": -9007199254740991,
+                            "maximum": 9007199254740991
+                          },
+                          "since": {
+                            "type": "string",
+                            "format": "date-time",
+                            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
+                          },
+                          "craft": {
+                            "type": "string",
+                            "pattern": "^craft_[0-7][0-9A-HJKMNP-TV-Z]{25}$"
+                          },
+                          "body": {
+                            "type": "object",
+                            "properties": {
+                              "items": {
+                                "minItems": 1,
+                                "maxItems": 60,
+                                "type": "array",
+                                "items": {
+                                  "type": "object",
+                                  "properties": {
+                                    "item": {
+                                      "type": "string",
+                                      "pattern": "^[a-z0-9_.]{2,64}$"
+                                    },
+                                    "label": {
+                                      "type": "string",
+                                      "minLength": 1,
+                                      "maxLength": 200
+                                    }
+                                  },
+                                  "required": [
+                                    "item",
+                                    "label"
+                                  ],
+                                  "additionalProperties": false
+                                }
+                              },
+                              "findings": {
+                                "minItems": 1,
+                                "maxItems": 60,
+                                "type": "array",
+                                "items": {
+                                  "type": "object",
+                                  "properties": {
+                                    "code": {
+                                      "type": "string",
+                                      "pattern": "^QC\\.[A-Z][A-Z_]{1,60}$"
+                                    },
+                                    "severity": {
+                                      "type": "string",
+                                      "enum": [
+                                        "minor",
+                                        "major"
+                                      ]
+                                    },
+                                    "label": {
+                                      "type": "string",
+                                      "minLength": 1,
+                                      "maxLength": 200
+                                    },
+                                    "everyCraft": {
+                                      "type": "boolean"
+                                    }
+                                  },
+                                  "required": [
+                                    "code",
+                                    "severity",
+                                    "label",
+                                    "everyCraft"
+                                  ],
+                                  "additionalProperties": false
+                                }
+                              }
+                            },
+                            "required": [
+                              "items",
+                              "findings"
+                            ],
+                            "additionalProperties": false
+                          }
+                        },
+                        "required": [
+                          "version",
+                          "versionNo",
+                          "since",
+                          "craft",
+                          "body"
+                        ],
+                        "additionalProperties": false
+                      }
+                    },
+                    "packingSpec": {
+                      "anyOf": [
+                        {
+                          "type": "object",
+                          "properties": {
+                            "version": {
+                              "type": "string"
+                            },
+                            "versionNo": {
+                              "type": "integer",
+                              "minimum": -9007199254740991,
+                              "maximum": 9007199254740991
+                            },
+                            "since": {
+                              "type": "string",
+                              "format": "date-time",
+                              "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
+                            },
+                            "body": {
+                              "type": "object",
+                              "properties": {
+                                "robust": {
+                                  "type": "object",
+                                  "properties": {
+                                    "layers": {
+                                      "type": "integer",
+                                      "minimum": 1,
+                                      "maximum": 20
+                                    },
+                                    "cornerBlocks": {
+                                      "type": "boolean"
+                                    },
+                                    "voidFill": {
+                                      "type": "boolean"
+                                    }
+                                  },
+                                  "required": [
+                                    "layers",
+                                    "cornerBlocks",
+                                    "voidFill"
+                                  ],
+                                  "additionalProperties": false
+                                },
+                                "moderate": {
+                                  "type": "object",
+                                  "properties": {
+                                    "layers": {
+                                      "type": "integer",
+                                      "minimum": 1,
+                                      "maximum": 20
+                                    },
+                                    "cornerBlocks": {
+                                      "type": "boolean"
+                                    },
+                                    "voidFill": {
+                                      "type": "boolean"
+                                    }
+                                  },
+                                  "required": [
+                                    "layers",
+                                    "cornerBlocks",
+                                    "voidFill"
+                                  ],
+                                  "additionalProperties": false
+                                },
+                                "fragile": {
+                                  "type": "object",
+                                  "properties": {
+                                    "layers": {
+                                      "type": "integer",
+                                      "minimum": 1,
+                                      "maximum": 20
+                                    },
+                                    "cornerBlocks": {
+                                      "type": "boolean"
+                                    },
+                                    "voidFill": {
+                                      "type": "boolean"
+                                    }
+                                  },
+                                  "required": [
+                                    "layers",
+                                    "cornerBlocks",
+                                    "voidFill"
+                                  ],
+                                  "additionalProperties": false
+                                },
+                                "very_fragile": {
+                                  "type": "object",
+                                  "properties": {
+                                    "layers": {
+                                      "type": "integer",
+                                      "minimum": 1,
+                                      "maximum": 20
+                                    },
+                                    "cornerBlocks": {
+                                      "type": "boolean"
+                                    },
+                                    "voidFill": {
+                                      "type": "boolean"
+                                    }
+                                  },
+                                  "required": [
+                                    "layers",
+                                    "cornerBlocks",
+                                    "voidFill"
+                                  ],
+                                  "additionalProperties": false
+                                }
+                              },
+                              "required": [
+                                "robust",
+                                "moderate",
+                                "fragile",
+                                "very_fragile"
+                              ],
+                              "additionalProperties": false
+                            }
+                          },
+                          "required": [
+                            "version",
+                            "versionNo",
+                            "since",
+                            "body"
+                          ],
+                          "additionalProperties": false
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "drafts": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "draft": {
+                            "type": "string",
+                            "format": "uuid",
+                            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-7[0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12})$"
+                          },
+                          "kind": {
+                            "type": "string",
+                            "enum": [
+                              "checklist",
+                              "packing_spec"
+                            ]
+                          },
+                          "craft": {
+                            "anyOf": [
+                              {
+                                "type": "string",
+                                "pattern": "^craft_[0-7][0-9A-HJKMNP-TV-Z]{25}$"
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ]
+                          },
+                          "versionNo": {
+                            "type": "integer",
+                            "minimum": -9007199254740991,
+                            "maximum": 9007199254740991
+                          },
+                          "body": {
+                            "anyOf": [
+                              {
+                                "type": "object",
+                                "properties": {
+                                  "items": {
+                                    "minItems": 1,
+                                    "maxItems": 60,
+                                    "type": "array",
+                                    "items": {
+                                      "type": "object",
+                                      "properties": {
+                                        "item": {
+                                          "type": "string",
+                                          "pattern": "^[a-z0-9_.]{2,64}$"
+                                        },
+                                        "label": {
+                                          "type": "string",
+                                          "minLength": 1,
+                                          "maxLength": 200
+                                        }
+                                      },
+                                      "required": [
+                                        "item",
+                                        "label"
+                                      ],
+                                      "additionalProperties": false
+                                    }
+                                  },
+                                  "findings": {
+                                    "minItems": 1,
+                                    "maxItems": 60,
+                                    "type": "array",
+                                    "items": {
+                                      "type": "object",
+                                      "properties": {
+                                        "code": {
+                                          "type": "string",
+                                          "pattern": "^QC\\.[A-Z][A-Z_]{1,60}$"
+                                        },
+                                        "severity": {
+                                          "type": "string",
+                                          "enum": [
+                                            "minor",
+                                            "major"
+                                          ]
+                                        },
+                                        "label": {
+                                          "type": "string",
+                                          "minLength": 1,
+                                          "maxLength": 200
+                                        },
+                                        "everyCraft": {
+                                          "type": "boolean"
+                                        }
+                                      },
+                                      "required": [
+                                        "code",
+                                        "severity",
+                                        "label",
+                                        "everyCraft"
+                                      ],
+                                      "additionalProperties": false
+                                    }
+                                  }
+                                },
+                                "required": [
+                                  "items",
+                                  "findings"
+                                ],
+                                "additionalProperties": false
+                              },
+                              {
+                                "type": "object",
+                                "properties": {
+                                  "robust": {
+                                    "type": "object",
+                                    "properties": {
+                                      "layers": {
+                                        "type": "integer",
+                                        "minimum": 1,
+                                        "maximum": 20
+                                      },
+                                      "cornerBlocks": {
+                                        "type": "boolean"
+                                      },
+                                      "voidFill": {
+                                        "type": "boolean"
+                                      }
+                                    },
+                                    "required": [
+                                      "layers",
+                                      "cornerBlocks",
+                                      "voidFill"
+                                    ],
+                                    "additionalProperties": false
+                                  },
+                                  "moderate": {
+                                    "type": "object",
+                                    "properties": {
+                                      "layers": {
+                                        "type": "integer",
+                                        "minimum": 1,
+                                        "maximum": 20
+                                      },
+                                      "cornerBlocks": {
+                                        "type": "boolean"
+                                      },
+                                      "voidFill": {
+                                        "type": "boolean"
+                                      }
+                                    },
+                                    "required": [
+                                      "layers",
+                                      "cornerBlocks",
+                                      "voidFill"
+                                    ],
+                                    "additionalProperties": false
+                                  },
+                                  "fragile": {
+                                    "type": "object",
+                                    "properties": {
+                                      "layers": {
+                                        "type": "integer",
+                                        "minimum": 1,
+                                        "maximum": 20
+                                      },
+                                      "cornerBlocks": {
+                                        "type": "boolean"
+                                      },
+                                      "voidFill": {
+                                        "type": "boolean"
+                                      }
+                                    },
+                                    "required": [
+                                      "layers",
+                                      "cornerBlocks",
+                                      "voidFill"
+                                    ],
+                                    "additionalProperties": false
+                                  },
+                                  "very_fragile": {
+                                    "type": "object",
+                                    "properties": {
+                                      "layers": {
+                                        "type": "integer",
+                                        "minimum": 1,
+                                        "maximum": 20
+                                      },
+                                      "cornerBlocks": {
+                                        "type": "boolean"
+                                      },
+                                      "voidFill": {
+                                        "type": "boolean"
+                                      }
+                                    },
+                                    "required": [
+                                      "layers",
+                                      "cornerBlocks",
+                                      "voidFill"
+                                    ],
+                                    "additionalProperties": false
+                                  }
+                                },
+                                "required": [
+                                  "robust",
+                                  "moderate",
+                                  "fragile",
+                                  "very_fragile"
+                                ],
+                                "additionalProperties": false
+                              }
+                            ]
+                          },
+                          "writtenBy": {
+                            "type": "string",
+                            "pattern": "^user_[0-7][0-9A-HJKMNP-TV-Z]{25}$"
+                          },
+                          "writtenAt": {
+                            "type": "string",
+                            "format": "date-time",
+                            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
+                          }
+                        },
+                        "required": [
+                          "draft",
+                          "kind",
+                          "craft",
+                          "versionNo",
+                          "body",
+                          "writtenBy",
+                          "writtenAt"
+                        ],
+                        "additionalProperties": false
+                      }
+                    }
+                  },
+                  "required": [
+                    "checklists",
+                    "packingSpec",
+                    "drafts"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Request refused",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/admin/hub/standards/write": {
+      "post": {
+        "operationId": "writeStandard",
+        "security": [
+          {
+            "accessCookie": []
+          }
+        ],
+        "parameters": [
+          {
+            "in": "header",
+            "name": "x-kalakar-admin",
+            "required": true,
+            "schema": {
+              "const": "1",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$schema": "https://json-schema.org/draft/2020-12/schema",
+                "oneOf": [
+                  {
+                    "type": "object",
+                    "properties": {
+                      "kind": {
+                        "type": "string",
+                        "const": "checklist"
+                      },
+                      "draft": {
+                        "type": "string",
+                        "format": "uuid",
+                        "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-7[0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12})$"
+                      },
+                      "craft": {
+                        "type": "string",
+                        "pattern": "^craft_[0-7][0-9A-HJKMNP-TV-Z]{25}$"
+                      },
+                      "body": {
+                        "type": "object",
+                        "properties": {
+                          "items": {
+                            "minItems": 1,
+                            "maxItems": 60,
+                            "type": "array",
+                            "items": {
+                              "type": "object",
+                              "properties": {
+                                "item": {
+                                  "type": "string",
+                                  "pattern": "^[a-z0-9_.]{2,64}$"
+                                },
+                                "label": {
+                                  "type": "string",
+                                  "minLength": 1,
+                                  "maxLength": 200
+                                }
+                              },
+                              "required": [
+                                "item",
+                                "label"
+                              ],
+                              "additionalProperties": false
+                            }
+                          },
+                          "findings": {
+                            "minItems": 1,
+                            "maxItems": 60,
+                            "type": "array",
+                            "items": {
+                              "type": "object",
+                              "properties": {
+                                "code": {
+                                  "type": "string",
+                                  "pattern": "^QC\\.[A-Z][A-Z_]{1,60}$"
+                                },
+                                "severity": {
+                                  "type": "string",
+                                  "enum": [
+                                    "minor",
+                                    "major"
+                                  ]
+                                },
+                                "label": {
+                                  "type": "string",
+                                  "minLength": 1,
+                                  "maxLength": 200
+                                },
+                                "everyCraft": {
+                                  "type": "boolean"
+                                }
+                              },
+                              "required": [
+                                "code",
+                                "severity",
+                                "label",
+                                "everyCraft"
+                              ],
+                              "additionalProperties": false
+                            }
+                          }
+                        },
+                        "required": [
+                          "items",
+                          "findings"
+                        ],
+                        "additionalProperties": false
+                      },
+                      "justification": {
+                        "type": "string",
+                        "minLength": 10,
+                        "maxLength": 500
+                      }
+                    },
+                    "required": [
+                      "kind",
+                      "draft",
+                      "craft",
+                      "body",
+                      "justification"
+                    ],
+                    "additionalProperties": false
+                  },
+                  {
+                    "type": "object",
+                    "properties": {
+                      "kind": {
+                        "type": "string",
+                        "const": "packing_spec"
+                      },
+                      "draft": {
+                        "type": "string",
+                        "format": "uuid",
+                        "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-7[0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12})$"
+                      },
+                      "body": {
+                        "type": "object",
+                        "properties": {
+                          "robust": {
+                            "type": "object",
+                            "properties": {
+                              "layers": {
+                                "type": "integer",
+                                "minimum": 1,
+                                "maximum": 20
+                              },
+                              "cornerBlocks": {
+                                "type": "boolean"
+                              },
+                              "voidFill": {
+                                "type": "boolean"
+                              }
+                            },
+                            "required": [
+                              "layers",
+                              "cornerBlocks",
+                              "voidFill"
+                            ],
+                            "additionalProperties": false
+                          },
+                          "moderate": {
+                            "type": "object",
+                            "properties": {
+                              "layers": {
+                                "type": "integer",
+                                "minimum": 1,
+                                "maximum": 20
+                              },
+                              "cornerBlocks": {
+                                "type": "boolean"
+                              },
+                              "voidFill": {
+                                "type": "boolean"
+                              }
+                            },
+                            "required": [
+                              "layers",
+                              "cornerBlocks",
+                              "voidFill"
+                            ],
+                            "additionalProperties": false
+                          },
+                          "fragile": {
+                            "type": "object",
+                            "properties": {
+                              "layers": {
+                                "type": "integer",
+                                "minimum": 1,
+                                "maximum": 20
+                              },
+                              "cornerBlocks": {
+                                "type": "boolean"
+                              },
+                              "voidFill": {
+                                "type": "boolean"
+                              }
+                            },
+                            "required": [
+                              "layers",
+                              "cornerBlocks",
+                              "voidFill"
+                            ],
+                            "additionalProperties": false
+                          },
+                          "very_fragile": {
+                            "type": "object",
+                            "properties": {
+                              "layers": {
+                                "type": "integer",
+                                "minimum": 1,
+                                "maximum": 20
+                              },
+                              "cornerBlocks": {
+                                "type": "boolean"
+                              },
+                              "voidFill": {
+                                "type": "boolean"
+                              }
+                            },
+                            "required": [
+                              "layers",
+                              "cornerBlocks",
+                              "voidFill"
+                            ],
+                            "additionalProperties": false
+                          }
+                        },
+                        "required": [
+                          "robust",
+                          "moderate",
+                          "fragile",
+                          "very_fragile"
+                        ],
+                        "additionalProperties": false
+                      },
+                      "justification": {
+                        "type": "string",
+                        "minLength": 10,
+                        "maxLength": 500
+                      }
+                    },
+                    "required": [
+                      "kind",
+                      "draft",
+                      "body",
+                      "justification"
+                    ],
+                    "additionalProperties": false
+                  }
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Result",
+            "headers": {
+              "X-Correlation-ID": {
+                "schema": {
+                  "type": "string"
+                },
+                "description": "Request correlation ID."
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$schema": "https://json-schema.org/draft/2020-12/schema",
+                  "type": "object",
+                  "properties": {
+                    "requestId": {
+                      "type": "string",
+                      "format": "uuid",
+                      "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-7[0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12})$"
+                    },
+                    "expiresAt": {
+                      "type": "string",
+                      "format": "date-time",
+                      "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
+                    }
+                  },
+                  "required": [
+                    "requestId",
+                    "expiresAt"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Request refused",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/admin/hub/standards/activate": {
+      "post": {
+        "operationId": "activateStandard",
+        "security": [
+          {
+            "accessCookie": []
+          }
+        ],
+        "parameters": [
+          {
+            "in": "header",
+            "name": "x-kalakar-admin",
+            "required": true,
+            "schema": {
+              "const": "1",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$schema": "https://json-schema.org/draft/2020-12/schema",
+                "type": "object",
+                "properties": {
+                  "draft": {
+                    "type": "string",
+                    "format": "uuid",
+                    "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-7[0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12})$"
+                  },
+                  "approvalId": {
+                    "type": "string",
+                    "format": "uuid",
+                    "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-7[0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12})$"
+                  }
+                },
+                "required": [
+                  "draft",
+                  "approvalId"
+                ],
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        "responses": {
+          "204": {
+            "description": "Completed",
+            "headers": {
+              "X-Correlation-ID": {
+                "schema": {
+                  "type": "string"
+                },
+                "description": "Request correlation ID."
+              }
+            }
+          },
+          "default": {
+            "description": "Request refused",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/admin/pieces/create": {
       "post": {
         "operationId": "createPiece",

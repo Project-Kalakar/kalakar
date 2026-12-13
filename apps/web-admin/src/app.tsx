@@ -18,6 +18,7 @@ import { AuditScreen } from './audit.js';
 import { FieldOffline, storedKit } from './field.js';
 import { MediaScreen } from './media.js';
 import { PiecesScreen } from './pieces.js';
+import { StandardsScreen } from './standards.js';
 import { ProvenanceScreen } from './provenance.js';
 import { CatalogueScreen } from './catalogue.js';
 import { RightsScreen } from './rights.js';
@@ -214,6 +215,12 @@ function Console({
       label: 'Pieces',
       allowed: session.permissions.includes('piece.view'),
       content: <PiecesScreen session={session} stepUp={stepUp} />,
+    },
+    {
+      key: 'hub',
+      label: 'Hub standards',
+      allowed: session.permissions.includes('hub.view'),
+      content: <StandardsScreen session={session} stepUp={stepUp} />,
     },
     {
       key: 'provenance',

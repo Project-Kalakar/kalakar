@@ -4,7 +4,8 @@ import { defineConfig } from '@playwright/test';
 
 export default defineConfig({
   testDir: './tests/journey',
-  timeout: 240_000,
+  // One long journey through both consoles, the shop and the hub (decision 0080).
+  timeout: 420_000,
   workers: 1,
   outputDir: join(tmpdir(), 'kalakar-admin-journey'),
   use: { baseURL: 'http://localhost:4318', browserName: 'chromium', actionTimeout: 15_000 },
