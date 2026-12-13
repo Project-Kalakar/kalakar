@@ -14,7 +14,7 @@ import {
   type PublicMaker,
   type TravelPiece,
 } from '@kalakar/contracts';
-import { createPool, type Pool } from '@kalakar/db';
+import { createPool, transaction, type Pool } from '@kalakar/db';
 import { BatchReconciled, rfc3339 } from '@kalakar/events';
 import { fromDisplayId, newId, newUuidV7, toDisplayId } from '@kalakar/ids';
 import {
@@ -59,6 +59,8 @@ const otherFounder = person();
 const real = person();
 let asked: AccessRequest[] = [];
 let denied: Permission | undefined;
+/** Identity lets anyone spend an approval, to show what the hub itself refuses. */
+let anyoneSpends = false;
 let database: TestPostgres | undefined;
 let pool: Pool;
 let owner: Pool;
@@ -98,7 +100,9 @@ const access: AccessContract = {
       const given = typeof dualControl === 'object' ? approvals.get(dualControl.requestId) : null;
       if (
         typeof dualControl !== 'object' ||
-        given?.by !== caller.actor ||
+        given === undefined ||
+        given === null ||
+        (given.by !== caller.actor && !anyoneSpends) ||
         given.subjectRef !== dualControl.subjectRef ||
         given.approvedBy === null
       ) {
@@ -222,6 +226,24 @@ async function bin(zone: 'intake' | 'qc' | 'ready' | 'packing' | 'quarantine', c
   binNo += 1;
   const code = `T-${String(Math.floor(binNo / 100)).padStart(2, '0')}-${String(binNo % 100).padStart(2, '0')}`;
   return desk().addBin(lead, { bin: newUuidV7(), hub, code, zone, kind: 'shelf', capacity });
+}
+/** Holds a bin's row while `work` starts, until so many transactions wait for it, then lets go. */
+async function whileHeld<T>(bin: string, waiting: number, work: () => Promise<T>): Promise<T> {
+  const held = Promise.withResolvers<undefined>();
+  // Started from out here: a transaction may not begin inside another.
+  const started = held.promise.then(work);
+  await transaction(pool, { isolation: 'READ COMMITTED' }, async (tx) => {
+    await tx.query('SELECT 1 FROM app.bin WHERE bin_id = $1 FOR UPDATE', [bin]);
+    held.resolve(undefined);
+    for (let blocked = 0; blocked < waiting;) {
+      const [row] = await sql(
+        `SELECT count(*)::int AS n FROM pg_stat_activity
+          WHERE datname = current_database() AND wait_event_type = 'Lock'`,
+      );
+      blocked = Number(row?.['n']);
+    }
+  });
+  return started;
 }
 const tablet = (offsetMs = 0, agoMs = 0) => ({
   occurredAt: new Date(clock.getTime() - agoMs + offsetMs),
@@ -353,11 +375,12 @@ beforeAll(async () => {
 afterAll(async () => {
   await Promise.all([pool.end(), owner.end()]);
   await database?.stop();
-});
+}, 60_000);
 beforeEach(() => {
   clock = START;
   asked = [];
   denied = undefined;
+  anyoneSpends = false;
   maker = { kind: 'none' };
   shop = null;
   site = null;
@@ -575,10 +598,13 @@ describe('the goods-in bench (2.10, DM-09 §03, D-25)', () => {
 
   it('gives a bin’s last place to one of two people', async () => {
     const small = await bin('intake', 1);
-    const both = await Promise.allSettled([
-      desk().receive(assistant, intake(piece(), small.bin)),
-      desk().receive(lead, intake(piece(), small.bin)),
-    ]);
+    // Both are at the bin before either has it: what one read before waiting is not believed.
+    const both = await whileHeld(small.bin, 2, () =>
+      Promise.allSettled([
+        desk().receive(assistant, intake(piece(), small.bin)),
+        desk().receive(lead, intake(piece(), small.bin)),
+      ]),
+    );
     expect(both.filter(({ status }) => status === 'fulfilled')).toHaveLength(1);
     expect(
       both.flatMap((o): unknown[] => (o.status === 'rejected' ? [o.reason as unknown] : [])),
@@ -609,6 +635,11 @@ describe('the standards two founders write (2.11, 2.12, DM-09 §04; decision 007
     if (request === undefined) throw new Error('Expected the request');
     request.approvedBy = otherFounder.actor;
     await expect(activate(otherFounder)).rejects.toBeInstanceOf(NotPermitted);
+    // Were Identity to let a third person spend it, the hub would still refuse: its writer does.
+    anyoneSpends = true;
+    await expect(activate(lead)).rejects.toMatchObject({ code: 'HUB.APPROVAL_REQUIRED' });
+    anyoneSpends = false;
+    approvals.set(requestId, request);
     // The text changed under the approval: it was for another.
     await sql(
       `UPDATE app.rule_version SET body = jsonb_set(body, '{items,0,label}', '"Other words"')
@@ -1111,13 +1142,16 @@ describe('the queue (2.15, DM-09 §11)', () => {
       { ...raised(), dueAt: later(30 * HOUR) },
       { ...raised(), dueAt: later(HOUR) },
     ];
+    // The one due first is raised first, so that the newest is not also the one due soonest.
+    const first = await desk().raiseException(assistant, soon);
+    expect(await desk().raiseException(assistant, soon)).toEqual(first);
+    clock = later(60_000);
     expect(await desk().raiseException(assistant, late)).toMatchObject({
       status: 'open',
       reasonCode: 'HUB.UNSCANNABLE_TAG',
       owner: assistant.actor,
     });
-    const first = await desk().raiseException(assistant, soon);
-    expect(await desk().raiseException(assistant, soon)).toEqual(first);
+    clock = START;
     const mine = async () =>
       (await desk().exceptions(lead, hub)).flatMap(({ exception, status }) =>
         [late, soon].some((one) => one.exception === exception) ? [[exception, status]] : [],

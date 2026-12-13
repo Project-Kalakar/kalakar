@@ -251,6 +251,15 @@ describe('words for every refusal', () => {
     expect([...codes].filter((code) => PROBLEMS[code] === undefined)).toEqual([]);
   });
 
+  it('tells every refusal as the person’s to act on, never as a fault of ours', () => {
+    const statuses = Object.entries(PROBLEMS).map(([code, [status]]) => [code, status] as const);
+    expect(
+      statuses.filter(([, status]) => !(status >= 400 && status < 500) && status !== 503),
+    ).toEqual([]);
+    expect(PROBLEMS['HUB.OWN_EXCEPTION']?.[0]).toBe(403);
+    expect(PROBLEMS['LOGISTICS.OWN_DISCREPANCY']?.[0]).toBe(403);
+  });
+
   it('turns a refusal into words, and leaves a fault of ours for the log', () => {
     const refused = Object.assign(new Error('x'), { code: 'HUB.BIN_FULL' });
     expect(opsProblem(refused)).toEqual({
