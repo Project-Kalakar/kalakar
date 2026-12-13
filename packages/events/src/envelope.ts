@@ -61,7 +61,13 @@ export type Envelope = z.infer<typeof strictEnvelope>;
 export type EnvelopeDraft = Omit<Envelope, 'recorded_at'>;
 
 /** Events whose device time is worth keeping, a closed list (DM-00 §07). */
-export const FIELD_OBSERVED = ['IntakeCaptured', 'BatchDispatched', 'PieceReadyReported'] as const;
+export const FIELD_OBSERVED = [
+  'IntakeCaptured',
+  // The same fact under the name the hub publishes it by (DM-09 §03).
+  'ItemReceived',
+  'BatchDispatched',
+  'PieceReadyReported',
+] as const;
 const SKEW_WINDOW_MS = 72 * 60 * 60 * 1000;
 
 /** What the caller knows about who and why. */

@@ -1,0 +1,32 @@
+{
+  "name": "@kalakar/svc-hub-ops",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": {
+      "kalakar-source": "./src/index.ts",
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    }
+  },
+  "scripts": {
+    "build": "tsc -b tsconfig.build.json",
+    "typecheck": "tsc -p tsconfig.json",
+    "test:integration": "node --experimental-vm-modules ../../node_modules/jest/bin/jest.js --runInBand tests/integration"
+  },
+  "dependencies": {
+    "@kalakar/audit": "workspace:*",
+    "@kalakar/contracts": "workspace:*",
+    "@kalakar/db": "workspace:*",
+    "@kalakar/events": "workspace:*",
+    "@kalakar/ids": "workspace:*",
+    "@kalakar/outbox": "workspace:*",
+    "@kalakar/permissions": "workspace:*",
+    "@kalakar/rules": "workspace:*",
+    "zod": "4.6.7"
+  },
+  "devDependencies": {
+    "@kalakar/testing": "workspace:*"
+  }
+}

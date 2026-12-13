@@ -2,6 +2,7 @@ import {
   ACCESS,
   CLUSTER_RHYTHM,
   LOGISTICS_DESK,
+  MANIFEST,
   PIECE_TRAVEL,
   environment,
   type KalakarModule,
@@ -13,6 +14,7 @@ import { calendar } from './application/calendar.js';
 import { consignments } from './application/consignments.js';
 import { courierWebhook } from './application/courier-webhook.js';
 import { DATABASE, FORM } from './application/deps.js';
+import { manifest } from './application/manifest.js';
 import { reconciliation } from './application/reconciliation.js';
 import { carrierScans } from './application/tracking.js';
 import { AUDIT_ACTIONS } from './events/audit-actions.js';
@@ -45,6 +47,7 @@ export const LOGISTICS: KalakarModule = {
       ...reconciliation(deps),
       ...consignments(deps),
     });
+    provide(MANIFEST, manifest(pool));
     return Promise.resolve({
       outboxes: [postgresSource({ service: 'logistics', pool, form: FORM })],
       consumers: [stoppedPieces(pool)],

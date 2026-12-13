@@ -14,9 +14,13 @@ import {
   AssetApproved,
   AssetWithdrawn,
   BatchDispatched,
+  ItemDispatched,
+  ItemReceived,
   PieceCreated,
   PieceReadyReported,
   PublicProfileChanged,
+  QCFailed,
+  QCPassed,
   rfc3339,
   type EnvelopeDraft,
 } from '@kalakar/events';
@@ -1263,5 +1267,87 @@ describe('a batch left its cluster (2.02, DM-07 §10)', () => {
     expect(await consumer.handle(event)).toBe('handled');
     expect((await desk.viewProvenance(coordinator, known)).links).toHaveLength(2);
     expect((await desk.viewProvenance(coordinator, piece)).links).toHaveLength(2);
+  });
+});
+
+describe('what the hub did with it (2.10, 2.11, 2.14; DM-07 §03, §10)', () => {
+  it('has a link for its intake, for every inspection and for its leaving, in order', async () => {
+    const piece = await started();
+    const left = new Date(Date.now() - 3_600_000);
+    const seen = (attempt_no: number) => ({
+      piece_ref: piece,
+      qc_ref: toDisplayId('qc', newId('qc')),
+      attempt_no,
+      craft_ref: craft,
+      checklist_version: 'qc.checklist.sample@1',
+      items_checked: 3,
+      inspector: verifier.actor,
+      inspected_at: rfc3339(left),
+    });
+    const said = { aggregateId: piece, context: context(), occurredAt: left };
+    const [first, second] = [seen(1), seen(2)];
+    const events = [
+      ItemReceived.create({
+        ...said,
+        clientOccurredAt: new Date(left.getTime() - 120_000),
+        payload: {
+          piece_ref: piece,
+          hub_ref: newUuidV7(),
+          hub_code: 'SAMPLE_HUB',
+          bin_code: 'IN-01-01',
+          arrival_kind: 'direct_drop',
+          condition: 'sound',
+          batch_ref: null,
+          line_ref: null,
+          received_at: rfc3339(left),
+          clock_offset_ms: -120_000,
+        },
+      }),
+      QCFailed.create({
+        ...said,
+        payload: {
+          ...first,
+          reason_code: 'QC.SAMPLE_SCUFF',
+          verdict: 'failed_minor',
+          findings: [{ code: 'QC.SAMPLE_SCUFF', severity: 'minor', item: 'rim' }],
+          photo_ref: null,
+        },
+      }),
+      QCPassed.create({ ...said, payload: { ...second, reason_code: 'QC.PASSED' } }),
+      ItemDispatched.create({
+        ...said,
+        payload: {
+          piece_ref: piece,
+          hub_ref: newUuidV7(),
+          courier_code: 'SAMPLE_A',
+          awb: 'SAMPLE-000001',
+          dispatched_at: rfc3339(left),
+        },
+      }),
+    ].map(delivered);
+    const consumer = consumerOf('provenance.hub_record');
+    for (const event of events) expect(await consumer.handle(event)).toBe('handled');
+    for (const event of events) expect(await consumer.handle(event)).toBe('duplicate');
+    const view = await desk.viewProvenance(coordinator, piece);
+    expect(view.brokenAt).toBeNull();
+    expect(
+      view.links.map(({ type, reasonCode, confidence }) => [type, reasonCode, confidence]),
+    ).toEqual([
+      ['PieceRegistered', null, 'confirmed'],
+      ['IntakeCaptured', null, 'reported'],
+      ['QualityCheckRecorded', 'QC.SAMPLE_SCUFF', 'confirmed'],
+      ['QualityCheckRecorded', 'QC.PASSED', 'confirmed'],
+      ['DispatchedToBuyer', null, 'confirmed'],
+    ]);
+    const rows = await sql(
+      `SELECT clock_offset_ms::text AS offset, payload FROM app.provenance_event
+        WHERE piece_id = $1 AND chain_seq BETWEEN 2 AND 4 ORDER BY chain_seq`,
+      [idOf(piece)],
+    );
+    expect(rows).toEqual([
+      { offset: '-120000', payload: { hub_code: 'SAMPLE_HUB', condition: 'sound' } },
+      { offset: null, payload: { qc_ref: first.qc_ref, attempt_no: 1 } },
+      { offset: null, payload: { qc_ref: second.qc_ref, attempt_no: 2 } },
+    ]);
   });
 });

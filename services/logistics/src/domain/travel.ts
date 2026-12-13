@@ -14,8 +14,8 @@ const no = (refusal: TravelRefusal): Travel => ({ kind: null, refusal });
 /**
  * Whether a piece may go on a cluster's batch, and as what (DM-08 §05 and §12). Stock the hub keeps
  * goes on the next batch; stock kept in the village travels only once it is sold, which needs an
- * order (stage 3), and so does a piece made to order. A rejected piece at its maker's has been home
- * for its rework and comes back on a later batch (DM-06 §03). A retired one never travels.
+ * order (stage 3), and so does a piece made to order. A retired piece never travels, nor a rejected
+ * one: DM-06 would have it come back reworked, and DM-09 would refuse to look at it (R-0031).
  */
 export function travelOf(
   piece: TravelPiece | undefined,
@@ -24,7 +24,6 @@ export function travelOf(
   if (piece?.isSynthetic !== batch.synthetic) return no('LOGISTICS.UNKNOWN_PIECE');
   if (piece.clusterId !== batch.clusterId) return no('LOGISTICS.OTHER_CLUSTER');
   if (piece.location !== 'with_artisan') return no('LOGISTICS.NOT_IN_VILLAGE');
-  if (piece.state === 'rejected') return { kind: 'new_stock', refusal: null };
   if (PROMISED.includes(piece.state)) return no('LOGISTICS.SOLD_NEEDS_ORDER');
   if (!UNSOLD.includes(piece.state)) return no('LOGISTICS.NOT_FOR_TRAVEL');
   if (piece.stockPosture === 'made_to_order') return no('LOGISTICS.SOLD_NEEDS_ORDER');

@@ -15,8 +15,8 @@
    - stock kept in the village, unsold: no, it stays until it is sold;
    - a sold or made-to-order piece: only against its order, which comes with orders (stage 3) and
      commissions (stage 5), so it is refused for now;
-   - a rejected piece back at its maker's: yes, it returns after its rework (DM-06 §03);
-   - a retired or lost one: never.
+   - a retired, rejected or lost one: never. (DM-06 §03 has a rejected piece come back after its rework; DM-09
+     would refuse to look at it. Changed by decision 0075, request R-0031.)
 
    Each piece is asked about again at the seal, and one retired, rejected or lost meanwhile leaves the batch
    by itself. One object is on one batch at a time.

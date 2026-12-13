@@ -439,10 +439,26 @@ export interface ClusterRhythmContract {
 
 export const CLUSTER_RHYTHM = contract<ClusterRhythmContract>('artisan.clusterRhythm');
 
-/** What a batch needs to know of a piece, which SVC-03 owns (DM-06). */
+/** One line of a batch, for the hub's intake: which piece it names, and whether the batch is here. */
+export interface ManifestContract {
+  readonly line: (
+    batch: string,
+    line: string,
+  ) => Promise<{
+    readonly piece: string;
+    readonly batchState: BatchState;
+    readonly outcome: ArrivalOutcome | null;
+  } | null>;
+}
+
+export const MANIFEST = contract<ManifestContract>('logistics.manifest');
+
+/** What a batch, or the hub, needs to know of a piece, which SVC-03 owns (DM-06). */
 export interface TravelPiece {
   readonly piece: string;
   readonly artisan: string;
+  /** `craft_…` */
+  readonly craft: string;
   readonly clusterId: string;
   readonly state: PieceState;
   readonly location: PieceLocation;
@@ -451,7 +467,7 @@ export interface TravelPiece {
   readonly isSynthetic: boolean;
 }
 
-/** Asked by SVC-11 alone, after it has checked what its own caller may do. */
+/** Asked by SVC-11 and SVC-12, each after it has checked what its own caller may do. */
 export interface PieceTravelContract {
   /** The pieces of these IDs, in any state; one nobody holds is left out. */
   readonly pieces: (pieces: readonly string[]) => Promise<readonly TravelPiece[]>;

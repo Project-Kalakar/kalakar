@@ -146,4 +146,13 @@ export const AUDIT_ACTIONS: readonly AuditAction[] = [
     retentionClass: 'standard',
     description: "Move a piece's location when its batch or the hub reported it",
   },
+  {
+    entityType: 'piece',
+    serviceId: SERVICE,
+    entityIdPattern: '^piece_[0-7][0-9A-HJKMNP-TV-Z]{25}$',
+    action: 'rejected',
+    changeKind: 'update',
+    retentionClass: 'standard',
+    description: "Reject a piece the hub's inspection found beyond rework",
+  },
 ];

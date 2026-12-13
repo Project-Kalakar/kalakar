@@ -94,6 +94,13 @@ export const SYSTEM_PRINCIPALS = {
     description: "Records a courier's signed scans of a parcel and moves its status along",
     permissions: ['batch.track'],
   },
+  'system:hub.recorder': {
+    userId: '019aa000-0000-7000-8000-000000000013',
+    roleId: '019aa000-0000-7000-8000-000000000113',
+    roleName: 'SYS_HUB_RECORDER',
+    description: 'Raises what a reconciled batch said arrived and the hub never booked in',
+    permissions: ['hub.record'],
+  },
 } as const satisfies Readonly<
   Record<
     `system:${string}.${string}`,

@@ -30,6 +30,7 @@
     "@kalakar/svc-bff-buyer": "workspace:*",
     "@kalakar/svc-catalogue": "workspace:*",
     "@kalakar/svc-gateway": "workspace:*",
+    "@kalakar/svc-hub-ops": "workspace:*",
     "@kalakar/svc-identity": "workspace:*",
     "@kalakar/svc-logistics": "workspace:*",
     "@kalakar/svc-media": "workspace:*",

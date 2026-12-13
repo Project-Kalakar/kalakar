@@ -172,10 +172,11 @@ beforeAll(async () => {
   pool = createPool(database.connection(DATABASE, `${DATABASE}_app`));
   for (const code of ['SAMPLE_A', 'SAMPLE_B', 'SAMPLE_C', 'SAMPLE_D']) await courier(code);
   await courier('SAMPLE_OFF', false);
-  // A card that ended an hour ago, the one in force, and a draft nobody approved.
+  // A draft nobody approved, a card that ended an hour ago, and the one in force, stored in that
+  // order: the first row found is the wrong one.
+  await card('SAMPLE_A', 3, { volumetric_divisor: 1000 }, -HOUR, null, 'draft');
   await card('SAMPLE_A', 1, { volumetric_divisor: 5000 }, -48 * HOUR, -HOUR, 'superseded');
   await card('SAMPLE_A', 2, { volumetric_divisor: 4500 }, -HOUR, null);
-  await card('SAMPLE_A', 3, { volumetric_divisor: 1000 }, -HOUR, null, 'draft');
   await card('SAMPLE_B', 1, { volumetric_divisor: 5000 }, -HOUR, null);
   await card('SAMPLE_D', 1, { base_slab_g: 500 }, -HOUR, null);
   await card('SAMPLE_OFF', 1, { volumetric_divisor: 5000 }, -HOUR, null);

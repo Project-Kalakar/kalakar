@@ -62,6 +62,7 @@ describe('the catalogue', () => {
       'batch.record',
       'batch.track',
       'catalogue.record',
+      'hub.record',
       'media.intake.process',
       'media.likeness.apply',
       'media.upload.expire',
@@ -82,7 +83,7 @@ describe('the catalogue', () => {
     ['piece', 'view create edit price.set list unlist retire sibling.manage record'],
     [
       'hub',
-      'intake qc.perform qc.verdict.record qc.approve qc.override pack dispatch damage.record exception.resolve',
+      'view bin.manage intake qc.perform qc.verdict.record qc.approve qc.override pack dispatch damage.record exception.resolve record',
     ],
     ['stock', 'receive issue adjust adjust.approve count reorder.manage'],
     [

@@ -4,9 +4,13 @@ import {
   AssetApproved,
   AssetWithdrawn,
   BatchDispatched,
+  ItemDispatched,
+  ItemReceived,
   PieceCreated,
   PieceReadyReported,
   PublicProfileChanged,
+  QCFailed,
+  QCPassed,
   VerificationReferenceMinted,
   rfc3339,
   type Envelope,
@@ -416,4 +420,71 @@ export function batchDeparted(pool: Pool): Consumer {
       }
     },
   });
+}
+
+/**
+ * DM-07 §10: what the hub did with a piece, on its chain. Received: IntakeCaptured, with the tablet's
+ * own time. Inspected: QualityCheckRecorded, its outcome in the reason code, one for every attempt.
+ * Handed over: DispatchedToBuyer. Each is on the public page, as DM-07 §03 marks them.
+ */
+export function hubRecorded(pool: Pool): Consumer {
+  return appending({
+    group: 'provenance.hub_record',
+    topic: ItemReceived.topic,
+    eventTypes: [
+      ItemReceived.eventType,
+      QCPassed.eventType,
+      QCFailed.eventType,
+      ItemDispatched.eventType,
+    ],
+    pool,
+    form: FORM,
+    effect: async (tx, envelope) => {
+      const header = await chainOf(tx, fromDisplayId('piece', envelope.aggregate_id));
+      if (header === undefined) throw new ProvenanceError('PROVENANCE.NO_CHAIN');
+      const link = hubLink(envelope);
+      await recordLink(
+        tx,
+        header,
+        { assetRef: null, occurredAt: new Date(envelope.occurred_at), ...link },
+        envelope,
+        recorderAuthority(envelope),
+      );
+    },
+  });
+}
+
+function hubLink(
+  envelope: Envelope,
+): Pick<Link, 'eventType' | 'reasonCode' | 'payload'> & { readonly device?: Link['device'] } {
+  switch (envelope.event_type) {
+    case ItemReceived.eventType: {
+      const received = ItemReceived.read(envelope);
+      // An intake is always timed by a tablet (decision 0075); one that is not is no link (R-0018).
+      if (envelope.client_occurred_at === null) {
+        throw new ProvenanceError('PROVENANCE.NO_DEVICE_TIME');
+      }
+      return {
+        eventType: 'IntakeCaptured',
+        reasonCode: null,
+        device: {
+          occurredAt: new Date(envelope.client_occurred_at),
+          clockOffsetMs: received.clock_offset_ms,
+        },
+        payload: { hub_code: received.hub_code, condition: received.condition },
+      };
+    }
+    case ItemDispatched.eventType:
+      ItemDispatched.read(envelope);
+      return { eventType: 'DispatchedToBuyer', reasonCode: null, payload: {} };
+    default: {
+      const seen = envelope.event_type === QCPassed.eventType ? QCPassed : QCFailed;
+      const { reason_code: reasonCode, attempt_no: attempt, qc_ref: ref } = seen.read(envelope);
+      return {
+        eventType: 'QualityCheckRecorded',
+        reasonCode,
+        payload: { qc_ref: ref, attempt_no: attempt },
+      };
+    }
+  }
 }

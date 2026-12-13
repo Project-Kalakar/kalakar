@@ -13,6 +13,7 @@ import {
 import { startPostgres, type TestPostgres } from '@kalakar/testing';
 import { batches } from '../../src/application/batches.js';
 import { consignments } from '../../src/application/consignments.js';
+import { manifest } from '../../src/application/manifest.js';
 import { calendar } from '../../src/application/calendar.js';
 import { reconciliation } from '../../src/application/reconciliation.js';
 import { addDays, indiaDay } from '../../src/domain/days.js';
@@ -133,6 +134,7 @@ function piece(cluster: string, over: Partial<TravelPiece> = {}): TravelPiece {
   const made: TravelPiece = {
     piece: toDisplayId('piece', newId('piece')),
     artisan: toDisplayId('artisan', newId('artisan')),
+    craft: toDisplayId('craft', newId('craft')),
     clusterId: cluster,
     state: 'documented',
     location: 'with_artisan',
@@ -372,6 +374,7 @@ describe('the manifest (2.02, DM-08 §05)', () => {
       [{ clusterId: newUuidV7() }, 'LOGISTICS.OTHER_CLUSTER'],
       [{ location: 'at_hub' }, 'LOGISTICS.NOT_IN_VILLAGE'],
       [{ state: 'retired' }, 'LOGISTICS.NOT_FOR_TRAVEL'],
+      [{ state: 'rejected' }, 'LOGISTICS.NOT_FOR_TRAVEL'],
       [{ stockPosture: 'village_held' }, 'LOGISTICS.STAYS_IN_VILLAGE'],
       [{ state: 'sold', stockPosture: 'village_held' }, 'LOGISTICS.SOLD_NEEDS_ORDER'],
       [{ stockPosture: 'made_to_order' }, 'LOGISTICS.SOLD_NEEDS_ORDER'],
@@ -390,11 +393,11 @@ describe('the manifest (2.02, DM-08 §05)', () => {
         desk().addLine(coordinator, { ...entry(batch, piece(where.cluster)), ...wrong }),
       ).rejects.toMatchObject({ code: 'LOGISTICS.BAD_ENTRY' });
     }
-    // Every unsold state may; so may a rejected piece back from its rework, however it was held.
+    // Every unsold state may.
     for (const over of [
       { state: 'draft' },
+      { state: 'documented' },
       { state: 'listed' },
-      { state: 'rejected', stockPosture: 'village_held' },
     ] as const) {
       await desk().addLine(coordinator, entry(batch, piece(where.cluster, over)));
     }
@@ -427,6 +430,25 @@ describe('the manifest (2.02, DM-08 §05)', () => {
     piece(newUuidV7());
     await desk().addLine(coordinator, entry(batch, here));
     expect(await desk().travelCandidates(coordinator, batch)).toEqual([waiting]);
+  });
+});
+
+describe('one line, as the hub asks for it (2.10, DM-09 §03)', () => {
+  it('says whose it is and where its batch stands, and nothing of a line of another batch', async () => {
+    const { batch, lines } = await arrived(1000);
+    const other = await loaded(1000);
+    const [line] = lines;
+    const asks = manifest(pool);
+    expect(await asks.line(batch, line?.line ?? '')).toEqual({
+      piece: line?.piece,
+      batchState: 'arrived',
+      outcome: null,
+    });
+    await desk().checkLine(assistant, { batch, line: line?.line ?? '', outcome: 'matched' });
+    expect(await asks.line(batch, line?.line ?? '')).toMatchObject({ outcome: 'matched' });
+    expect(await asks.line(other.batch, line?.line ?? '')).toBeNull();
+    expect(await asks.line('batch_x', line?.line ?? '')).toBeNull();
+    expect(await asks.line(batch, 'x')).toBeNull();
   });
 });
 

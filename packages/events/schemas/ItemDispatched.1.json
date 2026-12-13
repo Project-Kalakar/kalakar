@@ -1,0 +1,40 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+    "piece_ref": {
+      "type": "string",
+      "pattern": "^piece_[0-7][0-9A-HJKMNP-TV-Z]{25}$"
+    },
+    "hub_ref": {
+      "type": "string"
+    },
+    "courier_code": {
+      "anyOf": [
+        {
+          "type": "string",
+          "pattern": "^[A-Z][A-Z0-9_]{1,15}$"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "awb": {
+      "anyOf": [
+        {
+          "type": "string",
+          "pattern": "^[A-Z0-9-]{6,24}$"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "dispatched_at": {
+      "type": "string",
+      "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9:.]+Z$"
+    }
+  },
+  "required": ["piece_ref", "hub_ref", "courier_code", "awb", "dispatched_at"]
+}

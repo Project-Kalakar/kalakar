@@ -48,6 +48,8 @@ const DAILY_WORK: readonly Permission[] = [
   'piece.unlist',
   'piece.retire',
   'piece.sibling.manage',
+  'hub.view',
+  'hub.bin.manage',
   'hub.intake',
   'hub.qc.perform',
   'hub.qc.verdict.record',

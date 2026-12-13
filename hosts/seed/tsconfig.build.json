@@ -45,6 +45,9 @@
       "path": "../../services/logistics/tsconfig.build.json"
     },
     {
+      "path": "../../services/hub-ops/tsconfig.build.json"
+    },
+    {
       "path": "../../services/media/tsconfig.build.json"
     },
     {

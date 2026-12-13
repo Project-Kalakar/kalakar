@@ -19,7 +19,7 @@ import { pieces } from './application/pieces.js';
 import { tags } from './application/tags.js';
 import { pieceTravel } from './application/travel.js';
 import { AUDIT_ACTIONS } from './events/audit-actions.js';
-import { leftOnBatch } from './events/journey.js';
+import { atTheHub, leftOnBatch } from './events/journey.js';
 import { verificationReference } from './events/provenance.js';
 import { listingState } from './events/listings.js';
 import { makerSuspension, primaryPhoto } from './events/subjects.js';
@@ -57,6 +57,7 @@ export const PIECE: KalakarModule = {
         makerSuspension(pool),
         listingState(pool),
         leftOnBatch(pool),
+        atTheHub(pool),
       ],
       health: [
         {

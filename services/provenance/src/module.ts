@@ -8,6 +8,7 @@ import { AUDIT_ACTIONS } from './events/audit-actions.js';
 import {
   batchDeparted,
   chainGenesis,
+  hubRecorded,
   makerProjection,
   makingRecorded,
   readinessReported,
@@ -31,6 +32,7 @@ export const PROVENANCE: KalakarModule = {
         withheldAssets(pool),
         readinessReported(pool),
         batchDeparted(pool),
+        hubRecorded(pool),
       ],
       health: [
         {

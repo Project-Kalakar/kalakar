@@ -24,8 +24,12 @@ import {
   AssetApproved,
   AssetWithdrawn,
   BatchDispatched,
+  ItemDispatched,
+  ItemReceived,
   ListingPublished,
   ListingUnpublished,
+  QCFailed,
+  QCPassed,
   VerificationReferenceMinted,
   rfc3339,
 } from '@kalakar/events';
@@ -1315,6 +1319,7 @@ describe('a piece and its batch (2.02, DM-06 §04, DM-08 §12)', () => {
     expect(told.find(({ piece }) => piece === gone.piece)).toEqual({
       piece: gone.piece,
       artisan,
+      craft,
       clusterId: home,
       state: 'draft',
       location: 'in_transit_inbound',
@@ -1370,5 +1375,189 @@ describe('a piece and its batch (2.02, DM-06 §04, DM-08 §12)', () => {
     const mine = await desk.createPiece(founder, newPiece());
     await road.handle(departed([mine.piece], false));
     expect(await where(mine.piece)).toBe('with_artisan');
+  });
+});
+
+describe('what the hub says of a piece (2.10, 2.11, 2.14; DM-06 §03, §04, §13)', () => {
+  const hubSays = (piece: string, synthetic = true) => {
+    const context = {
+      actor: founder.actor,
+      correlationId: founder.correlationId,
+      isSynthetic: synthetic,
+    };
+    const at = new Date(Date.now() - 600_000);
+    const sent = <T extends object>(draft: T) => ({ ...draft, recorded_at: rfc3339(new Date()) });
+    const seen = {
+      piece_ref: piece,
+      qc_ref: toDisplayId('qc', newId('qc')),
+      attempt_no: 1,
+      craft_ref: craft,
+      checklist_version: 'qc.checklist.sample@1',
+      items_checked: 3,
+      inspector: founder.actor,
+      inspected_at: rfc3339(at),
+    };
+    return {
+      received: () =>
+        sent(
+          ItemReceived.create({
+            aggregateId: piece,
+            context,
+            occurredAt: at,
+            clientOccurredAt: at,
+            payload: {
+              piece_ref: piece,
+              hub_ref: newUuidV7(),
+              hub_code: 'SAMPLE_HUB',
+              bin_code: 'IN-01-01',
+              arrival_kind: 'direct_drop',
+              condition: 'sound',
+              batch_ref: null,
+              line_ref: null,
+              received_at: rfc3339(at),
+              clock_offset_ms: 0,
+            },
+          }),
+        ),
+      passed: () =>
+        sent(
+          QCPassed.create({
+            aggregateId: piece,
+            context,
+            payload: { ...seen, reason_code: 'QC.PASSED' },
+          }),
+        ),
+      failed: (verdict: 'failed_minor' | 'failed_major') =>
+        sent(
+          QCFailed.create({
+            aggregateId: piece,
+            context,
+            payload: {
+              ...seen,
+              reason_code: 'QC.SAMPLE_CRACK',
+              verdict,
+              findings: [
+                {
+                  code: 'QC.SAMPLE_CRACK',
+                  severity: verdict === 'failed_major' ? 'major' : 'minor',
+                  item: 'rim',
+                },
+              ],
+              photo_ref: null,
+            },
+          }),
+        ),
+      dispatched: () =>
+        sent(
+          ItemDispatched.create({
+            aggregateId: piece,
+            context,
+            payload: {
+              piece_ref: piece,
+              hub_ref: newUuidV7(),
+              courier_code: null,
+              awb: null,
+              dispatched_at: rfc3339(at),
+            },
+          }),
+        ),
+    };
+  };
+  const hub = () => consumerOf('piece.hub_record');
+  const moves = async (piece: string) =>
+    (await pieceEvents(piece)).map(({ type, payload }) => {
+      const said = payload as Record<string, string>;
+      return type === 'PieceLocationChanged'
+        ? `${String(said['from_location'])} > ${String(said['to_location'])}`
+        : type;
+    });
+  const held = async (piece: string) =>
+    (
+      await sql(
+        'SELECT location, state, has_been_at_hub AS held FROM app.piece WHERE display_id = $1',
+        [piece],
+      )
+    )[0];
+
+  it('is at the hub once received, by every step the matrix holds, and has been held for good', async () => {
+    const { piece } = await desk.createPiece(founder, newPiece());
+    const says = hubSays(piece);
+    const event = says.received();
+    expect(await hub().handle(event)).toBe('handled');
+    expect(await hub().handle(event)).toBe('duplicate');
+    expect(await held(piece)).toEqual({ location: 'at_hub', state: 'draft', held: true });
+    expect(await moves(piece)).toEqual([
+      'with_artisan > in_transit_inbound',
+      'in_transit_inbound > at_hub',
+    ]);
+    // An inspection of a piece already there moves nothing.
+    await hub().handle(says.passed());
+    expect(await moves(piece)).toHaveLength(2);
+    // A real hub never moves a test account's piece.
+    const other = await desk.createPiece(founder, newPiece());
+    await hub().handle(hubSays(other.piece, false).received());
+    expect(await held(other.piece)).toMatchObject({ location: 'with_artisan', held: false });
+  });
+
+  it('is at the hub again when it is inspected after its rework, since it is received only once', async () => {
+    const { piece } = await desk.createPiece(founder, newPiece());
+    const says = hubSays(piece);
+    await hub().handle(says.received());
+    await hub().handle(says.failed('failed_minor'));
+    for (const location of ['in_transit_return', 'with_artisan', 'in_transit_inbound']) {
+      await sql('UPDATE app.piece SET location = $2 WHERE display_id = $1', [piece, location]);
+    }
+    await hub().handle(says.passed());
+    expect(await held(piece)).toMatchObject({ location: 'at_hub', state: 'draft' });
+  });
+
+  it('is rejected for a major failure, off the shop first when it was on it; never for a minor one', async () => {
+    const { piece } = await desk.createPiece(founder, newPiece());
+    await listedByHand(piece);
+    const says = hubSays(piece);
+    await hub().handle(says.received());
+    await hub().handle(says.failed('failed_minor'));
+    expect(await held(piece)).toMatchObject({ state: 'listed' });
+    await hub().handle(says.failed('failed_major'));
+    expect(await held(piece)).toMatchObject({ state: 'rejected', location: 'at_hub' });
+    expect(
+      (await pieceEvents(piece)).flatMap(({ type, payload }) =>
+        type === 'PieceStateChanged' ? [payload] : [],
+      ),
+    ).toEqual([
+      { piece_ref: piece, from_state: 'listed', to_state: 'documented', reason_code: null },
+      {
+        piece_ref: piece,
+        from_state: 'documented',
+        to_state: 'rejected',
+        reason_code: 'QC.SAMPLE_CRACK',
+      },
+    ]);
+    // One never offered stays a draft: DM-06 holds no way from draft to rejected.
+    const draft = await desk.createPiece(founder, newPiece());
+    await hub().handle(hubSays(draft.piece).failed('failed_major'));
+    expect(await held(draft.piece)).toMatchObject({ state: 'draft', location: 'at_hub' });
+  });
+
+  it('leaves with the courier, and is dispatched when it was in fulfilment', async () => {
+    const [sold, unsold] = [
+      (await desk.createPiece(founder, newPiece())).piece,
+      (await desk.createPiece(founder, newPiece())).piece,
+    ];
+    await listedByHand(sold);
+    for (const state of ['reserved', 'sold']) {
+      await sql(
+        `UPDATE app.piece SET state = $2, reservation_ref = coalesce(reservation_ref, $3),
+           availability_event_id = $4, availability_event_seq = availability_event_seq + 1
+         WHERE display_id = $1`,
+        [sold, state, newUuidV7(), newUuidV7()],
+      );
+    }
+    await sql(`UPDATE app.piece SET state = 'in_fulfilment' WHERE display_id = $1`, [sold]);
+    for (const piece of [sold, unsold]) await hub().handle(hubSays(piece).received());
+    await hub().handle(hubSays(sold).dispatched());
+    expect(await held(sold)).toMatchObject({ location: 'with_courier', state: 'dispatched' });
+    await hub().handle(hubSays(unsold).dispatched());
+    expect(await held(unsold)).toMatchObject({ location: 'with_courier', state: 'draft' });
   });
 });

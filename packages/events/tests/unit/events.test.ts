@@ -322,6 +322,12 @@ describe('event definitions', () => {
       'BatchReconciled',
       'DiscrepancyRaised',
       'ConsignmentStatusChanged',
+      'ItemReceived',
+      'QCPassed',
+      'QCFailed',
+      'ItemPacked',
+      'ItemDispatched',
+      'DamageRecorded',
     ]);
     for (const { topic, eventType } of ALL_EVENTS.all()) {
       expect(keyPrefixes(topic, eventType)).toBeDefined();

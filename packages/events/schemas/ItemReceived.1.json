@@ -1,0 +1,64 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+    "piece_ref": {
+      "type": "string",
+      "pattern": "^piece_[0-7][0-9A-HJKMNP-TV-Z]{25}$"
+    },
+    "hub_ref": {
+      "type": "string"
+    },
+    "hub_code": {
+      "type": "string",
+      "pattern": "^[A-Z][A-Z0-9_]{1,15}$"
+    },
+    "bin_code": {
+      "type": "string",
+      "pattern": "^[A-Z]{1,3}-[0-9]{2}-[0-9]{2}$"
+    },
+    "arrival_kind": {
+      "type": "string",
+      "enum": ["cluster_batch", "direct_drop", "courier_return", "corporate_component"]
+    },
+    "condition": {
+      "type": "string",
+      "enum": ["sound", "damaged", "wrong_item"]
+    },
+    "batch_ref": {
+      "anyOf": [
+        {
+          "type": "string",
+          "pattern": "^batch_[0-7][0-9A-HJKMNP-TV-Z]{25}$"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "line_ref": {
+      "type": ["string", "null"]
+    },
+    "received_at": {
+      "type": "string",
+      "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9:.]+Z$"
+    },
+    "clock_offset_ms": {
+      "type": "integer",
+      "minimum": -9007199254740991,
+      "maximum": 9007199254740991
+    }
+  },
+  "required": [
+    "piece_ref",
+    "hub_ref",
+    "hub_code",
+    "bin_code",
+    "arrival_kind",
+    "condition",
+    "batch_ref",
+    "line_ref",
+    "received_at",
+    "clock_offset_ms"
+  ]
+}

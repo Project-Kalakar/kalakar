@@ -325,6 +325,9 @@ importers:
       '@kalakar/svc-gateway':
         specifier: workspace:*
         version: link:../../services/gateway
+      '@kalakar/svc-hub-ops':
+        specifier: workspace:*
+        version: link:../../services/hub-ops
       '@kalakar/svc-identity':
         specifier: workspace:*
         version: link:../../services/identity
@@ -739,6 +742,40 @@ importers:
       supertest:
         specifier: 7.3.2
         version: 7.3.2(supports-color@8.1.1)
+
+  services/hub-ops:
+    dependencies:
+      '@kalakar/audit':
+        specifier: workspace:*
+        version: link:../../packages/audit
+      '@kalakar/contracts':
+        specifier: workspace:*
+        version: link:../../packages/contracts
+      '@kalakar/db':
+        specifier: workspace:*
+        version: link:../../packages/db
+      '@kalakar/events':
+        specifier: workspace:*
+        version: link:../../packages/events
+      '@kalakar/ids':
+        specifier: workspace:*
+        version: link:../../packages/ids
+      '@kalakar/outbox':
+        specifier: workspace:*
+        version: link:../../packages/outbox
+      '@kalakar/permissions':
+        specifier: workspace:*
+        version: link:../../packages/permissions
+      '@kalakar/rules':
+        specifier: workspace:*
+        version: link:../../packages/rules
+      zod:
+        specifier: 4.6.7
+        version: 4.6.7
+    devDependencies:
+      '@kalakar/testing':
+        specifier: workspace:*
+        version: link:../../packages/testing
 
   services/identity:
     dependencies:

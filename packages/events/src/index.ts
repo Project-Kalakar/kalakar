@@ -81,6 +81,15 @@ export {
   DiscrepancyRaised,
 } from './batch.js';
 export {
+  HUB_TOPIC,
+  DamageRecorded,
+  ItemDispatched,
+  ItemPacked,
+  ItemReceived,
+  QCFailed,
+  QCPassed,
+} from './hub.js';
+export {
   PROVENANCE_EVENT_TYPES,
   PROVENANCE_TOPIC,
   ProvenanceRecorded,

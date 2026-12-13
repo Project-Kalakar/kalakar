@@ -776,3 +776,38 @@ provider, the raw words, the tracking number, the times and who settled it.
 counts only.
 
 **Status:** open.
+
+## R-0031 · DM-06, DM-09: a rejected piece is to come back, and cannot be looked at when it does
+
+- **Raised:** 13 December 2026, task 2.11.
+- **Data models:** DM-06 v1.1 (§03, the `rejected → documented` transition, `ReworkAccepted`) and DM-09 v1.2
+  (§03 `intake_record_piece_uq`, §05 `app.qc_attempt_sequence`).
+
+**What disagrees.** DM-06 says a piece that fails major is not finished: it "goes home, is reworked by the maker,
+and comes back on a later batch", and its matrix takes it from rejected to documented once it has been home and
+is physically at the hub again. DM-09 refuses any inspection after a major failure (`KLK.QC_SETTLED`) and
+receives a piece only once in its life. So a reworked piece can be sent back, and then neither received,
+inspected nor packed. DM-08 §12 also says a rejected piece "must not travel".
+
+**Asked for.** One answer in all three: either a major failure is the end (and DM-06's transition goes), or DM-09
+says how a reworked piece is received and inspected again.
+
+**Meanwhile.** A major failure is the end: a rejected piece goes on no batch, and is withdrawn or written off.
+
+**Status:** open.
+
+## R-0032 · DM-09: a test account's rows look like real ones
+
+- **Raised:** 13 December 2026, task 2.10.
+- **Data model:** DM-09 Hub Operations & Stock, v1.2.
+
+**What is missing.** The same as R-0025 for DM-08: no table says which rows are a test account's, and an
+inspection can never be edited or removed. A test piece inspected in production would stand among the records a
+corporate buyer's check would read.
+
+**Asked for.** `is_synthetic boolean NOT NULL DEFAULT false`, set once, on `intake_record`, `qc_attempt`,
+`packing_record`, `dispatch_record` and `hub_exception`.
+
+**Meanwhile.** In production a test account may look at the hub and change nothing (decision 0075).
+
+**Status:** open.

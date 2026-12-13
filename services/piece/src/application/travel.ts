@@ -8,6 +8,7 @@ const MOST = 1000;
 const travelling = (row: PieceRow): TravelPiece => ({
   piece: row.display_id,
   artisan: toDisplayId('artisan', row.artisan_id as Id<'artisan'>),
+  craft: toDisplayId('craft', row.craft_id as Id<'craft'>),
   clusterId: row.cluster_id,
   state: row.state,
   location: row.location,

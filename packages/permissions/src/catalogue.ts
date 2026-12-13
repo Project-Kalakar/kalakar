@@ -26,7 +26,7 @@ export interface PermissionSpec {
  * A change here needs a new `CATALOGUE_VERSION` and its fixture in `catalogue/`; a key that is
  * removed is retired in the mirror, never deleted.
  */
-export const CATALOGUE_VERSION = 13;
+export const CATALOGUE_VERSION = 14;
 
 export const PERMISSIONS = {
   'account.self.manage': {
@@ -94,6 +94,8 @@ export const PERMISSIONS = {
     description: "Apply other services' events to the piece record (system only)",
     machineOnly: true,
   },
+  'hub.view': { sensitivity: 'standard', description: 'See the hub, its bins and its queue' },
+  'hub.bin.manage': { sensitivity: 'standard', description: 'Add a bin, or take one out of use' },
   'hub.intake': { sensitivity: 'standard', description: 'Receive items at the hub' },
   'hub.qc.perform': { sensitivity: 'standard', description: 'Inspect an item' },
   'hub.qc.verdict.record': { sensitivity: 'standard', description: 'Record a quality verdict' },
@@ -103,6 +105,11 @@ export const PERMISSIONS = {
   'hub.dispatch': { sensitivity: 'standard', description: 'Hand an item to a courier' },
   'hub.damage.record': { sensitivity: 'standard', description: 'Record damage' },
   'hub.exception.resolve': { sensitivity: 'dual_control', description: 'Resolve a hub exception' },
+  'hub.record': {
+    sensitivity: 'standard',
+    description: "Apply other services' events to the hub's queue (system only)",
+    machineOnly: true,
+  },
   'stock.receive': { sensitivity: 'standard', description: 'Receive supplies' },
   'stock.issue': { sensitivity: 'standard', description: 'Issue supplies' },
   'stock.adjust': { sensitivity: 'standard', description: 'Ask for a stock adjustment' },

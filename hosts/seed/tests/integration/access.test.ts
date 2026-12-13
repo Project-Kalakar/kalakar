@@ -79,7 +79,7 @@ const whoami: KalakarModule = {
 
 beforeAll(async () => {
   [server, minio, mediaDb] = await Promise.all([
-    startPostgres(['DM-01', 'DM-02', 'DM-05', 'DM-06', 'DM-07', 'DM-08', 'DM-17']),
+    startPostgres(['DM-01', 'DM-02', 'DM-05', 'DM-06', 'DM-07', 'DM-08', 'DM-09', 'DM-17']),
     startMinio(),
     startMongo(['DM-15']),
   ]);
@@ -925,6 +925,7 @@ describe('two people, end to end', () => {
       'kalakar_audit',
       'kalakar_identity',
       'kalakar_logistics',
+      'kalakar_hub',
       'kalakar_piece',
       'kalakar_provenance',
       'kalakar_vault',
