@@ -336,6 +336,62 @@ const standardWriting = z.discriminatedUnion('kind', [
   }),
 ]);
 
+// Paying makers (decision 0083): the ledger's payouts, its reserve and its daily proof. Amounts are paise
+// as decimal text, which a JSON number cannot always hold.
+const paiseText = z.string().regex(/^(0|-?[1-9][0-9]*)$/);
+const payoutRef = z.string().regex(/^po_[0-7][0-9A-HJKMNP-TV-Z]{25}$/);
+const day = z.iso.date();
+const payoutWire = z.object({
+  payout: payoutRef,
+  artisan: z.string(),
+  piece: z.string(),
+  order: z.string(),
+  amountMinor: paiseText,
+  state: z.enum(['scheduled', 'approved', 'releasing', 'paid', 'failed', 'cancelled', 'held']),
+  reasonCode: z.string().nullable(),
+  dueOn: day,
+  deliveredAt: instant,
+  approvedBy: userRef.nullable(),
+  releasedBy: userRef.nullable(),
+  paidAt: instant.nullable(),
+  bankReference: z.string().nullable(),
+  attempts: z.int(),
+});
+const reserveWire = z.object({
+  balanceMinor: paiseText,
+  dueMinor: paiseText,
+  coverageBp: z.int().nullable(),
+  movements: z.array(
+    z.object({
+      movement: uuid,
+      direction: z.enum(['fund', 'release']),
+      amountMinor: paiseText,
+      reason: z.enum(['settlement_funding', 'payout_release', 'correction', 'opening_balance']),
+      payout: payoutRef.nullable(),
+      balanceAfterMinor: paiseText,
+      at: instant,
+    }),
+  ),
+});
+const trialBalanceWire = z.object({
+  businessDate: day,
+  debitMinor: paiseText,
+  creditMinor: paiseText,
+  postings: paiseText,
+  chainVerified: z.boolean(),
+  coverageBp: z.int().nullable(),
+  balanced: z.boolean(),
+  ranAt: instant,
+});
+const accountBalanceWire = z.object({
+  code: z.string(),
+  name: z.string(),
+  type: z.enum(['asset', 'liability', 'revenue', 'expense', 'equity']),
+  debitMinor: paiseText,
+  creditMinor: paiseText,
+});
+const onePayout = z.strictObject({ payout: payoutRef });
+
 export const adminOperations = {
   ...staffSessionOperations,
   acceptInvitation: operation(
@@ -498,6 +554,50 @@ export const adminOperations = {
     empty,
   ),
   createPiece: operation('POST', '/pieces/create', newPieceWire, pieceWire),
+  agreePayout: operation('POST', '/pieces/agree-payout', pieceLookup, pieceWire),
+  openPayouts: operation('POST', '/payouts/open', empty, z.array(payoutWire)),
+  approvePayout: operation('POST', '/payouts/approve', onePayout, payoutWire),
+  startPayout: operation(
+    'POST',
+    '/payouts/start',
+    z.strictObject({ payout: payoutRef, attempt: uuid }),
+    payoutWire,
+  ),
+  recordPaid: operation(
+    'POST',
+    '/payouts/paid',
+    z.strictObject({ payout: payoutRef, bankReference: z.string().trim().min(4).max(40) }),
+    payoutWire,
+  ),
+  recordFailed: operation(
+    'POST',
+    '/payouts/failed',
+    z.strictObject({
+      payout: payoutRef,
+      failure: z.enum([
+        'bad_beneficiary',
+        'rail_declined',
+        'rail_unavailable',
+        'insufficient_float',
+        'compliance_hold',
+      ]),
+    }),
+    payoutWire,
+  ),
+  reserve: operation('POST', '/payouts/reserve', empty, reserveWire),
+  moveReserve: operation(
+    'POST',
+    '/payouts/reserve/move',
+    z.strictObject({
+      movement: uuid,
+      direction: z.enum(['fund', 'release']),
+      amountMinor: z.string().regex(/^[1-9][0-9]{0,11}$/),
+      reason: z.enum(['opening_balance', 'correction']),
+    }),
+    reserveWire,
+  ),
+  trialBalances: operation('POST', '/ledger/trial-balances', empty, z.array(trialBalanceWire)),
+  ledgerAccounts: operation('POST', '/ledger/accounts', empty, z.array(accountBalanceWire)),
   pieces: operation('POST', '/pieces/list', piecesOfArtisan, z.array(pieceWire)),
   piece: operation('POST', '/pieces/view', pieceLookup, pieceWire),
   // Tags (1.37): a sticker carrying the piece's reference, and its reprint.

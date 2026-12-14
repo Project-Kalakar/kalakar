@@ -318,7 +318,11 @@ function Lifecycle({
     await call('setPrice', { piece: piece.piece, priceMinor: `${rupees}00` });
     onChanged();
   }, stepUp);
-  const feedback = document.feedback ?? retire.feedback ?? price.feedback;
+  const payout = useForm(async () => {
+    await call('agreePayout', { piece: piece.piece });
+    onChanged();
+  }, stepUp);
+  const feedback = document.feedback ?? retire.feedback ?? price.feedback ?? payout.feedback;
   const withdrawable = ['draft', 'documented', 'listed', 'returned', 'rejected'].includes(
     piece.state,
   );
@@ -328,7 +332,18 @@ function Lifecycle({
         State: {labelOf(piece.state)}
         {piece.shopPriceMinor !== null &&
           ` · price ₹${(BigInt(piece.shopPriceMinor) / 100n).toString()} under ${piece.pricingVersion ?? ''}`}
+        {piece.agreedPayoutMinor !== null &&
+          ` · the maker is paid ₹${(BigInt(piece.agreedPayoutMinor) / 100n).toString()}`}
       </p>
+      {mayEdit &&
+        piece.agreedPayoutMinor === null &&
+        ['draft', 'documented', 'listed', 'returned'].includes(piece.state) && (
+          <form onSubmit={payout.submit} aria-label={`Agree the payout of ${piece.piece}`}>
+            <Button type="submit" variant="secondary" disabled={payout.busy}>
+              Agree the maker’s payout at today’s rate
+            </Button>
+          </form>
+        )}
       {mayEdit && ['draft', 'documented', 'returned'].includes(piece.state) && (
         <form
           onSubmit={price.submit}

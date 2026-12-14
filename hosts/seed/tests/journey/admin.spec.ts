@@ -709,6 +709,12 @@ test('synthetic staff enrol, step up, invite and approve a privileged staff role
         await priceForm.getByRole('button', { name: 'Set the price' }).click();
       }
       await expect(page.getByText(/· price ₹2500 under pricing\.bands@1$/)).toBeVisible();
+      // The maker's payout for the piece, at their rate for the craft today (decision 0083).
+      await page
+        .getByRole('form', { name: `Agree the payout of ${pieceRef}` })
+        .getByRole('button')
+        .click();
+      await expect(page.getByText(/ · the maker is paid ₹[0-9]+$/)).toBeVisible();
       await page
         .getByRole('form', { name: `Complete documentation of ${pieceRef}` })
         .getByRole('button', { name: 'Documentation complete' })
@@ -925,6 +931,20 @@ test('synthetic staff enrol, step up, invite and approve a privileged staff role
       await shop.keyboard.press('Escape');
       await expect(sheet).toHaveCount(0);
       await shop.close();
+
+      // Paying makers (decision 0083): nothing is owed before a delivery; money moved into the reserve
+      // at the bank is recorded after step-up.
+      await page.getByRole('button', { name: 'Payouts', exact: true }).click();
+      await expect(page.getByText('Nothing is owed to any maker now.')).toBeVisible();
+      const reserveForm = page.getByRole('form', { name: 'Record money moved at the bank' });
+      await reserveForm.getByLabel('Amount (₹)').fill('500');
+      await reserveForm.getByLabel('Because').selectOption('opening_balance');
+      await reserveForm.getByRole('button', { name: 'Record it' }).click();
+      if (await verifyIfAsked(page, code)) {
+        await reserveForm.getByRole('button', { name: 'Record it' }).click();
+      }
+      await expect(page.getByLabel('Reserve balance')).toContainText('Holds ₹500');
+      await expect(page.getByText(/^The books have not been proved yet/)).toBeVisible();
 
       // The hub's standards (decision 0081): the admin writes a checklist for the maker's craft and
       // the packing specification, the other founder approves each, and the admin puts them in force.

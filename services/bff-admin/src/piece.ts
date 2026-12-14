@@ -11,7 +11,7 @@ import { operation, staffCaller, type Route } from './operation.js';
 // Pieces (checklist 1.36): the console's side of SVC-03, in its wire forms.
 const iso = (instant: Date): string => instant.toISOString();
 
-const pieceOut = (piece: PieceView) => ({
+export const pieceOut = (piece: PieceView) => ({
   ...piece,
   stateChangedAt: iso(piece.stateChangedAt),
   locationChangedAt: iso(piece.locationChangedAt),

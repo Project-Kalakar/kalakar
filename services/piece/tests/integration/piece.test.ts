@@ -1265,6 +1265,11 @@ describe("the maker's agreed payout, for the ledger (2.27, 2.28; DM-06 §07)", (
     // The rate changes; what was agreed does not.
     rates.set(`${artisan} ${craft}`, { rateVersion: newUuidV7(), rateMinor: 90_000n });
     expect(await desk.agreePayout(founder, piece.piece)).toEqual(agreed);
+    // Asked again with no rate at all today, what was agreed still stands, and Artisan is not asked.
+    rates.delete(`${artisan} ${craft}`);
+    const askedBefore = rateDays.length;
+    expect(await desk.agreePayout(founder, piece.piece)).toEqual(agreed);
+    expect(rateDays).toHaveLength(askedBefore);
     const terms = termsOf;
     const unagreed = await desk.createPiece(founder, newPiece());
     expect(await terms.terms([piece.piece, unagreed.piece, 'piece_x'])).toEqual([

@@ -331,6 +331,39 @@ export function domainProblem(error: unknown): BffResponse | undefined {
       return problem(409, 'The piece has no live tag to reprint', { code: error.code });
     case 'PIECE.BAD_PRICE':
       return problem(422, 'A price is in whole rupees, above nothing', { code: error.code });
+    case 'PIECE.NO_RATE':
+      return problem(409, 'The maker has no rate for this craft today: record one first', {
+        code: error.code,
+      });
+    // Paying makers (decision 0083).
+    case 'LEDGER.UNKNOWN_PAYOUT':
+    case 'LEDGER.UNKNOWN_ARTISAN':
+      return problem(404, 'Nothing is owed under that reference', { code: error.code });
+    case 'LEDGER.WRONG_STATE':
+      return problem(409, 'That payout is not at that step: look again', { code: error.code });
+    case 'LEDGER.SAME_PERSON':
+      return problem(403, 'The founder who approved a payout never pays it', { code: error.code });
+    case 'LEDGER.NOT_DUE':
+      return problem(409, 'It is paid on its day, not before: the buyer may still return it', {
+        code: error.code,
+      });
+    case 'LEDGER.RESERVE_SHORT':
+      return problem(
+        409,
+        'The reserve does not hold enough: move money into it at the bank first',
+        {
+          code: error.code,
+        },
+      );
+    case 'LEDGER.BAD_REFERENCE':
+    case 'LEDGER.BAD_ENTRY':
+      return problem(422, 'Check the reference and the amount', { code: error.code });
+    case 'LEDGER.CONFLICT':
+      return problem(409, 'That movement was recorded with other figures', { code: error.code });
+    case 'LEDGER.TEST_ACCOUNT':
+      return problem(403, 'A test account changes nothing where real money is', {
+        code: error.code,
+      });
     case 'PIECE.PRICE_BELOW_PAYOUT':
       return problem(409, 'A price is never below what the maker is paid for the piece', {
         code: error.code,

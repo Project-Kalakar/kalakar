@@ -1,6 +1,6 @@
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from '@jest/globals';
 import { ContractRegistry, LEDGER_DESK, type PieceTerms } from '@kalakar/contracts';
-import { createPool, type Pool } from '@kalakar/db';
+import { createPool, transaction, type Pool } from '@kalakar/db';
 import {
   CreditNoteIssued,
   InvoiceIssued,
@@ -18,6 +18,7 @@ import { fromDisplayId, newId, newUuidV7, toDisplayId } from '@kalakar/ids';
 import {
   NotPermitted,
   needsElevation,
+  systemAuthority,
   type AccessContract,
   type AccessRequest,
   type Caller,
@@ -25,6 +26,7 @@ import {
 } from '@kalakar/permissions';
 import { startPostgres, type TestPostgres } from '@kalakar/testing';
 import type { LedgerDeps } from '../../src/application/deps.js';
+import { post } from '../../src/application/books.js';
 import { ledgerDesk } from '../../src/application/desk.js';
 import { trialBalance } from '../../src/application/proof.js';
 import { delivery, invoicing } from '../../src/events/consumers.js';
@@ -368,8 +370,8 @@ describe('postings driven by events (2.27)', () => {
     const first = agreed(110_500n, maker);
     const second = agreed(20_000n, maker);
     const other = agreed(30_000n);
-    // 23:00 in India on the 1st: India's day is the 1st, so the payout is due on the 8th.
-    const at = new Date('2026-12-01T17:30:00.000Z');
+    // 00:30 in India on the 2nd, still the 1st in UTC: India's day counts, so it is due on the 9th.
+    const at = new Date('2026-12-01T19:00:00.000Z');
     const event = deliveredAt(at, [first.piece, second.piece, other.piece]);
     const from = await lastSent();
     expect(await delivery(deps()).handle(event)).toBe('handled');
@@ -391,15 +393,15 @@ describe('postings driven by events (2.27)', () => {
         .toSorted(),
     ).toEqual(
       [
-        [first.piece, 110_500n, '2026-12-08', 'scheduled'],
-        [second.piece, 20_000n, '2026-12-08', 'scheduled'],
+        [first.piece, 110_500n, '2026-12-09', 'scheduled'],
+        [second.piece, 20_000n, '2026-12-09', 'scheduled'],
       ].toSorted(),
     );
     const scheduled = await sent('PayoutScheduled', from);
     expect(scheduled.map((one) => PayoutScheduled.read(one).due_on)).toEqual([
-      '2026-12-08',
-      '2026-12-08',
-      '2026-12-08',
+      '2026-12-09',
+      '2026-12-09',
+      '2026-12-09',
     ]);
     expect(scheduled.map(({ aggregate_id: key }) => key.startsWith('po_'))).toEqual([
       true,
@@ -446,6 +448,32 @@ describe('postings driven by events (2.27)', () => {
     const realInvoice = invoiced({ synthetic: false });
     await invoicing(live).handle(realInvoice.event);
     expect(await linesOf(realInvoice.event.event_id)).toHaveLength(2);
+  });
+});
+
+describe('a posting (2.27; DM-03 §04, §05)', () => {
+  it('is refused by name when it does not balance, and nothing is written', async () => {
+    const event = newUuidV7();
+    const authority = systemAuthority('system:ledger.recorder', 'payout.record', {
+      correlationId: founder.correlationId,
+      isSynthetic: true,
+    });
+    const unbalanced = transaction(pool, { isolation: 'SERIALIZABLE' }, (tx) =>
+      post(tx, authority, {
+        event,
+        eventType: 'ReserveMoved',
+        source: 'SVC-13',
+        narrative: 'A synthetic unbalanced posting',
+        entries: [
+          { account: '1010', side: 'debit', amountMinor: 2n },
+          { account: '1000', side: 'credit', amountMinor: 1n },
+        ],
+        occurredAt: clock,
+        key: founder.actor,
+      }),
+    );
+    expect(await codeOf(unbalanced)).toBe('LEDGER.UNBALANCED');
+    expect(await linesOf(event)).toEqual([]);
   });
 });
 

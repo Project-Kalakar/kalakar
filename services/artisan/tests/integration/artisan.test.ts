@@ -816,6 +816,18 @@ describe('field onboarding', () => {
     ).toBeNull();
     expect(await makers.rateOn(artisan, input.craft, '15-12-2026')).toBeNull();
     expect(await makers.rateOn('artisan_x', input.craft, '2026-12-15')).toBeNull();
+    // A rate that has ended is told for its days only.
+    const ends = rate(90000n, '2027-03-31', 'RATE.SYNTHETIC');
+    const ask = await desk.requestPayoutDecrease(caller, ends, 'Synthetic end of the last rate');
+    const asked = approvals.get(ask.requestId);
+    if (asked === undefined) throw new Error('Expected the approval request');
+    asked.approvedBy = reviewer.actor;
+    await desk.recordPayoutRate(caller, ends, ask.requestId);
+    expect(await makers.rateOn(artisan, input.craft, '2027-03-30')).toEqual({
+      rateVersion: ends.rateId,
+      rateMinor: 90000n,
+    });
+    expect(await makers.rateOn(artisan, input.craft, '2027-03-31')).toBeNull();
   });
 
   it('needs the permission of each command, inside the maker’s own cluster and craft', async () => {

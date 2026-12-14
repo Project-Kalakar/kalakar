@@ -39,7 +39,11 @@
     Order is built in stage 3. The stage 2 exit test therefore needs a stand-in for the delivery (a question for the
     founder).
 
+11. **The admin console's Payouts section** lists what is owed, with Approve, "I am paying this one now", the bank's
+    reference or why it failed; the reserve, with money recorded as moved at the bank; and each day's trial
+    balance. A piece's panel has "Agree the maker's payout at today's rate" beside its price.
+
 ## Left for later
 
 - Advances (stage 5), payout batches covering several payouts, and the earnings statement a maker reads.
-- The admin console's screens for payouts, the reserve and the books.
+- The chart of accounts' balances page (the contract has it; no screen yet).

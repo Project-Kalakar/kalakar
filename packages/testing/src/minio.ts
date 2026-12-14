@@ -20,8 +20,14 @@ export async function startMinio(): Promise<TestMinio> {
     .withWaitStrategy(Wait.forHttp('/minio/health/ready', 9000))
     .withStartupTimeout(120_000)
     .start();
+  const endpoint = `http://${container.getHost()}:${container.getMappedPort(9000).toString()}`;
+  // Ready by its health check, MinIO may still answer 503 to S3 for a moment (ci run 108).
+  for (let tries = 0; (await fetch(endpoint)).status === 503; tries += 1) {
+    if (tries === 60) throw new Error('MinIO answered 503 for 30 seconds');
+    await new Promise((resolve) => setTimeout(resolve, 500));
+  }
   return {
-    endpoint: `http://${container.getHost()}:${container.getMappedPort(9000).toString()}`,
+    endpoint,
     accessKeyId,
     secretAccessKey,
     async stop() {
