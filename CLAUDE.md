@@ -154,7 +154,8 @@ answers to session 16 were not given)._
   admin console (now with Hub standards and Payouts), the shop and the hub console. Faults this session: build log
   2026-12-14.
 - **CI on GitHub:** `ci` is two jobs (0045); the integration job may take 25 minutes (0077). Lint runs in four parts
-  (`infra/tools/lint-in-parts.mjs`). Runs 107, 108 (on re-run) and 109 are green; 109 is on `d75162b`, the last code commit.
+  (`infra/tools/lint-in-parts.mjs`). Runs 107, 108 (on re-run), 109 and 111 are green; 111 is on `268b1be`, the last
+  code commit. Run 110 (records only) failed twice on the hub piece page at 390 px, fixed by `268b1be`.
 - **Design system for Claude Design (session 12):** `@kalakar/ui` published to the artifact "Kalakar" by
   `/design-sync`; see `.design-sync/`.
 - **The founder's design files:** `docs/design/` (zips and briefs; `buyer-site-brief.md` deleted in the working tree
@@ -608,6 +609,8 @@ answers to session 16 were not given)._
   unless told (`max`), and a fourth waits until it times out.
 - **A very long shell command is refused on Windows:** write the file with the Write tool, or a script, and run
   that.
+- **A long word on a phone page** (an ID, a rule version) needs `overflowWrap: 'anywhere'`: its width depends on its
+  characters, so the journey's 390 px check passes on some runs and not others. The check now names what sticks out.
 - **Moving the fault clone** with uncommitted copies in it fails: `git checkout -f --detach <commit>`.
 - **A PDF is checked by where its words land,** not by its page count: pdfkit takes a numeric `baseline` in points,
   and one given in thousandths put every word off the page.
@@ -639,7 +642,8 @@ answers to session 16 were not given)._
   standards, agrees a maker's payout and records the reserve's opening balance. Faults: R 19 (16 first, 3 after tests), S 8 (all), T 43 (42; T30 shown
   equivalent), U 44 (37 first; U09, U20, U40, U45 and a new U46 after tests; U11, U23, U24 shown equivalent). A test
   written for U45 found a real bug in Artisan's rate lookup (fixed). `ci` 107 green; 108 green on re-run (its first
-  attempt failed on MinIO's start-up, fixed); Runs 107, 108 (on re-run) and 109 are green; 109 is on `d75162b`, the last code commit.
+  attempt failed on MinIO's start-up, fixed); 109 green; 110 failed twice on the hub console's piece page at
+  390 px (a checklist's version, one long word, since the journey inspects the piece), fixed in `268b1be`; 111 green.
 - **Decisions:** 0082 the invoice register · 0083 the ledger and the manual payout rail; both to be confirmed.
   **Plan disagreements:** the stage 2 exit test needs `OrderDelivered`, whose producer (Order) is stage 3 (Open
   questions).
