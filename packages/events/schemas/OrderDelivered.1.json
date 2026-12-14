@@ -1,0 +1,51 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+    "shipment_ref": {
+      "type": "string",
+      "pattern": "^shipment_[0-7][0-9A-HJKMNP-TV-Z]{25}$"
+    },
+    "delivered_at": {
+      "type": "string",
+      "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9:.]+Z$"
+    },
+    "evidence_ref": {
+      "type": "string"
+    },
+    "piece_refs": {
+      "minItems": 1,
+      "type": "array",
+      "items": {
+        "type": "string",
+        "pattern": "^piece_[0-7][0-9A-HJKMNP-TV-Z]{25}$"
+      }
+    },
+    "gross_minor": {
+      "type": "string",
+      "pattern": "^(0|[1-9][0-9]*)$"
+    },
+    "tax_minor": {
+      "type": "string",
+      "pattern": "^(0|[1-9][0-9]*)$"
+    },
+    "net_minor": {
+      "type": "string",
+      "pattern": "^(0|[1-9][0-9]*)$"
+    },
+    "currency_code": {
+      "type": "string",
+      "const": "INR"
+    }
+  },
+  "required": [
+    "shipment_ref",
+    "delivered_at",
+    "evidence_ref",
+    "piece_refs",
+    "gross_minor",
+    "tax_minor",
+    "net_minor",
+    "currency_code"
+  ]
+}

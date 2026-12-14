@@ -101,6 +101,14 @@ export const SYSTEM_PRINCIPALS = {
     description: 'Raises what a reconciled batch said arrived and the hub never booked in',
     permissions: ['hub.record'],
   },
+  'system:ledger.recorder': {
+    userId: '019aa000-0000-7000-8000-000000000014',
+    roleId: '019aa000-0000-7000-8000-000000000114',
+    roleName: 'SYS_LEDGER_RECORDER',
+    description:
+      'Enters invoices and deliveries in the books, schedules payouts and proves the trial balance',
+    permissions: ['payout.record'],
+  },
 } as const satisfies Readonly<
   Record<
     `system:${string}.${string}`,

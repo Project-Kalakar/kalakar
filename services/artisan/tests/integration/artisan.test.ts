@@ -4,6 +4,7 @@ import {
   ACCESS,
   ARTISAN_DESK,
   CLUSTER_RHYTHM,
+  MAKER_RATE,
   ARTISAN_PAGE,
   STAFF,
   VAULT,
@@ -802,6 +803,19 @@ describe('field onboarding', () => {
     await expect(
       desk.requestPayoutDecrease(caller, rate(95000n, null, null), 'Synthetic increase'),
     ).rejects.toThrow('ARTISAN.DECREASE_REQUIRED');
+    // What Piece is told when a payout is agreed: the latest rate whose window holds the day.
+    const makers = contracts.resolve(MAKER_RATE);
+    const latest = (await desk.listPayoutRates(caller, { artisan, craft: input.craft }))[0];
+    expect(await makers.rateOn(artisan, input.craft, '2026-12-15')).toEqual({
+      rateVersion: latest?.rateId,
+      rateMinor: 90000n,
+    });
+    expect(await makers.rateOn(artisan, input.craft, '2026-11-30')).toBeNull();
+    expect(
+      await makers.rateOn(artisan, toDisplayId('craft', newId('craft')), '2026-12-15'),
+    ).toBeNull();
+    expect(await makers.rateOn(artisan, input.craft, '15-12-2026')).toBeNull();
+    expect(await makers.rateOn('artisan_x', input.craft, '2026-12-15')).toBeNull();
   });
 
   it('needs the permission of each command, inside the maker’s own cluster and craft', async () => {

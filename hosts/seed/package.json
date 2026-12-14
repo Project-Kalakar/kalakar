@@ -32,6 +32,8 @@
     "@kalakar/svc-catalogue": "workspace:*",
     "@kalakar/svc-gateway": "workspace:*",
     "@kalakar/svc-hub-ops": "workspace:*",
+    "@kalakar/svc-ledger": "workspace:*",
+    "@kalakar/svc-payment": "workspace:*",
     "@kalakar/svc-identity": "workspace:*",
     "@kalakar/svc-logistics": "workspace:*",
     "@kalakar/svc-media": "workspace:*",

@@ -66,6 +66,7 @@ describe('the catalogue', () => {
       'media.intake.process',
       'media.likeness.apply',
       'media.upload.expire',
+      'payout.record',
       'piece.record',
       'privacy.artisan.apply',
       'privacy.principal.register',
@@ -90,8 +91,11 @@ describe('the catalogue', () => {
       'batch',
       'view create seal dispatch reconcile discrepancy.resolve discrepancy.write_off calendar.edit record track',
     ],
-    ['order', 'view edit cancel refund return.approve return.reject'],
-    ['payout', 'view schedule release override reserve.view reserve.adjust'],
+    [
+      'order',
+      'view edit cancel refund return.approve return.reject invoice.view invoice.issue invoice.credit',
+    ],
+    ['payout', 'view schedule release override reserve.view reserve.adjust record'],
     [
       'corporate',
       'lead.manage quote.create quote.approve order.confirm credit_terms.approve impact_report.issue',
@@ -135,6 +139,7 @@ describe('the catalogue', () => {
 
   it.each<[Permission, string]>([
     ['payout.release', 'step_up'],
+    ['order.invoice.credit', 'step_up'],
     ['artisan.bank_details.view', 'step_up'],
     ['artisan.status.edit', 'step_up'],
     ['artisan.payout_rate.decrease', 'dual_control'],

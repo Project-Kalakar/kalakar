@@ -13,7 +13,18 @@ import { NestFactory } from '@nestjs/core';
 /** The host with every module the console uses. Media, which needs MongoDB, when asked for. */
 export async function startAdminHost(port = 0, { media = false } = {}) {
   const [database, minio, mediaDb] = await Promise.all([
-    startPostgres(['DM-01', 'DM-02', 'DM-05', 'DM-06', 'DM-07', 'DM-08', 'DM-09', 'DM-17']),
+    startPostgres([
+      'DM-01',
+      'DM-02',
+      'DM-03',
+      'DM-04',
+      'DM-05',
+      'DM-06',
+      'DM-07',
+      'DM-08',
+      'DM-09',
+      'DM-17',
+    ]),
     startMinio(),
     media ? startMongo(['DM-10', 'DM-15']) : Promise.resolve<TestMongo | null>(null),
   ]);

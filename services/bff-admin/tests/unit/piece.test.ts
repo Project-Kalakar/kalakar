@@ -55,6 +55,7 @@ const view = {
   primaryAsset: null,
   shopPriceMinor: '250000',
   pricingVersion: 'pricing.bands@1',
+  agreedPayoutMinor: '120000',
   tag: { tagId: uuid, seq: 1, printedAt: moved, printedBy: person.displayId },
   createdAt: created,
 };

@@ -26,7 +26,7 @@ export interface PermissionSpec {
  * A change here needs a new `CATALOGUE_VERSION` and its fixture in `catalogue/`; a key that is
  * removed is retired in the mirror, never deleted.
  */
-export const CATALOGUE_VERSION = 14;
+export const CATALOGUE_VERSION = 15;
 
 export const PERMISSIONS = {
   'account.self.manage': {
@@ -149,6 +149,12 @@ export const PERMISSIONS = {
   'order.refund': { sensitivity: 'standard', description: 'Refund an order' },
   'order.return.approve': { sensitivity: 'standard', description: 'Approve a return' },
   'order.return.reject': { sensitivity: 'standard', description: 'Reject a return' },
+  'order.invoice.view': { sensitivity: 'standard', description: 'See invoices and credit notes' },
+  'order.invoice.issue': { sensitivity: 'standard', description: 'Issue an invoice' },
+  'order.invoice.credit': {
+    sensitivity: 'step_up',
+    description: 'Reverse an invoice with a credit note',
+  },
   'payout.view': { sensitivity: 'standard', description: 'See payouts' },
   'payout.schedule': { sensitivity: 'standard', description: 'Schedule a payout' },
   'payout.release': {
@@ -162,6 +168,11 @@ export const PERMISSIONS = {
   },
   'payout.reserve.view': { sensitivity: 'standard', description: 'See the payout reserve' },
   'payout.reserve.adjust': { sensitivity: 'standard', description: 'Adjust the payout reserve' },
+  'payout.record': {
+    sensitivity: 'standard',
+    description: "Enter other services' events in the books (system only)",
+    machineOnly: true,
+  },
   'corporate.lead.manage': { sensitivity: 'standard', description: 'Work corporate leads' },
   'corporate.quote.create': { sensitivity: 'standard', description: 'Prepare a quote' },
   'corporate.quote.approve': { sensitivity: 'standard', description: 'Approve a quote' },

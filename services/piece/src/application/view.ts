@@ -25,6 +25,8 @@ export interface PieceRow {
   /** bigint: `packages/db` reads an int8 as a bigint. */
   shop_price_minor: bigint | null;
   pricing_rule_version_ref: string | null;
+  agreed_payout_minor: bigint | null;
+  payout_rate_version_ref: string | null;
   is_synthetic: boolean;
   created_at: Date;
   tag_id: string | null;
@@ -37,7 +39,7 @@ export const columns = `p.piece_id, p.display_id, p.artisan_id, p.craft_id, p.cl
   p.state_changed_at, p.location, p.location_changed_at, p.stock_posture, p.hold_rule,
   r.version_no AS hold_version, p.length_mm, p.width_mm, p.height_mm, p.weight_g,
   p.verification_ref, p.primary_asset_approved_id, p.shop_price_minor,
-  p.pricing_rule_version_ref, p.is_synthetic, p.created_at, t.piece_tag_id AS tag_id, t.tag_seq,
+  p.pricing_rule_version_ref, p.agreed_payout_minor, p.payout_rate_version_ref, p.is_synthetic, p.created_at, t.piece_tag_id AS tag_id, t.tag_seq,
   t.printed_at AS tag_printed_at, t.printed_by AS tag_printed_by`;
 export const fromPiece = `FROM app.piece p LEFT JOIN app.rule_version r
   ON r.rule_version_id = p.hold_rule_version_ref
@@ -71,6 +73,7 @@ export function toView(row: PieceRow): PieceView {
       row.pricing_rule_version_ref === PRICING_BANDS_V1.ruleVersionId
         ? PRICING_BANDS_V1.label
         : row.pricing_rule_version_ref,
+    agreedPayoutMinor: row.agreed_payout_minor?.toString() ?? null,
     tag:
       row.tag_id === null || row.tag_seq === null || row.tag_printed_at === null
         ? null

@@ -7,8 +7,10 @@ import { CATALOGUE } from '@kalakar/svc-catalogue';
 import { AUDIT } from '@kalakar/svc-audit';
 import { HUB_OPS } from '@kalakar/svc-hub-ops';
 import { IDENTITY } from '@kalakar/svc-identity';
+import { LEDGER } from '@kalakar/svc-ledger';
 import { LOGISTICS } from '@kalakar/svc-logistics';
 import { MEDIA } from '@kalakar/svc-media';
+import { PAYMENT } from '@kalakar/svc-payment';
 import { PIECE } from '@kalakar/svc-piece';
 import { PRIVACY_VAULT } from '@kalakar/svc-privacy-vault';
 import { PROVENANCE } from '@kalakar/svc-provenance';
@@ -30,6 +32,8 @@ export const MODULES: readonly KalakarModule[] = [
   SEARCH_MODULE,
   LOGISTICS,
   HUB_OPS,
+  PAYMENT,
+  LEDGER,
   BFF_ADMIN,
   BFF_BUYER,
   BFF_OPS,

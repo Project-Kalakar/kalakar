@@ -6,6 +6,8 @@ import {
   ContractRegistry,
   PIECE_DESK,
   PIECE_PAGE,
+  MAKER_RATE,
+  PIECE_TERMS,
   PIECE_TRAVEL,
   STAFF,
   type ArtisanContract,
@@ -14,6 +16,7 @@ import {
   type NewPiece,
   type PieceContract,
   type PiecePageContract,
+  type PieceTermsContract,
   type PieceTravelContract,
   type RunningModule,
   type StaffContract,
@@ -61,6 +64,9 @@ const otherFounder = person();
 const real = person();
 let denied: Permission | undefined;
 let lastAsked: AccessRequest | undefined;
+/** Each maker's rate for the craft, as SVC-02 would tell it, and the days it was asked about. */
+const rates = new Map<string, { rateVersion: string; rateMinor: bigint }>();
+const rateDays: string[] = [];
 const approvals = new Map<
   string,
   { subjectRef: string; requestedBy: string; approvedBy: string | null }
@@ -99,6 +105,7 @@ let running: RunningModule | undefined;
 let desk: PieceContract;
 let shop: PiecePageContract;
 let travel: PieceTravelContract;
+let termsOf: PieceTermsContract;
 
 beforeAll(async () => {
   database = await startPostgres(['DM-06']);
@@ -183,6 +190,12 @@ beforeAll(async () => {
     },
   };
   contracts.bind(MEDIA_DESK, media as MediaContract);
+  contracts.bind(MAKER_RATE, {
+    rateOn: (maker, ofCraft, day) => {
+      rateDays.push(day);
+      return Promise.resolve(rates.get(`${maker} ${ofCraft}`) ?? null);
+    },
+  });
   running = await PIECE.start({
     env: {
       KLK_PG_HOST: connection.host,
@@ -197,6 +210,7 @@ beforeAll(async () => {
   desk = contracts.resolve(PIECE_DESK);
   shop = contracts.resolve(PIECE_PAGE);
   travel = contracts.resolve(PIECE_TRAVEL);
+  termsOf = contracts.resolve(PIECE_TERMS);
 }, 120_000);
 
 afterAll(async () => {
@@ -1232,6 +1246,59 @@ describe('the price, and the page Catalogue publishes (1.46, 1.51; decisions 005
     expect((await pieceEvents(ready.piece)).at(-1)).toMatchObject({
       type: 'PieceStateChanged',
       payload: { from_state: 'listed', to_state: 'documented' },
+    });
+  });
+});
+
+describe("the maker's agreed payout, for the ledger (2.27, 2.28; DM-06 §07)", () => {
+  it("pins the maker's rate for the craft that day, once, and tells the ledger", async () => {
+    const piece = await desk.createPiece(founder, newPiece());
+    await expect(desk.agreePayout(founder, piece.piece)).rejects.toMatchObject({
+      code: 'PIECE.NO_RATE',
+    });
+    const version = newUuidV7();
+    rates.set(`${artisan} ${craft}`, { rateVersion: version, rateMinor: 110_500n });
+    const agreed = await desk.agreePayout(founder, piece.piece);
+    expect(agreed.agreedPayoutMinor).toBe('110500');
+    expect(lastAsked).toMatchObject({ permission: 'piece.edit', scope: { cluster } });
+    expect(rateDays.at(-1)).toMatch(/^[0-9]{4}-[0-9]{2}-[0-9]{2}$/);
+    // The rate changes; what was agreed does not.
+    rates.set(`${artisan} ${craft}`, { rateVersion: newUuidV7(), rateMinor: 90_000n });
+    expect(await desk.agreePayout(founder, piece.piece)).toEqual(agreed);
+    const terms = termsOf;
+    const unagreed = await desk.createPiece(founder, newPiece());
+    expect(await terms.terms([piece.piece, unagreed.piece, 'piece_x'])).toEqual([
+      { piece: piece.piece, artisan, payoutMinor: 110_500n, rateVersion: version },
+    ]);
+    expect(await terms.terms([])).toEqual([]);
+    expect(
+      await sql(
+        `SELECT envelope -> 'payload' -> 'after' AS after FROM app.outbox
+          WHERE event_type = 'AuditRecorded' AND envelope -> 'payload' ->> 'action' = 'payout_agreed'
+            AND envelope -> 'payload' ->> 'entity_id' = $1`,
+        [piece.piece],
+      ),
+    ).toEqual([{ after: { agreed_payout_minor: '110500', rate_version_id: version } }]);
+  });
+
+  it('is never below a price already set, and never once the piece is gone', async () => {
+    rates.set(`${artisan} ${craft}`, { rateVersion: newUuidV7(), rateMinor: 300_000n });
+    const priced = await desk.createPiece(founder, newPiece());
+    await desk.setPrice(founder, { piece: priced.piece, priceMinor: '250000' });
+    await expect(desk.agreePayout(founder, priced.piece)).rejects.toMatchObject({
+      code: 'PIECE.PRICE_BELOW_PAYOUT',
+    });
+    const sold = await desk.createPiece(founder, newPiece());
+    await sql(
+      `UPDATE app.piece SET state = 'retired', state_reason_code = 'PIECE.SYNTHETIC'
+        WHERE display_id = $1`,
+      [sold.piece],
+    );
+    await expect(desk.agreePayout(founder, sold.piece)).rejects.toMatchObject({
+      code: 'PIECE.WRONG_STATE',
+    });
+    await expect(desk.agreePayout(founder, 'piece_x')).rejects.toMatchObject({
+      code: 'PIECE.UNKNOWN',
     });
   });
 });

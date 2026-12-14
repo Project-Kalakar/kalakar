@@ -7848,6 +7848,12 @@
                         "null"
                       ]
                     },
+                    "agreedPayoutMinor": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
                     "tag": {
                       "anyOf": [
                         {
@@ -7909,6 +7915,7 @@
                     "primaryAsset",
                     "shopPriceMinor",
                     "pricingVersion",
+                    "agreedPayoutMinor",
                     "tag",
                     "createdAt"
                   ],
@@ -8127,6 +8134,12 @@
                           "null"
                         ]
                       },
+                      "agreedPayoutMinor": {
+                        "type": [
+                          "string",
+                          "null"
+                        ]
+                      },
                       "tag": {
                         "anyOf": [
                           {
@@ -8188,6 +8201,7 @@
                       "primaryAsset",
                       "shopPriceMinor",
                       "pricingVersion",
+                      "agreedPayoutMinor",
                       "tag",
                       "createdAt"
                     ],
@@ -8405,6 +8419,12 @@
                         "null"
                       ]
                     },
+                    "agreedPayoutMinor": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
                     "tag": {
                       "anyOf": [
                         {
@@ -8466,6 +8486,7 @@
                     "primaryAsset",
                     "shopPriceMinor",
                     "pricingVersion",
+                    "agreedPayoutMinor",
                     "tag",
                     "createdAt"
                   ],
@@ -8688,6 +8709,12 @@
                         "null"
                       ]
                     },
+                    "agreedPayoutMinor": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
                     "tag": {
                       "anyOf": [
                         {
@@ -8749,6 +8776,7 @@
                     "primaryAsset",
                     "shopPriceMinor",
                     "pricingVersion",
+                    "agreedPayoutMinor",
                     "tag",
                     "createdAt"
                   ],
@@ -8985,6 +9013,12 @@
                         "null"
                       ]
                     },
+                    "agreedPayoutMinor": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
                     "tag": {
                       "anyOf": [
                         {
@@ -9046,6 +9080,7 @@
                     "primaryAsset",
                     "shopPriceMinor",
                     "pricingVersion",
+                    "agreedPayoutMinor",
                     "tag",
                     "createdAt"
                   ],
@@ -10139,6 +10174,12 @@
                         "null"
                       ]
                     },
+                    "agreedPayoutMinor": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
                     "tag": {
                       "anyOf": [
                         {
@@ -10200,6 +10241,7 @@
                     "primaryAsset",
                     "shopPriceMinor",
                     "pricingVersion",
+                    "agreedPayoutMinor",
                     "tag",
                     "createdAt"
                   ],
@@ -10421,6 +10463,12 @@
                         "null"
                       ]
                     },
+                    "agreedPayoutMinor": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
                     "tag": {
                       "anyOf": [
                         {
@@ -10482,6 +10530,7 @@
                     "primaryAsset",
                     "shopPriceMinor",
                     "pricingVersion",
+                    "agreedPayoutMinor",
                     "tag",
                     "createdAt"
                   ],
@@ -10703,6 +10752,12 @@
                         "null"
                       ]
                     },
+                    "agreedPayoutMinor": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
                     "tag": {
                       "anyOf": [
                         {
@@ -10764,6 +10819,7 @@
                     "primaryAsset",
                     "shopPriceMinor",
                     "pricingVersion",
+                    "agreedPayoutMinor",
                     "tag",
                     "createdAt"
                   ],

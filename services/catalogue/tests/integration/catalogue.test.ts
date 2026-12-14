@@ -168,6 +168,7 @@ function pieceOf(craft: string, over: Partial<PieceView> = {}): PieceView {
     primaryAsset: toDisplayId('asset', newId('asset')),
     shopPriceMinor: '250000',
     pricingVersion: 'pricing.bands@1',
+    agreedPayoutMinor: null,
     tag: null,
     createdAt: new Date(),
     ...over,

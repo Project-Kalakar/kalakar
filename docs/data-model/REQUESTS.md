@@ -847,3 +847,71 @@ DM-09 saying that a new attempt is the only correction.
 **Meanwhile.** The QC page shows earlier attempts without an Override button (decision 0080).
 
 **Status:** open.
+
+## R-0035 · DM-04: an invoice series is full after 99 invoices
+
+- **Raised:** 14 December 2026, task 2.23.
+- **Data model:** DM-04 Payment & Invoicing, v1.2 (§06, `invoice_register_number_length`).
+
+**What is missing.** Rule 46 allows a number sixteen characters. DM-04 prints one as `KLK/B2C/26-27/1`, whose first
+fourteen characters are fixed, so two are left for the serial: the 100th invoice to consumers in a financial year
+cannot be written, and neither can the 100th to companies. DM-04 sees the two characters and draws no conclusion.
+It also gives a consumer's credit note the form `KLK/CN/26-27/1` (in its tests only) and names none for a
+company's, though a number must be unique across all four series.
+
+**Asked for.** One printed form for each of the four series that leaves at least six digits for the serial, agreed
+with the chartered accountant. For example `KC2627-000001`, `KB2627-000001`, `KCC2627-000001` and `KBC2627-000001`:
+thirteen or fourteen characters, the year still in them. The register's own check accepts any of these already.
+
+**Meanwhile.** DM-04's form is used, with `KLK/CNB/…` for a company's credit note (decision 0082). Past the last
+number that fits, issuing is refused by name (`PAYMENT.SERIES_FULL`) and the counter does not move. The form can be
+changed in one place before the first real invoice; after it, only from a 1 April.
+
+**Status:** open. **Needed before the first real invoice.**
+
+## R-0036 · DM-04: an invoice with no gateway payment has no key for its events
+
+- **Raised:** 14 December 2026, task 2.25.
+- **Data model:** DM-04 Payment & Invoicing, v1.2 (§11); DM-18 §13 (amendment 43).
+
+**What is missing.** `InvoiceIssued` and `CreditNoteIssued` are keyed by "the intent's `pay_` display ID", but the
+register allows an invoice with no payment intent, and some will never have one: a company that pays by bank
+transfer (DM-13) has no intent at all.
+
+**Asked for.** Either a prefix of its own for an invoice, or DM-04 saying what the key is when there is no intent.
+
+**Meanwhile.** The key is the invoice's own ID in the `pay_` form, and its credit note uses the same one, so one
+sale's documents keep their order (decision 0082). Nothing looks an intent up by it.
+
+**Status:** open.
+
+## R-0037 · DM-04: one invoice cannot hold two GST rates
+
+- **Raised:** 14 December 2026, task 2.24.
+- **Data model:** DM-04 Payment & Invoicing, v1.2 (§05, §07, T-04.06).
+
+**What is missing.** `invoice_register` keeps one `hsn_rate_id` and one `rate_bp_snapshot`, and recomputes the whole
+tax from that one rate, while each `invoice_line` has an HSN code and a rate of its own. DM-04 §05 says rates
+differ between crafts. So an order for two objects taxed at different rates cannot be one invoice.
+
+**Asked for.** Either a header whose tax is checked against its lines, or DM-04 saying that such an order gets one
+invoice for each rate.
+
+**Meanwhile.** An invoice whose lines have different rates is refused (`PAYMENT.MIXED_RATES`), so whoever issues it
+makes one for each rate; the register allows several for one order. Codes that differ with the same rate share one.
+
+**Status:** open.
+
+## R-0038 · DM-03: how many accounts the chart has
+
+- **Raised:** 14 December 2026, task 2.26.
+- **Data model:** DM-03 Ledger & Payout, v1.1 (§03).
+
+**What is missing.** §03 says "Nineteen accounts", and its table (blueprint §15's) gives seventeen codes and a range,
+6000 to 6500, holding six named expenses: twenty-three. Only 6200, 6300 and 6500 are named elsewhere.
+
+**Asked for.** The full list of codes and names.
+
+**Meanwhile.** Twenty-three accounts, the six expenses numbered in the blueprint's order (decision 0083).
+
+**Status:** open.

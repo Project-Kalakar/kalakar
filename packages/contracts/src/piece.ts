@@ -189,6 +189,11 @@ export interface PieceView {
   /** The shop price in paise, whole rupees, and the pricing version it was set under. */
   readonly shopPriceMinor: string | null;
   readonly pricingVersion: string | null;
+  /**
+   * What its maker is paid for it, in paise, whole rupees: their rate for the craft, pinned when it was
+   * agreed (DM-06 §07). Null until then.
+   */
+  readonly agreedPayoutMinor: string | null;
   /** The sticker on the piece now, or null; a tag carries the reference and nothing of its own. */
   readonly tag: PieceTagView | null;
   readonly createdAt: Date;
@@ -274,6 +279,11 @@ export interface PieceContract {
     caller: Caller,
     input: { readonly piece: string; readonly priceMinor: string },
   ) => Promise<PieceView>;
+  /**
+   * Pins the maker's payout for this piece: their rate for its craft in force today, from SVC-02, and
+   * that rate's version (DM-06 §07, DM-00 §19). Once agreed it stays, whatever the rate does later.
+   */
+  readonly agreePayout: (caller: Caller, piece: string) => Promise<PieceView>;
   /** Withdraws a piece for a `PIECE.` reason: it is retired, never deleted (DM-06 §03). */
   readonly retirePiece: (
     caller: Caller,
@@ -368,6 +378,7 @@ export const pieceWire = z.object({
   primaryAsset: z.string().nullable(),
   shopPriceMinor: z.string().nullable(),
   pricingVersion: z.string().nullable(),
+  agreedPayoutMinor: z.string().nullable(),
   tag: z
     .object({ tagId: z.uuidv7(), seq: z.int().min(1), printedAt: instant, printedBy: z.string() })
     .nullable(),

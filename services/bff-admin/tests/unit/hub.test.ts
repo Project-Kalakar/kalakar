@@ -25,7 +25,11 @@ const signedIn = (path: string, body: unknown): BffRequest => ({
     userAgent: null,
   },
 });
-const [withList, without] = [mint('craft').displayId, mint('craft').displayId];
+const [withList, without, alsoList] = [
+  mint('craft').displayId,
+  mint('craft').displayId,
+  mint('craft').displayId,
+];
 const draft = mint('artisan').id;
 const requestId = mint('artisan').id;
 const since = new Date('2026-12-10T10:00:00Z');
@@ -49,7 +53,9 @@ const answers: Partial<Record<keyof HubContract, (...args: unknown[]) => unknown
   checklist: (craft) =>
     craft === withList
       ? { version: 'qc.checklist.x@2', versionNo: 2, since, body: checklist }
-      : null,
+      : craft === alsoList
+        ? { version: 'qc.checklist.y@1', versionNo: 1, since: later, body: checklist }
+        : null,
   packingSpec: () => ({ version: 'packing.spec@1', versionNo: 1, since, body: spec }),
   standardDrafts: () => [
     {
@@ -126,6 +132,26 @@ describe('the hub’s standards in the console (decision 0081)', () => {
       [withList],
       [without],
     ]);
+  });
+
+  it('tells each checklist under its own craft, however many there are', async () => {
+    const answer = await ask('/hub/standards', { crafts: [without, alsoList, withList] });
+    const told = (answer as { body: { checklists: { craft: string; version: string }[] } }).body;
+    expect(told.checklists.map(({ craft, version }) => [craft, version])).toEqual([
+      [alsoList, 'qc.checklist.y@1'],
+      [withList, 'qc.checklist.x@2'],
+    ]);
+  });
+
+  it('asks about crafts only, and nothing else', async () => {
+    for (const body of [
+      { crafts: ['piece_wrong'] },
+      { crafts: [mint('piece').displayId] },
+      { crafts: [withList], more: true },
+    ]) {
+      expect(await ask('/hub/standards', body)).toMatchObject({ status: 400 });
+      expect(calls).toEqual([]);
+    }
   });
 
   it('sends exactly what a founder wrote, and puts the approved draft in force', async () => {

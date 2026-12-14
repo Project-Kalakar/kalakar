@@ -51,6 +51,12 @@
       "path": "../../services/hub-ops/tsconfig.build.json"
     },
     {
+      "path": "../../services/payment/tsconfig.build.json"
+    },
+    {
+      "path": "../../services/ledger/tsconfig.build.json"
+    },
+    {
       "path": "../../services/media/tsconfig.build.json"
     },
     {

@@ -3,6 +3,7 @@ import {
   ARTISAN_DESK,
   ARTISAN_PAGE,
   CLUSTER_RHYTHM,
+  MAKER_RATE,
   PRIVACY_DESK,
   STAFF,
   VAULT,
@@ -15,6 +16,7 @@ import { postgresSource } from '@kalakar/outbox';
 import { vaultClient } from '@kalakar/privacy';
 import { agreements } from './application/agreements.js';
 import { listClusters } from './application/clusters.js';
+import { makerRate } from './application/maker-rate.js';
 import { consents } from './application/consents.js';
 import { contactReads } from './application/contact.js';
 import { artisanCrafts } from './application/crafts.js';
@@ -62,6 +64,7 @@ export const ARTISAN: KalakarModule = {
     }
     const onboarding = fieldOnboarding(deps);
     provide(ARTISAN_PAGE, artisanPage(pool));
+    provide(MAKER_RATE, makerRate(pool));
     provide(CLUSTER_RHYTHM, {
       clusters: async () =>
         (await listClusters(pool)).map(({ id, name, batchWeekday, status }) => ({

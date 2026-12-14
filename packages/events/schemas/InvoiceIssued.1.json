@@ -1,0 +1,68 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+    "invoice_ref": {
+      "type": "string"
+    },
+    "invoice_number": {
+      "type": "string",
+      "pattern": "^[A-Z0-9/-]{1,16}$"
+    },
+    "financial_year": {
+      "type": "string",
+      "pattern": "^[0-9]{2}-[0-9]{2}$"
+    },
+    "order_ref": {
+      "type": "string",
+      "pattern": "^(order|corpord)_[0-7][0-9A-HJKMNP-TV-Z]{25}$"
+    },
+    "buyer_kind": {
+      "type": "string",
+      "enum": ["consumer", "corporate"]
+    },
+    "currency_code": {
+      "type": "string",
+      "const": "INR"
+    },
+    "rate_bp": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 10000
+    },
+    "issued_at": {
+      "type": "string",
+      "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9:.]+Z$"
+    },
+    "series": {
+      "type": "string",
+      "enum": ["B2C", "B2B"]
+    },
+    "gross_minor": {
+      "type": "string",
+      "pattern": "^[1-9][0-9]*$"
+    },
+    "tax_minor": {
+      "type": "string",
+      "pattern": "^(0|[1-9][0-9]*)$"
+    },
+    "net_minor": {
+      "type": "string",
+      "pattern": "^[1-9][0-9]*$"
+    }
+  },
+  "required": [
+    "invoice_ref",
+    "invoice_number",
+    "financial_year",
+    "order_ref",
+    "buyer_kind",
+    "currency_code",
+    "rate_bp",
+    "issued_at",
+    "series",
+    "gross_minor",
+    "tax_minor",
+    "net_minor"
+  ]
+}

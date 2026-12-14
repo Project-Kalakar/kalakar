@@ -1,0 +1,50 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+    "artisan_ref": {
+      "type": "string",
+      "pattern": "^artisan_[0-7][0-9A-HJKMNP-TV-Z]{25}$"
+    },
+    "piece_ref": {
+      "type": "string",
+      "pattern": "^piece_[0-7][0-9A-HJKMNP-TV-Z]{25}$"
+    },
+    "order_ref": {
+      "type": "string",
+      "pattern": "^(order|corpord)_[0-7][0-9A-HJKMNP-TV-Z]{25}$"
+    },
+    "currency_code": {
+      "type": "string",
+      "const": "INR"
+    },
+    "amount_minor": {
+      "type": "string",
+      "pattern": "^(0|[1-9][0-9]*)$"
+    },
+    "attempt_no": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 9007199254740991
+    },
+    "failure_class": {
+      "type": "string",
+      "enum": [
+        "bad_beneficiary",
+        "rail_declined",
+        "rail_unavailable",
+        "insufficient_float",
+        "compliance_hold"
+      ]
+    }
+  },
+  "required": [
+    "artisan_ref",
+    "piece_ref",
+    "order_ref",
+    "currency_code",
+    "amount_minor",
+    "attempt_no",
+    "failure_class"
+  ]
+}

@@ -89,6 +89,16 @@ export {
   QCFailed,
   QCPassed,
 } from './hub.js';
+export { PAYMENT_TOPIC, CreditNoteIssued, InvoiceIssued } from './payment.js';
+export { ORDER_TOPIC, OrderDelivered } from './order.js';
+export {
+  PAYOUT_TOPIC,
+  PayoutFailed,
+  PayoutReleased,
+  PayoutScheduled,
+  PostingRecorded,
+  ReserveShortfallForecast,
+} from './payout.js';
 export {
   PROVENANCE_EVENT_TYPES,
   PROVENANCE_TOPIC,

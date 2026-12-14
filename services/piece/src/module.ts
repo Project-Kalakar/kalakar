@@ -1,9 +1,11 @@
 import {
   ACCESS,
   ARTISAN_DESK,
+  MAKER_RATE,
   MEDIA_DESK,
   PIECE_DESK,
   PIECE_PAGE,
+  PIECE_TERMS,
   PIECE_TRAVEL,
   STAFF,
   type KalakarModule,
@@ -17,6 +19,7 @@ import { holdRules } from './application/hold-rules.js';
 import { piecePage } from './application/page.js';
 import { pieces } from './application/pieces.js';
 import { tags } from './application/tags.js';
+import { payouts, pieceTerms } from './application/payout.js';
 import { pieceTravel } from './application/travel.js';
 import { AUDIT_ACTIONS } from './events/audit-actions.js';
 import { atTheHub, leftOnBatch } from './events/journey.js';
@@ -37,6 +40,7 @@ export const PIECE: KalakarModule = {
       owner,
       access: () => contracts.resolve(ACCESS),
       artisans: () => contracts.resolve(ARTISAN_DESK),
+      rates: () => contracts.resolve(MAKER_RATE),
       staff: () => contracts.resolve(STAFF),
       media: () => contracts.resolve(MEDIA_DESK),
     };
@@ -46,7 +50,9 @@ export const PIECE: KalakarModule = {
       ...tags(deps),
       ...evidence(deps),
       ...lifecycle(deps),
+      ...payouts(deps),
     });
+    provide(PIECE_TERMS, pieceTerms(pool));
     provide(PIECE_PAGE, piecePage(pool));
     provide(PIECE_TRAVEL, pieceTravel(pool));
     return Promise.resolve({

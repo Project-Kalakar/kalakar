@@ -74,6 +74,8 @@ const DAILY_WORK: readonly Permission[] = [
   'order.refund',
   'order.return.approve',
   'order.return.reject',
+  'order.invoice.view',
+  'order.invoice.issue',
   'payout.view',
   'payout.reserve.view',
   'corporate.lead.manage',
