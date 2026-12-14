@@ -1,7 +1,8 @@
 # 0080 · The hub console as built: the founder's design on bff-ops, and where it had to wait
 
 - **Date:** 13 December 2026
-- **Decided by:** Claude Code, while the founder slept; **to be confirmed by the founder**
+- **Decided by:** Claude Code, while the founder slept; **confirmed by the founder** on 14 December 2026 ("confirm all for now";
+  changes, if any, to follow)
 - **Asked for:** tasks 2.17 to 2.21 and 2.50, from the founder's hub console design
   (`docs/design/hub-console/`, README and CLAUDE_CODE_PROMPT), on `bff-ops` (decision 0078)
 

@@ -1,7 +1,8 @@
 # 0081 · The hub's standards in the admin console
 
 - **Date:** 13 December 2026
-- **Decided by:** Claude Code, while the founder slept; **to be confirmed by the founder**
+- **Decided by:** Claude Code, while the founder slept; **confirmed by the founder** on 14 December 2026 ("confirm all for now";
+  changes, if any, to follow)
 - **Asked for:** the founder's session-16 goal 3, and decision 0075 (the founders write the QC checklists and
   the packing specification; none existed, so nothing real could be inspected or packed)
 

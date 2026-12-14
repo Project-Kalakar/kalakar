@@ -173,7 +173,8 @@ answers to session 16 were not given)._
   chart). R-0009 before stage 2 messages, R-0016 and R-0017 before any real artisan, R-0023 before the gifting form
   can be sent, R-0031 before real batches, R-0035 before the first real invoice.
 - **Next, in this order:**
-  1. The founder's items: Atlas, Google sign-in, the accountant's answers, the courier and message accounts; the
+  1. The founder confirmed 0080 to 0083 on 14 December and may send changes: apply them first. Then the founder's
+     items: Atlas, Google sign-in, the accountant's answers, the courier and message accounts; the
      drafts in `docs/proposals/` approved or corrected; the exit test's delivery question.
   2. Stage 2: 2.37–2.40 notifications (DM-16, MongoDB; no message is sent before `notification.delivery` v1 and
      R-0009), an invoices screen in the admin console, 2.41–2.44 the engines (DM-18), then the exit test (2.45–2.49).
@@ -205,7 +206,6 @@ answers to session 16 were not given)._
 | 11 Dec 2026 | Founder: the real craft texts (DM-10 §15 item 4); labelled samples until then (0059) | Before launch |
 | 11 Dec 2026 | Founder: the pricing bands, floor and rounding (a later `pricing.bands` version, when ENG-03 is built, 0057). **13 Dec (0079):** the floor is to be a setting, confirmed once the revenue model is | Stage 2 |
 | 13 Dec 2026 | Founder: look at the buyer site beside the prototype (`pnpm dev:web`, or ask for it to be shown) and say what differs; 0070 item 11 lists every wording or section that had to change for now (1.72) | Before stage 1 is called done |
-| 13 Dec 2026 | Founder: confirm decisions 0080 (the hub console), 0081 (the hub's standards page), 0082 (invoices) and 0083 (the ledger and payouts) | Session 18 |
 | 14 Dec 2026 | Accountant: the printed form of the four invoice series (DM-04's runs out at 99 a year, R-0035), and whether an order with two GST rates is two invoices (R-0037) | Before the first real invoice |
 | 14 Dec 2026 | Founder: the stage 2 exit test needs a delivered order, and Order (which publishes `OrderDelivered`) is stage 3. Should the test record the delivery by hand from the console (a stand-in, test accounts only), or wait for stage 3? | 2.45 |
 | 14 Dec 2026 | Data-model session: R-0035 to R-0038 (invoice number form, an invoice with no payment's key, two rates on one invoice, the chart's count) | Before the first real invoice |
@@ -304,10 +304,10 @@ answers to session 16 were not given)._
 | 0077 | 13 Dec 2026 | `ci`'s integration job may take 25 minutes, changing 0045 (confirmed) | `docs/decisions/0077-ci-time-for-the-integration-job.md` |
 | 0078 | 13 Dec 2026 | The hub console's backend: its own session, one kit shared with the admin console (confirmed) | `docs/decisions/0078-the-hub-consoles-backend.md` |
 | 0079 | 13 Dec 2026 | The founder's answers: 0060–0068 and 0070–0078 confirmed; price floor a setting later; gifting tiers; three tag reasons; reworked pieces may come back; drafts by Claude Code; the 71 px headline | `docs/decisions/0079-the-founders-answers-session-16.md` |
-| 0080 | 13 Dec 2026 | The hub console as built from the founder's design, and where it had to wait (to be confirmed) | `docs/decisions/0080-the-hub-console-as-built.md` |
-| 0081 | 13 Dec 2026 | The hub's standards page in the admin console: one founder writes, the other approves, the writer puts it in force (to be confirmed) | `docs/decisions/0081-the-hub-standards-page.md` |
-| 0082 | 14 Dec 2026 | The invoice register as built: DM-04's number form (full at 99, R-0035), whole-invoice credit notes, one rate a document, accountant-confirmed rates only (to be confirmed) | `docs/decisions/0082-the-invoice-register-as-built.md` |
-| 0083 | 14 Dec 2026 | The ledger and the manual payout rail: 23 accounts, one payout a piece on day 7, two founders, the daily proof, Piece pins the payout (to be confirmed) | `docs/decisions/0083-the-ledger-and-the-manual-payout-rail.md` |
+| 0080 | 13 Dec 2026 | The hub console as built from the founder's design, and where it had to wait (confirmed) | `docs/decisions/0080-the-hub-console-as-built.md` |
+| 0081 | 13 Dec 2026 | The hub's standards page in the admin console: one founder writes, the other approves, the writer puts it in force (confirmed) | `docs/decisions/0081-the-hub-standards-page.md` |
+| 0082 | 14 Dec 2026 | The invoice register as built: DM-04's number form (full at 99, R-0035), whole-invoice credit notes, one rate a document, accountant-confirmed rates only (confirmed) | `docs/decisions/0082-the-invoice-register-as-built.md` |
+| 0083 | 14 Dec 2026 | The ledger and the manual payout rail: 23 accounts, one payout a piece on day 7, two founders, the daily proof, Piece pins the payout (confirmed) | `docs/decisions/0083-the-ledger-and-the-manual-payout-rail.md` |
 
 ## Lessons and gotchas
 
@@ -644,7 +644,8 @@ answers to session 16 were not given)._
   written for U45 found a real bug in Artisan's rate lookup (fixed). `ci` 107 green; 108 green on re-run (its first
   attempt failed on MinIO's start-up, fixed); 109 green; 110 failed twice on the hub console's piece page at
   390 px (a checklist's version, one long word, since the journey inspects the piece), fixed in `268b1be`; 111 green.
-- **Decisions:** 0082 the invoice register · 0083 the ledger and the manual payout rail; both to be confirmed.
+- **Decisions:** 0082 the invoice register · 0083 the ledger and the manual payout rail. At the session's end the
+  founder confirmed 0080 to 0083 ("confirm all for now"; changes, if any, to follow).
   **Plan disagreements:** the stage 2 exit test needs `OrderDelivered`, whose producer (Order) is stage 3 (Open
   questions).
 - **Requests:** R-0035 (the invoice number form runs out at 99 a year), R-0036 (an invoice with no payment's event

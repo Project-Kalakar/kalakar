@@ -1,8 +1,8 @@
 # 0082 · The invoice register as built
 
 - **Date:** 14 December 2026
-- **Decided by:** Claude Code, at the founder's request to work without stopping; **to be confirmed by the
-  founder**
+- **Decided by:** Claude Code, at the founder's request to work without stopping; **confirmed by the founder** on 14 December 2026 ("confirm all for now";
+  changes, if any, to follow)
 - **Asked for:** tasks 2.23, 2.24 and 2.25 (DM-04 §05 to §08, §11)
 
 ## Choices made
