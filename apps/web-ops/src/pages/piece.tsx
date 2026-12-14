@@ -310,7 +310,14 @@ export function PieceAtHub({ piece: ref }: { readonly piece: string }) {
                       {e.at}
                     </span>
                   </div>
-                  <span style={{ font: '400 13px/1.45 var(--font-code)', color: 'var(--text-2)' }}>
+                  {/* A checklist's version is one long word: it wraps rather than widen a phone. */}
+                  <span
+                    style={{
+                      font: '400 13px/1.45 var(--font-code)',
+                      color: 'var(--text-2)',
+                      overflowWrap: 'anywhere',
+                    }}
+                  >
                     {e.d}
                   </span>
                 </div>

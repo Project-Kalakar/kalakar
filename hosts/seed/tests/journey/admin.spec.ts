@@ -1166,8 +1166,15 @@ test('synthetic staff enrol, step up, invite and approve a privileged staff role
         await hub.goto(`${hubUrl}${path}`);
         const tabs = hub.getByRole('navigation', { name: 'Hub sections' });
         await expect(tabs.getByRole('link', { name: 'Intake' })).toBeVisible();
-        const wide = await hub.evaluate(() => document.documentElement.scrollWidth);
-        expect(wide, `${path} at 390 px`).toBeLessThanOrEqual(390);
+        // What sticks out is named, so that a failure says which element (ci run 110 gave 437 px once).
+        const { wide, over } = await hub.evaluate(() => ({
+          wide: document.documentElement.scrollWidth,
+          over: [...document.querySelectorAll('body *')]
+            .filter((element) => element.getBoundingClientRect().right > 390.5)
+            .slice(-3)
+            .map((element) => `${element.tagName} "${element.textContent.slice(0, 60)}"`),
+        }));
+        expect(wide, `${path} at 390 px: ${over.join(' | ')}`).toBeLessThanOrEqual(390);
         await hubShot(`m-${name}`);
       }
       await hub.getByRole('link', { name: 'More' }).click();
