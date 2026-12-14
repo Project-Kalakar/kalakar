@@ -16,12 +16,12 @@ Every development task in the Seed Build Plan v2 (Part B), stage by stage.
 |---|---:|---:|
 | 0 · Skeleton | 71 | 69 |
 | 1 · Supply and showroom | 76 | 59 |
-| 2 · Fulfilment spine | 51 | 20 |
+| 2 · Fulfilment spine | 51 | 30 |
 | 3 · Consumer checkout | 33 | 0 |
 | 4 · Hardening and launch | 20 | 0 |
 | 5 · Corporate desk | 20 | 0 |
 | After launch | 11 | 0 |
-| **Stages 0–5** | **271** | **148** |
+| **Stages 0–5** | **271** | **158** |
 
 _Claude updates the Done column at the end of each session._
 
@@ -296,19 +296,19 @@ The stage is finished when all of these pass.
 ### Invoices · DM-04
 
 - [ ] 2.22 · HSN rates read from the `gst.hsn` rule — *waits for: GST answers from the CA*
-- [ ] 2.23 · Gapless invoice numbers from `series_counter`
-- [ ] 2.24 · Invoice register and lines; credit notes
-- [ ] 2.25 · Publishes `InvoiceIssued` and `CreditNoteIssued`
+- [x] 2.23 · Gapless invoice numbers from `series_counter`
+- [x] 2.24 · Invoice register and lines; credit notes
+- [x] 2.25 · Publishes `InvoiceIssued` and `CreditNoteIssued`
 
 ### Ledger · DM-03
 
-- [ ] 2.26 · Chart of accounts seeded
-- [ ] 2.27 · Double-entry postings under `SERIALIZABLE`, driven by events
-- [ ] 2.28 · Artisan accounts
-- [ ] 2.29 · Manual payout rail: the system builds the batch, a founder pays, the bank reference is recorded
-- [ ] 2.30 · Payout reserve movements and balance
-- [ ] 2.31 · Daily trial balance job, with an alert if it is not zero
-- [ ] 2.32 · Publishes payout events; consumers wired
+- [x] 2.26 · Chart of accounts seeded
+- [x] 2.27 · Double-entry postings under `SERIALIZABLE`, driven by events
+- [x] 2.28 · Artisan accounts
+- [x] 2.29 · Manual payout rail: the system builds the batch, a founder pays, the bank reference is recorded
+- [x] 2.30 · Payout reserve movements and balance
+- [x] 2.31 · Daily trial balance job, with an alert if it is not zero
+- [x] 2.32 · Publishes payout events; consumers wired
 
 ### Notifications · DM-16
 

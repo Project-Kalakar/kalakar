@@ -99,86 +99,83 @@ Before the session ends, always do both of these:
 
 ## Current state
 
-_Updated 13 Dec 2026, at a checkpoint in session 16, paused at the founder's request (Claude Code: the founder's
-answers, then on its own while the founder slept: faults P and Q, the hub console from the founder's design, and
-the hub's standards page, built but not yet committed)._
+_Updated 14 Dec 2026, end of session 17 (Claude Code, working without stopping at the founder's request; the founder's
+answers to session 16 were not given)._
 
-- **Stage:** 2 (Fulfilment spine), 20 of 51 tasks ticked: 2.01–2.05, 2.08–2.21 and 2.50. Stage 1 is at 59 of 76:
-  1.01–1.04, 1.06–1.09, 1.11, 1.13–1.16, 1.18–1.56, 1.59, 1.68, 1.70, 1.73–1.76; the rest of it waits (below).
-  Stage 0 is at 69 of 71: 0.10 and 0.21 wait for Atlas (R-0002). 282 tasks in all.
-- **Stage 1, built and waiting:** 1.57 (the gifting page and its form, now with the plan's three tiers; sending
-  waits for R-0023), 1.58 (the privacy page shows the design's placeholder; the draft waits for the lawyer), 1.05
-  (real KMS, 0019), 1.10 (`OrderClosed`, stage 3), 1.17 (R-0015), 1.71 (the search of every database runs in the
-  host test; on the site it needs a server). **Waiting:** 1.12 (Google OAuth client), 1.60–1.64 (video: DM-15
-  v1.2), 1.65–1.67 and 1.69 (deploy, 0052), 1.72 (shown to the founder).
+- **Stage:** 2 (Fulfilment spine), 30 of 51 tasks ticked: 2.01–2.05, 2.08–2.21, 2.23–2.32 and 2.50.
+  Stage 1 is at 59 of 76: 1.01–1.04, 1.06–1.09, 1.11, 1.13–1.16, 1.18–1.56, 1.59, 1.68, 1.70, 1.73–1.76; the rest of it
+  waits (below). Stage 0 is at 69 of 71: 0.10 and 0.21 wait for Atlas (R-0002). 282 tasks in all.
+- **Stage 2, waiting:** 2.22 (the accountant's GST answers), 2.06–2.07 (rate cards, shipping aggregator), 2.33–2.36
+  (WhatsApp, SES, SMS accounts, `notification.delivery` v1), 2.51 (SVC-15). **Not started:** 2.37–2.40 notifications (DM-16), 2.41–2.44 the engines,
+  2.45–2.49 the exit test (2.45 needs a delivery, and Order is stage 3: a question for the founder).
+- **Stage 1, built and waiting:** 1.57 (the gifting page and its form; sending waits for R-0023), 1.58 (the privacy
+  page's placeholder; the draft waits for the lawyer), 1.05 (real KMS, 0019), 1.10 (`OrderClosed`, stage 3), 1.17
+  (R-0015), 1.71 (the search of every database; on the site it needs a server). **Waiting:** 1.12 (Google OAuth
+  client), 1.60–1.64 (video: DM-15 v1.2), 1.65–1.67 and 1.69 (deploy, 0052), 1.72 (shown to the founder).
 - **Local first (decision 0052):** everything is built and finished on this laptop before deployment; no paid
   service in development. MongoDB: Atlas free tier when the founder connects it; **not connected yet**, so test
-  containers. No Google OAuth client yet. The founder connects these in session 17 (0079).
+  containers. No Google OAuth client yet. The founder said they would connect these in session 17; they did not.
 - **Repository:** private `Project-Kalakar/kalakar` on GitHub, branch `main`, direct pushes after the checks
   (decision 0012), never force.
 - **Built:** shared packages for IDs, money, contracts, events, database and MongoDB access, outbox, rules,
   audit, flags, testing, privacy, permissions, UI and the staff consoles' backend kit (`packages/staff-bff`).
   Services: gateway, privacy-vault (SVC-20), identity (SVC-01), audit (SVC-18), artisan (SVC-02), media (SVC-07),
-  piece (SVC-03), provenance (SVC-04), catalogue (SVC-05), search (SVC-06), logistics (SVC-11), hub-ops (SVC-12),
-  bff-admin, bff-buyer, bff-ops. Apps: `web-admin` (the staff console), `web-buyer` (the buyer site) and `web-ops`
-  (the hub console). The seed host loads every service and keeps `--seed` and `--first-admin`.
-- **Admin console (`apps/web-admin`):** staff, approvals, audit, rights, Pictures, Artisans, Pieces, Provenance,
-  Catalogue. Its service worker keeps capture with no signal. Tag reprints take the three reasons the founder
-  allowed (0079). **Uncommitted in the working tree:** the **Hub standards** section (decision 0081, drafted): a QC
-  checklist for a craft and the packing specification, written by one founder, approved by the other, put in
-  force by the writer. Files: `apps/web-admin/src/standards.tsx` and `app.tsx`; `services/bff-admin/src/hub.ts`,
-  `routes.ts`, `problems.ts` and `tests/unit/hub.test.ts`; `packages/contracts/src/admin.ts` and
-  `spec/openapi.json`; the journey's standards, QC, packing and dispatch steps; `hosts/seed/playwright.config.ts`
-  (the journey's limit raised to 7 minutes); `docs/decisions/0081-the-hub-standards-page.md`. Typecheck, lint
-  and the admin backend's tests pass; two journey runs stopped on selectors (a "Craft" label
-  and two "Asked for approval" notices), both fixed; the next run is the first test of the whole of it.
+  piece (SVC-03), provenance (SVC-04), catalogue (SVC-05), search (SVC-06), payment (SVC-10, invoices only), logistics
+  (SVC-11), hub-ops (SVC-12), ledger (SVC-13), bff-admin, bff-buyer, bff-ops. Apps: `web-admin` (the staff console),
+  `web-buyer` (the buyer site) and `web-ops` (the hub console). The seed host loads every service and keeps `--seed`
+  and `--first-admin`.
+- **Admin console (`apps/web-admin`):** staff, approvals, audit, rights, Pictures, Artisans, Pieces (now with "agree
+  the maker's payout"), Provenance, Catalogue, Hub standards (0081: checklists and the packing specification, one
+  founder writes, the other approves), Payouts (0083: approve, pay, the bank's reference, the reserve, the daily trial
+  balance). Its service worker keeps capture with no signal.
+- **Invoices (2.23–2.25; 0082):** `services/payment`: gapless numbers per series and financial year, DM-04's
+  rounding, credit notes, `InvoiceIssued` and `CreditNoteIssued`. No GST rate is in the database (2.22); a real
+  invoice uses only an accountant-confirmed rate. DM-04's number form runs out at 99 a year (R-0035). No console screen
+  for invoices yet.
+- **The ledger (2.26–2.32; 0083):** `services/ledger`: the 23-account chart, hash-chained postings for invoices,
+  credit notes, deliveries and payouts; one payout a delivered piece on the seventh India day, at what Piece agreed
+  (Piece pins it from Artisan's rate in force); the manual rail, two founders; the reserve; the daily trial balance at
+  00:30 and its shortfall forecast. `OrderDelivered` is defined; nothing publishes it until stage 3.
 - **Artisan, Piece, Provenance, Catalogue, Media, Search, the buyer site:** as in session 15 (decisions 0068, 0070);
   the gifting page says the Startup Plan's tiers, and the home headline is 71 px at the least on a phone (0079).
-- **Logistics (2.01–2.05, 2.08; 0072–0074):** the cluster calendar, batches, parcels, couriers' signed calls,
-  tracking. No `CAL.`, `BATCH.`, `DISC.` or `SHIP.` code is approved yet (drafts in `docs/proposals/`), so real
-  accounts cannot close a cluster, close or abandon a batch, or raise a disagreement.
-- **Hub (2.09–2.16; 0075, 0076):** bins, intake, inspection, packing, dispatch, the queue, the story card. Nothing
-  real can be inspected or packed until the founders put a checklist and the packing specification in force
-  (drafts in `docs/proposals/`).
-- **Hub console (2.17–2.21, 2.50; 0080):** `apps/web-ops` on `bff-ops`, every page of the founder's design, phone
-  first; tokens and favicon byte for byte; scanning with focus kept, flash, sound and vibration; supplies, labels,
-  orders and photos say they are not there yet. Its container serves on 3300 (`pnpm dev:web`).
+- **Logistics (2.01–2.05, 2.08; 0072–0074)** and **the hub (2.09–2.16; 0075, 0076)** as in session 16. Nothing real
+  can be inspected or packed until the founders put a checklist and the packing specification in force through Hub
+  standards (drafts in `docs/proposals/`); no `CAL.`, `BATCH.`, `DISC.`, `SHIP.` or `HUB.` code is approved.
+- **Hub console (2.17–2.21, 2.50; 0080):** `apps/web-ops` on `bff-ops`, every page of the founder's design; its
+  container serves on 3300 (`pnpm dev:web`).
 - **Containers (1.73, 2.50; 0071):** the host, the buyer site, the staff console and the hub console.
 - **Versions:** Node 26.13.1, pnpm 12.23.0 (project only), TypeScript 6.0.3, ESLint 10.15.0, Jest 30.5.2
   (ts-jest 29.4.15), NestJS 12.6.3, pg 8.23.1, mongodb 7.9.1, zod 4.6.7, jose 6.2.19, AWS SDK 3.1183.0,
   testcontainers 12.2.2, React 19.3.1, Vite 8.4.1, Next.js 16.5.1, Tailwind 4.3.5, Playwright 1.65.2, sharp 0.35.6,
   libheif-js 1.23.5, Fontsource 5.3.1 (Bodoni Moda and Jost variable, DM Mono). PostgreSQL 16.16. MongoDB 8.0.38 in
   test containers.
-- **Tests:** 1,201 unit committed (4 more with the standards page); integration, by suite, as last run: Catalogue 19, Piece 26, Artisan 51, Media 53,
-  Provenance 26, Search 18, Logistics 56, Hub 28, Identity 83, host 28; one Chromium journey through the admin
-  console, the shop and the hub console (QC, packing, story card and handover included). Faults this session: build
-  log 2026-12-13, session 16, section 2.
-- **CI on GitHub:** `ci` is two jobs (0045); the integration job may take 25 minutes (0077). Runs 103 and 104 are
-  green (see the session entry for the last).
+- **Tests:** 1,242 unit; integration, by suite, as last run: Payment 23, Ledger 15, Piece 28, Artisan 51, Catalogue 19,
+  Media 53, Provenance 26, Search 18, Logistics 56, Hub 28, Identity 83, host 28; one Chromium journey through the
+  admin console (now with Hub standards and Payouts), the shop and the hub console. Faults this session: build log
+  2026-12-14.
+- **CI on GitHub:** `ci` is two jobs (0045); the integration job may take 25 minutes (0077). Lint runs in four parts
+  (`infra/tools/lint-in-parts.mjs`). Runs 107, 108 (on re-run) and 109 are green; 109 is on `d75162b`, the last code commit.
 - **Design system for Claude Design (session 12):** `@kalakar/ui` published to the artifact "Kalakar" by
   `/design-sync`; see `.design-sync/`.
 - **The founder's design files:** `docs/design/` (zips and briefs; `buyer-site-brief.md` deleted in the working tree
-  by the founder). Never staged or committed by Claude. The hub's is extracted to `D:\Kalakar-temp\design-hub\`;
-  the admin console's restyle comes after stage 2 (0079).
-- **The checklist page** was "not found" again in session 16 (from both its addresses). `BUILD_CHECKLIST.md` holds
-  the ticks; the page still needs 1.52–1.56, 1.68, 1.70, 1.73, 2.01–2.05, 2.08–2.21 and 2.50, compared ID by ID.
-- **Laptop:** Docker and temporary files on D: (it was full at the start of session 16; keep an eye on it),
-  Chromium under `D:\Kalakar-temp\playwright`. The development server is stopped: run `--seed` before starting it.
+  by the founder, and new admin-console, buyers-console and hub-console zips added by them). Never staged or
+  committed by Claude. The admin console's restyle comes after stage 2 (0079).
+- **The checklist page** was "not found" again in session 17 (from both its addresses). `BUILD_CHECKLIST.md` holds
+  the ticks; the page still needs 1.52–1.56, 1.68, 1.70, 1.73, 2.01–2.05, 2.08–2.21, 2.23–2.32 and 2.50,
+  compared ID by ID.
+- **Laptop:** Docker and temporary files on D:, which had **under 3 GB free** at the end of session 17 (Docker's data
+  is most of it; never prune it); the check clone `D:\Kalakar-temp\s16\repo` was removed. Chromium under
+  `D:\Kalakar-temp\playwright`. The development server is stopped: run `--seed` before starting it (catalogue 15).
 - **Roles (decision 0021):** Swayam SUPER_ADMIN, the other founder FOUNDER, each approves the other's two-person
   actions; ADMIN is daily work, held by nobody.
-- **Pending data-model work:** R-0001–R-0004, R-0006–R-0034 (new this session: R-0033, a damaged arrival's
-  photograph; R-0034, overriding a QC result). R-0009 before stage 2 messages, R-0016 and R-0017 before any real
-  artisan, R-0023 before the gifting form can be sent, R-0031 (a reworked piece comes back) before real batches.
+- **Pending data-model work:** R-0001–R-0004, R-0006–R-0038 (new this session: R-0035 to R-0038, invoices and the
+  chart). R-0009 before stage 2 messages, R-0016 and R-0017 before any real artisan, R-0023 before the gifting form
+  can be sent, R-0031 before real batches, R-0035 before the first real invoice.
 - **Next, in this order:**
-  1. Finish the standards page: run the journey (`pnpm build`, then `pnpm --filter @kalakar/host-seed
-     test:journey`; the last output is `D:\Kalakar-temp\s16\journey3.log`), then `full-check.sh` in the clone
-     `D:\Kalakar-temp\s16\repo`, commit, push, `ci` green. Then fault batch R on its routes
-     (`D:\Kalakar-temp\s16\faults-r.json`, 20 faults, unit tests) and batch S on the screens (`faults-s.json`, nine
-     faults the journey must catch), each in `D:\Kalakar-temp\faults-s14\repo` after a control.
-  2. The founder's session-17 items: Atlas, Google sign-in, the accountant's answers, the courier and message
-     accounts; and the drafts in `docs/proposals/` approved or corrected.
-  3. Stage 2 in the checklist's order: 2.23–2.25 invoices (DM-04), 2.26–2.32 the ledger and payouts (DM-03),
-     2.37–2.40 notifications (DM-16), 2.41–2.44 the engines, then the exit test (2.45–2.49).
+  1. The founder's items: Atlas, Google sign-in, the accountant's answers, the courier and message accounts; the
+     drafts in `docs/proposals/` approved or corrected; the exit test's delivery question.
+  2. Stage 2: 2.37–2.40 notifications (DM-16, MongoDB; no message is sent before `notification.delivery` v1 and
+     R-0009), an invoices screen in the admin console, 2.41–2.44 the engines (DM-18), then the exit test (2.45–2.49).
 
 ---
 
@@ -207,10 +204,13 @@ the hub's standards page, built but not yet committed)._
 | 11 Dec 2026 | Founder: the real craft texts (DM-10 §15 item 4); labelled samples until then (0059) | Before launch |
 | 11 Dec 2026 | Founder: the pricing bands, floor and rounding (a later `pricing.bands` version, when ENG-03 is built, 0057). **13 Dec (0079):** the floor is to be a setting, confirmed once the revenue model is | Stage 2 |
 | 13 Dec 2026 | Founder: look at the buyer site beside the prototype (`pnpm dev:web`, or ask for it to be shown) and say what differs; 0070 item 11 lists every wording or section that had to change for now (1.72) | Before stage 1 is called done |
-| 13 Dec 2026 | Founder: confirm decision 0080 (the hub console as built), and 0081 (the hub's standards page) once it is committed | Session 17 |
+| 13 Dec 2026 | Founder: confirm decisions 0080 (the hub console), 0081 (the hub's standards page), 0082 (invoices) and 0083 (the ledger and payouts) | Session 18 |
+| 14 Dec 2026 | Accountant: the printed form of the four invoice series (DM-04's runs out at 99 a year, R-0035), and whether an order with two GST rates is two invoices (R-0037) | Before the first real invoice |
+| 14 Dec 2026 | Founder: the stage 2 exit test needs a delivered order, and Order (which publishes `OrderDelivered`) is stage 3. Should the test record the delivery by hand from the console (a stand-in, test accounts only), or wait for stage 3? | 2.45 |
+| 14 Dec 2026 | Data-model session: R-0035 to R-0038 (invoice number form, an invoice with no payment's key, two rates on one invoice, the chart's count) | Before the first real invoice |
 | 13 Dec 2026 | Founder: look at the hub console beside the prototype at 390, 1024 and 1440 (`pnpm --filter @kalakar/web-ops dev`, or the screenshots the journey saves) and say what differs; 0080 lists what had to wait | Before stage 2 is called done |
 | 13 Dec 2026 | Founders: correct and approve the drafts in `docs/proposals/`: the first QC checklists (Kangra painting, Chamba metal art, Kullu shawl, Kullu wood carving) and the packing specification (typed into Hub standards, approved by the other founder), the reason codes, and `notification.delivery` v1 | Before any real piece is inspected or packed; before any message |
-| 13 Dec 2026 | Founder (session 17, as you said): the Atlas cluster, the Google sign-in client, the accountant's GST answers, and the courier, WhatsApp and SMS accounts | Session 17 |
+| 13 Dec 2026 | Founder (said for session 17; not given then, the answers slot was the template): the Atlas cluster, the Google sign-in client, the accountant's GST answers, and the courier, WhatsApp and SMS accounts | Session 18 |
 | 13 Dec 2026 | Data-model session: R-0033 (a damaged arrival's photograph) and R-0034 (overriding a QC result), from the hub design | Before real damaged arrivals |
 | 13 Dec 2026 | Data-model session: R-0019 to R-0024, what the buyer site's design shows and no model holds (craft region, maker quote, work-in-progress caption, category line, website enquiry, shortlist) | R-0023 for 1.57; the rest before launch |
 | 13 Dec 2026 | Data-model session: R-0025 to R-0032, found while building logistics and the hub. R-0031 first: the founder says a reworked piece may come back (0079), so DM-09 must say how it is received and inspected again | Before real batches |
@@ -304,6 +304,9 @@ the hub's standards page, built but not yet committed)._
 | 0078 | 13 Dec 2026 | The hub console's backend: its own session, one kit shared with the admin console (confirmed) | `docs/decisions/0078-the-hub-consoles-backend.md` |
 | 0079 | 13 Dec 2026 | The founder's answers: 0060–0068 and 0070–0078 confirmed; price floor a setting later; gifting tiers; three tag reasons; reworked pieces may come back; drafts by Claude Code; the 71 px headline | `docs/decisions/0079-the-founders-answers-session-16.md` |
 | 0080 | 13 Dec 2026 | The hub console as built from the founder's design, and where it had to wait (to be confirmed) | `docs/decisions/0080-the-hub-console-as-built.md` |
+| 0081 | 13 Dec 2026 | The hub's standards page in the admin console: one founder writes, the other approves, the writer puts it in force (to be confirmed) | `docs/decisions/0081-the-hub-standards-page.md` |
+| 0082 | 14 Dec 2026 | The invoice register as built: DM-04's number form (full at 99, R-0035), whole-invoice credit notes, one rate a document, accountant-confirmed rates only (to be confirmed) | `docs/decisions/0082-the-invoice-register-as-built.md` |
+| 0083 | 14 Dec 2026 | The ledger and the manual payout rail: 23 accounts, one payout a piece on day 7, two founders, the daily proof, Piece pins the payout (to be confirmed) | `docs/decisions/0083-the-ledger-and-the-manual-payout-rail.md` |
 
 ## Lessons and gotchas
 
@@ -596,6 +599,16 @@ the hub's standards page, built but not yet committed)._
   "passed").
 - **The journey is one long test** with a 7-minute limit; it took about 4 minutes before the hub's QC, packing and
   dispatch were added.
+- **Lint runs in four parts** (`infra/tools/lint-in-parts.mjs`): the apps, the services in two halves, and the
+  rest, each with its own 6 GB heap; whole, it ran out of memory in session 17. A folder with only ignored files is
+  not an error (`--no-error-on-unmatched-pattern`). A new top-level folder is covered by the last part.
+- **The permission catalogue's test holds DM-02's groups:** a new key goes inside an existing group
+  (`order.invoice.*`, not `invoice.*`), and the group's list in `permissions.test.ts` names it.
+- **A test that runs several transactions at once needs a pool that big:** `createPool` gives three connections
+  unless told (`max`), and a fourth waits until it times out.
+- **A very long shell command is refused on Windows:** write the file with the Write tool, or a script, and run
+  that.
+- **Moving the fault clone** with uncommitted copies in it fails: `git checkout -f --detach <commit>`.
 - **A PDF is checked by where its words land,** not by its page count: pdfkit takes a numeric `baseline` in points,
   and one given in thousandths put every word off the page.
 
@@ -614,6 +627,31 @@ the hub's standards page, built but not yet committed)._
 - **Next:** the first thing the next session should do.
 - **Log:** `docs/build-log/YYYY-MM-DD.md`
 -->
+
+### 2026-12-14 · Stage 2 · The standards page committed, faults R to U, invoices, the ledger, paying makers (session 17)
+
+- **Done:** `ci` run 106 green on `eb7c713`; the hub's standards page committed (`a7a8451`, 0081); fault batches R,
+  S, T and U; invoices, 2.23–2.25 (`services/payment`, 0082); the ledger, 2.26–2.32 (`services/ledger`, 0083), with
+  Piece pinning a maker's agreed payout from Artisan's rate in force; the admin console's Payouts section and "agree
+  the maker's payout" (2.29, `d75162b`). Lint split into four parts. The founder's answers were not given (the slot
+  was the template), so nothing was connected or approved. Worked without stopping, at the founder's request.
+- **Tests:** 1,242 unit (was 1,201); new suites Payment 23 and Ledger 15 integration; the journey now writes the hub's
+  standards, agrees a maker's payout and records the reserve's opening balance. Faults: R 19 (16 first, 3 after tests), S 8 (all), T 43 (42; T30 shown
+  equivalent), U 44 (37 first; U09, U20, U40, U45 and a new U46 after tests; U11, U23, U24 shown equivalent). A test
+  written for U45 found a real bug in Artisan's rate lookup (fixed). `ci` 107 green; 108 green on re-run (its first
+  attempt failed on MinIO's start-up, fixed); Runs 107, 108 (on re-run) and 109 are green; 109 is on `d75162b`, the last code commit.
+- **Decisions:** 0082 the invoice register · 0083 the ledger and the manual payout rail; both to be confirmed.
+  **Plan disagreements:** the stage 2 exit test needs `OrderDelivered`, whose producer (Order) is stage 3 (Open
+  questions).
+- **Requests:** R-0035 (the invoice number form runs out at 99 a year), R-0036 (an invoice with no payment's event
+  key), R-0037 (two GST rates on one invoice), R-0038 (the chart's count of accounts).
+- **Problems:** ESLint out of memory (split); a command too long for the shell (Write tool); a test pool too small for
+  its own test; the permission catalogue's groups; a fault clone with uncommitted copies (forced checkout); MinIO
+  answering 503 after its health check in `ci`; D: under 3 GB free (my check clone removed); the checklist page
+  "not found".
+- **Next:** the founder's items and the exit test's question; then notifications (2.37–2.40), an invoices screen,
+  the engines (2.41–2.44), the exit test.
+- **Log:** `docs/build-log/2026-12-14.md`
 
 ### 2026-12-13 · Stage 2 · The founder's answers, faults P and Q, the hub console, the hub's standards (session 16)
 
@@ -787,21 +825,8 @@ the hub's standards page, built but not yet committed)._
 - **Next:** 1.32 intake checks and sanitisation.
 - **Log:** `docs/build-log/2026-12-04.md` (session 8)
 
-### 2026-12-04 · Stage 1 · Artisan service built by Codex
-
-- **Done:** 1.24–1.30. Clusters, field intake and approval, crafts, signed agreements, Vault
-  consent and erasure, payout rates, the self-registration switch and artisan events. Stage 1
-  is at 27 of 73. Identity records `ArtisanVerified` delivery.
-- **Tests:** 725 unit, 295 integration, one Chromium journey, and DM-05 84 of 84 on both
-  clocks. CI run 41 passed on `1dd8cfb`.
-- **Decisions:** 0027 reserved Vault subject · 0028 phone-only lookup · 0029 payout-decrease
-  approval · 0030 artisan status permission.
-- **Requests:** R-0007 now includes SVC-02. R-0015 still blocks assigning the ARTISAN role.
-- **Problems:** The end-to-end consent test's first fixture supplied one language. Updated it
-  to honour the existing two-language publication requirement.
-- **Next:** Media 1.31 onward, after the founders settle `media.intake` v1.
-- **Log:** `docs/build-log/2026-12-04.md` (session 7)
-
+- **2026-12-04 · Stage 1 · Artisan service built by Codex:** clusters, field intake, crafts, agreements, consent,
+  payout rates, artisan events (1.24–1.30; decisions 0027–0030) (log `docs/build-log/2026-12-04.md`, session 7).
 - **2026-12-04 · Stage 1 · Admin console built by Codex:** sign-in, staff and roles, approvals, audit, rights form
   (1.01, 1.04, 1.09, 1.20–1.23; decisions 0025, 0026) (log `docs/build-log/2026-12-04.md`, session 6).
 - **2026-12-03 · Stage 1 started:** video request, privacy, permissions, vault, identity, audit (1.02, 1.03,

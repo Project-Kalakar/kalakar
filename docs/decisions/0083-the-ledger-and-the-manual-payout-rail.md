@@ -32,8 +32,8 @@
    posting's hash follows from the one before it and from its own lines. A broken chain or unequal totals raise an
    alarm; so does a reserve that will not cover the next fourteen days, which also publishes
    `ReserveShortfallForecast`, keyed by the first payout it falls short of.
-8. **New permission `payout.record`** (system only) and the principal `system:ledger.recorder`; paying uses the
-   existing `payout.release` (step-up), the reserve `payout.reserve.adjust` (step-up asked here). Catalogue 15.
+8. **New permission `payout.record`** (system only) and the principal `system:ledger.recorder`; approving and paying
+   use the existing `payout.release` (step-up), the reserve `payout.reserve.adjust` (step-up asked here). Catalogue 15.
 9. **In production a test account posts and pays nothing,** because there is one set of books and one reserve.
 10. **`OrderDelivered` is defined now** (DM-12's), so that the ledger can be tested; nothing publishes it until
     Order is built in stage 3. The stage 2 exit test therefore needs a stand-in for the delivery (a question for the
