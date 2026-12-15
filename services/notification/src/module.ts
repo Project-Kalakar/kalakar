@@ -13,6 +13,7 @@ import { dispatch } from './application/dispatch.js';
 import { inbox } from './application/inbox.js';
 import { suppression } from './application/suppression.js';
 import { NotificationError } from './domain/errors.js';
+import { emailFrom } from './infrastructure/email.js';
 import {
   artisanEvents,
   batchEvents,
@@ -56,6 +57,8 @@ export const NOTIFICATION: KalakarModule = {
       await mongo.close();
       throw error;
     }
+    // Task 2.34: no message reaches it until a reader of contact points exists (R-0009).
+    const email = emailFrom(env);
     const vault = () => contracts.resolve(VAULT);
     const deps = {
       mongo,
@@ -80,7 +83,7 @@ export const NOTIFICATION: KalakarModule = {
         {
           name: 'notification-dispatch',
           every: { kind: 'interval', ms: 30_000 },
-          run: () => dispatch({ ...deps, providers: {} }),
+          run: () => dispatch({ ...deps, providers: email === undefined ? {} : { email } }),
         },
       ],
       health: [{ name: 'notification', check }],

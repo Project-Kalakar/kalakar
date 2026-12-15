@@ -52,6 +52,7 @@ needed by.
 | R-0039 | 15 Dec 2026 | DM-16 1.2 | Which principal a notification's recipient is: SVC-01's account or DM-01's principal | Before any message | Open |
 | R-0040 | 15 Dec 2026 | DM-02 1.2, DM-16 1.2 | `UserRegistered` carries no locale or timezone for the first preference | Before buyers register | Open |
 | R-0041 | 15 Dec 2026 | DM-16 1.2, DM-18 1.2 | Three payment events DM-18 sends to SVC-15 that DM-16 cannot consume; no template key for `PayoutScheduled` | DM-16's next revision | Open |
+| R-0042 | 16 Dec 2026 | DM-16 1.2 | An e-mail template has no subject line | DM-16's next revision | Open |
 
 ---
 
@@ -992,5 +993,23 @@ for a scheduled payout.
 
 **Meanwhile.** Nothing on the payment topic is consumed. A scheduled payout is told under
 `payout.scheduled`, a key of the same form (decision 0084).
+
+**Status:** open.
+
+---
+
+## R-0042 · DM-16: an e-mail's subject line
+
+- **Raised:** 16 December 2026, task 2.34.
+- **Data models:** DM-16 v1.2 (T-16 template: a body and its declared parameters, per channel and locale).
+
+**What is missing.** An e-mail needs a subject. DM-16's template holds one body for every channel, and no
+subject, so the e-mail adapter has nowhere to take one from.
+
+**Asked for.** A subject on an e-mail template (with its own parameters, in each locale), or a ruling that
+the body's first line is the subject.
+
+**Meanwhile.** The rendered body's first line is the subject and the rest is the body (decision 0088).
+Nothing is sent yet in any case (R-0009).
 
 **Status:** open.
