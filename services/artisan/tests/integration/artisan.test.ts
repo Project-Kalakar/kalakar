@@ -174,6 +174,7 @@ beforeAll(async () => {
     },
     blindIndex: (_service, _class, value) => Promise.resolve(phoneIndex(value)),
     consentState: () => Promise.resolve(vaultConsent),
+    principalOf: () => Promise.reject(new Error('not called')),
   });
   running = await ARTISAN.start({
     env,

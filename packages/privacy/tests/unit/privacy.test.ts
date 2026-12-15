@@ -178,6 +178,7 @@ describe('the vault client', () => {
     blindIndex: (service) => Promise.resolve(Buffer.from(service)),
     consentState: () =>
       Promise.resolve(decision === null ? null : { decision, noticeVersion: 1, consentSeq: 1 }),
+    principalOf: () => Promise.reject(new Error('not called')),
   });
 
   it('calls as the service it was made for', async () => {

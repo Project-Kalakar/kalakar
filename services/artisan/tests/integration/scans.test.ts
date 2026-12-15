@@ -88,6 +88,7 @@ async function start(env: Record<string, string>): Promise<ArtisanContract> {
     blindIndex: (_service, _class, value) =>
       Promise.resolve(createHash('sha256').update(value.reveal()).digest()),
     consentState: () => Promise.resolve(null),
+    principalOf: () => Promise.reject(new Error('not called')),
   });
   const module = await ARTISAN.start({
     env,

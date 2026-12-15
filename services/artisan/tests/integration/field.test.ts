@@ -84,6 +84,7 @@ async function start(env: Record<string, string>): Promise<ArtisanContract> {
     detokenise: () => Promise.reject(new Error('No fixture detokenisation')),
     blindIndex: (_service, _class, value) => Promise.resolve(index(value.reveal())),
     consentState: () => Promise.resolve(null),
+    principalOf: () => Promise.reject(new Error('not called')),
   });
   const module = await ARTISAN.start({
     env,
