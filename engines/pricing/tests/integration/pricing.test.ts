@@ -1,6 +1,6 @@
 import { afterAll, afterEach, beforeAll, describe, expect, it } from '@jest/globals';
 import { createPool, type Pool } from '@kalakar/db';
-import { newId, newUuidV7, toDisplayId } from '@kalakar/ids';
+import { newId, newUuidV7, toDisplayId, type Id } from '@kalakar/ids';
 import {
   NotPermitted,
   type AccessContract,
@@ -233,18 +233,29 @@ describe("the crafts' classes, by two founders", () => {
         created_by: founder.actor,
       },
     ]);
-    const [audit] = await server.asSuperuser(
+    // DM-17's own vocabulary for ENG-03: the version ended and the version approved, by display ID.
+    const audits = await server.asSuperuser(
       DATABASE,
-      `SELECT envelope FROM app.outbox WHERE event_type = 'AuditRecorded'`,
+      `SELECT envelope FROM app.outbox WHERE event_type = 'AuditRecorded' ORDER BY outbox_id`,
     );
-    expect(audit?.['envelope']).toMatchObject({
-      payload: {
-        service_id: 'ENG-03',
-        entity_type: 'pricing_bands',
-        entity_id: draft,
-        action: 'activated',
-      },
-    });
+    expect(audits.map((one) => one['envelope'])).toEqual([
+      expect.objectContaining({
+        payload: expect.objectContaining({
+          service_id: 'ENG-03',
+          entity_type: 'pricing_bands',
+          entity_id: toDisplayId('rule', '019fb970-b840-7000-8000-000000000001' as Id<'rule'>),
+          action: 'version_superseded',
+        }),
+      }),
+      expect.objectContaining({
+        payload: expect.objectContaining({
+          service_id: 'ENG-03',
+          entity_type: 'pricing_bands',
+          entity_id: toDisplayId('rule', draft as Id<'rule'>),
+          action: 'version_approved',
+        }),
+      }),
+    ]);
   });
 
   it('prices a classed craft inside its band, and flags what the floor keeps from listing alone', async () => {

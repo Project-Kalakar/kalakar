@@ -1,16 +1,23 @@
 import type { AuditAction } from '@kalakar/contracts';
 import { ENGINE } from '../application/desk.js';
 
-/** Registered for good (DM-17): never reworded. */
+/**
+ * DM-17 seeds ENG-03's vocabulary itself (its "six engines' actions", DM-18 §03): the entity
+ * `pricing_bands`, a version's `rule_…` display ID, and three verbs. These rows are those, so
+ * registering them changes nothing; they are never reworded.
+ */
+const of = (action: string, what: string): AuditAction => ({
+  entityType: 'pricing_bands',
+  serviceId: ENGINE,
+  entityIdPattern: '^rule_[0-7][0-9A-HJKMNP-TV-Z]{25}$',
+  action,
+  changeKind: action === 'version_created' ? 'create' : 'update',
+  retentionClass: 'standard',
+  description: `pricing_bands: ${what}`,
+});
+
 export const AUDIT_ACTIONS: readonly AuditAction[] = [
-  {
-    entityType: 'pricing_bands',
-    serviceId: ENGINE,
-    entityIdPattern: '^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$',
-    action: 'activated',
-    changeKind: 'create',
-    retentionClass: 'standard',
-    description:
-      "Put a pricing.bands version in force: the crafts' classes, approved by a second person",
-  },
+  of('version_created', 'a rule version drafted'),
+  of('version_approved', 'approved by another person'),
+  of('version_superseded', 'closed by its successor'),
 ];

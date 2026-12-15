@@ -6,7 +6,7 @@ import type {
   StaffContract,
 } from '@kalakar/contracts';
 import { transaction, type Pool } from '@kalakar/db';
-import { isDisplayId, isUuidV7 } from '@kalakar/ids';
+import { isDisplayId, isUuidV7, toDisplayId, type Id } from '@kalakar/ids';
 import { formOf } from '@kalakar/outbox';
 import { authorise, type AccessContract, type Caller, type Permission } from '@kalakar/permissions';
 import { ruleInForceOrNone } from '@kalakar/rules';
@@ -189,9 +189,10 @@ export function pricingDesk(deps: PricingDeps): PricingContract {
           [RULE_SET, at],
         );
         if (later !== 0) throw new PricingError('PRICING.WRITTEN_MEANWHILE');
-        await tx.query(
+        const { rows: ended } = await tx.query<{ rule_version_id: string }>(
           `UPDATE app.rule_version SET status = 'superseded', effective_to = $2
-            WHERE rule_set = $1 AND status = 'active' AND effective_to IS NULL`,
+            WHERE rule_set = $1 AND status = 'active' AND effective_to IS NULL
+            RETURNING rule_version_id`,
           [RULE_SET, at],
         );
         const { rowCount } = await tx.query(
@@ -200,21 +201,38 @@ export function pricingDesk(deps: PricingDeps): PricingContract {
           [draft, proof.approvedBy, at],
         );
         if (rowCount !== 1) throw new PricingError('PRICING.UNKNOWN_DRAFT');
-        await writeAudit(tx, FORM, {
-          ...authority,
-          serviceId: ENGINE,
-          entityType: 'pricing_bands',
-          entityId: draft,
-          action: 'activated',
-          change: {
-            kind: 'create',
-            after: {
-              rule_set: RULE_SET,
-              version_no: row.version_no.toString(),
-              approved_by_user_id: proof.approvedBy,
-            },
+        const audited = (
+          id: string,
+          action: string,
+          before: Readonly<Record<string, string | null>>,
+          after: Readonly<Record<string, string | null>>,
+        ) =>
+          writeAudit(tx, FORM, {
+            ...authority,
+            serviceId: ENGINE,
+            entityType: 'pricing_bands',
+            entityId: toDisplayId('rule', id as Id<'rule'>),
+            action,
+            change: { kind: 'update', before, after },
+          });
+        for (const { rule_version_id: id } of ended) {
+          await audited(
+            id,
+            'version_superseded',
+            { status: 'active', successor_id: null },
+            { status: 'superseded', successor_id: toDisplayId('rule', draft as Id<'rule'>) },
+          );
+        }
+        await audited(
+          draft,
+          'version_approved',
+          { status: 'draft', version_no: row.version_no.toString(), approved_by_user_id: null },
+          {
+            status: 'active',
+            version_no: row.version_no.toString(),
+            approved_by_user_id: proof.approvedBy,
           },
-        });
+        );
       });
     },
   };

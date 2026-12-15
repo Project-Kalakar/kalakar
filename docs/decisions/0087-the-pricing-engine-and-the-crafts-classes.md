@@ -27,7 +27,9 @@ ENG-03, `engines/pricing`, on DM-18's `kalakar_eng_pricing`: rule configuration 
    with **only its craft map replaced**, the blueprint's bands, floor and sources kept. The other founder
    reads the draft's classes on the same page and approves exactly that map in Approvals
    (`engine.rule_version.approve`, two people, as the hub's standards, 0081); the writer puts it in force,
-   which ends the version before at that moment. Audited as `pricing_bands` `activated` (ENG-03).
+   which ends the version before at that moment. Audited in DM-17's own words for ENG-03:
+   `pricing_bands` `version_approved` for the new version and `version_superseded` for the one it ends,
+   each under the version's `rule_…` display ID.
 4. **In production a test account reads but writes nothing:** there is one set of prices.
 
 ## Choices made
