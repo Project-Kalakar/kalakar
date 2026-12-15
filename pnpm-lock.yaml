@@ -374,6 +374,9 @@ importers:
       '@kalakar/svc-media':
         specifier: workspace:*
         version: link:../../services/media
+      '@kalakar/svc-notification':
+        specifier: workspace:*
+        version: link:../../services/notification
       '@kalakar/svc-payment':
         specifier: workspace:*
         version: link:../../services/payment
@@ -1009,6 +1012,34 @@ importers:
       sharp:
         specifier: 0.35.6
         version: 0.35.6(@types/node@26.6.11)
+    devDependencies:
+      '@kalakar/testing':
+        specifier: workspace:*
+        version: link:../../packages/testing
+
+  services/notification:
+    dependencies:
+      '@kalakar/contracts':
+        specifier: workspace:*
+        version: link:../../packages/contracts
+      '@kalakar/events':
+        specifier: workspace:*
+        version: link:../../packages/events
+      '@kalakar/ids':
+        specifier: workspace:*
+        version: link:../../packages/ids
+      '@kalakar/mongo':
+        specifier: workspace:*
+        version: link:../../packages/mongo
+      '@kalakar/outbox':
+        specifier: workspace:*
+        version: link:../../packages/outbox
+      '@kalakar/permissions':
+        specifier: workspace:*
+        version: link:../../packages/permissions
+      '@kalakar/privacy':
+        specifier: workspace:*
+        version: link:../../packages/privacy
     devDependencies:
       '@kalakar/testing':
         specifier: workspace:*

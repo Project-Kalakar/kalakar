@@ -3,7 +3,7 @@ import { createPool, transaction, type Pool } from '@kalakar/db';
 import { parseEnvelope, UserRegistered, type Envelope, type EnvelopeDraft } from '@kalakar/events';
 import { newId, newUuidV7, type Uuid } from '@kalakar/ids';
 import type { AccessContract, Authority, Caller, Decision } from '@kalakar/permissions';
-import { Personal, type Subject } from '@kalakar/privacy';
+import { Personal, type Subject, type VaultContract } from '@kalakar/privacy';
 import { mint, startPostgres, testContext, type TestPostgres } from '@kalakar/testing';
 import { brokenLinks, noticeHash } from '../../src/application/consent.js';
 import { mintPid } from '../../src/application/pid.js';
@@ -977,11 +977,14 @@ describe('rights requests', () => {
   describe('an erasure', () => {
     const requester = caller();
     const approver = caller();
-    const suppressed: Buffer[] = [];
+    const suppressed: { requestRef: string; kind: 'phone' | 'email'; digest: Buffer }[] = [];
     const suppression = {
       pepperArn: 'local:pepper/suppression',
-      record: (digests: readonly Buffer[]) => {
-        suppressed.push(...digests);
+      record: (request: {
+        readonly requestRef: string;
+        readonly contacts: readonly { readonly kind: 'phone' | 'email'; readonly digest: Buffer }[];
+      }) => {
+        suppressed.push(...request.contacts.map((c) => ({ requestRef: request.requestRef, ...c })));
         return Promise.resolve();
       },
     };
@@ -1078,7 +1081,12 @@ describe('rights requests', () => {
       const financial = done.scope[0];
       expect(financial?.basis).toBe('Blueprint §17 seven-year floor');
       expect(financial?.shredNotBefore).toMatch(/^203[0-9]-/);
-      expect(suppressed).toHaveLength(2); // the phone and the email
+      // The phone and the email, each named for what it is, under this request (DM-16 §06).
+      expect(suppressed.map((s) => [s.requestRef, s.kind]).sort()).toEqual([
+        [requestRef, 'email'],
+        [requestRef, 'phone'],
+      ]);
+      expect(suppressed.every((s) => s.digest.length === 32)).toBe(true);
 
       const keysLeft = await sql(
         `SELECT retention_class, status, wrapped_dek IS NULL AS gone FROM app.principal_dek
@@ -1154,6 +1162,36 @@ describe('rights requests', () => {
         expect(Number(stone['tombstone_seq'])).toBe(i + 1);
         expect(stone['prev_row_hash']).toEqual(i === 0 ? null : stones[i - 1]?.['row_hash']);
       });
+    });
+  });
+
+  describe("a person's handle, for SVC-15 (decision 0084)", () => {
+    const handleOf: VaultContract['principalOf'] = (types, ref) =>
+      vaultContract(deps).principalOf(types, ref);
+
+    it('is the principal, in the role asked about, and nothing else', async () => {
+      const subject = await person();
+      expect(await handleOf(['staff', 'buyer'], subject.ref)).toEqual({
+        principalId: await principalOf(subject),
+        type: 'buyer',
+      });
+      expect(await handleOf(['staff', 'artisan'], subject.ref)).toBeNull();
+      expect(await handleOf([], subject.ref)).toBeNull();
+      expect(await handleOf(['buyer'], buyer().ref)).toBeNull();
+    });
+
+    it('is no one once an erasure has begun', async () => {
+      const subject = await person();
+      await lodge(subject, 'erasure');
+      expect(await handleOf(['buyer'], subject.ref)).toBeNull();
+    });
+
+    it('chooses no one when the same ID is a person in two of the roles asked about', async () => {
+      const subject = await person();
+      const twin: Subject = { type: 'staff', ref: subject.ref };
+      await store(twin, 'email', 'twin@example.test');
+      expect(await handleOf(['buyer', 'staff'], subject.ref)).toBeNull();
+      expect((await handleOf(['staff'], subject.ref))?.type).toBe('staff');
     });
   });
 });

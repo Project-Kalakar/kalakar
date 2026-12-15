@@ -16,7 +16,7 @@ export const MONGO_MODELS = {
     schema: 'services/media/src/infrastructure/migrations/0001_dm-15_schema.js',
     passwordVariables: { migrator: 'MIGRATOR_PW', app: 'APP_PW' },
   },
-  // DM-16 fixes its users' passwords in the schema; the tests that need them log in as root.
+  // DM-16 fixes its users' passwords in the schema; they are changed once it is applied.
   'DM-16': {
     schema: 'services/notification/src/infrastructure/migrations/0001_dm-16_schema.js',
     passwordVariables: null,
@@ -28,7 +28,7 @@ export type MongoModel = keyof typeof MONGO_MODELS;
 export interface TestMongo {
   readonly rootUri: string;
   /** The URI of a data model's `_app` user, for example `('DM-10', 'kalakar_catalogue')`. */
-  readonly appUri: (model: 'DM-10' | 'DM-15', database: string) => string;
+  readonly appUri: (model: MongoModel, database: string) => string;
   readonly stop: () => Promise<void>;
 }
 
@@ -72,6 +72,14 @@ export async function startMongo(models: readonly MongoModel[]): Promise<TestMon
           ? ''
           : `var ${passwordVariables.migrator}='${own.migrator}', ${passwordVariables.app}='${own.app}';`;
       await shell(server, schema, [variables], true);
+      if (passwordVariables === null) {
+        // The schema's own passwords are in the repository: each user gets this container's.
+        const users = ['notification', 'support'].flatMap((svc) => [
+          `admin.changeUserPassword('kalakar_${svc}_migrator', '${own.migrator}');`,
+          `admin.changeUserPassword('kalakar_${svc}_app', '${own.app}');`,
+        ]);
+        await shell(server, '', ["var admin = db.getSiblingDB('admin');", ...users], true);
+      }
     }
   } catch (error) {
     await server.stop();

@@ -74,6 +74,14 @@ export interface VaultContract {
   ) => Promise<Buffer>;
   /** The current decision, or null if the person was never asked. Never cache it past a request. */
   readonly consentState: (subject: Subject, purpose: string) => Promise<ConsentState | null>;
+  /**
+   * The vault's own handle for a person (DM-01's principal), which SVC-15 names its recipients by
+   * (decision 0084). Pseudonymous: no value. Null for someone unknown, or whose erasure has begun.
+   */
+  readonly principalOf: (
+    types: readonly Subject['type'][],
+    ref: Uuid,
+  ) => Promise<{ readonly principalId: Uuid; readonly type: Subject['type'] } | null>;
 }
 
 /** One service's own view of the vault: it cannot call as another. */

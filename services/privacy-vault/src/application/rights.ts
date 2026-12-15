@@ -264,7 +264,10 @@ export async function execute(
   }
   if (current.state === 'awaiting_approval') {
     // Outside any transaction: it is a call to another service.
-    await suppression.record(await suppressionDigests(deps, suppression.pepperArn, current));
+    await suppression.record({
+      requestRef,
+      contacts: await suppressionDigests(deps, suppression.pepperArn, current),
+    });
     const now = nowOf(deps);
     await transaction(deps.pool, { isolation: 'READ COMMITTED' }, async (tx) => {
       const request = await lockRequest(tx, requestRef, ['awaiting_approval', 'executing']);
@@ -535,7 +538,7 @@ async function suppressionDigests(
   deps: VaultDeps,
   pepperArn: string,
   request: RightsRequest,
-): Promise<Buffer[]> {
+): Promise<{ kind: 'phone' | 'email'; digest: Buffer }[]> {
   const { rows } = await deps.pool.query<{
     token: string;
     principal_id: string;
@@ -558,7 +561,7 @@ async function suppressionDigests(
       ORDER BY m.token, m.mapping_version DESC`,
     [request.requestRef],
   );
-  const digests = new Map<string, Buffer>();
+  const digests = new Map<string, { kind: 'phone' | 'email'; digest: Buffer }>();
   for (const row of rows) {
     const context = {
       principalId: row.principal_id,
@@ -577,7 +580,8 @@ async function suppressionDigests(
         },
       );
       const digest = await deps.keys.mac(pepperArn, Buffer.from(text, 'utf8'));
-      digests.set(digest.toString('hex'), digest);
+      const kind = row.token_class === 'phone' ? 'phone' : 'email';
+      digests.set(`${kind}:${digest.toString('hex')}`, { kind, digest });
     } finally {
       key.fill(0);
     }

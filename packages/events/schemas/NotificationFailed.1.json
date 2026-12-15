@@ -1,0 +1,26 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+    "category": {
+      "type": "string",
+      "pattern": "^[a-z][a-z_]{1,39}$"
+    },
+    "recipient_kind": {
+      "type": "string",
+      "enum": ["buyer", "artisan", "staff", "corporate_contact"]
+    },
+    "channels_tried": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "enum": ["whatsapp", "sms", "email"]
+      }
+    },
+    "reason_code": {
+      "type": "string",
+      "const": "NOTIFY.CHAIN_EXHAUSTED"
+    }
+  },
+  "required": ["category", "recipient_kind", "channels_tried", "reason_code"]
+}

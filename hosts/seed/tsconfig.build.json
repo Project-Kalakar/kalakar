@@ -57,6 +57,9 @@
       "path": "../../services/ledger/tsconfig.build.json"
     },
     {
+      "path": "../../services/notification/tsconfig.build.json"
+    },
+    {
       "path": "../../services/media/tsconfig.build.json"
     },
     {

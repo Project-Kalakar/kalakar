@@ -100,6 +100,12 @@ export {
   ReserveShortfallForecast,
 } from './payout.js';
 export {
+  NOTIFICATION_TOPIC,
+  NotificationFailed,
+  NotificationQueued,
+  NotificationSent,
+} from './notification.js';
+export {
   PROVENANCE_EVENT_TYPES,
   PROVENANCE_TOPIC,
   ProvenanceRecorded,

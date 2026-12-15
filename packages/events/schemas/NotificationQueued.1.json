@@ -1,0 +1,23 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+    "category": {
+      "type": "string",
+      "pattern": "^[a-z][a-z_]{1,39}$"
+    },
+    "recipient_kind": {
+      "type": "string",
+      "enum": ["buyer", "artisan", "staff", "corporate_contact"]
+    },
+    "rule_version": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 9007199254740991
+    },
+    "held": {
+      "type": "boolean"
+    }
+  },
+  "required": ["category", "recipient_kind", "rule_version", "held"]
+}

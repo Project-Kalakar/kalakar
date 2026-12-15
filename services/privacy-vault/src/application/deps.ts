@@ -23,7 +23,14 @@ export interface VaultDeps {
 export interface SuppressionPort {
   /** The suppression pepper, which is never rotated and is not the search pepper. */
   readonly pepperArn: string;
-  readonly record: (digests: readonly Buffer[]) => Promise<void>;
+  /** Each contact point as its kind and digest, for the rights request being carried out. */
+  readonly record: (request: {
+    readonly requestRef: string;
+    readonly contacts: readonly {
+      readonly kind: 'phone' | 'email';
+      readonly digest: Buffer;
+    }[];
+  }) => Promise<void>;
 }
 
 export const nowOf = (deps: VaultDeps): Date => deps.now?.() ?? new Date();

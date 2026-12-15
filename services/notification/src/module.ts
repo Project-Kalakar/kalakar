@@ -1,0 +1,92 @@
+import {
+  ACCESS,
+  NOTIFICATION_INBOX,
+  NOTIFICATION_SUPPRESSION,
+  PIECE_TRAVEL,
+  VAULT,
+  environment,
+  type KalakarModule,
+} from '@kalakar/contracts';
+import { createMongo } from '@kalakar/mongo';
+import { mongoSource } from '@kalakar/outbox';
+import { dispatch } from './application/dispatch.js';
+import { inbox } from './application/inbox.js';
+import { suppression } from './application/suppression.js';
+import { NotificationError } from './domain/errors.js';
+import {
+  artisanEvents,
+  batchEvents,
+  consentMirror,
+  hubEvents,
+  payoutEvents,
+  userEvents,
+} from './events/consumers.js';
+
+/**
+ * SVC-15 · DM-16, on MongoDB. Without its database it is off, which its health says; in production
+ * only on purpose (`NOTIFICATION_OFF=true`), as Catalogue is. Off, the vault cannot carry out an
+ * erasure, because the suppression it must record first has nowhere to go.
+ *
+ * No provider and no reader of contact points exist yet (tasks 2.33 to 2.35, request R-0009), so the
+ * dispatcher tries no channel: a chain that starts ends at its hour with an ops flag, and the in-app
+ * record stands. With no `notification.delivery` version, nothing is queued at all.
+ */
+export const NOTIFICATION: KalakarModule = {
+  folder: 'services/notification',
+  async start({ env, contracts, provide, alarm }) {
+    const uri = env['NOTIFICATION_MONGODB_URI']?.trim();
+    if (!uri) {
+      if (environment(env) === 'production' && env['NOTIFICATION_OFF'] !== 'true') {
+        throw new NotificationError('NOTIFY.NOT_CONFIGURED');
+      }
+      provide(NOTIFICATION_INBOX, {
+        inbox: () => Promise.resolve({ items: [], unread: 0, next: null }),
+        markRead: () => Promise.reject(new NotificationError('NOTIFY.NOT_CONFIGURED')),
+      });
+      return { health: [{ name: 'notification', off: true, check: () => Promise.resolve() }] };
+    }
+    const mongo = createMongo({ uri, database: 'kalakar_notification' });
+    const check = async () => {
+      const seeded = await mongo.db.collection('invariant').findOne({}, { projection: { _id: 1 } });
+      if (seeded === null) throw new NotificationError('NOTIFY.SCHEMA_NOT_APPLIED');
+    };
+    try {
+      await check();
+    } catch (error) {
+      await mongo.close();
+      throw error;
+    }
+    const vault = () => contracts.resolve(VAULT);
+    const deps = {
+      mongo,
+      vault,
+      access: () => contracts.resolve(ACCESS),
+      pieces: () => contracts.resolve(PIECE_TRAVEL),
+      ...(alarm === undefined ? {} : { alarm }),
+    };
+    provide(NOTIFICATION_INBOX, inbox(deps));
+    provide(NOTIFICATION_SUPPRESSION, suppression(deps));
+    return {
+      outboxes: [mongoSource('notification', mongo.db)],
+      consumers: [
+        consentMirror(deps),
+        userEvents(deps),
+        artisanEvents(deps),
+        batchEvents(deps),
+        hubEvents(deps),
+        payoutEvents(deps),
+      ],
+      jobs: [
+        {
+          name: 'notification-dispatch',
+          every: { kind: 'interval', ms: 30_000 },
+          run: () => dispatch({ ...deps, providers: {} }),
+        },
+      ],
+      health: [{ name: 'notification', check }],
+      async stop() {
+        await mongo.close();
+      },
+    };
+  },
+};

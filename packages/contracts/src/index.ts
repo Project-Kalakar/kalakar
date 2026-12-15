@@ -304,3 +304,12 @@ export {
   type ReserveView,
   type TrialBalanceView,
 } from './ledger.js';
+export {
+  NOTIFICATION_INBOX,
+  NOTIFICATION_SUPPRESSION,
+  type InboxItem,
+  type InboxPage,
+  type NotificationInboxContract,
+  type SuppressedContact,
+  type SuppressionContract,
+} from './notification.js';

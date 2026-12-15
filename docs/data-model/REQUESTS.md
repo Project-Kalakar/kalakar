@@ -37,6 +37,21 @@ needed by.
 | R-0024 | 13 Dec 2026 | DM-02 1.1 | A signed-in buyer's shortlist has nowhere to be kept | Before the shortlist is kept across devices | Open |
 | R-0025 | 13 Dec 2026 | DM-08 1.2 | No row says it is a test account's, so a test batch cannot be told from a real one | Before production has real batches | Open |
 | R-0026 | 13 Dec 2026 | DM-08 1.2, DM-18 1.2 | `ClusterCalendarChanged` must be keyed by a batch, and a closure has none | Before SVC-15 tells makers of a closure | Open |
+| R-0027 | 13 Dec 2026 | DM-08 1.2 | A phone's time for a departure is measured against the day the batch was made | Before real batches | Open |
+| R-0028 | 13 Dec 2026 | DM-08 1.2 | An abandoned batch keeps its departure, so that week has none | Before real batches | Open |
+| R-0029 | 13 Dec 2026 | DM-08 1.2 | A label cancelled before handover must say when it was handed over | Before real batches | Open |
+| R-0030 | 13 Dec 2026 | DM-08 1.2, DM-09 1.2 | A courier's scan that cannot be understood has nowhere to wait | Before real batches | Open |
+| R-0031 | 13 Dec 2026 | DM-06 1.1, DM-09 1.2 | A rejected piece is to come back, and cannot be looked at when it does | Before real batches | Open |
+| R-0032 | 13 Dec 2026 | DM-09 1.2 | A test account's rows look like real ones | Before real batches | Open |
+| R-0033 | 13 Dec 2026 | DM-09 1.2 | A damaged arrival has no photograph | Before real damaged arrivals | Open |
+| R-0034 | 13 Dec 2026 | DM-09 1.2 | A QC result cannot be overridden | Before real damaged arrivals | Open |
+| R-0035 | 14 Dec 2026 | DM-04 1.2 | An invoice series is full after 99 invoices | Before the first real invoice | Open |
+| R-0036 | 14 Dec 2026 | DM-04 1.2, DM-18 1.2 | An invoice with no gateway payment has no key for its events | Before the first real invoice | Open |
+| R-0037 | 14 Dec 2026 | DM-04 1.2 | One invoice cannot hold two GST rates | Before the first real invoice | Open |
+| R-0038 | 14 Dec 2026 | DM-03 1.1 | How many accounts the chart has | Before the first real invoice | Open |
+| R-0039 | 15 Dec 2026 | DM-16 1.2 | Which principal a notification's recipient is: SVC-01's account or DM-01's principal | Before any message | Open |
+| R-0040 | 15 Dec 2026 | DM-02 1.2, DM-16 1.2 | `UserRegistered` carries no locale or timezone for the first preference | Before buyers register | Open |
+| R-0041 | 15 Dec 2026 | DM-16 1.2, DM-18 1.2 | Three payment events DM-18 sends to SVC-15 that DM-16 cannot consume; no template key for `PayoutScheduled` | DM-16's next revision | Open |
 
 ---
 
@@ -365,8 +380,9 @@ the suppression pepper and which the search pepper. Both would be `active`.
 purpose, and a rule that a suppression pepper is never `retiring`, `retired` or `destroyed`.
 
 **Meanwhile.** Only the search pepper is registered. The vault refuses to work with two active peppers.
-An erasure cannot be carried out before stage 2 in any case (SVC-15 is not built), and takes the
-suppression key by a setting of its own.
+An erasure takes the suppression key by a setting of its own: `local:pepper/suppression` with local keys,
+`VAULT_KMS_PEPPER_SUPPRESSION` with KMS (15 December 2026, decision 0084). An erasure is carried out only
+when SVC-15 runs to record the digests first.
 
 **Needed by.** Stage 2, with SVC-15. **Status:** open.
 
@@ -393,8 +409,10 @@ logged: for example a third kind of elevation for a named service purpose, with 
 log row and its own narrow machine permission, held to one token per message and to the class and clock
 of the service's grant.
 
-**Meanwhile.** Reads need a signed-in person with step-up, as the schema says. Nothing is sent before
-stage 2.
+**Meanwhile.** Reads need a signed-in person with step-up, as the schema says. SVC-15 is built (15 December
+2026, decision 0084) with a port for this read, `ContactReader`: for one send, one contact point and its
+suppression digest in a single answer, or "withheld". No reader exists, so the dispatcher tries no channel:
+nothing is sent, and a chain that starts ends at its hour with an ops flag.
 
 **Needed by.** Stage 2, before any message. **Status:** open.
 
@@ -913,5 +931,66 @@ makes one for each rate; the register allows several for one order. Codes that d
 **Asked for.** The full list of codes and names.
 
 **Meanwhile.** Twenty-three accounts, the six expenses numbered in the blueprint's order (decision 0083).
+
+**Status:** open.
+
+---
+
+## R-0039 · DM-16: which principal a notification's recipient is
+
+- **Raised:** 15 December 2026, task 2.37.
+- **Data model:** DM-16 Notification & Support, v1.2 (T-16.06 `recipient_principal_id`, T-16.03, T-16.04,
+  `inv_pending_still_consented`).
+
+**What is unclear.** The notification's field table calls `recipient_principal_id` a "cross-service ref
+SVC-01", which reads as the person's account. The consent mirror is keyed by the principal of DM-01's
+`ConsentRecorded`, the vault's own handle, and the invariant that re-checks consent joins the two fields
+as one value. A maker has no SVC-01 account yet (R-0015), and DM-16 sends makers most of its messages.
+
+**Asked for.** A sentence saying the recipient, the preference's key and the mirror's principal are all
+DM-01's principal (or all something else), and how a service that knows a person by its own ID finds it.
+
+**Meanwhile.** All three are DM-01's principal. SVC-15 asks the vault for it from the owning service's ID
+(`principalOf`, which gives only the pseudonymous handle), as decision 0084 records.
+
+**Status:** open.
+
+---
+
+## R-0040 · DM-02, DM-16: no locale or timezone at registration
+
+- **Raised:** 15 December 2026, task 2.40.
+- **Data models:** DM-02 v1.2 (§13 `UserRegistered`); DM-16 v1.2 (T-16.03: "created from UserRegistered
+  ... with the locale of registration").
+
+**What is missing.** `UserRegistered` carries the account's ID, kind and tokens. It has no locale and no
+timezone, and DM-16's preference requires both.
+
+**Asked for.** The locale (and, if the person gives one, the timezone) on `UserRegistered`, or a ruling
+on what the first preference holds.
+
+**Meanwhile.** English and India's time for every account; a maker's messages, who has no account, are in
+Hindi until a preference says otherwise (decision 0084).
+
+**Status:** open.
+
+---
+
+## R-0041 · DM-16, DM-18: payment events for SVC-15, and the scheduled payout's message
+
+- **Raised:** 15 December 2026, task 2.40.
+- **Data models:** DM-18 v1.2 (§13: SVC-15 among the consumers of `InvoiceIssued`, `PaymentFailed` and
+  `RefundCompleted`); DM-16 v1.2 (§08's triggers, §13's `processed_event_topic_consumed`).
+
+**What disagrees.** DM-18 §13 names SVC-15 as a consumer of three events on `kalakar.money.payment.v1`.
+DM-16's dedup collection admits ten topics, and that one is not among them, so the first such event's dedup
+row would be refused. DM-16 §08 also gives one template key, `payout.released`, for both `PayoutScheduled`
+and `PayoutReleased`.
+
+**Asked for.** Whether SVC-15 consumes the payment topic (and DM-16's list gains it), and the template key
+for a scheduled payout.
+
+**Meanwhile.** Nothing on the payment topic is consumed. A scheduled payout is told under
+`payout.scheduled`, a key of the same form (decision 0084).
 
 **Status:** open.

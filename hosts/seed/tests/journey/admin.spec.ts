@@ -223,6 +223,11 @@ test('synthetic staff enrol, step up, invite and approve a privileged staff role
       const record = page.getByRole('listitem').filter({ has: used });
       await expect(record.getByText('Correlation ID', { exact: true })).toBeVisible();
 
+      // The in-app centre (2.39): with no notification.delivery version, nobody is told anything.
+      await page.getByRole('button', { name: 'Messages', exact: true }).click();
+      await expect(page.getByText('No messages yet.')).toBeVisible();
+      await expect(page.getByLabel('Messages not read')).toHaveText('Nothing unread.');
+
       await page.getByRole('button', { name: 'Rights requests', exact: true }).click();
       await lodgeRights(page, 'correction', admin.userRef);
       const correction = page.getByRole('listitem').filter({ hasText: 'correction' });
@@ -245,8 +250,9 @@ test('synthetic staff enrol, step up, invite and approve a privileged staff role
       await otherRequest.getByRole('button', { name: 'Approve erasure' }).click();
       await expect(otherRequest.getByText('Approved by user_', { exact: false })).toBeVisible();
       await page.getByRole('button', { name: 'Refresh rights requests' }).click();
+      // SVC-15 runs here: the suppression is recorded first, then the keys go (DM-16 §06).
       await erasure.getByRole('button', { name: 'Execute erasure' }).click();
-      await expect(erasure.getByRole('alert')).toContainText('PRIVACY.SUPPRESSION_UNAVAILABLE');
+      await expect(erasure).toHaveCount(0);
 
       // Pictures (1.75): a rule made by two people, an upload, and review by the other founder.
       await page.getByRole('button', { name: 'Pictures', exact: true }).click();

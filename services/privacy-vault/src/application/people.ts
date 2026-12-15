@@ -4,7 +4,7 @@ import { newId, toDisplayId, type Id } from '@kalakar/ids';
 import type { Authority } from '@kalakar/permissions';
 import type { Subject } from '@kalakar/privacy';
 import { VaultError } from '../domain/errors.js';
-import { FORM, SERVICE } from './deps.js';
+import { FORM, SERVICE, type VaultDeps } from './deps.js';
 
 export interface Principal {
   readonly principalId: Id<'principal'>;
@@ -69,4 +69,26 @@ export async function lockPerson(tx: Tx, subject: Subject): Promise<Principal | 
     [subject.type, subject.ref],
   );
   return rows[0] === undefined ? null : toPrincipal(rows[0]);
+}
+
+/**
+ * The vault's own handle for a person in one of these roles (decision 0084): pseudonymous, no value.
+ * Null for someone never seen here, for someone whose erasure has begun, and when the same ID is a
+ * person in two of the roles asked about, which is not this method's to choose between.
+ */
+export async function principalOf(
+  deps: VaultDeps,
+  types: readonly Subject['type'][],
+  ref: string,
+): Promise<{ readonly principalId: string; readonly type: Subject['type'] } | null> {
+  if (types.length === 0) return null;
+  const { rows } = await deps.pool.query<{ principal_id: string; subject_type: Subject['type'] }>(
+    `SELECT principal_id, subject_type FROM app.principal
+      WHERE subject_ref = $1 AND subject_type = ANY($2::text[]) AND status = 'active'`,
+    [ref, [...types]],
+  );
+  const [only] = rows;
+  return only === undefined || rows.length > 1
+    ? null
+    : { principalId: only.principal_id, type: only.subject_type };
 }

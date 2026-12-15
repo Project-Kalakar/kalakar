@@ -437,7 +437,7 @@ describe('two people, end to end', () => {
     });
     await expect(desk.approve(await enter(founder), requestRef)).rejects.toThrow(NotPermitted);
     await desk.approve(await elevated(founder), requestRef);
-    // SVC-15 is stage 2: until it can be told, no key is destroyed.
+    // SVC-15 does not run in this host: until it can be told, no key is destroyed.
     await expect(desk.execute(bossCaller, requestRef)).rejects.toMatchObject({
       code: 'PRIVACY.SUPPRESSION_UNAVAILABLE',
     });

@@ -26,7 +26,7 @@ export async function startAdminHost(port = 0, { media = false } = {}) {
       'DM-17',
     ]),
     startMinio(),
-    media ? startMongo(['DM-10', 'DM-15']) : Promise.resolve<TestMongo | null>(null),
+    media ? startMongo(['DM-10', 'DM-15', 'DM-16']) : Promise.resolve<TestMongo | null>(null),
   ]);
   const storage = {
     MEDIA_S3_REGION: 'ap-south-1',
@@ -106,6 +106,7 @@ export async function startAdminHost(port = 0, { media = false } = {}) {
             ...storage,
             MEDIA_MONGODB_URI: mediaDb.appUri('DM-15', 'kalakar_media'),
             CATALOGUE_MONGODB_URI: mediaDb.appUri('DM-10', 'kalakar_catalogue'),
+            NOTIFICATION_MONGODB_URI: mediaDb.appUri('DM-16', 'kalakar_notification'),
             // Search's own database has no data-model user yet (decision 0068): the test root.
             SEARCH_MONGODB_URI: mediaDb.rootUri,
             MEDIA_QUARANTINE_BUCKET: 'kalakar-test-quarantine',

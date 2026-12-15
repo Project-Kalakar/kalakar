@@ -10,6 +10,7 @@ import { IDENTITY } from '@kalakar/svc-identity';
 import { LEDGER } from '@kalakar/svc-ledger';
 import { LOGISTICS } from '@kalakar/svc-logistics';
 import { MEDIA } from '@kalakar/svc-media';
+import { NOTIFICATION } from '@kalakar/svc-notification';
 import { PAYMENT } from '@kalakar/svc-payment';
 import { PIECE } from '@kalakar/svc-piece';
 import { PRIVACY_VAULT } from '@kalakar/svc-privacy-vault';
@@ -34,6 +35,7 @@ export const MODULES: readonly KalakarModule[] = [
   HUB_OPS,
   PAYMENT,
   LEDGER,
+  NOTIFICATION,
   BFF_ADMIN,
   BFF_BUYER,
   BFF_OPS,

@@ -20,7 +20,8 @@ export function keysFromEnv(env: Env): KeyProvider {
 export function keyName(
   provider: KeyProvider,
   env: Env,
-  key: { readonly cmk: string; readonly year: number } | { readonly pepper: number },
+  key:
+    { readonly cmk: string; readonly year: number } | { readonly pepper: number | 'suppression' },
 ): string | undefined {
   if ('cmk' in key) {
     return provider.kind === 'local'
@@ -29,5 +30,5 @@ export function keyName(
   }
   return provider.kind === 'local'
     ? `local:pepper/${key.pepper.toString()}`
-    : env[`VAULT_KMS_PEPPER_${key.pepper.toString()}`];
+    : env[`VAULT_KMS_PEPPER_${key.pepper.toString().toUpperCase()}`];
 }

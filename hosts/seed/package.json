@@ -37,6 +37,7 @@
     "@kalakar/svc-identity": "workspace:*",
     "@kalakar/svc-logistics": "workspace:*",
     "@kalakar/svc-media": "workspace:*",
+    "@kalakar/svc-notification": "workspace:*",
     "@kalakar/svc-piece": "workspace:*",
     "@kalakar/svc-provenance": "workspace:*",
     "@kalakar/svc-privacy-vault": "workspace:*",

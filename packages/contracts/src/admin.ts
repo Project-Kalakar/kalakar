@@ -392,6 +392,24 @@ const accountBalanceWire = z.object({
 });
 const onePayout = z.strictObject({ payout: payoutRef });
 
+// The in-app centre (task 2.39; DM-16 §07): what the signed-in person was told.
+const notifRef = z.string().regex(/^notif_[0-7][0-9A-HJKMNP-TV-Z]{25}$/);
+const inboxWire = z.object({
+  items: z.array(
+    z.object({
+      notification: notifRef,
+      category: z.string(),
+      text: z.string(),
+      locale: z.enum(['en_IN', 'hi_IN']),
+      createdAt: instant,
+      readAt: instant.nullable(),
+      isSynthetic: z.boolean(),
+    }),
+  ),
+  unread: z.int().min(0),
+  next: notifRef.nullable(),
+});
+
 export const adminOperations = {
   ...staffSessionOperations,
   acceptInvitation: operation(
@@ -598,6 +616,13 @@ export const adminOperations = {
   ),
   trialBalances: operation('POST', '/ledger/trial-balances', empty, z.array(trialBalanceWire)),
   ledgerAccounts: operation('POST', '/ledger/accounts', empty, z.array(accountBalanceWire)),
+  inbox: operation(
+    'POST',
+    '/inbox',
+    z.strictObject({ before: notifRef.optional(), limit: z.int().min(1).max(100).optional() }),
+    inboxWire,
+  ),
+  markRead: operation('POST', '/inbox/read', z.strictObject({ notification: notifRef }), empty),
   pieces: operation('POST', '/pieces/list', piecesOfArtisan, z.array(pieceWire)),
   piece: operation('POST', '/pieces/view', pieceLookup, pieceWire),
   // Tags (1.37): a sticker carrying the piece's reference, and its reprint.

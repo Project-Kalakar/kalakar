@@ -335,6 +335,15 @@ export function domainProblem(error: unknown): BffResponse | undefined {
       return problem(409, 'The maker has no rate for this craft today: record one first', {
         code: error.code,
       });
+    // The in-app centre (task 2.39; decision 0084).
+    case 'NOTIFY.UNKNOWN':
+      return problem(404, 'That message is not in your centre', { code: error.code });
+    case 'NOTIFY.CHANGED':
+      return problem(409, 'That message changed as you read it: open it again', {
+        code: error.code,
+      });
+    case 'NOTIFY.NOT_CONFIGURED':
+      return problem(503, 'Messages are not running in this deployment', { code: error.code });
     // Paying makers (decision 0083).
     case 'LEDGER.UNKNOWN_PAYOUT':
     case 'LEDGER.UNKNOWN_ARTISAN':

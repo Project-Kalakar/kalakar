@@ -16,6 +16,7 @@ import { ApprovalsScreen } from './approvals.js';
 import { ArtisansScreen } from './artisans.js';
 import { AuditScreen } from './audit.js';
 import { FieldOffline, storedKit } from './field.js';
+import { InboxScreen } from './inbox.js';
 import { MediaScreen } from './media.js';
 import { PiecesScreen } from './pieces.js';
 import { PayoutsScreen } from './payouts.js';
@@ -186,6 +187,12 @@ function Console({
           <p className="mt-2 break-all font-mono text-xs text-[#57665d]">{session.userRef}</p>
         </section>
       ),
+    },
+    {
+      key: 'messages',
+      label: 'Messages',
+      allowed: true,
+      content: <InboxScreen />,
     },
     {
       key: 'staff',
