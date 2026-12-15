@@ -210,6 +210,28 @@ afterAll(async () => {
   await server.stop();
 });
 
+describe('one late payout, alone in the database (fault batch W)', () => {
+  it('is not late at its due time, and raises the alarm, alone, after it', async () => {
+    const it = one();
+    // Delivered on India's 1 November: due on the 8th at 11:00 in India.
+    const delivered1 = new Date('2026-11-01T06:00:00.000Z');
+    const due = new Date('2026-11-08T05:30:00.000Z');
+    clock = new Date(delivered1.getTime() + 60_000);
+    await deliveries(deps()).handle(delivered(it.order, [it.piece], delivered1));
+    await payouts(deps()).handle(scheduled(it, '2026-11-08'));
+    alarms.length = 0;
+    clock = due;
+    await releaseRun(deps());
+    expect((await sagaOf(it)).currentStep).toBe('await_transfer_outcome');
+    expect(alarms).toEqual([]);
+    clock = new Date(due.getTime() + 3_600_000);
+    await releaseRun(deps());
+    expect(alarms).toEqual([['payout.overdue', { count: 1 }]]);
+    await payouts(deps()).handle(released(it));
+    expect((await sagaOf(it)).status).toBe('completed');
+  });
+});
+
 describe('a delivery starts the clock (2.43)', () => {
   it("starts one saga per piece, at the delivered instant, awaiting the ledger's schedule", async () => {
     const order = ref('order');
@@ -356,6 +378,20 @@ describe('the hourly run (2.43, 2.44)', () => {
     expect(await stepsOf(it)).toEqual(before);
   });
 
+  it('closes each window once when two runs go at the same time', async () => {
+    const it = await upToSchedule();
+    clock = DUE_AT;
+    alarms.length = 0;
+    await Promise.all([releaseRun(deps()), releaseRun(deps())]);
+    expect(alarms.filter(([event]) => event === 'payout.window_not_closed')).toEqual([]);
+    expect(await stepsOf(it)).toEqual([
+      ['record_delivery_clock', 1, 'succeeded', null],
+      ['schedule_payout', 1, 'succeeded', null],
+      ['check_return_window', 1, 'succeeded', null],
+      ['await_transfer_outcome', 1, 'pending', null],
+    ]);
+  });
+
   it('raises an alarm for each hour a payout is past its due time and unpaid', async () => {
     const it = await upToSchedule();
     clock = new Date(DUE_AT.getTime() + 2 * 3_600_000);
@@ -462,6 +498,21 @@ describe('the outcome (2.43)', () => {
     expect((await sagaOf(it)).status).toBe('completed');
   });
 
+  it("resolves only its own saga's failures, whoever else is waiting", async () => {
+    const waiting = await upToSchedule();
+    const paid = await upToSchedule();
+    clock = DUE_AT;
+    await releaseRun(deps());
+    clock = new Date(DUE_AT.getTime() + 60_000);
+    await payouts(deps()).handle(failed(waiting));
+    await payouts(deps()).handle(failed(paid));
+    clock = new Date(DUE_AT.getTime() + 120_000);
+    await payouts(deps()).handle(released(paid));
+    expect((await sagaOf(paid)).status).toBe('completed');
+    expect(await exceptionsOf(paid)).toEqual([]);
+    expect(await exceptionsOf(waiting)).toHaveLength(1);
+  });
+
   it('leaves the exception for a person when no person recorded the payment', async () => {
     const it = await upToSchedule();
     clock = DUE_AT;
@@ -529,6 +580,18 @@ describe('payouts due within 48 hours (2.44)', () => {
     clock = new Date('2026-12-07T06:00:00.000Z');
     const view = (await payoutEngine(deps()).dueSoon(founder)).find((v) => v.piece === it.piece);
     expect(view?.openExceptions).toBe(1);
+  });
+
+  it('counts every open exception of a payout', async () => {
+    const it = await upToSchedule();
+    clock = DUE_AT;
+    await releaseRun(deps());
+    clock = new Date(DUE_AT.getTime() + 60_000);
+    await payouts(deps()).handle(failed(it, 1));
+    clock = new Date(DUE_AT.getTime() + 120_000);
+    await payouts(deps()).handle(failed(it, 2));
+    const view = (await payoutEngine(deps()).dueSoon(founder)).find((v) => v.piece === it.piece);
+    expect(view).toMatchObject({ openExceptions: 2, overdue: true, status: 'compensating' });
   });
 
   it('is shown only to those who may see payouts', async () => {

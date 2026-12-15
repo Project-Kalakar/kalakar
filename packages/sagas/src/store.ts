@@ -156,6 +156,8 @@ export interface SagaStore {
   /** A person closes a manual compensation of this saga: a new row, never an edit (C07 to C11). */
   readonly resolve: (tx: Tx, saga: Saga, input: Resolve) => Promise<Compensation>;
   readonly get: (db: Queryable, sagaId: string) => Promise<Saga | undefined>;
+  /** The saga as it is now, its row locked until the transaction ends: a check-then-act's read. */
+  readonly lock: (tx: Tx, sagaId: string) => Promise<Saga | undefined>;
   readonly byRef: (db: Queryable, sagaRef: string) => Promise<Saga | undefined>;
   readonly byKey: (db: Queryable, type: string, businessKey: string) => Promise<Saga | undefined>;
   readonly steps: (db: Queryable, sagaId: string) => Promise<SagaStep[]>;
@@ -544,6 +546,7 @@ export function sagaStore(engine: SagaEngineId): SagaStore {
     },
 
     get: (db, sagaId) => oneSaga(db, 'saga_id = $2', [sagaId]),
+    lock: (tx, sagaId) => oneSaga(tx, 'saga_id = $2 FOR NO KEY UPDATE', [sagaId]),
     byRef: (db, sagaRef) => oneSaga(db, 'saga_ref = $2', [sagaRef]),
     byKey,
 

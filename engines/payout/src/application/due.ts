@@ -24,7 +24,8 @@ export async function releaseRun(deps: PayoutEngineDeps): Promise<void> {
     if (saga.currentStep !== 'check_return_window') continue;
     try {
       await transaction(deps.pool, { isolation: 'READ COMMITTED' }, async (tx) => {
-        const current = await SAGAS.get(tx, saga.sagaId);
+        // Locked first, so a second run at the same time reads what the first one did.
+        const current = await SAGAS.lock(tx, saga.sagaId);
         // Moved since it was listed: a payment or a failure closed the window itself.
         if (current?.currentStep !== 'check_return_window') return;
         await closeWindow(tx, current, at);

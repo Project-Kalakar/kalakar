@@ -536,3 +536,143 @@ describe('reads', () => {
     expect(due.map((one) => one.sagaId)).toEqual([soon.sagaId, late.sagaId]);
   });
 });
+
+describe('what fault batch W found', () => {
+  it('gives the saga already started even when the start itself would now be refused', async () => {
+    const saga = await newPayoutSaga();
+    const again = await inPayout((tx) =>
+      payouts.start(tx, {
+        type: 'artisan_payout',
+        businessKey: saga.businessKey,
+        correlationId: 'not-a-req',
+        isSynthetic: true,
+        step: 'hold_for_return',
+        at: new Date('2026-07-01T00:00:00.000Z'),
+      }),
+    );
+    expect(again).toEqual({ saga, started: false });
+  });
+
+  it('refuses a stale saga after a move that changed only its deadline', async () => {
+    const saga = await newPayoutSaga();
+    await inPayout((tx) => payouts.move(tx, saga, { deadlineAt: at(60), at: at(1) }));
+    await expect(
+      inPayout((tx) => payouts.move(tx, saga, { deadlineAt: at(90), at: at(2) })),
+    ).rejects.toMatchObject({ code: 'SAGA.MOVED' });
+  });
+
+  it('refuses a saga waiting at a compensation step', async () => {
+    const saga = await newPayoutSaga();
+    await expect(
+      inPayout((tx) =>
+        payouts.move(tx, saga, { status: 'awaiting', step: 'raise_exception', at: at(1) }),
+      ),
+    ).rejects.toMatchObject({ code: 'SAGA.STEP_KIND' });
+  });
+
+  it('asks a new status for its own reason, never the one before', async () => {
+    const saga = await newPayoutSaga();
+    const held = await inPayout((tx) =>
+      payouts.move(tx, saga, {
+        status: 'compensating',
+        step: 'hold_for_return',
+        reason: 'PAYOUT.RETURN_OPEN',
+        at: at(1),
+      }),
+    );
+    await expect(
+      inPayout((tx) => payouts.move(tx, held, { status: 'failed', at: at(2) })),
+    ).rejects.toMatchObject({ code: 'SAGA.BAD_REASON' });
+    const moved = await inPayout((tx) =>
+      payouts.move(tx, held, { step: 'raise_exception', at: at(3) }),
+    );
+    expect(moved.statusReasonCode).toBe('PAYOUT.RETURN_OPEN');
+  });
+
+  it('resumes the latest attempt and numbers the next after it', async () => {
+    const saga = await newPayoutSaga();
+    for (const minutes of [0, 2]) {
+      const { step } = await inPayout((tx) =>
+        payouts.begin(tx, saga, 'execute_transfer', { at: at(minutes) }),
+      );
+      await inPayout((tx) =>
+        payouts.decide(tx, step, {
+          outcome: 'failed',
+          reason: 'RAIL.TIMEOUT',
+          at: at(minutes + 1),
+        }),
+      );
+    }
+    const third = await inPayout((tx) =>
+      payouts.begin(tx, saga, 'execute_transfer', { at: at(4) }),
+    );
+    expect(third).toMatchObject({ resumed: false, step: { attempt: 3, stepSeq: 3 } });
+    const resumed = await inPayout((tx) =>
+      payouts.begin(tx, saga, 'execute_transfer', { at: at(5) }),
+    );
+    expect(resumed).toEqual({ resumed: true, step: third.step });
+  });
+
+  it('refuses a failure whose reason is not a code', async () => {
+    const saga = await newPayoutSaga();
+    const { step } = await inPayout((tx) =>
+      payouts.begin(tx, saga, 'execute_transfer', { at: T0 }),
+    );
+    await expect(
+      inPayout((tx) =>
+        payouts.decide(tx, step, { outcome: 'failed', reason: 'timed out', at: at(1) }),
+      ),
+    ).rejects.toMatchObject({ code: 'SAGA.BAD_REASON' });
+  });
+
+  it("refuses to resolve one saga's open exception through another", async () => {
+    const saga = await newPayoutSaga();
+    const other = await newPayoutSaga();
+    await inPayout((tx) => payouts.begin(tx, saga, 'check_reserve', { at: T0 }));
+    const exception = await inPayout((tx) =>
+      payouts.compensate(tx, saga, {
+        forStepSeq: 1,
+        action: 'alert_reserve_short',
+        reason: 'PAYOUT.RESERVE_SHORT',
+        outcome: 'manual_required',
+        actor: 'system:eng_payout.scheduler',
+        at: at(1),
+      }),
+    );
+    await expect(
+      inPayout((tx) =>
+        payouts.resolve(tx, other, {
+          compensationId: exception.compensationId,
+          outcome: 'succeeded',
+          reason: 'PAYOUT.DONE',
+          actor: person(),
+          at: at(2),
+        }),
+      ),
+    ).rejects.toMatchObject({ code: 'SAGA.NOT_AN_EXCEPTION' });
+  });
+
+  it("leaves out a deadline at the window's end", async () => {
+    const base = new Date('2027-04-01T05:30:00.000Z');
+    const saga = await newPayoutSaga();
+    await inPayout((tx) =>
+      payouts.move(tx, saga, { deadlineAt: new Date(base.getTime() + 3_600_000), at: at(1) }),
+    );
+    const at1h = new Date(base.getTime() + 3_600_000);
+    expect(await payouts.dueWithin(payoutPool, 'artisan_payout', base, at1h)).toEqual([]);
+    expect(
+      (
+        await payouts.dueWithin(payoutPool, 'artisan_payout', base, new Date(at1h.getTime() + 1))
+      ).map((one) => one.sagaId),
+    ).toEqual([saga.sagaId]);
+  });
+
+  it('reads a saga as it is now under a lock, and nothing for an unknown one', async () => {
+    const saga = await newPayoutSaga();
+    const moved = await inPayout((tx) =>
+      payouts.move(tx, saga, { status: 'awaiting', step: 'schedule_payout', at: at(1) }),
+    );
+    expect(await inPayout((tx) => payouts.lock(tx, saga.sagaId))).toEqual(moved);
+    expect(await inPayout((tx) => payouts.lock(tx, mint('saga').id))).toBeUndefined();
+  });
+});
