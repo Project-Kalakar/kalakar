@@ -17,6 +17,7 @@ import { ArtisansScreen } from './artisans.js';
 import { AuditScreen } from './audit.js';
 import { FieldOffline, storedKit } from './field.js';
 import { InboxScreen } from './inbox.js';
+import { InvoicesScreen } from './invoices.js';
 import { MediaScreen } from './media.js';
 import { PiecesScreen } from './pieces.js';
 import { PayoutsScreen } from './payouts.js';
@@ -235,6 +236,12 @@ function Console({
       label: 'Payouts',
       allowed: session.permissions.includes('payout.view'),
       content: <PayoutsScreen session={session} stepUp={stepUp} />,
+    },
+    {
+      key: 'invoices',
+      label: 'Invoices',
+      allowed: session.permissions.includes('order.invoice.view'),
+      content: <InvoicesScreen session={session} stepUp={stepUp} />,
     },
     {
       key: 'provenance',

@@ -952,6 +952,26 @@ test('synthetic staff enrol, step up, invite and approve a privileged staff role
       await expect(page.getByLabel('Reserve balance')).toContainText('Holds ₹500');
       await expect(page.getByText(/^The books have not been proved yet/)).toBeVisible();
 
+      // The invoice register (decision 0082): no GST rate is confirmed (task 2.22), so an invoice is
+      // refused by name, and nothing takes a number.
+      await page.getByRole('button', { name: 'Invoices', exact: true }).click();
+      await expect(page.getByLabel('GST rates in force')).toContainText('No GST rate is in force');
+      await expect(page.getByText('None in this series and year.')).toBeVisible();
+      const issueForm = page.getByRole('form', { name: 'Issue an invoice' });
+      await issueForm.getByLabel('Order (order_…)').fill(toDisplayId('order', newId('order')));
+      await issueForm.getByLabel('Place of supply (state code)').fill('02');
+      await issueForm.getByLabel('What it is').fill('Synthetic sample piece');
+      await issueForm.getByLabel('HSN code').fill('9999');
+      await issueForm.getByLabel('Charged, tax included (₹)').fill('1050');
+      await issueForm.getByRole('button', { name: 'Issue it' }).click();
+      if (await verifyIfAsked(page, code)) {
+        await issueForm.getByRole('button', { name: 'Issue it' }).click();
+      }
+      await expect(issueForm.getByRole('alert')).toContainText(
+        'No GST rate is in force for that HSN code today',
+      );
+      await expect(page.getByText('None in this series and year.')).toBeVisible();
+
       // The hub's standards (decision 0081): the admin writes a checklist for the maker's craft and
       // the packing specification, the other founder approves each, and the admin puts them in force.
       await page.getByRole('button', { name: 'Hub standards', exact: true }).click();

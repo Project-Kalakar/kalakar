@@ -392,6 +392,78 @@ const accountBalanceWire = z.object({
 });
 const onePayout = z.strictObject({ payout: payoutRef });
 
+// Invoices (decision 0082): the register, read and issued by a person until orders exist (stage 3).
+// The same rules as SVC-10's own, so that what it would refuse is refused before it is asked.
+const crock = '[0-7][0-9A-HJKMNP-TV-Z]{25}';
+const invoiceSeries = z.enum(['B2C', 'B2B', 'CN_B2C', 'CN_B2B']);
+const hsn = z.string().regex(/^([0-9]{4}|[0-9]{6}|[0-9]{8})$/);
+const invoiceBuyerWire = z.discriminatedUnion('kind', [
+  z.strictObject({
+    kind: z.literal('consumer'),
+    order: z.string().regex(new RegExp(`^order_${crock}$`)),
+  }),
+  z.strictObject({
+    kind: z.literal('corporate'),
+    order: z.string().regex(new RegExp(`^corpord_${crock}$`)),
+    gstin: z.string().regex(/^[0-9]{2}[A-Z]{5}[0-9]{4}[A-Z][0-9A-Z]{3}$/),
+    poReference: z.string().trim().min(1).max(64),
+  }),
+]);
+const invoicePiece = z
+  .string()
+  .regex(new RegExp(`^piece_${crock}$`))
+  .nullable();
+const invoiceWire = z.object({
+  invoice: uuid,
+  number: z.string(),
+  series: invoiceSeries,
+  financialYear: z.string(),
+  serial: paiseText,
+  buyer: invoiceBuyerWire,
+  placeOfSupply: z.string(),
+  grossMinor: paiseText,
+  taxMinor: paiseText,
+  netMinor: paiseText,
+  rateBp: z.int(),
+  lines: z.array(
+    z.object({
+      piece: invoicePiece,
+      description: z.string(),
+      hsn: z.string(),
+      quantity: z.int(),
+      grossMinor: paiseText,
+      taxMinor: paiseText,
+      netMinor: paiseText,
+    }),
+  ),
+  reverses: uuid.nullable(),
+  creditedBy: uuid.nullable(),
+  issuedAt: instant,
+});
+const newInvoiceWire = z.strictObject({
+  invoice: uuid,
+  buyer: invoiceBuyerWire,
+  placeOfSupply: z.string().regex(/^[0-9]{2}$/),
+  lines: z
+    .array(
+      z.strictObject({
+        piece: invoicePiece,
+        description: z.string().trim().min(1).max(300),
+        hsn,
+        quantity: z.int().min(1).max(2_147_483_647),
+        grossMinor: z.string().regex(/^[1-9][0-9]{0,15}$/),
+      }),
+    )
+    .min(1)
+    .max(200),
+});
+const gstRateWire = z.object({
+  hsn: z.string(),
+  description: z.string(),
+  rateBp: z.int(),
+  confirmedByCa: z.boolean(),
+});
+
 // The in-app centre (task 2.39; DM-16 §07): what the signed-in person was told.
 const notifRef = z.string().regex(/^notif_[0-7][0-9A-HJKMNP-TV-Z]{25}$/);
 const inboxWire = z.object({
@@ -616,6 +688,28 @@ export const adminOperations = {
   ),
   trialBalances: operation('POST', '/ledger/trial-balances', empty, z.array(trialBalanceWire)),
   ledgerAccounts: operation('POST', '/ledger/accounts', empty, z.array(accountBalanceWire)),
+  invoices: operation(
+    'POST',
+    '/invoices/list',
+    z.strictObject({
+      series: invoiceSeries,
+      financialYear: z.string().regex(/^[0-9]{2}-[0-9]{2}$/),
+      below: z
+        .string()
+        .regex(/^[1-9][0-9]{0,15}$/)
+        .nullable(),
+    }),
+    z.array(invoiceWire),
+  ),
+  invoice: operation('POST', '/invoices/view', z.strictObject({ invoice: uuid }), invoiceWire),
+  issueInvoice: operation('POST', '/invoices/issue', newInvoiceWire, invoiceWire),
+  creditInvoice: operation(
+    'POST',
+    '/invoices/credit',
+    z.strictObject({ creditNote: uuid, invoice: uuid }),
+    invoiceWire,
+  ),
+  gstRates: operation('POST', '/invoices/rates', empty, z.array(gstRateWire)),
   inbox: operation(
     'POST',
     '/inbox',

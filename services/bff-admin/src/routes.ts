@@ -13,6 +13,7 @@ import { mediaRoutes } from './media.js';
 import { artisanRoutes } from './artisan.js';
 import { hubRoutes } from './hub.js';
 import { inboxRoutes } from './inbox.js';
+import { invoiceRoutes } from './invoices.js';
 import { ledgerRoutes } from './ledger.js';
 import { pieceRoutes } from './piece.js';
 import { provenanceRoutes } from './provenance.js';
@@ -32,6 +33,7 @@ export function adminBff(contracts: ContractResolver): Bff {
     ...hubRoutes(contracts),
     ...ledgerRoutes(contracts),
     ...inboxRoutes(contracts),
+    ...invoiceRoutes(contracts),
     ...provenanceRoutes(contracts),
     ...catalogueRoutes(contracts),
     operation('acceptInvitation', async (input, request) => ({

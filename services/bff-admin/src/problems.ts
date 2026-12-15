@@ -335,6 +335,47 @@ export function domainProblem(error: unknown): BffResponse | undefined {
       return problem(409, 'The maker has no rate for this craft today: record one first', {
         code: error.code,
       });
+    // Invoices (decision 0082).
+    case 'PAYMENT.UNKNOWN_INVOICE':
+      return problem(404, 'No invoice has that reference', { code: error.code });
+    case 'PAYMENT.BAD_ENTRY':
+      return problem(422, 'Check the order, the state code and every line', { code: error.code });
+    case 'PAYMENT.BAD_GSTIN':
+      return problem(422, 'That is not a GSTIN', { code: error.code });
+    case 'PAYMENT.BAD_HSN':
+      return problem(422, 'An HSN code is 4, 6 or 8 digits', { code: error.code });
+    case 'PAYMENT.NO_RATE_IN_FORCE':
+      return problem(409, 'No GST rate is in force for that HSN code today', { code: error.code });
+    case 'PAYMENT.RATE_NOT_CONFIRMED':
+      return problem(409, 'The accountant has not confirmed that rate: no real invoice uses it', {
+        code: error.code,
+      });
+    case 'PAYMENT.MIXED_RATES':
+      return problem(409, 'One invoice holds one GST rate: issue two invoices', {
+        code: error.code,
+      });
+    case 'PAYMENT.CESS_NOT_SUPPORTED':
+      return problem(409, 'A rate with cess cannot be invoiced yet', { code: error.code });
+    case 'PAYMENT.PIECE_TWICE':
+      return problem(422, 'A piece is on one line only', { code: error.code });
+    case 'PAYMENT.ALREADY_INVOICED':
+      return problem(409, 'That piece is already on an invoice not credited', { code: error.code });
+    case 'PAYMENT.ALREADY_CREDITED':
+      return problem(409, 'That invoice already has its credit note', { code: error.code });
+    case 'PAYMENT.IS_CREDIT_NOTE':
+      return problem(409, 'A credit note is not credited again', { code: error.code });
+    case 'PAYMENT.CONFLICT':
+      return problem(409, 'That reference was used with other figures', { code: error.code });
+    case 'PAYMENT.SERIES_FULL':
+      return problem(409, "This year's series is full: the accountant chooses the next form", {
+        code: error.code,
+      });
+    case 'PAYMENT.NO_COUNTER':
+      return problem(503, 'This financial year has no counter: run the seed', { code: error.code });
+    case 'PAYMENT.TEST_ACCOUNT':
+      return problem(403, 'A test account issues nothing where real invoices are numbered', {
+        code: error.code,
+      });
     // The in-app centre (task 2.39; decision 0084).
     case 'NOTIFY.UNKNOWN':
       return problem(404, 'That message is not in your centre', { code: error.code });
