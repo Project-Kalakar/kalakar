@@ -99,85 +99,83 @@ Before the session ends, always do both of these:
 
 ## Current state
 
-_Updated 14 Dec 2026, end of session 17 (Claude Code, working without stopping at the founder's request; the founder's
-answers to session 16 were not given)._
+_Updated 15 Dec 2026, end of session 18 (Claude Code, working without stopping at the founder's request; the founder's
+answers were not given: the slots held their template)._
 
-- **Stage:** 2 (Fulfilment spine), 30 of 51 tasks ticked: 2.01–2.05, 2.08–2.21, 2.23–2.32 and 2.50.
+- **Stage:** 2 (Fulfilment spine), 34 of 51 tasks ticked: 2.01–2.05, 2.08–2.21, 2.23–2.32, 2.37–2.40 and 2.50.
   Stage 1 is at 59 of 76: 1.01–1.04, 1.06–1.09, 1.11, 1.13–1.16, 1.18–1.56, 1.59, 1.68, 1.70, 1.73–1.76; the rest of it
   waits (below). Stage 0 is at 69 of 71: 0.10 and 0.21 wait for Atlas (R-0002). 282 tasks in all.
-- **Stage 2, waiting:** 2.22 (the accountant's GST answers), 2.06–2.07 (rate cards, shipping aggregator), 2.33–2.36
-  (WhatsApp, SES, SMS accounts, `notification.delivery` v1), 2.51 (SVC-15). **Not started:** 2.37–2.40 notifications (DM-16), 2.41–2.44 the engines,
-  2.45–2.49 the exit test (2.45 needs a delivery, and Order is stage 3: a question for the founder).
+- **Stage 2, waiting:** 2.22 (the accountant's GST answers), 2.06–2.07 (rate cards, shipping aggregator), 2.33–2.35
+  (WhatsApp, SES, SMS accounts), 2.36 (`notification.delivery` v1 and its templates, written by two founders),
+  2.51 (SVC-15's erasure of pictures). **Not started:** 2.41–2.44 the engines (a question for the founder first:
+  ENG-05's saga against the ledger's own day-seven scheduling of 0083), 2.45–2.49 the exit test (the delivery
+  question).
 - **Stage 1, built and waiting:** 1.57 (the gifting page and its form; sending waits for R-0023), 1.58 (the privacy
   page's placeholder; the draft waits for the lawyer), 1.05 (real KMS, 0019), 1.10 (`OrderClosed`, stage 3), 1.17
   (R-0015), 1.71 (the search of every database; on the site it needs a server). **Waiting:** 1.12 (Google OAuth
   client), 1.60–1.64 (video: DM-15 v1.2), 1.65–1.67 and 1.69 (deploy, 0052), 1.72 (shown to the founder).
 - **Local first (decision 0052):** everything is built and finished on this laptop before deployment; no paid
   service in development. MongoDB: Atlas free tier when the founder connects it; **not connected yet**, so test
-  containers. No Google OAuth client yet. The founder said they would connect these in session 17; they did not.
+  containers, and in development Catalogue, Media, Search and Notification are off. No Google OAuth client yet.
 - **Repository:** private `Project-Kalakar/kalakar` on GitHub, branch `main`, direct pushes after the checks
   (decision 0012), never force.
 - **Built:** shared packages for IDs, money, contracts, events, database and MongoDB access, outbox, rules,
   audit, flags, testing, privacy, permissions, UI and the staff consoles' backend kit (`packages/staff-bff`).
   Services: gateway, privacy-vault (SVC-20), identity (SVC-01), audit (SVC-18), artisan (SVC-02), media (SVC-07),
   piece (SVC-03), provenance (SVC-04), catalogue (SVC-05), search (SVC-06), payment (SVC-10, invoices only), logistics
-  (SVC-11), hub-ops (SVC-12), ledger (SVC-13), bff-admin, bff-buyer, bff-ops. Apps: `web-admin` (the staff console),
-  `web-buyer` (the buyer site) and `web-ops` (the hub console). The seed host loads every service and keeps `--seed`
-  and `--first-admin`.
-- **Admin console (`apps/web-admin`):** staff, approvals, audit, rights, Pictures, Artisans, Pieces (now with "agree
-  the maker's payout"), Provenance, Catalogue, Hub standards (0081: checklists and the packing specification, one
-  founder writes, the other approves), Payouts (0083: approve, pay, the bank's reference, the reserve, the daily trial
-  balance). Its service worker keeps capture with no signal.
-- **Invoices (2.23–2.25; 0082):** `services/payment`: gapless numbers per series and financial year, DM-04's
-  rounding, credit notes, `InvoiceIssued` and `CreditNoteIssued`. No GST rate is in the database (2.22); a real
-  invoice uses only an accountant-confirmed rate. DM-04's number form runs out at 99 a year (R-0035). No console screen
-  for invoices yet.
-- **The ledger (2.26–2.32; 0083):** `services/ledger`: the 23-account chart, hash-chained postings for invoices,
-  credit notes, deliveries and payouts; one payout a delivered piece on the seventh India day, at what Piece agreed
-  (Piece pins it from Artisan's rate in force); the manual rail, two founders; the reserve; the daily trial balance at
-  00:30 and its shortfall forecast. `OrderDelivered` is defined; nothing publishes it until stage 3.
-- **Artisan, Piece, Provenance, Catalogue, Media, Search, the buyer site:** as in session 15 (decisions 0068, 0070);
-  the gifting page says the Startup Plan's tiers, and the home headline is 71 px at the least on a phone (0079).
-- **Logistics (2.01–2.05, 2.08; 0072–0074)** and **the hub (2.09–2.16; 0075, 0076)** as in session 16. Nothing real
-  can be inspected or packed until the founders put a checklist and the packing specification in force through Hub
-  standards (drafts in `docs/proposals/`); no `CAL.`, `BATCH.`, `DISC.`, `SHIP.` or `HUB.` code is approved.
-- **Hub console (2.17–2.21, 2.50; 0080):** `apps/web-ops` on `bff-ops`, every page of the founder's design; its
-  container serves on 3300 (`pnpm dev:web`).
+  (SVC-11), hub-ops (SVC-12), ledger (SVC-13), notification (SVC-15, no support half), bff-admin, bff-buyer, bff-ops.
+  Apps: `web-admin` (the staff console), `web-buyer` (the buyer site) and `web-ops` (the hub console). The seed host
+  loads every service and keeps `--seed` and `--first-admin`.
+- **Admin console (`apps/web-admin`):** staff, approvals, audit, rights, Messages (0084), Pictures, Artisans, Pieces,
+  Provenance, Catalogue, Hub standards (0081), Payouts (0083), Invoices (0085). Its service worker keeps capture with
+  no signal.
+- **Notifications (2.37–2.40; 0084):** `services/notification` on DM-16: six consumer groups, DM-16's two derived
+  keys, consent mirrored and read again before every send, suppression checked, the chain (SMS at the tenth minute,
+  the ops flag at the hour), receipts, the in-app centre. **Nothing is queued** until two founders approve
+  `notification.delivery` v1, and **nothing is sent**: no provider exists (2.33–2.35) and no reader of contact points
+  (R-0009). Recipients are DM-01's principals, found through the vault's new `principalOf` (R-0039). The vault's
+  erasure records the digests in SVC-15 first; with SVC-15 off (development) an erasure still cannot be carried out.
+- **Invoices (2.23–2.25; 0082, 0085):** `services/payment` and the console's Invoices section. No GST rate is in the
+  database (2.22), so every invoice is refused by name. DM-04's number form runs out at 99 a year (R-0035).
+- **The ledger (2.26–2.32; 0083):** as in session 17. `OrderDelivered` is defined; nothing publishes it until stage 3.
+- **Artisan, Piece, Provenance, Catalogue, Media, Search, the buyer site, logistics, the hub, the hub console:** as in
+  sessions 15 to 17. Nothing real can be inspected or packed until the founders put a checklist and the packing
+  specification in force through Hub standards (drafts in `docs/proposals/`).
 - **Containers (1.73, 2.50; 0071):** the host, the buyer site, the staff console and the hub console.
 - **Versions:** Node 26.13.1, pnpm 12.23.0 (project only), TypeScript 6.0.3, ESLint 10.15.0, Jest 30.5.2
   (ts-jest 29.4.15), NestJS 12.6.3, pg 8.23.1, mongodb 7.9.1, zod 4.6.7, jose 6.2.19, AWS SDK 3.1183.0,
   testcontainers 12.2.2, React 19.3.1, Vite 8.4.1, Next.js 16.5.1, Tailwind 4.3.5, Playwright 1.65.2, sharp 0.35.6,
   libheif-js 1.23.5, Fontsource 5.3.1 (Bodoni Moda and Jost variable, DM Mono). PostgreSQL 16.16. MongoDB 8.0.38 in
   test containers.
-- **Tests:** 1,242 unit; integration, by suite, as last run: Payment 23, Ledger 15, Piece 28, Artisan 51, Catalogue 19,
-  Media 53, Provenance 26, Search 18, Logistics 56, Hub 28, Identity 83, host 28; one Chromium journey through the
-  admin console (now with Hub standards and Payouts), the shop and the hub console. Faults this session: build log
-  2026-12-14.
-- **CI on GitHub:** `ci` is two jobs (0045); the integration job may take 25 minutes (0077). Lint runs in four parts
-  (`infra/tools/lint-in-parts.mjs`). Runs 107, 108 (on re-run), 109 and 111 are green; 111 is on `268b1be`, the last
-  code commit. Run 110 (records only) failed twice on the hub piece page at 390 px, fixed by `268b1be`.
+- **Tests:** unit as `pnpm test` (Notification 7 new, admin backend 8 new); integration, by suite, as last run:
+  Notification 46, the vault 85, Payment 23, Ledger 15, Piece 28, Artisan 51, Catalogue 19, Media 53, Provenance 26,
+  Search 18, Logistics 56, Hub 28, Identity 83, host 28; one Chromium journey through the admin console (now with
+  Messages, an erasure carried out, and Invoices), the shop and the hub console. Faults this session: build log
+  2026-12-15.
+- **CI on GitHub:** `ci` is two jobs (0045); the integration job may take 25 minutes (0077). Lint runs in four parts.
+  Runs 114 (`cfda247`) and 115 (`804b860`, the last code commit) are green.
 - **Design system for Claude Design (session 12):** `@kalakar/ui` published to the artifact "Kalakar" by
   `/design-sync`; see `.design-sync/`.
 - **The founder's design files:** `docs/design/` (zips and briefs; `buyer-site-brief.md` deleted in the working tree
   by the founder, and new admin-console, buyers-console and hub-console zips added by them). Never staged or
   committed by Claude. The admin console's restyle comes after stage 2 (0079).
-- **The checklist page** was "not found" again in session 17 (from both its addresses). `BUILD_CHECKLIST.md` holds
-  the ticks; the page still needs 1.52–1.56, 1.68, 1.70, 1.73, 2.01–2.05, 2.08–2.21, 2.23–2.32 and 2.50,
+- **The checklist page** was "not found" again in session 18 (from both its addresses). `BUILD_CHECKLIST.md` holds
+  the ticks; the page still needs 1.52–1.56, 1.68, 1.70, 1.73, 2.01–2.05, 2.08–2.21, 2.23–2.32, 2.37–2.40 and 2.50,
   compared ID by ID.
-- **Laptop:** Docker and temporary files on D:, which had **under 3 GB free** at the end of session 17 (Docker's data
-  is most of it; never prune it); the check clone `D:\Kalakar-temp\s16\repo` was removed. Chromium under
-  `D:\Kalakar-temp\playwright`. The development server is stopped: run `--seed` before starting it (catalogue 15).
+- **Laptop:** Docker and temporary files on D:, which had about 12 GB free at the end of session 18 (Docker's data
+  is most of it; never prune it). Check clone `D:\Kalakar-temp\s18\repo`, fault clone `D:\Kalakar-temp\faults-s14\repo`.
+  Chromium under `D:\Kalakar-temp\playwright`. The development server is stopped: run `--seed` before starting it.
 - **Roles (decision 0021):** Swayam SUPER_ADMIN, the other founder FOUNDER, each approves the other's two-person
   actions; ADMIN is daily work, held by nobody.
-- **Pending data-model work:** R-0001–R-0004, R-0006–R-0038 (new this session: R-0035 to R-0038, invoices and the
-  chart). R-0009 before stage 2 messages, R-0016 and R-0017 before any real artisan, R-0023 before the gifting form
-  can be sent, R-0031 before real batches, R-0035 before the first real invoice.
+- **Pending data-model work:** R-0001–R-0004, R-0006–R-0041 (new this session: R-0039 to R-0041, notifications).
+  R-0009 before any message is sent, R-0016 and R-0017 before any real artisan, R-0023 before the gifting form can be
+  sent, R-0031 before real batches, R-0035 before the first real invoice, R-0039 before any message.
 - **Next, in this order:**
-  1. The founder confirmed 0080 to 0083 on 14 December and may send changes: apply them first. Then the founder's
-     items: Atlas, Google sign-in, the accountant's answers, the courier and message accounts; the
-     drafts in `docs/proposals/` approved or corrected; the exit test's delivery question.
-  2. Stage 2: 2.37–2.40 notifications (DM-16, MongoDB; no message is sent before `notification.delivery` v1 and
-     R-0009), an invoices screen in the admin console, 2.41–2.44 the engines (DM-18), then the exit test (2.45–2.49).
+  1. The founder's answers: changes to 0084 and 0085, the engines question, the exit test's delivery question,
+     Atlas, Google sign-in, the accountant's answers, the courier and message accounts, the drafts in
+     `docs/proposals/`.
+  2. With `notification.delivery` v1 approved: task 2.36, the founders' writing of the rule and its templates.
+  3. Stage 2: 2.41–2.44 the engines (DM-18) as the founder answers, then the exit test (2.45–2.49).
 
 ---
 
@@ -193,7 +191,7 @@ answers to session 16 were not given)._
 | 4 Dec 2026 | Data-model session: explicit account reference on `ArtisanVerified` (R-0015) | 1.17 role assignment |
 | 4 Dec 2026 | Data-model session: tokens issued for an application that was not kept (R-0016), and what the event archive keeps of a public profile (R-0017) | Before any real artisan |
 | 4 Dec 2026 | Counsel: retention for a rejected applicant with no account (DM-05 §13) | Applicant retention policy |
-| 3 Dec 2026 | Data-model session: R-0009, how a message sent by the system may read its address | Stage 2, before any message |
+| 3 Dec 2026 | Data-model session: R-0009, how a message sent by the system may read its address. **15 Dec:** SVC-15 is built with a port for it (`ContactReader`); until it is settled nothing is sent | Before any message is sent |
 | 3 Dec 2026 | Seven databases have no month function, and five more have none for `processed_event` (decision 0016): data-model revision before Oct 2027 (plan §B9) | 1 Sept 2027 |
 | 4 Dec 2026 | Counsel: does decoding HEVC (HEIC photos, through libde265) on our own server need a patent licence? (decision 0038) | Before real HEIC uploads |
 | 6 Dec 2026 | Founder, for 1.71: the search of every database (done in the host test) against the site needs the server (1.65), and something allowed to read every database there: each service's own role reads only its own. **6 Dec:** decide at deploy | 1.71, at deploy |
@@ -208,10 +206,13 @@ answers to session 16 were not given)._
 | 13 Dec 2026 | Founder: look at the buyer site beside the prototype (`pnpm dev:web`, or ask for it to be shown) and say what differs; 0070 item 11 lists every wording or section that had to change for now (1.72) | Before stage 1 is called done |
 | 14 Dec 2026 | Accountant: the printed form of the four invoice series (DM-04's runs out at 99 a year, R-0035), and whether an order with two GST rates is two invoices (R-0037) | Before the first real invoice |
 | 14 Dec 2026 | Founder: the stage 2 exit test needs a delivered order, and Order (which publishes `OrderDelivered`) is stage 3. Should the test record the delivery by hand from the console (a stand-in, test accounts only), or wait for stage 3? | 2.45 |
+| 15 Dec 2026 | Founder: confirm or change 0084 (notifications as built: who a recipient is, Hindi for makers until they choose, nothing queued without a rule version, nothing sent yet) and 0085 (the invoices screen) | Session 19 |
+| 15 Dec 2026 | Founder: the engines (2.41–2.44). The ledger already schedules each maker's payout on day 7 itself (0083); DM-18's ENG-05 wants a saga per (order, piece) that commands SVC-13 to schedule and release, and an 11:00 IST release run. Should ENG-05 take the scheduling over from the ledger (the ledger then only records), or watch the ledger's payouts and keep the 48-hour list and its saga steps only? | 2.41–2.44 |
+| 15 Dec 2026 | Data-model session: R-0039 (a notification's recipient: SVC-01's account or DM-01's principal), R-0040 (no locale at registration), R-0041 (payment events DM-18 sends to SVC-15; the scheduled payout's template key) | Before any message |
 | 14 Dec 2026 | Data-model session: R-0035 to R-0038 (invoice number form, an invoice with no payment's key, two rates on one invoice, the chart's count) | Before the first real invoice |
 | 13 Dec 2026 | Founder: look at the hub console beside the prototype at 390, 1024 and 1440 (`pnpm --filter @kalakar/web-ops dev`, or the screenshots the journey saves) and say what differs; 0080 lists what had to wait | Before stage 2 is called done |
 | 13 Dec 2026 | Founders: correct and approve the drafts in `docs/proposals/`: the first QC checklists (Kangra painting, Chamba metal art, Kullu shawl, Kullu wood carving) and the packing specification (typed into Hub standards, approved by the other founder), the reason codes, and `notification.delivery` v1 | Before any real piece is inspected or packed; before any message |
-| 13 Dec 2026 | Founder (said for session 17; not given then, the answers slot was the template): the Atlas cluster, the Google sign-in client, the accountant's GST answers, and the courier, WhatsApp and SMS accounts | Session 18 |
+| 13 Dec 2026 | Founder (said for session 17; not given in sessions 17 or 18, the answers slot was the template): the Atlas cluster, the Google sign-in client, the accountant's GST answers, and the courier, WhatsApp and SMS accounts | Session 19 |
 | 13 Dec 2026 | Data-model session: R-0033 (a damaged arrival's photograph) and R-0034 (overriding a QC result), from the hub design | Before real damaged arrivals |
 | 13 Dec 2026 | Data-model session: R-0019 to R-0024, what the buyer site's design shows and no model holds (craft region, maker quote, work-in-progress caption, category line, website enquiry, shortlist) | R-0023 for 1.57; the rest before launch |
 | 13 Dec 2026 | Data-model session: R-0025 to R-0032, found while building logistics and the hub. R-0031 first: the founder says a reworked piece may come back (0079), so DM-09 must say how it is received and inspected again | Before real batches |
@@ -308,6 +309,8 @@ answers to session 16 were not given)._
 | 0081 | 13 Dec 2026 | The hub's standards page in the admin console: one founder writes, the other approves, the writer puts it in force (confirmed) | `docs/decisions/0081-the-hub-standards-page.md` |
 | 0082 | 14 Dec 2026 | The invoice register as built: DM-04's number form (full at 99, R-0035), whole-invoice credit notes, one rate a document, accountant-confirmed rates only (confirmed) | `docs/decisions/0082-the-invoice-register-as-built.md` |
 | 0083 | 14 Dec 2026 | The ledger and the manual payout rail: 23 accounts, one payout a piece on day 7, two founders, the daily proof, Piece pins the payout (confirmed) | `docs/decisions/0083-the-ledger-and-the-manual-payout-rail.md` |
+| 0084 | 15 Dec 2026 | Notifications as built: recipients by the vault's principal, nothing queued without a rule version, nothing sent without providers and R-0009, the chain, suppression at erasure, Messages (to be confirmed) | `docs/decisions/0084-notifications-as-built.md` |
+| 0085 | 15 Dec 2026 | The invoices screen: a series by year, issue, credit after step-up; refused by name until a GST rate is confirmed (to be confirmed) | `docs/decisions/0085-the-invoices-screen.md` |
 
 ## Lessons and gotchas
 
@@ -614,6 +617,19 @@ answers to session 16 were not given)._
 - **Moving the fault clone** with uncommitted copies in it fails: `git checkout -f --detach <commit>`.
 - **A PDF is checked by where its words land,** not by its page count: pdfkit takes a numeric `baseline` in points,
   and one given in thousandths put every word off the page.
+- **Typecheck the whole workspace** (`pnpm typecheck`) after changing a shared interface: a new method on
+  `VaultContract` broke four test stand-ins in other packages, found only by the full check (session 18).
+- **Notification (DM-16):** `startMongo(['DM-16'])` now gives each container its own passwords for DM-16's users,
+  so `appUri('DM-16', 'kalakar_notification')` works. `CLAUSES` holds the notification database's 158 clause
+  names. Its tests run DM-16's eleven stored invariants over everything they made: keep them empty (a preference
+  claiming a transactional opt-out is one such defect).
+- **A test with a sample `notification.delivery` and quiet hours** must keep its clock in the day: times spaced
+  two hours apart reached 22:00 in India and every message was held. Space tests by 61 minutes from the morning
+  (each chain's hour has passed) and move the clock between events at one instant.
+- **The dispatcher's clock and a message's own:** nothing is started before it was made nor stepped before its
+  last change, and one refusal is reported and left (`alone`), never stopping the others.
+- **An erasure completes when SVC-15 runs:** the journey's host has MongoDB, so "Execute erasure" carries it out;
+  the host's `access.test.ts` has no DM-16 and still expects `PRIVACY.SUPPRESSION_UNAVAILABLE`.
 
 ---
 
@@ -630,6 +646,31 @@ answers to session 16 were not given)._
 - **Next:** the first thing the next session should do.
 - **Log:** `docs/build-log/YYYY-MM-DD.md`
 -->
+
+### 2026-12-15 · Stage 2 · Notifications, the vault's suppression, Messages, Invoices (session 18)
+
+- **Done:** 2.37–2.40, notifications (`services/notification` on DM-16, 0084): six consumer groups, DM-16's two
+  derived keys, consent and suppression before every send, the fallback chain and its ops flag, receipts, the
+  in-app centre and the admin console's Messages. Nothing is queued without `notification.delivery` v1 and nothing
+  is sent (no provider, R-0009). The vault's erasure records digests in SVC-15 first and finds a person's
+  principal for it. The admin console's Invoices section (0085). Stage 2 at 34 of 51. The founder's answers were
+  not given (the slots held their template), so nothing was connected, recorded or approved. Worked without
+  stopping, at the founder's request.
+- **Tests:** Notification 7 unit and 46 integration (DM-16's eleven invariants hold on all of it); the vault 85;
+  the admin backend's inbox and invoice routes 8; the journey now opens Messages, carries out an erasure and is
+  refused an invoice by name. Faults: batch V, 84 and a control: 60 caught first, 23 after tests, V40 shown
+  equivalent. `ci` runs 114 (`cfda247`) and 115 (`804b860`, the last code commit) green.
+- **Decisions:** 0084 notifications as built · 0085 the invoices screen (both to be confirmed).
+  **Plan disagreements:** none new; the engines wait for a question (ENG-05 against 0083).
+- **Requests:** R-0039 (a recipient's principal), R-0040 (no locale at registration), R-0041 (payment events and the
+  scheduled payout's key); the request table's missing rows R-0027 to R-0038 added.
+- **Problems:** one refused message stopped the dispatcher for all (fixed: each alone); the first full check failed
+  at typecheck on four vault stand-ins in other packages (fixed, `cfda247`); tests with sample quiet hours spaced
+  too far reached the night (respaced); the host suite once failed on the unreachable leaked-password check
+  (passed on a re-run); the checklist page "not found".
+- **Next:** the founder's answers (0084, 0085, the engines, the exit test's delivery, accounts); then 2.36 when v1
+  is approved, the engines, the exit test.
+- **Log:** `docs/build-log/2026-12-15.md`
 
 ### 2026-12-14 · Stage 2 · The standards page committed, faults R to U, invoices, the ledger, paying makers (session 17)
 
@@ -817,19 +858,8 @@ answers to session 16 were not given)._
 - **Next:** 1.32.
 - **Log:** `docs/build-log/2026-12-04.md` (session 9)
 
-### 2026-12-04 · Stage 1 · Media upload sessions built by Codex
-
-- **Done:** 1.31. The admin API issues signed image upload URLs, verifies receipt from
-  quarantine, and expires unused sessions. Stage 1 reached 28 of 73 tasks.
-- **Tests:** 727 unit, 296 integration, one Chromium journey, and DM-15 304 of 304 on both
-  clocks. GitHub CI run 43 passed on `4b9deb2`, including the post-build contract check.
-- **Decisions:** 0031 records both founders' approval of `media.intake` v1.
-- **Requests:** R-0002 remains open for Atlas. R-0006 remains open for video.
-- **Problems:** The application typecheck included the copied MongoDB shell migration.
-  Media now uses the shared Node TypeScript config, and every manifest checksum matched.
-- **Next:** 1.32 intake checks and sanitisation.
-- **Log:** `docs/build-log/2026-12-04.md` (session 8)
-
+- **2026-12-04 · Stage 1 · Media upload sessions built by Codex:** signed image upload URLs, receipt from quarantine,
+  expiry (1.31; decision 0031) (log `docs/build-log/2026-12-04.md`, session 8).
 - **2026-12-04 · Stage 1 · Artisan service built by Codex:** clusters, field intake, crafts, agreements, consent,
   payout rates, artisan events (1.24–1.30; decisions 0027–0030) (log `docs/build-log/2026-12-04.md`, session 7).
 - **2026-12-04 · Stage 1 · Admin console built by Codex:** sign-in, staff and roles, approvals, audit, rights form

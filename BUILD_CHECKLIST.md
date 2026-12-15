@@ -16,12 +16,12 @@ Every development task in the Seed Build Plan v2 (Part B), stage by stage.
 |---|---:|---:|
 | 0 · Skeleton | 71 | 69 |
 | 1 · Supply and showroom | 76 | 59 |
-| 2 · Fulfilment spine | 51 | 30 |
+| 2 · Fulfilment spine | 51 | 34 |
 | 3 · Consumer checkout | 33 | 0 |
 | 4 · Hardening and launch | 20 | 0 |
 | 5 · Corporate desk | 20 | 0 |
 | After launch | 11 | 0 |
-| **Stages 0–5** | **271** | **158** |
+| **Stages 0–5** | **271** | **162** |
 
 _Claude updates the Done column at the end of each session._
 
@@ -316,10 +316,10 @@ The stage is finished when all of these pass.
 - [ ] 2.34 · Email adapter (SES) — *waits for: deploy (decision 0052): the real SES; a local stand-in until then*
 - [ ] 2.35 · SMS fallback adapter — *waits for: SMS provider*
 - [ ] 2.36 · Templates and the `notification.delivery` rule — *waits for: notification.delivery v1*
-- [ ] 2.37 · Double-send protection (`dedup_key`, `send_key`)
-- [ ] 2.38 · Consent and suppression checked before every send
-- [ ] 2.39 · In-app inbox
-- [ ] 2.40 · Consumers wired as DM-18 §13 lists them
+- [x] 2.37 · Double-send protection (`dedup_key`, `send_key`)
+- [x] 2.38 · Consent and suppression checked before every send
+- [x] 2.39 · In-app inbox
+- [x] 2.40 · Consumers wired as DM-18 §13 lists them
 
 ### Media · DM-15
 
