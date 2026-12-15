@@ -587,6 +587,22 @@ importers:
         specifier: workspace:*
         version: link:../testing
 
+  packages/sagas:
+    dependencies:
+      '@kalakar/db':
+        specifier: workspace:*
+        version: link:../db
+      '@kalakar/ids':
+        specifier: workspace:*
+        version: link:../ids
+      '@kalakar/rules':
+        specifier: workspace:*
+        version: link:../rules
+    devDependencies:
+      '@kalakar/testing':
+        specifier: workspace:*
+        version: link:../testing
+
   packages/staff-bff:
     dependencies:
       '@kalakar/contracts':
