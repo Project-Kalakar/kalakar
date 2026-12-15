@@ -48,6 +48,10 @@ describe('bandsOf', () => {
       'a top under its bottom',
       { ...SEEDED, bands: [{ ...SEEDED.bands[0], multiplier_max_bp: 19999 }] },
     ],
+    [
+      'part of a basis point',
+      { ...SEEDED, bands: [{ ...SEEDED.bands[0], multiplier_max_bp: 25000.5 }] },
+    ],
     ['a floor in part rupees', { ...SEEDED, floor_minor: 80050 }],
     ['a map to no class', { ...SEEDED, craft_band: { [CRAFT]: 'pottery' } }],
   ])('refuses a body with %s', (_what, body) => {

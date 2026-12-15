@@ -324,6 +324,22 @@ describe("the crafts' classes, by two founders", () => {
     ).toBe('PRICING.WRITTEN_MEANWHILE');
   });
 
+  it('in production, never lets a test account put a version in force', async () => {
+    const draft = newUuidV7();
+    const { requestId } = await desk().writeBands(founder, {
+      draft,
+      craftBand: {},
+      justification: 'Synthetic map for a test',
+    });
+    approve(requestId, other);
+    expect(
+      await codeOf(
+        desk({ production: true }).activateBands(founder, { draft, approvalId: requestId }),
+      ),
+    ).toBe('PRICING.TEST_ACCOUNT');
+    expect((await desk().bands(founder)).drafts.map((one) => one.draft)).toContain(draft);
+  });
+
   it('in production, lets a test account read but never write', async () => {
     expect((await desk({ production: true }).bands(founder)).inForce).not.toBeNull();
     expect(
