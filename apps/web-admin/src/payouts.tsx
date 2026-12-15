@@ -190,19 +190,20 @@ export function PayoutsScreen({
     setRevision((n) => n + 1);
   };
   const load = useCallback(async () => {
-    const [payouts, reserve, proofs] = await Promise.all([
+    const [payouts, dueSoon, reserve, proofs] = await Promise.all([
       call('openPayouts', null),
+      call('payoutsDueSoon', null),
       call('reserve', null),
       call('trialBalances', null),
     ]);
-    return { payouts, reserve, proofs };
+    return { payouts, dueSoon, reserve, proofs };
   }, [revision]);
   const all = usePanel(load);
   return (
     <PanelResult
       data={all.result}
       retry={all.reload}
-      render={({ payouts, reserve, proofs }) => (
+      render={({ payouts, dueSoon, reserve, proofs }) => (
         <div className="grid gap-4">
           <p className="max-w-3xl text-sm">
             A maker is paid for each piece on the seventh day after it reached its buyer. One
@@ -225,6 +226,32 @@ export function PayoutsScreen({
                     stepUp={stepUp}
                     onChanged={changed}
                   />
+                ))}
+              </ul>
+            )}
+          </section>
+          <section className="auth-panel grid gap-3 p-5" aria-labelledby="due-soon-heading">
+            <h2 id="due-soon-heading" className="font-semibold">
+              Due within 48 hours
+            </h2>
+            <p className="text-sm">
+              The payout engine follows each piece from its delivery to its payment. The seven days
+              end at 11:00 in India on the due day.
+            </p>
+            {dueSoon.length === 0 ? (
+              <Notice>No payout is due in the next 48 hours, and none is late.</Notice>
+            ) : (
+              <ul className="grid gap-1 text-sm">
+                {dueSoon.map((one) => (
+                  <li key={one.saga}>
+                    <span className="font-mono text-xs">{one.piece}</span> of{' '}
+                    <span className="font-mono text-xs">{one.order}</span> · due{' '}
+                    {formatDateTime(one.dueAt)}
+                    {one.overdue ? ' · LATE' : ''} · {labelOf(one.step)}
+                    {one.reason !== null && ` (${one.reason})`}
+                    {one.openExceptions > 0 &&
+                      ` · ${one.openExceptions.toString()} for a person to resolve`}
+                  </li>
                 ))}
               </ul>
             )}

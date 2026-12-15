@@ -159,3 +159,30 @@ export interface MakerRateContract {
 }
 
 export const MAKER_RATE = contract<MakerRateContract>('artisan.makerRate');
+
+/** One piece's payout as ENG-05 follows it (DM-18 §10): where its saga is and when it is due. */
+export interface PayoutSagaView {
+  /** The saga's display ID, `saga_…`. */
+  readonly saga: string;
+  readonly order: string;
+  readonly piece: string;
+  readonly status: 'running' | 'awaiting' | 'compensating';
+  /** A step of DM-18's `artisan_payout`: `schedule_payout`, `await_transfer_outcome`, … */
+  readonly step: string;
+  /** The seven-day promise: the due day at the release time of `payout.timing`. */
+  readonly dueAt: Date;
+  /** Past its due time and not paid. */
+  readonly overdue: boolean;
+  /** Why it is compensating, in ENG-05's namespace. */
+  readonly reason: string | null;
+  /** Exceptions a person has still to resolve. */
+  readonly openExceptions: number;
+}
+
+/** ENG-05, the payout engine (tasks 2.43, 2.44). */
+export interface PayoutEngineContract {
+  /** Every open payout due within 48 hours from now, the overdue included, soonest first. */
+  readonly dueSoon: (caller: Caller) => Promise<readonly PayoutSagaView[]>;
+}
+
+export const PAYOUT_ENGINE = contract<PayoutEngineContract>('engine.payout');

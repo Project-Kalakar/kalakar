@@ -942,6 +942,10 @@ test('synthetic staff enrol, step up, invite and approve a privileged staff role
       // at the bank is recorded after step-up.
       await page.getByRole('button', { name: 'Payouts', exact: true }).click();
       await expect(page.getByText('Nothing is owed to any maker now.')).toBeVisible();
+      // The payout engine's list (task 2.44), read from ENG-05's own database.
+      await expect(
+        page.getByText('No payout is due in the next 48 hours, and none is late.'),
+      ).toBeVisible();
       const reserveForm = page.getByRole('form', { name: 'Record money moved at the bank' });
       await reserveForm.getByLabel('Amount (₹)').fill('500');
       await reserveForm.getByLabel('Because').selectOption('opening_balance');

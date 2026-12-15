@@ -357,6 +357,18 @@ const payoutWire = z.object({
   bankReference: z.string().nullable(),
   attempts: z.int(),
 });
+/** ENG-05's view of one payout (task 2.44). */
+const payoutSagaWire = z.object({
+  saga: z.string(),
+  order: z.string(),
+  piece: z.string(),
+  status: z.enum(['running', 'awaiting', 'compensating']),
+  step: z.string(),
+  dueAt: instant,
+  overdue: z.boolean(),
+  reason: z.string().nullable(),
+  openExceptions: z.int(),
+});
 const reserveWire = z.object({
   balanceMinor: paiseText,
   dueMinor: paiseText,
@@ -646,6 +658,7 @@ export const adminOperations = {
   createPiece: operation('POST', '/pieces/create', newPieceWire, pieceWire),
   agreePayout: operation('POST', '/pieces/agree-payout', pieceLookup, pieceWire),
   openPayouts: operation('POST', '/payouts/open', empty, z.array(payoutWire)),
+  payoutsDueSoon: operation('POST', '/payouts/due-soon', empty, z.array(payoutSagaWire)),
   approvePayout: operation('POST', '/payouts/approve', onePayout, payoutWire),
   startPayout: operation(
     'POST',

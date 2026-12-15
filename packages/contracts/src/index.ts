@@ -289,6 +289,7 @@ export {
 export {
   LEDGER_DESK,
   MAKER_RATE,
+  PAYOUT_ENGINE,
   PAYOUT_FAILURES,
   PAYOUT_STATES,
   PIECE_TERMS,
@@ -296,7 +297,9 @@ export {
   type ArtisanAccountView,
   type LedgerContract,
   type MakerRateContract,
+  type PayoutEngineContract,
   type PayoutFailure,
+  type PayoutSagaView,
   type PayoutState,
   type PayoutView,
   type PieceTerms,

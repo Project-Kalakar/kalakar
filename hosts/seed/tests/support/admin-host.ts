@@ -24,6 +24,7 @@ export async function startAdminHost(port = 0, { media = false } = {}) {
       'DM-08',
       'DM-09',
       'DM-17',
+      'DM-18',
     ]),
     startMinio(),
     media ? startMongo(['DM-10', 'DM-15', 'DM-16']) : Promise.resolve<TestMongo | null>(null),

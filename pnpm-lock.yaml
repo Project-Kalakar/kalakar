@@ -318,6 +318,37 @@ importers:
         specifier: 8.4.1
         version: 8.4.1(@types/node@26.6.11)(jiti@2.7.0)(yaml@2.9.1)
 
+  engines/payout:
+    dependencies:
+      '@kalakar/contracts':
+        specifier: workspace:*
+        version: link:../../packages/contracts
+      '@kalakar/db':
+        specifier: workspace:*
+        version: link:../../packages/db
+      '@kalakar/events':
+        specifier: workspace:*
+        version: link:../../packages/events
+      '@kalakar/ids':
+        specifier: workspace:*
+        version: link:../../packages/ids
+      '@kalakar/outbox':
+        specifier: workspace:*
+        version: link:../../packages/outbox
+      '@kalakar/permissions':
+        specifier: workspace:*
+        version: link:../../packages/permissions
+      '@kalakar/rules':
+        specifier: workspace:*
+        version: link:../../packages/rules
+      '@kalakar/sagas':
+        specifier: workspace:*
+        version: link:../../packages/sagas
+    devDependencies:
+      '@kalakar/testing':
+        specifier: workspace:*
+        version: link:../../packages/testing
+
   hosts/seed:
     dependencies:
       '@kalakar/contracts':
@@ -326,6 +357,9 @@ importers:
       '@kalakar/db':
         specifier: workspace:*
         version: link:../../packages/db
+      '@kalakar/eng-payout':
+        specifier: workspace:*
+        version: link:../../engines/payout
       '@kalakar/events':
         specifier: workspace:*
         version: link:../../packages/events

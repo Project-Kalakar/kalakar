@@ -1,5 +1,6 @@
 import {
   LEDGER_DESK,
+  PAYOUT_ENGINE,
   PIECE_DESK,
   type ContractResolver,
   type PayoutView,
@@ -38,6 +39,12 @@ export function ledgerRoutes(contracts: ContractResolver): Route[] {
     })),
     operation('openPayouts', async (_input, _request, caller) => ({
       body: (await desk().openPayouts(staffCaller(caller))).map(payoutOut),
+    })),
+    operation('payoutsDueSoon', async (_input, _request, caller) => ({
+      body: (await contracts.resolve(PAYOUT_ENGINE).dueSoon(staffCaller(caller))).map((one) => ({
+        ...one,
+        dueAt: iso(one.dueAt),
+      })),
     })),
     operation('approvePayout', async ({ payout }, _request, caller) => ({
       body: payoutOut(await desk().approvePayout(staffCaller(caller), payout)),

@@ -40,6 +40,12 @@ export interface Saga {
   readonly endedAt: Date | null;
 }
 
+/** A saga still open, with a deadline: what `dueWithin` lists. */
+export interface OpenSaga extends Saga {
+  readonly status: 'running' | 'awaiting' | 'compensating';
+  readonly deadlineAt: Date;
+}
+
 /** One attempt at one step (T-18.07). */
 export interface SagaStep {
   readonly sagaId: Uuid;
@@ -155,7 +161,7 @@ export interface SagaStore {
   readonly steps: (db: Queryable, sagaId: string) => Promise<SagaStep[]>;
   readonly exceptions: (db: Queryable) => Promise<SagaException[]>;
   /** Open sagas of a kind whose deadline is in [from, to), earliest first. */
-  readonly dueWithin: (db: Queryable, type: string, from: Date, to: Date) => Promise<Saga[]>;
+  readonly dueWithin: (db: Queryable, type: string, from: Date, to: Date) => Promise<OpenSaga[]>;
 }
 
 const SAGA_COLUMNS = `saga_id, saga_ref, engine_id, saga_type, correlation_id, business_key,
@@ -585,7 +591,8 @@ export function sagaStore(engine: SagaEngineId): SagaStore {
           ORDER BY deadline_at, saga_id`,
         [engine, type, from, to],
       );
-      return rows.map(toSaga);
+      // The query keeps only open statuses and a deadline that is there.
+      return rows.map((row) => toSaga(row) as OpenSaga);
     },
   };
 }

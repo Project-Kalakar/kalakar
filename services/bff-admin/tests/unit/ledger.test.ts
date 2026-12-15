@@ -2,9 +2,12 @@ import { describe, expect, it } from '@jest/globals';
 import {
   ContractRegistry,
   LEDGER_DESK,
+  PAYOUT_ENGINE,
   PIECE_DESK,
   type BffRequest,
   type LedgerContract,
+  type PayoutEngineContract,
+  type PayoutSagaView,
   type PayoutView,
   type PieceContract,
 } from '@kalakar/contracts';
@@ -132,8 +135,21 @@ const stub = (table: Partial<Record<string, (...args: unknown[]) => unknown>>): 
         },
     },
   );
+const dueAt = new Date('2026-12-08T05:30:00Z');
+const dueSoon: PayoutSagaView = {
+  saga: mint('saga').displayId,
+  order: mint('order').displayId,
+  piece: mint('piece').displayId,
+  status: 'compensating',
+  step: 'retry_transfer',
+  dueAt,
+  overdue: true,
+  reason: 'PAYOUT.TRANSFER_FAILED',
+  openExceptions: 2,
+};
 const contracts = new ContractRegistry();
 contracts.bind(LEDGER_DESK, stub(answers) as LedgerContract);
+contracts.bind(PAYOUT_ENGINE, stub({ dueSoon: () => [dueSoon] }) as PayoutEngineContract);
 contracts.bind(
   PIECE_DESK,
   stub({ agreePayout: () => Promise.reject(new Error('x')) }) as PieceContract,
@@ -163,6 +179,11 @@ describe('paying makers in the console (decision 0083)', () => {
         },
       ],
     });
+    expect(await ask('/payouts/due-soon', null)).toEqual({
+      status: 200,
+      body: [{ ...dueSoon, dueAt: dueAt.toISOString() }],
+    });
+    expect(calls).toEqual([{ method: 'dueSoon', args: [] }]);
     expect(await ask('/ledger/accounts', null)).toEqual({
       status: 200,
       body: [
