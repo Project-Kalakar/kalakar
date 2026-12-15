@@ -21,6 +21,7 @@ import {
   DamageRecorded,
   DiscrepancyRaised,
   MfaEnrolled,
+  PayoutReleased,
   PayoutScheduled,
   QCFailed,
   UserRegistered,
@@ -210,7 +211,7 @@ const damaged = (piece: string) =>
       payload: {
         piece_ref: piece,
         hub_ref: newUuidV7(),
-        noticed_at: '2026-12-15T17:30:00.000Z',
+        noticed_at: '2026-12-15T19:00:00.000Z', // 00:30 on the 16th in India
         batch_ref: null,
         line_ref: null,
         photo_ref: null,
@@ -304,8 +305,9 @@ async function approveTemplate(
   locale: TemplateDocument['locale'],
   body: string,
   params: string[],
+  later?: { readonly version: number; readonly at: Date },
 ): Promise<void> {
-  const approvedAt = new Date((templateClock += 1000));
+  const approvedAt = later?.at ?? new Date((templateClock += 1000));
   await db()
     .collection<TemplateDocument>('template_version')
     .insertOne({
@@ -314,7 +316,7 @@ async function approveTemplate(
       category,
       channel,
       locale,
-      version: 1,
+      version: later?.version ?? 1,
       effective_from: approvedAt,
       is_withdrawn: false,
       body,
@@ -615,7 +617,7 @@ describe('an event becomes one notification per person (2.37, 2.40; DM-16 §07, 
       hold: { reason: 'quiet_hours', release_at: at('2026-12-16T01:30:00.000Z') }, // 07:00
       params: [
         { name: 'piece', value: held.params[0]?.value },
-        { name: 'noticed_date', value: '2026-12-15' },
+        { name: 'noticed_date', value: '2026-12-16' },
       ],
     });
     expect((await outboxOf(held))[0]?.payload['held']).toBe(true);
@@ -1158,6 +1160,328 @@ describe('the chain: sent once, never silently dropped (2.37; DM-16 §07, §08)'
   });
 });
 
+describe('what fault batch V found (decision 0084)', () => {
+  // Each test 61 minutes after the last, from 08:01 in India, so every chain before it has had its hour
+  // and every test is in the day, outside the sample's quiet hours.
+  let base = at('2026-12-19T01:30:00.000Z');
+  beforeEach(() => {
+    base = new Date(base.getTime() + 61 * MINUTE);
+  });
+  const plus = (minutes: number) => new Date(base.getTime() + minutes * MINUTE);
+  const consentOf = (who: Person, purpose: string, seq: number, withdrawn = false) =>
+    delivered(
+      (withdrawn ? ConsentWithdrawn : ConsentRecorded).create({
+        aggregateId: toDisplayId('principal', who.principalId as never),
+        payload: {
+          principal_id: who.principalId,
+          subject_type: who.subject.type,
+          subject_ref: who.subject.ref,
+          purpose_code: purpose,
+          notice_version: 1,
+          channel: 'web',
+          consent_seq: seq,
+        },
+        context: context(),
+      }),
+    );
+  const mirror = (event: Envelope) => consentMirror({ mongo: appMongo() }).handle(event);
+  const sayTo = (who: Person, templateKey: string, now: Date, synthetic = true) => {
+    const event = qcFailed(toDisplayId('piece', newId('piece')), synthetic);
+    return tell(deps(now), 'notification.hub', QCFailed.topic, event, [
+      {
+        templateKey,
+        recipients: [{ principalId: who.principalId, kind: who.subject.type }],
+        available: { piece: toDisplayId('piece', newId('piece')), reason: 'QC.SAMPLE_REASON' },
+      },
+    ]).then((result) => ({ ...result, event }));
+  };
+  const alarmsOf = () => {
+    const raised: [string, Readonly<Record<string, string | number>>][] = [];
+    return {
+      raised,
+      alarm: (e: string, f: Readonly<Record<string, string | number>>) => raised.push([e, f]),
+    };
+  };
+
+  it('queues nothing for someone whose consent was withdrawn (V07)', async () => {
+    const buyer = person('buyer');
+    await mirror(consentOf(buyer, 'lifecycle', 1));
+    await mirror(consentOf(buyer, 'lifecycle', 2, true));
+    expect((await sayTo(buyer, 'sample.followup', plus(0))).notTold).toEqual(['no_consent']);
+    expect(await forPerson(buyer)).toEqual([]);
+  });
+
+  it('says why: no version for a real person, nor before the first was approved (V49, V50)', async () => {
+    const maker = person('artisan');
+    expect((await sayTo(maker, 'hub.qc_failed', plus(0), false)).notTold).toEqual([
+      'no_rule_version',
+    ]);
+    expect((await sayTo(maker, 'hub.qc_failed', at('2026-05-01T00:00:00.000Z'))).notTold).toEqual([
+      'no_rule_version',
+    ]);
+  });
+
+  it("writes the event's dedup row with the notification (V19)", async () => {
+    const maker = person('artisan');
+    const { event } = await sayTo(maker, 'hub.qc_failed', plus(0));
+    expect(
+      await db().collection('processed_event').find({ event_id: event.event_id }).toArray(),
+    ).toMatchObject([{ consumer_group: 'notification.hub', topic: QCFailed.topic }]);
+  });
+
+  it('holds a throttle that would end in quiet hours until they end (V13)', async () => {
+    const maker = person('artisan');
+    const evening = at('2026-12-19T16:15:00.000Z'); // 21:45 in India: the window ends at 22:45
+    await payoutEvents(deps(evening)).handle(scheduled(maker));
+    expect((await one(maker)).hold).toEqual({
+      reason: 'throttle',
+      release_at: at('2026-12-20T01:30:00.000Z'), // 07:00
+    });
+  });
+
+  it('sends the next channel of an email-led chain only once the one before has failed (V26)', async () => {
+    const buyer = person('buyer');
+    await mirror(consentOf(buyer, 'lifecycle', 1));
+    await sayTo(buyer, 'sample.followup', plus(0));
+    await dispatchAt(plus(1));
+    await dispatchAt(plus(20));
+    expect((await attemptsOf(await one(buyer))).map((a) => [a.channel, a.state])).toEqual([
+      ['email', 'accepted'],
+    ]);
+  });
+
+  it('goes straight to the next channel when there is no provider for one (V28)', async () => {
+    const buyer = person('buyer');
+    await mirror(consentOf(buyer, 'lifecycle', 1));
+    await sayTo(buyer, 'sample.followup', plus(0));
+    await dispatchAt(plus(1), { providers: { sms: providers.sms } });
+    expect((await attemptsOf(await one(buyer))).map((a) => a.channel)).toEqual(['sms']);
+  });
+
+  it("never sends a channel's words that belong to another category (V29)", async () => {
+    await approveTemplate('sample.mismatch', 'piece_news', 'in_app', 'hi_IN', 'Sample: {{piece}}', [
+      'piece',
+    ]);
+    await approveTemplate('sample.mismatch', 'payouts', 'whatsapp', 'hi_IN', 'Sample: {{piece}}', [
+      'piece',
+    ]);
+    await approveTemplate('sample.mismatch', 'piece_news', 'sms', 'hi_IN', 'Sample: {{piece}}', [
+      'piece',
+    ]);
+    const maker = person('artisan');
+    await sayTo(maker, 'sample.mismatch', plus(0));
+    const watched = alarmsOf();
+    await dispatchAt(plus(1), { alarm: watched.alarm });
+    expect(await attemptsOf(await one(maker))).toEqual([]);
+    expect(watched.raised).toContainEqual(['notification-no-words', { channel: 'whatsapp' }]);
+    await dispatchAt(plus(11));
+    expect((await attemptsOf(await one(maker))).map((a) => a.channel)).toEqual(['sms']);
+  });
+
+  it('raises nothing when two dispatchers meet on one send (V37)', async () => {
+    const maker = person('artisan');
+    await hubEvents(deps(plus(0))).handle(qcFailed(pieceOf(maker)));
+    const watched = alarmsOf();
+    await Promise.all([
+      dispatchAt(plus(1), { alarm: watched.alarm }),
+      dispatchAt(plus(1), { alarm: watched.alarm }),
+    ]);
+    // Earlier tests' chains reach their hour here; a refusal is what must not be raised.
+    expect(watched.raised.filter(([event]) => event === 'notification-dispatch-refused')).toEqual(
+      [],
+    );
+    expect(await attemptsOf(await one(maker))).toHaveLength(1);
+  });
+
+  it('finishes a delivery whose notification was left behind (V42)', async () => {
+    const maker = person('artisan');
+    await hubEvents(deps(plus(0))).handle(qcFailed(pieceOf(maker)));
+    await dispatchAt(plus(1));
+    const n = await one(maker);
+    const [attempt] = await attemptsOf(n);
+    if (attempt === undefined) throw new Error('Expected an attempt');
+    // The receipt was recorded on the attempt, and the process stopped before the notification moved.
+    await db()
+      .collection<AttemptDocument>('delivery_attempt')
+      .updateOne(
+        { _id: attempt._id },
+        {
+          $set: {
+            state: 'delivered',
+            delivered_at: plus(2),
+            version: attempt.version + 1,
+            updated_at: plus(2),
+          },
+        },
+      );
+    await dispatchAt(plus(3));
+    expect(await reload(n)).toMatchObject({
+      state: 'delivered',
+      delivered_channel: 'whatsapp',
+      delivered_at: plus(2),
+    });
+    expect((await outboxOf(n)).at(-1)?.type).toBe('NotificationSent');
+  });
+
+  it('keeps a receipt to its acceptance, and records it once (V43, V44, V48)', async () => {
+    const maker = person('artisan');
+    await hubEvents(deps(plus(0))).handle(qcFailed(pieceOf(maker)));
+    answers.set('whatsapp', [{ kind: 'accepted', providerMessageId: 'sample-wa-reference' }]);
+    await dispatchAt(plus(1));
+    const n = await one(maker);
+    expect((await attemptsOf(n))[0]?.provider_message_id).toBe('sample-wa-reference');
+    const told = (when: Date) =>
+      receipt(
+        { mongo: appMongo(), now: () => plus(4) },
+        {
+          channel: 'whatsapp',
+          providerMessageId: 'sample-wa-reference',
+          outcome: { kind: 'delivered', at: when },
+        },
+      );
+    await told(plus(0)); // a provider's clock behind ours
+    const [once] = await attemptsOf(n);
+    expect(once).toMatchObject({ state: 'delivered', delivered_at: plus(1) });
+    await told(plus(5));
+    expect((await attemptsOf(n))[0]).toEqual(once);
+    expect(await reload(n)).toMatchObject({ state: 'delivered', delivered_at: plus(1) });
+  });
+
+  it('leaves a message alone while the clock is behind its last change (V45, V46)', async () => {
+    const early = person('artisan');
+    await hubEvents(deps(plus(1))).handle(qcFailed(pieceOf(early)));
+    const watched = alarmsOf();
+    await dispatchAt(plus(0), { alarm: watched.alarm });
+    expect((await one(early)).state).toBe('queued');
+    expect(watched.raised).toEqual([]);
+
+    const ahead = person('artisan');
+    await hubEvents(deps(plus(0))).handle(qcFailed(pieceOf(ahead)));
+    await dispatchAt(plus(10), { providers: {} });
+    expect((await one(ahead)).state).toBe('dispatching');
+    await dispatchAt(plus(5));
+    expect(await attemptsOf(await one(ahead))).toEqual([]);
+  });
+
+  it('uses the newest words approved by then, and not words still to come (V51, V52)', async () => {
+    const words = (version: number, when: Date) =>
+      approveTemplate(
+        'sample.versions',
+        'piece_news',
+        'in_app',
+        'hi_IN',
+        `Sample ${version.toString()}: {{piece}}`,
+        ['piece'],
+        { version, at: when },
+      );
+    await words(1, at('2026-06-02T00:00:00.000Z'));
+    await words(2, at('2026-12-01T00:00:00.000Z'));
+    await words(3, at('2027-06-01T00:00:00.000Z'));
+    const maker = person('artisan');
+    await sayTo(maker, 'sample.versions', plus(0));
+    expect((await one(maker)).in_app.template_version).toBe(2);
+  });
+
+  it('tells a payout by its own figures and dates (V74, V75)', async () => {
+    await approveTemplate(
+      'payout.released',
+      'payouts',
+      'in_app',
+      'hi_IN',
+      'Sample: {{amount_minor}} paise for {{payout}} on {{released_date}}',
+      ['payout', 'amount_minor', 'released_date'],
+    );
+    const due = person('artisan');
+    await payoutEvents(deps(plus(0))).handle(scheduled(due, '250000'));
+    expect((await one(due)).params.slice(1)).toEqual([
+      { name: 'amount_minor', value: '250000' },
+      { name: 'due_date', value: '2026-12-22' },
+    ]);
+    const paid = person('artisan');
+    const payout = toDisplayId('po', newId('po'));
+    await payoutEvents(deps(plus(1))).handle(
+      delivered(
+        PayoutReleased.create({
+          aggregateId: payout,
+          payload: {
+            artisan_ref: artisanRef(paid),
+            piece_ref: pieceOf(paid),
+            order_ref: toDisplayId('order', newId('order')),
+            currency_code: 'INR',
+            gross_minor: '260000',
+            advance_netted_minor: '10000',
+            net_minor: '250000',
+            released_at: '2026-12-19T19:00:00.000Z', // the 20th in India
+          },
+          context: context(),
+        }),
+      ),
+    );
+    expect((await one(paid)).params).toEqual([
+      { name: 'payout', value: payout },
+      { name: 'amount_minor', value: '250000' },
+      { name: 'released_date', value: '2026-12-20' },
+    ]);
+  });
+
+  it('gives no account of the system choices, and raises nothing for one (V78)', async () => {
+    const watched = alarmsOf();
+    const system = newUuidV7();
+    const event = delivered(
+      UserRegistered.create({
+        aggregateId: toDisplayId('user', system as never),
+        payload: {
+          user_id: system,
+          user_kind: 'system',
+          email_token: null,
+          phone_token: null,
+          full_name_token: null,
+        },
+        context: context(),
+      }),
+    );
+    expect(await userEvents({ ...deps(plus(0)), alarm: watched.alarm }).handle(event)).toBe(
+      'handled',
+    );
+    expect(watched.raised).toEqual([]);
+    expect(
+      await db().collection('processed_event').countDocuments({ event_id: event.event_id }),
+    ).toBe(0);
+  });
+
+  it("offers a status change's reason to a template that shows it (V76)", async () => {
+    await approveTemplate(
+      'artisan.status_changed',
+      'account',
+      'in_app',
+      'hi_IN',
+      'Sample: {{artisan}} {{reason}}',
+      ['artisan', 'reason'],
+      { version: 2, at: at('2027-01-01T00:00:00.000Z') },
+    );
+    const later = at('2027-01-02T04:30:00.000Z');
+    const changed = (who: Person, reason: string | null) =>
+      artisanEvents(deps(later)).handle(
+        delivered(
+          ArtisanStatusChanged.create({
+            aggregateId: artisanRef(who),
+            payload: { status: 'paused', reason_code: reason },
+            context: context(),
+          }),
+        ),
+      );
+    const told = person('artisan');
+    await changed(told, 'ARTISAN.SAMPLE_REASON');
+    expect((await one(told)).params).toEqual([
+      { name: 'artisan', value: artisanRef(told) },
+      { name: 'reason', value: 'ARTISAN.SAMPLE_REASON' },
+    ]);
+    const untold = person('artisan');
+    await changed(untold, null);
+    expect(await forPerson(untold)).toEqual([]);
+  });
+});
+
 async function startedModule(): Promise<{
   inbox: NotificationInboxContract;
   suppression: SuppressionContract;
@@ -1261,6 +1585,8 @@ describe('the in-app centre (2.39; DM-16 §07)', () => {
       `Sample: ${batches[0] ?? ''} has a discrepancy, DISC.SAMPLE`,
     ]);
     expect(rest.next).toBeNull();
+    // A page that ends exactly at the last message offers nothing more.
+    expect((await centre.inbox(me, { limit: 3 })).next).toBeNull();
 
     const newest = first.items[0]?.notification ?? '';
     await centre.markRead(me, newest);
