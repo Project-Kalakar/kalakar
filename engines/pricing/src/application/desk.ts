@@ -182,6 +182,13 @@ export function pricingDesk(deps: PricingDeps): PricingContract {
         await tx.query(`SET LOCAL ROLE ${OWNER}`);
         await tx.query('SELECT pg_advisory_xact_lock(hashtextextended($1, 1))', [RULE_SET]);
         const at = now();
+        // The one before must have begun before this one does (DM-18's rule_version_window).
+        const { rowCount: later } = await tx.query(
+          `SELECT 1 FROM app.rule_version
+            WHERE rule_set = $1 AND status = 'active' AND effective_from >= $2`,
+          [RULE_SET, at],
+        );
+        if (later !== 0) throw new PricingError('PRICING.WRITTEN_MEANWHILE');
         await tx.query(
           `UPDATE app.rule_version SET status = 'superseded', effective_to = $2
             WHERE rule_set = $1 AND status = 'active' AND effective_to IS NULL`,

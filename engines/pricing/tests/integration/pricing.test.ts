@@ -34,6 +34,8 @@ const craft = () => toDisplayId('craft', newId('craft'));
 const approvals = new Map<string, { by: string; subjectRef: string; approvedBy: string | null }>();
 const asked: AccessRequest[] = [];
 let denied: string | undefined;
+/** Identity as if it let anyone spend an approval, to test the engine's own check behind it. */
+let anyoneSpends = false;
 
 const access: AccessContract = {
   evaluate: (request) => {
@@ -54,7 +56,8 @@ const access: AccessContract = {
         typeof dualControl === 'object' ? approvals.get(dualControl.requestId) : undefined;
       if (
         typeof dualControl !== 'object' ||
-        given?.by !== caller.actor ||
+        given === undefined ||
+        (given.by !== caller.actor && !anyoneSpends) ||
         given.subjectRef !== dualControl.subjectRef ||
         given.approvedBy === null
       ) {
@@ -129,6 +132,7 @@ beforeAll(async () => {
 
 afterEach(() => {
   denied = undefined;
+  anyoneSpends = false;
 });
 
 afterAll(async () => {
@@ -314,6 +318,51 @@ describe("the crafts' classes, by two founders", () => {
     expect(await codeOf(desk().activateBands(founder, { draft: 'x', approvalId: requestId }))).toBe(
       'PRICING.APPROVAL_REQUIRED',
     );
+  });
+
+  it('refuses the other founder putting it in force, even if Identity let them (fault batch X)', async () => {
+    const draft = newUuidV7();
+    const { requestId } = await desk().writeBands(founder, {
+      draft,
+      craftBand: {},
+      justification: 'Synthetic map for a test',
+    });
+    approve(requestId, other);
+    anyoneSpends = true;
+    expect(await codeOf(desk().activateBands(other, { draft, approvalId: requestId }))).toBe(
+      'PRICING.APPROVAL_REQUIRED',
+    );
+  });
+
+  it('refuses to put a version in force at the instant the one before began', async () => {
+    clock = new Date('2026-12-16T09:00:00.000Z');
+    await inForce({});
+    const draft = newUuidV7();
+    const { requestId } = await desk().writeBands(founder, {
+      draft,
+      craftBand: {},
+      justification: 'Synthetic map for a test',
+    });
+    approve(requestId, other);
+    expect(await codeOf(desk().activateBands(founder, { draft, approvalId: requestId }))).toBe(
+      'PRICING.WRITTEN_MEANWHILE',
+    );
+    clock = new Date('2026-12-16T09:01:00.000Z');
+  });
+
+  it('refuses a version already in force before an approval is spent on it (fault batch X)', async () => {
+    clock = new Date('2026-12-16T09:02:00.000Z');
+    const draft = await inForce({});
+    const { requestId } = await desk().writeBands(founder, {
+      draft: newUuidV7(),
+      craftBand: {},
+      justification: 'Synthetic map for a test',
+    });
+    approve(requestId, other);
+    expect(await codeOf(desk().activateBands(founder, { draft, approvalId: requestId }))).toBe(
+      'PRICING.UNKNOWN_DRAFT',
+    );
+    expect(approvals.has(requestId)).toBe(true);
   });
 
   it('refuses a second writer of the same version number', async () => {
