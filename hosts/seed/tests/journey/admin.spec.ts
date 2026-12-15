@@ -1037,6 +1037,41 @@ test('synthetic staff enrol, step up, invite and approve a privileged staff role
       ).toBeVisible();
       await expect(page.getByText(/^Version 1 in force since /)).toBeVisible();
 
+      // The pricing engine (2.42, decision 0087): DM-18's version 1 classes no craft; the admin gives
+      // the maker's craft a class (a test account's choice, nothing real), the other founder approves
+      // exactly that, and the admin puts it in force and reads a price's range.
+      await page.getByRole('button', { name: 'Pricing', exact: true }).click();
+      await expect(page.getByText(/^Version 1 in force since /)).toBeVisible();
+      await expect(
+        page.getByText('No craft has a class yet, so the engine gives no range.'),
+      ).toBeVisible();
+      const classes = page.getByRole('form', { name: "Write the crafts' classes" });
+      await classes.locator(`select[name="${makerCraft}"]`).selectOption('embroidery_painting');
+      await classes.getByLabel('Why').fill('Synthetic classes for the journey');
+      await classes.getByRole('button', { name: 'Ask the other founder to approve' }).click();
+      if (await verifyIfAsked(page, code)) {
+        await classes.getByRole('button', { name: 'Ask the other founder to approve' }).click();
+      }
+      await expect(page.getByText(/^Sent for approval/)).toBeVisible();
+      await invited.getByRole('button', { name: 'Overview' }).click();
+      await invited.getByRole('button', { name: 'Approvals', exact: true }).click();
+      await invited.getByRole('button', { name: 'Approve', exact: true }).first().click();
+      if (await verifyIfAsked(invited, invitedCode)) {
+        await invited.getByRole('button', { name: 'Approve', exact: true }).first().click();
+      }
+      await expect(invited.getByText('No requests awaiting your decision.')).toBeVisible();
+      await page.getByRole('button', { name: 'Overview' }).click();
+      await page.getByRole('button', { name: 'Pricing', exact: true }).click();
+      await page.getByRole('button', { name: 'Put it in force' }).click();
+      if (await verifyIfAsked(page, code)) {
+        await page.getByRole('button', { name: 'Put it in force' }).click();
+      }
+      await expect(page.getByText(/^Version 2 in force since /)).toBeVisible();
+      const range = page.getByRole('form', { name: "A price's range" });
+      await range.getByLabel('The maker’s payout (₹)').fill('400');
+      await range.getByRole('button', { name: 'Show the range' }).click();
+      await expect(range.getByText(/embroidery painting: from ₹800 to ₹1,000/)).toBeVisible();
+
       // The hub console (2.17 to 2.21, decision 0078): the same staff account signs in to it on its
       // own, and the piece is booked in, refused inspection while its craft has no checklist, and
       // found again by scanning.

@@ -21,6 +21,7 @@ import { InvoicesScreen } from './invoices.js';
 import { MediaScreen } from './media.js';
 import { PiecesScreen } from './pieces.js';
 import { PayoutsScreen } from './payouts.js';
+import { PricingScreen } from './pricing.js';
 import { StandardsScreen } from './standards.js';
 import { ProvenanceScreen } from './provenance.js';
 import { CatalogueScreen } from './catalogue.js';
@@ -230,6 +231,12 @@ function Console({
       label: 'Hub standards',
       allowed: session.permissions.includes('hub.view'),
       content: <StandardsScreen session={session} stepUp={stepUp} />,
+    },
+    {
+      key: 'pricing',
+      label: 'Pricing',
+      allowed: session.permissions.includes('piece.view'),
+      content: <PricingScreen session={session} stepUp={stepUp} />,
     },
     {
       key: 'payouts',

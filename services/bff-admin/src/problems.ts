@@ -414,6 +414,36 @@ export function domainProblem(error: unknown): BffResponse | undefined {
       return problem(403, 'A test account changes nothing where real money is', {
         code: error.code,
       });
+    // The pricing engine (decision 0087).
+    case 'PRICING.NO_RULE':
+      return problem(503, 'No pricing rule is in force: the engine is not set up', {
+        code: error.code,
+      });
+    case 'PRICING.NO_BAND':
+      return problem(409, 'This craft has no class yet: the founders give it one under Pricing', {
+        code: error.code,
+      });
+    case 'PRICING.OTHER_BASIS':
+      return problem(409, "This craft's class is priced on its cost, not on a maker's payout", {
+        code: error.code,
+      });
+    case 'PRICING.BAD_ENTRY':
+    case 'PRICING.BAD_MAP':
+      return problem(422, 'Check the crafts, their classes and the amount', { code: error.code });
+    case 'PRICING.WRITTEN_MEANWHILE':
+      return problem(409, 'Someone wrote another version meanwhile: look, then write again', {
+        code: error.code,
+      });
+    case 'PRICING.UNKNOWN_DRAFT':
+      return problem(404, 'That draft is not waiting to be put in force', { code: error.code });
+    case 'PRICING.APPROVAL_REQUIRED':
+      return problem(403, 'The other founder approves it first, and its writer puts it in force', {
+        code: error.code,
+      });
+    case 'PRICING.TEST_ACCOUNT':
+      return problem(403, 'A test account changes no rule where real prices are', {
+        code: error.code,
+      });
     case 'PIECE.PRICE_BELOW_PAYOUT':
       return problem(409, 'A price is never below what the maker is paid for the piece', {
         code: error.code,

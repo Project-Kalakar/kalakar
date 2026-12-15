@@ -140,6 +140,14 @@ export {
   type TagEnding,
 } from './piece.js';
 export {
+  PRICING_DESK,
+  type PriceBand,
+  type PriceQuote,
+  type PricingBandsDraft,
+  type PricingBandsView,
+  type PricingContract,
+} from './pricing.js';
+export {
   GI_CLAIM_BASES,
   GI_REFUSAL_REASONS,
   GI_WITHDRAWAL_REASONS,

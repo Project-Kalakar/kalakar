@@ -357,6 +357,47 @@ const payoutWire = z.object({
   bankReference: z.string().nullable(),
   attempts: z.int(),
 });
+/** ENG-03, the pricing engine (decision 0087). */
+const craftRef = z.string().regex(/^craft_[0-7][0-9A-HJKMNP-TV-Z]{25}$/);
+const bandClass = z.string().regex(/^[a-z][a-z_]*$/);
+const pricingBandsWire = z.object({
+  inForce: z
+    .object({
+      ruleVersionId: uuid,
+      versionNo: z.int(),
+      since: instant,
+      bands: z.array(
+        z.object({
+          class: bandClass,
+          basis: z.enum(['artisan_payout', 'unit_cost', 'blended_component_cost']),
+          minBp: z.int(),
+          maxBp: z.int(),
+        }),
+      ),
+      floorMinor: paiseText,
+      craftBand: z.record(craftRef, bandClass),
+    })
+    .nullable(),
+  drafts: z.array(
+    z.object({
+      draft: uuid,
+      versionNo: z.int(),
+      craftBand: z.record(craftRef, bandClass),
+      writtenBy: z.string(),
+      writtenAt: instant,
+    }),
+  ),
+});
+const priceQuoteWire = z.object({
+  ruleVersionId: uuid,
+  versionNo: z.int(),
+  class: bandClass,
+  minMinor: paiseText,
+  maxMinor: paiseText,
+  floorMinor: paiseText,
+  belowFloor: z.boolean(),
+});
+
 /** ENG-05's view of one payout (task 2.44). */
 const payoutSagaWire = z.object({
   saga: z.string(),
@@ -659,6 +700,29 @@ export const adminOperations = {
   agreePayout: operation('POST', '/pieces/agree-payout', pieceLookup, pieceWire),
   openPayouts: operation('POST', '/payouts/open', empty, z.array(payoutWire)),
   payoutsDueSoon: operation('POST', '/payouts/due-soon', empty, z.array(payoutSagaWire)),
+  pricingBands: operation('POST', '/pricing/bands', empty, pricingBandsWire),
+  pricingQuote: operation(
+    'POST',
+    '/pricing/quote',
+    z.strictObject({ craft: craftRef, payoutMinor: z.string().regex(/^[1-9][0-9]{0,14}$/) }),
+    priceQuoteWire,
+  ),
+  writePricingBands: operation(
+    'POST',
+    '/pricing/bands/write',
+    z.strictObject({
+      draft: uuid,
+      craftBand: z.record(craftRef, bandClass),
+      justification: z.string().trim().min(1).max(500),
+    }),
+    approvalTicket,
+  ),
+  activatePricingBands: operation(
+    'POST',
+    '/pricing/bands/activate',
+    z.strictObject({ draft: uuid, approvalId: uuid }),
+    empty,
+  ),
   approvePayout: operation('POST', '/payouts/approve', onePayout, payoutWire),
   startPayout: operation(
     'POST',

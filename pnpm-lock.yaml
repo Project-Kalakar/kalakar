@@ -349,6 +349,34 @@ importers:
         specifier: workspace:*
         version: link:../../packages/testing
 
+  engines/pricing:
+    dependencies:
+      '@kalakar/audit':
+        specifier: workspace:*
+        version: link:../../packages/audit
+      '@kalakar/contracts':
+        specifier: workspace:*
+        version: link:../../packages/contracts
+      '@kalakar/db':
+        specifier: workspace:*
+        version: link:../../packages/db
+      '@kalakar/ids':
+        specifier: workspace:*
+        version: link:../../packages/ids
+      '@kalakar/outbox':
+        specifier: workspace:*
+        version: link:../../packages/outbox
+      '@kalakar/permissions':
+        specifier: workspace:*
+        version: link:../../packages/permissions
+      '@kalakar/rules':
+        specifier: workspace:*
+        version: link:../../packages/rules
+    devDependencies:
+      '@kalakar/testing':
+        specifier: workspace:*
+        version: link:../../packages/testing
+
   hosts/seed:
     dependencies:
       '@kalakar/contracts':
@@ -360,6 +388,9 @@ importers:
       '@kalakar/eng-payout':
         specifier: workspace:*
         version: link:../../engines/payout
+      '@kalakar/eng-pricing':
+        specifier: workspace:*
+        version: link:../../engines/pricing
       '@kalakar/events':
         specifier: workspace:*
         version: link:../../packages/events

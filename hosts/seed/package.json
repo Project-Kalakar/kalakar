@@ -21,6 +21,7 @@
     "@kalakar/contracts": "workspace:*",
     "@kalakar/db": "workspace:*",
     "@kalakar/eng-payout": "workspace:*",
+    "@kalakar/eng-pricing": "workspace:*",
     "@kalakar/events": "workspace:*",
     "@kalakar/ids": "workspace:*",
     "@kalakar/outbox": "workspace:*",

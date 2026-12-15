@@ -15,6 +15,7 @@ import { hubRoutes } from './hub.js';
 import { inboxRoutes } from './inbox.js';
 import { invoiceRoutes } from './invoices.js';
 import { ledgerRoutes } from './ledger.js';
+import { pricingRoutes } from './pricing.js';
 import { pieceRoutes } from './piece.js';
 import { provenanceRoutes } from './provenance.js';
 import { catalogueRoutes } from './catalogue.js';
@@ -32,6 +33,7 @@ export function adminBff(contracts: ContractResolver): Bff {
     ...pieceRoutes(contracts),
     ...hubRoutes(contracts),
     ...ledgerRoutes(contracts),
+    ...pricingRoutes(contracts),
     ...inboxRoutes(contracts),
     ...invoiceRoutes(contracts),
     ...provenanceRoutes(contracts),
