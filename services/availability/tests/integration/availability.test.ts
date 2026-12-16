@@ -484,3 +484,68 @@ describe('the sixty days (3.04)', () => {
     expect(await candidate(piece)).toMatchObject({ is_at_hub: true, is_lapsed: false });
   });
 });
+
+describe('what fault batch Z found', () => {
+  it('never offers a lapsed piece as free', async () => {
+    const piece = await listed({}, new Date(clock.getTime() - 61 * DAY));
+    expect(await desk().available([piece], { synthetic: true })).toEqual([piece]);
+    await stalenessSweep(deps());
+    expect(await desk().available([piece], { synthetic: true })).toEqual([]);
+  });
+
+  it('numbers a second hold on a piece after the first one ended', async () => {
+    const piece = await listed();
+    await reserve(piece);
+    clock = new Date(clock.getTime() + 15 * MINUTE);
+    await holdSweep(deps());
+    const again = await reserve(piece);
+    expect((await outboxOf(again.reservation))[0]).toEqual([
+      'PiecesReserved',
+      expect.objectContaining({ pieces: [{ piece_ref: piece, seq: 3 }] }),
+    ]);
+  });
+
+  it('refuses a cart that is not a UUID', async () => {
+    expect(await codeOf(reserve(await listed(), 'cart-1'))).toBe('AVAIL.BAD_ENTRY');
+  });
+
+  it('never lapses hub stock, even away from the hub, and raises nothing trying', async () => {
+    const piece = await listed(
+      { stockPosture: 'hub_held', location: 'with_courier' },
+      new Date(clock.getTime() - 90 * DAY),
+    );
+    alarms.length = 0;
+    await stalenessSweep(deps());
+    expect((await candidate(piece))?.['is_lapsed']).toBe(false);
+    expect(alarms).toEqual([]);
+  });
+
+  it('counts a "not ready" report as no confirmation', async () => {
+    const artisan = ref('artisan');
+    const piece = await listed({ artisan }, new Date(clock.getTime() - 61 * DAY));
+    await stalenessSweep(deps());
+    const report = envelope(
+      PieceReadyReported.create({
+        aggregateId: piece,
+        context: context(),
+        occurredAt: clock,
+        payload: {
+          piece_ref: piece,
+          artisan_ref: artisan,
+          cluster_ref: newUuidV7(),
+          report_seq: 1,
+          ready: false,
+          reason_code: 'PIECE.SAMPLE_REASON',
+          clock_offset_ms: null,
+        },
+      }),
+    );
+    await pieceMirror(deps()).handle(report);
+    expect((await candidate(piece))?.['is_lapsed']).toBe(true);
+    expect(
+      await sql('SELECT 1 FROM app.availability_confirmation WHERE source_event_id = $1', [
+        report.event_id,
+      ]),
+    ).toEqual([]);
+  });
+});
