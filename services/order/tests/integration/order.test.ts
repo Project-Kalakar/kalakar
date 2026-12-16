@@ -52,7 +52,8 @@ const viewOf = (hold: Hold): ReservationView => ({
   closeReason: null,
   isSynthetic: true,
 });
-const live = (hold: Hold) => hold.state === 'held' && hold.expires > clock;
+const live = (hold: Hold) =>
+  (hold.state === 'held' && hold.expires > clock) || hold.state === 'payment_pending';
 const coded = (code: string) => Object.assign(new Error(code), { code });
 const availability: AvailabilityContract = {
   available: () => Promise.resolve([]),
@@ -729,5 +730,123 @@ describe('a hold that ends before payment (DM-11 §09; decision 0093)', () => {
     const before = await count('timeline_entry');
     await reservationEnds(pool).handle(ended(toDisplayId('resv', newId('resv')), 'expired'));
     expect(await count('timeline_entry')).toBe(before);
+  });
+});
+
+describe('what fault batch AE found', () => {
+  it('shows a piece whose payment is in flight as no longer held for browsing (AE09)', async () => {
+    const me = buyer();
+    const one = listed();
+    const view = await order().addToCart(me, one.listing);
+    const hold = holds.get(view.lines[0]?.reservation ?? '');
+    if (hold === undefined) throw new Error('held above');
+    hold.state = 'payment_pending';
+    expect((await order().cart(me)).lines).toEqual([
+      { piece: one.piece, listing: one.listing, reservation: null, heldUntil: null },
+    ]);
+  });
+
+  it('asks again only for the piece whose hold ran out, beside one still held (AE16)', async () => {
+    const me = buyer();
+    const where = await order().saveAddress(me, address());
+    const [first, second] = [listed(800), listed(900)];
+    await order().addToCart(me, first.listing);
+    clock = new Date(clock.getTime() + 10 * MINUTE);
+    await order().addToCart(me, second.listing);
+    clock = new Date(clock.getTime() + 6 * MINUTE);
+    const placed = await order().placeOrder(me, { address: where.address });
+    const bound = await sql(`SELECT reservation_id FROM app.allocation WHERE order_id = $1`, [
+      fromDisplayId('order', placed.order),
+    ]);
+    const liveNow = [...holds.values()].filter(
+      (h) => live(h) && (h.piece === first.piece || h.piece === second.piece),
+    );
+    expect(liveNow).toHaveLength(2);
+    expect(bound.map((row) => row['reservation_id']).sort()).toEqual(
+      liveNow.map((h) => fromDisplayId('resv', h.reservation)).sort(),
+    );
+  });
+
+  it('refuses a second checkout of one cart by name, never with a database error (AE18)', async () => {
+    const me = buyer();
+    const where = await order().saveAddress(me, address());
+    await order().addToCart(me, listed(600).listing);
+    const results = await Promise.allSettled([
+      order().placeOrder(me, { address: where.address }),
+      order().placeOrder(me, { address: where.address }),
+      order().placeOrder(me, { address: where.address }),
+    ]);
+    const codes = results.flatMap((r) =>
+      r.status === 'rejected' ? [(r.reason as { code?: string }).code] : [],
+    );
+    expect(codes).toHaveLength(2);
+    for (const code of codes) expect(['ORDER.CART_CHANGED', 'ORDER.EMPTY_CART']).toContain(code);
+  });
+
+  it('keys the expected delivery by the promise it came from (AE21)', async () => {
+    const me = buyer();
+    const where = await order().saveAddress(me, address());
+    await order().addToCart(me, listed(700).listing);
+    const placed = await order().placeOrder(me, { address: where.address });
+    const orderId = fromDisplayId('order', placed.order);
+    expect(
+      await sql(
+        `SELECT t.entry_kind, t.source_event_id = o.order_id AS by_order,
+                t.source_event_id = p.order_promise_id AS by_promise
+           FROM app.timeline_entry t JOIN app.customer_order o USING (order_id)
+           JOIN app.order_promise p ON p.order_id = o.order_id AND p.revision_no = 1
+          WHERE t.order_id = $1 ORDER BY t.entry_kind`,
+        [orderId],
+      ),
+    ).toEqual([
+      { entry_kind: 'expected_delivery', by_order: false, by_promise: true },
+      { entry_kind: 'order_placed', by_order: true, by_promise: false },
+    ]);
+  });
+
+  it("cancels nothing when a substitute's hold ends on an order already paid (AE23)", async () => {
+    const me = buyer();
+    const where = await order().saveAddress(me, address());
+    await order().addToCart(me, listed(1_000).listing);
+    const placed = await order().placeOrder(me, { address: where.address });
+    const orderId = fromDisplayId('order', placed.order);
+    const substitute = toDisplayId('resv', newId('resv'));
+    // Paid and being fulfilled, and a sibling substituted after a failed inspection (F-03): its
+    // allocation awaits its own reservation's confirmation. Written as SVC-10 and ENG-01 would.
+    await sql(
+      `WITH a AS (
+         UPDATE app.allocation SET state = 'confirmed', confirmation_event_id = $2, confirmed_at = $3
+          WHERE order_id = $1 RETURNING allocation_id, order_line_id, piece_id)
+       SELECT 1 FROM a`,
+      [orderId, newUuidV7(), clock],
+    );
+    await sql(
+      `UPDATE app.customer_order SET state = 'paid', payment_intent_id = $2, capture_event_id = $3,
+              paid_at = $4 WHERE order_id = $1`,
+      [orderId, newUuidV7(), newUuidV7(), clock],
+    );
+    await sql(`UPDATE app.customer_order SET state = 'fulfilling' WHERE order_id = $1`, [orderId]);
+    await sql(
+      `WITH old AS (
+         UPDATE app.allocation SET state = 'superseded', closed_at = $3,
+                close_reason_code = 'ALLOC.SUBSTITUTED'
+          WHERE order_id = $1 RETURNING allocation_id, order_line_id, piece_id)
+       INSERT INTO app.allocation (allocation_id, order_line_id, order_id, piece_id, reservation_id,
+         state, replaces_allocation_id, replaced_piece_id, replacement_kind)
+       SELECT $4, old.order_line_id, $1, $5, $2, 'awaiting_confirmation', old.allocation_id,
+              old.piece_id, 'substitution' FROM old`,
+      [orderId, fromDisplayId('resv', substitute), clock, newUuidV7(), newUuidV7()],
+    );
+    const draft = ReservationExpired.create({
+      aggregateId: substitute,
+      context: { actor: 'system:availability.sweeper', correlationId: req(), isSynthetic: true },
+      occurredAt: clock,
+      payload: {
+        reason_code: 'RESV.HOLD_TTL',
+        pieces: [{ piece_ref: toDisplayId('piece', newId('piece')), seq: 2 }],
+      },
+    });
+    await reservationEnds(pool).handle({ ...draft, recorded_at: rfc3339(clock) });
+    expect((await order().order(me, placed.order)).state).toBe('fulfilling');
   });
 });

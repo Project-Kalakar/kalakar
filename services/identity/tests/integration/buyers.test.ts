@@ -1,4 +1,4 @@
-import { createHmac, generateKeyPairSync, randomBytes } from 'node:crypto';
+import { createHash, createHmac, generateKeyPairSync, randomBytes } from 'node:crypto';
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from '@jest/globals';
 import type { BuyerAuthContract, ClientInfo, TokenPair } from '@kalakar/contracts';
 import { createPool, type Pool } from '@kalakar/db';
@@ -52,9 +52,13 @@ const vault: VaultClient = {
 
 /** Google, played: it vouches for whatever the test says next. */
 let next: GoogleClaims | null = null;
+const challenges: string[] = [];
 const played: GoogleProvider = {
   kind: 'google',
-  authorizeUrl: ({ state }) => `https://accounts.google.com/o/oauth2/v2/auth?state=${state}`,
+  authorizeUrl: ({ state, challenge }) => {
+    challenges.push(challenge);
+    return `https://accounts.google.com/o/oauth2/v2/auth?state=${state}`;
+  },
   exchange: () => (next === null ? Promise.reject(new Error('no claims')) : Promise.resolve(next)),
 };
 
@@ -441,6 +445,75 @@ describe('staying signed in: 30 days away, 90 at most (decision 0050)', () => {
     await buyers.signOut(caller);
     expect(await codeOf(buyers.session(caller))).toBe('AUTH.SESSION_OVER');
     expect(await codeOf(buyers.refresh(pair.refreshToken, client()))).toBe('AUTH.SESSION_OVER');
+  });
+});
+
+describe('what fault batch AC found', () => {
+  const pendingOf = (cookie: string) =>
+    JSON.parse(Buffer.from(cookie, 'base64url').toString('utf8')) as Record<string, unknown>;
+
+  it('returns only to a page of the site, whatever the cookie says (AC04)', async () => {
+    const start = await buyers.googleStart('/');
+    const bent = Buffer.from(
+      JSON.stringify({ ...pendingOf(start.cookie), returnTo: '//evil.example.test/x' }),
+    ).toString('base64url');
+    next = claimsFor();
+    const { returnTo } = await buyers.googleFinish(
+      { code: 'code', state: new URL(start.url).searchParams.get('state') ?? '', cookie: bent },
+      client(),
+    );
+    expect(returnTo).toBe('/');
+  });
+
+  it("sends Google the S256 challenge of the browser's own verifier (AC07)", async () => {
+    const start = await buyers.googleStart('/');
+    const verifier = String(pendingOf(start.cookie)['verifier']);
+    expect(challenges.at(-1)).toBe(
+      createHash('sha256').update(verifier, 'ascii').digest('base64url'),
+    );
+  });
+
+  it('refuses a Google ID linked to an account that is not a buyer (AC09)', async () => {
+    const claims = claimsFor();
+    await signIn(claims);
+    await sql(`UPDATE app.user_account SET user_kind = 'corporate_contact' WHERE user_id = $1`, [
+      (await accountOf(claims.email.reveal()))?.['user_id'],
+    ]);
+    expect(await codeOf(signIn(claims))).toBe('AUTH.NOT_A_BUYER');
+  });
+
+  it("makes the stand-in's accounts test accounts even where others would be real (AC14)", async () => {
+    const real = buyerAuthContract({
+      ...deps,
+      isSynthetic: false,
+      google: standInProvider('http://localhost:3100'),
+    });
+    const start = await real.googleStart('/');
+    await real.googleFinish(
+      {
+        code: real.standInCode({ email: Personal.of('ac14@example.test'), state: '' }),
+        state: new URL(start.url).searchParams.get('state') ?? '',
+        cookie: start.cookie,
+      },
+      client(),
+    );
+    expect((await accountOf('ac14@example.test'))?.['is_synthetic']).toBe(true);
+  });
+
+  it("gives no buyer's session to a session of another kind of account (AC21)", async () => {
+    const claims = claimsFor();
+    const caller = await callerOf(await signIn(claims));
+    await sql(`UPDATE app.user_account SET user_kind = 'corporate_contact' WHERE user_id = $1`, [
+      (await accountOf(claims.email.reveal()))?.['user_id'],
+    ]);
+    expect(await codeOf(buyers.session(caller))).toBe('AUTH.SESSION_OVER');
+  });
+
+  it("tokenises a renewing buyer's browser as the buyer's (AC25)", async () => {
+    const pair = await signIn(claimsFor());
+    const before = tokenised.length;
+    await buyers.refresh(pair.refreshToken, client());
+    expect(tokenised.slice(before).map(({ subject }) => subject)).toEqual(['buyer']);
   });
 });
 

@@ -122,6 +122,21 @@ describe('Google, as an OpenID Connect client', () => {
     expect(codeOf(error)).toBe('AUTH.GOOGLE_REFUSED');
   });
 
+  it('takes an address with no verified flag as not verified (AC29)', async () => {
+    const token = await idToken({ email_verified: undefined });
+    const claims = await provider(endpoint(() => json({ id_token: token })).fetcher).exchange(
+      given,
+    );
+    expect(claims.emailVerified).toBe(false);
+  });
+
+  it('calls a 401 from the token endpoint a refusal, not an outage (AC30)', async () => {
+    const error = await provider(endpoint(() => json({ error: 'invalid_client' }, 401)).fetcher)
+      .exchange(given)
+      .catch((e: unknown) => e);
+    expect(codeOf(error)).toBe('AUTH.GOOGLE_REFUSED');
+  });
+
   it('refuses a code Google refused, and calls anything else unavailable', async () => {
     const refused = await provider(endpoint(() => json({ error: 'invalid_grant' }, 400)).fetcher)
       .exchange(given)
