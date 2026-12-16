@@ -157,8 +157,8 @@ describe('emailFrom (the settings)', () => {
       'NOTIFY.EMAIL_NOT_CONFIGURED',
     ],
     [
-      'a provider of another name',
-      { ...base, NOTIFICATION_EMAIL: 'smtp' },
+      'a provider of another name, every other setting given',
+      { ...local, NOTIFICATION_EMAIL: 'smtp' },
       'NOTIFY.EMAIL_NOT_CONFIGURED',
     ],
   ])('refuses %s', (_what, env, code) => {

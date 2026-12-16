@@ -338,11 +338,13 @@ describe("the crafts' classes, by two founders", () => {
       craftBand: {},
       justification: 'Synthetic map for a test',
     });
-    approve(requestId, other);
+    // A third person approved it, so only the engine's own check (its writer puts it in force) is left.
+    approve(requestId, person());
     anyoneSpends = true;
     expect(await codeOf(desk().activateBands(other, { draft, approvalId: requestId }))).toBe(
       'PRICING.APPROVAL_REQUIRED',
     );
+    expect((await desk().bands(founder)).drafts.map((one) => one.draft)).toContain(draft);
   });
 
   it('refuses to put a version in force at the instant the one before began', async () => {
