@@ -140,6 +140,12 @@ export {
   type TagEnding,
 } from './piece.js';
 export {
+  AVAILABILITY,
+  type AvailabilityContract,
+  type ReservationState,
+  type ReservationView,
+} from './availability.js';
+export {
   PRICING_DESK,
   type PriceBand,
   type PriceQuote,

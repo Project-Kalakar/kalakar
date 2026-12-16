@@ -1,5 +1,6 @@
 import type { KalakarModule } from '@kalakar/contracts';
 import { ARTISAN } from '@kalakar/svc-artisan';
+import { AVAILABILITY_MODULE } from '@kalakar/svc-availability';
 import { ENG_PAYOUT } from '@kalakar/eng-payout';
 import { ENG_PRICING } from '@kalakar/eng-pricing';
 import { BFF_ADMIN } from '@kalakar/svc-bff-admin';
@@ -35,6 +36,7 @@ export const MODULES: readonly KalakarModule[] = [
   SEARCH_MODULE,
   LOGISTICS,
   HUB_OPS,
+  AVAILABILITY_MODULE,
   PAYMENT,
   LEDGER,
   ENG_PAYOUT,

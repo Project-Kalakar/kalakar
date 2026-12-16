@@ -1,0 +1,60 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+    "reason_code": {
+      "type": "string",
+      "enum": [
+        "RESV.CART_REMOVED",
+        "RESV.PIECE_WITHDRAWN",
+        "RESV.PIECE_LAPSED",
+        "RESV.FORCE_RELEASED",
+        "RESV.PAYMENT_FAILED",
+        "RESV.PAYMENT_ABANDONED",
+        "RESV.ORDER_CANCELLED"
+      ]
+    },
+    "closed_from": {
+      "type": "string",
+      "enum": ["held", "payment_pending", "confirmed"]
+    },
+    "payment_failure_class": {
+      "anyOf": [
+        {
+          "type": "string",
+          "enum": [
+            "user_abandoned",
+            "user_declined",
+            "insufficient_funds",
+            "gateway_error",
+            "fraud_blocked"
+          ]
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "pieces": {
+      "minItems": 1,
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "piece_ref": {
+            "type": "string",
+            "pattern": "^piece_[0-7][0-9A-HJKMNP-TV-Z]{25}$"
+          },
+          "seq": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 9007199254740991
+          }
+        },
+        "required": ["piece_ref", "seq"],
+        "additionalProperties": false
+      }
+    }
+  },
+  "required": ["reason_code", "closed_from", "payment_failure_class", "pieces"]
+}

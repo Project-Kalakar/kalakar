@@ -23,6 +23,7 @@ export async function startAdminHost(port = 0, { media = false } = {}) {
       'DM-07',
       'DM-08',
       'DM-09',
+      'DM-11',
       'DM-17',
       'DM-18',
     ]),

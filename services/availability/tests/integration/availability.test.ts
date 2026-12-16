@@ -1,0 +1,486 @@
+import { afterAll, beforeAll, describe, expect, it } from '@jest/globals';
+import type { PieceTravelContract, TravelPiece } from '@kalakar/contracts';
+import { createPool, type Pool } from '@kalakar/db';
+import {
+  PieceListed,
+  PieceLocationChanged,
+  PieceReadyReported,
+  PieceStateChanged,
+  rfc3339,
+  type Envelope,
+  type EnvelopeDraft,
+} from '@kalakar/events';
+import { newId, newUuidV7, toDisplayId } from '@kalakar/ids';
+import { startPostgres, type TestPostgres } from '@kalakar/testing';
+import type { AvailabilityDeps } from '../../src/application/deps.js';
+import { availabilityDesk } from '../../src/application/desk.js';
+import { holdSweep, stalenessSweep } from '../../src/application/sweeps.js';
+import { pieceMirror } from '../../src/events/mirror.js';
+
+// SVC-08 (tasks 3.01 to 3.04, 3.06; DM-11). Every piece, maker, cart and order is invented (§B14);
+// every instant is set by the test, never read from a clock.
+const DATABASE = 'kalakar_availability';
+let server: TestPostgres;
+let pool: Pool;
+let clock = new Date('2026-12-16T06:00:00.000Z');
+const MINUTE = 60_000;
+const DAY = 86_400_000;
+const travel = new Map<string, TravelPiece>();
+const alarms: [string, Readonly<Record<string, string | number>>][] = [];
+
+const ref = <P extends 'user' | 'req' | 'piece' | 'artisan' | 'craft' | 'order' | 'pay'>(p: P) =>
+  toDisplayId(p, newId(p));
+const staff = ref('user');
+const pieces: PieceTravelContract = {
+  pieces: (refs) => Promise.resolve(refs.flatMap((one) => travel.get(one) ?? [])),
+  inVillage: () => Promise.resolve([]),
+};
+const deps = (over: Partial<AvailabilityDeps> = {}): AvailabilityDeps => ({
+  pool,
+  pieces: () => pieces,
+  production: false,
+  alarm: (event, fields) => {
+    alarms.push([event, fields]);
+  },
+  now: () => clock,
+  ...over,
+});
+const desk = (over: Partial<AvailabilityDeps> = {}) => availabilityDesk(deps(over));
+const envelope = (draft: EnvelopeDraft): Envelope => ({ ...draft, recorded_at: rfc3339(clock) });
+const context = (synthetic = true) => ({
+  actor: staff,
+  correlationId: ref('req'),
+  isSynthetic: synthetic,
+});
+const codeOf = async (work: Promise<unknown>): Promise<unknown> => {
+  try {
+    await work;
+  } catch (error) {
+    return error instanceof Error && 'code' in error ? error.code : error;
+  }
+  return 'no refusal';
+};
+const sql = async (text: string, params: readonly unknown[] = []) =>
+  server.asSuperuser(DATABASE, text, params);
+
+/** A piece SVC-03 has listed, as the mirror learns of it. */
+async function listed(over: Partial<TravelPiece> = {}, at = clock): Promise<string> {
+  const piece = ref('piece');
+  travel.set(piece, {
+    piece,
+    artisan: ref('artisan'),
+    craft: ref('craft'),
+    clusterId: newUuidV7(),
+    state: 'listed',
+    location: 'with_artisan',
+    stockPosture: 'village_held',
+    weightG: null,
+    verificationRef: null,
+    isSynthetic: true,
+    ...over,
+  });
+  const event = envelope(
+    PieceListed.create({
+      aggregateId: piece,
+      context: context(over.isSynthetic ?? true),
+      occurredAt: at,
+      payload: { piece_ref: piece, from_state: 'documented', craft_ref: ref('craft') },
+    }),
+  );
+  await pieceMirror(deps()).handle(event);
+  return piece;
+}
+const reserve = (piece: string, cart = newUuidV7(), isSynthetic = true) =>
+  desk().reserve({ cart, piece, actor: staff, correlationId: ref('req'), isSynthetic });
+const outboxOf = async (reservation: string) =>
+  (
+    await sql(
+      `SELECT event_type, envelope FROM app.outbox WHERE aggregate_id = $1 ORDER BY outbox_id`,
+      [reservation],
+    )
+  ).map((row) => [row['event_type'], (row['envelope'] as { payload: unknown }).payload]);
+const candidate = async (piece: string) =>
+  (await sql('SELECT * FROM app.reservation_candidate WHERE piece_ref = $1', [piece]))[0];
+
+beforeAll(async () => {
+  server = await startPostgres(['DM-11']);
+  pool = createPool({ ...server.connection(DATABASE, 'kalakar_availability_app'), max: 4 });
+}, 180_000);
+
+afterAll(async () => {
+  await pool.end();
+  await server.stop();
+});
+
+describe("the mirror of SVC-03's pieces (3.06)", () => {
+  it('learns a listed piece, its maker, posture and place, and offers it', async () => {
+    const piece = await listed({ stockPosture: 'hub_held', location: 'at_hub' });
+    expect(await candidate(piece)).toMatchObject({
+      piece_state: 'listed',
+      stock_posture: 'hub_held',
+      is_at_hub: true,
+      last_confirmed_at: clock,
+      is_synthetic: true,
+      bound_reservation_id: null,
+      availability_event_seq: '0',
+    });
+    expect(await desk().available([piece], { synthetic: true })).toEqual([piece]);
+    expect(await desk().available([piece], { synthetic: false })).toEqual([]);
+  });
+
+  it("never records its own decisions coming back: reserved and sold are SVC-03's echoes", async () => {
+    const piece = await listed();
+    for (const to of ['reserved', 'sold'] as const) {
+      await pieceMirror(deps()).handle(
+        envelope(
+          PieceStateChanged.create({
+            aggregateId: piece,
+            context: context(),
+            payload: { piece_ref: piece, from_state: 'listed', to_state: to, reason_code: null },
+          }),
+        ),
+      );
+    }
+    expect((await candidate(piece))?.['piece_state']).toBe('listed');
+  });
+
+  it('ignores a piece it never saw listed', async () => {
+    const piece = ref('piece');
+    await pieceMirror(deps()).handle(
+      envelope(
+        PieceLocationChanged.create({
+          aggregateId: piece,
+          context: context(),
+          payload: {
+            piece_ref: piece,
+            from_location: 'with_artisan',
+            to_location: 'in_transit_inbound',
+          },
+        }),
+      ),
+    );
+    expect(await candidate(piece)).toBeUndefined();
+  });
+});
+
+describe('a hold (3.01, 3.02)', () => {
+  it('binds one piece to one cart for fifteen minutes, and tells SVC-03 with its first number', async () => {
+    const piece = await listed();
+    const cart = newUuidV7();
+    const held = await reserve(piece, cart);
+    expect(held).toMatchObject({
+      state: 'held',
+      origin: 'cart_hold',
+      cart,
+      pieces: [piece],
+      holdExpiresAt: new Date(clock.getTime() + 15 * MINUTE),
+      closeReason: null,
+      isSynthetic: true,
+    });
+    expect(await candidate(piece)).toMatchObject({
+      bound_reservation_state: 'held',
+      availability_event_seq: '1',
+    });
+    expect(await outboxOf(held.reservation)).toEqual([
+      [
+        'PiecesReserved',
+        {
+          origin: 'cart_hold',
+          holder_cart_id: cart,
+          holder_corporate_order_ref: null,
+          sibling_set_ref: null,
+          hold_expires_at: rfc3339(new Date(clock.getTime() + 15 * MINUTE)),
+          pieces: [{ piece_ref: piece, seq: 1 }],
+        },
+      ],
+    ]);
+    expect(await desk().available([piece], { synthetic: true })).toEqual([]);
+    expect(await desk().reservation(held.reservation)).toEqual(held);
+  });
+
+  it('refuses a second cart a piece that is held', async () => {
+    const piece = await listed();
+    await reserve(piece);
+    expect(await codeOf(reserve(piece))).toBe('AVAIL.NOT_AVAILABLE');
+  });
+
+  it('gives a piece to one of two carts that ask at once, and the other the truth', async () => {
+    const piece = await listed();
+    const both = await Promise.allSettled([reserve(piece), reserve(piece)]);
+    expect(both.map((one) => one.status).toSorted()).toEqual(['fulfilled', 'rejected']);
+    const refused: unknown[] = both.flatMap((one) =>
+      one.status === 'rejected' ? [one.reason as unknown] : [],
+    );
+    expect(refused[0]).toMatchObject({
+      code: 'AVAIL.NOT_AVAILABLE',
+    });
+    expect((await candidate(piece))?.['availability_event_seq']).toBe('1');
+  });
+
+  it.each([
+    ['a piece it never saw', () => Promise.resolve(ref('piece')), 'AVAIL.UNKNOWN_PIECE'],
+    [
+      'a real piece for a test cart',
+      async () => listed({ isSynthetic: false }),
+      'AVAIL.UNKNOWN_PIECE',
+    ],
+  ])('refuses %s', async (_what, make, code) => {
+    expect(await codeOf(reserve(await make()))).toBe(code);
+  });
+
+  it('refuses a piece SVC-03 has taken off sale', async () => {
+    const piece = await listed();
+    await pieceMirror(deps()).handle(
+      envelope(
+        PieceStateChanged.create({
+          aggregateId: piece,
+          context: context(),
+          payload: {
+            piece_ref: piece,
+            from_state: 'listed',
+            to_state: 'rejected',
+            reason_code: 'PIECE.SAMPLE_REASON',
+          },
+        }),
+      ),
+    );
+    expect(await codeOf(reserve(piece))).toBe('AVAIL.NOT_AVAILABLE');
+  });
+});
+
+describe('paying: no timer (3.02)', () => {
+  const paying = (reservation: string, cart: string) =>
+    desk().beginPayment({
+      reservation,
+      cart,
+      order: ref('order'),
+      paymentIntent: ref('pay'),
+      actor: staff,
+      correlationId: ref('req'),
+    });
+
+  it('moves a hold to payment, before its time runs out, and the sweep never finds it', async () => {
+    const piece = await listed();
+    const cart = newUuidV7();
+    const held = await reserve(piece, cart);
+    clock = new Date(clock.getTime() + 14 * MINUTE);
+    expect(await paying(held.reservation, cart)).toMatchObject({ state: 'payment_pending' });
+    expect((await candidate(piece))?.['bound_reservation_state']).toBe('payment_pending');
+    clock = new Date(clock.getTime() + 3 * 60 * MINUTE);
+    await holdSweep(deps());
+    expect((await desk().reservation(held.reservation))?.state).toBe('payment_pending');
+  });
+
+  it('refuses payment once the hold has run out, for another cart, or twice', async () => {
+    const piece = await listed();
+    const cart = newUuidV7();
+    const held = await reserve(piece, cart);
+    expect(await codeOf(paying(held.reservation, newUuidV7()))).toBe('AVAIL.NOT_THE_HOLDER');
+    const other = await reserve(await listed(), cart);
+    await paying(other.reservation, cart);
+    expect(await codeOf(paying(other.reservation, cart))).toBe('AVAIL.NOT_HELD');
+    clock = new Date(clock.getTime() + 15 * MINUTE);
+    expect(await codeOf(paying(held.reservation, cart))).toBe('AVAIL.HOLD_EXPIRED');
+    expect(await codeOf(paying(toDisplayId('resv', newId('resv')), cart))).toBe(
+      'AVAIL.UNKNOWN_RESERVATION',
+    );
+  });
+});
+
+describe('ending a hold (3.02)', () => {
+  it('expires a hold at its fifteenth minute and frees the piece, with its next number', async () => {
+    const piece = await listed();
+    const held = await reserve(piece);
+    clock = new Date(clock.getTime() + 15 * MINUTE - 1);
+    await holdSweep(deps());
+    expect((await desk().reservation(held.reservation))?.state).toBe('held');
+    clock = new Date(clock.getTime() + 1);
+    await holdSweep(deps());
+    expect(await desk().reservation(held.reservation)).toMatchObject({
+      state: 'expired',
+      closeReason: 'RESV.HOLD_TTL',
+    });
+    expect(await candidate(piece)).toMatchObject({
+      bound_reservation_id: null,
+      availability_event_seq: '2',
+    });
+    expect((await outboxOf(held.reservation)).at(-1)).toEqual([
+      'ReservationExpired',
+      { reason_code: 'RESV.HOLD_TTL', pieces: [{ piece_ref: piece, seq: 2 }] },
+    ]);
+    expect(await desk().available([piece], { synthetic: true })).toEqual([piece]);
+  });
+
+  it('releases a hold the buyer took out of the cart, and only for that cart', async () => {
+    const piece = await listed();
+    const cart = newUuidV7();
+    const held = await reserve(piece, cart);
+    const release = (from: string) =>
+      desk().releaseFromCart({
+        reservation: held.reservation,
+        cart: from,
+        actor: staff,
+        correlationId: ref('req'),
+      });
+    expect(await codeOf(release(newUuidV7()))).toBe('AVAIL.NOT_THE_HOLDER');
+    expect(await release(cart)).toMatchObject({
+      state: 'released',
+      closeReason: 'RESV.CART_REMOVED',
+    });
+    expect((await outboxOf(held.reservation)).at(-1)).toEqual([
+      'ReservationReleased',
+      {
+        reason_code: 'RESV.CART_REMOVED',
+        closed_from: 'held',
+        payment_failure_class: null,
+        pieces: [{ piece_ref: piece, seq: 2 }],
+      },
+    ]);
+    expect(await codeOf(release(cart))).toBe('AVAIL.NOT_HELD');
+  });
+
+  it('releases a hold when SVC-03 takes its piece off sale', async () => {
+    const piece = await listed();
+    const held = await reserve(piece);
+    await pieceMirror(deps()).handle(
+      envelope(
+        PieceStateChanged.create({
+          aggregateId: piece,
+          context: context(),
+          payload: {
+            piece_ref: piece,
+            from_state: 'listed',
+            to_state: 'rejected',
+            reason_code: 'PIECE.SAMPLE_REASON',
+          },
+        }),
+      ),
+    );
+    expect(await desk().reservation(held.reservation)).toMatchObject({
+      state: 'released',
+      closeReason: 'RESV.PIECE_WITHDRAWN',
+    });
+    expect(await candidate(piece)).toMatchObject({
+      piece_state: 'rejected',
+      bound_reservation_id: null,
+    });
+  });
+
+  it('moves every expired hold alone, so one refusal stops no other', async () => {
+    const first = await reserve(await listed());
+    const second = await reserve(await listed());
+    await sql(`ALTER TABLE app.reservation_candidate DISABLE TRIGGER reservation_candidate_guard`);
+    try {
+      // A piece whose number cannot step: the guard is off, so the candidate's seq CHECK refuses.
+      await sql(
+        `UPDATE app.reservation_candidate SET availability_event_seq = 9223372036854775807
+          WHERE bound_reservation_id = (SELECT reservation_id FROM app.reservation
+                                         WHERE reservation_ref = $1)`,
+        [first.reservation],
+      );
+    } finally {
+      await sql(
+        `ALTER TABLE app.reservation_candidate ENABLE ALWAYS TRIGGER reservation_candidate_guard`,
+      );
+    }
+    clock = new Date(clock.getTime() + 16 * MINUTE);
+    alarms.length = 0;
+    await holdSweep(deps());
+    expect((await desk().reservation(second.reservation))?.state).toBe('expired');
+    expect((await desk().reservation(first.reservation))?.state).toBe('held');
+    expect(alarms).toContainEqual(['availability.hold_not_expired', expect.anything()]);
+  });
+});
+
+describe('the sixty days (3.04)', () => {
+  it('lapses a village piece unconfirmed for sixty days, releases its hold, and tells the shop', async () => {
+    const piece = await listed({}, new Date(clock.getTime() - 60 * DAY));
+    const hub = await listed(
+      { stockPosture: 'hub_held', location: 'at_hub' },
+      new Date(clock.getTime() - 90 * DAY),
+    );
+    const held = await reserve(piece);
+    await stalenessSweep(deps());
+    expect(await candidate(piece)).toMatchObject({
+      is_lapsed: true,
+      lapsed_window_days: 60,
+      lapsed_rule_version_id: '01920000-0000-7000-8000-000000000001',
+      bound_reservation_id: null,
+    });
+    expect((await candidate(hub))?.['is_lapsed']).toBe(false);
+    expect(await desk().reservation(held.reservation)).toMatchObject({
+      state: 'released',
+      closeReason: 'RESV.PIECE_LAPSED',
+    });
+    const told = await sql(
+      `SELECT envelope FROM app.outbox WHERE event_type = 'ConfidenceChanged' AND aggregate_id = $1`,
+      [piece],
+    );
+    expect(told.map((row) => (row['envelope'] as { payload: unknown }).payload)).toEqual([
+      {
+        confidence_bp: null,
+        confidence_rule_version_id: null,
+        is_lapsed: true,
+        lapsed_rule_version_id: '01920000-0000-7000-8000-000000000001',
+      },
+    ]);
+    expect(await codeOf(reserve(piece))).toBe('AVAIL.NOT_AVAILABLE');
+  });
+
+  it('keeps a piece confirmed fifty-nine days ago', async () => {
+    const piece = await listed({}, new Date(clock.getTime() - 59 * DAY));
+    await stalenessSweep(deps());
+    expect((await candidate(piece))?.['is_lapsed']).toBe(false);
+  });
+
+  it('clears a lapse when the maker reports the piece ready, and records whom it counts for', async () => {
+    const artisan = ref('artisan');
+    const piece = await listed({ artisan }, new Date(clock.getTime() - 61 * DAY));
+    await stalenessSweep(deps());
+    const report = envelope(
+      PieceReadyReported.create({
+        aggregateId: piece,
+        context: context(),
+        occurredAt: clock,
+        payload: {
+          piece_ref: piece,
+          artisan_ref: artisan,
+          cluster_ref: newUuidV7(),
+          report_seq: 1,
+          ready: true,
+          reason_code: null,
+          clock_offset_ms: null,
+        },
+      }),
+    );
+    await pieceMirror(deps()).handle(report);
+    expect(await candidate(piece)).toMatchObject({ is_lapsed: false, last_confirmed_at: clock });
+    const [confirmation] = await sql(
+      `SELECT actor, on_behalf_of, is_delegated, source_event_id
+         FROM app.availability_confirmation WHERE source_event_id = $1`,
+      [report.event_id],
+    );
+    expect(confirmation).toEqual({
+      actor: staff,
+      on_behalf_of: artisan,
+      is_delegated: true,
+      source_event_id: report.event_id,
+    });
+    expect(await desk().available([piece], { synthetic: true })).toEqual([piece]);
+  });
+
+  it('clears a lapse when the piece reaches the hub', async () => {
+    const piece = await listed({}, new Date(clock.getTime() - 61 * DAY));
+    await stalenessSweep(deps());
+    await pieceMirror(deps()).handle(
+      envelope(
+        PieceLocationChanged.create({
+          aggregateId: piece,
+          context: context(),
+          payload: { piece_ref: piece, from_location: 'in_transit_inbound', to_location: 'at_hub' },
+        }),
+      ),
+    );
+    expect(await candidate(piece)).toMatchObject({ is_at_hub: true, is_lapsed: false });
+  });
+});

@@ -89,6 +89,7 @@ beforeAll(async () => {
       'DM-07',
       'DM-08',
       'DM-09',
+      'DM-11',
       'DM-17',
       'DM-18',
     ]),
@@ -935,6 +936,7 @@ describe('two people, end to end', () => {
     expect(searched).toEqual([
       'kalakar_artisan',
       'kalakar_audit',
+      'kalakar_availability',
       'kalakar_eng_commission',
       'kalakar_eng_corporate',
       'kalakar_eng_order',

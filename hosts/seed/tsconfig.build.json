@@ -57,6 +57,9 @@
       "path": "../../services/ledger/tsconfig.build.json"
     },
     {
+      "path": "../../services/availability/tsconfig.build.json"
+    },
+    {
       "path": "../../engines/payout/tsconfig.build.json"
     },
     {

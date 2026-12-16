@@ -28,6 +28,7 @@
     "@kalakar/privacy": "workspace:*",
     "@kalakar/svc-artisan": "workspace:*",
     "@kalakar/svc-audit": "workspace:*",
+    "@kalakar/svc-availability": "workspace:*",
     "@kalakar/svc-bff-admin": "workspace:*",
     "@kalakar/svc-bff-buyer": "workspace:*",
     "@kalakar/svc-bff-ops": "workspace:*",

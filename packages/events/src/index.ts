@@ -92,6 +92,14 @@ export {
 export { PAYMENT_TOPIC, CreditNoteIssued, InvoiceIssued } from './payment.js';
 export { ORDER_TOPIC, OrderDelivered } from './order.js';
 export {
+  AVAILABILITY_TOPIC,
+  ConfidenceChanged,
+  PiecesReserved,
+  ReservationConfirmed,
+  ReservationExpired,
+  ReservationReleased,
+} from './availability.js';
+export {
   PAYOUT_TOPIC,
   PayoutFailed,
   PayoutReleased,

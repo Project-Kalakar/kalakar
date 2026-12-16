@@ -339,6 +339,11 @@ describe('event definitions', () => {
       'NotificationQueued',
       'NotificationSent',
       'NotificationFailed',
+      'PiecesReserved',
+      'ReservationConfirmed',
+      'ReservationExpired',
+      'ReservationReleased',
+      'ConfidenceChanged',
     ]);
     for (const { topic, eventType } of ALL_EVENTS.all()) {
       expect(keyPrefixes(topic, eventType)).toBeDefined();

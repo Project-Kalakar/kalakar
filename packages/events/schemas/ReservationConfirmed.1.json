@@ -1,0 +1,79 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+    "origin": {
+      "type": "string",
+      "enum": ["cart_hold", "late_capture_rebind", "substitution", "corporate_commitment"]
+    },
+    "order_ref": {
+      "anyOf": [
+        {
+          "type": "string",
+          "pattern": "^order_[0-7][0-9A-HJKMNP-TV-Z]{25}$"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "payment_intent_ref": {
+      "type": "string",
+      "pattern": "^pay_[0-7][0-9A-HJKMNP-TV-Z]{25}$"
+    },
+    "capture_event_id": {
+      "type": "string"
+    },
+    "rebind_of_ref": {
+      "anyOf": [
+        {
+          "type": "string",
+          "pattern": "^resv_[0-7][0-9A-HJKMNP-TV-Z]{25}$"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "substitutes_ref": {
+      "anyOf": [
+        {
+          "type": "string",
+          "pattern": "^resv_[0-7][0-9A-HJKMNP-TV-Z]{25}$"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "pieces": {
+      "minItems": 1,
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "piece_ref": {
+            "type": "string",
+            "pattern": "^piece_[0-7][0-9A-HJKMNP-TV-Z]{25}$"
+          },
+          "seq": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 9007199254740991
+          }
+        },
+        "required": ["piece_ref", "seq"],
+        "additionalProperties": false
+      }
+    }
+  },
+  "required": [
+    "origin",
+    "order_ref",
+    "payment_intent_ref",
+    "capture_event_id",
+    "rebind_of_ref",
+    "substitutes_ref",
+    "pieces"
+  ]
+}

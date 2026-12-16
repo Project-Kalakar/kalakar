@@ -409,6 +409,9 @@ importers:
       '@kalakar/svc-audit':
         specifier: workspace:*
         version: link:../../services/audit
+      '@kalakar/svc-availability':
+        specifier: workspace:*
+        version: link:../../services/availability
       '@kalakar/svc-bff-admin':
         specifier: workspace:*
         version: link:../../services/bff-admin
@@ -779,6 +782,37 @@ importers:
       '@kalakar/audit':
         specifier: workspace:*
         version: link:../../packages/audit
+      '@kalakar/testing':
+        specifier: workspace:*
+        version: link:../../packages/testing
+
+  services/availability:
+    dependencies:
+      '@kalakar/audit':
+        specifier: workspace:*
+        version: link:../../packages/audit
+      '@kalakar/contracts':
+        specifier: workspace:*
+        version: link:../../packages/contracts
+      '@kalakar/db':
+        specifier: workspace:*
+        version: link:../../packages/db
+      '@kalakar/events':
+        specifier: workspace:*
+        version: link:../../packages/events
+      '@kalakar/ids':
+        specifier: workspace:*
+        version: link:../../packages/ids
+      '@kalakar/outbox':
+        specifier: workspace:*
+        version: link:../../packages/outbox
+      '@kalakar/permissions':
+        specifier: workspace:*
+        version: link:../../packages/permissions
+      '@kalakar/rules':
+        specifier: workspace:*
+        version: link:../../packages/rules
+    devDependencies:
       '@kalakar/testing':
         specifier: workspace:*
         version: link:../../packages/testing

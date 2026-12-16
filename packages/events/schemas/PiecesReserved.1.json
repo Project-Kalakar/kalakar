@@ -1,0 +1,74 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+    "origin": {
+      "type": "string",
+      "enum": ["cart_hold", "late_capture_rebind", "substitution", "corporate_commitment"]
+    },
+    "holder_cart_id": {
+      "type": ["string", "null"]
+    },
+    "holder_corporate_order_ref": {
+      "anyOf": [
+        {
+          "type": "string",
+          "pattern": "^corpord_[0-7][0-9A-HJKMNP-TV-Z]{25}$"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "sibling_set_ref": {
+      "anyOf": [
+        {
+          "type": "string",
+          "pattern": "^sibset_[0-7][0-9A-HJKMNP-TV-Z]{25}$"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "hold_expires_at": {
+      "anyOf": [
+        {
+          "type": "string",
+          "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9:.]+Z$"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "pieces": {
+      "minItems": 1,
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "piece_ref": {
+            "type": "string",
+            "pattern": "^piece_[0-7][0-9A-HJKMNP-TV-Z]{25}$"
+          },
+          "seq": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 9007199254740991
+          }
+        },
+        "required": ["piece_ref", "seq"],
+        "additionalProperties": false
+      }
+    }
+  },
+  "required": [
+    "origin",
+    "holder_cart_id",
+    "holder_corporate_order_ref",
+    "sibling_set_ref",
+    "hold_expires_at",
+    "pieces"
+  ]
+}

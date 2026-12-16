@@ -1,0 +1,28 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+    "confidence_bp": {
+      "anyOf": [
+        {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 10000
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "confidence_rule_version_id": {
+      "type": ["string", "null"]
+    },
+    "is_lapsed": {
+      "type": "boolean"
+    },
+    "lapsed_rule_version_id": {
+      "type": ["string", "null"]
+    }
+  },
+  "required": ["confidence_bp", "confidence_rule_version_id", "is_lapsed", "lapsed_rule_version_id"]
+}

@@ -8,6 +8,13 @@ import {
 } from './artisan.js';
 import { AuditRecorded } from './audit-recorded.js';
 import {
+  ConfidenceChanged,
+  PiecesReserved,
+  ReservationConfirmed,
+  ReservationExpired,
+  ReservationReleased,
+} from './availability.js';
+import {
   BatchArrived,
   BatchDispatched,
   BatchReconciled,
@@ -126,7 +133,12 @@ export const ALL_EVENTS = new EventRegistry()
   .add(PostingRecorded)
   .add(NotificationQueued)
   .add(NotificationSent)
-  .add(NotificationFailed);
+  .add(NotificationFailed)
+  .add(PiecesReserved)
+  .add(ReservationConfirmed)
+  .add(ReservationExpired)
+  .add(ReservationReleased)
+  .add(ConfidenceChanged);
 
 /** An event as the archive keeps it: without the fields its definition leaves out (decision 0034). */
 export function archivedForm(envelope: Envelope): Envelope {
