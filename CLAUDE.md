@@ -99,12 +99,13 @@ Before the session ends, always do both of these:
 
 ## Current state
 
-_Updated 16 Dec 2026, end of session 19 (Claude Code, working without stopping at the founder's request; the founder's
-answers were not given: the slots held their template)._
+_Updated 16 Dec 2026, end of session 20 (Claude Code, working without stopping at the founder's request; the Atlas
+strings and the Google client's values the founder mentioned were not in `.env`)._
 
 - **Stage:** 2 (Fulfilment spine), 38 of 51 tasks ticked: 2.01–2.05, 2.08–2.21, 2.23–2.32, 2.37–2.44 and 2.50.
-  **Stage 3 begun** (0089, a plan disagreement: stage 2's exit test has not passed): SVC-08 availability built, no
-  stage 3 task ticked yet.
+  **Stage 3 begun** (0089, a plan disagreement: stage 2's exit test has not passed): SVC-08 availability, ENG-04 (0092)
+  and Order's first part (0093) built; no stage 3 task ticked while 0089 waits (built: 3.01, 3.02, 3.04, 3.06, 3.07 to
+  3.10, 3.21).
   Stage 1 is at 59 of 76: 1.01–1.04, 1.06–1.09, 1.11, 1.13–1.16, 1.18–1.56, 1.59, 1.68, 1.70, 1.73–1.76; the rest of it
   waits (below). Stage 0 is at 69 of 71: 0.10 and 0.21 wait for Atlas (R-0002). 282 tasks in all.
 - **Stage 2, waiting:** 2.22 (the accountant's GST answers), 2.06–2.07 (rate cards, shipping aggregator), 2.33–2.35
@@ -112,21 +113,22 @@ answers were not given: the slots held their template)._
   2.51 (DM-15's purge record needs both regions: deploy). **Built, waiting for deploy:** 2.34 (e-mail, 0088: SES at
   deploy, a local stand-in now). **Not started:** 2.45–2.49 the exit test (it needs a delivery, an invoice and a
   WhatsApp message: the founder's delivery question, 2.22, 2.33 and R-0009).
-- **Stage 1, built and waiting:** 1.57 (the gifting page and its form; sending waits for R-0023), 1.58 (the privacy
+- **Stage 1, built and waiting:** 1.12 (Google sign-in, 0091: a stand-in until the client's values are in `.env`), 1.57 (the gifting page and its form; sending waits for R-0023), 1.58 (the privacy
   page's placeholder; the draft waits for the lawyer), 1.05 (real KMS, 0019), 1.10 (`OrderClosed`, stage 3), 1.17
-  (R-0015), 1.71 (the search of every database; on the site it needs a server). **Waiting:** 1.12 (Google OAuth
-  client), 1.60–1.64 (video: DM-15 v1.2), 1.65–1.67 and 1.69 (deploy, 0052), 1.72 (shown to the founder).
+  (R-0015), 1.71 (the search of every database; on the site it needs a server). **Waiting:** 1.60–1.64 (video: DM-15 v1.2), 1.65–1.67 and 1.69 (deploy, 0052), 1.72 (shown to the founder).
 - **Local first (decision 0052):** everything is built and finished on this laptop before deployment; no paid
-  service in development. MongoDB: Atlas free tier when the founder connects it; **not connected yet**, so test
-  containers, and in development Catalogue, Media, Search and Notification are off. No Google OAuth client yet.
+  service in development. MongoDB: Atlas free tier when the founder connects it; **not connected yet** (session 20:
+  `.env` holds no connection string), so test containers, and in development Catalogue, Media, Search and Notification
+  are off. When the strings are in: `pnpm --filter @kalakar/mongo exec node scripts/atlas-check.mjs`. No Google OAuth
+  client's values yet (the stand-in plays Google in development and tests).
 - **Repository:** private `Project-Kalakar/kalakar` on GitHub, branch `main`, direct pushes after the checks
   (decision 0012), never force.
 - **Built:** shared packages for IDs, money, contracts, events, database and MongoDB access, outbox, rules,
   audit, flags, testing, privacy, permissions, UI and the staff consoles' backend kit (`packages/staff-bff`).
   Services: gateway, privacy-vault (SVC-20), identity (SVC-01), audit (SVC-18), artisan (SVC-02), media (SVC-07),
-  piece (SVC-03), provenance (SVC-04), catalogue (SVC-05), search (SVC-06), availability (SVC-08, 0089), payment (SVC-10,
-  invoices only), logistics (SVC-11), hub-ops (SVC-12), ledger (SVC-13), notification (SVC-15, no support half),
-  bff-admin, bff-buyer, bff-ops. Engines: `packages/sagas` (DM-18 §05), ENG-03 pricing (0087), ENG-05 payout (0086).
+  piece (SVC-03), provenance (SVC-04), catalogue (SVC-05), search (SVC-06), availability (SVC-08, 0089), order (SVC-09,
+  first part, 0093), payment (SVC-10, invoices only), logistics (SVC-11), hub-ops (SVC-12), ledger (SVC-13), notification (SVC-15, no support half),
+  bff-admin, bff-buyer, bff-ops. Engines: `packages/sagas` (DM-18 §05), ENG-03 pricing (0087), ENG-04 promise (0092), ENG-05 payout (0086).
   Apps: `web-admin` (the staff console), `web-buyer` (the buyer site) and `web-ops` (the hub console). The seed host
   loads every service and keeps `--seed` and `--first-admin`.
 - **Admin console (`apps/web-admin`):** staff, approvals, audit, rights, Messages (0084), Pictures, Artisans, Pieces,
@@ -145,6 +147,16 @@ answers were not given: the slots held their template)._
   failures to a person, the hourly run and `payout.overdue`. ENG-03 (0087): DM-18's `pricing.bands@1` classes no craft;
   one founder classes crafts under Pricing, the other approves, the writer puts it in force; a piece's price is not
   yet held to its band. Both audit in DM-17's own vocabulary.
+- **Buyer sign-in (1.12; 0091):** SVC-01 does Google's whole exchange (PKCE, ID token checked); buyers by Google ID,
+  else a verified address; 90-day sessions, 30-day refresh tokens; three Lax cookies on the buyer site's paths; a
+  stand-in for Google outside production. The header says "Account" (no name is asked of Google).
+- **ENG-04 (3.21; 0092):** the founder's formula; checkouts and revisions recorded in DM-18; reads SVC-03's
+  `PIECE_TRAVEL` and SVC-11's `PROMISE_INPUTS`. With no serviceability sync (0090) it promises nothing, so no order can
+  be placed in development.
+- **Order (SVC-09; 0093):** addresses as tokens Order cannot read, a buyer's cart, a guest cart as SVC-08's holds
+  merged once at sign-in (`mergeCarts`), checkout to placed, a placed order cancelled when its hold ends. Every placed
+  order is cancelled after fifteen minutes until payment exists (3.14). Not yet: shipments, `OrderDelivered`, returns,
+  the buyer site's bag, checkout and orders pages.
 - **Availability (SVC-08; 0089):** the mirror of SVC-03's pieces, a cart's fifteen-minute hold on one piece under
   SERIALIZABLE, payment's revalidation, the hold sweep, the nightly sixty days; five events defined. Piece records them
   (`piece.availability`, DM-06's held queue). Not yet: Order's side, confirmation and late capture (3.03, with payments).
@@ -157,19 +169,21 @@ answers were not given: the slots held their template)._
   testcontainers 12.2.2, React 19.3.1, Vite 8.4.1, Next.js 16.5.1, Tailwind 4.3.5, Playwright 1.65.2, sharp 0.35.6,
   libheif-js 1.23.5, Fontsource 5.3.1 (Bodoni Moda and Jost variable, DM Mono). PostgreSQL 16.16. MongoDB 8.0.38 in
   test containers.
-- **Tests:** unit as `pnpm test`; integration, by suite, as last run: sagas 45, ENG-05 25, ENG-03 15,
+- **Tests:** unit as `pnpm test`; integration, by suite, as last run: Order 32, ENG-04 21, Identity's buyers 24, Logistics'
+  promise inputs 7, sagas 45, ENG-05 25, ENG-03 15,
   Availability 24, Piece 33, Notification 46 (+2 e-mail), the vault 85, Payment 23, Ledger 15, Piece 28, Artisan 51, Catalogue
   19, Media 53, Provenance 26, Search 18, Logistics 56, Hub 28, Identity 83, host 28; one Chromium journey through the
-  admin console (now with Pricing and the 48-hour list), the shop and the hub console. Faults this session (W to Z):
-  build log 2026-12-16.
+  admin console (now with Pricing and the 48-hour list), the shop (now a buyer's sign-in through the stand-in) and the
+  hub console. Faults in session 20 (AC to AE): build log 2026-12-16, session 20.
 - **CI on GitHub:** `ci` is two jobs (0045); the integration job may take 25 minutes (0077). Lint runs in four parts.
-  Runs 119 (`eded125`), 120 (`94ce6b2`) and 122 (`bee406d`, the last code commit) are green.
+  Runs 122 (`bee406d`), 123 (`7c4ad49`) and 124 (`e53d97e`, sign-in, ENG-04, Order) are green; the test commits after
+  it are in the session's last runs (build log).
 - **Design system for Claude Design (session 12):** `@kalakar/ui` published to the artifact "Kalakar" by
   `/design-sync`; see `.design-sync/`.
 - **The founder's design files:** `docs/design/` (zips and briefs; `buyer-site-brief.md` deleted in the working tree
   by the founder, and new admin-console, buyers-console and hub-console zips added by them). Never staged or
   committed by Claude. The admin console's restyle comes after stage 2 (0079).
-- **The checklist page** was "not found" again in session 19 (from both its addresses, and by name). `BUILD_CHECKLIST.md`
+- **The checklist page** was "not found" again in sessions 19 and 20 (from both its addresses, and by name). `BUILD_CHECKLIST.md`
   holds the ticks; the page still needs 1.52–1.56, 1.68, 1.70, 1.73, 2.01–2.05, 2.08–2.21, 2.23–2.32, 2.37–2.44 and
   2.50, compared ID by ID.
 - **Laptop:** Docker and temporary files on D:, which had about 12 GB free at the end of session 19 (Docker's data
@@ -178,16 +192,17 @@ answers were not given: the slots held their template)._
 - **Roles (decision 0021):** Swayam SUPER_ADMIN, the other founder FOUNDER, each approves the other's two-person
   actions; ADMIN is daily work, held by nobody.
 - **Pending data-model work:** R-0001–R-0004, R-0006–R-0042 (new this session: R-0042, an e-mail's subject).
-  R-0009 before any message is sent, R-0016 and R-0017 before any real artisan, R-0023 before the gifting form can be
+  No new request in session 20. R-0009 before any message is sent, R-0016 and R-0017 before any real artisan, R-0023 before the gifting form can be
   sent, R-0031 before real batches, R-0035 before the first real invoice, R-0039 before any message.
 - **Next, in this order:**
-  1. The founder's answers: 0084 to 0089 (0089: stage 3 begun), the exit test's delivery question, Atlas, Google
-     sign-in, the accountant's answers, the courier and message accounts, the drafts in `docs/proposals/`.
-  2. With `notification.delivery` v1 approved: task 2.36, the founders' writing of the rule and its templates.
-  3. Stage 3 as 0089 is confirmed: Order (SVC-09, DM-12: cart, orders, `OrderDelivered`), then confirmation and
-     late capture with payments. ENG-04 first: an order needs its promise (DM-12 O09), and the promise a sync
-     (0090), so both are tested with synthetic syncs until the aggregator. Stage 2's exit
-     test once its delivery, invoice and message can happen.
+  1. The founder's answers: 0084 to 0093, the exit test's delivery question, Atlas's strings in `.env` (then the
+     check script, 0.10, 0.21), Google's client values (then 1.12's real check), the accountant, the accounts, the
+     drafts in `docs/proposals/`.
+  2. With `notification.delivery` v1 approved: task 2.36.
+  3. Order's second part: the buyer BFF's routes and the site's bag, pincode check, checkout and orders pages (3.25
+     to 3.28, from the design); SVC-08 consuming `OrderCancelled`; then, with Razorpay, payment (3.14 on), `OrderPaid`,
+     shipments and `OrderDelivered` for real, returns. Stage 2's exit test once its delivery, invoice and message can
+     happen.
 
 ---
 
@@ -195,9 +210,9 @@ answers were not given: the slots held their template)._
 
 | Raised | Question | Needed by |
 |---|---|---|
-| 28 Nov 2026 | Founder: create the Atlas cluster (Free or Flex, MongoDB 8.0, region) and give the connection details for `.env`; confirm multi-document transactions work on it. **6 Dec:** the free tier, connected by the founder during development (0052) | Stage 1, catalogue and media |
+| 28 Nov 2026 | Founder: create the Atlas cluster (Free or Flex, MongoDB 8.0, region) and give the connection details for `.env`; confirm multi-document transactions work on it. **6 Dec:** the free tier, connected by the founder during development (0052). **16 Dec (session 20):** the founder said the strings were in `.env`; none was there (`MONGODB_URI` empty, the four service URIs absent). Then run `scripts/atlas-check.mjs` | Stage 1, catalogue and media |
 | 28 Nov 2026 | Data-model session: an Atlas form of DM-10/15/16's user and role setup (Atlas refuses `createUser`/`createRole`); request R-0002 in `REQUESTS.md` | Stage 1, before any MongoDB schema goes on Atlas |
-| 3 Dec 2026 | Founder: the Google OAuth client (the session length is decided, 0050). **6 Dec:** soon | 1.12 |
+| 3 Dec 2026 | Founder: the Google OAuth client (the session length is decided, 0050). **6 Dec:** soon. **16 Dec:** built against a stand-in (0091); put `GOOGLE_OAUTH_CLIENT_ID` and `_SECRET` in `.env`, its redirect URI `<site>/api/buyer/auth/google/callback`, scopes `openid email` | 1.12 |
 | 3 Dec 2026 | Founder: the AWS account, to test KMS (1.05) and Secrets Manager (decision 0023). Five KMS keys a year (one per retention class), one pepper once and a second with SVC-15, and one secret per staff member, each a small monthly fee. Also the server, EC2 in Mumbai (0049), and the S3 buckets. **6 Dec:** at deploy, not before (0052) | Deploy (0052); before any real person's data or staff account |
 | 3 Dec 2026 | Lawyer: the consent notices in English and Hindi, the privacy notice, and within how many days a rights request is answered (the form asks for the date until then) | Public launch of personal-data forms |
 | 4 Dec 2026 | Data-model session: explicit account reference on `ArtisanVerified` (R-0015) | 1.17 role assignment |
@@ -222,6 +237,9 @@ answers were not given: the slots held their template)._
 | 16 Dec 2026 | Founder: confirm or change 0086 (ENG-05 watches the ledger, built in place of the engines answer), 0087 (the pricing engine; give each craft its class under Pricing and approve each other's map), 0088 (e-mail), 0089 (stage 3 begun before stage 2's exit test; availability as built) and 0090 (the serviceability sync, no source until the aggregator) | Session 20 |
 | 16 Dec 2026 | Founder: `availability.confidence`'s weights (plan §B14, stage 3; task 3.05). Until then every piece's confidence is "not assessed" | 3.05 |
 | 16 Dec 2026 | Data-model session: R-0042 (an e-mail template's subject) | Before the first e-mail |
+| 16 Dec 2026 | Founder (session 20): confirm or change 0091 (Google sign-in: only `openid email`, so the header says "Account" and the signed-in page "Welcome." without the name and address the design shows; Lax cookies; the sign-in page's words), 0092 (ENG-04: the latest hours, a departure on the day counts, no staleness ceiling yet) and 0093 (Order: the guest cart without Redis, Order cannot read an address back, the promise's words, every placed order cancelled until payment exists) | Session 21 |
+| 16 Dec 2026 | Founders: should a buyer see their own name and saved addresses (the design shows both)? It needs Google's profile asked for and a vault read grant for the buyer's own data, which only staff hold today (0091, 0093) | The account page |
+| 16 Dec 2026 | Founders, with the aggregator: `logistics.serviceability`'s staleness ceiling (DM-08 §09: above it checkout re-confirms live), which DM-18 and DM-08 ship without a version (0092) | The aggregator (2.07) |
 | 15 Dec 2026 | Founder: the engines (2.41–2.44). The ledger already schedules each maker's payout on day 7 itself (0083); DM-18's ENG-05 wants a saga per (order, piece) that commands SVC-13 to schedule and release, and an 11:00 IST release run. Should ENG-05 take the scheduling over from the ledger (the ledger then only records), or watch the ledger's payouts and keep the 48-hour list and its saga steps only? **16 Dec:** not answered; built watching (0086), which "take over" would extend | 0086's confirmation |
 | 15 Dec 2026 | Data-model session: R-0039 (a notification's recipient: SVC-01's account or DM-01's principal), R-0040 (no locale at registration), R-0041 (payment events DM-18 sends to SVC-15; the scheduled payout's template key) | Before any message |
 | 14 Dec 2026 | Data-model session: R-0035 to R-0038 (invoice number form, an invoice with no payment's key, two rates on one invoice, the chart's count) | Before the first real invoice |
@@ -331,6 +349,9 @@ answers were not given: the slots held their template)._
 | 0088 | 16 Dec 2026 | E-mail through SES at deploy, a local stand-in until then; the first line is the subject (R-0042) (to be confirmed) | `docs/decisions/0088-email-through-ses-and-a-local-stand-in.md` |
 | 0089 | 16 Dec 2026 | Stage 3 begun while stage 2's exit test waits; availability (SVC-08) as built: one piece a hold, no Redis, a guest's hold by Order's principal (to be confirmed) | `docs/decisions/0089-stage-3-begun-availability-as-built.md` |
 | 0090 | 16 Dec 2026 | The serviceability sync built before it has a source: no sample in the host (invented transit days); tests use a synthetic source (to be confirmed) | `docs/decisions/0090-the-serviceability-sync-without-a-source.md` |
+| 0091 | 16 Dec 2026 | Buyer sign-in with Google as built: SVC-01 does the exchange, buyers by Google ID then verified address, 90/30 days, Lax cookies, a stand-in outside production; "Account", not the name (to be confirmed) | `docs/decisions/0091-buyer-sign-in-with-google.md` |
+| 0092 | 16 Dec 2026 | ENG-04 as built: the founder's formula, the path a piece takes now, the latest hours, checkouts and revisions recorded; the sync's count fixed (to be confirmed) | `docs/decisions/0092-the-delivery-promise-engine.md` |
+| 0093 | 16 Dec 2026 | Order's first part: addresses as tokens Order cannot read, the guest cart as SVC-08's holds (no Redis), checkout to placed, cancelled when a hold ends (to be confirmed) | `docs/decisions/0093-order-carts-addresses-checkout.md` |
 
 ## Lessons and gotchas
 
@@ -673,9 +694,44 @@ answers were not given: the slots held their template)._
 - **An erasure completes when SVC-15 runs:** the journey's host has MongoDB, so "Execute erasure" carries it out;
   the host's `access.test.ts` has no DM-16 and still expects `PRIVACY.SUPPRESSION_UNAVAILABLE`.
 
+- **A BFF's string body leaves the gateway as JSON:** an HTML page sent as a string arrives quoted and escaped, and
+  its form breaks (session 20's stand-in). Send a page, like a picture, as bytes (`Buffer.from(html, 'utf8')`).
+- **Playwright's `context.cookies(url)` gives only the cookies whose path the URL is under:** the buyer's cookies live
+  on `/api/buyer`, so ask `cookies()` whole and filter. **`waitForURL` has no timeout of its own:** a redirect that
+  went elsewhere waits out the journey's seven minutes, and the journey prints only the admin console's page. Give it
+  a timeout; to see the shop, print `shop.url()` and its text in a run in the clone (then reset the clone).
+- **The buyer site's cookies** (0091) are on its own address, set by the BFF through the site's pass-through route
+  handlers (`apps/web-buyer/src/lib/forward.ts`, redirects not followed); `BUYER_SITE_ORIGIN` must be the site's
+  origin, as the journey's host sets it (`http://127.0.0.1:4320`).
+- **SVC-08's `heldFor` is the live holds only** (a hold past its fifteen minutes is not, though the sweep may not have
+  closed it): a stand-in of it in another suite must be the same, with a payment in flight counted.
+- **Rows made in one millisecond order by their UUIDv7's random tail:** a test that adds two cart lines moves its clock
+  between them, as two requests would.
+- **Atlas:** `pnpm --filter @kalakar/mongo exec node scripts/atlas-check.mjs` reads `.env` itself, prints no address,
+  and leaves nothing behind (its transaction is aborted).
+
 ---
 
 ## Session history
+
+### 2026-12-16 · Stages 1 and 3 · Google sign-in, ENG-04, Order's first part (session 20)
+
+- **Done:** CI runs 122 and 123 confirmed green. Atlas **not** connected: `.env` had no connection string (0.10, 0.21
+  open; `packages/mongo/scripts/atlas-check.mjs` waits for them). 1.12 Google sign-in built against a stand-in (0091),
+  not ticked. 3.21 ENG-04 (0092). Order's first part (0093): addresses, carts, the guest cart's merge (SVC-08's new
+  `mergeCarts`), checkout to placed, cancellation when a hold ends; `OrderPlaced`, `OrderCancelled`. No task ticked
+  (stage 3 waits for 0089, as in session 19).
+- **Tests:** identity's buyers 24 and Google 24 unit; ENG-04 27 unit, 21 integration; SVC-11's inputs 7; Order 32
+  integration, 4 unit; SVC-08 3 more; the journey signs a buyer in and out. Faults: AC (44; 36 first, 8 after tests),
+  AD (33; all), AE (32; 26 first, 5 after tests, AE27 shown equivalent). `ci` run 124 green.
+- **Decisions:** 0091 buyer sign-in · 0092 ENG-04 · 0093 Order's first part (all to be confirmed).
+  **Plan disagreements:** none new (stage 3 still begun before stage 2's exit test, 0089).
+- **Requests:** none.
+- **Problems:** the journey timed out twice on my stand-in page (a string body sent as JSON; found by a diagnostic run
+  in the clone), then on its own cookie check; session 19's sync refused a night that withdrew more than it listed
+  (fixed); `heldFor` counted a lapsed hold (fixed); the checklist page "not found".
+- **Next:** the founder's answers (0084–0093, Atlas strings, Google values); Order's pages and BFF routes; payment.
+- **Log:** `docs/build-log/2026-12-16.md` (session 20)
 
 <!-- Newest first. Copy this template for each session:
 
@@ -886,25 +942,8 @@ answers were not given: the slots held their template)._
 - **Next:** `ci` in two jobs (0045), then the rest of 1.74 and 1.36 pieces (0041–0044).
 - **Log:** `docs/build-log/2026-12-06.md` (session 11)
 
-### 2026-12-04 · Stage 1 · Media: intake, review, consent, events and screens (session 10)
-
-- **Done:** 1.32 intake checks and sanitisation, 1.33 review and approval, 1.34 likeness consent, 1.35
-  asset events, 1.75 the Pictures screens. Stage 1 at 33 of 75. Task 2.51 added (281 tasks).
-- **Tests:** 841 unit (was 772), 375 integration (was 333), the journey now with Media; `ci` runs 55–59
-  green (run 54 failed, see Problems). Faults planted one at a time in a clone: 109 written, 108 planted,
-  101 caught at first; every miss got a test and was then caught. No schema, suite or manifest entry
-  changed (manifest check green); the data-model suites were not rerun. The host image runs the HEIC
-  path as its non-root user.
-- **Decisions:** 0038 sharp and libheif-js · 0039 quality, 50 MP, animation, WIP · 0040 CDN stand-in,
-  erasure becomes 2.51. **Plan disagreements:** none.
-- **Requests:** none new.
-- **Problems:** `ci` run 54 failed on my own test racing a 3-second link (fixed with a clock, run 55
-  green); the journey found a console bug before its commit; a container did not start once; the fault
-  harness ran build-then-journey wrongly through `cmd` (rerun through Git Bash with a control);
-  heredocs ate backslashes again (a NUL byte, caught before commit). `ci` now takes 12 of its 15 minutes.
-- **Next:** answers first: three for 1.74, `hold.rules` v1 for 1.36 (Open questions).
-- **Log:** `docs/build-log/2026-12-04.md` (session 10)
-
+- **2026-12-04 · Stage 1 · Media: intake, review, consent, events and screens:** 1.32–1.35, 1.75; decisions 0038–0040;
+  109 faults planted (log `docs/build-log/2026-12-04.md`, session 10).
 - **2026-12-04 · Stage 1 · Codex's work verified:** sessions 6–8 checked, sixteen findings fixed, faults planted;
   decisions 0032–0037 (log `docs/build-log/2026-12-04.md`, session 9).
 - **2026-12-04 · Stage 1 · Media upload sessions built by Codex:** signed image upload URLs, receipt from quarantine,
