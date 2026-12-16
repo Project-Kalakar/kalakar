@@ -847,6 +847,17 @@ describe('what fault batch AE found', () => {
       },
     });
     await reservationEnds(pool).handle({ ...draft, recorded_at: rfc3339(clock) });
-    expect((await order().order(me, placed.order)).state).toBe('fulfilling');
+    const after = await order().order(me, placed.order);
+    expect(after.state).toBe('fulfilling');
+    // Nothing of a cancellation either: the substitute still awaits, the buyer is told nothing.
+    expect(after.timeline.map(({ kind }) => kind)).not.toContain('cancelled');
+    expect(
+      await sql(`SELECT state FROM app.allocation WHERE reservation_id = $1`, [
+        fromDisplayId('resv', substitute),
+      ]),
+    ).toEqual([{ state: 'awaiting_confirmation' }]);
+    expect((await outbox('OrderCancelled')).filter((e) => e.aggregate_id === placed.order)).toEqual(
+      [],
+    );
   });
 });
