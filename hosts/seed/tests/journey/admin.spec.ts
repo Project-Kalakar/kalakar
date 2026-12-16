@@ -918,7 +918,8 @@ test('synthetic staff enrol, step up, invite and approve a privileged staff role
       await shop.waitForURL(`${shopUrl}/gifting`);
       await expect(shop.locator('[data-buyer="signed-in"]').first()).toBeAttached();
       await expect(shop.getByRole('link', { name: 'Account' }).first()).toBeVisible();
-      const kept = await shop.context().cookies(shopUrl);
+      // Every cookie of the context: asked with the site's address, those on /api/buyer are left out.
+      const kept = (await shop.context().cookies()).filter(({ domain }) => domain === '127.0.0.1');
       const named = (name: string) => kept.find((cookie) => cookie.name === name);
       expect(named('klk_buyer_access')).toMatchObject({
         path: '/api/buyer',
@@ -935,7 +936,7 @@ test('synthetic staff enrol, step up, invite and approve a privileged staff role
       await expect(shop.getByRole('link', { name: 'Continue with Google' })).toBeVisible();
       await expect(shop.locator('[data-buyer="signed-out"]').first()).toBeAttached();
       expect(
-        (await shop.context().cookies(shopUrl)).filter(({ name }) => name.startsWith('klk_buyer')),
+        (await shop.context().cookies()).filter(({ name }) => name.startsWith('klk_buyer')),
       ).toEqual([]);
       await shop.goto(`${shopUrl}/no-such-page`);
       await expect(shop.getByText('This thread')).toBeVisible();
