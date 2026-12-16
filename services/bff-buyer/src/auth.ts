@@ -149,7 +149,8 @@ export function buyerAuthRoutes(auth: () => BuyerAuthContract, siteOrigin: strin
         }
         return Promise.resolve({
           status: 200,
-          body: standInPage(state),
+          // Bytes: the gateway would send a string as JSON, quotes and all.
+          body: Buffer.from(standInPage(state), 'utf8'),
           headers: {
             'content-type': 'text/html; charset=utf-8',
             'cache-control': 'no-store',

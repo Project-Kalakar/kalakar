@@ -222,6 +222,8 @@ describe("the buyer site's sign-in routes (decision 0091)", () => {
     );
     expect(page.status).toBe(200);
     expect(page.headers?.['content-type']).toBe('text/html; charset=utf-8');
+    // A string body would leave the gateway as JSON, its quotes escaped, and the form would break.
+    expect(page.body).toBeInstanceOf(Uint8Array);
     expect(String(page.body)).toContain(`name="state" value="${STATE}"`);
     expect(String(page.body)).toContain('Every account made here');
     expect(
