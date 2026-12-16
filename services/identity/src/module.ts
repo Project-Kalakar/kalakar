@@ -1,6 +1,7 @@
 import {
   ACCESS,
   ACCESS_TOKENS,
+  BUYER_AUTH,
   environment,
   STAFF,
   VAULT,
@@ -10,12 +11,18 @@ import {
 import { createPool, databaseSettings, type Pool } from '@kalakar/db';
 import { postgresSource } from '@kalakar/outbox';
 import { vaultClient } from '@kalakar/privacy';
-import { accessContract, staffContract, tokenVerifier } from './application/contract.js';
+import {
+  accessContract,
+  buyerAuthContract,
+  staffContract,
+  tokenVerifier,
+} from './application/contract.js';
 import { DATABASE, FORM, SERVICE, type IdentityDeps } from './application/deps.js';
 import { PASSWORD_COSTS } from './domain/password.js';
 import { AUDIT_ACTIONS } from './events/audit-actions.js';
 import { erasureCompleted } from './events/consumers.js';
 import { accessTokensFromEnv } from './infrastructure/access-token.js';
+import { googleFromEnv } from './infrastructure/google.js';
 import { pwnedPasswords } from './infrastructure/leaked.js';
 import { secretsFromEnv } from './infrastructure/secrets/index.js';
 import { checkCatalogue, checkRoles, seedRoles, syncCatalogue } from './infrastructure/seed.js';
@@ -59,6 +66,7 @@ export const IDENTITY: KalakarModule = {
       await checkRoles(pool);
       provide(ACCESS, accessContract(deps));
       provide(STAFF, staffContract(deps));
+      provide(BUYER_AUTH, buyerAuthContract({ ...deps, google: googleFromEnv(env) }));
       provide(ACCESS_TOKENS, tokenVerifier(deps));
     } catch (error) {
       await pool.end();

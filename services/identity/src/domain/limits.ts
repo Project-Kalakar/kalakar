@@ -12,3 +12,10 @@ export const WRONG_TRIES = 5;
 export const LOCK_MS = 15 * MINUTE;
 export const PASSWORD_LENGTH = 12;
 export const APPROVAL_MS = 24 * HOUR;
+
+// Decision 0050, the founder's: a buyer away 30 days signs in again, and always within 90.
+const DAY = 24 * HOUR;
+export const BUYER_REFRESH_MS = 30 * DAY;
+export const BUYER_SESSION_MS = 90 * DAY;
+/** How long a sign-in with Google may take, from leaving the site to coming back. */
+export const GOOGLE_START_MS = 10 * MINUTE;

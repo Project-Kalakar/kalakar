@@ -10,6 +10,7 @@ import { Personal } from '@kalakar/privacy';
 import { IdentityError } from '../domain/errors.js';
 import {
   ACCESS_TOKEN_MS,
+  BUYER_REFRESH_MS,
   LOCK_MS,
   STAFF_SESSION_MS,
   STEP_UP_MS,
@@ -132,14 +133,21 @@ export async function signIn(
   return pair(deps, account.userId, result, from.userAgentToken);
 }
 
+/** Which sessions a refresh serves: a staff console's, or the buyer site's (decision 0091). */
+export type SessionKind = 'staff' | 'buyer';
+const CLIENT_KIND = { staff: 'admin_console', buyer: 'web' } as const;
+
 /**
  * Exchanges a refresh token for the next one (DM-02 §05). Each works once. One that was used already
- * means the family has leaked, so every token of it and its session end there.
+ * means the family has leaked, so every token of it and its session end there. A staff console's
+ * token never renews a buyer's session, nor the reverse; a buyer's next token lapses after 30 days
+ * unused (decision 0050).
  */
 export async function refresh(
   deps: IdentityDeps,
   token: string,
   client: ClientInfo,
+  kind: SessionKind = 'staff',
 ): Promise<TokenPair> {
   const hash = hashToken(token);
   const { rows: owners } = await deps.pool.query<{ user_id: Uuid; is_synthetic: boolean }>(
@@ -163,10 +171,12 @@ export async function refresh(
       absolute_expiry: Date;
       user_status: string;
       ip_token: string | null;
+      client_kind: string;
     }>(
       // The account, the session and the token, in the lock order of DM-02 §14.
       `SELECT t.refresh_token_id, t.family_id, t.generation, t.status, t.expires_at, t.session_id,
-              s.status AS session_status, s.absolute_expiry, s.ip_token, u.status AS user_status
+              s.status AS session_status, s.absolute_expiry, s.ip_token, s.client_kind,
+              u.status AS user_status
          FROM app.refresh_token t
          JOIN app.session s USING (session_id)
          JOIN app.user_account u USING (user_id)
@@ -196,7 +206,8 @@ export async function refresh(
       row.expires_at > now &&
       row.session_status === 'active' &&
       row.absolute_expiry > now &&
-      row.user_status === 'active';
+      row.user_status === 'active' &&
+      row.client_kind === CLIENT_KIND[kind];
     if (!usable) {
       await writeAuthEvent(tx, newAuthEvent(now), {
         ...base,
@@ -210,19 +221,26 @@ export async function refresh(
         WHERE refresh_token_id = $1`,
       [row.refresh_token_id, now],
     );
+    const refreshExpires = refreshLapse(kind, now, row.absolute_expiry);
     const refreshToken = await issueRefresh(tx, {
       familyId: row.family_id,
       generation: row.generation + 1,
       sessionId: row.session_id,
       now,
-      expires: row.absolute_expiry,
+      expires: refreshExpires,
     });
     await tx.query(`UPDATE app.session SET last_seen_at = $2 WHERE session_id = $1`, [
       row.session_id,
       now,
     ]);
     await writeAuthEvent(tx, newAuthEvent(now), { ...base, type: 'token_refresh' });
-    return { sessionId: row.session_id, refreshToken, expires: row.absolute_expiry, now };
+    return {
+      sessionId: row.session_id,
+      refreshToken,
+      expires: row.absolute_expiry,
+      refreshExpires,
+      now,
+    };
   });
   if (result === null) throw new IdentityError('AUTH.SESSION_OVER');
   const roleId = await roleToActUnder(deps, owner.user_id);
@@ -230,8 +248,15 @@ export async function refresh(
     deps,
     { userId: owner.user_id, isSynthetic: owner.is_synthetic, roleId },
     client,
+    kind === 'buyer' ? 'buyer' : 'staff',
   );
   return pair(deps, owner.user_id, result, userAgentToken);
+}
+
+/** A buyer's refresh token lapses 30 days after it is issued, never after the session ends. */
+export function refreshLapse(kind: SessionKind, now: Date, sessionEnd: Date): Date {
+  if (kind === 'staff') return sessionEnd;
+  return new Date(Math.min(sessionEnd.getTime(), now.getTime() + BUYER_REFRESH_MS));
 }
 
 export async function signOut(deps: IdentityDeps, caller: Caller): Promise<void> {
@@ -600,7 +625,7 @@ export async function accountById(
 }
 
 /** A role through which the person may look after their own account. */
-async function roleToActUnder(deps: IdentityDeps, userId: string): Promise<string | null> {
+export async function roleToActUnder(deps: IdentityDeps, userId: string): Promise<string | null> {
   const { rows } = await deps.pool.query<{ role_id: string }>(
     `SELECT a.role_id FROM app.role_assignment a
        JOIN app.role r USING (role_id)
@@ -642,13 +667,14 @@ const contextOf = (session: LiveSession, caller: Caller): Authority['context'] =
   isSynthetic: session.isSynthetic,
 });
 
-async function pair(
+export async function pair(
   deps: IdentityDeps,
   userId: string,
   session: {
     readonly sessionId: string;
     readonly refreshToken: string;
     readonly expires: Date;
+    readonly refreshExpires?: Date;
     readonly now: Date;
   },
   userAgentToken: string | null,
@@ -664,10 +690,11 @@ async function pair(
     accessExpiresAt: new Date(session.now.getTime() + life),
     refreshToken: session.refreshToken,
     sessionExpiresAt: session.expires,
+    ...(session.refreshExpires === undefined ? {} : { refreshExpiresAt: session.refreshExpires }),
   };
 }
 
-async function issueRefresh(
+export async function issueRefresh(
   tx: Tx,
   given: {
     readonly familyId: string;
@@ -729,11 +756,14 @@ interface From {
   readonly userAgentHash: Buffer | null;
 }
 
+type SubjectType = 'staff' | 'buyer';
+
 /** The address and browser as vault tokens, minted once per session (DM-17 §09). */
 export async function whereFrom(
   deps: IdentityDeps,
   account: Pick<StaffAccount, 'userId' | 'isSynthetic' | 'roleId'>,
   client: ClientInfo,
+  subjectType: SubjectType = 'staff',
 ): Promise<From> {
   const userAgent = client.userAgent?.reveal() ?? null;
   const userAgentHash =
@@ -745,14 +775,14 @@ export async function whereFrom(
     client.ip === null
       ? null
       : await deps.vault.tokenise({
-          subject: { type: 'staff', ref: account.userId },
+          subject: { type: subjectType, ref: account.userId },
           tokenClass: 'ip_address',
           value: client.ip,
           authority,
         });
   return {
     ipToken: ip?.token ?? null,
-    userAgentToken: await tokeniseUserAgent(deps, account, client),
+    userAgentToken: await tokeniseUserAgent(deps, account, client, subjectType),
     userAgentHash,
   };
 }
@@ -761,10 +791,11 @@ async function tokeniseUserAgent(
   deps: IdentityDeps,
   account: Pick<StaffAccount, 'userId' | 'isSynthetic' | 'roleId'>,
   client: ClientInfo,
+  subjectType: SubjectType = 'staff',
 ): Promise<string | null> {
   if (client.userAgent === null || account.roleId === null) return null;
   const { token } = await deps.vault.tokenise({
-    subject: { type: 'staff', ref: account.userId },
+    subject: { type: subjectType, ref: account.userId },
     tokenClass: 'user_agent',
     value: Personal.of(client.userAgent.reveal().slice(0, USER_AGENT_LENGTH)),
     authority: clientAuthority(account, client),

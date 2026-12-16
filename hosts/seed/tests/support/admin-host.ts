@@ -72,6 +72,8 @@ export async function startAdminHost(port = 0, { media = false } = {}) {
     createArchiveBucket: true,
     env: {
       KALAKAR_ENV: 'test',
+      // The journey's buyer site (Google's stand-in returns there; decision 0091).
+      BUYER_SITE_ORIGIN: 'http://127.0.0.1:4320',
       KLK_PG_HOST: pg.host,
       KLK_PG_PORT: String(pg.port),
       KLK_PG_TRUST: 'true',

@@ -16,6 +16,8 @@ export interface TokenPair {
   /** Good once. Using it again ends the session. */
   readonly refreshToken: string;
   readonly sessionExpiresAt: Date;
+  /** When the refresh token lapses unused, if before the session's end (a buyer's 30 days, 0050). */
+  readonly refreshExpiresAt?: Date;
 }
 
 /** Shown once, to be scanned by an authenticator. */
@@ -162,6 +164,40 @@ export interface StaffContract {
 }
 
 export const STAFF = contract<StaffContract>('identity.staff');
+
+/** A sign-in with Google begun: where to send the browser, and what it keeps meanwhile. */
+export interface GoogleStart {
+  readonly url: string;
+  /** For an HttpOnly cookie, sent back with the answer; it proves the answer is to this browser. */
+  readonly cookie: string;
+  readonly cookieExpiresAt: Date;
+}
+
+export interface BuyerSession {
+  readonly userRef: string;
+  readonly isSynthetic: boolean;
+  readonly sessionExpiresAt: Date;
+}
+
+/**
+ * A buyer's sign-in, with Google only (DM-02 §03, D-19; decision 0050): 30 days away at most, and
+ * always again within 90. The client secret and the check of Google's answer stay in SVC-01.
+ */
+export interface BuyerAuthContract {
+  /** `returnTo` is a path on the buyer site; anything else returns to its home page. */
+  readonly googleStart: (returnTo: string) => Promise<GoogleStart>;
+  readonly googleFinish: (
+    input: { readonly code: string; readonly state: string; readonly cookie: string },
+    client: ClientInfo,
+  ) => Promise<{ readonly pair: TokenPair; readonly returnTo: string }>;
+  /** Development and tests only, where no Google client is configured: a stand-in's code. */
+  readonly standInCode: (input: { readonly email: Personal; readonly state: string }) => string;
+  readonly refresh: (token: string, client: ClientInfo) => Promise<TokenPair>;
+  readonly signOut: (caller: Caller) => Promise<void>;
+  readonly session: (caller: Caller) => Promise<BuyerSession>;
+}
+
+export const BUYER_AUTH = contract<BuyerAuthContract>('identity.buyerAuth');
 
 /** SVC-01: who a bearer token is, checked against the live session each time. */
 export const ACCESS_TOKENS = contract<AccessTokenVerifier>('identity.accessTokens');

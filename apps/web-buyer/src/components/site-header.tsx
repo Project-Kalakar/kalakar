@@ -2,6 +2,7 @@
 
 import type { BuyerNav } from '@kalakar/contracts/buyer';
 import Link from 'next/link';
+import { AccountLink } from './buyer-session';
 import { usePathname, useRouter } from 'next/navigation';
 import { useCallback, useEffect, useRef, useState, type SyntheticEvent } from 'react';
 import { makerLine, priceLine } from '../lib/card';
@@ -60,8 +61,8 @@ const still = () =>
 
 /**
  * Site Header.dc.html: desktop from 960 px (mega-menus, search panel, shortlist drawer), mobile
- * below (menu sheet). The crafts menu has no regions until DM-10 holds one (request R-0019). Bag
- * and the signed-in buyer wait for stage 3 and Google sign-in (1.12).
+ * below (menu sheet). The crafts menu has no regions until DM-10 holds one (request R-0019). The
+ * bag waits for Order (stage 3); the signed-in buyer is "Account" (decision 0091).
  */
 export function SiteHeader({ nav }: { nav: BuyerNav }) {
   const router = useRouter();
@@ -333,17 +334,14 @@ export function SiteHeader({ nav }: { nav: BuyerNav }) {
                 </span>
               )}
             </button>
-            <Link
-              href="/sign-in"
+            <AccountLink
               style={{
                 font: '500 11.5px/1 var(--font-body)',
                 letterSpacing: 'var(--track-label)',
                 textTransform: 'uppercase',
                 color: 'var(--text)',
               }}
-            >
-              Sign in
-            </Link>
+            />
           </div>
         </div>
       </div>
@@ -979,8 +977,7 @@ export function SiteHeader({ nav }: { nav: BuyerNav }) {
             >
               Shortlist · {kept.length}
             </button>
-            <Link
-              href="/sign-in"
+            <AccountLink
               onClick={closeAll}
               style={{
                 display: 'flex',
@@ -991,9 +988,7 @@ export function SiteHeader({ nav }: { nav: BuyerNav }) {
                 textTransform: 'uppercase',
                 color: 'var(--text)',
               }}
-            >
-              Sign in
-            </Link>
+            />
           </div>
         </div>
       )}

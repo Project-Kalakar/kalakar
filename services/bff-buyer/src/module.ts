@@ -1,18 +1,21 @@
 import {
   ARTISAN_PAGE,
+  BUYER_AUTH,
   CATALOGUE_PAGE,
   MEDIA_PAGE,
   PIECE_PAGE,
   PROVENANCE_PAGE,
   SEARCH,
+  buyerSiteOrigin,
   environment,
   type KalakarModule,
 } from '@kalakar/contracts';
 import { buyerBff } from './routes.js';
 
 /**
- * The buyer site's BFF (task 1.52): public reads only. Test accounts' pieces, crafts and makers are
- * shown in development and tests, never in production (decision 0070).
+ * The buyer site's BFF (task 1.52): public reads, and a buyer's sign-in with Google (1.12, decision
+ * 0091). Test accounts' pieces, crafts and makers are shown in development and tests, never in
+ * production (decision 0070).
  */
 export const BFF_BUYER: KalakarModule = {
   folder: 'services/bff-buyer',
@@ -28,7 +31,13 @@ export const BFF_BUYER: KalakarModule = {
       search: () => contracts.resolve(SEARCH),
     };
     return Promise.resolve({
-      bffs: [buyerBff(sources, { includeSynthetic })],
+      bffs: [
+        buyerBff(
+          sources,
+          { includeSynthetic },
+          { auth: () => contracts.resolve(BUYER_AUTH), siteOrigin: buyerSiteOrigin(env) },
+        ),
+      ],
       health: [
         {
           name: 'bff-buyer',

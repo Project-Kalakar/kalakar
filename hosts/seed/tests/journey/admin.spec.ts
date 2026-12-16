@@ -905,6 +905,38 @@ test('synthetic staff enrol, step up, invite and approve a privileged staff role
       ).toBeVisible();
       await expect(shop.getByText('From 25 gifts')).toBeVisible();
       await expect(shop.getByText('₹25,000')).toHaveCount(0);
+      // A buyer signs in with Google, played by the stand-in (no client here; decision 0091), and
+      // comes back to the page they began on, with the session's cookies on the site's own paths.
+      await shop.goto(`${shopUrl}/sign-in?next=/gifting`);
+      await expect(shop.locator('[data-buyer="signed-out"]').first()).toBeAttached();
+      await shop.getByRole('link', { name: 'Continue with Google' }).click();
+      await expect(
+        shop.getByRole('heading', { name: 'Development stand-in for Google' }),
+      ).toBeVisible();
+      await shop.getByLabel('Email address').fill('journey.buyer@example.test');
+      await shop.getByRole('button', { name: 'Continue as this address' }).click();
+      await shop.waitForURL(`${shopUrl}/gifting`);
+      await expect(shop.locator('[data-buyer="signed-in"]').first()).toBeAttached();
+      await expect(shop.getByRole('link', { name: 'Account' }).first()).toBeVisible();
+      const kept = await shop.context().cookies(shopUrl);
+      const named = (name: string) => kept.find((cookie) => cookie.name === name);
+      expect(named('klk_buyer_access')).toMatchObject({
+        path: '/api/buyer',
+        httpOnly: true,
+        secure: true,
+        sameSite: 'Lax',
+      });
+      expect(named('klk_buyer_refresh')).toMatchObject({ path: '/api/buyer/auth', httpOnly: true });
+      expect(named('klk_buyer_google')).toBeUndefined();
+      await shop.goto(`${shopUrl}/sign-in`);
+      await expect(shop.getByRole('heading', { name: 'Welcome.' })).toBeVisible();
+      await shot('13-sign-in-signed-in');
+      await shop.getByRole('button', { name: 'Sign out' }).click();
+      await expect(shop.getByRole('link', { name: 'Continue with Google' })).toBeVisible();
+      await expect(shop.locator('[data-buyer="signed-out"]').first()).toBeAttached();
+      expect(
+        (await shop.context().cookies(shopUrl)).filter(({ name }) => name.startsWith('klk_buyer')),
+      ).toEqual([]);
       await shop.goto(`${shopUrl}/no-such-page`);
       await expect(shop.getByText('This thread')).toBeVisible();
       // At 390 px (README §6): the mobile header and its menu sheet, and no page scrolls sideways.

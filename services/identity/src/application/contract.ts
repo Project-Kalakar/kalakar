@@ -1,4 +1,4 @@
-import type { AccessTokenVerifier, StaffContract } from '@kalakar/contracts';
+import type { AccessTokenVerifier, BuyerAuthContract, StaffContract } from '@kalakar/contracts';
 import {
   authorise,
   guarded,
@@ -19,12 +19,14 @@ import {
   staffName,
   suspend,
 } from './accounts.js';
+import { buyerSession, googleFinish, googleStart, type BuyerDeps } from './buyers.js';
 import { decideApproval, ownApprovals, pendingApprovals, requestApproval } from './approvals.js';
 import { IdentityError } from '../domain/errors.js';
 import { nowOf, type IdentityDeps } from './deps.js';
 import { evaluate, liveSession, permissionsOf } from './evaluate.js';
 import { staffRoles } from './role-rows.js';
 import { grantRole, revokeRole } from './roles.js';
+import { standInCode } from '../infrastructure/google.js';
 import { changePassword, refresh, signIn, signOut, stepUp } from './sign-in.js';
 
 export function accessContract(deps: IdentityDeps): AccessContract {
@@ -101,6 +103,21 @@ export function staffContract(deps: IdentityDeps): StaffContract {
     pendingApprovals: (caller) => pendingApprovals(deps, caller),
     ownApprovals: (caller) => ownApprovals(deps, caller),
     decideApproval: (caller, input) => decideApproval(deps, contract, caller, input),
+  };
+}
+
+/** The buyer site's sign-in, with Google (decision 0091). */
+export function buyerAuthContract(deps: BuyerDeps): BuyerAuthContract {
+  return {
+    googleStart: (returnTo) => googleStart(deps, returnTo),
+    googleFinish: (input, client) => googleFinish(deps, input, client),
+    standInCode({ email }) {
+      if (deps.google?.kind !== 'stand-in') throw new IdentityError('AUTH.STAND_IN_ONLY');
+      return standInCode(email);
+    },
+    refresh: (token, client) => refresh(deps, token, client, 'buyer'),
+    signOut: (caller) => signOut(deps, caller),
+    session: (caller) => buyerSession(deps, caller),
   };
 }
 

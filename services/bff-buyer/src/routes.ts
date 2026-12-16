@@ -1,5 +1,12 @@
-import type { Bff, BffResponse, PublicListing, PublicView } from '@kalakar/contracts';
+import type {
+  Bff,
+  BffResponse,
+  BuyerAuthContract,
+  PublicListing,
+  PublicView,
+} from '@kalakar/contracts';
 import {
+  BUYER_ACCESS_COOKIE,
   BUYER_PICTURE_PATH,
   buyerOperations,
   type BuyerCard,
@@ -10,6 +17,7 @@ import {
   type BuyerTimelineStep,
 } from '@kalakar/contracts/buyer';
 import { isDisplayId } from '@kalakar/ids';
+import { buyerAuthRoutes } from './auth.js';
 import { Reader, makerMatches, type Sources } from './compose.js';
 import { lineOf, textOf } from './text.js';
 
@@ -35,7 +43,12 @@ const emptyFilters = { crafts: [], categories: [], makers: [] };
  * The buyer site's BFF (task 1.52): GET only, every route public, nothing written. Each page is
  * read from the services' public contracts and checked against its wire form before it leaves.
  */
-export function buyerBff(sources: Sources, view: PublicView): Bff {
+export function buyerBff(
+  sources: Sources,
+  view: PublicView,
+  account?: { readonly auth: () => BuyerAuthContract; readonly siteOrigin: string },
+): Bff {
+  const auth = account === undefined ? null : buyerAuthRoutes(account.auth, account.siteOrigin);
   const handlers: { [K in BuyerOperation]: Handler<K> } = {
     async nav(_query, reader) {
       const catalogue = reader.sources.catalogue();
@@ -420,8 +433,11 @@ export function buyerBff(sources: Sources, view: PublicView): Bff {
 
   return {
     name: 'buyer',
-    isPublic: (method) => method === 'GET',
+    accessCookie: BUYER_ACCESS_COOKIE,
+    isPublic: (method, path) =>
+      auth?.owns(method, path) === true ? auth.isPublic(method, path) : method === 'GET',
     async handle(request) {
+      if (auth?.owns(request.method, request.path) === true) return auth.handle(request);
       if (request.method !== 'GET') return problem(405, 'method not allowed');
       if (request.path.startsWith(BUYER_PICTURE_PATH + '/')) return picture(request.path);
       const id = routes.get(request.path);

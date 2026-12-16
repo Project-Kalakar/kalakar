@@ -615,7 +615,10 @@ describe('the module (decision 0070)', () => {
     for (const env of ['production', 'development', 'test']) {
       asked.length = 0;
       const running = await BFF_BUYER.start({
-        env: env === 'production' ? {} : { KALAKAR_ENV: env },
+        env:
+          env === 'production'
+            ? { BUYER_SITE_ORIGIN: 'https://shop.example.test' }
+            : { KALAKAR_ENV: env },
         contracts: registry,
         provide: () => undefined,
       });

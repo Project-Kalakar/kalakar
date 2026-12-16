@@ -850,6 +850,9 @@ importers:
       '@kalakar/ids':
         specifier: workspace:*
         version: link:../../packages/ids
+      '@kalakar/privacy':
+        specifier: workspace:*
+        version: link:../../packages/privacy
 
   services/bff-ops:
     dependencies:

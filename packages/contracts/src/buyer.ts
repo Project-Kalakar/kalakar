@@ -7,6 +7,32 @@ import { z } from 'zod';
  */
 export const BUYER_PREFIX = '/api/buyer';
 
+/** The buyer site's cookies (decision 0091): the access token for every route, the refresh token for
+ * the auth routes only, and the ten minutes at Google. */
+export const BUYER_ACCESS_COOKIE = 'klk_buyer_access';
+export const BUYER_REFRESH_COOKIE = 'klk_buyer_refresh';
+export const BUYER_GOOGLE_COOKIE = 'klk_buyer_google';
+
+/** Why a sign-in came back to the sign-in page, in the page's own words (`?problem=`). */
+export const BUYER_SIGN_IN_PROBLEMS = [
+  'cancelled',
+  'expired',
+  'refused',
+  'unavailable',
+  'unverified',
+  'not-a-buyer',
+  'other-google',
+  'off',
+] as const;
+export type BuyerSignInProblem = (typeof BUYER_SIGN_IN_PROBLEMS)[number];
+
+/** `GET /session`: the signed-in buyer. A 401 means signed out. */
+export const buyerSession = z.strictObject({
+  signedIn: z.literal(true),
+  userRef: z.string().regex(/^user_[0-7][0-9A-HJKMNP-TV-Z]{25}$/),
+  sessionExpiresAt: z.iso.datetime(),
+});
+
 const slug = z.string().regex(/^[a-z0-9]+(-[a-z0-9]+)*$/);
 const instant = z.iso.datetime();
 const displayOf = (prefix: string) =>

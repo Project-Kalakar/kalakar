@@ -35,6 +35,7 @@ export const AUDIT_ACTIONS: readonly AuditAction[] = [
   row('invitation', UUID, 'issued', 'create', 'A named address invited to a role'),
   row('invitation', UUID, 'revoked', 'update', 'An invitation withdrawn'),
   row('invitation', UUID, 'accepted', 'update', 'An invitation taken up'),
+  row('oauth_identity', UUID, 'linked', 'create', 'A Google account linked to a buyer'),
   row('mfa_enrolment', UUID, 'started', 'create', 'An authenticator being enrolled'),
   row('mfa_enrolment', UUID, 'activated', 'update', 'An authenticator shown to work'),
   row('mfa_enrolment', UUID, 'revoked', 'update', 'An authenticator withdrawn'),
