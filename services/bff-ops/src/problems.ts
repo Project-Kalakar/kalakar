@@ -116,6 +116,11 @@ export const PROBLEMS: Readonly<Record<string, readonly [status: number, title: 
   'LOGISTICS.NO_RATE_CARD': [409, 'That courier has no rate card in force'],
   'LOGISTICS.BAD_RATE_CARD': [409, 'That courier’s rate card has no volumetric divisor'],
   'LOGISTICS.NO_SERVICEABILITY': [503, 'No serviceability list has been loaded yet'],
+  // The nightly sync's own refusal (decision 0090): a courier's list that breaks its own rules.
+  'LOGISTICS.BAD_MASTER': [
+    409,
+    'The courier list received was not consistent, so it was not loaded',
+  ],
   'LOGISTICS.NOT_SERVICEABLE': [409, 'That courier does not deliver to this pincode'],
   'LOGISTICS.AWB_TAKEN': [409, 'That courier already has a parcel with this number'],
   'LOGISTICS.HAS_PARCEL': [409, 'This shipment already has a parcel'],
