@@ -41,8 +41,9 @@ export async function moveState(
     [row.piece_id, from, to, reasonCode],
   );
   if (rowCount !== 1) return false;
-  if (to === 'listed') {
-    // DM-06 §03: documented → listed and returned → listed are PieceListed, nothing else.
+  // DM-06 §03: documented → listed and returned → listed are PieceListed; a reservation or a sale
+  // undone (reserved → listed, sold → listed) is PieceStateChanged, as the matrix's event column says.
+  if (to === 'listed' && from !== 'reserved' && from !== 'sold') {
     if ((from !== 'documented' && from !== 'returned') || row.craft_id === undefined) {
       throw new PieceError('PIECE.WRONG_STATE');
     }

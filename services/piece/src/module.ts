@@ -1,3 +1,4 @@
+import { availabilityMirror } from './events/availability.js';
 import {
   ACCESS,
   ARTISAN_DESK,
@@ -64,6 +65,7 @@ export const PIECE: KalakarModule = {
         listingState(pool),
         leftOnBatch(pool),
         atTheHub(pool),
+        availabilityMirror(pool),
       ],
       health: [
         {

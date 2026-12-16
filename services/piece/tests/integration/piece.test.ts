@@ -31,10 +31,15 @@ import {
   ItemReceived,
   ListingPublished,
   ListingUnpublished,
+  PiecesReserved,
   QCFailed,
   QCPassed,
+  ReservationConfirmed,
+  ReservationExpired,
+  ReservationReleased,
   VerificationReferenceMinted,
   rfc3339,
+  type Envelope,
 } from '@kalakar/events';
 import { newId, newUuidV7, parseDisplayId, toDisplayId, type Id } from '@kalakar/ids';
 import {
@@ -1654,5 +1659,160 @@ describe('what the hub says of a piece (2.10, 2.11, 2.14; DM-06 §03, §04, §13
     expect(await held(sold)).toMatchObject({ location: 'with_courier', state: 'dispatched' });
     await hub().handle(hubSays(unsold).dispatched());
     expect(await held(unsold)).toMatchObject({ location: 'with_courier', state: 'draft' });
+  });
+});
+
+describe('what Availability decided about a piece (DM-06 §03, §13; decision 0089)', () => {
+  const availability = () => consumerOf('piece.availability');
+  const ctx = {
+    actor: 'system:availability.hold_sweeper',
+    correlationId: founder.correlationId,
+    isSynthetic: true,
+  };
+  const told = (draft: Omit<Envelope, 'recorded_at'>): Envelope => ({
+    ...draft,
+    recorded_at: rfc3339(new Date()),
+  });
+  const reservation = () => toDisplayId('resv', newId('resv'));
+  const reserved = (piece: string, resv: string, seq: number) =>
+    told(
+      PiecesReserved.create({
+        aggregateId: resv,
+        context: ctx,
+        payload: {
+          origin: 'cart_hold',
+          holder_cart_id: newUuidV7(),
+          holder_corporate_order_ref: null,
+          sibling_set_ref: null,
+          hold_expires_at: rfc3339(new Date()),
+          pieces: [{ piece_ref: piece, seq }],
+        },
+      }),
+    );
+  const confirmed = (piece: string, resv: string, seq: number) =>
+    told(
+      ReservationConfirmed.create({
+        aggregateId: resv,
+        context: ctx,
+        payload: {
+          origin: 'cart_hold',
+          order_ref: toDisplayId('order', newId('order')),
+          payment_intent_ref: toDisplayId('pay', newId('pay')),
+          capture_event_id: newUuidV7(),
+          rebind_of_ref: null,
+          substitutes_ref: null,
+          pieces: [{ piece_ref: piece, seq }],
+        },
+      }),
+    );
+  const expired = (piece: string, resv: string, seq: number) =>
+    told(
+      ReservationExpired.create({
+        aggregateId: resv,
+        context: ctx,
+        payload: { reason_code: 'RESV.HOLD_TTL', pieces: [{ piece_ref: piece, seq }] },
+      }),
+    );
+  const released = (piece: string, resv: string, seq: number) =>
+    told(
+      ReservationReleased.create({
+        aggregateId: resv,
+        context: ctx,
+        payload: {
+          reason_code: 'RESV.ORDER_CANCELLED',
+          closed_from: 'confirmed',
+          payment_failure_class: null,
+          pieces: [{ piece_ref: piece, seq }],
+        },
+      }),
+    );
+  const mirror = async (piece: string) =>
+    (
+      await sql(
+        `SELECT state, reservation_ref, availability_event_seq, availability_event_id
+           FROM app.piece WHERE display_id = $1`,
+        [piece],
+      )
+    )[0];
+  const listedPiece = async () => {
+    const { piece } = await desk.createPiece(founder, newPiece());
+    await listedByHand(piece);
+    return piece;
+  };
+
+  it('reserves, sells, and returns a piece to sale as each event arrives in turn', async () => {
+    const piece = await listedPiece();
+    const resv = reservation();
+    const first = reserved(piece, resv, 1);
+    expect(await availability().handle(first)).toBe('handled');
+    expect(await mirror(piece)).toMatchObject({
+      state: 'reserved',
+      reservation_ref: parseDisplayId(resv).id,
+      availability_event_seq: '1',
+      availability_event_id: first.event_id,
+    });
+    await availability().handle(confirmed(piece, resv, 2));
+    expect((await mirror(piece))?.['state']).toBe('sold');
+    await availability().handle(released(piece, resv, 3));
+    expect(await mirror(piece)).toMatchObject({
+      state: 'listed',
+      reservation_ref: null,
+      availability_event_seq: '3',
+    });
+    expect(
+      (await pieceEvents(piece)).map(({ payload }) => {
+        const { from_state: from, to_state: to } = payload as {
+          from_state: string;
+          to_state: string;
+        };
+        return [from, to];
+      }),
+    ).toEqual([
+      ['listed', 'reserved'],
+      ['reserved', 'sold'],
+      ['sold', 'listed'],
+    ]);
+  });
+
+  it('holds an event that comes ahead of its turn, and applies it when its turn comes', async () => {
+    const piece = await listedPiece();
+    const resv = reservation();
+    await availability().handle(expired(piece, resv, 2));
+    expect(await mirror(piece)).toMatchObject({ state: 'listed', availability_event_seq: '0' });
+    expect(
+      await sql(
+        `SELECT h.availability_event_seq FROM app.availability_event_held h
+           JOIN app.piece p USING (piece_id) WHERE p.display_id = $1`,
+        [piece],
+      ),
+    ).toEqual([{ availability_event_seq: '2' }]);
+    await availability().handle(reserved(piece, resv, 1));
+    expect(await mirror(piece)).toMatchObject({
+      state: 'listed',
+      reservation_ref: null,
+      availability_event_seq: '2',
+    });
+    expect(
+      await sql(
+        `SELECT 1 FROM app.availability_event_held h JOIN app.piece p USING (piece_id)
+          WHERE p.display_id = $1`,
+        [piece],
+      ),
+    ).toEqual([]);
+  });
+
+  it('skips an event already applied or overtaken', async () => {
+    const piece = await listedPiece();
+    const resv = reservation();
+    await availability().handle(reserved(piece, resv, 1));
+    await availability().handle(expired(piece, resv, 2));
+    await availability().handle(reserved(piece, reservation(), 1));
+    expect(await mirror(piece)).toMatchObject({ state: 'listed', availability_event_seq: '2' });
+  });
+
+  it('ignores a piece it does not hold', async () => {
+    expect(
+      await availability().handle(reserved(toDisplayId('piece', newId('piece')), reservation(), 1)),
+    ).toBe('handled');
   });
 });
