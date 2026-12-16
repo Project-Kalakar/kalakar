@@ -163,7 +163,7 @@ answers were not given: the slots held their template)._
   admin console (now with Pricing and the 48-hour list), the shop and the hub console. Faults this session (W to Z):
   build log 2026-12-16.
 - **CI on GitHub:** `ci` is two jobs (0045); the integration job may take 25 minutes (0077). Lint runs in four parts.
-  Runs 119 (`eded125`) and 120 (`94ce6b2`, the last code commit) are green.
+  Runs 119 (`eded125`), 120 (`94ce6b2`) and 122 (`bee406d`, the last code commit) are green.
 - **Design system for Claude Design (session 12):** `@kalakar/ui` published to the artifact "Kalakar" by
   `/design-sync`; see `.design-sync/`.
 - **The founder's design files:** `docs/design/` (zips and briefs; `buyer-site-brief.md` deleted in the working tree
@@ -185,7 +185,8 @@ answers were not given: the slots held their template)._
      sign-in, the accountant's answers, the courier and message accounts, the drafts in `docs/proposals/`.
   2. With `notification.delivery` v1 approved: task 2.36, the founders' writing of the rule and its templates.
   3. Stage 3 as 0089 is confirmed: Order (SVC-09, DM-12: cart, orders, `OrderDelivered`), then confirmation and
-     late capture with payments. Stage 2's exit
+     late capture with payments. ENG-04 first: an order needs its promise (DM-12 O09), and the promise a sync
+     (0090), so both are tested with synthetic syncs until the aggregator. Stage 2's exit
      test once its delivery, invoice and message can happen.
 
 ---
@@ -218,7 +219,7 @@ answers were not given: the slots held their template)._
 | 14 Dec 2026 | Accountant: the printed form of the four invoice series (DM-04's runs out at 99 a year, R-0035), and whether an order with two GST rates is two invoices (R-0037) | Before the first real invoice |
 | 14 Dec 2026 | Founder: the stage 2 exit test needs a delivered order, and Order (which publishes `OrderDelivered`) is stage 3. Should the test record the delivery by hand from the console (a stand-in, test accounts only), or wait for stage 3? | 2.45 |
 | 15 Dec 2026 | Founder: confirm or change 0084 (notifications as built: who a recipient is, Hindi for makers until they choose, nothing queued without a rule version, nothing sent yet) and 0085 (the invoices screen). **16 Dec:** not answered (the slot was the template) | Session 20 |
-| 16 Dec 2026 | Founder: confirm or change 0086 (ENG-05 watches the ledger, built in place of the engines answer), 0087 (the pricing engine; give each craft its class under Pricing and approve each other's map), 0088 (e-mail) and 0089 (stage 3 begun before stage 2's exit test; availability as built) | Session 20 |
+| 16 Dec 2026 | Founder: confirm or change 0086 (ENG-05 watches the ledger, built in place of the engines answer), 0087 (the pricing engine; give each craft its class under Pricing and approve each other's map), 0088 (e-mail), 0089 (stage 3 begun before stage 2's exit test; availability as built) and 0090 (the serviceability sync, no source until the aggregator) | Session 20 |
 | 16 Dec 2026 | Founder: `availability.confidence`'s weights (plan §B14, stage 3; task 3.05). Until then every piece's confidence is "not assessed" | 3.05 |
 | 16 Dec 2026 | Data-model session: R-0042 (an e-mail template's subject) | Before the first e-mail |
 | 15 Dec 2026 | Founder: the engines (2.41–2.44). The ledger already schedules each maker's payout on day 7 itself (0083); DM-18's ENG-05 wants a saga per (order, piece) that commands SVC-13 to schedule and release, and an 11:00 IST release run. Should ENG-05 take the scheduling over from the ledger (the ledger then only records), or watch the ledger's payouts and keep the 48-hour list and its saga steps only? **16 Dec:** not answered; built watching (0086), which "take over" would extend | 0086's confirmation |
@@ -329,6 +330,7 @@ answers were not given: the slots held their template)._
 | 0087 | 16 Dec 2026 | ENG-03: DM-18's `pricing.bands@1`, a price's range, the crafts' classes written by one founder and approved by the other; prices not yet held to their band (to be confirmed) | `docs/decisions/0087-the-pricing-engine-and-the-crafts-classes.md` |
 | 0088 | 16 Dec 2026 | E-mail through SES at deploy, a local stand-in until then; the first line is the subject (R-0042) (to be confirmed) | `docs/decisions/0088-email-through-ses-and-a-local-stand-in.md` |
 | 0089 | 16 Dec 2026 | Stage 3 begun while stage 2's exit test waits; availability (SVC-08) as built: one piece a hold, no Redis, a guest's hold by Order's principal (to be confirmed) | `docs/decisions/0089-stage-3-begun-availability-as-built.md` |
+| 0090 | 16 Dec 2026 | The serviceability sync built before it has a source: no sample in the host (invented transit days); tests use a synthetic source (to be confirmed) | `docs/decisions/0090-the-serviceability-sync-without-a-source.md` |
 
 ## Lessons and gotchas
 
@@ -660,6 +662,8 @@ answers were not given: the slots held their template)._
   a name without one stops the check. Stopping a background check leaves its child running (lint, 6 GB):
   find it by its command line (`Kalakar-temp\s18`) and stop that process by its ID.
 - **`NotPermitted` carries `decision.reason`, not `code`:** a test's `codeOf` reads both.
+- **Every `LOGISTICS.` or `HUB.` code in the source needs words in `services/bff-ops/src/problems.ts`, as a 4xx:**
+  its unit test walks the source (session 19's `LOGISTICS.BAD_MASTER`, found only by the full check).
 - **A new package needs at least one unit test:** its `test` script runs `tests/unit`, and Jest fails when it
   finds none, which stops the full check's unit step (availability, session 19).
 - **Run `pnpm typecheck` after a test-only commit too:** a test helper's default argument types the parameter
@@ -690,14 +694,14 @@ answers were not given: the slots held their template)._
 - **Done:** 2.41 the `sagas` package (DM-18 §05), 2.43–2.44 ENG-05 watching the ledger (0086, built in place of the
   unanswered engines question), 2.42 ENG-03 and the console's Pricing (0087). 2.34 e-mail built (0088: SES at deploy,
   a local stand-in now; R-0042), not ticked. Stage 3 begun at the founder's "keep building" (0089): SVC-08
-  availability, and Piece recording its decisions. Stage 2 at 38 of 51. The founder's answers were not given (the slots held their template).
+  availability, Piece recording its decisions, and SVC-11's serviceability sync with no source yet (0090). Stage 2 at 38 of 51. The founder's answers were not given (the slots held their template).
 - **Tests:** new suites sagas 45, ENG-05 25, ENG-03 15, Availability 24 integration and 7 unit, e-mail 22 unit and 2
   integration, Piece 5 more (its side of availability); the
   journey now has Pricing (two founders) and the 48-hour list. Faults: W (79; 65 first, 13 after tests, W67 shown
-  equivalent), X (30; 26 first, 4 after tests), Y (26; 24 first, 2 after tests), Z (35; 26 first, 5 after tests, 4 shown equivalent, the pairs caught), AA (10; 9 first, 1 after a test). `ci`
-  runs 116, 118, 119, 120 green (117 cancelled by a push).
+  equivalent), X (30; 26 first, 4 after tests), Y (26; 24 first, 2 after tests), Z (35; 26 first, 5 after tests, 4 shown equivalent, the pairs caught), AA (10; 9 first, 1 after a test), AB (11; 10 first, 1 after a test). `ci`
+  runs 116, 118, 119, 120, 122 green (117 cancelled by a push).
 - **Decisions:** 0086 ENG-05 watches the ledger · 0087 the pricing engine · 0088 e-mail · 0089 stage 3 begun,
-  availability as built (all to be confirmed). **Plan disagreements:** stage 3 begun before stage 2's exit test;
+  availability as built · 0090 the serviceability sync without a source (all to be confirmed). **Plan disagreements:** stage 3 begun before stage 2's exit test;
   ENG-05 consumes `PayoutScheduled`, which plan §B6 does not list.
 - **Requests:** R-0042 (an e-mail template's subject).
 - **Problems:** ENG-03's first audit action was refused by DM-17's own vocabulary (found by the host suite in the full
