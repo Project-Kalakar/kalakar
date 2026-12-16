@@ -90,7 +90,7 @@ async function listed(over: Partial<TravelPiece> = {}, at = clock): Promise<stri
   await pieceMirror(deps()).handle(event);
   return piece;
 }
-const reserve = (piece: string, cart = newUuidV7(), isSynthetic = true) =>
+const reserve = (piece: string, cart: string = newUuidV7(), isSynthetic = true) =>
   desk().reserve({ cart, piece, actor: staff, correlationId: ref('req'), isSynthetic });
 const outboxOf = async (reservation: string) =>
   (
