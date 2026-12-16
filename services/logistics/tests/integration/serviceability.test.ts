@@ -229,6 +229,15 @@ describe('the nightly serviceability sync (3.23)', () => {
       [{ courier: SAMPLE_A, rows: [row('900003', { serviceable: false })] }],
     ],
     [
+      'an unserviceable pincode with only its longest transit',
+      [
+        {
+          courier: SAMPLE_A,
+          rows: [row('900003', { serviceable: false, transitMin: 0, transitMax: 3 })],
+        },
+      ],
+    ],
+    [
       'a transit that ends before it starts',
       [{ courier: SAMPLE_A, rows: [row('900003', { transitMin: 5, transitMax: 3 })] }],
     ],
