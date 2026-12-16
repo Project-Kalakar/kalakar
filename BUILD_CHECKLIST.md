@@ -16,12 +16,12 @@ Every development task in the Seed Build Plan v2 (Part B), stage by stage.
 |---|---:|---:|
 | 0 · Skeleton | 71 | 69 |
 | 1 · Supply and showroom | 76 | 59 |
-| 2 · Fulfilment spine | 51 | 34 |
+| 2 · Fulfilment spine | 51 | 38 |
 | 3 · Consumer checkout | 33 | 0 |
 | 4 · Hardening and launch | 20 | 0 |
 | 5 · Corporate desk | 20 | 0 |
 | After launch | 11 | 0 |
-| **Stages 0–5** | **271** | **162** |
+| **Stages 0–5** | **271** | **166** |
 
 _Claude updates the Done column at the end of each session._
 
@@ -327,10 +327,10 @@ The stage is finished when all of these pass.
 
 ### Engines
 
-- [ ] 2.41 · `sagas` package over DM-18’s saga tables
-- [ ] 2.42 · Pricing engine: payout to shop price by craft band — *waits for: pricing.bands v2*
-- [ ] 2.43 · Payout engine: a saga per payout, due at delivery + 7 days
-- [ ] 2.44 · Hourly “payouts due in 48 hours” list
+- [x] 2.41 · `sagas` package over DM-18’s saga tables
+- [x] 2.42 · Pricing engine: payout to shop price by craft band — *waits for: pricing.bands v2*
+- [x] 2.43 · Payout engine: a saga per payout, due at delivery + 7 days
+- [x] 2.44 · Hourly “payouts due in 48 hours” list
 
 ### Exit test
 

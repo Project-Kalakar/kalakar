@@ -99,17 +99,19 @@ Before the session ends, always do both of these:
 
 ## Current state
 
-_Updated 15 Dec 2026, end of session 18 (Claude Code, working without stopping at the founder's request; the founder's
+_Updated 16 Dec 2026, end of session 19 (Claude Code, working without stopping at the founder's request; the founder's
 answers were not given: the slots held their template)._
 
-- **Stage:** 2 (Fulfilment spine), 34 of 51 tasks ticked: 2.01–2.05, 2.08–2.21, 2.23–2.32, 2.37–2.40 and 2.50.
+- **Stage:** 2 (Fulfilment spine), 38 of 51 tasks ticked: 2.01–2.05, 2.08–2.21, 2.23–2.32, 2.37–2.44 and 2.50.
+  **Stage 3 begun** (0089, a plan disagreement: stage 2's exit test has not passed): SVC-08 availability built, no
+  stage 3 task ticked yet.
   Stage 1 is at 59 of 76: 1.01–1.04, 1.06–1.09, 1.11, 1.13–1.16, 1.18–1.56, 1.59, 1.68, 1.70, 1.73–1.76; the rest of it
   waits (below). Stage 0 is at 69 of 71: 0.10 and 0.21 wait for Atlas (R-0002). 282 tasks in all.
 - **Stage 2, waiting:** 2.22 (the accountant's GST answers), 2.06–2.07 (rate cards, shipping aggregator), 2.33–2.35
   (WhatsApp, SES, SMS accounts), 2.36 (`notification.delivery` v1 and its templates, written by two founders),
-  2.51 (SVC-15's erasure of pictures). **Not started:** 2.41–2.44 the engines (a question for the founder first:
-  ENG-05's saga against the ledger's own day-seven scheduling of 0083), 2.45–2.49 the exit test (the delivery
-  question).
+  2.51 (DM-15's purge record needs both regions: deploy). **Built, waiting for deploy:** 2.34 (e-mail, 0088: SES at
+  deploy, a local stand-in now). **Not started:** 2.45–2.49 the exit test (it needs a delivery, an invoice and a
+  WhatsApp message: the founder's delivery question, 2.22, 2.33 and R-0009).
 - **Stage 1, built and waiting:** 1.57 (the gifting page and its form; sending waits for R-0023), 1.58 (the privacy
   page's placeholder; the draft waits for the lawyer), 1.05 (real KMS, 0019), 1.10 (`OrderClosed`, stage 3), 1.17
   (R-0015), 1.71 (the search of every database; on the site it needs a server). **Waiting:** 1.12 (Google OAuth
@@ -122,13 +124,14 @@ answers were not given: the slots held their template)._
 - **Built:** shared packages for IDs, money, contracts, events, database and MongoDB access, outbox, rules,
   audit, flags, testing, privacy, permissions, UI and the staff consoles' backend kit (`packages/staff-bff`).
   Services: gateway, privacy-vault (SVC-20), identity (SVC-01), audit (SVC-18), artisan (SVC-02), media (SVC-07),
-  piece (SVC-03), provenance (SVC-04), catalogue (SVC-05), search (SVC-06), payment (SVC-10, invoices only), logistics
-  (SVC-11), hub-ops (SVC-12), ledger (SVC-13), notification (SVC-15, no support half), bff-admin, bff-buyer, bff-ops.
+  piece (SVC-03), provenance (SVC-04), catalogue (SVC-05), search (SVC-06), availability (SVC-08, 0089), payment (SVC-10,
+  invoices only), logistics (SVC-11), hub-ops (SVC-12), ledger (SVC-13), notification (SVC-15, no support half),
+  bff-admin, bff-buyer, bff-ops. Engines: `packages/sagas` (DM-18 §05), ENG-03 pricing (0087), ENG-05 payout (0086).
   Apps: `web-admin` (the staff console), `web-buyer` (the buyer site) and `web-ops` (the hub console). The seed host
   loads every service and keeps `--seed` and `--first-admin`.
 - **Admin console (`apps/web-admin`):** staff, approvals, audit, rights, Messages (0084), Pictures, Artisans, Pieces,
-  Provenance, Catalogue, Hub standards (0081), Payouts (0083), Invoices (0085). Its service worker keeps capture with
-  no signal.
+  Provenance, Catalogue, Hub standards (0081), Pricing (0087), Payouts with "Due within 48 hours" (0083, 0086),
+  Invoices (0085). Its service worker keeps capture with no signal.
 - **Notifications (2.37–2.40; 0084):** `services/notification` on DM-16: six consumer groups, DM-16's two derived
   keys, consent mirrored and read again before every send, suppression checked, the chain (SMS at the tenth minute,
   the ops flag at the hour), receipts, the in-app centre. **Nothing is queued** until two founders approve
@@ -138,6 +141,13 @@ answers were not given: the slots held their template)._
 - **Invoices (2.23–2.25; 0082, 0085):** `services/payment` and the console's Invoices section. No GST rate is in the
   database (2.22), so every invoice is refused by name. DM-04's number form runs out at 99 a year (R-0035).
 - **The ledger (2.26–2.32; 0083):** as in session 17. `OrderDelivered` is defined; nothing publishes it until stage 3.
+- **The engines (2.41–2.44):** ENG-05 watches the ledger (0086): a saga per (order, piece) from delivery to payment,
+  failures to a person, the hourly run and `payout.overdue`. ENG-03 (0087): DM-18's `pricing.bands@1` classes no craft;
+  one founder classes crafts under Pricing, the other approves, the writer puts it in force; a piece's price is not
+  yet held to its band. Both audit in DM-17's own vocabulary.
+- **Availability (SVC-08; 0089):** the mirror of SVC-03's pieces, a cart's fifteen-minute hold on one piece under
+  SERIALIZABLE, payment's revalidation, the hold sweep, the nightly sixty days; five events defined. Piece records them
+  (`piece.availability`, DM-06's held queue). Not yet: Order's side, confirmation and late capture (3.03, with payments).
 - **Artisan, Piece, Provenance, Catalogue, Media, Search, the buyer site, logistics, the hub, the hub console:** as in
   sessions 15 to 17. Nothing real can be inspected or packed until the founders put a checklist and the packing
   specification in force through Hub standards (drafts in `docs/proposals/`).
@@ -147,35 +157,36 @@ answers were not given: the slots held their template)._
   testcontainers 12.2.2, React 19.3.1, Vite 8.4.1, Next.js 16.5.1, Tailwind 4.3.5, Playwright 1.65.2, sharp 0.35.6,
   libheif-js 1.23.5, Fontsource 5.3.1 (Bodoni Moda and Jost variable, DM Mono). PostgreSQL 16.16. MongoDB 8.0.38 in
   test containers.
-- **Tests:** unit as `pnpm test` (Notification 7 new, admin backend 8 new); integration, by suite, as last run:
-  Notification 46, the vault 85, Payment 23, Ledger 15, Piece 28, Artisan 51, Catalogue 19, Media 53, Provenance 26,
-  Search 18, Logistics 56, Hub 28, Identity 83, host 28; one Chromium journey through the admin console (now with
-  Messages, an erasure carried out, and Invoices), the shop and the hub console. Faults this session: build log
-  2026-12-15.
+- **Tests:** unit as `pnpm test`; integration, by suite, as last run: sagas 45, ENG-05 25, ENG-03 15,
+  Availability 24, Piece 33, Notification 46 (+2 e-mail), the vault 85, Payment 23, Ledger 15, Piece 28, Artisan 51, Catalogue
+  19, Media 53, Provenance 26, Search 18, Logistics 56, Hub 28, Identity 83, host 28; one Chromium journey through the
+  admin console (now with Pricing and the 48-hour list), the shop and the hub console. Faults this session (W to Z):
+  build log 2026-12-16.
 - **CI on GitHub:** `ci` is two jobs (0045); the integration job may take 25 minutes (0077). Lint runs in four parts.
-  Runs 114 (`cfda247`) and 115 (`804b860`, the last code commit) are green.
+  Runs 119 (`eded125`) and 120 (`94ce6b2`, the last code commit) are green.
 - **Design system for Claude Design (session 12):** `@kalakar/ui` published to the artifact "Kalakar" by
   `/design-sync`; see `.design-sync/`.
 - **The founder's design files:** `docs/design/` (zips and briefs; `buyer-site-brief.md` deleted in the working tree
   by the founder, and new admin-console, buyers-console and hub-console zips added by them). Never staged or
   committed by Claude. The admin console's restyle comes after stage 2 (0079).
-- **The checklist page** was "not found" again in session 18 (from both its addresses). `BUILD_CHECKLIST.md` holds
-  the ticks; the page still needs 1.52–1.56, 1.68, 1.70, 1.73, 2.01–2.05, 2.08–2.21, 2.23–2.32, 2.37–2.40 and 2.50,
-  compared ID by ID.
-- **Laptop:** Docker and temporary files on D:, which had about 12 GB free at the end of session 18 (Docker's data
+- **The checklist page** was "not found" again in session 19 (from both its addresses, and by name). `BUILD_CHECKLIST.md`
+  holds the ticks; the page still needs 1.52–1.56, 1.68, 1.70, 1.73, 2.01–2.05, 2.08–2.21, 2.23–2.32, 2.37–2.44 and
+  2.50, compared ID by ID.
+- **Laptop:** Docker and temporary files on D:, which had about 12 GB free at the end of session 19 (Docker's data
   is most of it; never prune it). Check clone `D:\Kalakar-temp\s18\repo`, fault clone `D:\Kalakar-temp\faults-s14\repo`.
   Chromium under `D:\Kalakar-temp\playwright`. The development server is stopped: run `--seed` before starting it.
 - **Roles (decision 0021):** Swayam SUPER_ADMIN, the other founder FOUNDER, each approves the other's two-person
   actions; ADMIN is daily work, held by nobody.
-- **Pending data-model work:** R-0001–R-0004, R-0006–R-0041 (new this session: R-0039 to R-0041, notifications).
+- **Pending data-model work:** R-0001–R-0004, R-0006–R-0042 (new this session: R-0042, an e-mail's subject).
   R-0009 before any message is sent, R-0016 and R-0017 before any real artisan, R-0023 before the gifting form can be
   sent, R-0031 before real batches, R-0035 before the first real invoice, R-0039 before any message.
 - **Next, in this order:**
-  1. The founder's answers: changes to 0084 and 0085, the engines question, the exit test's delivery question,
-     Atlas, Google sign-in, the accountant's answers, the courier and message accounts, the drafts in
-     `docs/proposals/`.
+  1. The founder's answers: 0084 to 0089 (0089: stage 3 begun), the exit test's delivery question, Atlas, Google
+     sign-in, the accountant's answers, the courier and message accounts, the drafts in `docs/proposals/`.
   2. With `notification.delivery` v1 approved: task 2.36, the founders' writing of the rule and its templates.
-  3. Stage 2: 2.41–2.44 the engines (DM-18) as the founder answers, then the exit test (2.45–2.49).
+  3. Stage 3 as 0089 is confirmed: Order (SVC-09, DM-12: cart, orders, `OrderDelivered`), then confirmation and
+     late capture with payments. Stage 2's exit
+     test once its delivery, invoice and message can happen.
 
 ---
 
@@ -206,13 +217,16 @@ answers were not given: the slots held their template)._
 | 13 Dec 2026 | Founder: look at the buyer site beside the prototype (`pnpm dev:web`, or ask for it to be shown) and say what differs; 0070 item 11 lists every wording or section that had to change for now (1.72) | Before stage 1 is called done |
 | 14 Dec 2026 | Accountant: the printed form of the four invoice series (DM-04's runs out at 99 a year, R-0035), and whether an order with two GST rates is two invoices (R-0037) | Before the first real invoice |
 | 14 Dec 2026 | Founder: the stage 2 exit test needs a delivered order, and Order (which publishes `OrderDelivered`) is stage 3. Should the test record the delivery by hand from the console (a stand-in, test accounts only), or wait for stage 3? | 2.45 |
-| 15 Dec 2026 | Founder: confirm or change 0084 (notifications as built: who a recipient is, Hindi for makers until they choose, nothing queued without a rule version, nothing sent yet) and 0085 (the invoices screen) | Session 19 |
-| 15 Dec 2026 | Founder: the engines (2.41–2.44). The ledger already schedules each maker's payout on day 7 itself (0083); DM-18's ENG-05 wants a saga per (order, piece) that commands SVC-13 to schedule and release, and an 11:00 IST release run. Should ENG-05 take the scheduling over from the ledger (the ledger then only records), or watch the ledger's payouts and keep the 48-hour list and its saga steps only? | 2.41–2.44 |
+| 15 Dec 2026 | Founder: confirm or change 0084 (notifications as built: who a recipient is, Hindi for makers until they choose, nothing queued without a rule version, nothing sent yet) and 0085 (the invoices screen). **16 Dec:** not answered (the slot was the template) | Session 20 |
+| 16 Dec 2026 | Founder: confirm or change 0086 (ENG-05 watches the ledger, built in place of the engines answer), 0087 (the pricing engine; give each craft its class under Pricing and approve each other's map), 0088 (e-mail) and 0089 (stage 3 begun before stage 2's exit test; availability as built) | Session 20 |
+| 16 Dec 2026 | Founder: `availability.confidence`'s weights (plan §B14, stage 3; task 3.05). Until then every piece's confidence is "not assessed" | 3.05 |
+| 16 Dec 2026 | Data-model session: R-0042 (an e-mail template's subject) | Before the first e-mail |
+| 15 Dec 2026 | Founder: the engines (2.41–2.44). The ledger already schedules each maker's payout on day 7 itself (0083); DM-18's ENG-05 wants a saga per (order, piece) that commands SVC-13 to schedule and release, and an 11:00 IST release run. Should ENG-05 take the scheduling over from the ledger (the ledger then only records), or watch the ledger's payouts and keep the 48-hour list and its saga steps only? **16 Dec:** not answered; built watching (0086), which "take over" would extend | 0086's confirmation |
 | 15 Dec 2026 | Data-model session: R-0039 (a notification's recipient: SVC-01's account or DM-01's principal), R-0040 (no locale at registration), R-0041 (payment events DM-18 sends to SVC-15; the scheduled payout's template key) | Before any message |
 | 14 Dec 2026 | Data-model session: R-0035 to R-0038 (invoice number form, an invoice with no payment's key, two rates on one invoice, the chart's count) | Before the first real invoice |
 | 13 Dec 2026 | Founder: look at the hub console beside the prototype at 390, 1024 and 1440 (`pnpm --filter @kalakar/web-ops dev`, or the screenshots the journey saves) and say what differs; 0080 lists what had to wait | Before stage 2 is called done |
 | 13 Dec 2026 | Founders: correct and approve the drafts in `docs/proposals/`: the first QC checklists (Kangra painting, Chamba metal art, Kullu shawl, Kullu wood carving) and the packing specification (typed into Hub standards, approved by the other founder), the reason codes, and `notification.delivery` v1 | Before any real piece is inspected or packed; before any message |
-| 13 Dec 2026 | Founder (said for session 17; not given in sessions 17 or 18, the answers slot was the template): the Atlas cluster, the Google sign-in client, the accountant's GST answers, and the courier, WhatsApp and SMS accounts | Session 19 |
+| 13 Dec 2026 | Founder (said for session 17; not given in sessions 17, 18 or 19, the answers slot was the template): the Atlas cluster, the Google sign-in client, the accountant's GST answers, and the courier, WhatsApp and SMS accounts | Session 20 |
 | 13 Dec 2026 | Data-model session: R-0033 (a damaged arrival's photograph) and R-0034 (overriding a QC result), from the hub design | Before real damaged arrivals |
 | 13 Dec 2026 | Data-model session: R-0019 to R-0024, what the buyer site's design shows and no model holds (craft region, maker quote, work-in-progress caption, category line, website enquiry, shortlist) | R-0023 for 1.57; the rest before launch |
 | 13 Dec 2026 | Data-model session: R-0025 to R-0032, found while building logistics and the hub. R-0031 first: the founder says a reworked piece may come back (0079), so DM-09 must say how it is received and inspected again | Before real batches |
@@ -311,6 +325,10 @@ answers were not given: the slots held their template)._
 | 0083 | 14 Dec 2026 | The ledger and the manual payout rail: 23 accounts, one payout a piece on day 7, two founders, the daily proof, Piece pins the payout (confirmed) | `docs/decisions/0083-the-ledger-and-the-manual-payout-rail.md` |
 | 0084 | 15 Dec 2026 | Notifications as built: recipients by the vault's principal, nothing queued without a rule version, nothing sent without providers and R-0009, the chain, suppression at erasure, Messages (to be confirmed) | `docs/decisions/0084-notifications-as-built.md` |
 | 0085 | 15 Dec 2026 | The invoices screen: a series by year, issue, credit after step-up; refused by name until a GST rate is confirmed (to be confirmed) | `docs/decisions/0085-the-invoices-screen.md` |
+| 0086 | 16 Dec 2026 | ENG-05 watches the ledger's payouts (the engines question unanswered): a saga per (order, piece) from delivery to payment, the promise as deadline, failures to a person, the 48-hour list (to be confirmed) | `docs/decisions/0086-the-payout-engine-watches-the-ledger.md` |
+| 0087 | 16 Dec 2026 | ENG-03: DM-18's `pricing.bands@1`, a price's range, the crafts' classes written by one founder and approved by the other; prices not yet held to their band (to be confirmed) | `docs/decisions/0087-the-pricing-engine-and-the-crafts-classes.md` |
+| 0088 | 16 Dec 2026 | E-mail through SES at deploy, a local stand-in until then; the first line is the subject (R-0042) (to be confirmed) | `docs/decisions/0088-email-through-ses-and-a-local-stand-in.md` |
+| 0089 | 16 Dec 2026 | Stage 3 begun while stage 2's exit test waits; availability (SVC-08) as built: one piece a hold, no Redis, a guest's hold by Order's principal (to be confirmed) | `docs/decisions/0089-stage-3-begun-availability-as-built.md` |
 
 ## Lessons and gotchas
 
@@ -628,6 +646,26 @@ answers were not given: the slots held their template)._
   (each chain's hour has passed) and move the clock between events at one instant.
 - **The dispatcher's clock and a message's own:** nothing is started before it was made nor stepped before its
   last change, and one refusal is reported and left (`alone`), never stopping the others.
+- **The saga engines (`packages/sagas`):** a check-then-act on a saga reads it with `SagaStore.lock` in the
+  same transaction (two hourly runs at once both closed one window, batch W's W73). `move` refuses a saga
+  read before its last change by `updated_at`, so pass the saga the last call returned. A saga engine's
+  `started_at` is the instant its clock began (ENG-05: the delivery), so its rule version is the one in
+  force then.
+- **DM-17 seeds the six engines' audit vocabulary itself** (its migration: `pricing_bands`,
+  `payout_saga`, `order_saga`, …, with `version_created`/`version_approved`/`version_superseded` on a
+  `rule_…` display ID, and `exception_resolved`/`saga_abandoned` on a `saga_…`). An engine audits in those
+  words exactly: the registry allows one owner and one ID form per entity type, and a second, different
+  registration stops the host's seed (session 19's first ENG-03 used `activated` and failed the host suite).
+- **`full-check.sh` names only packages with a `test:integration` script** (the admin backend has none);
+  a name without one stops the check. Stopping a background check leaves its child running (lint, 6 GB):
+  find it by its command line (`Kalakar-temp\s18`) and stop that process by its ID.
+- **`NotPermitted` carries `decision.reason`, not `code`:** a test's `codeOf` reads both.
+- **A new package needs at least one unit test:** its `test` script runs `tests/unit`, and Jest fails when it
+  finds none, which stops the full check's unit step (availability, session 19).
+- **Run `pnpm typecheck` after a test-only commit too:** a test helper's default argument types the parameter
+  (`cart = newUuidV7()` is a `Uuid`), and a test passing text failed only in the full check (session 19).
+- **The e-mail stand-in** writes `mail/<send key>.eml` with `IfNoneMatch: '*'`; MinIO answers 412 to a
+  second write, which is "already sent".
 - **An erasure completes when SVC-15 runs:** the journey's host has MongoDB, so "Execute erasure" carries it out;
   the host's `access.test.ts` has no DM-16 and still expects `PRIVACY.SUPPRESSION_UNAVAILABLE`.
 
@@ -646,6 +684,30 @@ answers were not given: the slots held their template)._
 - **Next:** the first thing the next session should do.
 - **Log:** `docs/build-log/YYYY-MM-DD.md`
 -->
+
+### 2026-12-16 · Stages 2 and 3 · The engines, e-mail, availability (session 19)
+
+- **Done:** 2.41 the `sagas` package (DM-18 §05), 2.43–2.44 ENG-05 watching the ledger (0086, built in place of the
+  unanswered engines question), 2.42 ENG-03 and the console's Pricing (0087). 2.34 e-mail built (0088: SES at deploy,
+  a local stand-in now; R-0042), not ticked. Stage 3 begun at the founder's "keep building" (0089): SVC-08
+  availability, and Piece recording its decisions. Stage 2 at 38 of 51. The founder's answers were not given (the slots held their template).
+- **Tests:** new suites sagas 45, ENG-05 25, ENG-03 15, Availability 24 integration and 7 unit, e-mail 22 unit and 2
+  integration, Piece 5 more (its side of availability); the
+  journey now has Pricing (two founders) and the 48-hour list. Faults: W (79; 65 first, 13 after tests, W67 shown
+  equivalent), X (30; 26 first, 4 after tests), Y (26; 24 first, 2 after tests), Z (35; 26 first, 5 after tests, 4 shown equivalent, the pairs caught), AA (10; 9 first, 1 after a test). `ci`
+  runs 116, 118, 119, 120 green (117 cancelled by a push).
+- **Decisions:** 0086 ENG-05 watches the ledger · 0087 the pricing engine · 0088 e-mail · 0089 stage 3 begun,
+  availability as built (all to be confirmed). **Plan disagreements:** stage 3 begun before stage 2's exit test;
+  ENG-05 consumes `PayoutScheduled`, which plan §B6 does not list.
+- **Requests:** R-0042 (an e-mail template's subject).
+- **Problems:** ENG-03's first audit action was refused by DM-17's own vocabulary (found by the host suite in the full
+  check; fixed in `eded125`); a full check named a suite that does not exist and its lint child had to be stopped by
+  ID; two hourly runs could close one window twice (W73; now locked); a version put in force at the instant the last
+  began met the database's own refusal (now refused by name); `moveState` published a reservation undone as a
+  listing (fixed); three full checks stopped on my misses (the AsyncAPI description, a test's typing, a package with
+  no unit tests); the checklist page "not found".
+- **Next:** the founder's answers (0084–0089, the delivery question, accounts); then Order (SVC-09).
+- **Log:** `docs/build-log/2026-12-16.md`
 
 ### 2026-12-15 · Stage 2 · Notifications, the vault's suppression, Messages, Invoices (session 18)
 
@@ -839,25 +901,8 @@ answers were not given: the slots held their template)._
 - **Next:** answers first: three for 1.74, `hold.rules` v1 for 1.36 (Open questions).
 - **Log:** `docs/build-log/2026-12-04.md` (session 10)
 
-### 2026-12-04 · Stage 1 · Codex's work verified, and every finding fixed
-
-- **Done:** sessions 6 to 8 checked against the code, the sources, a real host and a real browser. Nothing
-  forbidden had changed and Codex's numbers were true. Sixteen findings fixed, with tests shown to fail, and
-  the records put right. No task finished; two added (1.74, 1.75). The page has Codex's 15 ticks.
-- **Tests:** 772 unit, 333 integration, the journey; all 20 suites on both clocks. Faults planted: 65
-  before the fixes, 20 caught; after them, 78 of 79 (the 79th changes nothing).
-- **Decisions:** 0032 staff names · 0033 field intake · 0034 archive · 0035 Codex's choices confirmed ·
-  0036 ending a rate · 0037 CI installs Chromium alone. **Plan disagreements:** 0034 narrows §B9 ("every
-  delivered event").
-- **Requests:** R-0016, R-0017; R-0015 is needed by 1.17.
-- **Problems:** a vault unit test that 0032 changes was found only by the full run; a here-document ate a
-  backslash twice; a stopped background task left its child running; `ci` run 47 failed on a race left to timing
-  in a new Artisan test (fixed, run 48 green) and run 49 on the journey's first page (not proven; the journey now
-  runs the built console and prints evidence when it fails, run 50 green); two attempts of run 50 ran out of
-  time on Ubuntu's fonts (0037: Chromium alone, 9 s instead of 50 s, run 52 green).
-- **Next:** 1.32.
-- **Log:** `docs/build-log/2026-12-04.md` (session 9)
-
+- **2026-12-04 · Stage 1 · Codex's work verified:** sessions 6–8 checked, sixteen findings fixed, faults planted;
+  decisions 0032–0037 (log `docs/build-log/2026-12-04.md`, session 9).
 - **2026-12-04 · Stage 1 · Media upload sessions built by Codex:** signed image upload URLs, receipt from quarantine,
   expiry (1.31; decision 0031) (log `docs/build-log/2026-12-04.md`, session 8).
 - **2026-12-04 · Stage 1 · Artisan service built by Codex:** clusters, field intake, crafts, agreements, consent,

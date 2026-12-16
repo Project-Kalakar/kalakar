@@ -37,6 +37,8 @@ SVC-08, `services/availability`, on DM-11's `kalakar_availability` as shipped.
    and `ConfidenceChanged` tells the shop; a piece at the hub never lapses; a ready report or the hub clears it.
 6. **Five events defined** on `kalakar.demand.availability.v1` (DM-11 §10), their schemas published.
 7. **A contract, `AVAILABILITY`,** for SVC-09: what is free, reserve, begin payment, release from the cart.
+8. **Piece records the decisions** (`piece.availability`, DM-06 §13): reserved, sold and back on sale, each
+   piece's events at their turn, one ahead held in DM-06's queue.
 
 ## Choices made
 
@@ -50,5 +52,4 @@ SVC-08, `services/availability`, on DM-11's `kalakar_availability` as shipped.
    waits for the founders' weights).
 6. **Not yet:** confirmation and late capture (3.03, with SVC-10's payment events and Razorpay), a payment's
    release and its two-hour abandonment, the corporate commitment (stage 5), the reliability mirror
-   (`ReliabilityRecomputed`, which matters only once confidence has weights), and DM-06's consumption of these
-   events (Piece's held-event queue).
+   (`ReliabilityRecomputed`, which matters only once confidence has weights), and Order's consumption of these events (SVC-09).
