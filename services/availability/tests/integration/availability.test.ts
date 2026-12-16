@@ -267,8 +267,11 @@ describe('paying: no timer (3.02)', () => {
     expect(await paying(held.reservation, cart)).toMatchObject({ state: 'payment_pending' });
     expect((await candidate(piece))?.['bound_reservation_state']).toBe('payment_pending');
     clock = new Date(clock.getTime() + 3 * 60 * MINUTE);
+    alarms.length = 0;
     await holdSweep(deps());
     expect((await desk().reservation(held.reservation))?.state).toBe('payment_pending');
+    // Not even tried: DM-11's machine would refuse it, and the sweep would raise an alarm.
+    expect(alarms).toEqual([]);
   });
 
   it('refuses payment once the hold has run out, for another cart, or twice', async () => {
