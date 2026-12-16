@@ -1810,6 +1810,19 @@ describe('what Availability decided about a piece (DM-06 §03, §13; decision 00
     expect(await mirror(piece)).toMatchObject({ state: 'listed', availability_event_seq: '2' });
   });
 
+  it('keeps the state of a piece no longer listed, and records the number (fault batch AA)', async () => {
+    const piece = await listedPiece();
+    await sql(`UPDATE app.piece SET state = 'documented' WHERE display_id = $1`, [piece]);
+    const before = (await pieceEvents(piece)).length;
+    expect(await availability().handle(reserved(piece, reservation(), 1))).toBe('handled');
+    expect(await mirror(piece)).toMatchObject({
+      state: 'documented',
+      reservation_ref: null,
+      availability_event_seq: '1',
+    });
+    expect(await pieceEvents(piece)).toHaveLength(before);
+  });
+
   it('ignores a piece it does not hold', async () => {
     expect(
       await availability().handle(reserved(toDisplayId('piece', newId('piece')), reservation(), 1)),
