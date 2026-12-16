@@ -135,7 +135,9 @@ export async function syncServiceability(
     const sync = newUuidV7(completedAt);
     const result: SyncResult = {
       sync,
-      pincodesSeen: seen.size,
+      // A pincode withdrawn was looked at too, against what was held: DM-08 refuses a run that changed
+      // more than it examined.
+      pincodesSeen: seen.size + withdrawn.length,
       pincodesChanged: changed + withdrawn.length,
       pincodesWithdrawn: withdrawn.length,
       couriersCovered: master.length,

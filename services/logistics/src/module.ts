@@ -4,6 +4,7 @@ import {
   LOGISTICS_DESK,
   MANIFEST,
   PIECE_TRAVEL,
+  PROMISE_INPUTS,
   environment,
   type KalakarModule,
 } from '@kalakar/contracts';
@@ -15,6 +16,7 @@ import { consignments } from './application/consignments.js';
 import { courierWebhook } from './application/courier-webhook.js';
 import { DATABASE, FORM } from './application/deps.js';
 import { manifest } from './application/manifest.js';
+import { promiseInputs } from './application/promise-inputs.js';
 import { reconciliation } from './application/reconciliation.js';
 import { carrierScans } from './application/tracking.js';
 import { AUDIT_ACTIONS } from './events/audit-actions.js';
@@ -48,6 +50,7 @@ export const LOGISTICS: KalakarModule = {
       ...consignments(deps),
     });
     provide(MANIFEST, manifest(pool));
+    provide(PROMISE_INPUTS, promiseInputs(pool));
     return Promise.resolve({
       outboxes: [postgresSource({ service: 'logistics', pool, form: FORM })],
       consumers: [stoppedPieces(pool)],

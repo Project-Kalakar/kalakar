@@ -66,6 +66,9 @@
       "path": "../../engines/pricing/tsconfig.build.json"
     },
     {
+      "path": "../../engines/promise/tsconfig.build.json"
+    },
+    {
       "path": "../../services/notification/tsconfig.build.json"
     },
     {

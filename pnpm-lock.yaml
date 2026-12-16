@@ -377,6 +377,25 @@ importers:
         specifier: workspace:*
         version: link:../../packages/testing
 
+  engines/promise:
+    dependencies:
+      '@kalakar/contracts':
+        specifier: workspace:*
+        version: link:../../packages/contracts
+      '@kalakar/db':
+        specifier: workspace:*
+        version: link:../../packages/db
+      '@kalakar/ids':
+        specifier: workspace:*
+        version: link:../../packages/ids
+      '@kalakar/rules':
+        specifier: workspace:*
+        version: link:../../packages/rules
+    devDependencies:
+      '@kalakar/testing':
+        specifier: workspace:*
+        version: link:../../packages/testing
+
   hosts/seed:
     dependencies:
       '@kalakar/contracts':
@@ -391,6 +410,9 @@ importers:
       '@kalakar/eng-pricing':
         specifier: workspace:*
         version: link:../../engines/pricing
+      '@kalakar/eng-promise':
+        specifier: workspace:*
+        version: link:../../engines/promise
       '@kalakar/events':
         specifier: workspace:*
         version: link:../../packages/events

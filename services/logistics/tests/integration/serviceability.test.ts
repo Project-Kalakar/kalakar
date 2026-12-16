@@ -161,7 +161,8 @@ describe('the nightly serviceability sync (3.23)', () => {
       ]),
     );
     expect(result).toMatchObject({
-      pincodesSeen: 2,
+      // Two in the master, and the one withdrawn, which was looked at too.
+      pincodesSeen: 3,
       pincodesChanged: 2,
       pincodesWithdrawn: 1,
       couriersCovered: 2,
@@ -256,6 +257,33 @@ describe('the nightly serviceability sync (3.23)', () => {
       'LOGISTICS.BAD_MASTER',
     );
     expect(await sql('SELECT count(*)::int AS n FROM app.serviceability_sync')).toEqual(before);
+  });
+
+  it('records a night that withdraws more than it keeps, counting what it withdrew as examined', async () => {
+    // DM-08 refuses a run that "changed more pincodes than it looked at": a pincode withdrawn was
+    // looked at, against what was held, so it is seen as well as changed (found by ENG-04's inputs).
+    clock = new Date('2026-12-19T20:30:00.000Z');
+    await syncServiceability(
+      deps(),
+      source([{ courier: SAMPLE_A, rows: [row('910001'), row('910002'), row('910003')] }]),
+    );
+    clock = new Date('2026-12-20T20:30:00.000Z');
+    const result = await syncServiceability(
+      deps(),
+      source([{ courier: SAMPLE_A, rows: [row('910004')] }]),
+    );
+    const listedBefore = await sql(
+      `SELECT count(*)::int AS n FROM app.pincode_serviceability p JOIN app.courier c USING (courier_id)
+        WHERE c.courier_code = 'SYNTH_A' AND p.is_serviceable AND p.pincode <> '910004'
+          AND p.sourced_from_sync_id <> $1`,
+      [result.sync],
+    );
+    expect(listedBefore).toEqual([{ n: 0 }]);
+    expect(result.pincodesWithdrawn).toBeGreaterThanOrEqual(3);
+    expect(result).toMatchObject({
+      pincodesSeen: 1 + result.pincodesWithdrawn,
+      pincodesChanged: 1 + result.pincodesWithdrawn,
+    });
   });
 
   it('refuses a master naming a courier nobody seeded, and records nothing', async () => {
