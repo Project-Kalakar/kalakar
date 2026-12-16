@@ -331,6 +331,8 @@ describe('event definitions', () => {
       'InvoiceIssued',
       'CreditNoteIssued',
       'OrderDelivered',
+      'OrderPlaced',
+      'OrderCancelled',
       'PayoutScheduled',
       'PayoutReleased',
       'PayoutFailed',

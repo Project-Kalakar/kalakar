@@ -1,0 +1,24 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+    "reason_code": {
+      "type": "string",
+      "enum": [
+        "ORDER.PAYMENT_FAILED",
+        "ORDER.LATE_CAPTURE_REFUND",
+        "ORDER.CUSTOMER_CANCELLED",
+        "ORDER.QC_FULL_REFUND",
+        "ORDER.NOT_RECONCILED_REFUND",
+        "ORDER.COMMISSION_OVERRUN_REFUND"
+      ]
+    },
+    "refund_owed": {
+      "type": "boolean"
+    },
+    "coupon_redemption_id": {
+      "type": ["string", "null"]
+    }
+  },
+  "required": ["reason_code", "refund_owed", "coupon_redemption_id"]
+}

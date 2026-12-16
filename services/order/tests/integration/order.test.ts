@@ -1,0 +1,733 @@
+import { afterAll, beforeAll, beforeEach, describe, expect, it } from '@jest/globals';
+import type {
+  AvailabilityContract,
+  DeliveryPromise,
+  FeedListing,
+  PublicPiece,
+  ReservationView,
+} from '@kalakar/contracts';
+import { createPool, type Pool } from '@kalakar/db';
+import {
+  ReservationExpired,
+  ReservationReleased,
+  parseEnvelope,
+  rfc3339,
+  type Envelope,
+} from '@kalakar/events';
+import { fromDisplayId, newId, newUuidV7, toDisplayId, type Id } from '@kalakar/ids';
+import type { AccessContract, Caller } from '@kalakar/permissions';
+import { Personal, type VaultClient } from '@kalakar/privacy';
+import { startPostgres, type TestPostgres } from '@kalakar/testing';
+import { orderContract } from '../../src/application/contract.js';
+import { DATABASE, GUEST_ACTOR, type OrderDeps } from '../../src/application/deps.js';
+import { reservationEnds } from '../../src/events/reservations.js';
+
+// SVC-09 (DM-12; decision 0093). Every buyer, address, price, pincode and promise is invented
+// (§B14). SVC-08, ENG-04, Catalogue, Piece, the vault and SVC-01 are played here; SVC-08's merge is
+// tested in its own suite, and the services together in the journey.
+let server: TestPostgres;
+let pool: Pool;
+let clock = new Date('2026-12-16T06:00:00.000Z');
+const MINUTE = 60_000;
+const HOLD = 15 * MINUTE;
+
+// ---- the services Order asks, played --------------------------------------------------------
+interface Hold {
+  reservation: string;
+  cart: string;
+  piece: string;
+  state: ReservationView['state'];
+  expires: Date;
+  actor: string;
+  movedFrom: string | null;
+}
+const holds = new Map<string, Hold>();
+const viewOf = (hold: Hold): ReservationView => ({
+  reservation: hold.reservation,
+  state: hold.state,
+  origin: 'cart_hold',
+  cart: hold.cart,
+  pieces: [hold.piece],
+  holdExpiresAt: hold.expires,
+  closeReason: null,
+  isSynthetic: true,
+});
+const live = (hold: Hold) => hold.state === 'held' && hold.expires > clock;
+const coded = (code: string) => Object.assign(new Error(code), { code });
+const availability: AvailabilityContract = {
+  available: () => Promise.resolve([]),
+  reserve({ cart, piece, actor }) {
+    if ([...holds.values()].some((h) => h.piece === piece && live(h))) {
+      return Promise.reject(coded('AVAIL.NOT_AVAILABLE'));
+    }
+    const hold: Hold = {
+      reservation: toDisplayId('resv', newId('resv', clock)),
+      cart,
+      piece,
+      state: 'held',
+      expires: new Date(clock.getTime() + HOLD),
+      actor,
+      movedFrom: null,
+    };
+    holds.set(hold.reservation, hold);
+    return Promise.resolve(viewOf(hold));
+  },
+  beginPayment: () => Promise.reject(new Error('not asked')),
+  releaseFromCart({ reservation, cart }) {
+    const hold = holds.get(reservation);
+    if (hold?.cart !== cart) return Promise.reject(coded('AVAIL.NOT_THE_HOLDER'));
+    hold.state = 'released';
+    return Promise.resolve(viewOf(hold));
+  },
+  reservation: (ref) => {
+    const hold = holds.get(ref);
+    return Promise.resolve(hold === undefined ? null : viewOf(hold));
+  },
+  heldFor: (cart) =>
+    Promise.resolve([...holds.values()].filter((h) => h.cart === cart && live(h)).map(viewOf)),
+  mergeCarts({ guestCart, intoCart }) {
+    const moved = [...holds.values()].filter((h) => h.cart === guestCart && live(h));
+    for (const hold of moved) {
+      hold.movedFrom = guestCart;
+      hold.cart = intoCart;
+    }
+    return Promise.resolve(moved.map(viewOf));
+  },
+};
+
+const listings = new Map<string, FeedListing>();
+const pieces = new Map<string, PublicPiece>();
+/** A published one-of-one with its piece and a synthetic whole-rupee price. */
+function listed(priceRupees: number | null = 1_500): { listing: string; piece: string } {
+  const listingId = newUuidV7();
+  const pieceId = newUuidV7();
+  const piece = toDisplayId('piece', pieceId as Id<'piece'>);
+  listings.set(listingId, {
+    listingId,
+    kind: 'unique',
+    pieceId,
+    craftId: newUuidV7(),
+    categoryId: newUuidV7(),
+    artisanId: newUuidV7(),
+    slug: `sample-${listingId}`,
+    text: { en_IN: { title: 'Sample piece (placeholder)', description: null }, hi_IN: null },
+    craftNames: [],
+    publishedAt: clock,
+    version: 1,
+    isSynthetic: true,
+  });
+  pieces.set(piece, {
+    piece,
+    availability: 'available',
+    soldAt: null,
+    heldAt: 'hub',
+    shopPriceMinor: priceRupees === null ? null : String(priceRupees * 100),
+    verificationRef: null,
+    primaryAsset: null,
+    dimensionsMm: null,
+    weightG: null,
+    isSynthetic: true,
+  });
+  return { listing: toDisplayId('listing', listingId as Id<'listing'>), piece };
+}
+
+let serviceable = true;
+const SYNC = newUuidV7();
+const asked: { pieces: readonly string[]; pincode: string; kind: string }[] = [];
+const promise = {
+  promise(request: { pieces: readonly string[]; pincode: string; context: { kind: string } }) {
+    asked.push({ pieces: request.pieces, pincode: request.pincode, kind: request.context.kind });
+    const pinned = {
+      computation: newUuidV7(clock),
+      sync: SYNC,
+      rule: 'promise.policy@1',
+      ruleVersionId: '019fb970-b840-7000-8000-000000000001',
+    };
+    const answer: DeliveryPromise = serviceable
+      ? {
+          ...pinned,
+          outcome: 'promised',
+          dispatchBy: '2026-12-23',
+          deliveryEarliest: '2026-12-25',
+          deliveryLatest: '2026-12-28',
+          slowestPiece: request.pieces[0] ?? '',
+          confidenceBp: null,
+          pieces: [],
+        }
+      : { ...pinned, outcome: 'unserviceable' };
+    return Promise.resolve(answer);
+  },
+};
+
+const tokenised: { subject: string; ref: string; tokenClass: string; value: string }[] = [];
+const vault: VaultClient = {
+  tokenise({ subject, tokenClass, value }) {
+    tokenised.push({ subject: subject.type, ref: subject.ref, tokenClass, value: value.reveal() });
+    return Promise.resolve({ token: toDisplayId('tok', newId('tok')), bidx: null });
+  },
+  detokenise: () => Promise.reject(new Error('Order never reads an address')),
+  blindIndex: () => Promise.reject(new Error('not asked')),
+  hasConsent: () => Promise.resolve(false),
+};
+let refused = false;
+const access: AccessContract = {
+  evaluate: ({ caller, permission }) =>
+    Promise.resolve(
+      refused
+        ? { kind: 'deny', reason: 'ACCESS.NOT_HELD' }
+        : {
+            kind: 'permit',
+            authority: {
+              context: {
+                actor: caller.actor,
+                correlationId: caller.correlationId,
+                isSynthetic: true,
+              },
+              permissionUsed: permission,
+              granted: { via: 'role', roleId: '019aa000-0000-7000-8000-000000000204' },
+              elevation: { kind: 'none' },
+            },
+          },
+    ),
+};
+
+const deps = (): OrderDeps => ({
+  pool,
+  vault,
+  access: () => access,
+  availability: () => availability,
+  promise: () => promise,
+  listings: () => ({
+    publishedListing: (id) => Promise.resolve(listings.get(id) ?? null),
+    publishedListings: () => Promise.resolve([]),
+    publishedListingIdsOfCraft: () => Promise.resolve([]),
+  }),
+  pieces: () => ({
+    pieces: (refs) =>
+      Promise.resolve(
+        refs.flatMap((ref) => {
+          const one = pieces.get(ref);
+          return one === undefined ? [] : [one];
+        }),
+      ),
+  }),
+  now: () => clock,
+});
+const order = () => orderContract(deps());
+
+// ---- helpers ------------------------------------------------------------------------------
+const req = () => toDisplayId('req', newId('req'));
+const buyer = (): Caller => ({
+  actor: toDisplayId('user', newId('user')),
+  onBehalfOf: null,
+  sessionId: newUuidV7(),
+  correlationId: req(),
+});
+const sql = (text: string, params: readonly unknown[] = []) =>
+  server.asSuperuser(DATABASE, text, params);
+const codeOf = async (attempt: Promise<unknown>) =>
+  (
+    (await attempt.then(
+      () => ({}),
+      (e: unknown) => e,
+    )) as { code?: string }
+  ).code;
+const address = (over: Partial<Record<string, string>> = {}) => ({
+  name: Personal.of(over['name'] ?? 'Synthetic Buyer'),
+  line1: Personal.of(over['line1'] ?? '1 Sample Road'),
+  line2: null,
+  city: Personal.of(over['city'] ?? 'Sampletown'),
+  phone: Personal.of(over['phone'] ?? '+91 90000 00000'),
+  pincode: over['pincode'] ?? '560001',
+  stateCode: over['stateCode'] ?? '29',
+});
+const outbox = async (eventType: string): Promise<Envelope[]> =>
+  (
+    await sql(`SELECT envelope FROM app.outbox WHERE event_type = $1 ORDER BY outbox_id`, [
+      eventType,
+    ])
+  ).map((row) => parseEnvelope(row['envelope']));
+const count = async (table: string) =>
+  Number((await sql(`SELECT count(*)::int AS n FROM app.${table}`))[0]?.['n']);
+
+beforeAll(async () => {
+  server = await startPostgres(['DM-12']);
+  pool = createPool({ ...server.connection(DATABASE, 'kalakar_order_app'), max: 4 });
+}, 180_000);
+
+afterAll(async () => {
+  await pool.end();
+  await server.stop();
+});
+
+beforeEach(() => {
+  clock = new Date(clock.getTime() + MINUTE);
+  serviceable = true;
+  refused = false;
+});
+
+describe('addresses (DM-12 §03)', () => {
+  it("keeps the words as a vault token under the buyer's own subject, and only the area beside it", async () => {
+    const me = buyer();
+    const saved = await order().saveAddress(me, address());
+    const [stored] = await sql(
+      `SELECT principal_id, address_token, pincode, state_code, country_code, status
+         FROM app.address WHERE address_id = $1`,
+      [saved.address],
+    );
+    expect(stored).toMatchObject({
+      principal_id: fromDisplayId('user', me.actor),
+      pincode: '560001',
+      state_code: '29',
+      country_code: 'IN',
+      status: 'active',
+    });
+    expect(String(stored?.['address_token'])).toMatch(/^tok_/);
+    expect(tokenised.at(-1)).toEqual({
+      subject: 'buyer',
+      ref: fromDisplayId('user', me.actor),
+      tokenClass: 'postal_address',
+      value: JSON.stringify({
+        name: 'Synthetic Buyer',
+        line1: '1 Sample Road',
+        line2: '',
+        city: 'Sampletown',
+        phone: '+91 90000 00000',
+      }),
+    });
+    expect(await order().addresses(me)).toEqual([saved]);
+    expect(await order().addresses(buyer())).toEqual([]);
+  });
+
+  it.each([
+    ['a pincode of five digits', { pincode: '56001' }],
+    ['a pincode starting 0', { pincode: '056001' }],
+    ['a state code outside 01 to 38', { stateCode: '39' }],
+    ['no name', { name: '  ' }],
+    ['a phone with letters', { phone: 'call me' }],
+    ['a line too long', { line1: 'x'.repeat(201) }],
+  ])('refuses %s, and tokenises nothing', async (_name, over) => {
+    const before = tokenised.length;
+    expect(await codeOf(order().saveAddress(buyer(), address(over)))).toBe('ORDER.BAD_ADDRESS');
+    expect(tokenised.length).toBe(before);
+  });
+
+  it("retires the buyer's own address, and no one else's", async () => {
+    const me = buyer();
+    const saved = await order().saveAddress(me, address());
+    expect(await codeOf(order().retireAddress(buyer(), saved.address))).toBe(
+      'ORDER.UNKNOWN_ADDRESS',
+    );
+    await order().retireAddress(me, saved.address);
+    expect(await order().addresses(me)).toEqual([]);
+    expect(await codeOf(order().retireAddress(me, saved.address))).toBe('ORDER.UNKNOWN_ADDRESS');
+  });
+
+  it('asks SVC-01 first, and does nothing for a caller it refuses', async () => {
+    refused = true;
+    const before = tokenised.length;
+    expect(await codeOf(order().saveAddress(buyer(), address()))).toBeUndefined();
+    expect(tokenised.length).toBe(before);
+  });
+});
+
+describe("a buyer's cart (DM-12 §03, D-20)", () => {
+  it('holds a listed piece for the cart, and a second add collapses into one line', async () => {
+    const me = buyer();
+    const one = listed();
+    const view = await order().addToCart(me, one.listing);
+    expect(view.lines).toEqual([
+      {
+        piece: one.piece,
+        listing: one.listing,
+        reservation: expect.any(String),
+        heldUntil: new Date(clock.getTime() + HOLD),
+      },
+    ]);
+    const hold = holds.get(view.lines[0]?.reservation ?? '');
+    expect(hold).toMatchObject({ cart: view.cart, actor: me.actor });
+    const again = await order().addToCart(me, one.listing);
+    expect(again.lines).toHaveLength(1);
+    expect([...holds.values()].filter((h) => h.piece === one.piece)).toHaveLength(1);
+    expect(await order().cart(me)).toEqual(again);
+  });
+
+  it('refuses a piece another cart holds, and keeps no line for it', async () => {
+    const one = listed();
+    await order().addToCart(buyer(), one.listing);
+    const me = buyer();
+    expect(await codeOf(order().addToCart(me, one.listing))).toBe('ORDER.NOT_AVAILABLE');
+    expect((await order().cart(me)).lines).toEqual([]);
+  });
+
+  it('refuses a listing that is not published or not a one-of-one', async () => {
+    const one = listed();
+    const id = fromDisplayId('listing', one.listing);
+    const found = listings.get(id);
+    if (found === undefined) throw new Error('listed above');
+    listings.set(id, { ...found, kind: 'sibling_set' });
+    expect(await codeOf(order().addToCart(buyer(), one.listing))).toBe('ORDER.NOT_LISTED');
+    expect(await codeOf(order().addToCart(buyer(), toDisplayId('listing', newId('listing'))))).toBe(
+      'ORDER.NOT_LISTED',
+    );
+    expect(await codeOf(order().addToCart(buyer(), 'not-a-listing'))).toBe('ORDER.NOT_LISTED');
+  });
+
+  it('removes a piece and lets its hold go', async () => {
+    const me = buyer();
+    const one = listed();
+    const view = await order().addToCart(me, one.listing);
+    const after = await order().removeFromCart(me, one.piece);
+    expect(after.lines).toEqual([]);
+    expect(holds.get(view.lines[0]?.reservation ?? '')?.state).toBe('released');
+  });
+
+  it('keeps a line whose hold ran out, saying it is no longer held', async () => {
+    const me = buyer();
+    const one = listed();
+    await order().addToCart(me, one.listing);
+    clock = new Date(clock.getTime() + HOLD);
+    expect((await order().cart(me)).lines).toEqual([
+      { piece: one.piece, listing: one.listing, reservation: null, heldUntil: null },
+    ]);
+  });
+});
+
+describe("a guest's cart, and its merge at sign-in (D-20; decision 0093)", () => {
+  it("holds a guest's pieces under the guest cart, by Order's own principal", async () => {
+    const one = listed();
+    const first = await order().guestAdd({
+      guestCart: null,
+      listing: one.listing,
+      correlationId: req(),
+      isSynthetic: true,
+    });
+    expect(holds.get(first.reservation)).toMatchObject({
+      cart: first.guestCart,
+      actor: GUEST_ACTOR,
+    });
+    const two = listed();
+    const second = await order().guestAdd({
+      guestCart: first.guestCart,
+      listing: two.listing,
+      correlationId: req(),
+      isSynthetic: true,
+    });
+    expect(second.guestCart).toBe(first.guestCart);
+    const view = await order().guestCart(first.guestCart, [one.listing, two.listing], {
+      isSynthetic: true,
+    });
+    expect(view.lines.map(({ piece }) => piece)).toEqual([one.piece, two.piece]);
+    expect(view.lines.every(({ reservation }) => reservation !== null)).toBe(true);
+    await order().guestRemove({
+      guestCart: first.guestCart,
+      piece: two.piece,
+      correlationId: req(),
+    });
+    expect(holds.get(second.reservation)?.state).toBe('released');
+  });
+
+  it("collapses the guest's lines into the buyer's, once, and moves the live holds", async () => {
+    const me = buyer();
+    const mine = listed();
+    await order().addToCart(me, mine.listing);
+    const [a, b] = [listed(), listed()];
+    const guest = await order().guestAdd({
+      guestCart: null,
+      listing: a.listing,
+      correlationId: req(),
+      isSynthetic: true,
+    });
+    await order().guestAdd({
+      guestCart: guest.guestCart,
+      listing: b.listing,
+      correlationId: req(),
+      isSynthetic: true,
+    });
+    clock = new Date(clock.getTime() + 1_000);
+    // b's listing is taken off sale before the guest signs in: its line is left behind.
+    listings.delete(fromDisplayId('listing', b.listing));
+    const merged = await order().mergeGuestCart(me, {
+      guestCart: guest.guestCart,
+      listings: [a.listing, b.listing, mine.listing],
+    });
+    expect(merged.lines.map(({ piece }) => piece)).toEqual([mine.piece, a.piece]);
+    expect(holds.get(guest.reservation)).toMatchObject({
+      cart: merged.cart,
+      movedFrom: guest.guestCart,
+    });
+    expect(
+      await sql(
+        `SELECT into_cart_id, had_capped_line FROM app.cart_merge WHERE guest_cart_id = $1`,
+        [guest.guestCart],
+      ),
+    ).toEqual([{ into_cart_id: merged.cart, had_capped_line: false }]);
+    // A merge retried adds nothing.
+    const again = await order().mergeGuestCart(me, {
+      guestCart: guest.guestCart,
+      listings: [listed().listing],
+    });
+    expect(again.lines.map(({ piece }) => piece)).toEqual([mine.piece, a.piece]);
+  });
+
+  it('refuses a guest cart that is not a cart', async () => {
+    expect(
+      await codeOf(order().mergeGuestCart(buyer(), { guestCart: 'not-a-cart', listings: [] })),
+    ).toBe('ORDER.BAD_REQUEST');
+    expect(
+      await codeOf(
+        order().guestAdd({
+          guestCart: 'not-a-cart',
+          listing: listed().listing,
+          correlationId: req(),
+          isSynthetic: true,
+        }),
+      ),
+    ).toBe('ORDER.BAD_REQUEST');
+  });
+});
+
+describe('checkout: an order placed (DM-12 §04 to §06, §08)', () => {
+  async function ready(prices: (number | null)[] = [1_500, 2_500]) {
+    const me = buyer();
+    const where = await order().saveAddress(me, address({ pincode: '110001', stateCode: '07' }));
+    const items = prices.map((price) => listed(price));
+    for (const item of items) {
+      clock = new Date(clock.getTime() + 1_000);
+      await order().addToCart(me, item.listing);
+    }
+    return { me, where, items };
+  }
+
+  it('places the cart under the checkout promise, every piece bound to its hold', async () => {
+    const { me, where, items } = await ready();
+    const cartId = (await order().cart(me)).cart;
+    const placed = await order().placeOrder(me, { address: where.address });
+    expect(placed).toMatchObject({
+      state: 'placed',
+      payableMinor: '400000',
+      lines: [
+        { lineNo: 1, piece: items[0]?.piece, listing: items[0]?.listing, unitPriceMinor: '150000' },
+        { lineNo: 2, piece: items[1]?.piece, listing: items[1]?.listing, unitPriceMinor: '250000' },
+      ],
+      promise: {
+        dispatchBy: '2026-12-23',
+        deliveryEarliest: '2026-12-25',
+        deliveryLatest: '2026-12-28',
+        displayedText:
+          'Dispatched by Wednesday 23 December. Delivered between Friday 25 and Monday 28 December.',
+      },
+      timeline: [
+        { kind: 'order_placed', confidence: 'confirmed', expectedOn: null },
+        { kind: 'expected_delivery', confidence: 'expected', expectedOn: '2026-12-28' },
+      ],
+      cancelReason: null,
+    });
+    expect(asked.at(-1)).toEqual({
+      pieces: items.map(({ piece }) => piece),
+      pincode: '110001',
+      kind: 'checkout',
+    });
+    const orderId = fromDisplayId('order', placed.order);
+    const allocations = await sql(
+      `SELECT a.state, a.piece_id, a.reservation_id FROM app.allocation a
+         JOIN app.order_line l USING (order_line_id) WHERE a.order_id = $1 ORDER BY l.line_no`,
+      [orderId],
+    );
+    const heldNow = await availability.heldFor(cartId ?? '');
+    expect(allocations).toEqual(
+      items.map(({ piece }) => ({
+        state: 'awaiting_confirmation',
+        piece_id: fromDisplayId('piece', piece),
+        reservation_id: fromDisplayId(
+          'resv',
+          heldNow.find((h) => h.pieces.includes(piece))?.reservation ?? '',
+        ),
+      })),
+    );
+    expect(await sql(`SELECT status FROM app.cart WHERE cart_id = $1`, [cartId])).toEqual([
+      { status: 'checked_out' },
+    ]);
+    const [event] = (await outbox('OrderPlaced')).filter((e) => e.aggregate_id === placed.order);
+    expect(event?.actor).toBe(me.actor);
+    expect(event?.payload).toMatchObject({
+      buyer_ref: me.actor,
+      items_total_minor: '400000',
+      payable_minor: '400000',
+      promise: {
+        revision_no: 1,
+        engine_rule_ref: 'promise.policy@1',
+        serviceability_sync_id: SYNC,
+        promise_confidence_bp: null,
+      },
+    });
+    expect(JSON.stringify(event?.payload)).not.toContain('Sample Road');
+    expect(await order().orders(me)).toEqual([placed]);
+    expect(await order().order(me, placed.order)).toEqual(placed);
+    expect(await codeOf(order().order(buyer(), placed.order))).toBe('ORDER.UNKNOWN_ORDER');
+  });
+
+  it('asks again for a hold that ran out while the buyer chose an address', async () => {
+    const { me, where, items } = await ready([1_200]);
+    clock = new Date(clock.getTime() + HOLD);
+    const placed = await order().placeOrder(me, { address: where.address });
+    expect(placed.state).toBe('placed');
+    expect([...holds.values()].filter((h) => h.piece === items[0]?.piece && live(h))).toHaveLength(
+      1,
+    );
+  });
+
+  it.each<[string, (setup: Awaited<ReturnType<typeof ready>>) => void | Promise<void>, string]>([
+    [
+      'a piece taken by someone else meanwhile',
+      async ({ items }) => {
+        clock = new Date(clock.getTime() + HOLD);
+        await availability.reserve({
+          cart: newUuidV7(),
+          piece: items[0]?.piece ?? '',
+          actor: GUEST_ACTOR,
+          correlationId: req(),
+          isSynthetic: true,
+        });
+      },
+      'ORDER.NOT_AVAILABLE',
+    ],
+    ['a pincode no courier serves', () => void (serviceable = false), 'ORDER.UNSERVICEABLE'],
+    [
+      'a listing taken off sale meanwhile',
+      ({ items }) => void listings.delete(fromDisplayId('listing', items[0]?.listing ?? '')),
+      'ORDER.NOT_LISTED',
+    ],
+  ])('refuses %s, and places nothing', async (_name, change, code) => {
+    const setup = await ready([1_000]);
+    await change(setup);
+    const before = await count('customer_order');
+    expect(await codeOf(order().placeOrder(setup.me, { address: setup.where.address }))).toBe(code);
+    expect(await count('customer_order')).toBe(before);
+    expect((await order().cart(setup.me)).lines).toHaveLength(1);
+  });
+
+  it('refuses a piece with no price yet, an empty cart, and an address that is not the buyer’s', async () => {
+    const unpriced = await ready([null]);
+    expect(await codeOf(order().placeOrder(unpriced.me, { address: unpriced.where.address }))).toBe(
+      'ORDER.NO_PRICE',
+    );
+    const me = buyer();
+    const mine = await order().saveAddress(me, address());
+    expect(await codeOf(order().placeOrder(me, { address: mine.address }))).toBe(
+      'ORDER.EMPTY_CART',
+    );
+    const other = await ready([900]);
+    expect(await codeOf(order().placeOrder(other.me, { address: mine.address }))).toBe(
+      'ORDER.UNKNOWN_ADDRESS',
+    );
+  });
+
+  it('checks a cart out once: two checkouts at once make one order', async () => {
+    const { me, where } = await ready([700]);
+    const results = await Promise.allSettled([
+      order().placeOrder(me, { address: where.address }),
+      order().placeOrder(me, { address: where.address }),
+    ]);
+    expect(results.filter((r) => r.status === 'fulfilled')).toHaveLength(1);
+    expect(await order().orders(me)).toHaveLength(1);
+  });
+});
+
+describe('a hold that ends before payment (DM-11 §09; decision 0093)', () => {
+  const ended = (
+    reservation: string,
+    kind: 'expired' | 'released',
+    piece: string = toDisplayId('piece', newId('piece')),
+  ): Envelope => {
+    const context = {
+      actor: 'system:availability.sweeper',
+      correlationId: req(),
+      isSynthetic: true,
+    };
+    const draft =
+      kind === 'expired'
+        ? ReservationExpired.create({
+            aggregateId: reservation,
+            context,
+            occurredAt: clock,
+            payload: { reason_code: 'RESV.HOLD_TTL', pieces: [{ piece_ref: piece, seq: 2 }] },
+          })
+        : ReservationReleased.create({
+            aggregateId: reservation,
+            context,
+            occurredAt: clock,
+            payload: {
+              reason_code: 'RESV.PIECE_WITHDRAWN',
+              closed_from: 'held',
+              payment_failure_class: null,
+              pieces: [{ piece_ref: piece, seq: 2 }],
+            },
+          });
+    return { ...draft, recorded_at: rfc3339(clock) };
+  };
+
+  async function placedOrder() {
+    const me = buyer();
+    const where = await order().saveAddress(me, address());
+    const items = [listed(1_100), listed(1_300)];
+    for (const item of items) {
+      clock = new Date(clock.getTime() + 1_000);
+      await order().addToCart(me, item.listing);
+    }
+    const cartId = (await order().cart(me)).cart ?? '';
+    const reservations = (await availability.heldFor(cartId)).map(({ reservation }) => reservation);
+    return { me, placed: await order().placeOrder(me, { address: where.address }), reservations };
+  }
+
+  it('cancels the placed order, releases every object, and tells the buyer', async () => {
+    const { me, placed, reservations } = await placedOrder();
+    clock = new Date(clock.getTime() + HOLD);
+    await reservationEnds(pool).handle(ended(reservations[0] ?? '', 'expired'));
+    const after = await order().order(me, placed.order);
+    expect(after).toMatchObject({ state: 'cancelled', cancelReason: 'ORDER.PAYMENT_FAILED' });
+    expect(after.timeline.map(({ kind }) => kind)).toEqual([
+      'order_placed',
+      'expected_delivery',
+      'cancelled',
+    ]);
+    expect(
+      await sql(
+        `SELECT state, close_reason_code FROM app.allocation WHERE order_id = $1
+          ORDER BY reservation_id = $2 DESC`,
+        [fromDisplayId('order', placed.order), fromDisplayId('resv', reservations[0] ?? '')],
+      ),
+    ).toEqual([
+      { state: 'released', close_reason_code: 'ALLOC.HOLD_EXPIRED' },
+      { state: 'released', close_reason_code: 'ALLOC.ORDER_CANCELLED' },
+    ]);
+    const cancelled = (await outbox('OrderCancelled')).filter(
+      (e) => e.aggregate_id === placed.order,
+    );
+    expect(cancelled.map((e) => e.payload)).toEqual([
+      { reason_code: 'ORDER.PAYMENT_FAILED', refund_owed: false, coupon_redemption_id: null },
+    ]);
+    // The other hold's end, and a redelivery, change nothing more.
+    await reservationEnds(pool).handle(ended(reservations[1] ?? '', 'expired'));
+    expect(
+      (await outbox('OrderCancelled')).filter((e) => e.aggregate_id === placed.order),
+    ).toHaveLength(1);
+  });
+
+  it('names why a hold released for another reason ended', async () => {
+    const { placed, reservations } = await placedOrder();
+    await reservationEnds(pool).handle(ended(reservations[1] ?? '', 'released'));
+    expect(
+      await sql(
+        `SELECT close_reason_code FROM app.allocation WHERE order_id = $1 AND reservation_id = $2`,
+        [fromDisplayId('order', placed.order), fromDisplayId('resv', reservations[1] ?? '')],
+      ),
+    ).toEqual([{ close_reason_code: 'ALLOC.PIECE_WITHDRAWN' }]);
+  });
+
+  it('leaves alone a hold no placed order binds', async () => {
+    const before = await count('timeline_entry');
+    await reservationEnds(pool).handle(ended(toDisplayId('resv', newId('resv')), 'expired'));
+    expect(await count('timeline_entry')).toBe(before);
+  });
+});

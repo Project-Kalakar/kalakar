@@ -290,6 +290,74 @@ describe('paying: no timer (3.02)', () => {
   });
 });
 
+describe("the guest cart's merge at sign-in (D-20, DM-11 §09; decision 0093)", () => {
+  const merge = (guestCart: string, intoCart: string) =>
+    desk().mergeCarts({ guestCart, intoCart, actor: staff, correlationId: ref('req') });
+
+  it('moves every live hold to the buyer’s cart in one statement, recording where it came from', async () => {
+    const guest = newUuidV7();
+    const buyer = newUuidV7();
+    const [one, two] = [await listed(), await listed()];
+    const first = await reserve(one, guest);
+    const second = await reserve(two, guest);
+    const before = await outboxOf(first.reservation);
+    clock = new Date(clock.getTime() + 5 * MINUTE);
+    const moved = await merge(guest, buyer);
+    expect(moved.map(({ reservation }) => reservation).sort()).toEqual(
+      [first.reservation, second.reservation].sort(),
+    );
+    expect(moved.every(({ cart, state }) => cart === buyer && state === 'held')).toBe(true);
+    // The hold keeps its own fifteen minutes; nothing was released, so no event was written.
+    expect(moved.find((r) => r.reservation === first.reservation)?.holdExpiresAt).toEqual(
+      first.holdExpiresAt,
+    );
+    expect(await outboxOf(first.reservation)).toEqual(before);
+    expect(
+      await sql(
+        `SELECT transferred_from_cart_id, transferred_at FROM app.reservation
+          WHERE reservation_ref = $1`,
+        [first.reservation],
+      ),
+    ).toEqual([{ transferred_from_cart_id: guest, transferred_at: clock }]);
+    expect((await desk().heldFor(buyer)).map(({ reservation }) => reservation).sort()).toEqual(
+      moved.map(({ reservation }) => reservation).sort(),
+    );
+    expect(await desk().heldFor(guest)).toEqual([]);
+    // A second merge of the same guest cart moves nothing.
+    expect(await merge(guest, buyer)).toEqual([]);
+  });
+
+  it('moves no hold that has run out, nor one with a payment in flight', async () => {
+    const guest = newUuidV7();
+    const lapsed = await reserve(await listed(), guest);
+    clock = new Date(clock.getTime() + 10 * MINUTE);
+    const paying = await reserve(await listed(), guest);
+    await desk().beginPayment({
+      reservation: paying.reservation,
+      cart: guest,
+      order: ref('order'),
+      paymentIntent: ref('pay'),
+      actor: staff,
+      correlationId: ref('req'),
+    });
+    const live = await reserve(await listed(), guest);
+    clock = new Date(clock.getTime() + 6 * MINUTE);
+    const moved = await merge(guest, newUuidV7());
+    expect(moved.map(({ reservation }) => reservation)).toEqual([live.reservation]);
+    expect((await desk().reservation(lapsed.reservation))?.cart).toBe(guest);
+    expect((await desk().heldFor(guest)).map(({ reservation }) => reservation)).toEqual([
+      paying.reservation,
+    ]);
+  });
+
+  it('refuses a merge into itself, or of carts that are not carts', async () => {
+    const cart = newUuidV7();
+    expect(await codeOf(merge(cart, cart))).toBe('AVAIL.BAD_ENTRY');
+    expect(await codeOf(merge('not-a-cart', cart))).toBe('AVAIL.BAD_ENTRY');
+    expect(await desk().heldFor('not-a-cart')).toEqual([]);
+  });
+});
+
 describe('ending a hold (3.02)', () => {
   it('expires a hold at its fifteenth minute and frees the piece, with its next number', async () => {
     const piece = await listed();

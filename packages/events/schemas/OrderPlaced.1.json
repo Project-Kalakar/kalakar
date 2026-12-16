@@ -1,0 +1,165 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+    "buyer_ref": {
+      "type": "string",
+      "pattern": "^user_[0-7][0-9A-HJKMNP-TV-Z]{25}$"
+    },
+    "currency_code": {
+      "type": "string",
+      "const": "INR"
+    },
+    "items_total_minor": {
+      "type": "string",
+      "pattern": "^(0|[1-9][0-9]*)$"
+    },
+    "discount_minor": {
+      "type": "string",
+      "pattern": "^(0|[1-9][0-9]*)$"
+    },
+    "payable_minor": {
+      "type": "string",
+      "pattern": "^(0|[1-9][0-9]*)$"
+    },
+    "lines": {
+      "minItems": 1,
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "line_no": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 9007199254740991
+          },
+          "line_kind": {
+            "type": "string",
+            "const": "piece"
+          },
+          "listing_ref": {
+            "type": "string",
+            "pattern": "^listing_[0-7][0-9A-HJKMNP-TV-Z]{25}$"
+          },
+          "piece_ref": {
+            "type": "string",
+            "pattern": "^piece_[0-7][0-9A-HJKMNP-TV-Z]{25}$"
+          },
+          "quantity": {
+            "type": "number",
+            "const": 1
+          },
+          "unit_price_minor": {
+            "type": "string",
+            "pattern": "^(0|[1-9][0-9]*)$"
+          },
+          "line_total_minor": {
+            "type": "string",
+            "pattern": "^(0|[1-9][0-9]*)$"
+          }
+        },
+        "required": [
+          "line_no",
+          "line_kind",
+          "listing_ref",
+          "piece_ref",
+          "quantity",
+          "unit_price_minor",
+          "line_total_minor"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "allocations": {
+      "minItems": 1,
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "allocation_id": {
+            "type": "string"
+          },
+          "line_no": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 9007199254740991
+          },
+          "reservation_ref": {
+            "type": "string",
+            "pattern": "^resv_[0-7][0-9A-HJKMNP-TV-Z]{25}$"
+          },
+          "piece_ref": {
+            "type": "string",
+            "pattern": "^piece_[0-7][0-9A-HJKMNP-TV-Z]{25}$"
+          }
+        },
+        "required": ["allocation_id", "line_no", "reservation_ref", "piece_ref"],
+        "additionalProperties": false
+      }
+    },
+    "promise": {
+      "type": "object",
+      "properties": {
+        "revision_no": {
+          "type": "number",
+          "const": 1
+        },
+        "dispatch_by_date": {
+          "type": "string",
+          "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"
+        },
+        "delivery_earliest_date": {
+          "type": "string",
+          "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"
+        },
+        "delivery_latest_date": {
+          "type": "string",
+          "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"
+        },
+        "engine_rule_ref": {
+          "type": "string",
+          "pattern": "^promise\\.policy@[1-9][0-9]*$"
+        },
+        "promise_computation_id": {
+          "type": "string"
+        },
+        "serviceability_sync_id": {
+          "type": "string"
+        },
+        "promise_confidence_bp": {
+          "anyOf": [
+            {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 10000
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": [
+        "revision_no",
+        "dispatch_by_date",
+        "delivery_earliest_date",
+        "delivery_latest_date",
+        "engine_rule_ref",
+        "promise_computation_id",
+        "serviceability_sync_id",
+        "promise_confidence_bp"
+      ],
+      "additionalProperties": false
+    }
+  },
+  "required": [
+    "buyer_ref",
+    "currency_code",
+    "items_total_minor",
+    "discount_minor",
+    "payable_minor",
+    "lines",
+    "allocations",
+    "promise"
+  ]
+}

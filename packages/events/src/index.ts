@@ -90,7 +90,7 @@ export {
   QCPassed,
 } from './hub.js';
 export { PAYMENT_TOPIC, CreditNoteIssued, InvoiceIssued } from './payment.js';
-export { ORDER_TOPIC, OrderDelivered } from './order.js';
+export { ORDER_TOPIC, OrderCancelled, OrderDelivered, OrderPlaced } from './order.js';
 export {
   AVAILABILITY_TOPIC,
   ConfidenceChanged,

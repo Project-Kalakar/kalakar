@@ -55,6 +55,19 @@ export interface AvailabilityContract {
     readonly correlationId: string;
   }) => Promise<ReservationView>;
   readonly reservation: (reservation: string) => Promise<ReservationView | null>;
+  /** A cart's live reservations: held, or with a payment in flight. */
+  readonly heldFor: (cart: string) => Promise<readonly ReservationView[]>;
+  /**
+   * D-20's merge at sign-in (DM-11 §09): one statement moves every hold of the guest cart that is
+   * still in its fifteen minutes to the buyer's cart, recording where it came from. No release, no
+   * re-reserve, so no instant in which a piece is free. Returns what moved.
+   */
+  readonly mergeCarts: (input: {
+    readonly guestCart: string;
+    readonly intoCart: string;
+    readonly actor: string;
+    readonly correlationId: string;
+  }) => Promise<readonly ReservationView[]>;
 }
 
 export const AVAILABILITY = contract<AvailabilityContract>('availability.desk');

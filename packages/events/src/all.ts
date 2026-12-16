@@ -41,7 +41,7 @@ import {
   PieceRetired,
   PieceStateChanged,
 } from './piece.js';
-import { OrderDelivered } from './order.js';
+import { OrderCancelled, OrderDelivered, OrderPlaced } from './order.js';
 import { CreditNoteIssued, InvoiceIssued } from './payment.js';
 import {
   PayoutFailed,
@@ -126,6 +126,8 @@ export const ALL_EVENTS = new EventRegistry()
   .add(InvoiceIssued)
   .add(CreditNoteIssued)
   .add(OrderDelivered)
+  .add(OrderPlaced)
+  .add(OrderCancelled)
   .add(PayoutScheduled)
   .add(PayoutReleased)
   .add(PayoutFailed)

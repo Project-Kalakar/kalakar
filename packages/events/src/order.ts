@@ -29,3 +29,81 @@ export const OrderDelivered = defineEvent({
     currency_code: z.literal('INR'),
   },
 });
+
+const ref = (prefix: string) =>
+  z.string().regex(new RegExp(`^${prefix}_[0-7][0-9A-HJKMNP-TV-Z]{25}$`));
+const day = z.string().regex(/^[0-9]{4}-[0-9]{2}-[0-9]{2}$/);
+
+/**
+ * An order was placed (DM-12 §10): its lines, its allocations with their reservation-piece pairs,
+ * and promise revision 1. Never the address; the buyer by their account's reference only.
+ */
+export const OrderPlaced = defineEvent({
+  topic: ORDER_TOPIC,
+  eventType: 'OrderPlaced',
+  eventVersion: 1,
+  aggregateType: 'order',
+  payload: {
+    buyer_ref: ref('user'),
+    currency_code: z.literal('INR'),
+    items_total_minor: paise,
+    discount_minor: paise,
+    payable_minor: paise,
+    lines: z
+      .array(
+        z.strictObject({
+          line_no: z.number().int().min(1),
+          line_kind: z.literal('piece'),
+          listing_ref: ref('listing'),
+          piece_ref: ref('piece'),
+          quantity: z.literal(1),
+          unit_price_minor: paise,
+          line_total_minor: paise,
+        }),
+      )
+      .min(1),
+    allocations: z
+      .array(
+        z.strictObject({
+          allocation_id: z.string().refine(isUuidV7),
+          line_no: z.number().int().min(1),
+          reservation_ref: ref('resv'),
+          piece_ref: ref('piece'),
+        }),
+      )
+      .min(1),
+    promise: z.strictObject({
+      revision_no: z.literal(1),
+      dispatch_by_date: day,
+      delivery_earliest_date: day,
+      delivery_latest_date: day,
+      engine_rule_ref: z.string().regex(/^promise\.policy@[1-9][0-9]*$/),
+      promise_computation_id: z.string().refine(isUuidV7),
+      serviceability_sync_id: z.string().refine(isUuidV7),
+      promise_confidence_bp: z.number().int().min(0).max(10_000).nullable(),
+    }),
+  },
+});
+
+/**
+ * An order was cancelled (DM-12 §10): why, whether money is owed back, and the coupon redemption to
+ * release when it had one.
+ */
+export const OrderCancelled = defineEvent({
+  topic: ORDER_TOPIC,
+  eventType: 'OrderCancelled',
+  eventVersion: 1,
+  aggregateType: 'order',
+  payload: {
+    reason_code: z.enum([
+      'ORDER.PAYMENT_FAILED',
+      'ORDER.LATE_CAPTURE_REFUND',
+      'ORDER.CUSTOMER_CANCELLED',
+      'ORDER.QC_FULL_REFUND',
+      'ORDER.NOT_RECONCILED_REFUND',
+      'ORDER.COMMISSION_OVERRUN_REFUND',
+    ]),
+    refund_owed: z.boolean(),
+    coupon_redemption_id: z.string().refine(isUuidV7).nullable(),
+  },
+});

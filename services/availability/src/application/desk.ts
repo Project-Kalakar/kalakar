@@ -169,5 +169,37 @@ export function availabilityDesk(deps: AvailabilityDeps): AvailabilityContract {
       const row = await reservationByRef(pool, reservation);
       return row === undefined ? null : viewOf(pool, row);
     },
+
+    async heldFor(cart) {
+      if (!isUuidV7(cart)) return [];
+      const { rows } = await pool.query<{ reservation_id: string }>(
+        // A hold past its fifteen minutes is not live, though the sweep may not have closed it yet.
+        `SELECT reservation_id FROM app.reservation
+          WHERE holder_cart_id = $1
+            AND (state = 'payment_pending' OR (state = 'held' AND hold_expires_at > $2))
+          ORDER BY reservation_id`,
+        [cart, nowOf(deps)],
+      );
+      const found = await Promise.all(rows.map((one) => reservationById(pool, one.reservation_id)));
+      return Promise.all(found.map((row) => viewOf(pool, row)));
+    },
+
+    async mergeCarts({ guestCart, intoCart, actor, correlationId }) {
+      entry(actor, correlationId);
+      if (!isUuidV7(guestCart) || !isUuidV7(intoCart) || guestCart === intoCart) {
+        throw new AvailabilityError('AVAIL.BAD_ENTRY');
+      }
+      const at = nowOf(deps);
+      // Only a hold moves: a payment in flight belongs to its order, not to a cart (DM-11 T08).
+      const { rows } = await pool.query<{ reservation_id: string }>(
+        `UPDATE app.reservation
+            SET holder_cart_id = $2, transferred_from_cart_id = holder_cart_id, transferred_at = $3
+          WHERE holder_cart_id = $1 AND state = 'held' AND hold_expires_at > $3
+          RETURNING reservation_id`,
+        [guestCart, intoCart, at],
+      );
+      const moved = await Promise.all(rows.map((one) => reservationById(pool, one.reservation_id)));
+      return Promise.all(moved.map((row) => viewOf(pool, row)));
+    },
   };
 }
