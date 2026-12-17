@@ -1006,7 +1006,10 @@ test('synthetic staff enrol, step up, invite and approve a privileged staff role
       await shop.waitForURL(`${shopUrl}/account`, { timeout: 30_000 });
       await expect(shop.locator('[data-order]')).toHaveCount(1);
       await expect(shop.locator('[data-order]').getByText('₹2,500')).toBeVisible();
-      await expect(shop.getByText('Pincode 560038')).toBeVisible();
+      // The saved address in full, read back as the buyer's own (decision 0101).
+      await expect(
+        shop.getByText('1 Synthetic Lane, Synthetic City, Karnataka 560038', { exact: true }),
+      ).toBeVisible({ timeout: 30_000 });
       await shot('18-your-orders');
       await expect(shop.locator('[data-bag-count="0"]').first()).toBeAttached();
       // Every cookie of the context: asked with the site's address, those on /api/buyer are left out.
