@@ -133,11 +133,16 @@ function listed(priceRupees: number | null = 1_500): { listing: string; piece: s
 }
 
 let serviceable = true;
+/** A refusal ENG-04 gives before any answer, by its code. */
+let promiseRefuses: string | null = null;
 const SYNC = newUuidV7();
 const asked: { pieces: readonly string[]; pincode: string; kind: string }[] = [];
 const promise = {
   promise(request: { pieces: readonly string[]; pincode: string; context: { kind: string } }) {
     asked.push({ pieces: request.pieces, pincode: request.pincode, kind: request.context.kind });
+    if (promiseRefuses !== null) {
+      return Promise.reject(Object.assign(new Error(promiseRefuses), { code: promiseRefuses }));
+    }
     const pinned = {
       computation: newUuidV7(clock),
       sync: SYNC,
@@ -153,7 +158,18 @@ const promise = {
           deliveryLatest: '2026-12-28',
           slowestPiece: request.pieces[0] ?? '',
           confidenceBp: null,
-          pieces: [],
+          // A lookup names the first piece's own day only, so a piece without one shows too.
+          pieces:
+            request.context.kind === 'lookup' && request.pieces[0] !== undefined
+              ? [
+                  {
+                    piece: request.pieces[0],
+                    path: 'hub_held',
+                    departure: null,
+                    dispatchBy: '2026-12-22',
+                  },
+                ]
+              : [],
         }
       : { ...pinned, outcome: 'unserviceable' };
     return Promise.resolve(answer);
@@ -632,6 +648,91 @@ describe('checkout: an order placed (DM-12 §04 to §06, §08)', () => {
     ]);
     expect(results.filter((r) => r.status === 'fulfilled')).toHaveLength(1);
     expect(await order().orders(me)).toHaveLength(1);
+  });
+});
+
+describe('a pincode check before checkout (DM-18 §09: a lookup)', () => {
+  it("quotes in the checkout's own words, each piece its own day, and records nothing", async () => {
+    const one = listed();
+    const two = listed();
+    asked.length = 0;
+    const before = await count('order_promise');
+    const answer = await order().quote({
+      pincode: '560038',
+      listings: [one.listing, two.listing],
+      correlationId: toDisplayId('req', newId('req')),
+      isSynthetic: true,
+    });
+    expect(answer).toEqual({
+      outcome: 'promised',
+      text: 'Dispatched by Wednesday 23 December. Delivered between Friday 25 and Monday 28 December.',
+      deliveryEarliest: '2026-12-25',
+      deliveryLatest: '2026-12-28',
+      pieces: [
+        { listing: one.listing, piece: one.piece, text: 'Dispatched by Tuesday 22 December.' },
+        { listing: two.listing, piece: two.piece, text: null },
+      ],
+    });
+    expect(asked).toEqual([{ pieces: [one.piece, two.piece], pincode: '560038', kind: 'lookup' }]);
+    expect(await count('order_promise')).toBe(before);
+  });
+
+  it('says where no courier goes, and where nothing can be promised yet', async () => {
+    const one = listed();
+    const ask = () =>
+      order().quote({
+        pincode: '190001',
+        listings: [one.listing],
+        correlationId: toDisplayId('req', newId('req')),
+        isSynthetic: true,
+      });
+    serviceable = false;
+    try {
+      expect(await ask()).toEqual({ outcome: 'unserviceable' });
+    } finally {
+      serviceable = true;
+    }
+    for (const code of ['PROMISE.NO_SYNC', 'PROMISE.NO_DEPARTURE', 'PROMISE.NOT_PROMISABLE']) {
+      promiseRefuses = code;
+      try {
+        expect(await ask()).toEqual({ outcome: 'unknown' });
+      } finally {
+        promiseRefuses = null;
+      }
+    }
+    promiseRefuses = 'PROMISE.NO_POLICY';
+    try {
+      await expect(ask()).rejects.toMatchObject({ code: 'PROMISE.NO_POLICY' });
+    } finally {
+      promiseRefuses = null;
+    }
+  });
+
+  it('refuses a pincode of another shape, no listing, a listing twice and one not listed', async () => {
+    const one = listed();
+    const ask = (pincode: string, given: string[], isSynthetic = true) =>
+      order().quote({
+        pincode,
+        listings: given,
+        correlationId: toDisplayId('req', newId('req')),
+        isSynthetic,
+      });
+    for (const pin of ['056003', '56003', '5600381', 'abcdef']) {
+      await expect(ask(pin, [one.listing])).rejects.toMatchObject({ code: 'ORDER.BAD_PINCODE' });
+    }
+    await expect(ask('560038', [])).rejects.toMatchObject({ code: 'ORDER.BAD_REQUEST' });
+    await expect(ask('560038', [one.listing, one.listing])).rejects.toMatchObject({
+      code: 'ORDER.BAD_REQUEST',
+    });
+    await expect(ask('560038', [one.listing], false)).rejects.toMatchObject({
+      code: 'ORDER.NOT_LISTED',
+    });
+    await expect(
+      ask(
+        '560038',
+        Array.from({ length: 21 }, () => listed().listing),
+      ),
+    ).rejects.toMatchObject({ code: 'ORDER.BAD_REQUEST' });
   });
 });
 

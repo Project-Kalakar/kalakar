@@ -11,6 +11,7 @@ import {
 } from './carts.js';
 import { order, orders, placeOrder } from './checkout.js';
 import type { OrderDeps } from './deps.js';
+import { quote } from './quote.js';
 
 /** SVC-09's answers to the buyer site (decision 0093). */
 export function orderContract(deps: OrderDeps): OrderContract {
@@ -28,5 +29,6 @@ export function orderContract(deps: OrderDeps): OrderContract {
     placeOrder: (caller, input) => placeOrder(deps, caller, input),
     orders: (caller) => orders(deps, caller),
     order: (caller, ref) => order(deps, caller, ref),
+    quote: (input) => quote(deps, input),
   };
 }

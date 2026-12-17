@@ -8,7 +8,7 @@ Every development task in the Seed Build Plan v2 (Part B), stage by stage.
 - Everything is built locally first (decision 0052). A stage is finished when every task not waiting
   for deploy passes CI and you have seen it working locally. Deploy tasks are done together at the end.
 - Task IDs never change. A new task takes the next free number in its stage.
-- The same list, with clickable tick boxes, is at https://claude.ai/artifact/U8rUmrDE5tV5NquhUE5qR8
+- The same list, with clickable tick boxes, is at https://claude.ai/artifact/6wHjXJnqHHRJAvuzx9wGrZ (made 17 Dec 2026)
 
 ## Progress
 

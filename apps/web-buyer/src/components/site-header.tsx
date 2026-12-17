@@ -2,6 +2,7 @@
 
 import type { BuyerNav } from '@kalakar/contracts/buyer';
 import Link from 'next/link';
+import { BagLink } from './bag-link';
 import { AccountLink } from './buyer-session';
 import { usePathname, useRouter } from 'next/navigation';
 import { useCallback, useEffect, useRef, useState, type SyntheticEvent } from 'react';
@@ -62,7 +63,7 @@ const still = () =>
 /**
  * Site Header.dc.html: desktop from 960 px (mega-menus, search panel, shortlist drawer), mobile
  * below (menu sheet). The crafts menu has no regions until DM-10 holds one (request R-0019). The
- * bag waits for Order (stage 3); the signed-in buyer is "Account" (decision 0091).
+ * bag is the buyer's own or this browser's (decision 0096); the signed-in buyer is "Account" (0091).
  */
 export function SiteHeader({ nav }: { nav: BuyerNav }) {
   const router = useRouter();
@@ -334,6 +335,15 @@ export function SiteHeader({ nav }: { nav: BuyerNav }) {
                 </span>
               )}
             </button>
+            <BagLink
+              badge
+              style={{
+                font: '500 11.5px/1 var(--font-body)',
+                letterSpacing: 'var(--track-label)',
+                textTransform: 'uppercase',
+                color: 'var(--text)',
+              }}
+            />
             <AccountLink
               style={{
                 font: '500 11.5px/1 var(--font-body)',
@@ -977,6 +987,17 @@ export function SiteHeader({ nav }: { nav: BuyerNav }) {
             >
               Shortlist · {kept.length}
             </button>
+            <BagLink
+              badge={false}
+              onClick={closeAll}
+              style={{
+                minHeight: '44px',
+                font: '500 12px/1 var(--font-body)',
+                letterSpacing: 'var(--track-label)',
+                textTransform: 'uppercase',
+                color: 'var(--text)',
+              }}
+            />
             <AccountLink
               onClick={closeAll}
               style={{

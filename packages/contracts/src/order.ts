@@ -83,6 +83,25 @@ export interface OrderView {
   readonly isSynthetic: boolean;
 }
 
+/** A pincode check before checkout (DM-18 §09's lookup): in the checkout's own words. */
+export type QuoteView =
+  | {
+      readonly outcome: 'promised';
+      readonly text: string;
+      readonly deliveryEarliest: string;
+      readonly deliveryLatest: string;
+      /** Each listing's own dispatch day; null when ENG-04 named none for its piece. */
+      readonly pieces: readonly {
+        readonly listing: string;
+        readonly piece: string;
+        readonly text: string | null;
+      }[];
+    }
+  /** No courier delivers there (F-12). */
+  | { readonly outcome: 'unserviceable' }
+  /** Nothing can be promised yet: no pincode master, or no departure planned (decision 0090). */
+  | { readonly outcome: 'unknown' };
+
 /**
  * SVC-09, Order (DM-12; stage 3, decision 0093): what the buyer site asks. A buyer's call is checked
  * with SVC-01 first; a guest's names only the guest cart the browser keeps.
@@ -125,6 +144,13 @@ export interface OrderContract {
   readonly placeOrder: (caller: Caller, input: { readonly address: string }) => Promise<OrderView>;
   readonly orders: (caller: Caller) => Promise<readonly OrderView[]>;
   readonly order: (caller: Caller, order: string) => Promise<OrderView>;
+  /** Anyone's pincode check: nothing is recorded, and the checkout asks again. */
+  readonly quote: (input: {
+    readonly pincode: string;
+    readonly listings: readonly string[];
+    readonly correlationId: string;
+    readonly isSynthetic: boolean;
+  }) => Promise<QuoteView>;
 }
 
 export const ORDER = contract<OrderContract>('order.buyer');

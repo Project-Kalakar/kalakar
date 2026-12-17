@@ -3,6 +3,8 @@ export type OrderErrorCode =
   | 'ORDER.BAD_REQUEST'
   /** An address with a part missing, too long, or a pincode or state code of another shape. */
   | 'ORDER.BAD_ADDRESS'
+  /** Not six digits, or one starting with 0. */
+  | 'ORDER.BAD_PINCODE'
   | 'ORDER.UNKNOWN_ADDRESS'
   /** The listing is not published, or is not a one-of-one. */
   | 'ORDER.NOT_LISTED'

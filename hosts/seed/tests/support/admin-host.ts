@@ -88,6 +88,8 @@ export async function startAdminHost(port = 0, { media = false } = {}) {
       IDENTITY_LOCAL_SECRETS_DIR: folder,
       // The labelled sample courier's signed calls (2.04).
       COURIER_SAMPLE_SECRET: courierSecret,
+      // The stand-in pincode master, so a checkout can be promised (decision 0096).
+      LOGISTICS_SERVICEABILITY: 'stand-in',
       // Field intake with no signal (1.76): a test key, made for this host.
       ARTISAN_FIELD_KEY: generateKeyPairSync('ec', { namedCurve: 'P-256' })
         .privateKey.export({ format: 'der', type: 'pkcs8' })

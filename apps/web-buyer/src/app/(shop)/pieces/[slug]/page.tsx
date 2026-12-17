@@ -1,3 +1,4 @@
+import { BuyArea } from '../../../../components/buy-area';
 import type { BuyerPiecePage, BuyerTimelineStep } from '@kalakar/contracts/buyer';
 import type { Metadata } from 'next';
 import Link from 'next/link';
@@ -63,7 +64,7 @@ function stepText(step: BuyerTimelineStep, page: BuyerPiecePage): { t: string; n
   }
 }
 
-/** Product.dc.html (README §8, 02). Stage 1 has no bag, so no "Add to bag" (decision 0070). */
+/** Product.dc.html (README §8, 02): its buy area is the buyer's own bag (decision 0096). */
 export default async function PiecePage({ params }: Props) {
   const page = await load((await params).slug);
   const { card, maker } = page;
@@ -348,42 +349,39 @@ export default async function PiecePage({ params }: Props) {
                 {sold ? 'Found a home' : reserved ? 'Reserved' : 'Available'}
               </span>
             </div>
-            {!sold && !reserved && (
-              <div style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
-                <div style={{ display: 'flex', gap: '10px' }}>
-                  <ShortlistSquare card={card} />
-                </div>
-                <span style={{ font: '400 13px/1.5 var(--font-body)', color: 'var(--text-3)' }}>
-                  One of one. There is no second piece like it, and there won’t be.
-                </span>
-              </div>
-            )}
-            {reserved && (
-              <div
-                style={{
-                  display: 'flex',
-                  flexDirection: 'column',
-                  gap: '12px',
-                  padding: '18px',
-                  background: 'var(--surface)',
-                  border: '1px solid var(--line)',
-                }}
-              >
-                <span style={{ font: '500 15px/1.4 var(--font-body)' }}>
-                  Someone has this piece in their bag.
-                </span>
-                <span
-                  style={{
-                    font: '400 14px/1.6 var(--font-body)',
-                    color: 'var(--text-2)',
-                    textWrap: 'pretty',
-                  }}
-                >
-                  They have up to 15 minutes to check out. If they don’t, it comes straight back
-                  here.
-                </span>
-                <ShortlistWide card={card} />
-              </div>
+            {!sold && (
+              <BuyArea
+                listing={card.listing}
+                reservedNow={reserved}
+                shortlist={<ShortlistSquare card={card} />}
+                reservedPanel={
+                  <div
+                    style={{
+                      display: 'flex',
+                      flexDirection: 'column',
+                      gap: '12px',
+                      padding: '18px',
+                      background: 'var(--surface)',
+                      border: '1px solid var(--line)',
+                    }}
+                  >
+                    <span style={{ font: '500 15px/1.4 var(--font-body)' }}>
+                      Someone has this piece in their bag.
+                    </span>
+                    <span
+                      style={{
+                        font: '400 14px/1.6 var(--font-body)',
+                        color: 'var(--text-2)',
+                        textWrap: 'pretty',
+                      }}
+                    >
+                      They have up to 15 minutes to check out. If they don’t, it comes straight back
+                      here.
+                    </span>
+                    <ShortlistWide card={card} />
+                  </div>
+                }
+              />
             )}
             {sold && (
               <div

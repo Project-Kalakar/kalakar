@@ -6,6 +6,11 @@ import {
   syncServiceability,
   type ServiceabilitySource,
 } from '../../src/application/serviceability.js';
+import {
+  STAND_IN_COURIER,
+  standInSource,
+  standInWanted,
+} from '../../src/infrastructure/serviceability-stand-in.js';
 
 // Task 3.23's nightly sync (DM-08 T-08.09, T-08.10; decision 0090), against a labelled synthetic
 // master: the couriers, pincodes and transit days below are invented (§B14) and exist only here.
@@ -300,5 +305,46 @@ describe('the nightly serviceability sync (3.23)', () => {
       ),
     ).toBe('LOGISTICS.UNKNOWN_COURIER');
     expect(await sql('SELECT count(*)::int AS n FROM app.serviceability_sync')).toEqual(before);
+  });
+});
+
+describe('the development stand-in for the pincode master (decision 0096)', () => {
+  it('is asked for by name, and never in production', () => {
+    expect(standInWanted({}, false)).toBe(false);
+    expect(standInWanted({ LOGISTICS_SERVICEABILITY: ' ' }, true)).toBe(false);
+    expect(standInWanted({ LOGISTICS_SERVICEABILITY: 'stand-in' }, false)).toBe(true);
+    expect(() => standInWanted({ LOGISTICS_SERVICEABILITY: 'stand-in' }, true)).toThrow(
+      /development only/,
+    );
+    expect(() => standInWanted({ LOGISTICS_SERVICEABILITY: 'aggregator' }, false)).toThrow(
+      /only "stand-in"/,
+    );
+  });
+
+  it("passes DM-08's own rules once its courier is seeded, served and unserved pincodes alike", async () => {
+    await sql(
+      `INSERT INTO app.courier (courier_id, courier_code, display_name, supports_ground)
+       VALUES ('019fc000-0000-7000-8000-0000000000c3', $1, $2, true)`,
+      [STAND_IN_COURIER.code, STAND_IN_COURIER.name],
+    );
+    clock = new Date(clock.getTime() + 86_400_000);
+    const result = await syncServiceability(deps(), standInSource());
+    expect(result).toMatchObject({ pincodesWithdrawn: 0, couriersCovered: 1 });
+    expect(result.pincodesSeen).toBeGreaterThanOrEqual(8);
+    const rows = await sql(
+      `SELECT p.pincode, p.is_serviceable, p.transit_days_min, p.transit_days_max
+         FROM app.pincode_serviceability p JOIN app.courier c USING (courier_id)
+        WHERE c.courier_code = $1 AND p.pincode = ANY($2::text[]) ORDER BY p.pincode`,
+      [STAND_IN_COURIER.code, ['190001', '560038']],
+    );
+    expect(rows).toEqual([
+      { pincode: '190001', is_serviceable: false, transit_days_min: 0, transit_days_max: 0 },
+      { pincode: '560038', is_serviceable: true, transit_days_min: 2, transit_days_max: 5 },
+    ]);
+    const [sync] = await sql(
+      'SELECT source_system FROM app.serviceability_sync WHERE serviceability_sync_id = $1',
+      [result.sync],
+    );
+    expect(sync).toEqual({ source_system: 'stand-in' });
   });
 });

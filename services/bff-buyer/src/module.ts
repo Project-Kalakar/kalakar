@@ -3,6 +3,7 @@ import {
   BUYER_AUTH,
   CATALOGUE_PAGE,
   MEDIA_PAGE,
+  ORDER,
   PIECE_PAGE,
   PROVENANCE_PAGE,
   SEARCH,
@@ -13,8 +14,8 @@ import {
 import { buyerBff } from './routes.js';
 
 /**
- * The buyer site's BFF (task 1.52): public reads, and a buyer's sign-in with Google (1.12, decision
- * 0091). Test accounts' pieces, crafts and makers are shown in development and tests, never in
+ * The buyer site's BFF (task 1.52): public reads, a buyer's sign-in with Google (1.12, decision
+ * 0091), and the shop: bag, pincode check, addresses, checkout and orders (decision 0096). Test accounts' pieces, crafts and makers are shown in development and tests, never in
  * production (decision 0070).
  */
 export const BFF_BUYER: KalakarModule = {
@@ -35,7 +36,11 @@ export const BFF_BUYER: KalakarModule = {
         buyerBff(
           sources,
           { includeSynthetic },
-          { auth: () => contracts.resolve(BUYER_AUTH), siteOrigin: buyerSiteOrigin(env) },
+          {
+            auth: () => contracts.resolve(BUYER_AUTH),
+            siteOrigin: buyerSiteOrigin(env),
+            order: () => contracts.resolve(ORDER),
+          },
         ),
       ],
       health: [

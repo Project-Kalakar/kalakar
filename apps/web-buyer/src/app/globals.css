@@ -50,6 +50,9 @@
 }
 
 /* Interaction states (the design's style-hover / style-active). */
+.pin-input:focus {
+  border-color: var(--text) !important;
+}
 .hover-brand:hover {
   color: var(--brand) !important;
 }

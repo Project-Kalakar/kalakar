@@ -281,3 +281,145 @@ export type BuyerOutput<K extends BuyerOperation> = z.infer<(typeof buyerOperati
 export const BUYER_PICTURE_PATH = '/pictures';
 export const buyerPicturePath = (asset: string, profile: string) =>
   `${BUYER_PREFIX}${BUYER_PICTURE_PATH}/${asset}/${profile}`;
+
+// The buyer's shop (stage 3; decision 0096): the bag, the pincode check, addresses, checkout and
+// orders, under `/api/buyer/shop`. A guest's bag is SVC-08's holds under a UUID the browser keeps
+// (decision 0093); everything else is the signed-in buyer's own.
+export const BUYER_SHOP_PATH = '/shop';
+/** The most pieces a bag holds (DM-12, SVC-09's MOST_LINES). */
+export const BUYER_BAG_MOST = 20;
+
+const pincode = z.string().regex(/^[1-9][0-9]{5}$/);
+/** The GST state code, `01` to `38` (DM-12 §03). */
+const stateCode = z.string().regex(/^(0[1-9]|[12][0-9]|3[0-8])$/);
+const minor = z.string().regex(/^(0|[1-9][0-9]{0,15})$/);
+const listingRef = displayOf('listing');
+const pieceRef = displayOf('piece');
+const guestCart = z.uuidv7();
+
+export const buyerBagLine = z.strictObject({
+  piece: pieceRef,
+  listing: listingRef,
+  /** Null when the listing is no longer shown. */
+  card: buyerCard.nullable(),
+  /** This bag's hold and when it ends; null when the bag holds it no longer. */
+  heldUntil: instant.nullable(),
+});
+export const buyerBag = z.strictObject({
+  /** The guest's own bag ID, kept by the browser; null for a signed-in buyer's bag. */
+  guestCart: guestCart.nullable(),
+  lines: z.array(buyerBagLine).max(BUYER_BAG_MOST),
+});
+
+export const buyerQuote = z.discriminatedUnion('outcome', [
+  z.strictObject({
+    outcome: z.literal('promised'),
+    text: z.string(),
+    deliveryEarliest: z.iso.date(),
+    deliveryLatest: z.iso.date(),
+    pieces: z.array(
+      z.strictObject({ listing: listingRef, piece: pieceRef, text: z.string().nullable() }),
+    ),
+  }),
+  z.strictObject({ outcome: z.literal('unserviceable') }),
+  z.strictObject({ outcome: z.literal('unknown') }),
+]);
+
+/** An address as the buyer types it. Every part but the pincode and state is kept in the vault. */
+export const buyerAddressInput = z.strictObject({
+  name: z.string().trim().min(1).max(120),
+  line1: z.string().trim().min(1).max(200),
+  line2: z.string().trim().max(200).nullable(),
+  city: z.string().trim().min(1).max(100),
+  /** Ten digits, as an Indian mobile number is dialled at home. */
+  phone: z.string().regex(/^[6-9][0-9]{9}$/),
+  pincode,
+  stateCode,
+});
+export const buyerAddress = z.strictObject({
+  address: z.uuidv7(),
+  pincode,
+  stateCode,
+  createdAt: instant,
+});
+
+export const buyerOrderState = z.enum([
+  'placed',
+  'paid',
+  'fulfilling',
+  'delivered',
+  'closed',
+  'cancelled',
+]);
+export const buyerOrder = z.strictObject({
+  order: displayOf('order'),
+  state: buyerOrderState,
+  placedAt: instant,
+  totalMinor: minor,
+  lines: z.array(
+    z.strictObject({
+      lineNo: z.int().positive(),
+      piece: pieceRef,
+      listing: listingRef,
+      priceMinor: minor,
+      card: buyerCard.nullable(),
+    }),
+  ),
+  promise: z.strictObject({
+    dispatchBy: z.iso.date(),
+    deliveryEarliest: z.iso.date(),
+    deliveryLatest: z.iso.date(),
+    text: z.string(),
+  }),
+  timeline: z.array(
+    z.strictObject({
+      kind: z.string(),
+      confidence: z.enum(['confirmed', 'reported', 'expected']),
+      occurredAt: instant,
+      expectedOn: z.iso.date().nullable(),
+    }),
+  ),
+  cancelReason: z.string().nullable(),
+  isSample: z.boolean(),
+});
+
+/** What the pages send. */
+export const buyerShopInput = {
+  add: z.strictObject({ listing: listingRef }),
+  remove: z.strictObject({ piece: pieceRef }),
+  guestAdd: z.strictObject({ guestCart: guestCart.nullable(), listing: listingRef }),
+  guestRemove: z.strictObject({ guestCart, piece: pieceRef }),
+  merge: z.strictObject({ guestCart, listings: z.array(listingRef).max(BUYER_BAG_MOST) }),
+  address: buyerAddressInput,
+  retire: z.strictObject({ address: z.uuidv7() }),
+  checkout: z.strictObject({ address: z.uuidv7() }),
+} as const;
+
+/** What the pages ask by query. */
+export const buyerShopQuery = {
+  guestBag: z.strictObject({ cart: guestCart, listings: z.string().max(BUYER_BAG_MOST * 40) }),
+  quote: z.strictObject({ pincode, listings: z.string().max(BUYER_BAG_MOST * 40) }),
+  order: z.strictObject({ order: displayOf('order') }),
+} as const;
+
+export type BuyerBag = z.infer<typeof buyerBag>;
+export type BuyerQuote = z.infer<typeof buyerQuote>;
+export type BuyerAddress = z.infer<typeof buyerAddress>;
+export type BuyerAddressInput = z.infer<typeof buyerAddressInput>;
+export type BuyerOrder = z.infer<typeof buyerOrder>;
+
+/** A refusal the shop's pages word for the buyer: the problem's `code`. */
+export type BuyerShopProblem =
+  | 'ORDER.BAD_ADDRESS'
+  | 'ORDER.BAD_PINCODE'
+  | 'ORDER.UNKNOWN_ADDRESS'
+  | 'ORDER.NOT_LISTED'
+  | 'ORDER.NOT_AVAILABLE'
+  | 'ORDER.EMPTY_CART'
+  | 'ORDER.TOO_MANY'
+  | 'ORDER.NO_PRICE'
+  | 'ORDER.UNSERVICEABLE'
+  | 'ORDER.CART_CHANGED'
+  | 'ORDER.UNKNOWN_ORDER'
+  | 'ORDER.NOT_PROMISABLE'
+  | 'AUTH.SESSION_OVER';

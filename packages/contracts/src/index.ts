@@ -360,5 +360,6 @@ export {
   type OrderState,
   type OrderView,
   type PromiseShown,
+  type QuoteView,
   type TimelineView,
 } from './order.js';

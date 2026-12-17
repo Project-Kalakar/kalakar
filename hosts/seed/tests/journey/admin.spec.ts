@@ -862,6 +862,29 @@ test('synthetic staff enrol, step up, invite and approve a privileged staff role
       });
       await expect(shop.getByRole('button', { name: 'Crafts', exact: true })).toBeInViewport();
       await shot('02-product');
+      // A guest holds the piece for fifteen minutes (decisions 0093, 0096): the hold's countdown on
+      // the piece's page and in the bag, and the pincode check in the checkout's own words.
+      await shop.getByRole('button', { name: 'Add to bag' }).click();
+      await expect(shop.getByText('In your bag, held for you')).toBeVisible();
+      await expect(shop.locator('[data-bag-count="1"]').first()).toBeAttached();
+      await shop.getByRole('link', { name: 'View bag' }).click();
+      await shop.waitForURL(`${shopUrl}/bag`, { timeout: 30_000 });
+      await expect(shop.getByRole('heading', { level: 1, name: 'Your bag' })).toBeVisible();
+      await expect(shop.locator('[data-hold-left]')).toHaveText(/^1[45]:\d\d$/);
+      await expect(shop.locator('[data-bag-total]')).toHaveText('₹2,500');
+      await shop.getByLabel('Pincode').fill('190001');
+      await shop.getByRole('button', { name: 'Check' }).click();
+      await expect(
+        shop.getByText('We don’t deliver to 190001 yet.', { exact: false }),
+      ).toBeVisible();
+      await shop.getByLabel('Pincode').fill('560038');
+      await shop.getByRole('button', { name: 'Check' }).click();
+      await expect(shop.getByText('We deliver to 560038.')).toBeVisible();
+      await expect(
+        shop.getByText(/^Dispatched by [A-Z][a-z]+day \d+ [A-Z][a-z]+\./).first(),
+      ).toBeVisible();
+      await shot('15-bag');
+      await shop.goto(`${shopUrl}/pieces/sample-piece-journey`);
       // The maker, by the name they agreed to show, and their pieces (1.54).
       await shop.getByRole('link', { name: 'by Synthetic Workshop' }).click();
       await expect(
@@ -918,6 +941,44 @@ test('synthetic staff enrol, step up, invite and approve a privileged staff role
       await shop.waitForURL(`${shopUrl}/gifting`);
       await expect(shop.locator('[data-buyer="signed-in"]').first()).toBeAttached();
       await expect(shop.getByRole('link', { name: 'Account' }).first()).toBeVisible();
+      // The guest's bag joined the buyer's at sign-in (D-20), and the buyer checks out (3.25–3.28).
+      await shop.goto(`${shopUrl}/bag`);
+      await expect(shop.locator('[data-bag-line]')).toHaveCount(1);
+      await expect(shop.locator('[data-hold-left]')).toHaveText(/^1[0-5]:\d\d$/);
+      expect(await shop.evaluate(() => localStorage.getItem('klk.guest-bag'))).toBeNull();
+      await shop.getByRole('link', { name: 'Checkout' }).click();
+      await shop.waitForURL(`${shopUrl}/checkout`, { timeout: 30_000 });
+      await expect(shop.getByText('You’re signed in with Google.')).toBeVisible();
+      await shop.getByRole('button', { name: 'Use this address' }).click();
+      await expect(shop.getByText('Pincodes have 6 digits.')).toBeVisible();
+      await shop.getByLabel('Name').fill('Journey Buyer (synthetic)');
+      await shop.getByLabel('Phone').fill('9000000000');
+      await shop.getByLabel('Address line 1').fill('1 Synthetic Lane');
+      await shop.getByLabel('City').fill('Synthetic City');
+      await shop.getByLabel('Pincode').fill('560038');
+      await shop.getByLabel('State').selectOption({ label: 'Karnataka' });
+      await shop.getByRole('button', { name: 'Use this address' }).click();
+      await expect(shop.getByRole('radio', { name: /Karnataka/ })).toHaveAttribute(
+        'aria-checked',
+        'true',
+      );
+      await expect(shop.locator('[data-promise]')).toHaveText(/^Dispatched by .+\. Delivered /);
+      await shot('16-checkout');
+      await shop.getByRole('button', { name: 'Place order · ₹2,500' }).click();
+      await shop.waitForURL(/\/account\/orders\/order_[0-9A-Z]{26}\?placed=1$/, {
+        timeout: 30_000,
+      });
+      await expect(shop.locator('[data-order-headline]')).toHaveText('Thank you. It’s yours.');
+      await expect(shop.getByText('A test order: nothing here is real.')).toBeVisible();
+      await expect(shop.getByText('Order placed', { exact: true }).first()).toBeVisible();
+      await shot('17-order-placed');
+      await shop.getByRole('link', { name: '← Your orders' }).click();
+      await shop.waitForURL(`${shopUrl}/account`, { timeout: 30_000 });
+      await expect(shop.locator('[data-order]')).toHaveCount(1);
+      await expect(shop.locator('[data-order]').getByText('₹2,500')).toBeVisible();
+      await expect(shop.getByText('Pincode 560038')).toBeVisible();
+      await shot('18-your-orders');
+      await expect(shop.locator('[data-bag-count="0"]').first()).toBeAttached();
       // Every cookie of the context: asked with the site's address, those on /api/buyer are left out.
       const kept = (await shop.context().cookies()).filter(({ domain }) => domain === '127.0.0.1');
       const named = (name: string) => kept.find((cookie) => cookie.name === name);

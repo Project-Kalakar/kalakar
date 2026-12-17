@@ -85,7 +85,7 @@ export function AccountLink({
   const signedIn = state.kind === 'signed-in';
   return (
     <Link
-      href="/sign-in"
+      href={signedIn ? '/account' : '/sign-in'}
       {...(onClick === undefined ? {} : { onClick })}
       data-buyer={state.kind}
       style={style}
