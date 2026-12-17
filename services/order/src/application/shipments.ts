@@ -159,7 +159,7 @@ async function deliveredIfAll(tx: Tx, orderId: string, at: Date): Promise<void> 
     [orderId],
   );
   const [row] = rows;
-  if (row === undefined || row.left !== '0') return;
+  if (row?.left !== '0') return;
   if (row.state === 'paid') {
     await tx.query(`UPDATE app.customer_order SET state = 'fulfilling' WHERE order_id = $1`, [
       orderId,

@@ -337,7 +337,8 @@ export function qcFailure(deps: OrderEngineDeps) {
     if (saga === undefined || isTerminal(saga.status)) return quiet();
     const order = saga.businessKey;
     const state = await deps.orders().state(order);
-    if (state === null || state.paymentIntent === null) return quiet();
+    if (state === null) return quiet();
+    if (state.paymentIntent === null) return quiet();
     const live = state.allocations
       .filter((one) => one.state === 'confirmed')
       .map((one) => one.piece);
