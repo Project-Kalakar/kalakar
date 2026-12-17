@@ -80,6 +80,8 @@ export interface OrderView {
   readonly promise: PromiseShown;
   readonly timeline: readonly TimelineView[];
   readonly cancelReason: string | null;
+  /** `pay_…`, once payment has begun; its state is SVC-10's to tell. */
+  readonly paymentIntent: string | null;
   readonly isSynthetic: boolean;
 }
 
@@ -144,6 +146,16 @@ export interface OrderContract {
   readonly placeOrder: (caller: Caller, input: { readonly address: string }) => Promise<OrderView>;
   readonly orders: (caller: Caller) => Promise<readonly OrderView[]>;
   readonly order: (caller: Caller, order: string) => Promise<OrderView>;
+  /**
+   * Payment begins (decision 0097): every hold revalidated and moved to payment, so no timer runs
+   * while the buyer pays (D-29), and the page the browser goes to. Asking again gives the same page.
+   */
+  readonly pay: (
+    caller: Caller,
+    order: string,
+  ) => Promise<{ readonly order: OrderView; readonly url: string }>;
+  /** The buyer closed the gateway's window; the gateway is asked before anything is given up. */
+  readonly abandonPayment: (caller: Caller, order: string) => Promise<OrderView>;
   /** Anyone's pincode check: nothing is recorded, and the checkout asks again. */
   readonly quote: (input: {
     readonly pincode: string;
@@ -154,3 +166,53 @@ export interface OrderContract {
 }
 
 export const ORDER = contract<OrderContract>('order.buyer');
+
+/** What ENG-01 needs to know of an order to decide its next step. */
+export interface OrderStateView {
+  readonly order: string;
+  readonly state: OrderState;
+  readonly paymentIntent: string | null;
+  /** Each object of the order: its piece, the reservation it binds, and where it stands. */
+  readonly allocations: readonly {
+    readonly allocationId: string;
+    readonly piece: string | null;
+    readonly reservation: string | null;
+    readonly state: 'awaiting_confirmation' | 'confirmed' | 'superseded' | 'released' | 'returned';
+  }[];
+  readonly isSynthetic: boolean;
+}
+
+/** DM-12's cancellation reasons (§04). */
+export type OrderCancelReason =
+  | 'ORDER.PAYMENT_FAILED'
+  | 'ORDER.LATE_CAPTURE_REFUND'
+  | 'ORDER.CUSTOMER_CANCELLED'
+  | 'ORDER.QC_FULL_REFUND'
+  | 'ORDER.NOT_RECONCILED_REFUND'
+  | 'ORDER.COMMISSION_OVERRUN_REFUND';
+
+/**
+ * SVC-09's commands for ENG-01 (DM-11 §09): payment-driven changes, each idempotent by what it
+ * cites, issued after SVC-08's and before SVC-10's (DM-00 §22).
+ */
+export interface OrderCommandsContract {
+  readonly state: (order: string) => Promise<OrderStateView | null>;
+  /**
+   * The payment failed: the order's objects let go and its pieces put back in the buyer's bag,
+   * the order kept placed for a capture the gateway may still send (decision 0097).
+   */
+  readonly paymentFailed: (input: {
+    readonly order: string;
+    readonly actor: string;
+    readonly correlationId: string;
+  }) => Promise<OrderStateView>;
+  readonly cancel: (input: {
+    readonly order: string;
+    readonly reason: OrderCancelReason;
+    readonly refundOwed: boolean;
+    readonly actor: string;
+    readonly correlationId: string;
+  }) => Promise<OrderStateView>;
+}
+
+export const ORDER_COMMANDS = contract<OrderCommandsContract>('order.commands');

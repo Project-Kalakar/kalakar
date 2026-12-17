@@ -1,16 +1,21 @@
 'use client';
 
-import type { BuyerAddress, BuyerBag, BuyerQuote } from '@kalakar/contracts/buyer';
+import type { BuyerAddress, BuyerBag, BuyerOrder, BuyerQuote } from '@kalakar/contracts/buyer';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useCallback, useEffect, useState, type CSSProperties, type SyntheticEvent } from 'react';
 import { rupees } from '../lib/format';
 import {
   BAG_CHANGED,
+  abandonPayment,
+  addToBag,
   addresses as readAddresses,
+  order as readOrder,
+  pay,
   placeOrder,
   quote,
   readBag,
+  rupeesOf,
   saveAddress,
   wordsOf,
 } from '../lib/shop';
@@ -94,10 +99,19 @@ function problemsOf(draft: Draft): Partial<Record<keyof Draft, string>> {
   return out;
 }
 
+const wait = (ms: number) =>
+  new Promise<void>((done) => {
+    setTimeout(done, ms);
+  });
+const clockOf = (ms: number) =>
+  `${Math.floor(ms / 60_000).toString()}:${(Math.floor(ms / 1000) % 60).toString().padStart(2, '0')}`;
+
 /**
  * Checkout.dc.html (README §8, 16): sign in, choose where it goes and read its delivery promise,
- * then place the order (decision 0096). Payment is the next step to be built; until it exists, a
- * placed order is cancelled when its pieces' holds end (decision 0093).
+ * then pay (decisions 0096, 0097). "Pay" places the order and begins payment, so no hold runs out
+ * while the buyer pays; the browser goes to the gateway's window, or its stand-in's page, and comes
+ * back here (`?paying=<order>`) to wait for the answer: paid, failed (the pieces held again), or
+ * paid too late and refunded.
  */
 export function CheckoutView() {
   const { state } = useBuyer();
@@ -112,6 +126,20 @@ export function CheckoutView() {
   const [promise, setPromise] = useState<BuyerQuote | null>(null);
   const [problem, setProblem] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
+  /** Checkout.dc.html's phases; placed is the order page's (`?placed=1`). */
+  const [phase, setPhase] = useState<'form' | 'paying' | 'failed' | 'late'>('form');
+  const [waitingFor, setWaitingFor] = useState<BuyerOrder | null>(null);
+  /** An order placed here whose payment could not begin: tried again, not placed again. */
+  const [unpaid, setUnpaid] = useState<string | null>(null);
+  const [now, setNow] = useState(() => Date.now());
+  useEffect(() => {
+    const tick = setInterval(() => {
+      setNow(Date.now());
+    }, 1000);
+    return () => {
+      clearInterval(tick);
+    };
+  }, []);
 
   const load = useCallback(async () => {
     if (state.kind === 'unknown') return;
@@ -190,15 +218,71 @@ export function CheckoutView() {
   const place = async () => {
     if (chosen === null) return;
     setBusy(true);
+    setProblem(null);
     try {
-      const placed = await placeOrder(chosen);
-      router.push(`/account/orders/${placed.order}?placed=1`);
+      const ref = unpaid ?? (await placeOrder(chosen)).order;
+      setUnpaid(ref);
+      const begun = await pay(ref);
+      window.location.assign(begun.url);
     } catch (error) {
       setProblem(wordsOf(error));
+      setUnpaid(null);
       void load();
       setBusy(false);
     }
   };
+
+  // Back from the gateway: wait for its answer, as SVC-10 hears it.
+  useEffect(() => {
+    if (state.kind !== 'signed-in') return;
+    const given = new URLSearchParams(window.location.search);
+    const ref = given.get('paying');
+    if (ref === null || !/^order_[0-9A-HJKMNP-TV-Z]{26}$/.test(ref)) return;
+    let stopped = false;
+    setPhase('paying');
+    void (async () => {
+      if (given.get('closed') === '1') await abandonPayment(ref).catch(() => undefined);
+      while (!stopped) {
+        const found = await readOrder(ref).catch(() => null);
+        if (found !== null) {
+          setWaitingFor(found);
+          if (
+            found.payment.state === 'paid' ||
+            (found.state !== 'placed' && found.state !== 'cancelled')
+          ) {
+            router.replace(`/account/orders/${ref}?placed=1`);
+            return;
+          }
+          if (found.state === 'cancelled' && found.cancelReason === 'ORDER.LATE_CAPTURE_REFUND') {
+            setPhase('late');
+            return;
+          }
+          if (found.payment.state === 'failed' || found.state === 'cancelled') {
+            // The pieces come back to the bag a moment after the failure: hold each again.
+            for (let i = 0; i < 30 && !stopped; i += 1) {
+              const back = await readBag(true).catch(() => null);
+              if (back !== null && back.lines.length > 0) {
+                for (const line of back.lines) {
+                  if (line.heldUntil === null || new Date(line.heldUntil).getTime() <= Date.now()) {
+                    await addToBag(line.listing, true).catch(() => undefined);
+                  }
+                }
+                break;
+              }
+              await wait(1000);
+            }
+            await load();
+            setPhase('failed');
+            return;
+          }
+        }
+        await wait(1500);
+      }
+    })();
+    return () => {
+      stopped = true;
+    };
+  }, [state.kind, router, load]);
 
   const errors = tried ? problemsOf(draft) : {};
   const canPlace =
@@ -233,6 +317,143 @@ export function CheckoutView() {
       )}
     </div>
   );
+
+  const holdLeft = live.reduce(
+    (least, line) => Math.min(least, new Date(line.heldUntil ?? 0).getTime() - now),
+    15 * 60_000,
+  );
+  const holdLine =
+    live.length > 0 && holdLeft > 0
+      ? `Held for you · ${clockOf(holdLeft)}`
+      : 'Hold ended · still available';
+  const eyebrow: CSSProperties = {
+    font: '500 11px/1 var(--font-body)',
+    letterSpacing: 'var(--track-label)',
+    textTransform: 'uppercase',
+  };
+
+  if (phase === 'late' && waitingFor !== null) {
+    const refunded = waitingFor.timeline.find(
+      (entry) => entry.kind === 'refunded' || entry.kind === 'cancelled',
+    );
+    const titles = waitingFor.lines.map((line) => line.card?.title ?? 'piece');
+    const what =
+      titles.length === 1 ? `the ${(titles[0] ?? 'piece').toLowerCase()}` : 'your pieces';
+    const cell = (name: string, value: string, code = false) => (
+      <div style={{ display: 'flex', flexDirection: 'column', gap: '6px' }}>
+        <span style={{ ...eyebrow, fontSize: '10.5px', color: 'var(--text-3)' }}>{name}</span>
+        <span
+          style={{
+            font: code ? '400 14px/1.4 var(--font-code)' : '400 15px/1.4 var(--font-body)',
+            overflowWrap: 'anywhere',
+          }}
+        >
+          {value}
+        </span>
+      </div>
+    );
+    return (
+      <section
+        data-screen-label="Paid after release"
+        style={{
+          maxWidth: '880px',
+          margin: '0 auto',
+          padding: 'clamp(36px,5vw,72px) var(--gutter) clamp(72px,9vw,120px)',
+          display: 'flex',
+          flexDirection: 'column',
+          gap: '24px',
+        }}
+      >
+        <span style={{ ...eyebrow, color: 'var(--danger)' }}>Payment refunded</span>
+        <h1
+          style={{
+            margin: 0,
+            font: '500 clamp(44px,6vw,88px)/.98 var(--font-display)',
+            fontVariationSettings: 'var(--display-axes)',
+            letterSpacing: '-.02em',
+            textWrap: 'balance',
+          }}
+        >
+          Your payment arrived <i style={{ fontWeight: 400 }}>a moment too late.</i>
+        </h1>
+        <p
+          style={{
+            margin: 0,
+            maxWidth: '620px',
+            font: '400 clamp(16px,1.3vw,18px)/1.65 var(--font-body)',
+            color: 'var(--text-2)',
+            textWrap: 'pretty',
+          }}
+        >
+          Your payment didn’t go through at first, and by the time your bank confirmed it {what} had
+          found another buyer. We’ve started an automatic refund of{' '}
+          {rupeesOf(waitingFor.totalMinor)} to the account you paid from. You don’t need to do
+          anything.
+        </p>
+        <div
+          style={{
+            display: 'grid',
+            gridTemplateColumns: 'repeat(auto-fit,minmax(180px,1fr))',
+            gap: '18px',
+            padding: '22px',
+            background: 'var(--surface)',
+            border: '1px solid var(--line)',
+          }}
+        >
+          {cell('Refund', rupeesOf(waitingFor.totalMinor))}
+          {cell(
+            'Started',
+            refunded === undefined
+              ? 'Automatically'
+              : `${new Date(refunded.occurredAt).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' })}, automatically`,
+          )}
+          {cell('Going back to', 'The account you paid from')}
+          {cell('Reference', waitingFor.order, true)}
+        </div>
+        <p
+          style={{
+            margin: 0,
+            maxWidth: '620px',
+            font: '400 15px/1.6 var(--font-body)',
+            color: 'var(--text-3)',
+            textWrap: 'pretty',
+          }}
+        >
+          We’re sorry. Each piece is one of a kind, which now and then means the timing goes against
+          you.
+        </p>
+        <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: '14px 28px' }}>
+          <Link
+            href="/crafts"
+            style={{
+              minHeight: '52px',
+              display: 'flex',
+              alignItems: 'center',
+              padding: '0 26px',
+              background: 'var(--text)',
+              color: 'var(--bg)',
+              ...eyebrow,
+              fontSize: '12px',
+              whiteSpace: 'nowrap',
+            }}
+          >
+            See similar pieces
+          </Link>
+          <Link
+            href="/bag"
+            style={{
+              whiteSpace: 'nowrap',
+              paddingBottom: '4px',
+              borderBottom: '1px solid currentColor',
+              font: '500 14px/1 var(--font-body)',
+            }}
+          >
+            Back to your bag →
+          </Link>
+        </div>
+      </section>
+    );
+  }
 
   return (
     <div
@@ -275,6 +496,79 @@ export function CheckoutView() {
           <span style={{ font: '400 14.5px/1.5 var(--font-body)', color: 'var(--danger)' }}>
             {problem}
           </span>
+        </div>
+      )}
+      {phase === 'failed' && (
+        <div
+          role="alert"
+          style={{
+            display: 'flex',
+            flexWrap: 'wrap',
+            alignItems: 'center',
+            justifyContent: 'space-between',
+            gap: '14px 24px',
+            marginBottom: '28px',
+            padding: '18px 20px',
+            background: 'var(--danger-bg)',
+          }}
+        >
+          <div
+            style={{ flex: '1 1 320px', display: 'flex', gap: '12px', alignItems: 'flex-start' }}
+          >
+            <span
+              style={{
+                flex: 'none',
+                width: '20px',
+                height: '20px',
+                marginTop: '1px',
+                borderRadius: '50%',
+                border: '1.5px solid var(--danger)',
+                color: 'var(--danger)',
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+                font: '600 12px/1 var(--font-body)',
+              }}
+            >
+              !
+            </span>
+            <span style={{ display: 'flex', flexDirection: 'column', gap: '4px' }}>
+              <span style={{ font: '500 15px/1.4 var(--font-body)', color: 'var(--danger)' }}>
+                Payment didn’t go through.
+              </span>
+              <span
+                style={{
+                  font: '400 14px/1.5 var(--font-body)',
+                  color: 'var(--text-2)',
+                  textWrap: 'pretty',
+                }}
+              >
+                {live.length > 0
+                  ? `You haven’t been charged, and your pieces are still held for you · ${clockOf(Math.max(holdLeft, 0))}.`
+                  : 'You haven’t been charged. Your pieces are back in your bag.'}
+              </span>
+            </span>
+          </div>
+          <button
+            type="button"
+            disabled={!canPlace}
+            onClick={() => void place()}
+            className="action-button"
+            style={{
+              minHeight: '48px',
+              padding: '0 22px',
+              border: 0,
+              background: 'var(--action)',
+              color: 'var(--on-action)',
+              font: '500 11.5px/1 var(--font-body)',
+              letterSpacing: 'var(--track-label)',
+              textTransform: 'uppercase',
+              whiteSpace: 'nowrap',
+              cursor: canPlace ? 'pointer' : 'default',
+            }}
+          >
+            Try again
+          </button>
         </div>
       )}
       <div
@@ -536,10 +830,22 @@ export function CheckoutView() {
             </div>
           </section>
 
-          <section style={section(false, !canPlace)}>
+          <section style={{ ...section(false, !signedIn), borderBottom: '1px solid var(--line)' }}>
             <span style={step(false)}>3</span>
-            <div style={{ display: 'flex', flexDirection: 'column', gap: '14px', minWidth: 0 }}>
-              <h2 style={h2}>Place your order</h2>
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '16px', minWidth: 0 }}>
+              <h2 style={h2}>Payment</h2>
+              <p
+                style={{
+                  margin: 0,
+                  maxWidth: '520px',
+                  font: '400 15.5px/1.6 var(--font-body)',
+                  color: 'var(--text-2)',
+                  textWrap: 'pretty',
+                }}
+              >
+                Prepaid, through Razorpay: UPI, cards or netbanking. Your pieces stay held while you
+                pay.
+              </p>
               <button
                 type="button"
                 disabled={!canPlace}
@@ -547,19 +853,25 @@ export function CheckoutView() {
                 className="action-button"
                 style={{
                   alignSelf: 'flex-start',
-                  minHeight: '56px',
-                  padding: '0 30px',
+                  minHeight: '58px',
+                  padding: '0 36px',
                   border: 0,
                   background: canPlace ? 'var(--action)' : 'var(--sunken)',
                   color: canPlace ? 'var(--on-action)' : 'var(--text-3)',
-                  font: '500 12px/1 var(--font-body)',
+                  font: '500 12.5px/1 var(--font-body)',
                   letterSpacing: 'var(--track-label)',
                   textTransform: 'uppercase',
-                  cursor: canPlace ? 'pointer' : 'default',
+                  whiteSpace: 'nowrap',
+                  cursor: canPlace ? 'pointer' : 'not-allowed',
                 }}
               >
-                Place order · {rupees(total)}
+                Pay {rupees(total)}
               </button>
+              <span style={{ font: '400 13px/1.5 var(--font-body)', color: 'var(--text-3)' }}>
+                {signedIn
+                  ? 'You’ll finish in Razorpay’s window, then come straight back here.'
+                  : 'Sign in first, in step 1.'}
+              </span>
             </div>
           </section>
         </div>
@@ -606,6 +918,23 @@ export function CheckoutView() {
               <Link href="/bag">Back to your bag</Link>
             </span>
           )}
+          {live.length > 0 && (
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
+              <div style={{ height: '1.5px', background: 'var(--line)' }}>
+                <div
+                  style={{
+                    height: '100%',
+                    width: `${((Math.max(holdLeft, 0) / (15 * 60_000)) * 100).toFixed(2)}%`,
+                    background: 'var(--action)',
+                    transition: 'width 1s linear',
+                  }}
+                />
+              </div>
+              <span style={{ font: '400 12.5px/1.4 var(--font-code)', color: 'var(--text-2)' }}>
+                {holdLine}
+              </span>
+            </div>
+          )}
           <div
             style={{
               display: 'flex',
@@ -627,6 +956,67 @@ export function CheckoutView() {
           </div>
         </aside>
       </div>
+      {phase === 'paying' && (
+        <div
+          role="dialog"
+          aria-label="Waiting for payment"
+          style={{
+            position: 'fixed',
+            inset: 0,
+            zIndex: 200,
+            background: 'var(--scrim)',
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'center',
+            padding: 'var(--gutter)',
+          }}
+        >
+          <div
+            style={{
+              width: 'min(440px,100%)',
+              boxSizing: 'border-box',
+              padding: '32px',
+              background: 'var(--surface)',
+              display: 'flex',
+              flexDirection: 'column',
+              gap: '18px',
+              boxShadow: 'var(--shadow-lift)',
+            }}
+          >
+            <span style={{ ...eyebrow, color: 'var(--text-3)' }}>Razorpay</span>
+            <span
+              style={{
+                font: '500 30px/1.1 var(--font-display)',
+                fontVariationSettings: 'var(--display-axes)',
+              }}
+            >
+              Waiting for your payment…
+            </span>
+            <div style={{ height: '1.5px', background: 'var(--line)', overflow: 'hidden' }}>
+              <div
+                className="paying-bar"
+                style={{ width: '40%', height: '100%', background: 'var(--action)' }}
+              />
+            </div>
+            <p
+              style={{
+                margin: 0,
+                font: '400 15px/1.6 var(--font-body)',
+                color: 'var(--text-2)',
+                textWrap: 'pretty',
+              }}
+            >
+              We’re waiting for Razorpay to confirm your payment. Please don’t close this tab; your
+              pieces stay held while you pay.
+            </p>
+            {waitingFor !== null && (
+              <span style={{ font: '400 13px/1 var(--font-code)', color: 'var(--text-3)' }}>
+                {rupeesOf(waitingFor.totalMinor)}
+              </span>
+            )}
+          </div>
+        </div>
+      )}
     </div>
   );
 }

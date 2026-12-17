@@ -11,6 +11,7 @@ const untouched = {
 const desk = availabilityDesk({
   pool: untouched,
   pieces: () => ({ pieces: () => Promise.reject(new Error('SVC-03 was asked')) }),
+  payments: () => ({ status: () => Promise.reject(new Error('SVC-10 was asked')) }),
   production: false,
   alarm: () => undefined,
 });

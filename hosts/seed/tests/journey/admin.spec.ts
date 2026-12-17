@@ -968,11 +968,24 @@ test('synthetic staff enrol, step up, invite and approve a privileged staff role
       );
       await expect(shop.locator('[data-promise]')).toHaveText(/^Dispatched by .+\. Delivered /);
       await shot('16-checkout');
-      await shop.getByRole('button', { name: 'Place order · ₹2,500' }).click();
+      // Pay (3.27; decision 0097): the order placed and payment begun, so no hold runs out while
+      // the buyer pays; Razorpay's window is played by the stand-in's page, whose answer reaches the
+      // webhook signed as Razorpay signs it. Back at checkout the page waits for the capture.
+      await shop.getByRole('button', { name: 'Pay ₹2,500' }).click();
+      await expect(
+        shop.getByRole('heading', { name: 'Development stand-in for Razorpay' }),
+      ).toBeVisible({ timeout: 30_000 });
+      await expect(shop.getByText('₹2,500')).toBeVisible();
+      await shop.getByRole('button', { name: 'Pay: the payment is taken' }).click();
       await shop.waitForURL(/\/account\/orders\/order_[0-9A-Z]{26}\?placed=1$/, {
         timeout: 30_000,
       });
       await expect(shop.locator('[data-order-headline]')).toHaveText('Thank you. It’s yours.');
+      // The capture reaches ENG-01, which confirms the hold; SVC-08's confirmation reaches Order,
+      // which then holds both and is paid (DM-11 §09).
+      for (let i = 0; i < 4; i += 1) expect(await app.host.runJob('outbox-relay')).toBe(true);
+      await shop.reload();
+      await expect(shop.getByText('Payment received')).toBeVisible({ timeout: 30_000 });
       await expect(shop.getByText('A test order: nothing here is real.')).toBeVisible();
       await expect(shop.getByText('Order placed', { exact: true }).first()).toBeVisible();
       await shot('17-order-placed');

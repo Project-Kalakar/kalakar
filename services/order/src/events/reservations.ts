@@ -16,8 +16,9 @@ export const RECORDER = 'system:order.recorder';
 /**
  * `order.reservations` (DM-12 §05, DM-11 §09): a placed order whose hold ended before payment began
  * cannot be paid for what it was sold. Its allocation is released, the order cancelled
- * (`ORDER.PAYMENT_FAILED`, nothing to refund: no money was taken), and the buyer told. An order
- * already paid, or a hold no order binds, is not this consumer's.
+ * (`ORDER.PAYMENT_FAILED`, nothing to refund: no money was taken), and the buyer told. A release
+ * from a payment in flight or from a confirmed sale is ENG-01's to act on (decision 0097), and an
+ * order already paid, or a hold no order binds, is not this consumer's.
  */
 export function reservationEnds(pool: Pool): Consumer {
   return consumer({
@@ -33,6 +34,12 @@ export function reservationEnds(pool: Pool): Consumer {
 
 async function ended(tx: Tx, envelope: Envelope): Promise<void> {
   if (!isDisplayId('resv', envelope.aggregate_id)) return;
+  if (
+    envelope.event_type === ReservationReleased.eventType &&
+    ReservationReleased.read(envelope).closed_from !== 'held'
+  ) {
+    return;
+  }
   const reason =
     envelope.event_type === ReservationExpired.eventType
       ? 'ALLOC.HOLD_EXPIRED'

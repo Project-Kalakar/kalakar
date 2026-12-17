@@ -13,6 +13,10 @@ edited, and stored by git without line-ending conversion (`.gitattributes`, deci
 
 _Written 28 November 2026 (task 0.16). 42 copies of 41 source files: DM-00 to DM-18._
 
+_17 December 2026: DM-04 revision 1.3 (decision 0098, under 0094): an upgrade written beside
+revision 1.2's files, which are unchanged, and its own nine assertions, run after the sixty-four.
+Bootstrap applies the schema, then each `000N_dm-nn_migration_*.sql` in order._
+
 _3 December 2026: DM-18's suite carries the T15 fixture fix of decision 0020 (it was md5
 `262f81375c53411d7fecde4e264609a4`). It is otherwise v1.2._
 
@@ -30,6 +34,8 @@ _3 December 2026: DM-18's suite carries the T15 fixture fix of decision 0020 (it
 | `services/ledger/tests/integration/DM-03_behavioural_tests.sql` | `kalakar-reference/02_data-models/DM-03/DM-03_behavioural_tests.sql` | DM-03 | 1.1 | `e0e2f9489966eb9e3a102d9e181757cf` |
 | `services/payment/src/infrastructure/migrations/0001_dm-04_schema.sql` | `kalakar-reference/02_data-models/DM-04/DM-04_schema.sql` | DM-04 | 1.2 | `2809c7bc8866a8876f4770c39774754c` |
 | `services/payment/tests/integration/DM-04_behavioural_tests.sql` | `kalakar-reference/02_data-models/DM-04/DM-04_behavioural_tests.sql` | DM-04 | 1.2 | `feec2ca4fad6b34fb5546fe3618d256f` |
+| `services/payment/src/infrastructure/migrations/0002_dm-04_migration_v1_3.sql` | `kalakar-reference/02_data-models/DM-04/DM-04_migration_v1_3.sql` | DM-04 | 1.3 | `8c72f3b32980da301bda4d1d5032251d` |
+| `services/payment/tests/integration/DM-04_v1_3_behavioural_tests.sql` | `kalakar-reference/02_data-models/DM-04/DM-04_v1_3_behavioural_tests.sql` | DM-04 | 1.3 | `20922b1b32122e25a838744401097732` |
 | `services/artisan/src/infrastructure/migrations/0001_dm-05_schema.sql` | `kalakar-reference/02_data-models/DM-05/DM-05_schema.sql` | DM-05 | 1.2 | `f8fe91d19309ceb4c249cde42ee72f79` |
 | `services/artisan/tests/integration/DM-05_behavioural_tests.sql` | `kalakar-reference/02_data-models/DM-05/DM-05_behavioural_tests.sql` | DM-05 | 1.2 | `50e4c85b9d10e3682085ada3f6e4d398` |
 | `services/piece/src/infrastructure/migrations/0001_dm-06_schema.sql` | `kalakar-reference/02_data-models/DM-06/DM-06_schema.sql` | DM-06 | 1.1 | `cb87d602f38396940807047b5f807e71` |

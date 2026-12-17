@@ -1,9 +1,11 @@
 import { transaction, type Tx } from '@kalakar/db';
 import { ConfidenceChanged } from '@kalakar/events';
-import { newId, toDisplayId } from '@kalakar/ids';
+import { newId, toDisplayId, type Id } from '@kalakar/ids';
 import { writeOutbox } from '@kalakar/outbox';
 import { ruleInForce } from '@kalakar/rules';
 import {
+  ABANDONMENT_MS,
+  ABANDONMENT_SWEEPER,
   FORM,
   HOLD_SWEEPER,
   STALENESS_SET,
@@ -139,4 +141,45 @@ export async function toldConfidence(
       },
     }),
   );
+}
+
+/**
+ * Blueprint §12's two hours (DM-11 §07): a payment pending that long is asked about, outside any
+ * transaction, and released only on the gateway's terminal answer. Captured, still pending, or no
+ * answer at all: it is left, and asked again on the next run. Never a blind timer.
+ */
+export async function abandonmentSweep(deps: AvailabilityDeps): Promise<void> {
+  const at = nowOf(deps);
+  const { rows } = await deps.pool.query<{ payment_intent_id: string }>(
+    `SELECT DISTINCT payment_intent_id FROM app.reservation
+      WHERE state = 'payment_pending' AND payment_initiated_at <= $1
+      ORDER BY payment_intent_id LIMIT ${BATCH.toString()}`,
+    [new Date(at.getTime() - ABANDONMENT_MS)],
+  );
+  for (const { payment_intent_id: intent } of rows) {
+    const ref = toDisplayId('pay', intent as Id<'pay'>);
+    try {
+      const answer = await deps.payments().status(ref);
+      if (answer.kind !== 'failed' || answer.failureClass === 'gateway_timeout') continue;
+      const failure = answer.failureClass;
+      await transaction(deps.pool, { isolation: 'READ COMMITTED' }, async (tx) => {
+        const { rows: paying } = await tx.query<{ reservation_id: string }>(
+          `SELECT reservation_id FROM app.reservation
+            WHERE payment_intent_id = $1 AND state = 'payment_pending' AND payment_initiated_at <= $2
+            ORDER BY reservation_id FOR UPDATE`,
+          [intent, new Date(at.getTime() - ABANDONMENT_MS)],
+        );
+        for (const { reservation_id: id } of paying) {
+          const row = await reservationById(tx, id);
+          await close(tx, row, { to: 'released', reason: 'RESV.PAYMENT_ABANDONED', failure }, at, {
+            actor: ABANDONMENT_SWEEPER,
+            correlationId: correlation(),
+            isSynthetic: row.is_synthetic,
+          });
+        }
+      });
+    } catch (error) {
+      deps.alarm('availability.payment_not_resolved', { intent: ref, error: codeOf(error) });
+    }
+  }
 }

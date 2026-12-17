@@ -1,7 +1,7 @@
 import type { ReservationView } from '@kalakar/contracts';
 import type { Tx } from '@kalakar/db';
 import { ReservationExpired, ReservationReleased, type EventContext } from '@kalakar/events';
-import { fromDisplayId, isDisplayId } from '@kalakar/ids';
+import { fromDisplayId, isDisplayId, toDisplayId, type Id } from '@kalakar/ids';
 import { writeOutbox } from '@kalakar/outbox';
 import type { Queryable } from '@kalakar/rules';
 import { FORM } from './deps.js';
@@ -14,11 +14,13 @@ export interface ReservationRow {
   holder_cart_id: string | null;
   hold_expires_at: Date | null;
   close_reason_code: string | null;
+  order_id: string | null;
+  payment_intent_id: string | null;
   is_synthetic: boolean;
 }
 
 const COLUMNS = `reservation_id, reservation_ref, state, origin, holder_cart_id, hold_expires_at,
-  close_reason_code, is_synthetic`;
+  close_reason_code, order_id, payment_intent_id, is_synthetic`;
 
 export async function viewOf(db: Queryable, row: ReservationRow): Promise<ReservationView> {
   const { rows } = await db.query<{ piece_ref: string }>(
@@ -35,6 +37,11 @@ export async function viewOf(db: Queryable, row: ReservationRow): Promise<Reserv
     pieces: rows.map(({ piece_ref }) => piece_ref),
     holdExpiresAt: row.hold_expires_at,
     closeReason: row.close_reason_code,
+    order: row.order_id === null ? null : toDisplayId('order', row.order_id as Id<'order'>),
+    paymentIntent:
+      row.payment_intent_id === null
+        ? null
+        : toDisplayId('pay', row.payment_intent_id as Id<'pay'>),
     isSynthetic: row.is_synthetic,
   };
 }
@@ -63,12 +70,22 @@ export async function reservationById(db: Queryable, id: string): Promise<Reserv
   return row;
 }
 
+/** DM-04's classes that are a terminal answer: never `gateway_timeout`, which may have succeeded. */
+export type TerminalFailure =
+  'user_abandoned' | 'user_declined' | 'insufficient_funds' | 'gateway_error' | 'fraud_blocked';
+
 type Ending =
   | { readonly to: 'expired'; readonly reason: 'RESV.HOLD_TTL' }
   | {
       readonly to: 'released';
       readonly reason:
         'RESV.CART_REMOVED' | 'RESV.PIECE_WITHDRAWN' | 'RESV.PIECE_LAPSED' | 'RESV.ORDER_CANCELLED';
+    }
+  | {
+      readonly to: 'released';
+      readonly reason: 'RESV.PAYMENT_FAILED' | 'RESV.PAYMENT_ABANDONED';
+      /** The gateway's terminal answer, which a payment-side release must cite (DM-11 §07). */
+      readonly failure: TerminalFailure;
     };
 
 /**
@@ -106,12 +123,14 @@ export async function close(
       told.push({ piece_ref: piece.piece_ref, seq: Number(piece.availability_event_seq) });
     }
   }
+  const failure = 'failure' in ending ? ending.failure : null;
   const { rows: closed } = await tx.query<ReservationRow>(
     `UPDATE app.reservation
-        SET state = $2, closed_at = $3, closed_from = state, close_reason_code = $4, closed_by = $5
+        SET state = $2, closed_at = $3, closed_from = state, close_reason_code = $4, closed_by = $5,
+            payment_failure_class = $6
       WHERE reservation_id = $1
       RETURNING ${COLUMNS}`,
-    [row.reservation_id, ending.to, at, ending.reason, context.actor],
+    [row.reservation_id, ending.to, at, ending.reason, context.actor, failure],
   );
   const shared = { aggregateId: row.reservation_ref, context, occurredAt: at };
   await writeOutbox(
@@ -129,7 +148,7 @@ export async function close(
             reason_code: ending.reason,
             // Only an open reservation is closed.
             closed_from: row.state as 'held' | 'payment_pending' | 'confirmed',
-            payment_failure_class: null,
+            payment_failure_class: failure,
             pieces: told,
           },
         }),

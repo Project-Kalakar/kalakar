@@ -89,8 +89,18 @@ export {
   QCFailed,
   QCPassed,
 } from './hub.js';
-export { PAYMENT_TOPIC, CreditNoteIssued, InvoiceIssued } from './payment.js';
-export { ORDER_TOPIC, OrderCancelled, OrderDelivered, OrderPlaced } from './order.js';
+export {
+  FAILURE_CLASSES,
+  PAYMENT_TOPIC,
+  CreditNoteIssued,
+  InvoiceIssued,
+  PaymentCaptured,
+  PaymentFailed,
+  RefundCompleted,
+  SettlementReconciled,
+  type FailureClass,
+} from './payment.js';
+export { ORDER_TOPIC, OrderCancelled, OrderDelivered, OrderPaid, OrderPlaced } from './order.js';
 export {
   AVAILABILITY_TOPIC,
   ConfidenceChanged,

@@ -346,6 +346,11 @@ describe('event definitions', () => {
       'ReservationExpired',
       'ReservationReleased',
       'ConfidenceChanged',
+      'PaymentCaptured',
+      'PaymentFailed',
+      'RefundCompleted',
+      'SettlementReconciled',
+      'OrderPaid',
     ]);
     for (const { topic, eventType } of ALL_EVENTS.all()) {
       expect(keyPrefixes(topic, eventType)).toBeDefined();

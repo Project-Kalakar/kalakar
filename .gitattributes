@@ -16,6 +16,9 @@ DM-17_analytics_users.xml -text
 DM-00_DIGEST.md -text
 0001_dm-*_schema.* -text
 
+# Decision 0098: a later version's upgrade, copied beside the delivered schema.
+0*_dm-*_migration_*.sql -text
+
 # Other binary files.
 *.docx binary
 *.png binary

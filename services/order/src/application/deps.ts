@@ -2,6 +2,7 @@ import type {
   AvailabilityContract,
   CatalogueFeedContract,
   DeliveryPromiseContract,
+  PaymentIntentsContract,
   PiecePageContract,
 } from '@kalakar/contracts';
 import type { Pool } from '@kalakar/db';
@@ -26,6 +27,8 @@ export interface OrderDeps {
   readonly promise: () => DeliveryPromiseContract;
   readonly listings: () => CatalogueFeedContract;
   readonly pieces: () => PiecePageContract;
+  /** SVC-10's intents: opened at Pay, asked about when the buyer walks away (decision 0097). */
+  readonly payments: () => PaymentIntentsContract;
   readonly now?: () => Date;
 }
 

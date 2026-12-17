@@ -1,0 +1,60 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+    "payment_intent_ref": {
+      "type": "string",
+      "pattern": "^pay_[0-7][0-9A-HJKMNP-TV-Z]{25}$"
+    },
+    "capture_event_id": {
+      "type": "string"
+    },
+    "paid_at": {
+      "type": "string",
+      "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9:.]+Z$"
+    },
+    "payable_minor": {
+      "type": "string",
+      "pattern": "^(0|[1-9][0-9]*)$"
+    },
+    "currency_code": {
+      "type": "string",
+      "const": "INR"
+    },
+    "allocations": {
+      "minItems": 1,
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "allocation_id": {
+            "type": "string"
+          },
+          "line_no": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 9007199254740991
+          },
+          "reservation_ref": {
+            "type": "string",
+            "pattern": "^resv_[0-7][0-9A-HJKMNP-TV-Z]{25}$"
+          },
+          "piece_ref": {
+            "type": "string",
+            "pattern": "^piece_[0-7][0-9A-HJKMNP-TV-Z]{25}$"
+          }
+        },
+        "required": ["allocation_id", "line_no", "reservation_ref", "piece_ref"],
+        "additionalProperties": false
+      }
+    }
+  },
+  "required": [
+    "payment_intent_ref",
+    "capture_event_id",
+    "paid_at",
+    "payable_minor",
+    "currency_code",
+    "allocations"
+  ]
+}

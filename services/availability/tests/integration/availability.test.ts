@@ -1,5 +1,5 @@
 import { afterAll, beforeAll, describe, expect, it } from '@jest/globals';
-import type { PieceTravelContract, TravelPiece } from '@kalakar/contracts';
+import type { PaymentStatusAnswer, PieceTravelContract, TravelPiece } from '@kalakar/contracts';
 import { createPool, type Pool } from '@kalakar/db';
 import {
   PieceListed,
@@ -14,7 +14,8 @@ import { newId, newUuidV7, toDisplayId } from '@kalakar/ids';
 import { startPostgres, type TestPostgres } from '@kalakar/testing';
 import type { AvailabilityDeps } from '../../src/application/deps.js';
 import { availabilityDesk } from '../../src/application/desk.js';
-import { holdSweep, stalenessSweep } from '../../src/application/sweeps.js';
+import { availabilityPayments } from '../../src/application/payments.js';
+import { abandonmentSweep, holdSweep, stalenessSweep } from '../../src/application/sweeps.js';
 import { pieceMirror } from '../../src/events/mirror.js';
 
 // SVC-08 (tasks 3.01 to 3.04, 3.06; DM-11). Every piece, maker, cart and order is invented (§B14);
@@ -35,9 +36,14 @@ const pieces: PieceTravelContract = {
   pieces: (refs) => Promise.resolve(refs.flatMap((one) => travel.get(one) ?? [])),
   inVillage: () => Promise.resolve([]),
 };
+/** SVC-10's answer for each payment, as a test sets it (decision 0097). */
+const gatewaySays = new Map<string, PaymentStatusAnswer>();
 const deps = (over: Partial<AvailabilityDeps> = {}): AvailabilityDeps => ({
   pool,
   pieces: () => pieces,
+  payments: () => ({
+    status: (intent) => Promise.resolve(gatewaySays.get(intent) ?? { kind: 'unknown' }),
+  }),
   production: false,
   alarm: (event, fields) => {
     alarms.push([event, fields]);
@@ -618,5 +624,309 @@ describe('what fault batch Z found', () => {
         report.event_id,
       ]),
     ).toEqual([]);
+  });
+});
+
+describe("a payment's reservations (DM-11 §07 to §09; 3.03; decision 0097)", () => {
+  const payments = () => availabilityPayments(deps());
+  const command = () => ({ actor: 'system:eng_order.saga_runner', correlationId: ref('req') });
+
+  /** A piece held for a cart, its payment begun for an order. */
+  async function paying(piece?: string) {
+    const listedPiece = piece ?? (await listed());
+    const cart = newUuidV7();
+    const order = ref('order');
+    const intent = ref('pay');
+    const held = await reserve(listedPiece, cart);
+    await desk().beginPayment({
+      reservation: held.reservation,
+      cart,
+      order,
+      paymentIntent: intent,
+      actor: staff,
+      correlationId: ref('req'),
+    });
+    return { piece: listedPiece, cart, order, intent, reservation: held.reservation };
+  }
+
+  it('confirms every reservation of a capture once, and tells SVC-03 and Order with the next number', async () => {
+    const paid = await paying();
+    const capture = newUuidV7();
+    const confirmed = await payments().confirmPayment({
+      paymentIntent: paid.intent,
+      order: paid.order,
+      captureEventId: capture,
+      ...command(),
+    });
+    expect(confirmed.map((one) => one.state)).toEqual(['confirmed']);
+    expect(await candidate(paid.piece)).toMatchObject({
+      bound_reservation_state: 'confirmed',
+      availability_event_seq: '2',
+    });
+    expect((await outboxOf(paid.reservation)).at(-1)).toEqual([
+      'ReservationConfirmed',
+      {
+        origin: 'cart_hold',
+        order_ref: paid.order,
+        payment_intent_ref: paid.intent,
+        capture_event_id: capture,
+        rebind_of_ref: null,
+        substitutes_ref: null,
+        pieces: [{ piece_ref: paid.piece, seq: 2 }],
+      },
+    ]);
+    await payments().confirmPayment({
+      paymentIntent: paid.intent,
+      order: paid.order,
+      captureEventId: capture,
+      ...command(),
+    });
+    expect(await outboxOf(paid.reservation)).toHaveLength(2);
+    expect(
+      await codeOf(
+        payments().confirmPayment({
+          paymentIntent: ref('pay'),
+          order: paid.order,
+          captureEventId: capture,
+          ...command(),
+        }),
+      ),
+    ).toBe('AVAIL.UNKNOWN_RESERVATION');
+  });
+
+  it("refuses to confirm a payment for another order's reservations", async () => {
+    const paid = await paying();
+    expect(
+      await codeOf(
+        payments().confirmPayment({
+          paymentIntent: paid.intent,
+          order: ref('order'),
+          captureEventId: newUuidV7(),
+          ...command(),
+        }),
+      ),
+    ).toBe('AVAIL.NOT_THE_HOLDER');
+    expect((await desk().reservation(paid.reservation))?.state).toBe('payment_pending');
+  });
+
+  it("releases a failed payment's pieces with the gateway's class, and only those still paying", async () => {
+    const paid = await paying();
+    const released = await payments().releasePayment({
+      paymentIntent: paid.intent,
+      failureClass: 'user_declined',
+      ...command(),
+    });
+    expect(released.map((one) => [one.state, one.closeReason])).toEqual([
+      ['released', 'RESV.PAYMENT_FAILED'],
+    ]);
+    expect((await outboxOf(paid.reservation)).at(-1)).toEqual([
+      'ReservationReleased',
+      {
+        reason_code: 'RESV.PAYMENT_FAILED',
+        closed_from: 'payment_pending',
+        payment_failure_class: 'user_declined',
+        pieces: [{ piece_ref: paid.piece, seq: 2 }],
+      },
+    ]);
+    expect(await desk().available([paid.piece], { synthetic: true })).toEqual([paid.piece]);
+    await payments().releasePayment({
+      paymentIntent: paid.intent,
+      failureClass: 'user_declined',
+      ...command(),
+    });
+    expect(await outboxOf(paid.reservation)).toHaveLength(2);
+  });
+
+  it('re-binds a late capture when every piece is still free, born confirmed (F-16)', async () => {
+    const paid = await paying();
+    await payments().releasePayment({
+      paymentIntent: paid.intent,
+      failureClass: 'gateway_error',
+      ...command(),
+    });
+    const capture = newUuidV7();
+    const late = await payments().lateCapture({
+      paymentIntent: paid.intent,
+      order: paid.order,
+      captureEventId: capture,
+      ...command(),
+    });
+    expect(late.kind).toBe('rebound');
+    if (late.kind !== 'rebound') return;
+    const [rebound] = late.reservations;
+    expect(rebound).toMatchObject({
+      state: 'confirmed',
+      origin: 'late_capture_rebind',
+      cart: paid.cart,
+      pieces: [paid.piece],
+      holdExpiresAt: null,
+    });
+    expect(await candidate(paid.piece)).toMatchObject({
+      bound_reservation_state: 'confirmed',
+      availability_event_seq: '4',
+    });
+    expect(
+      (await outboxOf(rebound?.reservation ?? '')).map(([type, payload]) => [type, payload]),
+    ).toEqual([
+      [
+        'PiecesReserved',
+        {
+          origin: 'late_capture_rebind',
+          holder_cart_id: paid.cart,
+          holder_corporate_order_ref: null,
+          sibling_set_ref: null,
+          hold_expires_at: null,
+          pieces: [{ piece_ref: paid.piece, seq: 3 }],
+        },
+      ],
+      [
+        'ReservationConfirmed',
+        {
+          origin: 'late_capture_rebind',
+          order_ref: paid.order,
+          payment_intent_ref: paid.intent,
+          capture_event_id: capture,
+          rebind_of_ref: paid.reservation,
+          substitutes_ref: null,
+          pieces: [{ piece_ref: paid.piece, seq: 4 }],
+        },
+      ],
+    ]);
+    // A second capture event for the same payment finds the recorded outcome (L10).
+    const again = await payments().lateCapture({
+      paymentIntent: paid.intent,
+      order: paid.order,
+      captureEventId: newUuidV7(),
+      ...command(),
+    });
+    expect(again.kind === 'rebound' && again.reservations[0]?.reservation).toBe(
+      rebound?.reservation,
+    );
+    expect(
+      await sql('SELECT outcome FROM app.late_capture WHERE capture_event_id = $1', [capture]),
+    ).toEqual([{ outcome: 'rebound' }]);
+  });
+
+  it('records a refund owed when a piece found another buyer, and binds nothing', async () => {
+    const paid = await paying();
+    await payments().releasePayment({
+      paymentIntent: paid.intent,
+      failureClass: 'user_declined',
+      ...command(),
+    });
+    await reserve(paid.piece);
+    const late = await payments().lateCapture({
+      paymentIntent: paid.intent,
+      order: paid.order,
+      captureEventId: newUuidV7(),
+      ...command(),
+    });
+    expect(late).toEqual({ kind: 'refund_required', takenPiece: paid.piece });
+    expect(
+      await sql(
+        `SELECT outcome, rebound_reservation_id FROM app.late_capture lc
+           JOIN app.reservation r ON r.reservation_id = lc.reservation_id
+          WHERE r.reservation_ref = $1`,
+        [paid.reservation],
+      ),
+    ).toEqual([{ outcome: 'refund_required', rebound_reservation_id: null }]);
+    expect(
+      (
+        await payments().lateCapture({
+          paymentIntent: paid.intent,
+          order: paid.order,
+          captureEventId: newUuidV7(),
+          ...command(),
+        })
+      ).kind,
+    ).toBe('refund_required');
+  });
+
+  it('calls a capture of a payment still paying no late capture', async () => {
+    const paid = await paying();
+    expect(
+      await payments().lateCapture({
+        paymentIntent: paid.intent,
+        order: paid.order,
+        captureEventId: newUuidV7(),
+        ...command(),
+      }),
+    ).toEqual({ kind: 'not_released' });
+  });
+
+  it("releases a cancelled order's confirmed pieces (RESV.ORDER_CANCELLED), and nothing else", async () => {
+    const paid = await paying();
+    await payments().confirmPayment({
+      paymentIntent: paid.intent,
+      order: paid.order,
+      captureEventId: newUuidV7(),
+      ...command(),
+    });
+    const released = await payments().releaseOrder({ order: paid.order, ...command() });
+    expect(released.map((one) => one.closeReason)).toEqual(['RESV.ORDER_CANCELLED']);
+    expect(await desk().available([paid.piece], { synthetic: true })).toEqual([paid.piece]);
+    expect((await outboxOf(paid.reservation)).at(-1)?.[1]).toMatchObject({
+      reason_code: 'RESV.ORDER_CANCELLED',
+      closed_from: 'confirmed',
+      payment_failure_class: null,
+    });
+    expect(await payments().releaseOrder({ order: ref('order'), ...command() })).toEqual([]);
+  });
+
+  it('asks the gateway at two hours, releases only on its terminal answer, and never on a timeout', async () => {
+    const declined = await paying();
+    const pending = await paying();
+    const unknown = await paying();
+    const timedOut = await paying();
+    gatewaySays.set(declined.intent, { kind: 'failed', failureClass: 'user_abandoned' });
+    gatewaySays.set(pending.intent, { kind: 'pending' });
+    gatewaySays.set(timedOut.intent, { kind: 'failed', failureClass: 'gateway_timeout' });
+    clock = new Date(clock.getTime() + 119 * MINUTE);
+    await abandonmentSweep(deps());
+    expect((await desk().reservation(declined.reservation))?.state).toBe('payment_pending');
+    clock = new Date(clock.getTime() + MINUTE);
+    await abandonmentSweep(deps());
+    expect(await desk().reservation(declined.reservation)).toMatchObject({
+      state: 'released',
+      closeReason: 'RESV.PAYMENT_ABANDONED',
+    });
+    for (const still of [pending, unknown, timedOut]) {
+      expect((await desk().reservation(still.reservation))?.state).toBe('payment_pending');
+    }
+    expect((await outboxOf(declined.reservation)).at(-1)?.[1]).toMatchObject({
+      payment_failure_class: 'user_abandoned',
+    });
+  });
+
+  it('refuses commands that are not commands', async () => {
+    expect(
+      await codeOf(
+        payments().confirmPayment({
+          paymentIntent: 'pay_nonsense',
+          order: ref('order'),
+          captureEventId: newUuidV7(),
+          ...command(),
+        }),
+      ),
+    ).toBe('AVAIL.BAD_ENTRY');
+    expect(
+      await codeOf(
+        payments().lateCapture({
+          paymentIntent: ref('pay'),
+          order: ref('order'),
+          captureEventId: 'not-a-uuid',
+          ...command(),
+        }),
+      ),
+    ).toBe('AVAIL.BAD_ENTRY');
+    expect(
+      await codeOf(
+        payments().releaseOrder({
+          order: ref('order'),
+          actor: 'nobody',
+          correlationId: ref('req'),
+        }),
+      ),
+    ).toBe('AVAIL.BAD_ENTRY');
   });
 });

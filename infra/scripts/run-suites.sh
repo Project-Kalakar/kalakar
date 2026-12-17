@@ -124,6 +124,13 @@ run_pg() {
       >"$OUT/$dm.setup.txt" 2>&1 || { docker rm -f "$name" >/dev/null; return 1; }
   fi
   "${ex[@]}" timeout 900 psql -X -d "$db" -f "$suite" >"$OUT/$dm.txt" 2>&1
+  # A later version's own assertions run after the delivered suite, in the same database
+  # (decision 0094): the delivered count first, unchanged, then the new ones.
+  local later
+  for later in "$ROOT/${suite%/*}/${dm}"_v[0-9]*_behavioural_tests.sql; do
+    [ -f "$later" ] || continue
+    "${ex[@]}" timeout 900 psql -X -d "$db" -f "${later#"$ROOT/"}" >>"$OUT/$dm.txt" 2>&1
+  done
   if [ "$dm" = DM-17 ]; then # the second implementation of the hash, over the suite's records
     "${ex[@]}" timeout 900 python3 services/audit/tests/integration/DM-17_merkle_verify.py \
       "-h /tmp -p 5433 -U postgres -d kalakar_audit" >"$OUT/DM-17-merkle.txt" 2>&1

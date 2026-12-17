@@ -1,9 +1,17 @@
-import { AVAILABILITY, PIECE_TRAVEL, environment, type KalakarModule } from '@kalakar/contracts';
+import {
+  AVAILABILITY,
+  AVAILABILITY_PAYMENTS,
+  PAYMENT_INTENTS,
+  PIECE_TRAVEL,
+  environment,
+  type KalakarModule,
+} from '@kalakar/contracts';
 import { createPool, databaseSettings } from '@kalakar/db';
 import { postgresSource } from '@kalakar/outbox';
 import { DATABASE, FORM, type AvailabilityDeps } from './application/deps.js';
 import { availabilityDesk } from './application/desk.js';
-import { holdSweep, stalenessSweep } from './application/sweeps.js';
+import { availabilityPayments } from './application/payments.js';
+import { abandonmentSweep, holdSweep, stalenessSweep } from './application/sweeps.js';
 import { pieceMirror } from './events/mirror.js';
 
 /**
@@ -18,10 +26,12 @@ export const AVAILABILITY_MODULE: KalakarModule = {
     const deps: AvailabilityDeps = {
       pool,
       pieces: () => contracts.resolve(PIECE_TRAVEL),
+      payments: () => contracts.resolve(PAYMENT_INTENTS),
       production: environment(env) === 'production',
       alarm: alarm ?? (() => undefined),
     };
     provide(AVAILABILITY, availabilityDesk(deps));
+    provide(AVAILABILITY_PAYMENTS, availabilityPayments(deps));
     return Promise.resolve({
       outboxes: [postgresSource({ service: 'availability', pool, form: FORM })],
       consumers: [pieceMirror(deps)],
@@ -30,6 +40,12 @@ export const AVAILABILITY_MODULE: KalakarModule = {
           name: 'availability.hold_sweep',
           every: { kind: 'interval', ms: 30_000 },
           run: () => holdSweep(deps),
+        },
+        // Blueprint §12: payments pending two hours, asked about every five minutes.
+        {
+          name: 'availability.abandonment_sweep',
+          every: { kind: 'interval', ms: 5 * 60_000 },
+          run: () => abandonmentSweep(deps),
         },
         // Blueprint §10: the nightly sweep of village stock unconfirmed for sixty days.
         {

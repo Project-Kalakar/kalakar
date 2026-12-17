@@ -1,0 +1,26 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+    "order_ref": {
+      "type": "string",
+      "pattern": "^order_[0-7][0-9A-HJKMNP-TV-Z]{25}$"
+    },
+    "failure_class": {
+      "type": "string",
+      "enum": [
+        "user_abandoned",
+        "user_declined",
+        "insufficient_funds",
+        "gateway_timeout",
+        "gateway_error",
+        "fraud_blocked"
+      ]
+    },
+    "failed_at": {
+      "type": "string",
+      "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9:.]+Z$"
+    }
+  },
+  "required": ["order_ref", "failure_class", "failed_at"]
+}

@@ -1,4 +1,4 @@
-import type { PieceTravelContract } from '@kalakar/contracts';
+import type { PaymentIntentsContract, PieceTravelContract } from '@kalakar/contracts';
 import type { Pool } from '@kalakar/db';
 import { formOf } from '@kalakar/outbox';
 
@@ -11,11 +11,16 @@ export const STALENESS_SET = 'availability.village_staleness';
 export const HOLD_SWEEPER = 'system:availability.hold_sweeper';
 export const STALENESS_SWEEPER = 'system:availability.staleness_sweeper';
 export const MIRROR = 'system:availability.piece_mirror';
+export const ABANDONMENT_SWEEPER = 'system:availability.abandonment_sweeper';
+/** Blueprint §12: a payment pending this long is asked about, never released by the clock alone. */
+export const ABANDONMENT_MS = 2 * 60 * 60_000;
 
 export interface AvailabilityDeps {
   readonly pool: Pool;
   /** SVC-03's own read of a piece: its maker, posture and place, which `PieceListed` does not carry. */
   readonly pieces: () => Pick<PieceTravelContract, 'pieces'>;
+  /** SVC-10's answer about a payment, asked outside any transaction (DM-11 §07). */
+  readonly payments: () => Pick<PaymentIntentsContract, 'status'>;
   readonly production: boolean;
   /** Something a person should look at: names and counts, never a value. */
   readonly alarm: (event: string, fields: Readonly<Record<string, string | number>>) => void;

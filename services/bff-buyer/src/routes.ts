@@ -3,6 +3,7 @@ import type {
   BffResponse,
   BuyerAuthContract,
   OrderContract,
+  PaymentIntentsContract,
   PublicListing,
   PublicView,
 } from '@kalakar/contracts';
@@ -20,6 +21,7 @@ import {
 import { isDisplayId } from '@kalakar/ids';
 import { buyerAuthRoutes } from './auth.js';
 import { Reader, makerMatches, type Sources } from './compose.js';
+import { standInPayRoutes } from './pay.js';
 import { buyerShopRoutes } from './shop.js';
 import { lineOf, textOf } from './text.js';
 
@@ -53,13 +55,23 @@ export function buyerBff(
     readonly siteOrigin: string;
     /** The shop's routes (stage 3, decision 0096); absent, the site only reads. */
     readonly order?: () => OrderContract;
+    /** SVC-10's intents (decision 0097): each order's payment, and the stand-in's page. */
+    readonly payments?: () => PaymentIntentsContract;
   },
 ): Bff {
   const auth = account === undefined ? null : buyerAuthRoutes(account.auth, account.siteOrigin);
+  const noPayments = () => ({ view: () => Promise.resolve(null) });
   const shop =
     account?.order === undefined
       ? null
-      : buyerShopRoutes({ order: account.order, sources, view, siteOrigin: account.siteOrigin });
+      : buyerShopRoutes({
+          order: account.order,
+          payments: account.payments ?? noPayments,
+          sources,
+          view,
+          siteOrigin: account.siteOrigin,
+        });
+  const pay = account?.payments === undefined ? null : standInPayRoutes(account.payments);
   const handlers: { [K in BuyerOperation]: Handler<K> } = {
     async nav(_query, reader) {
       const catalogue = reader.sources.catalogue();
@@ -448,11 +460,13 @@ export function buyerBff(
     isPublic: (method, path) => {
       if (auth?.owns(method, path) === true) return auth.isPublic(method, path);
       if (shop?.owns(method, path) === true) return shop.isPublic(method, path);
+      if (pay?.owns(method, path) === true) return true;
       return method === 'GET';
     },
     async handle(request) {
       if (auth?.owns(request.method, request.path) === true) return auth.handle(request);
       if (shop?.owns(request.method, request.path) === true) return shop.handle(request);
+      if (pay?.owns(request.method, request.path) === true) return pay.handle(request);
       if (request.method !== 'GET') return problem(405, 'method not allowed');
       if (request.path.startsWith(BUYER_PICTURE_PATH + '/')) return picture(request.path);
       const id = routes.get(request.path);

@@ -15,6 +15,9 @@ export interface ReservationView {
   /** A cart hold's fifteen minutes; no timer once payment has begun. */
   readonly holdExpiresAt: Date | null;
   readonly closeReason: string | null;
+  /** `order_…` and `pay_…`, once payment has begun. */
+  readonly order?: string | null;
+  readonly paymentIntent?: string | null;
   readonly isSynthetic: boolean;
 }
 
@@ -71,3 +74,63 @@ export interface AvailabilityContract {
 }
 
 export const AVAILABILITY = contract<AvailabilityContract>('availability.desk');
+
+/** A payment-driven command's caller: ENG-01, or a person under break-glass (DM-11 §09). */
+interface Commanded {
+  readonly actor: string;
+  readonly correlationId: string;
+}
+
+/** What a late capture became (D-30, F-16): every piece re-bound, or a refund owed. */
+export type LateCaptureOutcome =
+  | { readonly kind: 'rebound'; readonly reservations: readonly ReservationView[] }
+  /** A piece was taken: none is re-bound, and the money goes back. */
+  | { readonly kind: 'refund_required'; readonly takenPiece: string }
+  /** Nothing of this payment was released: the capture is an ordinary one, for `confirmPayment`. */
+  | { readonly kind: 'not_released' };
+
+/**
+ * DM-11 §09: every payment-driven transition is a synchronous command from ENG-01, issued in
+ * DM-00 §22's order (availability, then order, then payment), each idempotent by what it cites.
+ * SVC-08 never reads the payment topic itself.
+ */
+export interface AvailabilityPaymentsContract {
+  /** The reservations a payment names, in any state. */
+  readonly forPayment: (paymentIntent: string) => Promise<readonly ReservationView[]>;
+  /** One reservation, with the order and payment it names. */
+  readonly reservation: (reservation: string) => Promise<ReservationView | null>;
+  /** The capture confirms every reservation still paying; asking again with it changes nothing. */
+  readonly confirmPayment: (
+    input: Commanded & {
+      readonly paymentIntent: string;
+      readonly order: string;
+      readonly captureEventId: string;
+    },
+  ) => Promise<readonly ReservationView[]>;
+  /** The gateway's terminal answer: every reservation still paying is released, with its class. */
+  readonly releasePayment: (
+    input: Commanded & {
+      readonly paymentIntent: string;
+      readonly failureClass:
+        'user_abandoned' | 'user_declined' | 'insufficient_funds' | 'gateway_error' | 'fraud_blocked';
+    },
+  ) => Promise<readonly ReservationView[]>;
+  /**
+   * A capture after the payment's reservations were released: all re-bound in one serialisable
+   * transaction if every piece is free, otherwise none, and the refund recorded as owed (DM-11 §08).
+   * Asking again gives the recorded outcome.
+   */
+  readonly lateCapture: (
+    input: Commanded & {
+      readonly paymentIntent: string;
+      readonly order: string;
+      readonly captureEventId: string;
+    },
+  ) => Promise<LateCaptureOutcome>;
+  /** An order cancelled before fulfilment: its confirmed reservations released (RESV.ORDER_CANCELLED). */
+  readonly releaseOrder: (
+    input: Commanded & { readonly order: string },
+  ) => Promise<readonly ReservationView[]>;
+}
+
+export const AVAILABILITY_PAYMENTS = contract<AvailabilityPaymentsContract>('availability.payments');

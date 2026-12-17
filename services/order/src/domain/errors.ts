@@ -19,7 +19,17 @@ export type OrderErrorCode =
   | 'ORDER.UNSERVICEABLE'
   /** The cart was checked out, or changed, while this checkout ran. */
   | 'ORDER.CART_CHANGED'
-  | 'ORDER.UNKNOWN_ORDER';
+  | 'ORDER.UNKNOWN_ORDER'
+  /** A piece's fifteen minutes ran out before payment began: place the order again. */
+  | 'ORDER.HOLD_ENDED'
+  /** Paid, cancelled, or its payment already failed: a new try is a new order. */
+  | 'ORDER.NOT_PAYABLE'
+  /** The gateway could not be reached, or no gateway is connected: nothing was charged. */
+  | 'ORDER.PAYMENT_UNAVAILABLE'
+  /** A payment is in flight (UPI waiting on the bank): it cannot be called off yet. */
+  | 'ORDER.STILL_PAYING'
+  /** The order is past the point this reason may cancel it. */
+  | 'ORDER.NOT_CANCELLABLE';
 
 /** Names the rule, never a value. */
 export class OrderError extends Error {

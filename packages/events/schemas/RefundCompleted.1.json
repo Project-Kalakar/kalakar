@@ -1,0 +1,41 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+    "order_ref": {
+      "type": "string",
+      "pattern": "^order_[0-7][0-9A-HJKMNP-TV-Z]{25}$"
+    },
+    "refund_ref": {
+      "type": "string"
+    },
+    "currency_code": {
+      "type": "string",
+      "const": "INR"
+    },
+    "refunded_minor": {
+      "type": "string",
+      "pattern": "^[1-9][0-9]*$"
+    },
+    "reason_code": {
+      "type": "string",
+      "pattern": "^[A-Z]+\\.[A-Z_]+$"
+    },
+    "credit_note_ref": {
+      "type": ["string", "null"]
+    },
+    "completed_at": {
+      "type": "string",
+      "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9:.]+Z$"
+    }
+  },
+  "required": [
+    "order_ref",
+    "refund_ref",
+    "currency_code",
+    "refunded_minor",
+    "reason_code",
+    "credit_note_ref",
+    "completed_at"
+  ]
+}

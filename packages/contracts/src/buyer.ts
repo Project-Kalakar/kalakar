@@ -286,6 +286,8 @@ export const buyerPicturePath = (asset: string, profile: string) =>
 // orders, under `/api/buyer/shop`. A guest's bag is SVC-08's holds under a UUID the browser keeps
 // (decision 0093); everything else is the signed-in buyer's own.
 export const BUYER_SHOP_PATH = '/shop';
+/** The stand-in gateway's page, development and tests only (decision 0097). */
+export const BUYER_PAY_STAND_IN_PATH = '/pay/stand-in';
 /** The most pieces a bag holds (DM-12, SVC-09's MOST_LINES). */
 export const BUYER_BAG_MOST = 20;
 
@@ -380,8 +382,24 @@ export const buyerOrder = z.strictObject({
     }),
   ),
   cancelReason: z.string().nullable(),
+  /**
+   * The payment, as SVC-10 knows it (decision 0097): none begun, being paid, paid, failed (by whose
+   * problem it was), or money gone back.
+   */
+  payment: z.strictObject({
+    state: z.enum(['none', 'paying', 'paid', 'failed', 'refunded', 'partly_refunded']),
+    failure: z.enum(['abandoned', 'declined', 'insufficient', 'gateway', 'fraud']).nullable(),
+    refundedMinor: minor,
+  }),
   isSample: z.boolean(),
 });
+
+/** Pay began: the order, and the page the browser goes to, the gateway's or its stand-in's. */
+export const buyerPaying = z.strictObject({
+  order: buyerOrder,
+  url: z.url(),
+});
+export type BuyerPaying = z.infer<typeof buyerPaying>;
 
 /** What the pages send. */
 export const buyerShopInput = {
@@ -393,6 +411,7 @@ export const buyerShopInput = {
   address: buyerAddressInput,
   retire: z.strictObject({ address: z.uuidv7() }),
   checkout: z.strictObject({ address: z.uuidv7() }),
+  pay: z.strictObject({ order: displayOf('order') }),
 } as const;
 
 /** What the pages ask by query. */
@@ -422,4 +441,8 @@ export type BuyerShopProblem =
   | 'ORDER.CART_CHANGED'
   | 'ORDER.UNKNOWN_ORDER'
   | 'ORDER.NOT_PROMISABLE'
+  | 'ORDER.HOLD_ENDED'
+  | 'ORDER.NOT_PAYABLE'
+  | 'ORDER.PAYMENT_UNAVAILABLE'
+  | 'ORDER.STILL_PAYING'
   | 'AUTH.SESSION_OVER';

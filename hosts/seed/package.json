@@ -20,6 +20,7 @@
   "dependencies": {
     "@kalakar/contracts": "workspace:*",
     "@kalakar/db": "workspace:*",
+    "@kalakar/eng-order": "workspace:*",
     "@kalakar/eng-payout": "workspace:*",
     "@kalakar/eng-pricing": "workspace:*",
     "@kalakar/eng-promise": "workspace:*",

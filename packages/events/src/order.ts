@@ -107,3 +107,31 @@ export const OrderCancelled = defineEvent({
     coupon_redemption_id: z.string().refine(isUuidV7).nullable(),
   },
 });
+
+/**
+ * The order is paid for things that exist (DM-12 §04): the capture recorded and every reserved
+ * object confirmed. Logistics puts a village piece in its next batch on it; ENG-01 routes the order.
+ */
+export const OrderPaid = defineEvent({
+  topic: ORDER_TOPIC,
+  eventType: 'OrderPaid',
+  eventVersion: 1,
+  aggregateType: 'order',
+  payload: {
+    payment_intent_ref: ref('pay'),
+    capture_event_id: z.string().refine(isUuidV7),
+    paid_at: instant,
+    payable_minor: paise,
+    currency_code: z.literal('INR'),
+    allocations: z
+      .array(
+        z.strictObject({
+          allocation_id: z.string().refine(isUuidV7),
+          line_no: z.number().int().min(1),
+          reservation_ref: ref('resv'),
+          piece_ref: ref('piece'),
+        }),
+      )
+      .min(1),
+  },
+});

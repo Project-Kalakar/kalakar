@@ -13,7 +13,9 @@
 # btree_gist (plan §B4.3). Run it against an empty server: it stops at the first error, and a
 # database that already exists is an error.
 #
-# Never edits a schema. Each file is applied as copied (docs/data-model/MANIFEST.md); run
+# Never edits a schema. Each file is applied as copied (docs/data-model/MANIFEST.md), the
+# delivered schema first and then any later version's upgrade (`000N_dm-nn_migration_*.sql`,
+# decisions 0094 and 0098); run
 # `pnpm manifest:check` first if in doubt. Each psql run's output goes to a log file in
 # $KLK_LOG_DIR (default: a new temporary folder); on failure its last lines are shown.
 set -euo pipefail
@@ -82,6 +84,12 @@ for entry in "${SERVICE_DATABASES[@]}"; do
   psql_run "create-$db" -d postgres \
     -c "CREATE DATABASE $db TEMPLATE template0 ENCODING 'UTF8' LC_COLLATE 'C' LC_CTYPE 'C'"
   psql_run "$db" -d "$db" -f "$ROOT/$schema"
+  # A later version written beside the delivered one (decision 0094): its upgrade, in order.
+  for upgrade in "$ROOT/services/$folder/src/infrastructure/migrations/"0[0-9][0-9][0-9]_dm-"${dm}"_migration_*.sql; do
+    [ -f "$upgrade" ] || continue
+    psql_run "$db-$(basename "$upgrade" .sql)" -d "$db" -f "$upgrade"
+    echo "  ok  $db  $(basename "$upgrade")"
+  done
   echo "  ok  $db  DM-$dm"
 done
 

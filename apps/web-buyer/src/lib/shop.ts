@@ -2,11 +2,13 @@ import {
   buyerAddress,
   buyerBag,
   buyerOrder,
+  buyerPaying,
   buyerQuote,
   type BuyerAddress,
   type BuyerAddressInput,
   type BuyerBag,
   type BuyerOrder,
+  type BuyerPaying,
   type BuyerQuote,
   type BuyerShopProblem,
 } from '@kalakar/contracts/buyer';
@@ -191,6 +193,16 @@ export async function order(ref: string): Promise<BuyerOrder> {
   return buyerOrder.parse(await call(`/order?order=${encodeURIComponent(ref)}`));
 }
 
+/** Payment begins for a placed order (decision 0097): where the browser goes to pay. */
+export async function pay(ref: string): Promise<BuyerPaying> {
+  return buyerPaying.parse(await call('/pay', { method: 'POST', body: { order: ref } }));
+}
+
+/** The buyer closed the gateway's window without paying. */
+export async function abandonPayment(ref: string): Promise<BuyerOrder> {
+  return buyerOrder.parse(await call('/pay/abandon', { method: 'POST', body: { order: ref } }));
+}
+
 /** A whole-rupee amount from paise, as the design writes prices. */
 export function rupeesOf(minor: string): string {
   const paise = BigInt(minor);
@@ -215,6 +227,12 @@ export const SHOP_WORDS: Readonly<Record<BuyerShopProblem, string>> = {
   'ORDER.CART_CHANGED': 'Your bag changed while you checked out. Look at it again.',
   'ORDER.UNKNOWN_ORDER': 'We can’t find that order.',
   'ORDER.NOT_PROMISABLE': 'We can’t give a delivery date for that pincode yet.',
+  'ORDER.HOLD_ENDED':
+    'Your 15-minute hold ended before you paid. Hold the pieces again from your bag.',
+  'ORDER.NOT_PAYABLE': 'This order can’t be paid for again. Check out once more from your bag.',
+  'ORDER.PAYMENT_UNAVAILABLE':
+    'We can’t reach the payment service right now. You haven’t been charged; please try again.',
+  'ORDER.STILL_PAYING': 'Your payment is still being confirmed by your bank. Please wait a moment.',
   'AUTH.SESSION_OVER': 'Please sign in again.',
 };
 

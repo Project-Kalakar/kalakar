@@ -4,6 +4,8 @@ import {
   CATALOGUE_FEED,
   DELIVERY_PROMISE,
   ORDER,
+  ORDER_COMMANDS,
+  PAYMENT_INTENTS,
   PIECE_PAGE,
   VAULT,
   type KalakarModule,
@@ -12,7 +14,9 @@ import { createPool, databaseSettings } from '@kalakar/db';
 import { postgresSource } from '@kalakar/outbox';
 import { vaultClient } from '@kalakar/privacy';
 import { orderContract } from './application/contract.js';
-import { DATABASE, FORM, SERVICE } from './application/deps.js';
+import { DATABASE, FORM, SERVICE, type OrderDeps } from './application/deps.js';
+import { orderCommands } from './application/payments.js';
+import { confirmations, paymentFacts } from './events/payments.js';
 import { reservationEnds } from './events/reservations.js';
 
 /**
@@ -25,20 +29,20 @@ export const ORDER_MODULE: KalakarModule = {
   auditActions: [],
   start({ env, contracts, provide }) {
     const pool = createPool(databaseSettings(env, DATABASE));
-    provide(
-      ORDER,
-      orderContract({
-        pool,
-        vault: vaultClient(SERVICE, () => contracts.resolve(VAULT)),
-        access: () => contracts.resolve(ACCESS),
-        availability: () => contracts.resolve(AVAILABILITY),
-        promise: () => contracts.resolve(DELIVERY_PROMISE),
-        listings: () => contracts.resolve(CATALOGUE_FEED),
-        pieces: () => contracts.resolve(PIECE_PAGE),
-      }),
-    );
+    const deps: OrderDeps = {
+      pool,
+      vault: vaultClient(SERVICE, () => contracts.resolve(VAULT)),
+      access: () => contracts.resolve(ACCESS),
+      availability: () => contracts.resolve(AVAILABILITY),
+      promise: () => contracts.resolve(DELIVERY_PROMISE),
+      listings: () => contracts.resolve(CATALOGUE_FEED),
+      pieces: () => contracts.resolve(PIECE_PAGE),
+      payments: () => contracts.resolve(PAYMENT_INTENTS),
+    };
+    provide(ORDER, orderContract(deps));
+    provide(ORDER_COMMANDS, orderCommands(deps));
     return Promise.resolve({
-      consumers: [reservationEnds(pool)],
+      consumers: [reservationEnds(pool), paymentFacts(pool), confirmations(pool)],
       outboxes: [postgresSource({ service: 'order', pool, form: FORM })],
       health: [
         {

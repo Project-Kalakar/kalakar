@@ -63,6 +63,9 @@
       "path": "../../engines/payout/tsconfig.build.json"
     },
     {
+      "path": "../../engines/order/tsconfig.build.json"
+    },
+    {
       "path": "../../engines/pricing/tsconfig.build.json"
     },
     {

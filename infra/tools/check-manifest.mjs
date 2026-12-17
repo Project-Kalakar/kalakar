@@ -31,7 +31,7 @@ const SKIP_DIRS = new Set([
   '.next',
 ]);
 /** A file name that marks a data-model file. */
-const DM_NAME = /^(DM-\d\d_|0001_dm-\d\d_)/;
+const DM_NAME = /^(DM-\d\d_|0\d{3}_dm-\d\d_)/;
 
 const COPY_ROW = /^\| `([^`]+)` \| `([^`]+)` \| (DM-\d\d) \| (\d+\.\d+) \| `([0-9a-f]{32})` \|$/;
 const NOT_COPIED_ROW = /^\| `([^`]+)` \| (DM-\d\d) \| `([0-9a-f]{32})` \| .+ \|$/;

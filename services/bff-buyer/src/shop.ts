@@ -4,6 +4,8 @@ import type {
   CartView,
   OrderContract,
   OrderView,
+  PaymentIntentView,
+  PaymentIntentsContract,
   PublicListing,
   PublicView,
 } from '@kalakar/contracts';
@@ -13,6 +15,7 @@ import {
   buyerAddress,
   buyerBag,
   buyerOrder,
+  buyerPaying,
   buyerQuote,
   buyerShopInput,
   buyerShopQuery,
@@ -41,8 +44,40 @@ const PROBLEMS: Readonly<
   'PROMISE.NO_SYNC': { status: 409, code: 'ORDER.NOT_PROMISABLE' },
   'PROMISE.NO_DEPARTURE': { status: 409, code: 'ORDER.NOT_PROMISABLE' },
   'PROMISE.NOT_PROMISABLE': { status: 409, code: 'ORDER.NOT_PROMISABLE' },
+  'ORDER.HOLD_ENDED': { status: 409, code: 'ORDER.HOLD_ENDED' },
+  'ORDER.NOT_PAYABLE': { status: 409, code: 'ORDER.NOT_PAYABLE' },
+  'ORDER.PAYMENT_UNAVAILABLE': { status: 503, code: 'ORDER.PAYMENT_UNAVAILABLE' },
+  'ORDER.STILL_PAYING': { status: 409, code: 'ORDER.STILL_PAYING' },
   'AUTH.SESSION_OVER': { status: 401, code: 'AUTH.SESSION_OVER' },
 };
+
+const FAILURES = {
+  user_abandoned: 'abandoned',
+  user_declined: 'declined',
+  insufficient_funds: 'insufficient',
+  gateway_timeout: 'gateway',
+  gateway_error: 'gateway',
+  fraud_blocked: 'fraud',
+} as const;
+
+/** A payment as the buyer is told it (decision 0097): never the gateway's words. */
+export function paymentShown(intent: PaymentIntentView | null) {
+  if (intent === null) return { state: 'none' as const, failure: null, refundedMinor: '0' };
+  const state =
+    intent.state === 'created' || intent.state === 'pending'
+      ? ('paying' as const)
+      : intent.state === 'captured'
+        ? ('paid' as const)
+        : intent.state === 'refunded' || intent.state === 'partly_refunded'
+          ? intent.state
+          : ('failed' as const);
+  return {
+    state,
+    failure:
+      state === 'failed' && intent.failureClass !== null ? FAILURES[intent.failureClass] : null,
+    refundedMinor: intent.refundedMinor.toString(),
+  };
+}
 
 const problem = (status: number, title: string, code?: string): BffResponse => ({
   status,
@@ -117,11 +152,13 @@ type Run = (request: BffRequest, reader: Reader) => Promise<BffResponse>;
  */
 export function buyerShopRoutes(input: {
   readonly order: () => OrderContract;
+  /** SVC-10, for what became of each order's payment. */
+  readonly payments: () => Pick<PaymentIntentsContract, 'view'>;
   readonly sources: Sources;
   readonly view: PublicView;
   readonly siteOrigin: string;
 }) {
-  const { order, sources, view, siteOrigin } = input;
+  const { order, payments, sources, view, siteOrigin } = input;
 
   /** Each line's card, from the catalogue's public read; a listing no longer shown has none. */
   async function cardsOf(
@@ -157,7 +194,10 @@ export function buyerShopRoutes(input: {
       reader,
       found.flatMap(({ lines }) => lines.map(({ listing }) => listing)),
     );
-    return found.map((one) =>
+    const intents = await Promise.all(
+      found.map((one) => (one.paymentIntent === null ? null : payments().view(one.paymentIntent))),
+    );
+    return found.map((one, i) =>
       buyerOrder.parse({
         order: one.order,
         state: one.state,
@@ -183,6 +223,7 @@ export function buyerShopRoutes(input: {
           expectedOn: entry.expectedOn,
         })),
         cancelReason: one.cancelReason,
+        payment: paymentShown(intents[i] ?? null),
         isSample: one.isSynthetic,
       }),
     );
@@ -318,6 +359,25 @@ export function buyerShopRoutes(input: {
         const { address } = parsed(buyerShopInput.checkout, request.body);
         const placed = await order().placeOrder(callerOf(request), { address });
         const [shown] = await ordersOf(reader, [placed]);
+        return answer(shown);
+      },
+    },
+    'POST /pay': {
+      isPublic: false,
+      async run(request, reader) {
+        const { order: ref } = parsed(buyerShopInput.pay, request.body);
+        const begun = await order().pay(callerOf(request), ref);
+        const [shown] = await ordersOf(reader, [begun.order]);
+        return answer(buyerPaying.parse({ order: shown, url: begun.url }));
+      },
+    },
+    'POST /pay/abandon': {
+      isPublic: false,
+      async run(request, reader) {
+        const { order: ref } = parsed(buyerShopInput.pay, request.body);
+        const [shown] = await ordersOf(reader, [
+          await order().abandonPayment(callerOf(request), ref),
+        ]);
         return answer(shown);
       },
     },

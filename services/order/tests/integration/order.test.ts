@@ -3,11 +3,16 @@ import type {
   AvailabilityContract,
   DeliveryPromise,
   FeedListing,
+  PaymentIntentView,
+  PaymentIntentsContract,
   PublicPiece,
   ReservationView,
 } from '@kalakar/contracts';
 import { createPool, type Pool } from '@kalakar/db';
 import {
+  PaymentCaptured,
+  RefundCompleted,
+  ReservationConfirmed,
   ReservationExpired,
   ReservationReleased,
   parseEnvelope,
@@ -20,6 +25,8 @@ import { Personal, type VaultClient } from '@kalakar/privacy';
 import { startPostgres, type TestPostgres } from '@kalakar/testing';
 import { orderContract } from '../../src/application/contract.js';
 import { DATABASE, GUEST_ACTOR, type OrderDeps } from '../../src/application/deps.js';
+import { orderCommands } from '../../src/application/payments.js';
+import { confirmations, paymentFacts } from '../../src/events/payments.js';
 import { reservationEnds } from '../../src/events/reservations.js';
 
 // SVC-09 (DM-12; decision 0093). Every buyer, address, price, pincode and promise is invented
@@ -73,7 +80,15 @@ const availability: AvailabilityContract = {
     holds.set(hold.reservation, hold);
     return Promise.resolve(viewOf(hold));
   },
-  beginPayment: () => Promise.reject(new Error('not asked')),
+  beginPayment({ reservation, cart }) {
+    const hold = holds.get(reservation);
+    if (hold === undefined) return Promise.reject(coded('AVAIL.UNKNOWN_RESERVATION'));
+    if (hold.cart !== cart) return Promise.reject(coded('AVAIL.NOT_THE_HOLDER'));
+    if (hold.state !== 'held') return Promise.reject(coded('AVAIL.NOT_HELD'));
+    if (hold.expires <= clock) return Promise.reject(coded('AVAIL.HOLD_EXPIRED'));
+    hold.state = 'payment_pending';
+    return Promise.resolve(viewOf(hold));
+  },
   releaseFromCart({ reservation, cart }) {
     const hold = holds.get(reservation);
     if (hold?.cart !== cart) return Promise.reject(coded('AVAIL.NOT_THE_HOLDER'));
@@ -94,6 +109,52 @@ const availability: AvailabilityContract = {
     }
     return Promise.resolve(moved.map(viewOf));
   },
+};
+
+/** SVC-10's intents, played: one per order, failed when the buyer walks away (decision 0097). */
+const intents = new Map<string, PaymentIntentView>();
+let gatewayDown = false;
+const payments: PaymentIntentsContract = {
+  open({ order: ref, amountMinor, isSynthetic }) {
+    if (gatewayDown) return Promise.reject(coded('PAYMENT.GATEWAY_UNAVAILABLE'));
+    const found = [...intents.values()].find((one) => one.order === ref);
+    const view: PaymentIntentView = found ?? {
+      intent: toDisplayId('pay', newId('pay', clock)),
+      order: ref,
+      state: 'created',
+      failureClass: null,
+      amountMinor,
+      capturedMinor: 0n,
+      refundedMinor: 0n,
+      gateway: 'stand_in',
+      createdAt: clock,
+      capturedAt: null,
+      isSynthetic,
+    };
+    intents.set(view.intent, view);
+    return Promise.resolve({
+      view,
+      handoff: {
+        intent: view.intent,
+        gateway: 'stand_in',
+        url: `https://pay.invalid/${view.intent}`,
+      },
+    });
+  },
+  view: (intent) => Promise.resolve(intents.get(intent) ?? null),
+  forOrder: (ref) =>
+    Promise.resolve([...intents.values()].find((one) => one.order === ref) ?? null),
+  abandon({ intent }) {
+    const found = intents.get(intent);
+    if (found === undefined) return Promise.reject(coded('PAYMENT.UNKNOWN_INTENT'));
+    const after: PaymentIntentView = { ...found, state: 'failed', failureClass: 'user_abandoned' };
+    intents.set(intent, after);
+    return Promise.resolve(after);
+  },
+  status: () => Promise.resolve({ kind: 'unknown' }),
+  refund: () => Promise.reject(new Error('Order never refunds')),
+  refunds: () => Promise.resolve([]),
+  standIn: null,
 };
 
 const listings = new Map<string, FeedListing>();
@@ -228,6 +289,7 @@ const deps = (): OrderDeps => ({
         }),
       ),
   }),
+  payments: () => payments,
   now: () => clock,
 });
 const order = () => orderContract(deps());
@@ -281,6 +343,7 @@ beforeEach(() => {
   clock = new Date(clock.getTime() + MINUTE);
   serviceable = true;
   refused = false;
+  gatewayDown = false;
 });
 
 describe('addresses (DM-12 §03)', () => {
@@ -960,5 +1023,300 @@ describe('what fault batch AE found', () => {
     expect((await outbox('OrderCancelled')).filter((e) => e.aggregate_id === placed.order)).toEqual(
       [],
     );
+  });
+});
+
+describe('paying for an order (DM-12 §04, DM-11 §09; decision 0097)', () => {
+  const commands = () => orderCommands(deps());
+  const engine = () => ({ actor: 'system:eng_order.saga_runner', correlationId: req() });
+  const at = () => ({
+    actor: 'system:payment.gateway_recorder',
+    correlationId: req(),
+    isSynthetic: true,
+  });
+
+  async function placedOrder(prices: number[] = [1_100, 1_300]) {
+    const me = buyer();
+    const where = await order().saveAddress(me, address());
+    const items = prices.map((price) => listed(price));
+    for (const item of items) {
+      clock = new Date(clock.getTime() + 1_000);
+      await order().addToCart(me, item.listing);
+    }
+    const placed = await order().placeOrder(me, { address: where.address });
+    return { me, placed, items };
+  }
+  const captureOf = (placed: { order: string }, intent: string, amount: string): Envelope => ({
+    ...PaymentCaptured.create({
+      aggregateId: intent,
+      context: at(),
+      occurredAt: clock,
+      payload: {
+        order_ref: placed.order,
+        currency_code: 'INR',
+        captured_minor: amount,
+        method: 'upi',
+        captured_at: rfc3339(clock),
+      },
+    }),
+    recorded_at: rfc3339(clock),
+  });
+  const confirmedOf = (
+    reservation: string,
+    piece: string,
+    placed: { order: string },
+    intent: string,
+    rebindOf: string | null = null,
+  ): Envelope => ({
+    ...ReservationConfirmed.create({
+      aggregateId: reservation,
+      context: at(),
+      occurredAt: clock,
+      payload: {
+        origin: rebindOf === null ? 'cart_hold' : 'late_capture_rebind',
+        order_ref: placed.order,
+        payment_intent_ref: intent,
+        capture_event_id: newUuidV7(clock),
+        rebind_of_ref: rebindOf,
+        substitutes_ref: null,
+        pieces: [{ piece_ref: piece, seq: 2 }],
+      },
+    }),
+    recorded_at: rfc3339(clock),
+  });
+  const holdsOf = (placedPieces: readonly string[]) =>
+    [...holds.values()].filter((h) => placedPieces.includes(h.piece));
+
+  it('begins payment: an intent for the order and every hold moved to payment, once', async () => {
+    const { me, placed, items } = await placedOrder();
+    const first = await order().pay(me, placed.order);
+    expect(first.url).toMatch(/^https:\/\/pay\.invalid\/pay_/);
+    expect(first.order.paymentIntent).toMatch(/^pay_/);
+    expect(holdsOf(items.map((i) => i.piece)).map((h) => h.state)).toEqual([
+      'payment_pending',
+      'payment_pending',
+    ]);
+    const again = await order().pay(me, placed.order);
+    expect(again.url).toBe(first.url);
+    expect(intents.get(first.order.paymentIntent ?? '')?.amountMinor).toBe(240_000n);
+  });
+
+  it("refuses to pay another buyer's order, one whose hold ended, and says when nothing can be charged", async () => {
+    const { me, placed } = await placedOrder();
+    expect(await codeOf(order().pay(buyer(), placed.order))).toBe('ORDER.UNKNOWN_ORDER');
+    gatewayDown = true;
+    expect(await codeOf(order().pay(me, placed.order))).toBe('ORDER.PAYMENT_UNAVAILABLE');
+    gatewayDown = false;
+    clock = new Date(clock.getTime() + HOLD);
+    expect(await codeOf(order().pay(me, placed.order))).toBe('ORDER.HOLD_ENDED');
+  });
+
+  it('is paid once it holds the capture and every confirmation, in either order, and tells everyone once', async () => {
+    for (const captureFirst of [true, false]) {
+      const { me, placed, items } = await placedOrder();
+      const { order: paying } = await order().pay(me, placed.order);
+      const intent = paying.paymentIntent ?? '';
+      const confirmEach = async () => {
+        for (const hold of holdsOf(items.map((i) => i.piece))) {
+          await confirmations(pool).handle(
+            confirmedOf(hold.reservation, hold.piece, placed, intent),
+          );
+        }
+      };
+      if (captureFirst) {
+        await paymentFacts(pool).handle(captureOf(placed, intent, '240000'));
+        expect((await order().order(me, placed.order)).state).toBe('placed');
+        await confirmEach();
+      } else {
+        await confirmEach();
+        expect((await order().order(me, placed.order)).state).toBe('placed');
+        await paymentFacts(pool).handle(captureOf(placed, intent, '240000'));
+      }
+      const after = await order().order(me, placed.order);
+      expect(after.state).toBe('paid');
+      expect(after.timeline.map(({ kind }) => kind)).toContain('payment_confirmed');
+      const told = (await outbox('OrderPaid')).filter((e) => e.aggregate_id === placed.order);
+      expect(told).toHaveLength(1);
+      expect(told[0]?.payload).toMatchObject({
+        payment_intent_ref: intent,
+        payable_minor: '240000',
+        allocations: items.map((item, i) =>
+          expect.objectContaining({ line_no: i + 1, piece_ref: item.piece }),
+        ),
+      });
+    }
+  });
+
+  const failedIntent = (intent: string | null) => {
+    const found = intents.get(intent ?? '');
+    if (found !== undefined) {
+      intents.set(found.intent, { ...found, state: 'failed', failureClass: 'user_declined' });
+    }
+  };
+
+  it('puts a failed payment’s pieces back in the bag and keeps the order for a late capture', async () => {
+    const { me, placed, items } = await placedOrder();
+    const { order: paying } = await order().pay(me, placed.order);
+    failedIntent(paying.paymentIntent);
+    await commands().paymentFailed({ order: placed.order, ...engine() });
+    await commands().paymentFailed({ order: placed.order, ...engine() });
+    const state = await commands().state(placed.order);
+    expect(state).toMatchObject({ state: 'placed', paymentIntent: paying.paymentIntent });
+    expect(state?.allocations.map((a) => a.state)).toEqual([
+      'awaiting_confirmation',
+      'awaiting_confirmation',
+    ]);
+    expect((await order().cart(me)).lines.map((l) => l.piece).toSorted()).toEqual(
+      items.map((i) => i.piece).toSorted(),
+    );
+    expect(await codeOf(order().pay(me, placed.order))).toBe('ORDER.NOT_PAYABLE');
+  });
+
+  it('gives up the failed order when the buyer checks the same pieces out again', async () => {
+    const { me, placed, items } = await placedOrder([1_250]);
+    const { order: paying } = await order().pay(me, placed.order);
+    failedIntent(paying.paymentIntent);
+    await commands().paymentFailed({ order: placed.order, ...engine() });
+    // SVC-08 released them on the failure; the bag holds them again.
+    for (const hold of holdsOf(items.map((i) => i.piece))) hold.state = 'released';
+    for (const item of items) await order().addToCart(me, item.listing);
+    const where = (await order().addresses(me))[0]?.address ?? '';
+    const again = await order().placeOrder(me, { address: where });
+    expect(again.order).not.toBe(placed.order);
+    expect(await order().order(me, placed.order)).toMatchObject({
+      state: 'cancelled',
+      cancelReason: 'ORDER.PAYMENT_FAILED',
+    });
+    expect(
+      (await outbox('OrderCancelled'))
+        .filter((e) => e.aggregate_id === placed.order)
+        .map((e) => e.payload),
+    ).toEqual([
+      { reason_code: 'ORDER.PAYMENT_FAILED', refund_owed: false, coupon_redemption_id: null },
+    ]);
+  });
+
+  it('is paid by a late capture re-bound to the same pieces, each replacing its original (F-16)', async () => {
+    const { me, placed, items } = await placedOrder([1_700]);
+    const { order: paying } = await order().pay(me, placed.order);
+    const intent = paying.paymentIntent ?? '';
+    await commands().paymentFailed({ order: placed.order, ...engine() });
+    const [original] = holdsOf(items.map((i) => i.piece));
+    const rebound = toDisplayId('resv', newId('resv', clock));
+    await paymentFacts(pool).handle(captureOf(placed, intent, '170000'));
+    await confirmations(pool).handle(
+      confirmedOf(rebound, items[0]?.piece ?? '', placed, intent, original?.reservation ?? ''),
+    );
+    expect((await order().order(me, placed.order)).state).toBe('paid');
+    expect(
+      await sql(
+        `SELECT state, replacement_kind, replaces_allocation_id IS NOT NULL AS replaces
+           FROM app.allocation WHERE order_id = $1 ORDER BY state`,
+        [fromDisplayId('order', placed.order)],
+      ),
+    ).toEqual([
+      { state: 'confirmed', replacement_kind: 'rebind', replaces: true },
+      { state: 'superseded', replacement_kind: null, replaces: false },
+    ]);
+    // Out of the bag again: it is the buyer's.
+    expect((await order().cart(me)).lines).toEqual([]);
+  });
+
+  it('cancels by ENG-01’s command, once, and never revives a cancelled order with a capture', async () => {
+    const { me, placed } = await placedOrder([900]);
+    const { order: paying } = await order().pay(me, placed.order);
+    await commands().paymentFailed({ order: placed.order, ...engine() });
+    await commands().cancel({
+      order: placed.order,
+      reason: 'ORDER.LATE_CAPTURE_REFUND',
+      refundOwed: true,
+      ...engine(),
+    });
+    await commands().cancel({
+      order: placed.order,
+      reason: 'ORDER.LATE_CAPTURE_REFUND',
+      refundOwed: true,
+      ...engine(),
+    });
+    expect(
+      (await outbox('OrderCancelled'))
+        .filter((e) => e.aggregate_id === placed.order)
+        .map((e) => e.payload),
+    ).toEqual([
+      { reason_code: 'ORDER.LATE_CAPTURE_REFUND', refund_owed: true, coupon_redemption_id: null },
+    ]);
+    await paymentFacts(pool).handle(captureOf(placed, paying.paymentIntent ?? '', '90000'));
+    const after = await order().order(me, placed.order);
+    expect(after).toMatchObject({ state: 'cancelled', cancelReason: 'ORDER.LATE_CAPTURE_REFUND' });
+    expect(
+      await codeOf(
+        commands().cancel({
+          order: (await placedOrder()).placed.order,
+          reason: 'ORDER.QC_FULL_REFUND',
+          refundOwed: true,
+          ...engine(),
+        }),
+      ),
+    ).toBe('ORDER.NOT_CANCELLABLE');
+    expect(
+      await codeOf(
+        commands().cancel({
+          order: 'order_x',
+          reason: 'ORDER.PAYMENT_FAILED',
+          refundOwed: false,
+          ...engine(),
+        }),
+      ),
+    ).toBe('ORDER.BAD_REQUEST');
+  });
+
+  it('leaves a release from a payment in flight to ENG-01, and puts a refund on the timeline', async () => {
+    const { me, placed, items } = await placedOrder([800]);
+    await order().pay(me, placed.order);
+    const [hold] = holdsOf(items.map((i) => i.piece));
+    const released: Envelope = {
+      ...ReservationReleased.create({
+        aggregateId: hold?.reservation ?? '',
+        context: at(),
+        occurredAt: clock,
+        payload: {
+          reason_code: 'RESV.PAYMENT_FAILED',
+          closed_from: 'payment_pending',
+          payment_failure_class: 'user_declined',
+          pieces: [{ piece_ref: hold?.piece ?? '', seq: 2 }],
+        },
+      }),
+      recorded_at: rfc3339(clock),
+    };
+    await reservationEnds(pool).handle(released);
+    expect((await order().order(me, placed.order)).state).toBe('placed');
+    const refunded: Envelope = {
+      ...RefundCompleted.create({
+        aggregateId: toDisplayId('pay', newId('pay')),
+        context: at(),
+        occurredAt: clock,
+        payload: {
+          order_ref: placed.order,
+          refund_ref: newUuidV7(clock),
+          currency_code: 'INR',
+          refunded_minor: '80000',
+          reason_code: 'REFUND.LATE_CAPTURE',
+          credit_note_ref: null,
+          completed_at: rfc3339(clock),
+        },
+      }),
+      recorded_at: rfc3339(clock),
+    };
+    await paymentFacts(pool).handle(refunded);
+    expect((await order().order(me, placed.order)).timeline.map((t) => t.kind)).toContain(
+      'refunded',
+    );
+  });
+
+  it('asks the gateway before calling a payment abandoned', async () => {
+    const { me, placed } = await placedOrder([600]);
+    const { order: paying } = await order().pay(me, placed.order);
+    await order().abandonPayment(me, placed.order);
+    expect(intents.get(paying.paymentIntent ?? '')?.state).toBe('failed');
   });
 });

@@ -145,7 +145,10 @@ export {
 } from './piece.js';
 export {
   AVAILABILITY,
+  AVAILABILITY_PAYMENTS,
   type AvailabilityContract,
+  type AvailabilityPaymentsContract,
+  type LateCaptureOutcome,
   type ReservationState,
   type ReservationView,
 } from './availability.js';
@@ -295,6 +298,7 @@ export {
 export {
   INVOICE_SERIES,
   PAYMENT_DESK,
+  PAYMENT_INTENTS,
   type GstRateView,
   type InvoiceBuyer,
   type InvoiceLineView,
@@ -303,6 +307,15 @@ export {
   type NewInvoice,
   type NewInvoiceLine,
   type PaymentContract,
+  type PaymentFailureClass,
+  type PaymentHandoff,
+  type PaymentIntentState,
+  type PaymentIntentView,
+  type PaymentIntentsContract,
+  type PaymentStatusAnswer,
+  type RefundState,
+  type RefundView,
+  type StandInPaymentPage,
 } from './payment.js';
 export {
   LEDGER_DESK,
@@ -350,6 +363,10 @@ export {
 } from './promise.js';
 export {
   ORDER,
+  ORDER_COMMANDS,
+  type OrderCancelReason,
+  type OrderCommandsContract,
+  type OrderStateView,
   type AddressInput,
   type AddressView,
   type CartLineView,

@@ -17,7 +17,11 @@ import { OrderError } from '../domain/errors.js';
 import { promiseText } from '../domain/promise-text.js';
 import { addressOf, buyerOf } from './addresses.js';
 import { linesOf } from './carts.js';
+import { cancelled } from './cancel.js';
 import { FORM, nowOf, TOPIC, type OrderDeps } from './deps.js';
+import { timeline } from './timeline.js';
+
+export { timeline } from './timeline.js';
 
 async function reserving<T>(attempt: Promise<T>): Promise<T> {
   try {
@@ -121,6 +125,34 @@ export async function placeOrder(
     if (rowCount !== 1) throw new OrderError('ORDER.CART_CHANGED');
     if ((await linesOf(tx, cartId)).length !== lines.length) {
       throw new OrderError('ORDER.CART_CHANGED');
+    }
+    // A try again after a failed payment (decision 0097): the buyer's earlier order for these
+    // pieces could not be paid, and they are held for this one now, so it is given up.
+    const { rows: earlier } = await tx.query<{
+      order_id: string;
+      order_ref: string;
+      is_synthetic: boolean;
+    }>(
+      `SELECT o.order_id, o.order_ref, o.is_synthetic FROM app.customer_order o
+        WHERE o.buyer_principal_id = $1 AND o.state = 'placed'
+          AND EXISTS (SELECT 1 FROM app.allocation a
+                       WHERE a.order_id = o.order_id AND a.state = 'awaiting_confirmation'
+                         AND a.piece_id = ANY($2::uuid[]))
+        ORDER BY o.order_id FOR UPDATE`,
+      [buyer, lines.map((line) => line.piece_id)],
+    );
+    for (const old of earlier) {
+      await cancelled(
+        tx,
+        old,
+        {
+          reason: 'ORDER.PAYMENT_FAILED',
+          refundOwed: false,
+          actor: caller.actor,
+          correlationId: caller.correlationId,
+        },
+        now,
+      );
     }
     await tx.query(
       `INSERT INTO app.customer_order
@@ -228,36 +260,6 @@ export async function placeOrder(
   return orderView(deps.pool, orderId);
 }
 
-/** What the customer is told (DM-12 §08): from the platform, keyed by what caused it. */
-export async function timeline(
-  tx: Tx,
-  entry: {
-    readonly order: string;
-    readonly kind: string;
-    readonly confidence: 'confirmed' | 'expected';
-    readonly at: Date;
-    readonly expectedOn: string | null;
-    readonly source: string;
-  },
-): Promise<void> {
-  await tx.query(
-    `INSERT INTO app.timeline_entry (timeline_entry_id, order_id, entry_kind, source,
-       timeline_source_confidence, location_granularity, occurred_at, expected_on,
-       source_event_id)
-     VALUES ($1, $2, $3, 'platform', $4, 'none', $5, $6, $7)
-     ON CONFLICT (source_event_id, entry_kind) DO NOTHING`,
-    [
-      newUuidV7(entry.at),
-      entry.order,
-      entry.kind,
-      entry.confidence,
-      entry.at,
-      entry.expectedOn,
-      entry.source,
-    ],
-  );
-}
-
 export async function orderView(db: Pool | Tx, orderId: string): Promise<OrderView> {
   const { rows } = await (db as Tx).query<{
     order_ref: string;
@@ -265,9 +267,11 @@ export async function orderView(db: Pool | Tx, orderId: string): Promise<OrderVi
     placed_at: Date;
     payable_minor: string;
     cancel_reason_code: string | null;
+    payment_intent_id: string | null;
     is_synthetic: boolean;
   }>(
-    `SELECT order_ref, state, placed_at, payable_minor::text, cancel_reason_code, is_synthetic
+    `SELECT order_ref, state, placed_at, payable_minor::text, cancel_reason_code,
+            payment_intent_id, is_synthetic
        FROM app.customer_order WHERE order_id = $1`,
     [orderId],
   );
@@ -332,6 +336,10 @@ export async function orderView(db: Pool | Tx, orderId: string): Promise<OrderVi
       expectedOn: entry.expected_on,
     })),
     cancelReason: order.cancel_reason_code,
+    paymentIntent:
+      order.payment_intent_id === null
+        ? null
+        : toDisplayId('pay', order.payment_intent_id as Id<'pay'>),
     isSynthetic: order.is_synthetic,
   };
 }

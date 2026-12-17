@@ -394,9 +394,25 @@ export function OrderPage({ order, placed }: { order: string; placed: boolean })
           </ol>
           {one.state === 'cancelled' && one.cancelReason !== null && (
             <p style={{ font: '400 14px/1.6 var(--font-body)', color: 'var(--text-2)' }}>
-              {one.cancelReason === 'ORDER.PAYMENT_FAILED'
-                ? 'It wasn’t paid for before the pieces’ hold ended, so they went back to the gallery. You have not been charged.'
-                : 'You have not been charged.'}
+              {one.cancelReason === 'ORDER.LATE_CAPTURE_REFUND'
+                ? `Your payment arrived after the pieces had found another buyer, so it is being refunded in full, ${rupeesOf(one.totalMinor)}, to the account you paid from.`
+                : one.payment.state === 'refunded' || one.payment.state === 'partly_refunded'
+                  ? `${rupeesOf(one.payment.refundedMinor)} has been refunded to the account you paid from.`
+                  : one.cancelReason === 'ORDER.PAYMENT_FAILED'
+                    ? 'It wasn’t paid for, so its pieces went back to the gallery. You have not been charged.'
+                    : 'You have not been charged.'}
+            </p>
+          )}
+          {one.state === 'placed' && one.payment.state === 'failed' && (
+            <p style={{ font: '400 14px/1.6 var(--font-body)', color: 'var(--text-2)' }}>
+              Your payment didn’t go through, and you have not been charged. Its pieces are back in{' '}
+              <Link href="/bag">your bag</Link> if you’d like to try again.
+            </p>
+          )}
+          {one.state === 'placed' && one.payment.state === 'paying' && (
+            <p style={{ font: '400 14px/1.6 var(--font-body)', color: 'var(--text-2)' }}>
+              We’re waiting for your bank to confirm your payment. Your pieces stay held while it
+              does.
             </p>
           )}
         </div>

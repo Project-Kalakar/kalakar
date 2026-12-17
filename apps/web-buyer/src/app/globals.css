@@ -148,3 +148,21 @@
 .atlas-zoom:hover {
   transform: scale(1.04) !important;
 }
+
+/* Checkout.dc.html's "Waiting for your payment…" bar (decision 0097). */
+@keyframes paying-bar {
+  from {
+    transform: translateX(-100%);
+  }
+  to {
+    transform: translateX(260%);
+  }
+}
+.paying-bar {
+  animation: paying-bar 1.3s cubic-bezier(0.65, 0, 0.35, 1) infinite;
+}
+@media (prefers-reduced-motion: reduce) {
+  .paying-bar {
+    animation: none;
+  }
+}

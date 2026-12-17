@@ -286,7 +286,9 @@ function same(asked: Checked, view: InvoiceView): boolean {
 }
 
 /** The invoice register (tasks 2.23 to 2.25; DM-04 §05 to §08). */
-export function invoices(deps: PaymentDeps): PaymentContract {
+export function invoices(
+  deps: Pick<PaymentDeps, 'pool' | 'access' | 'production' | 'now'>,
+): PaymentContract {
   const { pool } = deps;
   const now = deps.now ?? (() => new Date());
 

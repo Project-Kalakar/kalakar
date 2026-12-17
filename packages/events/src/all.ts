@@ -41,8 +41,15 @@ import {
   PieceRetired,
   PieceStateChanged,
 } from './piece.js';
-import { OrderCancelled, OrderDelivered, OrderPlaced } from './order.js';
-import { CreditNoteIssued, InvoiceIssued } from './payment.js';
+import { OrderCancelled, OrderDelivered, OrderPaid, OrderPlaced } from './order.js';
+import {
+  CreditNoteIssued,
+  InvoiceIssued,
+  PaymentCaptured,
+  PaymentFailed,
+  RefundCompleted,
+  SettlementReconciled,
+} from './payment.js';
 import {
   PayoutFailed,
   PayoutReleased,
@@ -140,7 +147,12 @@ export const ALL_EVENTS = new EventRegistry()
   .add(ReservationConfirmed)
   .add(ReservationExpired)
   .add(ReservationReleased)
-  .add(ConfidenceChanged);
+  .add(ConfidenceChanged)
+  .add(PaymentCaptured)
+  .add(PaymentFailed)
+  .add(RefundCompleted)
+  .add(SettlementReconciled)
+  .add(OrderPaid);
 
 /** An event as the archive keeps it: without the fields its definition leaves out (decision 0034). */
 export function archivedForm(envelope: Envelope): Envelope {

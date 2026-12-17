@@ -91,3 +91,127 @@ export interface PaymentContract {
 }
 
 export const PAYMENT_DESK = contract<PaymentContract>('payment.desk');
+
+/** DM-04 T-04.02's eight states. */
+export type PaymentIntentState =
+  | 'created'
+  | 'pending'
+  | 'captured'
+  | 'failed'
+  | 'cancelled'
+  | 'expired'
+  | 'refunded'
+  | 'partly_refunded';
+
+/** DM-04 §03's six classes, by whose problem it was. */
+export type PaymentFailureClass =
+  | 'user_abandoned'
+  | 'user_declined'
+  | 'insufficient_funds'
+  | 'gateway_timeout'
+  | 'gateway_error'
+  | 'fraud_blocked';
+
+/** One attempt to collect money for one order (DM-04 §03). Nothing of the card, nothing of the buyer. */
+export interface PaymentIntentView {
+  /** `pay_…` */
+  readonly intent: string;
+  /** `order_…` */
+  readonly order: string;
+  readonly state: PaymentIntentState;
+  readonly failureClass: PaymentFailureClass | null;
+  readonly amountMinor: bigint;
+  readonly capturedMinor: bigint;
+  readonly refundedMinor: bigint;
+  readonly gateway: 'razorpay' | 'stand_in';
+  readonly createdAt: Date;
+  readonly capturedAt: Date | null;
+  readonly isSynthetic: boolean;
+}
+
+/** Where the browser goes to pay. */
+export interface PaymentHandoff {
+  readonly intent: string;
+  readonly gateway: 'razorpay' | 'stand_in';
+  readonly url: string;
+}
+
+/** What the gateway says now, asked outside any transaction; `unknown` is never taken for an answer. */
+export type PaymentStatusAnswer =
+  | { readonly kind: 'captured' }
+  | { readonly kind: 'pending' }
+  | { readonly kind: 'failed'; readonly failureClass: PaymentFailureClass }
+  | { readonly kind: 'unknown' };
+
+/** DM-04 T-04.08's states. */
+export type RefundState = 'requested' | 'approved' | 'processing' | 'completed' | 'failed' | 'rejected';
+
+export interface RefundView {
+  /** The refund's own UUID: its key too. */
+  readonly refund: string;
+  readonly intent: string;
+  readonly amountMinor: bigint;
+  readonly reasonCode: string;
+  readonly state: RefundState;
+  readonly beforeInvoice: boolean;
+  readonly requestedAt: Date;
+  readonly completedAt: Date | null;
+}
+
+/** The stand-in's page (development and tests): what to show and what the buyer chose. */
+export interface StandInPaymentPage {
+  readonly attempt: (orderRef: string) => {
+    readonly orderRef: string;
+    readonly intent: string;
+    readonly amountMinor: bigint;
+    readonly state: 'open' | 'paid' | 'pending' | 'closed';
+  } | null;
+  readonly finish: (
+    orderRef: string,
+    outcome: 'paid' | 'declined' | 'insufficient' | 'cancelled' | 'pending',
+  ) => Promise<void>;
+}
+
+/**
+ * SVC-10's intents, refunds and the gateway behind them (DM-04 §03 to §10; tasks 3.14 to 3.18,
+ * decision 0097). Asked by Order at checkout, by ENG-01 for refunds and by the buyer BFF for a
+ * payment's state; the gateway's own calls arrive at the webhook.
+ */
+export interface PaymentIntentsContract {
+  /** One intent for one order, its gateway order made, and where the browser goes. Again: the same. */
+  readonly open: (input: {
+    readonly order: string;
+    readonly amountMinor: bigint;
+    readonly actor: string;
+    readonly correlationId: string;
+    readonly isSynthetic: boolean;
+  }) => Promise<{ readonly view: PaymentIntentView; readonly handoff: PaymentHandoff }>;
+  readonly view: (intent: string) => Promise<PaymentIntentView | null>;
+  readonly forOrder: (order: string) => Promise<PaymentIntentView | null>;
+  /**
+   * The buyer closed the gateway's window. The gateway is asked first: a payment in flight or taken
+   * is never called abandoned. Otherwise the intent fails as `user_abandoned`.
+   */
+  readonly abandon: (input: {
+    readonly intent: string;
+    readonly actor: string;
+    readonly correlationId: string;
+  }) => Promise<PaymentIntentView>;
+  /** The gateway's answer now (DM-11 §07's abandonment rule asks it, never a clock alone). */
+  readonly status: (intent: string) => Promise<PaymentStatusAnswer>;
+  /** Money back, whole or in part, under a reason; asking again with the key changes nothing. */
+  readonly refund: (input: {
+    readonly intent: string;
+    /** Null: everything captured and not yet refunded. */
+    readonly amountMinor: bigint | null;
+    readonly reasonCode: string;
+    readonly key: string;
+    readonly actor: string;
+    readonly correlationId: string;
+  }) => Promise<RefundView>;
+  readonly refunds: (intent: string) => Promise<readonly RefundView[]>;
+  /** Development and tests only; null where Razorpay is connected. */
+  readonly standIn: StandInPaymentPage | null;
+}
+
+export const PAYMENT_INTENTS = contract<PaymentIntentsContract>('payment.intents');

@@ -58,3 +58,89 @@ export const CreditNoteIssued = defineEvent({
     net_minor: credited,
   },
 });
+
+const consumerOrder = z.string().regex(/^order_[0-7][0-9A-HJKMNP-TV-Z]{25}$/);
+/** DM-04 §03's six classes: whose problem it was, never the gateway's own words. */
+export const FAILURE_CLASSES = [
+  'user_abandoned',
+  'user_declined',
+  'insufficient_funds',
+  'gateway_timeout',
+  'gateway_error',
+  'fraud_blocked',
+] as const;
+export type FailureClass = (typeof FAILURE_CLASSES)[number];
+
+/**
+ * The gateway has the money (DM-04 §03, §11): the order, what was captured, and how it was paid.
+ * Order records it and ENG-01 confirms the reservations; the ledger takes it as a receivable.
+ */
+export const PaymentCaptured = defineEvent({
+  topic: PAYMENT_TOPIC,
+  eventType: 'PaymentCaptured',
+  eventVersion: 1,
+  aggregateType,
+  payload: {
+    order_ref: consumerOrder,
+    currency_code: z.literal('INR'),
+    captured_minor: charged,
+    method: z.enum(['upi', 'card', 'netbanking', 'wallet']).nullable(),
+    captured_at: instant,
+  },
+});
+
+/**
+ * An attempt to pay ended without the money: its class only, because the gateway's own text
+ * routinely holds card details (DM-04 §11).
+ */
+export const PaymentFailed = defineEvent({
+  topic: PAYMENT_TOPIC,
+  eventType: 'PaymentFailed',
+  eventVersion: 1,
+  aggregateType,
+  payload: {
+    order_ref: consumerOrder,
+    failure_class: z.enum(FAILURE_CLASSES),
+    failed_at: instant,
+  },
+});
+
+/** Money went back to the buyer: how much, why, and the credit note when there was an invoice. */
+export const RefundCompleted = defineEvent({
+  topic: PAYMENT_TOPIC,
+  eventType: 'RefundCompleted',
+  eventVersion: 1,
+  aggregateType,
+  payload: {
+    order_ref: consumerOrder,
+    refund_ref: uuid,
+    currency_code: z.literal('INR'),
+    refunded_minor: charged,
+    reason_code: z.string().regex(/^[A-Z]+\.[A-Z_]+$/),
+    credit_note_ref: uuid.nullable(),
+    completed_at: instant,
+  },
+});
+
+/**
+ * A gateway payout matched line by line (DM-04 §10): the money the reserve may be funded from
+ * (D-32). Keyed by the settlement's own ID in the `pay_` form, as an invoice with no intent is
+ * (R-0036, decision 0097).
+ */
+export const SettlementReconciled = defineEvent({
+  topic: PAYMENT_TOPIC,
+  eventType: 'SettlementReconciled',
+  eventVersion: 1,
+  aggregateType: 'settlement',
+  payload: {
+    settlement_ref: uuid,
+    gateway: z.enum(['razorpay', 'stand_in']),
+    settled_on: z.string().regex(/^[0-9]{4}-[0-9]{2}-[0-9]{2}$/),
+    currency_code: z.literal('INR'),
+    gross_minor: charged,
+    fee_minor: z.string().regex(/^(0|[1-9][0-9]*)$/),
+    tax_on_fee_minor: z.string().regex(/^(0|[1-9][0-9]*)$/),
+    net_minor: z.string().regex(/^-?(0|[1-9][0-9]*)$/),
+    reconciled_at: instant,
+  },
+});

@@ -1,0 +1,52 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+    "settlement_ref": {
+      "type": "string"
+    },
+    "gateway": {
+      "type": "string",
+      "enum": ["razorpay", "stand_in"]
+    },
+    "settled_on": {
+      "type": "string",
+      "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"
+    },
+    "currency_code": {
+      "type": "string",
+      "const": "INR"
+    },
+    "gross_minor": {
+      "type": "string",
+      "pattern": "^[1-9][0-9]*$"
+    },
+    "fee_minor": {
+      "type": "string",
+      "pattern": "^(0|[1-9][0-9]*)$"
+    },
+    "tax_on_fee_minor": {
+      "type": "string",
+      "pattern": "^(0|[1-9][0-9]*)$"
+    },
+    "net_minor": {
+      "type": "string",
+      "pattern": "^-?(0|[1-9][0-9]*)$"
+    },
+    "reconciled_at": {
+      "type": "string",
+      "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9:.]+Z$"
+    }
+  },
+  "required": [
+    "settlement_ref",
+    "gateway",
+    "settled_on",
+    "currency_code",
+    "gross_minor",
+    "fee_minor",
+    "tax_on_fee_minor",
+    "net_minor",
+    "reconciled_at"
+  ]
+}

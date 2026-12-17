@@ -24,7 +24,8 @@ const EXPECTED = {
   'DM-01': 92,
   'DM-02': 88,
   'DM-03': 64,
-  'DM-04': 64,
+  // 64 in revision 1.2; revision 1.3's nine more run after them (decision 0098).
+  'DM-04': 73,
   'DM-05': 84,
   'DM-06': 214,
   'DM-07': 212,

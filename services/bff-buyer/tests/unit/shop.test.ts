@@ -7,8 +7,9 @@ import type {
   CartView,
   OrderContract,
   OrderView,
+  PaymentIntentView,
 } from '@kalakar/contracts';
-import { buyerBag, buyerOrder } from '@kalakar/contracts/buyer';
+import { buyerBag, buyerOrder, buyerPaying } from '@kalakar/contracts/buyer';
 import { newId, newUuidV7, toDisplayId } from '@kalakar/ids';
 import type { Sources } from '../../src/compose.js';
 import { buyerShopRoutes } from '../../src/shop.js';
@@ -85,6 +86,21 @@ const PLACED: OrderView = {
     },
   ],
   cancelReason: null,
+  paymentIntent: null,
+  isSynthetic: true,
+};
+const PAY_REF = toDisplayId('pay', newId('pay'));
+const PAYING: PaymentIntentView = {
+  intent: PAY_REF,
+  order: ORDER_REF,
+  state: 'failed',
+  failureClass: 'insufficient_funds',
+  amountMinor: 150_000n,
+  capturedMinor: 0n,
+  refundedMinor: 0n,
+  gateway: 'stand_in',
+  createdAt: new Date('2026-12-17T06:00:00Z'),
+  capturedAt: null,
   isSynthetic: true,
 };
 
@@ -156,6 +172,17 @@ function shop(over: Partial<OrderContract> = {}, includeSynthetic = true) {
       calls.push(`quote ${input.pincode} ${input.listings.join(',')} ${String(input.isSynthetic)}`);
       return Promise.resolve({ outcome: 'unserviceable' });
     },
+    pay: (_caller, one) => {
+      calls.push(`pay ${one}`);
+      return Promise.resolve({
+        order: { ...PLACED, paymentIntent: PAY_REF },
+        url: 'http://localhost:3100/api/buyer/pay/stand-in?order=order_Sample00000001',
+      });
+    },
+    abandonPayment: (_caller, one) => {
+      calls.push(`abandon ${one}`);
+      return Promise.resolve({ ...PLACED, paymentIntent: PAY_REF });
+    },
     ...over,
   };
   const none = () => Promise.resolve([]);
@@ -179,6 +206,9 @@ function shop(over: Partial<OrderContract> = {}, includeSynthetic = true) {
   };
   const routes = buyerShopRoutes({
     order: () => order,
+    payments: () => ({
+      view: (intent) => Promise.resolve(intent === PAY_REF ? PAYING : null),
+    }),
     sources,
     view: { includeSynthetic },
     siteOrigin: SITE,
@@ -415,6 +445,7 @@ describe("the buyer site's shop routes (decision 0096)", () => {
         },
       ],
       cancelReason: null,
+      payment: { state: 'none', failure: null, refundedMinor: '0' },
       isSample: true,
     });
     const one = await routes.handle(request('GET', '/shop/order', { query: { order: ORDER_REF } }));
@@ -448,5 +479,63 @@ describe("the buyer site's shop routes (decision 0096)", () => {
     await expect(
       routes.handle(request('POST', '/shop/checkout', { body: { address } })),
     ).rejects.toMatchObject({ code: 'ORDER.BAD_REQUEST' });
+  });
+});
+
+describe('paying (decision 0097)', () => {
+  it('begins payment for the buyer’s order and sends the browser to the gateway’s page', async () => {
+    const { routes, calls } = shop();
+    const answer = await routes.handle(
+      request('POST', '/shop/pay', { body: { order: ORDER_REF } }),
+    );
+    expect(answer.status).toBe(200);
+    const body = buyerPaying.parse(answer.body);
+    expect(body.url).toMatch(/\/api\/buyer\/pay\/stand-in\?order=/);
+    expect(body.order.payment).toEqual({
+      state: 'failed',
+      failure: 'insufficient',
+      refundedMinor: '0',
+    });
+    expect(calls).toContain(`pay ${ORDER_REF}`);
+    expect(routes.isPublic('POST', '/shop/pay')).toBe(false);
+  });
+
+  it('shows an order with no payment begun as none, and words the refusals', async () => {
+    const shown = await shop().routes.handle(
+      request('GET', '/shop/order', { query: { order: ORDER_REF } }),
+    );
+    expect(buyerOrder.parse(shown.body).payment).toEqual({
+      state: 'none',
+      failure: null,
+      refundedMinor: '0',
+    });
+    for (const [code, status] of [
+      ['ORDER.HOLD_ENDED', 409],
+      ['ORDER.NOT_PAYABLE', 409],
+      ['ORDER.PAYMENT_UNAVAILABLE', 503],
+      ['ORDER.STILL_PAYING', 409],
+    ] as const) {
+      const { routes } = shop({ pay: () => Promise.reject(coded(code)) });
+      const answer = await routes.handle(
+        request('POST', '/shop/pay', { body: { order: ORDER_REF } }),
+      );
+      expect([answer.status, codeOf(answer)]).toEqual([status, code]);
+    }
+  });
+
+  it('lets the buyer walk away from the window, and refuses another site’s request to', async () => {
+    const { routes, calls } = shop();
+    const answer = await routes.handle(
+      request('POST', '/shop/pay/abandon', { body: { order: ORDER_REF } }),
+    );
+    expect(answer.status).toBe(200);
+    expect(calls).toContain(`abandon ${ORDER_REF}`);
+    const foreign = await routes.handle(
+      request('POST', '/shop/pay/abandon', {
+        body: { order: ORDER_REF },
+        browser: { origin: 'https://elsewhere.invalid', fetchSite: 'cross-site' },
+      }),
+    );
+    expect(foreign.status).toBe(403);
   });
 });
