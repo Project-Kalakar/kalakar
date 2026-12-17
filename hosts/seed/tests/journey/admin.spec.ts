@@ -864,6 +864,10 @@ test('synthetic staff enrol, step up, invite and approve a privileged staff role
       await shot('02-product');
       // A guest holds the piece for fifteen minutes (decisions 0093, 0096): the hold's countdown on
       // the piece's page and in the bag, and the pincode check in the checkout's own words.
+      // The piece is listed on Catalogue's event, and SVC-08 mirrors Piece's: two hops of the relay.
+      for (let hop = 0; hop < 3; hop += 1) {
+        expect(await app.host.runJob('outbox-relay')).toBe(true);
+      }
       await shop.getByRole('button', { name: 'Add to bag' }).click();
       await expect(shop.getByText('In your bag, held for you')).toBeVisible();
       await expect(shop.locator('[data-bag-count="1"]').first()).toBeAttached();
