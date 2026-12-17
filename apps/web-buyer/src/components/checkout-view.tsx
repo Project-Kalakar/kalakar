@@ -238,11 +238,12 @@ export function CheckoutView() {
     const given = new URLSearchParams(window.location.search);
     const ref = given.get('paying');
     if (ref === null || !/^order_[0-9A-HJKMNP-TV-Z]{26}$/.test(ref)) return;
-    let stopped = false;
+    const run = { stopped: false };
+    const active = () => !run.stopped;
     setPhase('paying');
     void (async () => {
       if (given.get('closed') === '1') await abandonPayment(ref).catch(() => undefined);
-      while (!stopped) {
+      while (active()) {
         const found = await readOrder(ref).catch(() => null);
         if (found !== null) {
           setWaitingFor(found);
@@ -259,7 +260,7 @@ export function CheckoutView() {
           }
           if (found.payment.state === 'failed' || found.state === 'cancelled') {
             // The pieces come back to the bag a moment after the failure: hold each again.
-            for (let i = 0; i < 30 && !stopped; i += 1) {
+            for (let i = 0; i < 30 && active(); i += 1) {
               const back = await readBag(true).catch(() => null);
               if (back !== null && back.lines.length > 0) {
                 for (const line of back.lines) {
@@ -280,7 +281,7 @@ export function CheckoutView() {
       }
     })();
     return () => {
-      stopped = true;
+      run.stopped = true;
     };
   }, [state.kind, router, load]);
 

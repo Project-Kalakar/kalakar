@@ -93,6 +93,7 @@ export function failureOf(reason: string | null, source: string | null): Failure
     case 'gateway_technical_error':
     case 'payment_failed':
       return 'gateway_error';
+    case null:
     default:
       return source === 'customer' ? 'user_declined' : 'gateway_error';
   }

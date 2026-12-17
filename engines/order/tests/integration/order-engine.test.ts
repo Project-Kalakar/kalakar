@@ -272,6 +272,11 @@ function anOrder() {
   return { order, intent, piece, reservation, placed, captured, failedWith, cancelled };
 }
 
+const heldOf = (reservation: string): ReservationView => {
+  const found = reservations.get(reservation);
+  if (found === undefined) throw new Error('no such reservation');
+  return found;
+};
 const sagaOf = async (order: string) => {
   const saga = await sagas.byKey(pool, 'consumer_order', order);
   if (saga === undefined) throw new Error('no saga');
@@ -404,7 +409,7 @@ describe('a payment that failed (blueprint §11; decision 0097)', () => {
     const o = anOrder();
     await orderFacts(deps()).handle(o.placed);
     reservations.set(o.reservation, {
-      ...(reservations.get(o.reservation) as ReservationView),
+      ...heldOf(o.reservation),
       state: 'released',
       closeReason: 'RESV.PAYMENT_ABANDONED',
     });
@@ -444,7 +449,7 @@ describe('a capture after the release (D-30, F-16; task 3.03)', () => {
     const o = await failedOrder();
     lateOutcome = {
       kind: 'rebound',
-      reservations: [reservations.get(o.reservation) as ReservationView],
+      reservations: [heldOf(o.reservation)],
     };
     await paymentFacts(deps()).handle(o.captured());
     expect(commanded('lateCapture')).toHaveLength(1);

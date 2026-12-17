@@ -195,7 +195,9 @@ export function buyerShopRoutes(input: {
       found.flatMap(({ lines }) => lines.map(({ listing }) => listing)),
     );
     const intents = await Promise.all(
-      found.map((one) => (one.paymentIntent === null ? null : payments().view(one.paymentIntent))),
+      found.map((one) =>
+        one.paymentIntent === null ? Promise.resolve(null) : payments().view(one.paymentIntent),
+      ),
     );
     return found.map((one, i) =>
       buyerOrder.parse({

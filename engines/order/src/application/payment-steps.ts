@@ -67,9 +67,13 @@ async function lastStepSeq(tx: Tx, saga: Saga): Promise<number> {
 async function confirmedThen(tx: Tx, saga: Saga, at: Date, response: unknown): Promise<void> {
   const { step } = await SAGAS.begin(tx, saga, 'confirm_reservations', { at });
   await SAGAS.decide(tx, step, { outcome: 'succeeded', response, at });
-  let moved = await SAGAS.move(tx, saga, { status: 'running', step: 'route_by_hold_status', at });
+  const moved = await SAGAS.move(tx, saga, {
+    status: 'running',
+    step: 'route_by_hold_status',
+    at,
+  });
   await SAGAS.begin(tx, moved, 'route_by_hold_status', { at });
-  moved = await SAGAS.move(tx, moved, { status: 'awaiting', deadlineAt: null, at });
+  await SAGAS.move(tx, moved, { status: 'awaiting', deadlineAt: null, at });
 }
 
 /**

@@ -232,7 +232,7 @@ export function availabilityPayments(deps: AvailabilityDeps): AvailabilityPaymen
           );
           if (done.length > 0) {
             const taken = done.find((one) => one.unavailable_piece_id !== null);
-            if (taken?.unavailable_piece_id != null) {
+            if (taken !== undefined && taken.unavailable_piece_id !== null) {
               return {
                 kind: 'refund_required',
                 takenPiece: toDisplayId('piece', taken.unavailable_piece_id as Id<'piece'>),
