@@ -269,6 +269,16 @@ describe("the buyer site's shop routes (decision 0096)", () => {
       ['GET', '/shop/quote', { query: { pincode: '560038' } }],
       ['GET', '/shop/quote', { query: { pincode: '560038', listings: `${LISTING},${LISTING}` } }],
       ['GET', '/shop/guest-bag', { query: { listings: LISTING } }],
+      [
+        'GET',
+        '/shop/quote',
+        {
+          query: {
+            pincode: '560038',
+            listings: Array.from({ length: 21 }, () => ref('listing')).join(','),
+          },
+        },
+      ],
       ['POST', '/shop/addresses', { body: { name: 'Sample' } }],
       [
         'POST',
