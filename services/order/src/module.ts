@@ -5,6 +5,7 @@ import {
   DELIVERY_PROMISE,
   ORDER,
   ORDER_COMMANDS,
+  ORDER_RETURNS,
   PAYMENT_INTENTS,
   PIECE_PAGE,
   VAULT,
@@ -16,6 +17,8 @@ import { vaultClient } from '@kalakar/privacy';
 import { orderContract } from './application/contract.js';
 import { DATABASE, FORM, SERVICE, type OrderDeps } from './application/deps.js';
 import { orderCommands } from './application/payments.js';
+import { decideReturn, receiveReturn } from './application/returns.js';
+import { AUDIT_ACTIONS } from './events/audit-actions.js';
 import { closeOrders } from './application/shipments.js';
 import { consignmentFacts, hubFacts } from './events/fulfilment.js';
 import { confirmations, paymentFacts } from './events/payments.js';
@@ -28,7 +31,7 @@ import { reservationEnds } from './events/reservations.js';
  */
 export const ORDER_MODULE: KalakarModule = {
   folder: 'services/order',
-  auditActions: [],
+  auditActions: AUDIT_ACTIONS,
   start({ env, contracts, provide }) {
     const pool = createPool(databaseSettings(env, DATABASE));
     const deps: OrderDeps = {
@@ -43,6 +46,10 @@ export const ORDER_MODULE: KalakarModule = {
     };
     provide(ORDER, orderContract(deps));
     provide(ORDER_COMMANDS, orderCommands(deps));
+    provide(ORDER_RETURNS, {
+      decide: (caller, input) => decideReturn(deps, caller, input),
+      receive: (caller, input) => receiveReturn(deps, caller, input),
+    });
     return Promise.resolve({
       consumers: [
         reservationEnds(pool),

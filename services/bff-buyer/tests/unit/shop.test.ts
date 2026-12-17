@@ -87,6 +87,7 @@ const PLACED: OrderView = {
   ],
   cancelReason: null,
   paymentIntent: null,
+  returns: [],
   isSynthetic: true,
 };
 const PAY_REF = toDisplayId('pay', newId('pay'));
@@ -182,6 +183,26 @@ function shop(over: Partial<OrderContract> = {}, includeSynthetic = true) {
     abandonPayment: (_caller, one) => {
       calls.push(`abandon ${one}`);
       return Promise.resolve({ ...PLACED, paymentIntent: PAY_REF });
+    },
+    requestReturn: (_caller, input) => {
+      calls.push(`return ${input.order} ${input.piece} ${input.claim}`);
+      return Promise.resolve({
+        ...PLACED,
+        state: 'delivered',
+        returns: [
+          {
+            request: '019fb970-b840-7000-8000-0000000000cc',
+            piece: input.piece,
+            claim: input.claim,
+            state: 'requested',
+            requestedAt: HELD,
+            decidedAt: null,
+            reasoning: null,
+            receivedAt: null,
+            outcome: null,
+          },
+        ],
+      });
     },
     ...over,
   };
@@ -446,6 +467,7 @@ describe("the buyer site's shop routes (decision 0096)", () => {
       ],
       cancelReason: null,
       payment: { state: 'none', failure: null, refundedMinor: '0' },
+      returns: [],
       isSample: true,
     });
     const one = await routes.handle(request('GET', '/shop/order', { query: { order: ORDER_REF } }));
@@ -537,5 +559,44 @@ describe('paying (decision 0097)', () => {
       }),
     );
     expect(foreign.status).toBe(403);
+  });
+});
+
+describe('a return (F-14; 3.29)', () => {
+  it('asks Order for the buyer, and shows what they asked', async () => {
+    const { routes, calls } = shop();
+    const answer = await routes.handle(
+      request('POST', '/shop/return', {
+        body: { order: ORDER_REF, piece: PIECE, claim: 'RET.DAMAGED_IN_TRANSIT' },
+      }),
+    );
+    expect(answer.status).toBe(200);
+    expect(buyerOrder.parse(answer.body).returns).toEqual([
+      expect.objectContaining({
+        piece: PIECE,
+        claim: 'RET.DAMAGED_IN_TRANSIT',
+        state: 'requested',
+      }),
+    ]);
+    expect(calls).toContain(`return ${ORDER_REF} ${PIECE} RET.DAMAGED_IN_TRANSIT`);
+    const odd = await routes.handle(
+      request('POST', '/shop/return', {
+        body: { order: ORDER_REF, piece: PIECE, claim: 'RET.OTHER' },
+      }),
+    );
+    expect(odd.status).toBe(400);
+    for (const code of [
+      'ORDER.NOT_RETURNABLE',
+      'ORDER.RETURN_WINDOW_OVER',
+      'ORDER.RETURN_EXISTS',
+    ]) {
+      const refused = shop({ requestReturn: () => Promise.reject(coded(code)) });
+      const said = await refused.routes.handle(
+        request('POST', '/shop/return', {
+          body: { order: ORDER_REF, piece: PIECE, claim: 'RET.MISDESCRIBED' },
+        }),
+      );
+      expect([said.status, codeOf(said)]).toEqual([409, code]);
+    }
   });
 });

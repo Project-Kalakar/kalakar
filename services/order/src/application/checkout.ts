@@ -18,6 +18,7 @@ import { promiseText } from '../domain/promise-text.js';
 import { addressOf, buyerOf } from './addresses.js';
 import { linesOf } from './carts.js';
 import { cancelled } from './cancel.js';
+import { returnsOf } from './returns.js';
 import { FORM, nowOf, TOPIC, type OrderDeps } from './deps.js';
 import { timeline } from './timeline.js';
 
@@ -340,6 +341,7 @@ export async function orderView(db: Pool | Tx, orderId: string): Promise<OrderVi
       order.payment_intent_id === null
         ? null
         : toDisplayId('pay', order.payment_intent_id as Id<'pay'>),
+    returns: await returnsOf(db as Tx, orderId),
     isSynthetic: order.is_synthetic,
   };
 }

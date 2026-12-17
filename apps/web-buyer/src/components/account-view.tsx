@@ -470,8 +470,58 @@ export function OrderPage({ order, placed }: { order: string; placed: boolean })
               {rupeesOf(one.totalMinor)}
             </span>
           </div>
+          <ReturnPanel one={one} />
         </aside>
       </div>
     </div>
+  );
+}
+
+/** F-14's window: seven days from the latest delivery the courier scanned. */
+export function returnWindow(one: BuyerOrder): Date | null {
+  const delivered = one.timeline
+    .filter((entry) => entry.kind === 'delivered')
+    .map((entry) => new Date(entry.occurredAt).getTime());
+  if (delivered.length === 0) return null;
+  return new Date(Math.max(...delivered) + 7 * 24 * 60 * 60 * 1000);
+}
+
+/** Account.dc.html's return block on one order: open until a day, or why it is not. */
+function ReturnPanel({ one }: { one: BuyerOrder }) {
+  const until = returnWindow(one);
+  const open = until !== null && until.getTime() > Date.now() && one.state !== 'cancelled';
+  const asked = one.returns.length;
+  if (open) {
+    return (
+      <div style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>
+        <Link
+          href={`/account/orders/${one.order}/return`}
+          className="ink-button"
+          style={{
+            minHeight: '52px',
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'center',
+            border: '1px solid var(--text)',
+            color: 'var(--text)',
+            font: '500 12px/1 var(--font-body)',
+            letterSpacing: 'var(--track-label)',
+            textTransform: 'uppercase',
+          }}
+        >
+          {asked > 0 ? 'Your return' : 'Request a return'}
+        </Link>
+        <span style={{ font: '400 12.5px/1.5 var(--font-body)', color: 'var(--text-3)' }}>
+          Open until {date(until.toISOString())}.
+        </span>
+      </div>
+    );
+  }
+  return (
+    <span style={{ font: '400 13px/1.5 var(--font-body)', color: 'var(--text-3)' }}>
+      {until === null
+        ? 'Returns open for 7 days once it’s delivered.'
+        : `The 7-day return window closed on ${date(until.toISOString())}.`}
+    </span>
   );
 }

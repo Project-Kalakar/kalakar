@@ -29,7 +29,18 @@ export type OrderErrorCode =
   /** A payment is in flight (UPI waiting on the bank): it cannot be called off yet. */
   | 'ORDER.STILL_PAYING'
   /** The order is past the point this reason may cancel it. */
-  | 'ORDER.NOT_CANCELLABLE';
+  | 'ORDER.NOT_CANCELLABLE'
+  /** Not one of the buyer's delivered pieces. */
+  | 'ORDER.NOT_RETURNABLE'
+  /** Seven days have passed since the piece was delivered (F-14). */
+  | 'ORDER.RETURN_WINDOW_OVER'
+  /** One return for each object. */
+  | 'ORDER.RETURN_EXISTS'
+  | 'ORDER.UNKNOWN_RETURN'
+  | 'ORDER.RETURN_DECIDED'
+  /** Natural variation, or a changed mind: declined, never approved (F-14). */
+  | 'ORDER.RETURN_NOT_APPROVABLE'
+  | 'ORDER.RETURN_NOT_APPROVED';
 
 /** Names the rule, never a value. */
 export class OrderError extends Error {

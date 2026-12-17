@@ -345,6 +345,14 @@ export const buyerAddress = z.strictObject({
   createdAt: instant,
 });
 
+/** F-14's claims (DM-12 §09). */
+export const returnClaim = z.enum([
+  'RET.DAMAGED_IN_TRANSIT',
+  'RET.MISDESCRIBED',
+  'RET.NATURAL_VARIATION',
+  'RET.CHANGED_MIND',
+]);
+
 export const buyerOrderState = z.enum([
   'placed',
   'paid',
@@ -391,6 +399,18 @@ export const buyerOrder = z.strictObject({
     failure: z.enum(['abandoned', 'declined', 'insufficient', 'gateway', 'fraud']).nullable(),
     refundedMinor: minor,
   }),
+  /** The buyer's returns (F-14): what they asked, and what became of it. */
+  returns: z.array(
+    z.strictObject({
+      piece: pieceRef,
+      claim: returnClaim,
+      state: z.enum(['requested', 'approved', 'declined', 'received', 'refunded', 'closed']),
+      requestedAt: instant,
+      decidedAt: instant.nullable(),
+      reasoning: z.string().nullable(),
+      receivedAt: instant.nullable(),
+    }),
+  ),
   isSample: z.boolean(),
 });
 
@@ -412,6 +432,7 @@ export const buyerShopInput = {
   retire: z.strictObject({ address: z.uuidv7() }),
   checkout: z.strictObject({ address: z.uuidv7() }),
   pay: z.strictObject({ order: displayOf('order') }),
+  return: z.strictObject({ order: displayOf('order'), piece: pieceRef, claim: returnClaim }),
 } as const;
 
 /** What the pages ask by query. */
@@ -445,4 +466,7 @@ export type BuyerShopProblem =
   | 'ORDER.NOT_PAYABLE'
   | 'ORDER.PAYMENT_UNAVAILABLE'
   | 'ORDER.STILL_PAYING'
+  | 'ORDER.NOT_RETURNABLE'
+  | 'ORDER.RETURN_WINDOW_OVER'
+  | 'ORDER.RETURN_EXISTS'
   | 'AUTH.SESSION_OVER';

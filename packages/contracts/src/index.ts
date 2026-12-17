@@ -364,6 +364,10 @@ export {
 export {
   ORDER,
   ORDER_COMMANDS,
+  ORDER_RETURNS,
+  type OrderReturnsContract,
+  type ReturnClaim,
+  type ReturnView,
   type OrderCancelReason,
   type OrderCommandsContract,
   type OrderStateView,

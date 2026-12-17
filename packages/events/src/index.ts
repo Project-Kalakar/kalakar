@@ -107,6 +107,8 @@ export {
   OrderDelivered,
   OrderPaid,
   OrderPlaced,
+  ReturnReceived,
+  ReturnRequested,
 } from './order.js';
 export {
   AVAILABILITY_TOPIC,

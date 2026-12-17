@@ -48,6 +48,9 @@ const PROBLEMS: Readonly<
   'ORDER.NOT_PAYABLE': { status: 409, code: 'ORDER.NOT_PAYABLE' },
   'ORDER.PAYMENT_UNAVAILABLE': { status: 503, code: 'ORDER.PAYMENT_UNAVAILABLE' },
   'ORDER.STILL_PAYING': { status: 409, code: 'ORDER.STILL_PAYING' },
+  'ORDER.NOT_RETURNABLE': { status: 409, code: 'ORDER.NOT_RETURNABLE' },
+  'ORDER.RETURN_WINDOW_OVER': { status: 409, code: 'ORDER.RETURN_WINDOW_OVER' },
+  'ORDER.RETURN_EXISTS': { status: 409, code: 'ORDER.RETURN_EXISTS' },
   'AUTH.SESSION_OVER': { status: 401, code: 'AUTH.SESSION_OVER' },
 };
 
@@ -226,6 +229,15 @@ export function buyerShopRoutes(input: {
         })),
         cancelReason: one.cancelReason,
         payment: paymentShown(intents[i] ?? null),
+        returns: one.returns.map((asked) => ({
+          piece: asked.piece,
+          claim: asked.claim,
+          state: asked.state,
+          requestedAt: asked.requestedAt.toISOString(),
+          decidedAt: asked.decidedAt?.toISOString() ?? null,
+          reasoning: asked.reasoning,
+          receivedAt: asked.receivedAt?.toISOString() ?? null,
+        })),
         isSample: one.isSynthetic,
       }),
     );
@@ -379,6 +391,16 @@ export function buyerShopRoutes(input: {
         const { order: ref } = parsed(buyerShopInput.pay, request.body);
         const [shown] = await ordersOf(reader, [
           await order().abandonPayment(callerOf(request), ref),
+        ]);
+        return answer(shown);
+      },
+    },
+    'POST /return': {
+      isPublic: false,
+      async run(request, reader) {
+        const asked = parsed(buyerShopInput.return, request.body);
+        const [shown] = await ordersOf(reader, [
+          await order().requestReturn(callerOf(request), asked),
         ]);
         return answer(shown);
       },

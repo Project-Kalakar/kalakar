@@ -82,7 +82,27 @@ export interface OrderView {
   readonly cancelReason: string | null;
   /** `pay_…`, once payment has begun; its state is SVC-10's to tell. */
   readonly paymentIntent: string | null;
+  /** The buyer's returns of this order's objects (F-14). */
+  readonly returns: readonly ReturnView[];
   readonly isSynthetic: boolean;
+}
+
+/** F-14's claims (DM-12 §09). Only the first two can be approved. */
+export type ReturnClaim =
+  'RET.DAMAGED_IN_TRANSIT' | 'RET.MISDESCRIBED' | 'RET.NATURAL_VARIATION' | 'RET.CHANGED_MIND';
+
+export interface ReturnView {
+  /** The return request's UUID. */
+  readonly request: string;
+  readonly piece: string;
+  readonly claim: ReturnClaim;
+  readonly state: 'requested' | 'approved' | 'declined' | 'received' | 'refunded' | 'closed';
+  readonly requestedAt: Date;
+  readonly decidedAt: Date | null;
+  /** The person's reasoning, kept as F-14's training data; shown to the buyer as the answer. */
+  readonly reasoning: string | null;
+  readonly receivedAt: Date | null;
+  readonly outcome: 'claim_confirmed' | 'claim_not_confirmed' | null;
 }
 
 /** A pincode check before checkout (DM-18 §09's lookup): in the checkout's own words. */
@@ -156,6 +176,11 @@ export interface OrderContract {
   ) => Promise<{ readonly order: OrderView; readonly url: string }>;
   /** The buyer closed the gateway's window; the gateway is asked before anything is given up. */
   readonly abandonPayment: (caller: Caller, order: string) => Promise<OrderView>;
+  /** A return of one delivered object, within its seven days (F-14). */
+  readonly requestReturn: (
+    caller: Caller,
+    input: { readonly order: string; readonly piece: string; readonly claim: ReturnClaim },
+  ) => Promise<OrderView>;
   /** Anyone's pincode check: nothing is recorded, and the checkout asks again. */
   readonly quote: (input: {
     readonly pincode: string;
@@ -238,3 +263,17 @@ export interface OrderCommandsContract {
 }
 
 export const ORDER_COMMANDS = contract<OrderCommandsContract>('order.commands');
+
+/** Staff's side of a return (F-14; DM-12 §09): a decision with its reasoning, then the inspection. */
+export interface OrderReturnsContract {
+  readonly decide: (
+    caller: Caller,
+    input: { readonly request: string; readonly approve: boolean; readonly reasoning: string },
+  ) => Promise<ReturnView>;
+  readonly receive: (
+    caller: Caller,
+    input: { readonly request: string; readonly confirmed: boolean },
+  ) => Promise<ReturnView>;
+}
+
+export const ORDER_RETURNS = contract<OrderReturnsContract>('order.returns');

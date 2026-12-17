@@ -1332,6 +1332,17 @@ test('synthetic staff enrol, step up, invite and approve a privileged staff role
       for (const step of ['Checked by hand', 'Packed, with its story card', 'With the courier']) {
         await expect(again.getByText(step, { exact: true }).first()).toBeVisible();
       }
+      // A return within its seven days (3.12, 3.29): asked by the buyer, read by a person later.
+      await again.getByRole('link', { name: 'Request a return' }).click();
+      await again.waitForURL(`${shopUrl}/account/orders/${orderRef}/return`, { timeout: 30_000 });
+      await expect(again.getByRole('heading', { name: 'Return a piece' })).toBeVisible();
+      await again.getByRole('button', { name: 'Request a return' }).click();
+      await expect(again.getByText('Choose the reason that fits best.')).toBeVisible();
+      await again.getByText('Damaged in transit', { exact: true }).click();
+      await again.getByRole('button', { name: 'Request a return' }).click();
+      await expect(again.locator('[data-return-headline]')).toHaveText('Return requested.', {
+        timeout: 30_000,
+      });
       await again.close();
       await rail.getByRole('link', { name: 'Exceptions' }).click();
       await expect(

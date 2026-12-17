@@ -150,3 +150,44 @@ export const OrderClosed = defineEvent({
     closed_at: instant,
   },
 });
+
+const claim = z.enum([
+  'RET.DAMAGED_IN_TRANSIT',
+  'RET.MISDESCRIBED',
+  'RET.NATURAL_VARIATION',
+  'RET.CHANGED_MIND',
+]);
+
+/** A buyer asked to return an object within its seven days (F-14, DM-12 §09). Opens the pickup. */
+export const ReturnRequested = defineEvent({
+  topic: ORDER_TOPIC,
+  eventType: 'ReturnRequested',
+  eventVersion: 1,
+  aggregateType: 'order',
+  payload: {
+    return_request_id: z.string().refine(isUuidV7),
+    piece_ref: ref('piece'),
+    shipment_ref: ref('shipment'),
+    claim_reason_code: claim,
+    requested_at: instant,
+  },
+});
+
+/**
+ * The object came back and the hub inspected it (DM-12 §09): whether the claim was confirmed, and
+ * whether its maker is paid in full regardless (transit damage is never the maker's problem).
+ */
+export const ReturnReceived = defineEvent({
+  topic: ORDER_TOPIC,
+  eventType: 'ReturnReceived',
+  eventVersion: 1,
+  aggregateType: 'order',
+  payload: {
+    return_request_id: z.string().refine(isUuidV7),
+    piece_ref: ref('piece'),
+    claim_reason_code: claim,
+    inspection_outcome: z.enum(['claim_confirmed', 'claim_not_confirmed']),
+    artisan_paid_in_full: z.boolean(),
+    received_at: instant,
+  },
+});

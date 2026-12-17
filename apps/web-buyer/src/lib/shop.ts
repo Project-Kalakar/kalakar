@@ -198,6 +198,15 @@ export async function pay(ref: string): Promise<BuyerPaying> {
   return buyerPaying.parse(await call('/pay', { method: 'POST', body: { order: ref } }));
 }
 
+/** A return of one delivered piece, within its seven days (F-14). */
+export async function requestReturn(input: {
+  readonly order: string;
+  readonly piece: string;
+  readonly claim: BuyerOrder['returns'][number]['claim'];
+}): Promise<BuyerOrder> {
+  return buyerOrder.parse(await call('/return', { method: 'POST', body: input }));
+}
+
 /** The buyer closed the gateway's window without paying. */
 export async function abandonPayment(ref: string): Promise<BuyerOrder> {
   return buyerOrder.parse(await call('/pay/abandon', { method: 'POST', body: { order: ref } }));
@@ -233,6 +242,11 @@ export const SHOP_WORDS: Readonly<Record<BuyerShopProblem, string>> = {
   'ORDER.PAYMENT_UNAVAILABLE':
     'We can’t reach the payment service right now. You haven’t been charged; please try again.',
   'ORDER.STILL_PAYING': 'Your payment is still being confirmed by your bank. Please wait a moment.',
+  'ORDER.NOT_RETURNABLE':
+    'That piece can’t be returned from here: it hasn’t been delivered to you.',
+  'ORDER.RETURN_WINDOW_OVER':
+    'Returns close 7 days after delivery, and this piece’s window has closed.',
+  'ORDER.RETURN_EXISTS': 'You’ve already asked to return this piece.',
   'AUTH.SESSION_OVER': 'Please sign in again.',
 };
 

@@ -30,6 +30,7 @@ import { startPostgres, type TestPostgres } from '@kalakar/testing';
 import { orderContract } from '../../src/application/contract.js';
 import { DATABASE, GUEST_ACTOR, type OrderDeps } from '../../src/application/deps.js';
 import { orderCommands } from '../../src/application/payments.js';
+import { decideReturn, receiveReturn } from '../../src/application/returns.js';
 import { closeOrders } from '../../src/application/shipments.js';
 import { consignmentFacts, hubFacts } from '../../src/events/fulfilment.js';
 import { confirmations, paymentFacts } from '../../src/events/payments.js';
@@ -299,6 +300,12 @@ const deps = (): OrderDeps => ({
   now: () => clock,
 });
 const order = () => orderContract(deps());
+const returnsDesk = () => ({
+  decide: (caller: Caller, input: Parameters<typeof decideReturn>[2]) =>
+    decideReturn(deps(), caller, input),
+  receive: (caller: Caller, input: Parameters<typeof receiveReturn>[2]) =>
+    receiveReturn(deps(), caller, input),
+});
 
 // ---- helpers ------------------------------------------------------------------------------
 const req = () => toDisplayId('req', newId('req'));
@@ -1482,8 +1489,9 @@ describe('paying for an order (DM-12 §04, DM-11 §09; decision 0097)', () => {
 
   it('ends a lost parcel without delivering, and lets a failed piece go with its unsent parcel', async () => {
     const { placed, items } = await paidOrder([1_100, 1_300]);
-    const [first] = (await shipmentsOf(placed.order)).map((one) => String(one['shipment_ref']));
-    await consignmentFacts(pool).handle(scan(first ?? '', 'lost'));
+    // Two shipments made in one millisecond have no order: the first piece's is named.
+    const first = (await commands().parcelOf(items[0]?.piece ?? ''))?.shipment ?? '';
+    await consignmentFacts(pool).handle(scan(first, 'lost'));
     await commands().releaseObject({
       order: placed.order,
       piece: items[1]?.piece ?? '',
@@ -1516,5 +1524,146 @@ describe('paying for an order (DM-12 §04, DM-11 §09; decision 0097)', () => {
     expect(
       (await outbox('OrderClosed')).filter((e) => e.aggregate_id === placed.order),
     ).toHaveLength(1);
+  });
+
+  describe('returns (F-14, DM-12 §09; 3.12)', () => {
+    const staff = () => buyer();
+    async function deliveredOrder(prices: number[] = [1_200]) {
+      const paid = await paidOrder(prices);
+      const parcels = (await shipmentsOf(paid.placed.order)).map((one) =>
+        String(one['shipment_ref']),
+      );
+      for (const parcel of parcels) await consignmentFacts(pool).handle(scan(parcel, 'delivered'));
+      return paid;
+    }
+
+    it('takes a return of a delivered piece within its seven days, once, and tells everyone', async () => {
+      const { me, placed, items } = await deliveredOrder();
+      const piece = items[0]?.piece ?? '';
+      const after = await order().requestReturn(me, {
+        order: placed.order,
+        piece,
+        claim: 'RET.DAMAGED_IN_TRANSIT',
+      });
+      expect(after.returns).toEqual([
+        expect.objectContaining({ piece, claim: 'RET.DAMAGED_IN_TRANSIT', state: 'requested' }),
+      ]);
+      expect(after.timeline.map((t) => t.kind)).toContain('return_requested');
+      expect(
+        (await outbox('ReturnRequested'))
+          .filter((e) => e.aggregate_id === placed.order)
+          .map((e) => e.payload['claim_reason_code']),
+      ).toEqual(['RET.DAMAGED_IN_TRANSIT']);
+      expect(
+        await codeOf(
+          order().requestReturn(me, { order: placed.order, piece, claim: 'RET.MISDESCRIBED' }),
+        ),
+      ).toBe('ORDER.RETURN_EXISTS');
+      expect(
+        await codeOf(
+          order().requestReturn(buyer(), { order: placed.order, piece, claim: 'RET.MISDESCRIBED' }),
+        ),
+      ).toBe('ORDER.NOT_RETURNABLE');
+      // The open return keeps the order from closing.
+      await closeOrders(
+        pool,
+        new Date(clock.getTime() + 8 * 24 * 60 * MINUTE),
+        'system:order.close_sweeper',
+      );
+      expect((await order().order(me, placed.order)).state).toBe('delivered');
+    });
+
+    it('refuses a piece not yet delivered, and one past its seven days', async () => {
+      const paid = await paidOrder();
+      expect(
+        await codeOf(
+          order().requestReturn(paid.me, {
+            order: paid.placed.order,
+            piece: paid.items[0]?.piece ?? '',
+            claim: 'RET.MISDESCRIBED',
+          }),
+        ),
+      ).toBe('ORDER.NOT_RETURNABLE');
+      const late = await deliveredOrder();
+      clock = new Date(clock.getTime() + 7 * 24 * 60 * MINUTE);
+      expect(
+        await codeOf(
+          order().requestReturn(late.me, {
+            order: late.placed.order,
+            piece: late.items[0]?.piece ?? '',
+            claim: 'RET.MISDESCRIBED',
+          }),
+        ),
+      ).toBe('ORDER.RETURN_WINDOW_OVER');
+    });
+
+    it('lets a person decline natural variation with reasons, approve transit damage, and receive it', async () => {
+      const variation = await deliveredOrder();
+      const asked = await order().requestReturn(variation.me, {
+        order: variation.placed.order,
+        piece: variation.items[0]?.piece ?? '',
+        claim: 'RET.NATURAL_VARIATION',
+      });
+      const request = asked.returns[0]?.request ?? '';
+      const returns = returnsDesk();
+      expect(
+        await codeOf(
+          returns.decide(staff(), { request, approve: true, reasoning: 'Looks different' }),
+        ),
+      ).toBe('ORDER.RETURN_NOT_APPROVABLE');
+      expect(
+        await codeOf(returns.decide(staff(), { request, approve: false, reasoning: '  ' })),
+      ).toBe('ORDER.BAD_REQUEST');
+      const declined = await returns.decide(staff(), {
+        request,
+        approve: false,
+        reasoning: 'Each piece is made by hand: the difference is its maker’s (sample reasoning).',
+      });
+      expect(declined).toMatchObject({
+        state: 'declined',
+        reasoning: expect.stringMatching(/^Each piece/),
+      });
+      expect(
+        await codeOf(returns.decide(staff(), { request, approve: false, reasoning: 'Again' })),
+      ).toBe('ORDER.RETURN_DECIDED');
+
+      const damaged = await deliveredOrder();
+      const piece = damaged.items[0]?.piece ?? '';
+      const second = await order().requestReturn(damaged.me, {
+        order: damaged.placed.order,
+        piece,
+        claim: 'RET.DAMAGED_IN_TRANSIT',
+      });
+      const id = second.returns[0]?.request ?? '';
+      expect(await codeOf(returns.receive(staff(), { request: id, confirmed: true }))).toBe(
+        'ORDER.RETURN_NOT_APPROVED',
+      );
+      await returns.decide(staff(), {
+        request: id,
+        approve: true,
+        reasoning: 'Photographed cracked (sample).',
+      });
+      const received = await returns.receive(staff(), { request: id, confirmed: true });
+      expect(received).toMatchObject({ state: 'received', outcome: 'claim_confirmed' });
+      expect(
+        (await outbox('ReturnReceived'))
+          .filter((e) => e.aggregate_id === damaged.placed.order)
+          .map((e) => [e.payload['inspection_outcome'], e.payload['artisan_paid_in_full']]),
+      ).toEqual([['claim_confirmed', true]]);
+      expect(
+        await sql(
+          `SELECT artisan_paid_in_full FROM app.return_request WHERE return_request_id = $1`,
+          [id],
+        ),
+      ).toEqual([{ artisan_paid_in_full: true }]);
+      expect(
+        (await order().order(damaged.me, damaged.placed.order)).timeline.map((t) => t.kind),
+      ).toContain('return_received');
+      refused = true;
+      await expect(
+        returns.decide(staff(), { request: id, approve: true, reasoning: 'Refused caller' }),
+      ).rejects.toThrow();
+      refused = false;
+    });
   });
 });

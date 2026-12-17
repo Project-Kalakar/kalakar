@@ -16,6 +16,7 @@ const ROUTES = new Set([
   'POST checkout',
   'POST pay',
   'POST pay/abandon',
+  'POST return',
   'GET orders',
   'GET order',
 ]);
