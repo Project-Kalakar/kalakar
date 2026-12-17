@@ -103,57 +103,56 @@ Before the session ends, always do both of these:
 
 ## Current state
 
-_Updated 17 Dec 2026, end of session 21 (Claude Code; the founder answered every question, decision 0094, then
-asked for building without stopping)._
+_Updated 17 Dec 2026, end of session 22 (Claude Code alone; the founder away, building without stopping under
+0094)._
 
-- **Stage:** 2 (Fulfilment spine) 38 of 51; **stage 3 (Consumer checkout) 14 of 33** (3.01, 3.02, 3.04, 3.06,
-  3.07–3.10, 3.21, 3.23–3.26, 3.28); stage 1 60 of 76 (1.12 ticked: real Google sign-in tested by the
-  founder); stage 0 69 of 71 (0.10 and 0.21 wait for Atlas's own users, R-0002, at deploy). 181 of 282
-  ticked, both lists equal. **Not yet in stage 3:** 3.27 (checkout pays: Razorpay stand-in next), 3.03,
-  3.05, 3.11–3.20, 3.22, 3.29, the exit test.
-- **The founder's answers (0094):** build a fully working site; Claude Code makes and records the building
-  choices; stand-ins for Razorpay, the aggregator, WhatsApp and SMS until the end; GST rates later (invoices
-  stay refused); the founders approve the drafts in `docs/proposals/` in the console themselves (Claude Code
-  cannot sign in as them); the lawyer before launch; Claude Code may write new data-model versions.
-- **Atlas (0095):** connected. The founder's one login (`atlasAdmin`) serves Media, Catalogue, Search and
-  Notification in development; DM-10/15/16 applied unchanged with `infra/scripts/atlas-apply.sh` (the user and
-  role commands recorded, not sent). The development host's health page: every check ok, none off. Pictures,
-  scans and local e-mail on MinIO (compose gives the settings; `services/media/scripts/dev-buckets.mjs`).
-- **Google sign-in:** the founder's client (project "Kalakar") is in `.env`; site address
-  `http://127.0.0.1:3100` (not `localhost`). Only `openid email` is asked yet; asking `profile` and showing
-  the buyer's name and addresses (0094 item 6) needs a vault read path for the buyer alone: next.
-- **The buyer's shop (0096):** the buyer BFF's `/shop` routes; Order's `quote`; the site's bag, checkout,
-  account and order pages, "Add to bag" and the hold on the product page, the header's bag; Logistics'
-  stand-in pincode master (`LOGISTICS_SERVICEABILITY=stand-in`, nine test pincodes, synthetic days). A placed
-  order is still cancelled when its hold ends, until payment exists.
-- **The checklist page** is new: https://claude.ai/artifact/6wHjXJnqHHRJAvuzx9wGrZ (slug
+- **Stage:** 3 (Consumer checkout) **26 of 33** (session 22 ticked 3.03, 3.11–3.13, 3.15–3.20, 3.27, 3.29);
+  stage 2 38 of 51; stage 1 60 of 76; stage 0 69 of 71 (0.10 and 0.21 wait for Atlas's own users, R-0002).
+  **193 of 282** ticked, both lists equal. **Not yet in stage 3:** 3.05 (confidence weights), 3.14 (the real
+  Razorpay adapter, at deploy), 3.22 (reliability scores), 3.30 (at deploy), 3.31 and 3.32 (the drills: their
+  paths are tested; to be run on the stack), 3.33.
+- **Payment (0097, 0098):** a Razorpay stand-in behind `PaymentGateway`, refused in production; intents,
+  the signed webhook (signature, 24-hour window, global dedup), captures, failures in DM-04's classes,
+  refunds, daily settlements; DM-04 **revision 1.3** (`refund.before_invoice`). Checkout pays ("Pay ₹N") on
+  the stand-in's page. SVC-08 confirms, releases on failure, re-binds or refuses a late capture. ENG-01
+  (`engines/order`) runs the `consumer_order` saga.
+- **Fulfilment (0099):** one shipment per paid piece, `OrderDelivered` (tax `'0'`), `OrderClosed` at seven
+  days; ENG-01 follows each piece (hub-held, village-held, QC failure's refund); a stand-in courier in
+  development; the ledger posts captures, refunds before an invoice, settlements.
+- **Returns (0100):** the buyer's request within seven days, a person's decision, the hub's inspection;
+  the return page. The refund of a returned piece waits for its credit note (the accountant). No staff
+  screens for returns yet (contract `ORDER_RETURNS` only).
+- **The buyer's own name and addresses (0101):** DM-01 **revision 1.3** (`subject_self`), the vault's
+  `readOwn`, Google's `profile` name, the account card and the full address cards (`ff04f5e`), pushed with
+  the fault tests (`0764fe1`) and a journey fix (`2990e0a`) after their full checks passed; their `ci` run
+  had not finished when the session ended: **check it first**.
+- **Data-model versions written under 0094:** DM-04 1.3 (0098), DM-01 1.3 (0101). `MANIFEST.md` holds 46
+  copies; `read-suite-results.mjs` expects DM-01 102 and DM-04 73.
+- **Fault batches:** AG (52) and AH (30) planted; every survivor has a test in `0764fe1` or is shown
+  equivalent (AG33, AH05, AH06). **The 24 survivors are not yet planted again**, and the profile work has no
+  batch yet: first thing next session.
+- **Checklist page:** https://claude.ai/artifact/6wHjXJnqHHRJAvuzx9wGrZ (slug
   `30122b46-be63-460a-b8ea-143f860a6be6`), made from `BUILD_CHECKLIST.md` by `D:\Kalakar-temp\checklist\gen.py`.
-- **Repository:** private `Project-Kalakar/kalakar` on GitHub, branch `main`, direct pushes after the checks
-  (0012), never force.
-- **Built (unchanged from session 20 except as above):** shared packages; services gateway, privacy-vault,
-  identity, audit, artisan, media, piece, provenance, catalogue, search, availability, order, payment
-  (invoices only), logistics, hub-ops, ledger, notification, bff-admin, bff-buyer, bff-ops; engines sagas,
-  ENG-03, ENG-04, ENG-05; apps web-admin, web-buyer, web-ops; the seed host. Details by area: sessions 15 to 20
-  and their decisions.
+- **Repository:** private `Project-Kalakar/kalakar`, branch `main`, direct pushes after the checks (0012).
 - **Versions:** as in session 20 (Node 26.13.1, pnpm 12.23.0, TypeScript 6.0.3, Next.js 16.5.1, PostgreSQL
-  16.16, MongoDB 8.0.38 in containers, **8.0.40 on Atlas**).
-- **Tests:** as in session 20, plus Order 35, buyer BFF 48 unit, Logistics 80, Media 57 unit, Artisan 55; the
-  journey now holds a piece as a guest, checks two pincodes, merges at sign-in, checks out and reads the order.
-- **CI on GitHub:** runs 127 (`7e544ca`, Atlas) and 128 (`ffbce4d`, the shop) green, both jobs; the records
-  commit's run is in the build log.
-- **Laptop:** D: had 6.3 GB free (Docker's data most of it; never prune it). Check clone `D:\Kalakar-temp\s18\repo`.
-  The development stack was left running (`pnpm dev:web`); after a code change rebuild with `docker compose …
-  build`, seed, then `up`.
+  16.16, MongoDB 8.0.38 in containers, 8.0.40 on Atlas). New: zod 4.6.7 in Payment.
+- **CI on GitHub:** runs 129 to 132 green, both jobs (131: payment; 132: delivery and returns); data-models
+  run 10 green. The run for the session's last push (`2990e0a` and the records commit) not yet seen.
+- **Laptop:** D: has 6.0 GB free (never prune Docker data). Check clone `D:\Kalakar-temp\s18\repo`, fault
+  clone `D:\Kalakar-temp\faults-s14\repo`. **The development stack runs session 21's code:** DM-04 1.3 and
+  DM-01 1.3 are applied to its databases by hand, but its images were not rebuilt (disk). Rebuild with
+  `docker compose … build`, then `--seed` (new audit actions, the stand-in rate card, SVC-09's widened
+  grant), then `up`.
 - **Roles (0021):** Swayam SUPER_ADMIN, the other founder FOUNDER, each approves the other's two-person actions.
-- **Pending data-model work:** R-0001–R-0004, R-0006–R-0042. Under 0094 Claude Code may now settle them as new
-  data-model versions, each with its own decision; none written yet.
+- **Pending data-model work:** R-0001–R-0004, R-0006–R-0042, and a DM-12 version for a buyer's return note
+  and an address label (0100, 0101). Under 0094 Claude Code may settle them as new versions.
 - **Next, in this order:**
-  1. Payment with a Razorpay stand-in (DM-04 intents, webhooks, refunds; 3.14–3.18), checkout's "Pay", SVC-08's
-     confirmation and `OrderCancelled` for paid holds, then shipments, `OrderDelivered` and returns (3.11–3.13,
-     3.29) and the fulfilment saga (3.19, 3.20).
-  2. The buyer's own name and addresses (Google's profile; a vault read for the buyer alone).
-  3. The founders' approvals in the console when they are ready (drafts in `docs/proposals/`).
-  4. Stage 2's exit test once a paid order can be delivered (2.45–2.49).
+  1. Confirm `ci` is green on the session's last push (both jobs); if not, fix it first.
+  2. Plant AG's and AH's 24 survivors again against `0764fe1`; a fault batch (AI) for 0101.
+  3. Rebuild and seed the development stack; run the drills 3.31 and 3.32 on it.
+  4. Stage 2's exit test with a paid and delivered test order (2.45–2.49; the invoice and WhatsApp parts
+     wait for the accountant and a provider).
+  5. Staff screens for returns; the founders' approvals when they are ready (`docs/proposals/`).
 
 ---
 
@@ -163,11 +162,14 @@ Decision 0094 answered every question pending at the start of session 21. Still 
 
 | Raised | Question | Needed by |
 |---|---|---|
-| 17 Dec 2026 | Founders: approve the drafts in `docs/proposals/` in the console (QC checklists, packing specification, reason codes, `notification.delivery` v1), one writes and the other approves; Claude Code will say which page | Before any real piece is inspected or packed; before any message |
+| 17 Dec 2026 | Founder: confirm decisions 0097–0101 (payment, DM-04 1.3, delivery, returns, the buyer's name and addresses with DM-01 1.3) | When convenient |
+| 17 Dec 2026 | Founder: the return form. The design says natural variation and a changed mind are taken back; DM-12's F-14 declines both. The page follows DM-12 and words those two honestly (0100). Keep that, or change the policy (a DM-12 version)? | Before launch |
+| 17 Dec 2026 | Founders: the apology credit's figure (`fulfilment.policy`'s `apology_credit_minor`), given after a late capture or a QC refund; a person handles it until then | Before the first real order |
+| 17 Dec 2026 | Founders: approve the drafts in `docs/proposals/` in the console (QC checklists, packing specification, reason codes, `notification.delivery` v1), one writes and the other approves | Before any real piece is inspected or packed; before any message |
 | 17 Dec 2026 | Founder: change the Atlas password and the Google client secret before launch (both were pasted into the chat); Atlas network access is open to anywhere (kept, 0094) | Before launch |
-| 3 Dec 2026 | Accountant: GST rate per HSN code (2.22); the invoice number form (R-0035); two rates on one order (R-0037); **and confirm the GST state code list** in `apps/web-buyer/src/lib/states.ts` (0096) | Before the first real invoice |
-| 3 Dec 2026 | Lawyer: consent notices (English, Hindi), privacy notice, days to answer a rights request; the artisan agreement in each language; how long a scan is kept and what an erasure does to it; a rejected applicant's retention; the HEVC licence | Before launch (0094) |
-| 17 Dec 2026 | At the end (0094): Razorpay, the shipping aggregator and its rate cards, WhatsApp, SMS; AWS (KMS, Secrets Manager, EC2, S3, SES) and the domain at deploy | Deploy |
+| 3 Dec 2026 | Accountant: GST rate per HSN code (2.22); the invoice number form (R-0035); two rates on one order (R-0037); the GST state code list in `apps/web-buyer/src/lib/states.ts` (0096); **whether `OrderDelivered` may carry tax `'0'` until then** (0099) | Before the first real invoice |
+| 3 Dec 2026 | Lawyer: consent notices (English, Hindi), privacy notice, days to answer a rights request; the artisan agreement in each language; how long a scan is kept and what an erasure does to it; a rejected applicant's retention; the HEVC licence; **whether a buyer's own read of their name and addresses needs anything more than their sign-in (0101)** | Before launch (0094) |
+| 17 Dec 2026 | At the end (0094): Razorpay (its account, keys, webhook secret; then 3.14), the shipping aggregator and its rate cards, WhatsApp, SMS; AWS (KMS, Secrets Manager, EC2, S3, SES) and the domain at deploy | Deploy |
 | 16 Dec 2026 | Founder: `availability.confidence`'s weights (3.05) | 3.05 |
 | 13 Dec 2026 | Founder: look at the buyer site and the hub console beside their prototypes (1.72, stage 2) | Before stages 1 and 2 are called done |
 | 13 Dec 2026 | Founder: a design for the printed story card | Before the first real parcel |
@@ -277,6 +279,11 @@ Decision 0094 answered every question pending at the start of session 21. Still 
 | 0094 | 17 Dec 2026 | The founder's answers: a fully working site; Claude Code makes and records the building choices; stand-ins until the end; real Google now; 0084–0093 accepted; new data-model versions allowed | `docs/decisions/0094-the-founders-answers-session-21.md` |
 | 0095 | 17 Dec 2026 | Atlas in development: the schemas applied unchanged through a preamble, one login; links a browser opens; local storage and e-mail on MinIO | `docs/decisions/0095-atlas-and-local-storage-in-development.md` |
 | 0096 | 17 Dec 2026 | The buyer's shop: the BFF's shop routes, Order's quote, the bag, checkout and account pages, a stand-in pincode master | `docs/decisions/0096-the-buyers-shop-pages.md` |
+| 0097 | 17 Dec 2026 | Payment against a Razorpay stand-in: one intent an order, the signed webhook and its dedup, refunds, settlements, SVC-08's late capture, ENG-01's saga (to be confirmed) | `docs/decisions/0097-payment-against-a-razorpay-stand-in.md` |
+| 0098 | 17 Dec 2026 | DM-04 revision 1.3: a refund of money taken before any invoice (to be confirmed) | `docs/decisions/0098-dm-04-v1-3-refunds-before-an-invoice.md` |
+| 0099 | 17 Dec 2026 | Shipments, delivery and closing, ENG-01 piece by piece and the QC refund, a stand-in courier, the ledger's postings (to be confirmed) | `docs/decisions/0099-shipments-delivery-and-the-stand-in-courier.md` |
+| 0100 | 17 Dec 2026 | Returns: the buyer's request in seven days, a person's decision, the hub's inspection; the design's two claims worded as DM-12 decides them (to be confirmed) | `docs/decisions/0100-returns.md` |
+| 0101 | 17 Dec 2026 | The buyer's own name and addresses: DM-01 revision 1.3 (`subject_self`), the vault's `readOwn`, Google's profile name, SVC-09's address grant widened (to be confirmed) | `docs/decisions/0101-the-buyers-own-name-and-addresses.md` |
 
 ## Lessons and gotchas
 
@@ -642,6 +649,8 @@ Decision 0094 answered every question pending at the start of session 21. Still 
   `MEDIA_S3_LINK_ENDPOINT` and `ARTISAN_S3_LINK_ENDPOINT` sign links with the second (development only).
 - **`publish_files` attaches only the session's own folders** (the scratchpad, the working folder): copy a
   page from `D:\Kalakar-temp` to the scratchpad first.
+- **The checklist page is public** (its read mode was `public` in session 22): every `db_write` to it needs
+  `shared_live: "public"`.
 - **The checklist page's ticks** are written with `db_write` (50 ops a call); regenerate the page with
   `gen.py <BUILD_CHECKLIST.md> <out.html> template.html` when a task is added, then publish to the same slug.
 - **A package without zod** types a wire form by what it does (`safeParse`), as `bff-buyer/src/shop.ts`.
@@ -653,9 +662,62 @@ Decision 0094 answered every question pending at the start of session 21. Still 
 - **The development stack after a code change:** `docker compose --env-file .env -f infra/compose/compose.yaml
   --profile host --profile web build`, then `run --rm host-seed node dist/main.js --seed`, then `up -d --wait`.
 
+- **A new data-model version (0094):** write `DM-nn_migration_vX_Y.sql` and `DM-nn_vX_Y_behavioural_tests.sql`
+  beside the delivered files, copy them byte for byte as `000N_dm-nn_migration_vX_Y.sql` (migrations) and
+  into the tests folder, add both to `MANIFEST.md` and raise the total in `read-suite-results.mjs`. Bootstrap
+  applies the schema then each `000N_dm-nn_migration_*.sql`; `run-suites.sh` runs the delivered suite, then
+  each later version's. The laptop's development databases get the migration by hand (`docker exec -i
+  kalakar-postgres-1 psql -h /tmp -p 5433 -U postgres -d <db> < file`, `MSYS_NO_PATHCONV=1`).
+- **BEFORE row triggers fire before CHECK constraints:** a guard trigger that should leave a null to a
+  named check must skip nulls itself, or it refuses first under the wrong name.
+- **The outbox relay runs its sources in parallel,** with a one-second backoff: a consumer that meets an
+  event before the one that makes its saga (ENG-01's capture before `OrderPlaced`) fails, and the journey's
+  single relay run will not retry it. The journey runs the relay while the stand-in's page is open.
+- **The saga store:** `begin` resumes the pending attempt of a step of the same name; `move` needs the saga
+  as last returned; a compensating saga stays at a compensation step; `completed` only from `running`;
+  `dueWithin(from, to)` is `[from, to)` (ask up to `now + 1 ms`).
+- **A system principal is from a closed list** (`packages/permissions/src/system.ts`): the stand-in courier
+  acts as `system:logistics.courier_feed`, not a name of its own.
+- **Jest's `toEqual` sees every `Personal` as equal** (its value is a private field): reveal the values to
+  compare words.
+- **A vault grant widened** goes in the seed's reference row (`true`) *and* in `WIDENED`, and in the list of
+  reading grants in `services/privacy-vault/tests/unit/vault.test.ts`; the seed check compares against
+  the reference rows.
+- **A page that changes its words breaks the journey's expectations of the old ones:** grep
+  `hosts/seed/tests/journey/admin.spec.ts` for the words a change removes (session 22's "Pincode 560038").
+- **Several integration suites at once beside a full check** can leave a container unstarted ("Cannot
+  read properties of undefined (reading 'destroy')" in `afterAll`): run the full check alone.
+- **DM-12 is the second guard for Order:** one live allocation a line (`KLK.ALLOCATION_COUNT`), no close
+  inside seven days, nothing after `closed` or `cancelled`, no parcel backwards; faults that only remove
+  Order's own check of these are equivalent (AG33, AH05, AH06), unless the check spares a swallowed error.
+
 ---
 
 ## Session history
+
+### 2026-12-17 · Stage 3 · Payment, delivery, returns, the buyer's own name and addresses (session 22)
+
+- **Done:** payment against a Razorpay stand-in (0097) with DM-04 revision 1.3 (0098); SVC-08's payment
+  commands and late capture; ENG-01 (`engines/order`), the order saga with failure injected at every step;
+  shipments, `OrderDelivered`, `OrderClosed`, a stand-in courier and the ledger's postings (0099); returns
+  and the return page (0100); the buyer's own name and saved addresses with DM-01 revision 1.3 and the
+  vault's `readOwn` (0101). Ticked, with `ci` runs 131 and 132 green: **3.03, 3.11–3.13, 3.15–3.20, 3.27,
+  3.29**. Stage 3 at 26 of 33; 193 of 282 in all. Worked without the founder, at their request.
+- **Tests:** Payment 25, Availability 37, Order 62, ENG-01 30 integration; the vault 95; Identity's buyers
+  28; buyer BFF 55 unit; DM-01 102 and DM-04 73 suites. The journey pays, follows the piece to delivered,
+  requests a return and sees the buyer's name and address. Faults: AG (52; 35 first, 15 after tests, AG33
+  shown equivalent), AH (30; 19 first, 8 after tests, AH05 and AH06 shown equivalent); the survivors not yet
+  planted again.
+- **Decisions:** 0097 payment · 0098 DM-04 1.3 · 0099 delivery · 0100 returns · 0101 the buyer's own name and
+  addresses, DM-01 1.3 (all to be confirmed). **Plan disagreements:** none new.
+- **Requests:** none new in `REQUESTS.md`; a DM-12 version for a return note and an address label is noted.
+- **Problems:** a journey run lost to the relay's parallel sources; two strict-lint findings; a host suite
+  whose container did not start beside other suites; the journey still expecting a pincode where the
+  address now shows in full; numeric sums; reads before commit; DM-12's count rule against released
+  allocations.
+- **Next:** `ci` on the last push; plant the survivors again; batch AI for 0101; rebuild the development
+  stack; the drills and stage 2's exit test.
+- **Log:** `docs/build-log/2026-12-17.md` (session 22)
 
 ### 2026-12-17 · Stages 0, 1 and 3 · Atlas, real Google sign-in, the buyer's shop (session 21)
 
@@ -868,22 +930,8 @@ Decision 0094 answered every question pending at the start of session 21. Still 
 - **Next:** provenance 1.40–1.44, then 1.37–1.39, then the catalogue and search 1.45–1.51; stop before 1.52.
 - **Log:** `docs/build-log/2026-12-11.md` (session 13)
 
-### 2026-12-07 · Stage 1 · The design system synced to Claude Design (session 12)
-
-- **Done:** no checklist task (both lists hold the same 102 ticks). At the founder's request, `/design-sync`
-  published `@kalakar/ui` (Button, Field, Select, Notice) with the admin console's compiled stylesheet to
-  the private artifact "Kalakar"; 13 written examples graded good; the founder reviewed them.
-- **Tests:** none changed. `lint`, `format:check`, `typecheck`, `manifest:check`, `boundaries`, `build`
-  all pass with the sync's files; the artifact holds the build exactly (17 of 17 files).
-- **Decisions:** none recorded (tool choices, in the log): sync now and again after the buyer site design;
-  system font, not Inter; artifact page read-only.
-- **Requests:** none.
-- **Problems:** the converter found no components (types only under `exports`): named in the config.
-  The previews would have failed lint and formatting: `.design-sync/**`, `.ds-sync/**` and `ds-bundle/**`
-  added to ESLint's ignores, one line reformatted, three files resent.
-- **Next:** unchanged: `ci` in two jobs (0045), then 1.74 and 1.36.
-- **Log:** `docs/build-log/2026-12-07.md` (session 12)
-
+- **2026-12-07 · Stage 1 · The design system synced to Claude Design:** `/design-sync` published `@kalakar/ui`
+  with the admin console's stylesheet (log `docs/build-log/2026-12-07.md`, session 12).
 - **2026-12-06 · Stage 1 · The artisan screens, in part:** 1.74 without its blocked parts; the founder's
   answers 0041–0053 (log `docs/build-log/2026-12-06.md`, session 11).
 - **2026-12-04 · Stage 1 · Media: intake, review, consent, events and screens:** 1.32–1.35, 1.75; decisions 0038–0040;

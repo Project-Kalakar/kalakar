@@ -17,11 +17,11 @@ Every development task in the Seed Build Plan v2 (Part B), stage by stage.
 | 0 · Skeleton | 71 | 69 |
 | 1 · Supply and showroom | 76 | 60 |
 | 2 · Fulfilment spine | 51 | 38 |
-| 3 · Consumer checkout | 33 | 14 |
+| 3 · Consumer checkout | 33 | 26 |
 | 4 · Hardening and launch | 20 | 0 |
 | 5 · Corporate desk | 20 | 0 |
 | After launch | 11 | 0 |
-| **Stages 0–5** | **271** | **181** |
+| **Stages 0–5** | **271** | **193** |
 
 _Claude updates the Done column at the end of each session._
 
@@ -352,7 +352,7 @@ The stage is finished when all of these pass.
 
 - [x] 3.01 · Reservations under `SERIALIZABLE`: all or nothing, locks in key order
 - [x] 3.02 · 15-minute hold while browsing; no timer once payment starts
-- [ ] 3.03 · Late payment: re-bind if the piece is still free, otherwise refund automatically
+- [x] 3.03 · Late payment: re-bind if the piece is still free, otherwise refund automatically
 - [x] 3.04 · Village staleness rule (60 days), read live
 - [ ] 3.05 · Availability confidence shown to buyers — *waits for: availability.confidence weights*
 - [x] 3.06 · Publishes availability events; consumers wired
@@ -363,22 +363,22 @@ The stage is finished when all of these pass.
 - [x] 3.08 · Addresses stored as vault tokens
 - [x] 3.09 · Orders, lines and allocations to specific pieces
 - [x] 3.10 · The delivery promise shown is stored on the order
-- [ ] 3.11 · Shipments and the order timeline
-- [ ] 3.12 · Return requests
-- [ ] 3.13 · Publishes order events; consumers wired
+- [x] 3.11 · Shipments and the order timeline
+- [x] 3.12 · Return requests
+- [x] 3.13 · Publishes order events; consumers wired
 
 ### Payments · DM-04
 
 - [ ] 3.14 · Razorpay adapter behind the gateway interface — *waits for: Razorpay account*
-- [ ] 3.15 · Webhooks: signature, timestamp window, dedup
-- [ ] 3.16 · Payment intents and refunds
-- [ ] 3.17 · Settlements and reconciliation
-- [ ] 3.18 · Publishes payment events
+- [x] 3.15 · Webhooks: signature, timestamp window, dedup
+- [x] 3.16 · Payment intents and refunds
+- [x] 3.17 · Settlements and reconciliation
+- [x] 3.18 · Publishes payment events
 
 ### Engines
 
-- [ ] 3.19 · Order-fulfilment saga: hub-held, village-held and QC-fail paths, with compensation
-- [ ] 3.20 · Failure injected at every saga step in tests
+- [x] 3.19 · Order-fulfilment saga: hub-held, village-held and QC-fail paths, with compensation
+- [x] 3.20 · Failure injected at every saga step in tests
 - [x] 3.21 · Delivery-promise engine: 24–48 hours hub-held, 7 days village-held, cluster closures honoured
 
 ### Switched on from earlier models
@@ -391,9 +391,9 @@ The stage is finished when all of these pass.
 - [x] 3.24 · Sign-in
 - [x] 3.25 · Cart
 - [x] 3.26 · Pincode check
-- [ ] 3.27 · Prepaid checkout
+- [x] 3.27 · Prepaid checkout
 - [x] 3.28 · Order timeline
-- [ ] 3.29 · Return request
+- [x] 3.29 · Return request
 
 ### Exit test
 
