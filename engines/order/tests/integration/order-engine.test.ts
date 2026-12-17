@@ -6,15 +6,27 @@ import type {
   OrderStateView,
   PaymentIntentsContract,
   PaymentStatusAnswer,
+  PieceTravelContract,
   RefundView,
+  TravelPiece,
   ReservationView,
 } from '@kalakar/contracts';
 import { createPool, type Pool } from '@kalakar/db';
 import {
+  BatchReconciled,
+  ItemDispatched,
+  ItemPacked,
+  ItemReceived,
   OrderCancelled,
+  OrderClosed,
+  OrderDelivered,
+  OrderPaid,
   OrderPlaced,
   PaymentCaptured,
   PaymentFailed,
+  PieceReadyReported,
+  QCFailed,
+  QCPassed,
   ReservationReleased,
   rfc3339,
   type Envelope,
@@ -25,6 +37,7 @@ import { newId, newUuidV7, toDisplayId } from '@kalakar/ids';
 import { sagaStore } from '@kalakar/sagas';
 import { startPostgres, type TestPostgres } from '@kalakar/testing';
 import { paymentDeadlines } from '../../src/application/deadlines.js';
+import { fulfilmentFacts, qcFailure } from '../../src/application/fulfilment-steps.js';
 import { RUNNER, type OrderEngineDeps } from '../../src/application/deps.js';
 import {
   lateRefundKey,
@@ -121,6 +134,51 @@ const ordersStandIn: OrderCommandsContract = {
     orders.set(input.order, after);
     return Promise.resolve(after);
   },
+  startFulfilment(input) {
+    maybeFail('startFulfilment');
+    calls.push(['startFulfilment', { ...input }]);
+    const found = orders.get(input.order);
+    if (found === undefined) return Promise.reject(new Error('no order'));
+    const after: OrderStateView = { ...found, state: 'fulfilling' };
+    orders.set(input.order, after);
+    return Promise.resolve(after);
+  },
+  releaseObject(input) {
+    maybeFail('releaseObject');
+    calls.push(['releaseObject', { ...input }]);
+    const found = orders.get(input.order);
+    if (found === undefined) return Promise.reject(new Error('no order'));
+    const after: OrderStateView = {
+      ...found,
+      allocations: found.allocations.map((one) =>
+        one.piece === input.piece ? { ...one, state: 'released' } : one,
+      ),
+    };
+    orders.set(input.order, after);
+    return Promise.resolve(after);
+  },
+  parcelOf: () => Promise.resolve(null),
+};
+
+/** SVC-03's postures, as a test sets them. */
+const postures = new Map<string, TravelPiece['stockPosture']>();
+const pieceTravel: Pick<PieceTravelContract, 'pieces'> = {
+  pieces: (refs) =>
+    Promise.resolve(
+      refs.map((piece) => ({
+        piece,
+        artisan: toDisplayId('artisan', newId('artisan')),
+        craft: toDisplayId('craft', newId('craft')),
+        clusterId: newUuidV7(),
+        state: 'sold' as const,
+        location:
+          postures.get(piece) === 'village_held' ? ('with_artisan' as const) : ('at_hub' as const),
+        stockPosture: postures.get(piece) ?? 'hub_held',
+        weightG: null,
+        verificationRef: null,
+        isSynthetic: true,
+      })),
+    ),
 };
 
 const payments: Pick<PaymentIntentsContract, 'refund' | 'status'> = {
@@ -148,6 +206,7 @@ const deps = (): OrderEngineDeps => ({
   availability: () => availability,
   orders: () => ordersStandIn,
   payments: () => payments,
+  pieces: () => pieceTravel,
   alarm: (event) => {
     alarms.push(event);
   },
@@ -631,3 +690,447 @@ describe('a failure at every step (task 3.20)', () => {
     },
   );
 });
+
+describe('fulfilment, piece by piece (DM-18 §06; task 3.19)', () => {
+  const hub = () => fulfilmentFacts(deps(), qcFailure(deps()));
+  const send = async (event: Envelope) => {
+    const [pieces, village] = hub();
+    const target =
+      event.event_type === PieceReadyReported.eventType
+        ? village
+        : event.event_type === OrderPaid.eventType || event.event_type === OrderDelivered.eventType
+          ? orderFacts(deps())
+          : pieces;
+    if (target === undefined) throw new Error('no consumer');
+    return target.handle(event);
+  };
+  const piece = (
+    eventType: 'QCPassed' | 'ItemPacked' | 'ItemDispatched' | 'ItemReceived',
+    ref: string,
+  ) => {
+    const shared = {
+      aggregateId: ref,
+      context: context('system:hub_ops.floor'),
+      occurredAt: clock,
+    };
+    switch (eventType) {
+      case 'QCPassed':
+        return envelope(
+          QCPassed.create({
+            ...shared,
+            payload: {
+              piece_ref: ref,
+              qc_ref: toDisplayId('qc', newId('qc')),
+              attempt_no: 1,
+              craft_ref: toDisplayId('craft', newId('craft')),
+              checklist_version: 'qc.checklist.sample@1',
+              items_checked: 3,
+              inspector: toDisplayId('user', newId('user')),
+              inspected_at: rfc3339(clock),
+              reason_code: 'QC.PASSED',
+            },
+          }),
+        );
+      case 'ItemPacked':
+        return envelope(
+          ItemPacked.create({
+            ...shared,
+            payload: {
+              piece_ref: ref,
+              hub_ref: newUuidV7(),
+              order_ref: null,
+              fragility_class: 'fragile',
+              spec_version: 'packing.spec@1',
+              gross_weight_g: 900,
+              length_mm: 300,
+              width_mm: 200,
+              height_mm: 150,
+              packed_at: rfc3339(clock),
+            },
+          }),
+        );
+      case 'ItemDispatched':
+        return envelope(
+          ItemDispatched.create({
+            ...shared,
+            payload: {
+              piece_ref: ref,
+              hub_ref: newUuidV7(),
+              courier_code: 'STANDIN',
+              awb: 'SI0000000001',
+              dispatched_at: rfc3339(clock),
+            },
+          }),
+        );
+      case 'ItemReceived':
+        return envelope(
+          ItemReceived.create({
+            ...shared,
+            payload: {
+              piece_ref: ref,
+              hub_ref: newUuidV7(),
+              hub_code: 'HUB_SAMPLE',
+              bin_code: 'A-01-01',
+              arrival_kind: 'cluster_batch',
+              condition: 'sound',
+              batch_ref: null,
+              line_ref: null,
+              received_at: rfc3339(clock),
+              clock_offset_ms: 0,
+            },
+          }),
+        );
+    }
+  };
+  const failed = (ref: string, verdict: 'failed_minor' | 'failed_major') =>
+    envelope(
+      QCFailed.create({
+        aggregateId: ref,
+        context: context('system:hub_ops.floor'),
+        occurredAt: clock,
+        payload: {
+          piece_ref: ref,
+          qc_ref: toDisplayId('qc', newId('qc')),
+          attempt_no: 1,
+          craft_ref: toDisplayId('craft', newId('craft')),
+          checklist_version: 'qc.checklist.sample@1',
+          items_checked: 3,
+          inspector: toDisplayId('user', newId('user')),
+          inspected_at: rfc3339(clock),
+          reason_code: 'QC.FAILED',
+          verdict,
+          findings: [
+            {
+              code: 'QC.SAMPLE_FINDING',
+              severity: verdict === 'failed_major' ? 'major' : 'minor',
+              item: 'sample',
+            },
+          ],
+          photo_ref: null,
+        },
+      }),
+    );
+
+  /** An order placed, paid and routed; a second piece too when asked. */
+  async function paidOrder(extra?: { posture: TravelPiece['stockPosture'] }) {
+    const o = anOrder();
+    const second = extra === undefined ? null : ref('piece');
+    if (second !== null) {
+      postures.set(second, extra?.posture ?? 'hub_held');
+      const state = orders.get(o.order);
+      if (state !== undefined) {
+        orders.set(o.order, {
+          ...state,
+          allocations: [
+            ...state.allocations,
+            {
+              allocationId: newUuidV7(clock),
+              piece: second,
+              reservation: ref('resv'),
+              state: 'awaiting_confirmation',
+            },
+          ],
+        });
+      }
+      const placed = OrderPlaced.read(o.placed);
+      o.placed.payload = {
+        ...o.placed.payload,
+        lines: [
+          ...placed.lines,
+          {
+            ...placed.lines[0],
+            line_no: 2,
+            piece_ref: second,
+            unit_price_minor: '40000',
+            line_total_minor: '40000',
+          },
+        ],
+      };
+    }
+    await orderFacts(deps()).handle(o.placed);
+    await paymentFacts(deps()).handle(o.captured());
+    const pieces = second === null ? [o.piece] : [o.piece, second];
+    for (const one of pieces) {
+      const state = orders.get(o.order);
+      if (state !== undefined) {
+        orders.set(o.order, {
+          ...state,
+          state: 'paid',
+          allocations: state.allocations.map((a) =>
+            a.piece === one ? { ...a, state: 'confirmed' } : a,
+          ),
+        });
+      }
+    }
+    const paid = envelope(
+      OrderPaid.create({
+        aggregateId: o.order,
+        context: context('system:order.recorder'),
+        occurredAt: clock,
+        payload: {
+          payment_intent_ref: o.intent,
+          capture_event_id: newUuidV7(clock),
+          paid_at: rfc3339(clock),
+          payable_minor: second === null ? '100000' : '140000',
+          currency_code: 'INR',
+          allocations: pieces.map((one, i) => ({
+            allocation_id: newUuidV7(clock),
+            line_no: i + 1,
+            reservation_ref: ref('resv'),
+            piece_ref: one,
+          })),
+        },
+      }),
+    );
+    await orderFacts(deps()).handle(paid);
+    return { ...o, second };
+  }
+  const delivery = (order: string, pieces: string[]) =>
+    envelope(
+      OrderDelivered.create({
+        aggregateId: order,
+        context: context('system:order.recorder'),
+        occurredAt: clock,
+        payload: {
+          shipment_ref: toDisplayId('shipment', newId('shipment')),
+          delivered_at: rfc3339(clock),
+          evidence_ref: newUuidV7(clock),
+          piece_refs: pieces,
+          gross_minor: '100000',
+          tax_minor: '0',
+          net_minor: '100000',
+          currency_code: 'INR',
+        },
+      }),
+    );
+
+  it('routes a hub-held piece to its inspection and walks it to the close of its return window', async () => {
+    const o = await paidOrder();
+    expect(commanded('startFulfilment')).toEqual([expect.objectContaining({ order: o.order })]);
+    expect(await sagaOf(o.order)).toMatchObject({
+      status: 'awaiting',
+      currentStep: 'await_quality_check',
+    });
+    const walk: [Envelope, string][] = [
+      [piece('QCPassed', o.piece), 'await_packing'],
+      [piece('ItemPacked', o.piece), 'await_dispatch'],
+      [piece('ItemDispatched', o.piece), 'await_delivery'],
+      [delivery(o.order, [o.piece]), 'await_return_window'],
+    ];
+    for (const [event, next] of walk) {
+      clock = new Date(clock.getTime() + MINUTE);
+      await send(event);
+      expect((await sagaOf(o.order)).currentStep).toBe(next);
+    }
+    // A fact told again moves nothing.
+    await send(piece('QCPassed', o.piece));
+    expect((await sagaOf(o.order)).currentStep).toBe('await_return_window');
+    await orderFacts(deps()).handle(
+      envelope(
+        OrderClosed.create({
+          aggregateId: o.order,
+          context: context('system:order.close_sweeper'),
+          occurredAt: clock,
+          payload: { delivered_at: rfc3339(clock), closed_at: rfc3339(clock) },
+        }),
+      ),
+    );
+    expect((await sagaOf(o.order)).status).toBe('completed');
+  });
+
+  it('starts a village piece at its maker, and passes the batch steps nobody reported at the hub', async () => {
+    const o = anOrder();
+    postures.set(o.piece, 'village_held');
+    const p = await (async () => {
+      await orderFacts(deps()).handle(o.placed);
+      await paymentFacts(deps()).handle(o.captured());
+      const paid = envelope(
+        OrderPaid.create({
+          aggregateId: o.order,
+          context: context('system:order.recorder'),
+          occurredAt: clock,
+          payload: {
+            payment_intent_ref: o.intent,
+            capture_event_id: newUuidV7(clock),
+            paid_at: rfc3339(clock),
+            payable_minor: '100000',
+            currency_code: 'INR',
+            allocations: [
+              {
+                allocation_id: newUuidV7(clock),
+                line_no: 1,
+                reservation_ref: o.reservation,
+                piece_ref: o.piece,
+              },
+            ],
+          },
+        }),
+      );
+      pieceTravelVillage(o.piece);
+      await orderFacts(deps()).handle(paid);
+      return o;
+    })();
+    expect((await sagaOf(p.order)).currentStep).toBe('await_artisan_confirmation');
+    await send(
+      envelope(
+        PieceReadyReported.create({
+          aggregateId: p.piece,
+          context: context(ref('user')),
+          occurredAt: clock,
+          payload: {
+            piece_ref: p.piece,
+            artisan_ref: toDisplayId('artisan', newId('artisan')),
+            cluster_ref: newUuidV7(),
+            report_seq: 1,
+            ready: true,
+            reason_code: null,
+            clock_offset_ms: null,
+          },
+        }),
+      ),
+    );
+    expect((await sagaOf(p.order)).currentStep).toBe('await_batch_departure');
+    await send(piece('ItemReceived', p.piece));
+    expect((await sagaOf(p.order)).currentStep).toBe('await_reconciliation');
+    const line = { line_ref: newUuidV7(), piece_ref: p.piece, line_kind: 'sold_piece' as const };
+    const [, , batch] = hub();
+    await batch?.handle(
+      envelope(
+        BatchReconciled.create({
+          aggregateId: toDisplayId('batch', newId('batch')),
+          context: context('system:logistics.reconciler'),
+          occurredAt: clock,
+          payload: {
+            batch_ref: toDisplayId('batch', newId('batch')),
+            cluster_ref: newUuidV7(),
+            reconciled_at: rfc3339(clock),
+            lines: [{ ...line, outcome: 'matched', settled: null }],
+            unexpected_count: 0,
+          },
+        }),
+      ),
+    );
+    expect((await sagaOf(p.order)).currentStep).toBe('await_quality_check');
+    expect(
+      (await stepsOf(p.order)).filter(
+        ([name]) => name === 'await_batch_departure' || name === 'await_reconciliation',
+      ),
+    ).toEqual([
+      ['await_batch_departure', 'skipped'],
+      ['await_reconciliation', 'succeeded'],
+    ]);
+  });
+
+  it('waits where its slowest piece is', async () => {
+    const o = await paidOrder({ posture: 'hub_held' });
+    await send(piece('QCPassed', o.piece));
+    expect((await sagaOf(o.order)).currentStep).toBe('await_quality_check');
+    await send(piece('QCPassed', o.second ?? ''));
+    expect((await sagaOf(o.order)).currentStep).toBe('await_packing');
+  });
+
+  it('refunds a one-piece order whose piece failed outright, cancels it, and leaves the credit to a person (F-03; 3.32)', async () => {
+    const o = await paidOrder();
+    calls = [];
+    await send(failed(o.piece, 'failed_minor'));
+    expect(calls).toEqual([]);
+    await send(failed(o.piece, 'failed_major'));
+    expect(calls.map(([name]) => name)).toEqual(['cancel', 'refund']);
+    expect(commanded('cancel')).toEqual([
+      expect.objectContaining({ reason: 'ORDER.QC_FULL_REFUND', refundOwed: true }),
+    ]);
+    expect(commanded('refund')).toEqual([
+      expect.objectContaining({
+        amountMinor: null,
+        reasonCode: 'REFUND.QC_FAILED',
+        key: `${o.order}:qc_failed:${o.piece}`,
+      }),
+    ]);
+    expect(await sagaOf(o.order)).toMatchObject({
+      status: 'failed',
+      statusReasonCode: 'FULFIL.QC_FAILED',
+    });
+    expect((await stepsOf(o.order)).slice(-3)).toEqual([
+      ['find_sibling', 'failed'],
+      ['offer_customer_choice', 'skipped'],
+      ['refund_payment', 'succeeded'],
+    ]);
+    expect(await compensationsOf(o.order)).toEqual(
+      expect.arrayContaining([
+        ['refund_payment', 'succeeded', 'FULFIL.QC_FAILED'],
+        ['issue_apology_credit', 'manual_required', 'FULFIL.QC_FAILED'],
+        ['cancel_order', 'succeeded', 'FULFIL.QC_FAILED'],
+      ]),
+    );
+  });
+
+  it('refunds one failed piece of two for its own price, and the other goes on', async () => {
+    const o = await paidOrder({ posture: 'hub_held' });
+    calls = [];
+    await send(failed(o.second ?? '', 'failed_major'));
+    expect(commanded('releaseObject')).toEqual([
+      expect.objectContaining({ piece: o.second, reason: 'ALLOC.QC_FAILED' }),
+    ]);
+    expect(commanded('refund')).toEqual([expect.objectContaining({ amountMinor: 40_000n })]);
+    expect(await sagaOf(o.order)).toMatchObject({
+      status: 'awaiting',
+      currentStep: 'await_quality_check',
+    });
+    expect(await compensationsOf(o.order)).toContainEqual([
+      'refund_proportional',
+      'succeeded',
+      'FULFIL.QC_FAILED',
+    ]);
+    await send(piece('QCPassed', o.piece));
+    expect((await sagaOf(o.order)).currentStep).toBe('await_packing');
+  });
+
+  it.each(['startFulfilment', 'cancel', 'refund'])(
+    'a failed %s leaves the saga as it was, and the event delivered again finishes it',
+    async (name) => {
+      const o = name === 'startFulfilment' ? anOrder() : await paidOrder();
+      if (name === 'startFulfilment') {
+        await orderFacts(deps()).handle(o.placed);
+        await paymentFacts(deps()).handle(o.captured());
+      }
+      const event =
+        name === 'startFulfilment'
+          ? envelope(
+              OrderPaid.create({
+                aggregateId: o.order,
+                context: context('system:order.recorder'),
+                occurredAt: clock,
+                payload: {
+                  payment_intent_ref: o.intent,
+                  capture_event_id: newUuidV7(clock),
+                  paid_at: rfc3339(clock),
+                  payable_minor: '100000',
+                  currency_code: 'INR',
+                  allocations: [
+                    {
+                      allocation_id: newUuidV7(clock),
+                      line_no: 1,
+                      reservation_ref: o.reservation,
+                      piece_ref: o.piece,
+                    },
+                  ],
+                },
+              }),
+            )
+          : failed(o.piece, 'failed_major');
+      const before = await sagaOf(o.order);
+      failOnce = name;
+      await expect(send(event)).rejects.toThrow(`injected failure: ${name}`);
+      expect((await sagaOf(o.order)).updatedAt).toEqual(before.updatedAt);
+      expect(await send(event)).toBe('handled');
+      expect((await sagaOf(o.order)).updatedAt.getTime()).toBeGreaterThan(
+        before.updatedAt.getTime(),
+      );
+    },
+  );
+});
+
+/** A piece SVC-03 holds in its village. */
+function pieceTravelVillage(piece: string) {
+  postures.set(piece, 'village_held');
+}

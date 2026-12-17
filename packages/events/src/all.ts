@@ -41,7 +41,7 @@ import {
   PieceRetired,
   PieceStateChanged,
 } from './piece.js';
-import { OrderCancelled, OrderDelivered, OrderPaid, OrderPlaced } from './order.js';
+import { OrderCancelled, OrderClosed, OrderDelivered, OrderPaid, OrderPlaced } from './order.js';
 import {
   CreditNoteIssued,
   InvoiceIssued,
@@ -152,7 +152,8 @@ export const ALL_EVENTS = new EventRegistry()
   .add(PaymentFailed)
   .add(RefundCompleted)
   .add(SettlementReconciled)
-  .add(OrderPaid);
+  .add(OrderPaid)
+  .add(OrderClosed);
 
 /** An event as the archive keeps it: without the fields its definition leaves out (decision 0034). */
 export function archivedForm(envelope: Envelope): Envelope {

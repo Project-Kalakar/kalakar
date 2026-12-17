@@ -9,7 +9,7 @@ import { constraintOf, transaction } from '@kalakar/db';
 import { ConsignmentStatusChanged, rfc3339 } from '@kalakar/events';
 import { fromDisplayId, isDisplayId, isUuidV7 } from '@kalakar/ids';
 import { writeOutbox } from '@kalakar/outbox';
-import { authorise, type Caller } from '@kalakar/permissions';
+import { authorise, type Authority, type Caller } from '@kalakar/permissions';
 import { LogisticsError } from '../domain/errors.js';
 import { FORM, SERVICE, type LogisticsDeps } from './deps.js';
 import { codesFor, desk, type Reader } from './shared.js';
@@ -81,12 +81,16 @@ function divisorOf(body: unknown): number {
  * The carrier's record of a parcel (task 2.03, DM-08 §10), known by its courier and tracking number.
  * What it was priced and checked under is pinned on the row, so no later card or sync changes it.
  */
-export function consignments(
-  deps: LogisticsDeps,
-): Pick<
+export function consignments(deps: LogisticsDeps): Pick<
   LogisticsContract,
   'recordLabel' | 'findParcel' | 'recentParcels' | 'endConsignment' | 'batchTimeline'
-> {
+> & {
+  /** For a system's own parcel (the stand-in courier); never on the contract. */
+  readonly labelAs: (
+    authority: Authority,
+    input: Parameters<LogisticsContract['recordLabel']>[1],
+  ) => Promise<ConsignmentView>;
+} {
   const { pool, now, batchFor } = desk(deps);
 
   const out = async (db: Reader, row: ParcelRow): Promise<ConsignmentView> => ({
@@ -124,159 +128,166 @@ export function consignments(
     return authority;
   };
 
-  return {
-    async recordLabel(caller, input) {
-      const { owner, dimensionsMm: size } = input;
-      const awb = input.awb.trim().toUpperCase();
-      const known =
-        owner.kind === 'shipment'
-          ? isDisplayId('shipment', owner.shipment)
-          : isUuidV7(owner.delivery) && isDisplayId('corpord', owner.order);
-      if (
-        !isUuidV7(input.consignment) ||
-        !known ||
-        !COURIER.test(input.courier) ||
-        !AWB.test(awb) ||
-        !PINCODE.test(input.destinationPincode) ||
-        ![size.length, size.width, size.height, input.weightG].every(whole) ||
-        !PAISE.test(input.freightMinor)
-      ) {
-        throw new LogisticsError('LOGISTICS.BAD_ENTRY');
-      }
-      const authority = await handler(caller);
-      const at = now();
-      const same = (row: ParcelRow) => {
-        const held = ownerOf(row);
-        return (
-          JSON.stringify(held) === JSON.stringify(owner) &&
-          row.courier_code === input.courier &&
-          row.awb === awb &&
-          row.actual_weight_g === input.weightG &&
-          row.destination_pincode === input.destinationPincode
-        );
-      };
-      try {
-        await transaction(pool, { isolation: 'READ COMMITTED' }, async (tx) => {
-          const earlier = await parcel(tx, input.consignment);
-          if (earlier !== undefined) {
-            if (same(earlier)) return;
-            throw new LogisticsError('LOGISTICS.CONFLICT');
-          }
-          const { rows: couriers } = await tx.query<{ id: string; active: boolean }>(
-            'SELECT courier_id AS id, is_active AS active FROM app.courier WHERE courier_code = $1',
-            [input.courier],
-          );
-          const [courier] = couriers;
-          if (courier?.active !== true) throw new LogisticsError('LOGISTICS.UNKNOWN_COURIER');
-          // In force: not a draft, and its range holds this instant. The row is pinned for good.
-          const { rows: cards } = await tx.query<{ id: string; body: unknown }>(
-            `SELECT rule_version_id AS id, body FROM app.rate_card_version
-              WHERE rule_set = $1 AND status <> 'draft' AND effective_from <= $2
-                AND (effective_to IS NULL OR effective_to > $2)`,
-            [`logistics.rate_card.${input.courier.toLowerCase()}`, at],
-          );
-          const [card] = cards;
-          if (card === undefined) throw new LogisticsError('LOGISTICS.NO_RATE_CARD');
-          const { rows: syncs } = await tx.query<{ id: string }>(
-            `SELECT serviceability_sync_id AS id FROM app.serviceability_sync
-              ORDER BY completed_at DESC LIMIT 1`,
-          );
-          const [sync] = syncs;
-          if (sync === undefined) throw new LogisticsError('LOGISTICS.NO_SERVICEABILITY');
-          if (input.checked === 'local_master') {
-            const { rowCount } = await tx.query(
-              `SELECT 1 FROM app.pincode_serviceability
-                WHERE pincode = $1 AND courier_id = $2 AND is_serviceable`,
-              [input.destinationPincode, courier.id],
-            );
-            if (rowCount !== 1) throw new LogisticsError('LOGISTICS.NOT_SERVICEABLE');
-          }
-          const divisor = divisorOf(card.body);
-          const volumetric = volumetricWeightG(size, divisor);
-          if (!whole(volumetric)) throw new LogisticsError('LOGISTICS.BAD_ENTRY');
-          const shipment = owner.kind === 'shipment' ? owner.shipment : null;
-          await tx.query(
-            `INSERT INTO app.consignment (consignment_id, shipment_id, shipment_ref,
-               corporate_delivery_id, corporate_order_ref, courier_id, awb, destination_pincode,
-               serviceability_checked_sync_id, serviceability_check_mode, rate_card_version_id,
-               length_mm, width_mm, height_mm, actual_weight_g, volumetric_divisor,
-               volumetric_weight_g, chargeable_weight_g, quoted_freight_minor, label_generated_at)
-             VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, $16, $17,
-                     $18, $19, $20)`,
-            [
-              input.consignment,
-              shipment === null ? null : fromDisplayId('shipment', shipment),
-              shipment,
-              owner.kind === 'corporate' ? owner.delivery : null,
-              owner.kind === 'corporate' ? owner.order : null,
-              courier.id,
-              awb,
-              input.destinationPincode,
-              sync.id,
-              input.checked,
-              card.id,
-              size.length,
-              size.width,
-              size.height,
-              input.weightG,
-              divisor,
-              volumetric,
-              Math.max(input.weightG, volumetric),
-              input.freightMinor,
-              at,
-            ],
-          );
-          await writeOutbox(
-            tx,
-            FORM,
-            ConsignmentStatusChanged.topic,
-            ConsignmentStatusChanged.create({
-              aggregateId: owner.kind === 'shipment' ? owner.shipment : owner.order,
-              context: authority.context,
-              payload: {
-                consignment_ref: input.consignment,
-                courier_code: input.courier,
-                awb,
-                corporate_delivery_ref: owner.kind === 'corporate' ? owner.delivery : null,
-                from_status: null,
-                status: 'label_generated',
-                reason_code: null,
-                occurred_at: rfc3339(at),
-              },
-            }),
-          );
-          await writeAudit(tx, FORM, {
-            ...authority,
-            serviceId: SERVICE,
-            entityType: 'consignment',
-            entityId: input.consignment,
-            action: 'labelled',
-            change: {
-              kind: 'create',
-              after: {
-                courier: input.courier,
-                awb_id: awb,
-                chargeable_weight_g: Math.max(input.weightG, volumetric).toString(),
-                freight_minor: input.freightMinor,
-              },
-            },
-          });
-        });
-      } catch (error) {
-        const refusal = constraintOf(error);
-        if (refusal === 'consignment_awb_uq') throw new LogisticsError('LOGISTICS.AWB_TAKEN');
-        if (
-          refusal === 'consignment_shipment_uq' ||
-          refusal === 'consignment_corporate_delivery_uq'
-        ) {
-          throw new LogisticsError('LOGISTICS.HAS_PARCEL');
+  /** A parcel's label under an authority already checked: a person's, or the stand-in courier's. */
+  const labelAs = async (
+    authority: Authority,
+    input: Parameters<LogisticsContract['recordLabel']>[1],
+  ): Promise<ConsignmentView> => {
+    const { owner, dimensionsMm: size } = input;
+    const awb = input.awb.trim().toUpperCase();
+    const known =
+      owner.kind === 'shipment'
+        ? isDisplayId('shipment', owner.shipment)
+        : isUuidV7(owner.delivery) && isDisplayId('corpord', owner.order);
+    if (
+      !isUuidV7(input.consignment) ||
+      !known ||
+      !COURIER.test(input.courier) ||
+      !AWB.test(awb) ||
+      !PINCODE.test(input.destinationPincode) ||
+      ![size.length, size.width, size.height, input.weightG].every(whole) ||
+      !PAISE.test(input.freightMinor)
+    ) {
+      throw new LogisticsError('LOGISTICS.BAD_ENTRY');
+    }
+    const at = now();
+    const same = (row: ParcelRow) => {
+      const held = ownerOf(row);
+      return (
+        JSON.stringify(held) === JSON.stringify(owner) &&
+        row.courier_code === input.courier &&
+        row.awb === awb &&
+        row.actual_weight_g === input.weightG &&
+        row.destination_pincode === input.destinationPincode
+      );
+    };
+    try {
+      await transaction(pool, { isolation: 'READ COMMITTED' }, async (tx) => {
+        const earlier = await parcel(tx, input.consignment);
+        if (earlier !== undefined) {
+          if (same(earlier)) return;
+          throw new LogisticsError('LOGISTICS.CONFLICT');
         }
-        throw error;
+        const { rows: couriers } = await tx.query<{ id: string; active: boolean }>(
+          'SELECT courier_id AS id, is_active AS active FROM app.courier WHERE courier_code = $1',
+          [input.courier],
+        );
+        const [courier] = couriers;
+        if (courier?.active !== true) throw new LogisticsError('LOGISTICS.UNKNOWN_COURIER');
+        // In force: not a draft, and its range holds this instant. The row is pinned for good.
+        const { rows: cards } = await tx.query<{ id: string; body: unknown }>(
+          `SELECT rule_version_id AS id, body FROM app.rate_card_version
+            WHERE rule_set = $1 AND status <> 'draft' AND effective_from <= $2
+              AND (effective_to IS NULL OR effective_to > $2)`,
+          [`logistics.rate_card.${input.courier.toLowerCase()}`, at],
+        );
+        const [card] = cards;
+        if (card === undefined) throw new LogisticsError('LOGISTICS.NO_RATE_CARD');
+        const { rows: syncs } = await tx.query<{ id: string }>(
+          `SELECT serviceability_sync_id AS id FROM app.serviceability_sync
+            ORDER BY completed_at DESC LIMIT 1`,
+        );
+        const [sync] = syncs;
+        if (sync === undefined) throw new LogisticsError('LOGISTICS.NO_SERVICEABILITY');
+        if (input.checked === 'local_master') {
+          const { rowCount } = await tx.query(
+            `SELECT 1 FROM app.pincode_serviceability
+              WHERE pincode = $1 AND courier_id = $2 AND is_serviceable`,
+            [input.destinationPincode, courier.id],
+          );
+          if (rowCount !== 1) throw new LogisticsError('LOGISTICS.NOT_SERVICEABLE');
+        }
+        const divisor = divisorOf(card.body);
+        const volumetric = volumetricWeightG(size, divisor);
+        if (!whole(volumetric)) throw new LogisticsError('LOGISTICS.BAD_ENTRY');
+        const shipment = owner.kind === 'shipment' ? owner.shipment : null;
+        await tx.query(
+          `INSERT INTO app.consignment (consignment_id, shipment_id, shipment_ref,
+             corporate_delivery_id, corporate_order_ref, courier_id, awb, destination_pincode,
+             serviceability_checked_sync_id, serviceability_check_mode, rate_card_version_id,
+             length_mm, width_mm, height_mm, actual_weight_g, volumetric_divisor,
+             volumetric_weight_g, chargeable_weight_g, quoted_freight_minor, label_generated_at)
+           VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, $16, $17,
+                   $18, $19, $20)`,
+          [
+            input.consignment,
+            shipment === null ? null : fromDisplayId('shipment', shipment),
+            shipment,
+            owner.kind === 'corporate' ? owner.delivery : null,
+            owner.kind === 'corporate' ? owner.order : null,
+            courier.id,
+            awb,
+            input.destinationPincode,
+            sync.id,
+            input.checked,
+            card.id,
+            size.length,
+            size.width,
+            size.height,
+            input.weightG,
+            divisor,
+            volumetric,
+            Math.max(input.weightG, volumetric),
+            input.freightMinor,
+            at,
+          ],
+        );
+        await writeOutbox(
+          tx,
+          FORM,
+          ConsignmentStatusChanged.topic,
+          ConsignmentStatusChanged.create({
+            aggregateId: owner.kind === 'shipment' ? owner.shipment : owner.order,
+            context: authority.context,
+            payload: {
+              consignment_ref: input.consignment,
+              courier_code: input.courier,
+              awb,
+              corporate_delivery_ref: owner.kind === 'corporate' ? owner.delivery : null,
+              from_status: null,
+              status: 'label_generated',
+              reason_code: null,
+              occurred_at: rfc3339(at),
+            },
+          }),
+        );
+        await writeAudit(tx, FORM, {
+          ...authority,
+          serviceId: SERVICE,
+          entityType: 'consignment',
+          entityId: input.consignment,
+          action: 'labelled',
+          change: {
+            kind: 'create',
+            after: {
+              courier: input.courier,
+              awb_id: awb,
+              chargeable_weight_g: Math.max(input.weightG, volumetric).toString(),
+              freight_minor: input.freightMinor,
+            },
+          },
+        });
+      });
+    } catch (error) {
+      const refusal = constraintOf(error);
+      if (refusal === 'consignment_awb_uq') throw new LogisticsError('LOGISTICS.AWB_TAKEN');
+      if (
+        refusal === 'consignment_shipment_uq' ||
+        refusal === 'consignment_corporate_delivery_uq'
+      ) {
+        throw new LogisticsError('LOGISTICS.HAS_PARCEL');
       }
-      const saved = await parcel(pool, input.consignment);
-      if (saved === undefined) throw new LogisticsError('LOGISTICS.UNKNOWN_PARCEL');
-      return out(pool, saved);
-    },
+      throw error;
+    }
+    const saved = await parcel(pool, input.consignment);
+    if (saved === undefined) throw new LogisticsError('LOGISTICS.UNKNOWN_PARCEL');
+    return out(pool, saved);
+  };
+
+  return {
+    recordLabel: async (caller, input) => labelAs(await handler(caller), input),
+
+    labelAs,
 
     async findParcel(caller, awb) {
       await authorise(deps.access(), { caller, permission: 'batch.view' });

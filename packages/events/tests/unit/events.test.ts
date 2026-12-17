@@ -351,6 +351,7 @@ describe('event definitions', () => {
       'RefundCompleted',
       'SettlementReconciled',
       'OrderPaid',
+      'OrderClosed',
     ]);
     for (const { topic, eventType } of ALL_EVENTS.all()) {
       expect(keyPrefixes(topic, eventType)).toBeDefined();

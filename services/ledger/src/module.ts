@@ -11,7 +11,7 @@ import { DATABASE, FORM, type LedgerDeps } from './application/deps.js';
 import { ledgerDesk } from './application/desk.js';
 import { trialBalance } from './application/proof.js';
 import { AUDIT_ACTIONS } from './events/audit-actions.js';
-import { delivery, invoicing } from './events/consumers.js';
+import { delivery, invoicing, money } from './events/consumers.js';
 import { seedBooks } from './infrastructure/seed.js';
 
 /** SVC-13, Ledger & Payout (DM-03): the books, what makers are owed, the reserve, the daily proof. */
@@ -31,7 +31,7 @@ export const LEDGER: KalakarModule = {
     provide(LEDGER_DESK, ledgerDesk(deps));
     return Promise.resolve({
       outboxes: [postgresSource({ service: 'ledger', pool, form: FORM })],
-      consumers: [invoicing(deps), delivery(deps)],
+      consumers: [invoicing(deps), delivery(deps), money(deps)],
       // Plan §B9: once a day, after India's midnight has closed the day before.
       jobs: [
         {

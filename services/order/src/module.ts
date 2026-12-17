@@ -16,6 +16,8 @@ import { vaultClient } from '@kalakar/privacy';
 import { orderContract } from './application/contract.js';
 import { DATABASE, FORM, SERVICE, type OrderDeps } from './application/deps.js';
 import { orderCommands } from './application/payments.js';
+import { closeOrders } from './application/shipments.js';
+import { consignmentFacts, hubFacts } from './events/fulfilment.js';
 import { confirmations, paymentFacts } from './events/payments.js';
 import { reservationEnds } from './events/reservations.js';
 
@@ -42,7 +44,21 @@ export const ORDER_MODULE: KalakarModule = {
     provide(ORDER, orderContract(deps));
     provide(ORDER_COMMANDS, orderCommands(deps));
     return Promise.resolve({
-      consumers: [reservationEnds(pool), paymentFacts(pool), confirmations(pool)],
+      consumers: [
+        reservationEnds(pool),
+        paymentFacts(pool),
+        confirmations(pool),
+        hubFacts(pool),
+        consignmentFacts(pool),
+      ],
+      jobs: [
+        // F-14: delivered orders past their seven days, with no return open, close (DM-12 §04).
+        {
+          name: 'order.close',
+          every: { kind: 'interval', ms: 3_600_000 },
+          run: () => closeOrders(pool, new Date(), 'system:order.close_sweeper'),
+        },
+      ],
       outboxes: [postgresSource({ service: 'order', pool, form: FORM })],
       health: [
         {

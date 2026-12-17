@@ -1,6 +1,9 @@
 import type { Tx } from '@kalakar/db';
 import {
   OrderCancelled,
+  OrderClosed,
+  OrderDelivered,
+  OrderPaid,
   OrderPlaced,
   PaymentCaptured,
   PaymentFailed,
@@ -10,6 +13,7 @@ import {
 import { consumer, type Consumer } from '@kalakar/outbox';
 import { isTerminal, type Saga } from '@kalakar/sagas';
 import { OrderEngineError } from '../domain/errors.js';
+import { closed, delivered, whenPaid } from './fulfilment-steps.js';
 import {
   FORM,
   LATE_CAPTURE_WAIT_MS,
@@ -29,7 +33,7 @@ const commandOf = (envelope: Envelope) => ({
 export const lateRefundKey = (order: string) => `${order}:late_capture_refund`;
 
 /** The event claimed and its record written in one transaction, after the commands were issued. */
-function recorded(
+export function recorded(
   deps: OrderEngineDeps,
   spec: { readonly group: string; readonly topic: Consumer['topic'] },
   envelope: Envelope,
@@ -85,10 +89,21 @@ export function orderFacts(deps: OrderEngineDeps): Consumer {
   const spec = { group: 'eng_order.order', topic: OrderPlaced.topic } as const;
   return {
     ...spec,
-    eventTypes: [OrderPlaced.eventType, OrderCancelled.eventType],
-    handle: (envelope) =>
-      recorded(deps, spec, envelope, async (tx) => {
+    eventTypes: [
+      OrderPlaced.eventType,
+      OrderPaid.eventType,
+      OrderCancelled.eventType,
+      OrderDelivered.eventType,
+      OrderClosed.eventType,
+    ],
+    async handle(envelope) {
+      if (envelope.event_type === OrderPaid.eventType) {
+        return recorded(deps, spec, envelope, await whenPaid(deps, envelope));
+      }
+      return recorded(deps, spec, envelope, async (tx) => {
         const at = nowOf(deps);
+        if (envelope.event_type === OrderDelivered.eventType) return delivered(deps, tx, envelope);
+        if (envelope.event_type === OrderClosed.eventType) return closed(deps, tx, envelope);
         if (envelope.event_type === OrderPlaced.eventType) {
           const { saga, started } = await SAGAS.start(tx, {
             type: SAGA_TYPE,
@@ -104,6 +119,10 @@ export function orderFacts(deps: OrderEngineDeps): Consumer {
             request: {
               payable_minor: placed.payable_minor,
               reservations: placed.allocations.map((one) => one.reservation_ref),
+              // Each piece's price, for a refund of one piece (F-03).
+              prices: Object.fromEntries(
+                placed.lines.map((line) => [line.piece_ref, line.line_total_minor]),
+              ),
             },
             at,
           });
@@ -111,7 +130,13 @@ export function orderFacts(deps: OrderEngineDeps): Consumer {
           return;
         }
         const cancelled = OrderCancelled.read(envelope);
-        if (cancelled.reason_code === 'ORDER.LATE_CAPTURE_REFUND') return;
+        // This engine's own cancellations are recorded where it made them.
+        if (
+          cancelled.reason_code === 'ORDER.LATE_CAPTURE_REFUND' ||
+          cancelled.reason_code === 'ORDER.QC_FULL_REFUND'
+        ) {
+          return;
+        }
         const found = await SAGAS.byKey(tx, SAGA_TYPE, envelope.aggregate_id);
         if (found === undefined) return;
         const saga = await live(tx, found);
@@ -134,7 +159,8 @@ export function orderFacts(deps: OrderEngineDeps): Consumer {
               : 'FULFIL.CANCELLED',
           at,
         });
-      }),
+      });
+    },
   };
 }
 

@@ -5,11 +5,14 @@ import {
   CreditNoteIssued,
   InvoiceIssued,
   OrderDelivered,
+  PaymentCaptured,
   PayoutFailed,
   PayoutReleased,
   PayoutScheduled,
   PostingRecorded,
+  RefundCompleted,
   ReserveShortfallForecast,
+  SettlementReconciled,
   rfc3339,
   type Envelope,
   type EnvelopeDraft,
@@ -29,7 +32,7 @@ import type { LedgerDeps } from '../../src/application/deps.js';
 import { post } from '../../src/application/books.js';
 import { ledgerDesk } from '../../src/application/desk.js';
 import { trialBalance } from '../../src/application/proof.js';
-import { delivery, invoicing } from '../../src/events/consumers.js';
+import { delivery, invoicing, money } from '../../src/events/consumers.js';
 import { LEDGER } from '../../src/index.js';
 
 // The ledger and the makers' payouts (tasks 2.26 to 2.32; DM-03). Every amount, maker, piece and
@@ -311,6 +314,101 @@ describe('the chart of accounts (2.26)', () => {
     expect(
       await sql(`SELECT count(*)::int AS n FROM app.reserve_movement WHERE amount_minor = 7`),
     ).toEqual([{ n: 1 }]);
+  });
+});
+
+describe('the money as the gateway moved it (decision 0099)', () => {
+  const pay = () => toDisplayId('pay', newId('pay'));
+  const order = () => toDisplayId('order', newId('order'));
+  const event = (draft: EnvelopeDraft): Envelope => ({
+    ...draft,
+    recorded_at: rfc3339(new Date()),
+  });
+  const shared = (key: string) => ({
+    aggregateId: key,
+    context: {
+      actor: 'system:payment.gateway_recorder',
+      correlationId: toDisplayId('req', newId('req')),
+      isSynthetic: true,
+    },
+  });
+
+  it('posts a capture as a receivable, a refund before any invoice out of deferred revenue, and a settlement into the bank, each once', async () => {
+    const intent = pay();
+    const capture = event(
+      PaymentCaptured.create({
+        ...shared(intent),
+        payload: {
+          order_ref: order(),
+          currency_code: 'INR',
+          captured_minor: '200000',
+          method: 'upi',
+          captured_at: rfc3339(new Date()),
+        },
+      }),
+    );
+    expect(await money(deps()).handle(capture)).toBe('handled');
+    expect(await money(deps()).handle(capture)).toBe('duplicate');
+    expect(await linesOf(capture.event_id)).toEqual(['1100 debit 200000', '2400 credit 200000']);
+    const refund = event(
+      RefundCompleted.create({
+        ...shared(intent),
+        payload: {
+          order_ref: order(),
+          refund_ref: newUuidV7(),
+          currency_code: 'INR',
+          refunded_minor: '50000',
+          reason_code: 'REFUND.QC_FAILED',
+          credit_note_ref: null,
+          completed_at: rfc3339(new Date()),
+        },
+      }),
+    );
+    await money(deps()).handle(refund);
+    expect(await linesOf(refund.event_id)).toEqual(['2400 debit 50000', '1100 credit 50000']);
+    const settlement = event(
+      SettlementReconciled.create({
+        ...shared(toDisplayId('pay', newId('pay'))),
+        payload: {
+          settlement_ref: newUuidV7(),
+          gateway: 'stand_in',
+          settled_on: '2027-01-05',
+          currency_code: 'INR',
+          gross_minor: '150000',
+          fee_minor: '4000',
+          tax_on_fee_minor: '720',
+          net_minor: '145280',
+          reconciled_at: rfc3339(new Date()),
+        },
+      }),
+    );
+    await money(deps()).handle(settlement);
+    expect(await linesOf(settlement.event_id)).toEqual([
+      '1000 debit 145280',
+      '6200 debit 4720',
+      '1100 credit 150000',
+    ]);
+  });
+
+  it('parks a refund through a credit note, which is not built, rather than marking it done', async () => {
+    const refund = event(
+      RefundCompleted.create({
+        ...shared(pay()),
+        payload: {
+          order_ref: order(),
+          refund_ref: newUuidV7(),
+          currency_code: 'INR',
+          refunded_minor: '1000',
+          reason_code: 'REFUND.RETURN',
+          credit_note_ref: newUuidV7(),
+          completed_at: rfc3339(new Date()),
+        },
+      }),
+    );
+    await expect(money(deps()).handle(refund)).rejects.toMatchObject({
+      code: 'LEDGER.CREDIT_NOTE_REFUND',
+    });
+    expect(await linesOf(refund.event_id)).toEqual([]);
   });
 });
 
@@ -763,6 +861,7 @@ describe('the daily trial balance (2.31)', () => {
       expect(running.consumers?.map(({ group }) => group)).toEqual([
         'ledger.invoice',
         'ledger.delivery',
+        'ledger.payment',
       ]);
       expect(running.jobs?.map(({ name, every }) => [name, every])).toEqual([
         ['ledger.trial_balance', { kind: 'daily', hour: 0, minute: 30 }],

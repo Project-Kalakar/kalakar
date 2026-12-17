@@ -213,6 +213,28 @@ export interface OrderCommandsContract {
     readonly actor: string;
     readonly correlationId: string;
   }) => Promise<OrderStateView>;
+  /** DM-12's paid → fulfilling: ENG-01 has routed the order. Asking again changes nothing. */
+  readonly startFulfilment: (input: {
+    readonly order: string;
+    readonly actor: string;
+    readonly correlationId: string;
+  }) => Promise<OrderStateView>;
+  /** One object let go (F-03: it failed its inspection), its parcel not sent; the rest go on. */
+  readonly releaseObject: (input: {
+    readonly order: string;
+    readonly piece: string;
+    /** `ALLOC.…` */
+    readonly reason: string;
+    readonly actor: string;
+    readonly correlationId: string;
+  }) => Promise<OrderStateView>;
+  /** Where a sold piece's parcel goes, for its label: nothing of the address but the pincode. */
+  readonly parcelOf: (piece: string) => Promise<{
+    readonly shipment: string;
+    readonly order: string;
+    readonly pincode: string;
+    readonly isSynthetic: boolean;
+  } | null>;
 }
 
 export const ORDER_COMMANDS = contract<OrderCommandsContract>('order.commands');

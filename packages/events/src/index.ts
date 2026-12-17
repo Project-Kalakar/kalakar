@@ -100,7 +100,14 @@ export {
   SettlementReconciled,
   type FailureClass,
 } from './payment.js';
-export { ORDER_TOPIC, OrderCancelled, OrderDelivered, OrderPaid, OrderPlaced } from './order.js';
+export {
+  ORDER_TOPIC,
+  OrderCancelled,
+  OrderClosed,
+  OrderDelivered,
+  OrderPaid,
+  OrderPlaced,
+} from './order.js';
 export {
   AVAILABILITY_TOPIC,
   ConfidenceChanged,

@@ -2,6 +2,7 @@ import type {
   AvailabilityPaymentsContract,
   OrderCommandsContract,
   PaymentIntentsContract,
+  PieceTravelContract,
 } from '@kalakar/contracts';
 import type { Pool } from '@kalakar/db';
 import { formOf } from '@kalakar/outbox';
@@ -26,6 +27,8 @@ export interface OrderEngineDeps {
   readonly availability: () => AvailabilityPaymentsContract;
   readonly orders: () => OrderCommandsContract;
   readonly payments: () => Pick<PaymentIntentsContract, 'refund' | 'status'>;
+  /** SVC-03's read of each sold piece's posture and place, for routing (DM-18 §06). */
+  readonly pieces: () => Pick<PieceTravelContract, 'pieces'>;
   /** Something a person should look at: names and counts, never a value. */
   readonly alarm: (event: string, fields: Readonly<Record<string, string | number>>) => void;
   /** The time a test may set rather than wait for. */

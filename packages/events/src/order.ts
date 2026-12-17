@@ -135,3 +135,18 @@ export const OrderPaid = defineEvent({
       .min(1),
   },
 });
+
+/**
+ * The return window is over (DM-12 revision 1.1, amendment 45): the vault's operational clock starts
+ * and ENG-01's saga completes.
+ */
+export const OrderClosed = defineEvent({
+  topic: ORDER_TOPIC,
+  eventType: 'OrderClosed',
+  eventVersion: 1,
+  aggregateType: 'order',
+  payload: {
+    delivered_at: instant,
+    closed_at: instant,
+  },
+});

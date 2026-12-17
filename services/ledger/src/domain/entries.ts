@@ -69,3 +69,21 @@ export function totals(entries: readonly Entry[]): { debit: bigint; credit: bigi
     entries.reduce((sum, one) => (one.side === which ? sum + one.amountMinor : sum), 0n);
   return { debit: side('debit'), credit: side('credit') };
 }
+
+/** A capture (DM-03 §04): a receivable from the gateway against goods not yet handed over. */
+export function captured(grossMinor: bigint): Entry[] {
+  return real([dr('1100', grossMinor), cr('2400', grossMinor)]);
+}
+
+/**
+ * Money returned before any invoice (DM-04 v1.3; decision 0099): no revenue was recognised and no
+ * GST raised, so it leaves deferred revenue, and the gateway nets it against what it owes us.
+ */
+export function refundedBeforeInvoice(amountMinor: bigint): Entry[] {
+  return real([dr('2400', amountMinor), cr('1100', amountMinor)]);
+}
+
+/** A settlement reconciled (DM-03 §04): the bank receives the net, the fee is ours, the receivable clears. */
+export function settled(grossMinor: bigint, feeMinor: bigint, netMinor: bigint): Entry[] {
+  return real([dr('1000', netMinor), dr('6200', feeMinor), cr('1100', grossMinor)]);
+}

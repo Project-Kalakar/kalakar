@@ -10,7 +10,11 @@ import type {
 } from '@kalakar/contracts';
 import { createPool, type Pool } from '@kalakar/db';
 import {
+  ConsignmentStatusChanged,
+  ItemDispatched,
+  ItemPacked,
   PaymentCaptured,
+  QCPassed,
   RefundCompleted,
   ReservationConfirmed,
   ReservationExpired,
@@ -26,6 +30,8 @@ import { startPostgres, type TestPostgres } from '@kalakar/testing';
 import { orderContract } from '../../src/application/contract.js';
 import { DATABASE, GUEST_ACTOR, type OrderDeps } from '../../src/application/deps.js';
 import { orderCommands } from '../../src/application/payments.js';
+import { closeOrders } from '../../src/application/shipments.js';
+import { consignmentFacts, hubFacts } from '../../src/events/fulfilment.js';
 import { confirmations, paymentFacts } from '../../src/events/payments.js';
 import { reservationEnds } from '../../src/events/reservations.js';
 
@@ -1318,5 +1324,197 @@ describe('paying for an order (DM-12 §04, DM-11 §09; decision 0097)', () => {
     const { order: paying } = await order().pay(me, placed.order);
     await order().abandonPayment(me, placed.order);
     expect(intents.get(paying.paymentIntent ?? '')?.state).toBe('failed');
+  });
+
+  /** An order paid: the capture and every confirmation recorded. */
+  async function paidOrder(prices: number[] = [1_100]) {
+    const { me, placed, items } = await placedOrder(prices);
+    const { order: paying } = await order().pay(me, placed.order);
+    const intent = paying.paymentIntent ?? '';
+    await paymentFacts(pool).handle(
+      captureOf(placed, intent, String(prices.reduce((a, b) => a + b, 0) * 100)),
+    );
+    for (const hold of holdsOf(items.map((i) => i.piece))) {
+      await confirmations(pool).handle(confirmedOf(hold.reservation, hold.piece, placed, intent));
+    }
+    return { me, placed, items };
+  }
+  const hubEvent = (
+    kind: 'QCPassed' | 'ItemPacked' | 'ItemDispatched',
+    piece: string,
+  ): Envelope => {
+    const shared = { aggregateId: piece, context: at(), occurredAt: clock };
+    const draft =
+      kind === 'QCPassed'
+        ? QCPassed.create({
+            ...shared,
+            payload: {
+              piece_ref: piece,
+              qc_ref: toDisplayId('qc', newId('qc')),
+              attempt_no: 1,
+              craft_ref: toDisplayId('craft', newId('craft')),
+              checklist_version: 'qc.checklist.sample@1',
+              items_checked: 2,
+              inspector: toDisplayId('user', newId('user')),
+              inspected_at: rfc3339(clock),
+              reason_code: 'QC.PASSED',
+            },
+          })
+        : kind === 'ItemPacked'
+          ? ItemPacked.create({
+              ...shared,
+              payload: {
+                piece_ref: piece,
+                hub_ref: newUuidV7(),
+                order_ref: null,
+                fragility_class: 'fragile',
+                spec_version: 'packing.spec@1',
+                gross_weight_g: 800,
+                length_mm: 300,
+                width_mm: 200,
+                height_mm: 100,
+                packed_at: rfc3339(clock),
+              },
+            })
+          : ItemDispatched.create({
+              ...shared,
+              payload: {
+                piece_ref: piece,
+                hub_ref: newUuidV7(),
+                courier_code: 'STANDIN',
+                awb: 'SI0000000042',
+                dispatched_at: rfc3339(clock),
+              },
+            });
+    return { ...draft, recorded_at: rfc3339(clock) };
+  };
+  const scan = (
+    shipment: string,
+    status: 'handed_over' | 'in_transit' | 'delivered' | 'lost',
+  ): Envelope => ({
+    ...ConsignmentStatusChanged.create({
+      aggregateId: shipment,
+      context: at(),
+      occurredAt: clock,
+      payload: {
+        consignment_ref: newUuidV7(clock),
+        courier_code: 'STANDIN',
+        awb: 'SI0000000042',
+        corporate_delivery_ref: null,
+        from_status: null,
+        status,
+        reason_code: status === 'lost' ? 'SHIP.LOST_IN_TRANSIT' : null,
+        occurred_at: rfc3339(clock),
+      },
+    }),
+    recorded_at: rfc3339(clock),
+  });
+  const shipmentsOf = async (ref: string) =>
+    sql(
+      `SELECT s.shipment_ref, s.state, s.courier_awb FROM app.shipment s
+        WHERE s.order_id = $1 ORDER BY s.created_at, s.shipment_ref`,
+      [fromDisplayId('order', ref)],
+    );
+
+  it('makes one shipment for each piece once paid, and says where its parcel goes', async () => {
+    const { placed, items } = await paidOrder([1_100, 1_300]);
+    const made = await shipmentsOf(placed.order);
+    expect(made.map((one) => one['state'])).toEqual(['preparing', 'preparing']);
+    const parcel = await commands().parcelOf(items[0]?.piece ?? '');
+    expect(parcel).toMatchObject({ order: placed.order, pincode: '560001', isSynthetic: true });
+    expect(parcel?.shipment).toMatch(/^shipment_/);
+    expect(await commands().parcelOf(toDisplayId('piece', newId('piece')))).toBeNull();
+    await commands().startFulfilment({ order: placed.order, ...engine() });
+    await commands().startFulfilment({ order: placed.order, ...engine() });
+    expect((await commands().state(placed.order))?.state).toBe('fulfilling');
+  });
+
+  it('tells the buyer what the hub did, and moves the parcel on when it is handed over', async () => {
+    const { me, placed, items } = await paidOrder();
+    const piece = items[0]?.piece ?? '';
+    for (const kind of ['QCPassed', 'ItemPacked', 'ItemDispatched'] as const) {
+      clock = new Date(clock.getTime() + MINUTE);
+      await hubFacts(pool).handle(hubEvent(kind, piece));
+    }
+    expect((await order().order(me, placed.order)).timeline.map((t) => t.kind)).toEqual(
+      expect.arrayContaining(['quality_checked', 'packed', 'handed_to_courier']),
+    );
+    expect(await shipmentsOf(placed.order)).toEqual([
+      expect.objectContaining({ state: 'dispatched', courier_awb: 'SI0000000042' }),
+    ]);
+    // A piece in no paid order is not Order's.
+    await hubFacts(pool).handle(hubEvent('ItemPacked', toDisplayId('piece', newId('piece'))));
+  });
+
+  it("delivers on the courier's scan: the order told once, and delivered when its last parcel is", async () => {
+    const { me, placed, items } = await paidOrder([1_100, 1_300]);
+    await commands().startFulfilment({ order: placed.order, ...engine() });
+    const [first, second] = (await shipmentsOf(placed.order)).map((one) =>
+      String(one['shipment_ref']),
+    );
+    clock = new Date(clock.getTime() + MINUTE);
+    await consignmentFacts(pool).handle(scan(first ?? '', 'in_transit'));
+    clock = new Date(clock.getTime() + MINUTE);
+    const delivered = scan(first ?? '', 'delivered');
+    await consignmentFacts(pool).handle(delivered);
+    // A late transit scan undoes nothing.
+    await consignmentFacts(pool).handle(scan(first ?? '', 'in_transit'));
+    expect((await order().order(me, placed.order)).state).toBe('fulfilling');
+    const told = (await outbox('OrderDelivered')).filter((e) => e.aggregate_id === placed.order);
+    expect(told.map((e) => e.payload)).toEqual([
+      {
+        shipment_ref: first,
+        delivered_at: expect.any(String),
+        evidence_ref: delivered.event_id,
+        piece_refs: [expect.stringMatching(/^piece_/)],
+        gross_minor: expect.stringMatching(/^1[13]0000$/),
+        tax_minor: '0',
+        net_minor: expect.stringMatching(/^1[13]0000$/),
+        currency_code: 'INR',
+      },
+    ]);
+    await consignmentFacts(pool).handle(scan(second ?? '', 'delivered'));
+    const after = await order().order(me, placed.order);
+    expect(after.state).toBe('delivered');
+    expect(after.timeline.filter((t) => t.kind === 'delivered')).toHaveLength(2);
+    expect(items).toHaveLength(2);
+  });
+
+  it('ends a lost parcel without delivering, and lets a failed piece go with its unsent parcel', async () => {
+    const { placed, items } = await paidOrder([1_100, 1_300]);
+    const [first] = (await shipmentsOf(placed.order)).map((one) => String(one['shipment_ref']));
+    await consignmentFacts(pool).handle(scan(first ?? '', 'lost'));
+    await commands().releaseObject({
+      order: placed.order,
+      piece: items[1]?.piece ?? '',
+      reason: 'ALLOC.QC_FAILED',
+      ...engine(),
+    });
+    expect((await shipmentsOf(placed.order)).map((one) => one['state']).toSorted()).toEqual([
+      'cancelled',
+      'lost',
+    ]);
+    expect((await outbox('OrderDelivered')).filter((e) => e.aggregate_id === placed.order)).toEqual(
+      [],
+    );
+  });
+
+  it('closes a delivered order seven days on, unless a return is open, and says so once', async () => {
+    const { me, placed } = await paidOrder();
+    const [first] = (await shipmentsOf(placed.order)).map((one) => String(one['shipment_ref']));
+    await consignmentFacts(pool).handle(scan(first ?? '', 'delivered'));
+    await closeOrders(
+      pool,
+      new Date(clock.getTime() + 6 * 24 * 60 * MINUTE),
+      'system:order.close_sweeper',
+    );
+    expect((await order().order(me, placed.order)).state).toBe('delivered');
+    const later = new Date(clock.getTime() + 7 * 24 * 60 * MINUTE + MINUTE);
+    await closeOrders(pool, later, 'system:order.close_sweeper');
+    await closeOrders(pool, later, 'system:order.close_sweeper');
+    expect((await order().order(me, placed.order)).state).toBe('closed');
+    expect(
+      (await outbox('OrderClosed')).filter((e) => e.aggregate_id === placed.order),
+    ).toHaveLength(1);
   });
 });

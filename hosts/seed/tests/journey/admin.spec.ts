@@ -984,6 +984,7 @@ test('synthetic staff enrol, step up, invite and approve a privileged staff role
         timeout: 30_000,
       });
       await expect(shop.locator('[data-order-headline]')).toHaveText('Thank you. It’s yours.');
+      const orderRef = new URL(shop.url()).pathname.split('/').pop() ?? '';
       // The capture reaches ENG-01, which confirms the hold; SVC-08's confirmation reaches Order,
       // which then holds both and is paid (DM-11 §09).
       for (let i = 0; i < 4; i += 1) expect(await app.host.runJob('outbox-relay')).toBe(true);
@@ -1310,6 +1311,28 @@ test('synthetic staff enrol, step up, invite and approve a privileged staff role
       await hub.getByRole('button', { name: 'Hand over to the courier' }).click();
       await expect(hub.getByText(/ is with the courier\.$/)).toBeVisible();
       await hubShot('05-dispatch-and-labels');
+      // The stand-in courier (decision 0099) booked the parcel's label at packing and picked it up
+      // at the handover; each of its runs carries it a step, and its delivery scan reaches Order,
+      // which tells the buyer and the books (3.11, 3.13).
+      for (let i = 0; i < 3; i += 1) expect(await app.host.runJob('outbox-relay')).toBe(true);
+      for (let i = 0; i < 3; i += 1) {
+        expect(await app.host.runJob('logistics.stand_in_courier')).toBe(true);
+        expect(await app.host.runJob('outbox-relay')).toBe(true);
+      }
+      for (let i = 0; i < 3; i += 1) expect(await app.host.runJob('outbox-relay')).toBe(true);
+      const again = await browser.newPage({ viewport: { width: 1440, height: 900 } });
+      await again.goto(`${shopUrl}/sign-in?next=/account/orders/${orderRef}`);
+      await again.getByRole('link', { name: 'Continue with Google' }).click();
+      await again.getByLabel('Email address').fill('journey.buyer@example.test');
+      await again.getByRole('button', { name: 'Continue as this address' }).click();
+      await again.waitForURL(`${shopUrl}/account/orders/${orderRef}`, { timeout: 30_000 });
+      await expect(again.locator('[data-order-headline]')).toHaveText(/^Delivered on /, {
+        timeout: 30_000,
+      });
+      for (const step of ['Checked by hand', 'Packed, with its story card', 'With the courier']) {
+        await expect(again.getByText(step, { exact: true }).first()).toBeVisible();
+      }
+      await again.close();
       await rail.getByRole('link', { name: 'Exceptions' }).click();
       await expect(
         hub.getByRole('table', { name: 'Exceptions' }).getByText('K00000000000').first(),

@@ -14,6 +14,7 @@ import { buyerOf } from './addresses.js';
 import { cancelled } from './cancel.js';
 import { orderView } from './checkout.js';
 import { FORM, TOPIC, nowOf, type OrderDeps } from './deps.js';
+import { parcelOfPiece, shipmentsAtPaid } from './shipments.js';
 import { timeline } from './timeline.js';
 
 type Reader = Pick<Tx, 'query'>;
@@ -105,6 +106,7 @@ export async function paidIfReady(
     orderId,
     at,
   ]);
+  await shipmentsAtPaid(tx, orderId, at);
   await timeline(tx, {
     order: orderId,
     kind: 'payment_confirmed',
@@ -337,6 +339,55 @@ export function orderCommands(deps: OrderDeps): OrderCommandsContract {
         return stateView(tx, row);
       });
     },
+
+    async startFulfilment(input) {
+      const orderId = commanded(input);
+      return transaction(pool, { isolation: 'READ COMMITTED' }, async (tx) => {
+        const row = await orderRow(tx, orderId, true);
+        if (row === undefined) throw new OrderError('ORDER.UNKNOWN_ORDER');
+        if (row.state === 'paid') {
+          await tx.query(`UPDATE app.customer_order SET state = 'fulfilling' WHERE order_id = $1`, [
+            orderId,
+          ]);
+        }
+        const after = await orderRow(tx, orderId);
+        if (after === undefined) throw new OrderError('ORDER.UNKNOWN_ORDER');
+        return stateView(tx, after);
+      });
+    },
+
+    async releaseObject(input) {
+      const orderId = commanded(input);
+      if (!isDisplayId('piece', input.piece) || !/^ALLOC\.[A-Z_]+$/.test(input.reason)) {
+        throw new OrderError('ORDER.BAD_REQUEST');
+      }
+      const at = nowOf(deps);
+      return transaction(pool, { isolation: 'READ COMMITTED' }, async (tx) => {
+        const row = await orderRow(tx, orderId, true);
+        if (row === undefined) throw new OrderError('ORDER.UNKNOWN_ORDER');
+        const { rows } = await tx.query<{ allocation_id: string }>(
+          `UPDATE app.allocation SET state = 'released', closed_at = $3, close_reason_code = $4
+            WHERE order_id = $1 AND piece_id = $2 AND state = 'confirmed'
+            RETURNING allocation_id`,
+          [orderId, fromDisplayId('piece', input.piece), at, input.reason],
+        );
+        // Its parcel, not yet sent, will not be: nothing of it can reach the buyer.
+        for (const { allocation_id: id } of rows) {
+          await tx.query(
+            `UPDATE app.shipment SET state = 'cancelled', closed_reason_code = 'SHIP.OBJECT_RELEASED'
+              WHERE state = 'preparing' AND shipment_id IN (
+                SELECT shipment_id FROM app.shipment_allocation WHERE allocation_id = $1)`,
+            [id],
+          );
+        }
+        return stateView(tx, row);
+      });
+    },
+
+    parcelOf: (piece) =>
+      isDisplayId('piece', piece)
+        ? parcelOfPiece(pool, fromDisplayId('piece', piece))
+        : Promise.resolve(null),
 
     async cancel(input) {
       const orderId = commanded(input);

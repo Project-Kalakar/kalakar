@@ -2,6 +2,7 @@ import {
   ACCESS,
   CLUSTER_RHYTHM,
   LOGISTICS_DESK,
+  ORDER_COMMANDS,
   MANIFEST,
   PIECE_TRAVEL,
   PROMISE_INPUTS,
@@ -19,6 +20,7 @@ import { manifest } from './application/manifest.js';
 import { promiseInputs } from './application/promise-inputs.js';
 import { reconciliation } from './application/reconciliation.js';
 import { syncServiceability } from './application/serviceability.js';
+import { standInCourier } from './application/stand-in-courier.js';
 import { carrierScans } from './application/tracking.js';
 import { AUDIT_ACTIONS } from './events/audit-actions.js';
 import { stoppedPieces } from './events/pieces.js';
@@ -61,17 +63,28 @@ export const LOGISTICS: KalakarModule = {
         .catch(() => undefined);
     }
     const { extend, ...planned } = calendar(deps);
+    const { labelAs, ...parcels } = consignments(deps);
+    const courier =
+      source === null
+        ? null
+        : standInCourier({
+            pool,
+            orders: () => contracts.resolve(ORDER_COMMANDS),
+            labelAs,
+            scans: carrierScans(pool),
+            alarm: alarm ?? (() => undefined),
+          });
     provide(LOGISTICS_DESK, {
       ...planned,
       ...batches(deps),
       ...reconciliation(deps),
-      ...consignments(deps),
+      ...parcels,
     });
     provide(MANIFEST, manifest(pool));
     provide(PROMISE_INPUTS, promiseInputs(pool));
     return Promise.resolve({
       outboxes: [postgresSource({ service: 'logistics', pool, form: FORM })],
-      consumers: [stoppedPieces(pool)],
+      consumers: [stoppedPieces(pool), ...(courier === null ? [] : [courier.parcels])],
       bffs: [
         courierWebhook({
           feeds: secret === '' ? [] : [sampleFeed(secret)],
@@ -83,6 +96,16 @@ export const LOGISTICS: KalakarModule = {
       // DM-08 §15 item 4: the rolling calendar, topped up once a night.
       jobs: [
         { name: 'logistics-calendar', every: { kind: 'daily', hour: 2, minute: 30 }, run: extend },
+        // The stand-in courier carries each of its parcels a step a minute (decision 0099).
+        ...(courier === null
+          ? []
+          : [
+              {
+                name: 'logistics.stand_in_courier',
+                every: { kind: 'interval' as const, ms: 60_000 },
+                run: courier.advance,
+              },
+            ]),
         // Plan §B9: the serviceability sync, nightly.
         ...(sync === null
           ? []

@@ -2,11 +2,13 @@ import {
   AVAILABILITY_PAYMENTS,
   ORDER_COMMANDS,
   PAYMENT_INTENTS,
+  PIECE_TRAVEL,
   type KalakarModule,
 } from '@kalakar/contracts';
 import { createPool, databaseSettings } from '@kalakar/db';
 import { paymentDeadlines } from './application/deadlines.js';
 import { DATABASE, type OrderEngineDeps } from './application/deps.js';
+import { fulfilmentFacts, qcFailure } from './application/fulfilment-steps.js';
 import { orderFacts, paymentFacts, releases } from './application/payment-steps.js';
 
 /**
@@ -23,10 +25,16 @@ export const ENG_ORDER: KalakarModule = {
       availability: () => contracts.resolve(AVAILABILITY_PAYMENTS),
       orders: () => contracts.resolve(ORDER_COMMANDS),
       payments: () => contracts.resolve(PAYMENT_INTENTS),
+      pieces: () => contracts.resolve(PIECE_TRAVEL),
       alarm: alarm ?? (() => undefined),
     };
     return Promise.resolve({
-      consumers: [orderFacts(deps), paymentFacts(deps), releases(deps)],
+      consumers: [
+        orderFacts(deps),
+        paymentFacts(deps),
+        releases(deps),
+        ...fulfilmentFacts(deps, qcFailure(deps)),
+      ],
       jobs: [
         {
           name: 'eng_order.payment_deadlines',

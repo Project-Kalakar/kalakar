@@ -5,7 +5,10 @@ import {
   CreditNoteIssued,
   InvoiceIssued,
   OrderDelivered,
+  PaymentCaptured,
   PayoutScheduled,
+  RefundCompleted,
+  SettlementReconciled,
   type Envelope,
 } from '@kalakar/events';
 import { fromDisplayId, newId, newUuidV7, toDisplayId } from '@kalakar/ids';
@@ -14,7 +17,14 @@ import { systemAuthority, type Authority } from '@kalakar/permissions';
 import { post } from '../application/books.js';
 import { FORM, SERVICE, type LedgerDeps } from '../application/deps.js';
 import { PAID_AFTER_DAYS, addDays, indiaDay } from '../domain/days.js';
-import { delivered, invoiceIssued, reversed } from '../domain/entries.js';
+import {
+  captured,
+  delivered,
+  invoiceIssued,
+  refundedBeforeInvoice,
+  reversed,
+  settled,
+} from '../domain/entries.js';
 import { LedgerError } from '../domain/errors.js';
 
 const asRecorder = (envelope: Envelope): Authority =>
@@ -224,6 +234,66 @@ async function schedule(
         amount_minor: amount,
         due_date: dueOn,
       },
+    },
+  });
+}
+
+/**
+ * The money's own movements (DM-03 §04; decision 0099): a capture as a receivable, a refund of money
+ * taken before any invoice back out of deferred revenue, a reconciled settlement into the bank. A
+ * refund of an invoiced sale reverses revenue through its credit note, which is not built: it is
+ * parked for a person rather than marked done.
+ */
+export function money(deps: LedgerDeps): Consumer {
+  return consumer({
+    group: 'ledger.payment',
+    topic: PaymentCaptured.topic,
+    eventTypes: [
+      PaymentCaptured.eventType,
+      RefundCompleted.eventType,
+      SettlementReconciled.eventType,
+    ],
+    pool: deps.pool,
+    form: FORM,
+    isolation: 'SERIALIZABLE',
+    effect: async (tx, envelope) => {
+      if (skips(deps, envelope)) return;
+      const shared = {
+        event: envelope.event_id,
+        eventType: envelope.event_type,
+        source: 'SVC-10',
+        occurredAt: new Date(envelope.occurred_at),
+        key: envelope.aggregate_id,
+      } as const;
+      if (envelope.event_type === PaymentCaptured.eventType) {
+        const event = PaymentCaptured.read(envelope);
+        await post(tx, asRecorder(envelope), {
+          ...shared,
+          narrative: `Captured for ${event.order_ref}`,
+          entries: captured(BigInt(event.captured_minor)),
+        });
+        return;
+      }
+      if (envelope.event_type === RefundCompleted.eventType) {
+        const event = RefundCompleted.read(envelope);
+        if (event.credit_note_ref !== null) throw new LedgerError('LEDGER.CREDIT_NOTE_REFUND');
+        await post(tx, asRecorder(envelope), {
+          ...shared,
+          narrative: `Refunded before invoice, ${event.order_ref}`,
+          entries: refundedBeforeInvoice(BigInt(event.refunded_minor)),
+        });
+        return;
+      }
+      const event = SettlementReconciled.read(envelope);
+      await post(tx, asRecorder(envelope), {
+        ...shared,
+        narrative: `Settlement ${event.settled_on}`,
+        entries: settled(
+          BigInt(event.gross_minor),
+          BigInt(event.fee_minor) + BigInt(event.tax_on_fee_minor),
+          BigInt(event.net_minor),
+        ),
+      });
     },
   });
 }
