@@ -15,13 +15,13 @@ Every development task in the Seed Build Plan v2 (Part B), stage by stage.
 | Stage | Tasks | Done |
 |---|---:|---:|
 | 0 · Skeleton | 71 | 69 |
-| 1 · Supply and showroom | 76 | 59 |
+| 1 · Supply and showroom | 76 | 60 |
 | 2 · Fulfilment spine | 51 | 38 |
 | 3 · Consumer checkout | 33 | 0 |
 | 4 · Hardening and launch | 20 | 0 |
 | 5 · Corporate desk | 20 | 0 |
 | After launch | 11 | 0 |
-| **Stages 0–5** | **271** | **166** |
+| **Stages 0–5** | **271** | **167** |
 
 _Claude updates the Done column at the end of each session._
 
@@ -155,7 +155,7 @@ The stage is finished when all of these pass.
 ### Identity · DM-02
 
 - [x] 1.11 · Staff invitation, then email + password + TOTP
-- [ ] 1.12 · Google sign-in for buyers — *waits for: Google OAuth client*
+- [x] 1.12 · Google sign-in for buyers
 - [x] 1.13 · JWT access tokens and rotating refresh tokens
 - [x] 1.14 · Roles and permissions seeded
 - [x] 1.15 · Step-up for money actions; two-person approval, never approving your own

@@ -142,6 +142,13 @@ The behavioural suites stay as they are and keep running in the containers (deci
 clusters allow the multi-document transactions the outbox needs, and every command the
 migrator part uses (`collMod` with validators, the TTL and partial indexes).
 
+**Confirmed 17 December 2026** on the founder's development cluster (a probe that printed no
+address and dropped its scratch database): MongoDB 8.0.40, a three-member replica set; a
+two-insert transaction at snapshot read and majority write seen inside and gone after the
+abort; a strict validator refusing a bad document; `collMod` with a validator; a TTL index and
+a partial unique index. `createRole` refused (`AtlasError`), as above. The founder's database
+user holds `atlasAdmin`, so it is an administrator's login, not one for a service.
+
 **Meanwhile.** Nothing goes on Atlas. The schemas are applied, unchanged, only in the throwaway
 MongoDB 8.0 test containers (4.4 shell applies them, 3.6 shell runs the suites). Stage 0 is not
 blocked.
