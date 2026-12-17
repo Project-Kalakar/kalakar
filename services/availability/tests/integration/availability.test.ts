@@ -873,6 +873,14 @@ describe("a payment's reservations (DM-11 §07 to §09; 3.03; decision 0097)", (
     expect(await payments().releaseOrder({ order: ref('order'), ...command() })).toEqual([]);
   });
 
+  it('leaves a payment in flight alone when its order is cancelled (AG31)', async () => {
+    const still = await paying();
+    const released = await payments().releaseOrder({ order: still.order, ...command() });
+    expect(released.map((one) => one.state)).toEqual(['payment_pending']);
+    expect((await desk().reservation(still.reservation))?.state).toBe('payment_pending');
+    expect(await desk().available([still.piece], { synthetic: true })).toEqual([]);
+  });
+
   it('asks the gateway at two hours, releases only on its terminal answer, and never on a timeout', async () => {
     const declined = await paying();
     const pending = await paying();
@@ -882,6 +890,7 @@ describe("a payment's reservations (DM-11 §07 to §09; 3.03; decision 0097)", (
     gatewaySays.set(pending.intent, { kind: 'pending' });
     gatewaySays.set(timedOut.intent, { kind: 'failed', failureClass: 'gateway_timeout' });
     clock = new Date(clock.getTime() + 119 * MINUTE);
+    alarms.length = 0;
     await abandonmentSweep(deps());
     expect((await desk().reservation(declined.reservation))?.state).toBe('payment_pending');
     clock = new Date(clock.getTime() + MINUTE);
@@ -893,6 +902,8 @@ describe("a payment's reservations (DM-11 §07 to §09; 3.03; decision 0097)", (
     for (const still of [pending, unknown, timedOut]) {
       expect((await desk().reservation(still.reservation))?.state).toBe('payment_pending');
     }
+    // Left alone by its answer, not by a refusal along the way (AG32).
+    expect(alarms).toEqual([]);
     expect((await outboxOf(declined.reservation)).at(-1)?.[1]).toMatchObject({
       payment_failure_class: 'user_abandoned',
     });

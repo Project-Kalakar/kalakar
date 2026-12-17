@@ -172,6 +172,9 @@ describe('the stand-in courier (decision 0099)', () => {
       freight: '5000',
     });
     expect(await told(shipment)).toEqual(['label_generated']);
+    // Not carried before the hub hands it over (AH25).
+    await courier().advance();
+    expect(await told(shipment)).toEqual(['label_generated']);
     await courier().parcels.handle(dispatched(piece));
     expect(await told(shipment)).toEqual(['label_generated', 'handed_over']);
     for (let i = 0; i < 3; i += 1) await courier().advance();

@@ -1603,6 +1603,107 @@ describe('paying for an order (DM-12 §04, DM-11 §09; decision 0097)', () => {
     ).toHaveLength(1);
   });
 
+  describe('what fault batches AG and AH found', () => {
+    it('opens no payment for an order whose hold has ended (AG35)', async () => {
+      const { me, placed } = await placedOrder([700]);
+      const before = intents.size;
+      clock = new Date(clock.getTime() + HOLD);
+      expect(await codeOf(order().pay(me, placed.order))).toBe('ORDER.HOLD_ENDED');
+      expect(intents.size).toBe(before);
+    });
+
+    it('refuses a buyer cancellation of an order not yet paid (AG37)', async () => {
+      const { me, placed } = await placedOrder([700]);
+      expect(
+        await codeOf(
+          commands().cancel({
+            order: placed.order,
+            reason: 'ORDER.CUSTOMER_CANCELLED',
+            refundOwed: false,
+            ...engine(),
+          }),
+        ),
+      ).toBe('ORDER.NOT_CANCELLABLE');
+      expect((await order().order(me, placed.order)).state).toBe('placed');
+    });
+
+    it('records no capture of another payment on the order (AG39)', async () => {
+      const { me, placed, items } = await placedOrder([700]);
+      const { order: paying } = await order().pay(me, placed.order);
+      const intent = paying.paymentIntent ?? '';
+      const other = toDisplayId('pay', newId('pay'));
+      await paymentFacts(pool).handle(captureOf(placed, other, '70000'));
+      for (const hold of holdsOf(items.map((i) => i.piece))) {
+        await confirmations(pool).handle(confirmedOf(hold.reservation, hold.piece, placed, intent));
+      }
+      expect((await order().order(me, placed.order)).state).toBe('placed');
+      const [row] = await sql(
+        'SELECT capture_event_id FROM app.customer_order WHERE order_id = $1',
+        [fromDisplayId('order', placed.order)],
+      );
+      expect(row?.['capture_event_id']).toBeNull();
+      await paymentFacts(pool).handle(captureOf(placed, intent, '70000'));
+      expect((await order().order(me, placed.order)).state).toBe('paid');
+    });
+
+    it('confirms nothing on an order already cancelled, a re-bound piece included (AG40)', async () => {
+      const { me, placed, items } = await placedOrder([700]);
+      const { order: paying } = await order().pay(me, placed.order);
+      const intent = paying.paymentIntent ?? '';
+      await commands().paymentFailed({ order: placed.order, ...engine() });
+      await commands().cancel({
+        order: placed.order,
+        reason: 'ORDER.LATE_CAPTURE_REFUND',
+        refundOwed: true,
+        ...engine(),
+      });
+      const [hold] = holdsOf(items.map((i) => i.piece));
+      const before = await sql('SELECT state FROM app.allocation WHERE order_id = $1', [
+        fromDisplayId('order', placed.order),
+      ]);
+      await confirmations(pool).handle(
+        confirmedOf(
+          toDisplayId('resv', newId('resv')),
+          hold?.piece ?? '',
+          placed,
+          intent,
+          hold?.reservation ?? null,
+        ),
+      );
+      expect(
+        await sql('SELECT state FROM app.allocation WHERE order_id = $1', [
+          fromDisplayId('order', placed.order),
+        ]),
+      ).toEqual(before);
+      expect((await order().order(me, placed.order)).state).toBe('cancelled');
+    });
+
+    it('never moves a parcel back on a late fact, and fails no delivery for it (AH02)', async () => {
+      const { placed, items } = await paidOrder();
+      const piece = items[0]?.piece ?? '';
+      const [first] = (await shipmentsOf(placed.order)).map((one) => String(one['shipment_ref']));
+      await consignmentFacts(pool).handle(scan(first ?? '', 'in_transit'));
+      clock = new Date(clock.getTime() + MINUTE);
+      await hubFacts(pool).handle(hubEvent('ItemDispatched', piece));
+      await consignmentFacts(pool).handle(scan(first ?? '', 'handed_over'));
+      expect((await shipmentsOf(placed.order)).map((one) => one['state'])).toEqual(['in_transit']);
+    });
+
+    it('gives no parcel for a piece let go after its parcel left (AH07)', async () => {
+      const { placed, items } = await paidOrder();
+      const piece = items[0]?.piece ?? '';
+      await hubFacts(pool).handle(hubEvent('ItemDispatched', piece));
+      expect(await commands().parcelOf(piece)).not.toBeNull();
+      await commands().releaseObject({
+        order: placed.order,
+        piece,
+        reason: 'ALLOC.QC_FAILED',
+        ...engine(),
+      });
+      expect(await commands().parcelOf(piece)).toBeNull();
+    });
+  });
+
   describe('returns (F-14, DM-12 §09; 3.12)', () => {
     const staff = () => buyer();
     async function deliveredOrder(prices: number[] = [1_200]) {

@@ -162,6 +162,8 @@ const ordersStandIn: OrderCommandsContract = {
 
 /** SVC-03's postures, as a test sets them. */
 const postures = new Map<string, TravelPiece['stockPosture']>();
+/** Where a piece is, when a test says so: otherwise with its maker for a village piece. */
+const locations = new Map<string, TravelPiece['location']>();
 const pieceTravel: Pick<PieceTravelContract, 'pieces'> = {
   pieces: (refs) =>
     Promise.resolve(
@@ -172,7 +174,10 @@ const pieceTravel: Pick<PieceTravelContract, 'pieces'> = {
         clusterId: newUuidV7(),
         state: 'sold' as const,
         location:
-          postures.get(piece) === 'village_held' ? ('with_artisan' as const) : ('at_hub' as const),
+          locations.get(piece) ??
+          (postures.get(piece) === 'village_held'
+            ? ('with_artisan' as const)
+            : ('at_hub' as const)),
         stockPosture: postures.get(piece) ?? 'hub_held',
         weightG: null,
         verificationRef: null,
@@ -612,6 +617,43 @@ describe('two hours after a failure (decision 0097)', () => {
   });
 });
 
+describe('what fault batch AG found', () => {
+  it('is not ended by its own late-capture cancellation while its refund is still owed (AG45)', async () => {
+    const o = anOrder();
+    await orderFacts(deps()).handle(o.placed);
+    await paymentFacts(deps()).handle(o.failedWith('gateway_error'));
+    lateOutcome = { kind: 'refund_required', takenPiece: o.piece };
+    const capture = o.captured();
+    const before = await sagaOf(o.order);
+    failOnce = 'refund';
+    await expect(paymentFacts(deps()).handle(capture)).rejects.toThrow('injected failure: refund');
+    // Order cancelled it before the refund failed: its OrderCancelled arrives first.
+    await orderFacts(deps()).handle(o.cancelled('ORDER.LATE_CAPTURE_REFUND'));
+    const between = await sagaOf(o.order);
+    expect([between.status, between.updatedAt]).toEqual([before.status, before.updatedAt]);
+    alarms.length = 0;
+    await paymentFacts(deps()).handle(capture);
+    expect(await sagaOf(o.order)).toMatchObject({
+      status: 'failed',
+      statusReasonCode: 'FULFIL.LATE_CAPTURE',
+    });
+    expect(alarms).toEqual([]);
+  });
+
+  it('gives no order up at two hours when the gateway took the money or cannot say (AG49)', async () => {
+    for (const answer of [{ kind: 'captured' }, { kind: 'unknown' }] as const) {
+      const o = anOrder();
+      await orderFacts(deps()).handle(o.placed);
+      await paymentFacts(deps()).handle(o.failedWith('user_declined'));
+      calls = [];
+      clock = new Date(clock.getTime() + 120 * MINUTE);
+      gatewaySays = answer;
+      await paymentDeadlines(deps());
+      expect(commanded('cancel').filter((one) => one['order'] === o.order)).toEqual([]);
+    }
+  });
+});
+
 describe('a failure at every step (task 3.20)', () => {
   const steps: readonly (readonly [
     string,
@@ -922,9 +964,12 @@ describe('fulfilment, piece by piece (DM-18 §06; task 3.19)', () => {
       await send(event);
       expect((await sagaOf(o.order)).currentStep).toBe(next);
     }
-    // A fact told again moves nothing.
+    // A fact told again moves nothing, and is not recorded again (AH13).
     await send(piece('QCPassed', o.piece));
     expect((await sagaOf(o.order)).currentStep).toBe('await_return_window');
+    expect((await stepsOf(o.order)).filter(([name]) => name === 'await_quality_check')).toEqual([
+      ['await_quality_check', 'succeeded'],
+    ]);
     await orderFacts(deps()).handle(
       envelope(
         OrderClosed.create({
@@ -1019,6 +1064,127 @@ describe('fulfilment, piece by piece (DM-18 §06; task 3.19)', () => {
       ['await_batch_departure', 'skipped'],
       ['await_reconciliation', 'succeeded'],
     ]);
+  });
+
+  /** A village piece's order, paid and routed: at its maker unless the test moved it. */
+  async function villageOrder(location?: TravelPiece['location']) {
+    const o = anOrder();
+    postures.set(o.piece, 'village_held');
+    if (location !== undefined) locations.set(o.piece, location);
+    await orderFacts(deps()).handle(o.placed);
+    await paymentFacts(deps()).handle(o.captured());
+    await orderFacts(deps()).handle(
+      envelope(
+        OrderPaid.create({
+          aggregateId: o.order,
+          context: context('system:order.recorder'),
+          occurredAt: clock,
+          payload: {
+            payment_intent_ref: o.intent,
+            capture_event_id: newUuidV7(clock),
+            paid_at: rfc3339(clock),
+            payable_minor: '100000',
+            currency_code: 'INR',
+            allocations: [
+              {
+                allocation_id: newUuidV7(clock),
+                line_no: 1,
+                reservation_ref: o.reservation,
+                piece_ref: o.piece,
+              },
+            ],
+          },
+        }),
+      ),
+    );
+    return o;
+  }
+  const readiness = (piece: string, ready: boolean) =>
+    envelope(
+      PieceReadyReported.create({
+        aggregateId: piece,
+        context: context(ref('user')),
+        occurredAt: clock,
+        payload: {
+          piece_ref: piece,
+          artisan_ref: toDisplayId('artisan', newId('artisan')),
+          cluster_ref: newUuidV7(),
+          report_seq: 1,
+          ready,
+          reason_code: ready ? null : 'READY.NOT_YET',
+          clock_offset_ms: null,
+        },
+      }),
+    );
+
+  it('sends a village piece already at the hub straight to its inspection (AH12)', async () => {
+    const o = await villageOrder('at_hub');
+    expect((await sagaOf(o.order)).currentStep).toBe('await_quality_check');
+  });
+
+  it('waits for its maker on a report that the piece is not ready (AH14)', async () => {
+    const o = await villageOrder();
+    await send(readiness(o.piece, false));
+    expect((await sagaOf(o.order)).currentStep).toBe('await_artisan_confirmation');
+    expect((await stepsOf(o.order)).map(([name]) => name)).not.toContain(
+      'await_artisan_confirmation',
+    );
+  });
+
+  it('passes no piece that reconciliation found missing (AH15)', async () => {
+    const o = await villageOrder();
+    await send(readiness(o.piece, true));
+    expect((await sagaOf(o.order)).currentStep).toBe('await_batch_departure');
+    const [, , batch] = hub();
+    await batch?.handle(
+      envelope(
+        BatchReconciled.create({
+          aggregateId: toDisplayId('batch', newId('batch')),
+          context: context('system:logistics.reconciler'),
+          occurredAt: clock,
+          payload: {
+            batch_ref: toDisplayId('batch', newId('batch')),
+            cluster_ref: newUuidV7(),
+            reconciled_at: rfc3339(clock),
+            lines: [
+              {
+                line_ref: newUuidV7(),
+                piece_ref: o.piece,
+                line_kind: 'sold_piece',
+                outcome: 'missing',
+                settled: null,
+              },
+            ],
+            unexpected_count: 0,
+          },
+        }),
+      ),
+    );
+    expect((await sagaOf(o.order)).currentStep).toBe('await_batch_departure');
+  });
+
+  it('closes the return window only for a piece delivered (AH21)', async () => {
+    const o = await paidOrder({ posture: 'hub_held' });
+    for (const kind of ['QCPassed', 'ItemPacked', 'ItemDispatched'] as const) {
+      clock = new Date(clock.getTime() + MINUTE);
+      await send(piece(kind, o.piece));
+    }
+    await send(delivery(o.order, [o.piece]));
+    await orderFacts(deps()).handle(
+      envelope(
+        OrderClosed.create({
+          aggregateId: o.order,
+          context: context('system:order.close_sweeper'),
+          occurredAt: clock,
+          payload: { delivered_at: rfc3339(clock), closed_at: rfc3339(clock) },
+        }),
+      ),
+    );
+    const saga = await sagaOf(o.order);
+    expect([saga.status, saga.currentStep]).toEqual(['awaiting', 'await_quality_check']);
+    expect(
+      (await stepsOf(o.order)).filter(([name]) => name === 'await_return_window'),
+    ).toHaveLength(1);
   });
 
   it('waits where its slowest piece is', async () => {

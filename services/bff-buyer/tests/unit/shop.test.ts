@@ -13,7 +13,7 @@ import { buyerBag, buyerOrder, buyerPaying } from '@kalakar/contracts/buyer';
 import { Personal } from '@kalakar/privacy';
 import { newId, newUuidV7, toDisplayId } from '@kalakar/ids';
 import type { Sources } from '../../src/compose.js';
-import { buyerShopRoutes } from '../../src/shop.js';
+import { buyerShopRoutes, paymentShown } from '../../src/shop.js';
 
 // Order is played; every piece, price, pincode and address is invented (plan §B14).
 const SITE = 'http://localhost:3100';
@@ -567,6 +567,17 @@ describe("the buyer site's shop routes (decision 0096)", () => {
 });
 
 describe('paying (decision 0097)', () => {
+  it('shows a payment still being made as paying, never as failed (AG51)', () => {
+    for (const state of ['created', 'pending'] as const) {
+      expect(paymentShown({ ...PAYING, state, failureClass: null })).toEqual({
+        state: 'paying',
+        failure: null,
+        refundedMinor: '0',
+      });
+    }
+    expect(paymentShown({ ...PAYING, state: 'captured', failureClass: null }).state).toBe('paid');
+  });
+
   it('begins payment for the buyer’s order and sends the browser to the gateway’s page', async () => {
     const { routes, calls } = shop();
     const answer = await routes.handle(

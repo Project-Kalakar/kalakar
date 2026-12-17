@@ -679,3 +679,153 @@ describe('settlements (DM-04 §10)', () => {
     expect(await sent('SettlementReconciled', before)).toHaveLength(0);
   });
 });
+
+describe('what fault batch AG found', () => {
+  const failedBody = (orderRef: string, createdAt = clock) => ({
+    entity: 'event',
+    account_id: 'acc_Test',
+    event: 'payment.failed',
+    contains: ['payment'],
+    created_at: Math.floor(createdAt.getTime() / 1000),
+    payload: {
+      payment: {
+        entity: {
+          id: 'pay_TestPayment0002',
+          amount: 450_000,
+          currency: 'INR',
+          status: 'failed',
+          order_id: orderRef,
+          method: 'card',
+          error_reason: 'card_declined',
+          error_source: 'customer',
+        },
+      },
+    },
+  });
+
+  it('never applies an event ID seen once, even to another payment (AG08, AG15)', async () => {
+    const a = (await open()).view;
+    const b = (await open()).view;
+    const reused = 'evt_ReusedEvent001';
+    expect(
+      (await call(captured(await orderRefOf(a.intent), 450_000), { eventId: reused })).status,
+    ).toBe(200);
+    expect(
+      (await call(captured(await orderRefOf(b.intent), 450_000), { eventId: reused })).status,
+    ).toBe(200);
+    expect((await stateOf(a.intent))?.['state']).toBe('captured');
+    expect((await stateOf(b.intent))?.['state']).toBe('created');
+    expect((await logged(b.intent)).map((one) => one['processing_outcome'])).toEqual([
+      'duplicate_ignored',
+    ]);
+  });
+
+  it('counts a refund once when the gateway tells it twice under two event IDs (AG12)', async () => {
+    const { view } = await open();
+    await gateway.finish(await orderRefOf(view.intent), 'paid');
+    const done = await intents.refund({
+      intent: view.intent,
+      amountMinor: 100_000n,
+      reasonCode: 'REFUND.QC_FAILED',
+      key: `twice:${view.intent}`,
+      actor: 'system:eng_order.saga_runner',
+      correlationId: correlation(),
+    });
+    await gateway.flush();
+    expect(await stateOf(view.intent)).toMatchObject({
+      state: 'partly_refunded',
+      refunded: '100000',
+    });
+    const [row] = await sql('SELECT gateway_refund_ref FROM app.refund WHERE refund_id = $1', [
+      done.refund,
+    ]);
+    const before = await lastOutbox();
+    const again = {
+      entity: 'event',
+      account_id: 'acc_Test',
+      event: 'refund.processed',
+      contains: ['refund'],
+      created_at: Math.floor(clock.getTime() / 1000),
+      payload: {
+        refund: {
+          entity: {
+            id: String(row?.['gateway_refund_ref']),
+            payment_id: 'pay_TestPayment0003',
+            amount: 100_000,
+            receipt: done.refund,
+            status: 'processed',
+          },
+        },
+      },
+    };
+    expect((await call(again, { eventId: 'evt_RefundAgain001' })).status).toBe(200);
+    expect(await stateOf(view.intent)).toMatchObject({
+      state: 'partly_refunded',
+      refunded: '100000',
+    });
+    expect(await sent('RefundCompleted', before)).toHaveLength(0);
+    expect((await logged(view.intent)).at(-1)?.['processing_outcome']).toBe('duplicate_ignored');
+  });
+
+  it('never fails a payment already captured, whatever arrives after (AG16)', async () => {
+    const { view } = await open();
+    const ref = await orderRefOf(view.intent);
+    await gateway.finish(ref, 'paid');
+    const before = await lastOutbox();
+    expect((await call(failedBody(ref))).status).toBe(200);
+    expect(await stateOf(view.intent)).toMatchObject({ state: 'captured', failure_class: null });
+    expect(await sent('PaymentFailed', before)).toHaveLength(0);
+    expect((await logged(view.intent)).at(-1)?.['processing_outcome']).toBe('duplicate_ignored');
+  });
+
+  it('disputes a capture line of another amount than was captured (AG24)', async () => {
+    clock = new Date('2027-01-08T05:00:00.000Z');
+    const deps = build();
+    const { view } = await open(anOrder(), 200_000n);
+    const ref = await orderRefOf(view.intent);
+    await gateway.finish(ref, 'paid');
+    const day = new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Kolkata' }).format(clock);
+    const report: SettlementReport = {
+      settlementRef: 'setl_TestDiffers001',
+      settledOn: day,
+      items: [
+        {
+          kind: 'payment',
+          entityRef: 'pay_C',
+          paymentRef: 'pay_C',
+          orderRef: ref,
+          amountMinor: 199_000n,
+          feeMinor: 0n,
+          taxMinor: 0n,
+        },
+      ],
+    };
+    const odd: PaymentGateway = { ...gateway, settlements: () => Promise.resolve([report]) };
+    await reconcileDay({ ...deps, gateway: odd }, day);
+    const [row] = await sql(
+      `SELECT s.state, l.matched, l.mismatch_reason_code FROM app.settlement s
+         JOIN app.settlement_line l USING (settlement_id)
+        WHERE s.gateway_settlement_ref = 'setl_TestDiffers001'`,
+    );
+    expect(row).toEqual({
+      state: 'disputed',
+      matched: false,
+      mismatch_reason_code: 'SETTLE.AMOUNT_DIFFERS',
+    });
+    expect(alarms).toContain('payment.settlement_disputed');
+  });
+
+  it('records a day once however often it is reconciled, without a word to anyone (AG26)', async () => {
+    clock = new Date('2027-01-09T05:00:00.000Z');
+    const deps = build();
+    const { view } = await open(anOrder(), 200_000n);
+    await gateway.finish(await orderRefOf(view.intent), 'paid');
+    const day = new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Kolkata' }).format(clock);
+    await reconcileDay(deps, day);
+    await reconcileDay(deps, day);
+    expect(await sql('SELECT state FROM app.settlement WHERE settled_on = $1', [day])).toEqual([
+      { state: 'reconciled' },
+    ]);
+    expect(alarms).toEqual([]);
+  });
+});
