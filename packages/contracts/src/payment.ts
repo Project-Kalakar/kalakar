@@ -144,7 +144,8 @@ export type PaymentStatusAnswer =
   | { readonly kind: 'unknown' };
 
 /** DM-04 T-04.08's states. */
-export type RefundState = 'requested' | 'approved' | 'processing' | 'completed' | 'failed' | 'rejected';
+export type RefundState =
+  'requested' | 'approved' | 'processing' | 'completed' | 'failed' | 'rejected';
 
 export interface RefundView {
   /** The refund's own UUID: its key too. */

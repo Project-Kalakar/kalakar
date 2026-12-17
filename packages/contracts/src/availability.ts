@@ -112,7 +112,11 @@ export interface AvailabilityPaymentsContract {
     input: Commanded & {
       readonly paymentIntent: string;
       readonly failureClass:
-        'user_abandoned' | 'user_declined' | 'insufficient_funds' | 'gateway_error' | 'fraud_blocked';
+        | 'user_abandoned'
+        | 'user_declined'
+        | 'insufficient_funds'
+        | 'gateway_error'
+        | 'fraud_blocked';
     },
   ) => Promise<readonly ReservationView[]>;
   /**
@@ -133,4 +137,5 @@ export interface AvailabilityPaymentsContract {
   ) => Promise<readonly ReservationView[]>;
 }
 
-export const AVAILABILITY_PAYMENTS = contract<AvailabilityPaymentsContract>('availability.payments');
+export const AVAILABILITY_PAYMENTS =
+  contract<AvailabilityPaymentsContract>('availability.payments');
