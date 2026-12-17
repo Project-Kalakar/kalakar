@@ -17,11 +17,11 @@ Every development task in the Seed Build Plan v2 (Part B), stage by stage.
 | 0 · Skeleton | 71 | 69 |
 | 1 · Supply and showroom | 76 | 60 |
 | 2 · Fulfilment spine | 51 | 38 |
-| 3 · Consumer checkout | 33 | 0 |
+| 3 · Consumer checkout | 33 | 14 |
 | 4 · Hardening and launch | 20 | 0 |
 | 5 · Corporate desk | 20 | 0 |
 | After launch | 11 | 0 |
-| **Stages 0–5** | **271** | **167** |
+| **Stages 0–5** | **271** | **181** |
 
 _Claude updates the Done column at the end of each session._
 
@@ -350,19 +350,19 @@ The stage is finished when all of these pass.
 
 ### Availability · DM-11
 
-- [ ] 3.01 · Reservations under `SERIALIZABLE`: all or nothing, locks in key order
-- [ ] 3.02 · 15-minute hold while browsing; no timer once payment starts
+- [x] 3.01 · Reservations under `SERIALIZABLE`: all or nothing, locks in key order
+- [x] 3.02 · 15-minute hold while browsing; no timer once payment starts
 - [ ] 3.03 · Late payment: re-bind if the piece is still free, otherwise refund automatically
-- [ ] 3.04 · Village staleness rule (60 days), read live
+- [x] 3.04 · Village staleness rule (60 days), read live
 - [ ] 3.05 · Availability confidence shown to buyers — *waits for: availability.confidence weights*
-- [ ] 3.06 · Publishes availability events; consumers wired
+- [x] 3.06 · Publishes availability events; consumers wired
 
 ### Order · DM-12
 
-- [ ] 3.07 · Guest cart in the browser, merged at sign-in
-- [ ] 3.08 · Addresses stored as vault tokens
-- [ ] 3.09 · Orders, lines and allocations to specific pieces
-- [ ] 3.10 · The delivery promise shown is stored on the order
+- [x] 3.07 · Guest cart in the browser, merged at sign-in
+- [x] 3.08 · Addresses stored as vault tokens
+- [x] 3.09 · Orders, lines and allocations to specific pieces
+- [x] 3.10 · The delivery promise shown is stored on the order
 - [ ] 3.11 · Shipments and the order timeline
 - [ ] 3.12 · Return requests
 - [ ] 3.13 · Publishes order events; consumers wired
@@ -379,20 +379,20 @@ The stage is finished when all of these pass.
 
 - [ ] 3.19 · Order-fulfilment saga: hub-held, village-held and QC-fail paths, with compensation
 - [ ] 3.20 · Failure injected at every saga step in tests
-- [ ] 3.21 · Delivery-promise engine: 24–48 hours hub-held, 7 days village-held, cluster closures honoured
+- [x] 3.21 · Delivery-promise engine: 24–48 hours hub-held, 7 days village-held, cluster closures honoured
 
 ### Switched on from earlier models
 
 - [ ] 3.22 · Artisan reliability scores (DM-05)
-- [ ] 3.23 · Pincode serviceability, with its nightly sync (DM-08)
+- [x] 3.23 · Pincode serviceability, with its nightly sync (DM-08)
 
 ### Buyer pages
 
-- [ ] 3.24 · Sign-in
-- [ ] 3.25 · Cart
-- [ ] 3.26 · Pincode check
+- [x] 3.24 · Sign-in
+- [x] 3.25 · Cart
+- [x] 3.26 · Pincode check
 - [ ] 3.27 · Prepaid checkout
-- [ ] 3.28 · Order timeline
+- [x] 3.28 · Order timeline
 - [ ] 3.29 · Return request
 
 ### Exit test
