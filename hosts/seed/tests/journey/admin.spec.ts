@@ -976,6 +976,9 @@ test('synthetic staff enrol, step up, invite and approve a privileged staff role
         shop.getByRole('heading', { name: 'Development stand-in for Razorpay' }),
       ).toBeVisible({ timeout: 30_000 });
       await expect(shop.getByText('₹2,500')).toBeVisible();
+      // The order was placed a moment ago: ENG-01 starts its saga before any capture can come, as it
+      // does when the relay runs continuously.
+      expect(await app.host.runJob('outbox-relay')).toBe(true);
       await shop.getByRole('button', { name: 'Pay: the payment is taken' }).click();
       await shop.waitForURL(/\/account\/orders\/order_[0-9A-Z]{26}\?placed=1$/, {
         timeout: 30_000,
