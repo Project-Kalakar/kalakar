@@ -20,7 +20,8 @@ founder is Swayam; the build follows a written plan on a fully specified data mo
   they are based on.
 - **Checklist, in two places with the same 282 tasks and IDs (like `0.14`):**
   - `BUILD_CHECKLIST.md` in the repository root. Tick by changing `[ ]` to `[x]`.
-  - https://claude.ai/artifact/U8rUmrDE5tV5NquhUE5qR8, a page with clickable boxes. Its ticks are
+  - https://claude.ai/artifact/6wHjXJnqHHRJAvuzx9wGrZ (made in session 21; the old page is gone), a page
+    with clickable boxes. Its ticks are
     saved in the page's database, collection `ticks`, one document per task ID; list it with the
     artifacts tools (see Lessons).
   - The founder ticks tasks. At the end of each session: tell the founder which task IDs were
@@ -461,13 +462,12 @@ Decision 0094 answered every question pending at the start of session 21. Still 
 - **`data-models` can fail on an Ubuntu mirror** while building a test image, before any suite: read the
   step that failed before reading anything into it.
 - **Python scripts here:** `export PYTHONUTF8=1` and always pass `encoding='utf-8'`.
-- **The checklist page** (version 11, 6 Dec 2026, with task 1.76 and the deploy marks of 0052): its tool is now `mcp__claude-artifacts__*`
-  (`db_list`, `db_write`, `read_artifact`, `edit_version`), slug
-  `dbbf7150-7483-421c-bb9c-f497cdc88487`. **It comes and goes:** "not found" in session 14 and again
-  late in session 15. Tick the Markdown list, record what the page needs, and sync it when it can be reached. For a
-  small change use `edit_version` on the live version;
-  no local copy is needed. Ticks are documents in collection `ticks`, id = task ID,
-  `{ "done": true, "at": "<ISO time>" }`; list them first, in case the founder ticked some.
+- **The checklist page** (session 21): tools `mcp__claude-artifacts__*` (`db_list`, `db_write`,
+  `publish_files`), slug `30122b46-be63-460a-b8ea-143f860a6be6`. Ticks are documents in collection `ticks`,
+  id = task ID, `{ "done": true, "at": "<ISO time>" }`; list them first (`db_list`, up to 1000 a page), in
+  case the founder ticked or unticked some (`done: false`). A new task: add it to `BUILD_CHECKLIST.md`,
+  regenerate with `D:\Kalakar-temp\checklist\gen.py`, copy the page to the session's scratchpad, and
+  `publish_files` it to the same slug. If the page is ever "not found", tick the Markdown list and sync later.
 - **The fault harness** (session 14's: `D:\Kalakar-temp\faults-s14\`) must run commands
   through Git Bash (`C:/Program Files/Git/bin/bash.exe -c`), not `cmd`, which ran build-then-journey
   wrongly; start a batch with a control that changes nothing and must pass, and keep why each failed.
