@@ -500,6 +500,16 @@ describe('where scans are kept', () => {
       { KALAKAR_ENV: '' },
       'ARTISAN.AGREEMENT_STORAGE_ENDPOINT_REFUSED',
     ],
+    [
+      'a link address in production',
+      { KALAKAR_ENV: '', ARTISAN_S3_LINK_ENDPOINT: 'http://127.0.0.1:2' },
+      'ARTISAN.AGREEMENT_STORAGE_ENDPOINT_REFUSED',
+    ],
+    [
+      'a link address with no storage address of its own',
+      { ARTISAN_S3_ENDPOINT: '', ARTISAN_S3_LINK_ENDPOINT: 'http://127.0.0.1:2' },
+      'ARTISAN.AGREEMENT_STORAGE_ENDPOINT_REFUSED',
+    ],
   ])('refuses to start with %s', async (_what, over, code) => {
     await expect(start(storage(over))).rejects.toMatchObject({ code });
   });
@@ -508,5 +518,46 @@ describe('where scans are kept', () => {
     await expect(
       start(storage({ ARTISAN_AGREEMENT_BUCKET: 'kalakar-test-missing' })),
     ).rejects.toThrow();
+  });
+
+  it('signs browser links with the link address, and only those (decision 0095)', async () => {
+    const inside = {
+      region: 'ap-south-1',
+      endpoint: 'http://minio:9000',
+      forcePathStyle: true,
+      credentials: { accessKeyId: 'synthetic', secretAccessKey: 'synthetic' },
+    };
+    const outside = { ...inside, endpoint: 'http://127.0.0.1:9000' };
+    const both = scanStore(BUCKET, inside, outside);
+    const one = scanStore(BUCKET, inside);
+    const at = new Date();
+    const upload = {
+      key: 'synthetic',
+      bytes: 1,
+      contentType: 'image/png',
+      at,
+      lifetimeSeconds: 60,
+    };
+    try {
+      expect(new URL(await both.signUpload(upload)).host).toBe('127.0.0.1:9000');
+      expect(new URL(await both.signOpen({ key: 'synthetic', at, lifetimeSeconds: 60 })).host).toBe(
+        '127.0.0.1:9000',
+      );
+      expect(new URL(await one.signUpload(upload)).host).toBe('minio:9000');
+    } finally {
+      both.close();
+      one.close();
+    }
+  });
+
+  it('takes the link address from the environment in development (decision 0095)', async () => {
+    const linked = await start(storage({ ARTISAN_S3_LINK_ENDPOINT: 'http://127.0.0.1:9' }));
+    const ticket = await linked.prepareAgreementScan(visitor, {
+      artisan: await verifiedArtisan(),
+      agreementId: newUuidV7(),
+      contentType: 'image/png',
+      bytes: 10,
+    });
+    expect(new URL(ticket.uploadUrl).host).toBe('127.0.0.1:9');
   });
 });

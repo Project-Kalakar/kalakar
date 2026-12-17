@@ -58,12 +58,13 @@ export const MEDIA: KalakarModule = {
     if (!bucket || !mediaBucket || !region) throw new MediaError('MEDIA.STORAGE_NOT_CONFIGURED');
     if (bucket === mediaBucket) throw new MediaError('MEDIA.QUARANTINE_NOT_SEPARATE');
     const settings = storageSettings(env, region);
+    const links = linkSettings(env, settings);
     // Decision 0040: no CDN until hosting (1.65). Production waits for a real one.
     if (environment(env) === 'production') throw new MediaError('MEDIA.CDN_NOT_CONFIGURED');
     const cdn = standInCdn();
     const mongo = createMongo({ uri, database: 'kalakar_media' });
-    const storage = quarantine(bucket, settings);
-    const stored = library(mediaBucket, settings);
+    const storage = quarantine(bucket, settings, links);
+    const stored = library(mediaBucket, settings, links);
     const checkDatabase = async () => {
       const invariant = await mongo.db
         .collection('invariant')
@@ -126,4 +127,21 @@ function storageSettings(
   const secretAccessKey = env['MEDIA_S3_SECRET_ACCESS_KEY'];
   if (!accessKeyId || !secretAccessKey) throw new MediaError('MEDIA.STORAGE_NOT_CONFIGURED');
   return { region, endpoint, forcePathStyle: true, credentials: { accessKeyId, secretAccessKey } };
+}
+
+/**
+ * Development only: the storage address written into the links a browser opens (an upload, a
+ * reviewer's view), when Media itself reaches storage by another, as compose's `minio:9000`
+ * (decision 0095). Refused in production and with no storage address of its own, as AWS has one.
+ */
+function linkSettings(
+  env: Readonly<Record<string, string | undefined>>,
+  settings: S3ClientConfig,
+): S3ClientConfig {
+  const endpoint = env['MEDIA_S3_LINK_ENDPOINT']?.trim();
+  if (!endpoint) return settings;
+  if (environment(env) === 'production' || settings.endpoint === undefined) {
+    throw new MediaError('MEDIA.STORAGE_ENDPOINT_REFUSED');
+  }
+  return { ...settings, endpoint };
 }

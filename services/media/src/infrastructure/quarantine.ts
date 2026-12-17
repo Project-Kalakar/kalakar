@@ -65,16 +65,22 @@ export interface QuarantineIntake {
   readonly remove: (assetId: string) => Promise<void>;
 }
 
+/** `links` signs the upload links a browser opens; by default the same storage address as the rest. */
 export function quarantine(
   bucket: string,
   configuration: S3ClientConfig,
+  links: S3ClientConfig = configuration,
 ): Quarantine & QuarantineIntake {
   const client = new S3Client({ ...configuration, requestChecksumCalculation: 'WHEN_REQUIRED' });
+  const signer =
+    links === configuration
+      ? client
+      : new S3Client({ ...links, requestChecksumCalculation: 'WHEN_REQUIRED' });
   const key = (assetId: string) => 'quarantine/' + assetId;
   return {
     sign: (target) =>
       getSignedUrl(
-        client,
+        signer,
         new PutObjectCommand({
           Bucket: bucket,
           Key: key(target.assetId),
@@ -177,6 +183,7 @@ export function quarantine(
     },
     close() {
       client.destroy();
+      if (signer !== client) signer.destroy();
     },
   };
 }

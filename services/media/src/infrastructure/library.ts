@@ -43,8 +43,17 @@ export interface Library {
   readonly close: () => void;
 }
 
-export function library(bucket: string, configuration: S3ClientConfig): Library {
+/** `links` signs the links a browser opens; by default the same storage address as the rest. */
+export function library(
+  bucket: string,
+  configuration: S3ClientConfig,
+  links: S3ClientConfig = configuration,
+): Library {
   const client = new S3Client({ ...configuration, requestChecksumCalculation: 'WHEN_REQUIRED' });
+  const signer =
+    links === configuration
+      ? client
+      : new S3Client({ ...links, requestChecksumCalculation: 'WHEN_REQUIRED' });
   const missing = (error: unknown) =>
     error instanceof S3ServiceException && error.$metadata.httpStatusCode === 404;
   return {
@@ -97,7 +106,7 @@ export function library(bucket: string, configuration: S3ClientConfig): Library 
       await client.send(new DeleteObjectCommand({ Bucket: bucket, Key: key }));
     },
     signGet: (key, seconds) =>
-      getSignedUrl(client, new GetObjectCommand({ Bucket: bucket, Key: key }), {
+      getSignedUrl(signer, new GetObjectCommand({ Bucket: bucket, Key: key }), {
         expiresIn: seconds,
       }),
     /** Versioned, so that a master survives a mistake (DM-15 §07, recovery class D). */
@@ -107,6 +116,7 @@ export function library(bucket: string, configuration: S3ClientConfig): Library 
     },
     close() {
       client.destroy();
+      if (signer !== client) signer.destroy();
     },
   };
 }

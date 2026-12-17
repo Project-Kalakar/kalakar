@@ -1,6 +1,6 @@
 {
   "extends": "../../tsconfig.node.json",
-  "include": ["src", "tests", "jest.config.mjs"],
+  "include": ["src", "tests", "scripts", "jest.config.mjs"],
   "exclude": ["src/infrastructure/migrations", "tests/integration/DM-*"],
   "compilerOptions": { "noEmit": true, "allowJs": true }
 }

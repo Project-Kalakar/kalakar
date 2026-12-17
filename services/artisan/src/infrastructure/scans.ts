@@ -38,13 +38,22 @@ export interface ScanStore {
   readonly close: () => void;
 }
 
-export function scanStore(bucket: string, configuration: S3ClientConfig): ScanStore {
+/** `links` signs the links a browser opens; by default the same storage address as the rest. */
+export function scanStore(
+  bucket: string,
+  configuration: S3ClientConfig,
+  links: S3ClientConfig = configuration,
+): ScanStore {
   const client = new S3Client({ ...configuration, requestChecksumCalculation: 'WHEN_REQUIRED' });
+  const signer =
+    links === configuration
+      ? client
+      : new S3Client({ ...links, requestChecksumCalculation: 'WHEN_REQUIRED' });
   return {
     bucket,
     signUpload: ({ key, bytes, contentType, at, lifetimeSeconds }) =>
       getSignedUrl(
-        client,
+        signer,
         new PutObjectCommand({
           Bucket: bucket,
           Key: key,
@@ -70,7 +79,7 @@ export function scanStore(bucket: string, configuration: S3ClientConfig): ScanSt
     },
     signOpen: ({ key, at, lifetimeSeconds }) =>
       getSignedUrl(
-        client,
+        signer,
         new GetObjectCommand({
           Bucket: bucket,
           Key: key,
@@ -85,6 +94,7 @@ export function scanStore(bucket: string, configuration: S3ClientConfig): ScanSt
     },
     close() {
       client.destroy();
+      if (signer !== client) signer.destroy();
     },
   };
 }
@@ -105,16 +115,27 @@ export function scanStoreFromEnv(
   const region = env['ARTISAN_S3_REGION']?.trim();
   if (!region) throw new ArtisanError('ARTISAN.AGREEMENT_STORAGE_NOT_CONFIGURED');
   const endpoint = env['ARTISAN_S3_ENDPOINT']?.trim();
-  if (!endpoint) return scanStore(bucket, { region });
+  // Development only: the address written into the links a browser opens, when Artisan reaches
+  // storage by another, as compose's `minio:9000` (decision 0095).
+  const linkEndpoint = env['ARTISAN_S3_LINK_ENDPOINT']?.trim();
+  if (!endpoint) {
+    if (linkEndpoint) throw new ArtisanError('ARTISAN.AGREEMENT_STORAGE_ENDPOINT_REFUSED');
+    return scanStore(bucket, { region });
+  }
   if (production) throw new ArtisanError('ARTISAN.AGREEMENT_STORAGE_ENDPOINT_REFUSED');
   const accessKeyId = env['ARTISAN_S3_ACCESS_KEY_ID'];
   const secretAccessKey = env['ARTISAN_S3_SECRET_ACCESS_KEY'];
   if (!accessKeyId || !secretAccessKey)
     throw new ArtisanError('ARTISAN.AGREEMENT_STORAGE_NOT_CONFIGURED');
-  return scanStore(bucket, {
+  const configuration = {
     region,
     endpoint,
     forcePathStyle: true,
     credentials: { accessKeyId, secretAccessKey },
-  });
+  };
+  return scanStore(
+    bucket,
+    configuration,
+    linkEndpoint ? { ...configuration, endpoint: linkEndpoint } : configuration,
+  );
 }

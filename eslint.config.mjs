@@ -14,6 +14,8 @@ export default defineConfig([
     // legacy-shell scripts, not modules.
     '**/DM-*',
     '**/0001_dm-*',
+    // Legacy-shell scripts run before and after those schemas on Atlas (decision 0095).
+    'infra/atlas/**',
     // Planted violations for the boundary self-test; never real code.
     'infra/tools/boundaries-fixture/**',
     // /design-sync: its previews are inputs to the design-system build, in no tsconfig; its
