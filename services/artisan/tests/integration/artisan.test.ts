@@ -172,6 +172,7 @@ beforeAll(async () => {
       if (vaultReads === 'withheld_erased') return Promise.resolve({ kind: vaultReads });
       return Promise.resolve({ kind: 'value' as const, value: Personal.of(value) });
     },
+    readOwn: () => Promise.reject(new Error('An artisan is not a buyer')),
     blindIndex: (_service, _class, value) => Promise.resolve(phoneIndex(value)),
     consentState: () => Promise.resolve(vaultConsent),
     principalOf: () => Promise.reject(new Error('not called')),

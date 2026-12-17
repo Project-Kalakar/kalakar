@@ -33,6 +33,15 @@ export const buyerSession = z.strictObject({
   sessionExpiresAt: z.iso.datetime(),
 });
 
+/**
+ * `GET /account`: the signed-in buyer's own name and address, read as their own (decision 0101).
+ * Each is null where there is none, or the vault will not give it back.
+ */
+export const buyerAccount = z.strictObject({
+  name: z.string().nullable(),
+  email: z.string().nullable(),
+});
+
 const slug = z.string().regex(/^[a-z0-9]+(-[a-z0-9]+)*$/);
 const instant = z.iso.datetime();
 const displayOf = (prefix: string) =>
@@ -338,11 +347,21 @@ export const buyerAddressInput = z.strictObject({
   pincode,
   stateCode,
 });
+/** What a saved address says, shown back only to its own buyer (decision 0101). */
+export const buyerAddressWords = z.strictObject({
+  name: z.string(),
+  line1: z.string(),
+  line2: z.string().nullable(),
+  city: z.string(),
+  phone: z.string(),
+});
 export const buyerAddress = z.strictObject({
   address: z.uuidv7(),
   pincode,
   stateCode,
   createdAt: instant,
+  /** Null where the vault does not give them back. */
+  words: buyerAddressWords.nullable(),
 });
 
 /** F-14's claims (DM-12 §09). */
@@ -445,6 +464,7 @@ export const buyerShopQuery = {
 export type BuyerBag = z.infer<typeof buyerBag>;
 export type BuyerQuote = z.infer<typeof buyerQuote>;
 export type BuyerAddress = z.infer<typeof buyerAddress>;
+export type BuyerAccount = z.infer<typeof buyerAccount>;
 export type BuyerAddressInput = z.infer<typeof buyerAddressInput>;
 export type BuyerOrder = z.infer<typeof buyerOrder>;
 

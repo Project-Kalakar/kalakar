@@ -1,13 +1,15 @@
 'use client';
 
-import type { BuyerAddress, BuyerOrder } from '@kalakar/contracts/buyer';
+import type { BuyerAccount, BuyerAddress, BuyerOrder } from '@kalakar/contracts/buyer';
 import Link from 'next/link';
 import { useCallback, useEffect, useState, type CSSProperties } from 'react';
+import { addressLines } from '../lib/address';
 import { date } from '../lib/format';
 import {
   addresses as readAddresses,
   order as readOrder,
   orders as readOrders,
+  readAccount,
   removeAddress,
   rupeesOf,
   wordsOf,
@@ -116,18 +118,82 @@ function StateWord({ state }: { state: BuyerOrder['state'] }) {
   );
 }
 
+/**
+ * Account.dc.html's account card: the initial, the name and the address Google gave, read as the
+ * buyer's own (decision 0101). With no name, the address stands alone.
+ */
+function AccountCard({ account }: { account: BuyerAccount }) {
+  const first = (account.name ?? account.email ?? '').trim().charAt(0).toUpperCase();
+  return (
+    <div
+      data-account
+      style={{
+        display: 'flex',
+        alignItems: 'center',
+        gap: '16px',
+        minWidth: 0,
+        marginTop: '40px',
+        padding: '22px',
+        background: 'var(--surface)',
+        border: '1px solid var(--line)',
+      }}
+    >
+      <span
+        aria-hidden="true"
+        style={{
+          width: '56px',
+          height: '56px',
+          flex: 'none',
+          borderRadius: '50%',
+          background: 'var(--sunken)',
+          display: 'flex',
+          alignItems: 'center',
+          justifyContent: 'center',
+          font: '500 24px/1 var(--font-display)',
+        }}
+      >
+        {first}
+      </span>
+      <span style={{ display: 'flex', flexDirection: 'column', gap: '5px', minWidth: 0 }}>
+        {account.name !== null && (
+          <span style={{ font: '500 18px/1.2 var(--font-body)', overflowWrap: 'anywhere' }}>
+            {account.name}
+          </span>
+        )}
+        <span
+          style={{
+            font: '400 14px/1.3 var(--font-body)',
+            color: 'var(--text-3)',
+            overflowWrap: 'anywhere',
+          }}
+        >
+          {account.email === null
+            ? 'Signed in with Google'
+            : `${account.email} · signed in with Google`}
+        </span>
+      </span>
+    </div>
+  );
+}
+
 /** Account.dc.html (README §8, 18 and 21): the buyer's orders and saved addresses. */
 export function AccountView() {
   const { state, signOut } = useBuyer();
   const [found, setFound] = useState<BuyerOrder[] | null>(null);
   const [saved, setSaved] = useState<BuyerAddress[]>([]);
+  const [me, setMe] = useState<BuyerAccount | null>(null);
   const [problem, setProblem] = useState<string | null>(null);
   const load = useCallback(async () => {
     if (state.kind !== 'signed-in') return;
     try {
-      const [orders, addresses] = await Promise.all([readOrders(), readAddresses()]);
+      const [orders, addresses, account] = await Promise.all([
+        readOrders(),
+        readAddresses(),
+        readAccount(),
+      ]);
       setFound(orders);
       setSaved(addresses);
+      setMe(account);
     } catch (error) {
       setProblem(wordsOf(error));
     }
@@ -215,6 +281,8 @@ export function AccountView() {
         </Link>
       ))}
 
+      {me !== null && <AccountCard account={me} />}
+
       <h2 style={{ ...display('clamp(28px,3vw,40px)'), marginTop: '56px' }}>Your addresses</h2>
       <div
         style={{
@@ -239,12 +307,33 @@ export function AccountView() {
               background: 'var(--surface)',
             }}
           >
-            <span style={{ font: '500 15px/1.3 var(--font-body)' }}>
-              {stateName(one.stateCode)}
+            <span
+              style={{
+                font: '500 10.5px/1 var(--font-body)',
+                letterSpacing: 'var(--track-label)',
+                textTransform: 'uppercase',
+                color: 'var(--text-3)',
+              }}
+            >
+              Address
             </span>
-            <span style={{ font: '400 13.5px/1.5 var(--font-body)', color: 'var(--text-2)' }}>
-              Pincode {one.pincode}
+            <span style={{ font: '500 15.5px/1.3 var(--font-body)', overflowWrap: 'anywhere' }}>
+              {one.words?.name ?? stateName(one.stateCode)}
             </span>
+            <span
+              style={{
+                font: '400 14px/1.55 var(--font-body)',
+                color: 'var(--text-2)',
+                overflowWrap: 'anywhere',
+              }}
+            >
+              {one.words === null ? `Pincode ${one.pincode}` : addressLines(one)}
+            </span>
+            {one.words !== null && (
+              <span style={{ font: '400 13px/1.3 var(--font-body)', color: 'var(--text-3)' }}>
+                {one.words.phone}
+              </span>
+            )}
             <button
               type="button"
               onClick={() =>

@@ -165,13 +165,18 @@ export function buyerAuthRoutes(auth: () => BuyerAuthContract, siteOrigin: strin
       run(request) {
         const state = one(request, 'state') ?? '';
         const email = (one(request, 'email') ?? '').trim();
+        const name = (one(request, 'name') ?? '').trim().slice(0, 120);
         if (!SECRET.test(state) || !standInOn(auth)) {
           return Promise.resolve(problem(404, 'not found'));
         }
         if (!/^[^\s@]{1,64}@[^\s@]{1,190}$/.test(email)) {
           return Promise.resolve(redirect(`${GOOGLE_PATH}/stand-in?state=${state}`));
         }
-        const code = auth().standInCode({ email: Personal.of(email), state });
+        const code = auth().standInCode({
+          email: Personal.of(email),
+          ...(name === '' ? {} : { name: Personal.of(name) }),
+          state,
+        });
         const callback = new URLSearchParams({ code, state });
         return Promise.resolve(redirect(`${GOOGLE_PATH}/callback?${callback.toString()}`));
       },
@@ -218,6 +223,26 @@ export function buyerAuthRoutes(auth: () => BuyerAuthContract, siteOrigin: strin
               sessionExpiresAt: session.sessionExpiresAt.toISOString(),
             },
             headers: { 'cache-control': 'no-store' },
+          };
+        } catch (error) {
+          if (codeOf(error) !== 'AUTH.SESSION_OVER') throw error;
+          return problem(401, 'Sign in again', 'AUTH.SESSION_OVER');
+        }
+      },
+    },
+    'GET /account': {
+      isPublic: false,
+      async run(request) {
+        try {
+          const profile = await auth().profile(callerOf(request));
+          // The buyer's own values, to their own browser only: never kept by anything between.
+          return {
+            status: 200,
+            body: {
+              name: profile.name?.reveal() ?? null,
+              email: profile.email?.reveal() ?? null,
+            },
+            headers: { 'cache-control': 'no-store, private' },
           };
         } catch (error) {
           if (codeOf(error) !== 'AUTH.SESSION_OVER') throw error;
@@ -286,6 +311,8 @@ is a test account, and nothing here reaches Google.</p>
 <input type="hidden" name="state" value="${state}">
 <label for="email">Email address</label><br>
 <input id="email" name="email" type="email" required autocomplete="off" style="font:inherit;width:100%;padding:.5rem;margin:.25rem 0 1rem">
+<label for="name">Name on the account (optional)</label><br>
+<input id="name" name="name" type="text" maxlength="120" autocomplete="off" style="font:inherit;width:100%;padding:.5rem;margin:.25rem 0 1rem">
 <button type="submit" style="font:inherit;padding:.5rem 1rem">Continue as this address</button>
 </form></body></html>`;
 }

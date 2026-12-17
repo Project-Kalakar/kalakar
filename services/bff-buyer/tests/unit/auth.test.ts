@@ -7,7 +7,8 @@ import type {
   CallerIdentity,
   TokenPair,
 } from '@kalakar/contracts';
-import { buyerSession } from '@kalakar/contracts/buyer';
+import { buyerAccount, buyerSession } from '@kalakar/contracts/buyer';
+import { Personal } from '@kalakar/privacy';
 import { buyerAuthRoutes } from '../../src/auth.js';
 
 // Identity is played; every token and address is invented (plan §B14).
@@ -60,6 +61,10 @@ function played(over: Partial<BuyerAuthContract> = {}): Played {
         isSynthetic: true,
         sessionExpiresAt: PAIR.sessionExpiresAt,
       }),
+    profile(caller) {
+      calls.push(`profile ${caller.actor}`);
+      return Promise.resolve({ name: Personal.of('Sample Buyer'), email: null });
+    },
     ...over,
   };
   return { calls, auth };
@@ -314,6 +319,26 @@ describe("the buyer site's sign-in routes (decision 0091)", () => {
       'klk_buyer_refresh=',
     ]);
     expect(calls).toEqual([`sign-out ${BUYER.sessionId ?? ''}`]);
+  });
+
+  it("gives the buyer their own name and address, never kept, and nobody else's (0101)", async () => {
+    const { auth, calls } = played();
+    const routes = buyerAuthRoutes(() => auth, SITE);
+    expect(routes.isPublic('GET', '/account')).toBe(false);
+    const mine = await routes.handle(request('GET', '/account', { caller: BUYER }));
+    expect(mine.status).toBe(200);
+    expect(buyerAccount.parse(mine.body)).toEqual({ name: 'Sample Buyer', email: null });
+    expect(mine.headers?.['cache-control']).toBe('no-store, private');
+    expect(calls).toEqual([`profile ${BUYER.actor}`]);
+    for (const caller of [null, { ...BUYER, accountKind: 'staff' as const }]) {
+      expect((await routes.handle(request('GET', '/account', { caller }))).status).toBe(401);
+    }
+    expect(calls).toHaveLength(1);
+    const over = await buyerAuthRoutes(
+      () => played({ profile: () => Promise.reject(coded('AUTH.SESSION_OVER')) }).auth,
+      SITE,
+    ).handle(request('GET', '/account', { caller: BUYER }));
+    expect([over.status, codeOf(over)]).toEqual([401, 'AUTH.SESSION_OVER']);
   });
 
   it('answers 401 to a session that ended between the gateway and identity', async () => {

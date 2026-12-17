@@ -175,6 +175,7 @@ describe('the vault client', () => {
   const vault = (decision: 'granted' | 'withdrawn' | null): VaultContract => ({
     tokenise: () => Promise.reject(new Error('not called')),
     detokenise: () => Promise.reject(new Error('not called')),
+    readOwn: () => Promise.reject(new Error('not called')),
     blindIndex: (service) => Promise.resolve(Buffer.from(service)),
     consentState: () =>
       Promise.resolve(decision === null ? null : { decision, noticeVersion: 1, consentSeq: 1 }),

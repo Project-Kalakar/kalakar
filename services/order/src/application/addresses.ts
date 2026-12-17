@@ -1,4 +1,4 @@
-import type { AddressInput, AddressView } from '@kalakar/contracts';
+import type { AddressInput, AddressView, AddressWords } from '@kalakar/contracts';
 import { fromDisplayId, isDisplayId, isUuidV7, newUuidV7, type Uuid } from '@kalakar/ids';
 import { authorise, type Authority, type Caller } from '@kalakar/permissions';
 import { Personal } from '@kalakar/privacy';
@@ -22,7 +22,16 @@ export async function buyerOf(
 /** Each part present and of a sensible length; the whole within the vault class's 1,024. */
 const LIMITS = { name: 120, line1: 200, line2: 200, city: 80, phone: 20 } as const;
 
-function wordsOf(input: AddressInput): string {
+interface Parts {
+  readonly name: string;
+  readonly line1: string;
+  readonly line2: string;
+  readonly city: string;
+  readonly phone: string;
+}
+
+/** The words as kept: each part trimmed, an absent second line empty. */
+function wordsOf(input: AddressInput): Parts {
   const parts = {
     name: input.name.reveal().trim(),
     line1: input.line1.reveal().trim(),
@@ -39,7 +48,55 @@ function wordsOf(input: AddressInput): string {
   if (!/^\+?[0-9][0-9 -]{6,18}[0-9]$/.test(parts.phone)) {
     throw new OrderError('ORDER.BAD_ADDRESS', 'phone');
   }
-  return JSON.stringify(parts);
+  return parts;
+}
+
+function shown(parts: Parts): AddressWords {
+  return {
+    name: Personal.of(parts.name),
+    line1: Personal.of(parts.line1),
+    line2: parts.line2 === '' ? null : Personal.of(parts.line2),
+    city: Personal.of(parts.city),
+    phone: Personal.of(parts.phone),
+  };
+}
+
+/** Why a saved address is read: kept in the vault's log, so no personal value in it. */
+const SHOWN_TO_THEIR_BUYER = 'shown to the buyer as their saved address';
+
+/**
+ * A saved address's words, read through the vault as the caller's own (decision 0101): the vault
+ * refuses anyone who is not the buyer the token belongs to. Anything but a value, or words that are
+ * not what this service wrote, is no words.
+ */
+async function ownWords(
+  deps: OrderDeps,
+  caller: Caller,
+  token: string,
+): Promise<AddressWords | null> {
+  const read = await deps.vault.readOwn({ token, purpose: SHOWN_TO_THEIR_BUYER, caller });
+  if (read.kind !== 'value') return null;
+  let kept: unknown;
+  try {
+    kept = JSON.parse(read.value.reveal());
+  } catch {
+    return null;
+  }
+  if (typeof kept !== 'object' || kept === null) return null;
+  const record = kept as Record<string, unknown>;
+  const text = (key: keyof Parts): string | null => {
+    const value = record[key];
+    return typeof value === 'string' ? value : null;
+  };
+  const name = text('name');
+  const line1 = text('line1');
+  const line2 = text('line2');
+  const city = text('city');
+  const phone = text('phone');
+  if (name === null || line1 === null || line2 === null || city === null || phone === null) {
+    return null;
+  }
+  return shown({ name, line1, line2, city, phone });
 }
 
 /**
@@ -55,12 +112,12 @@ export async function saveAddress(
   if (!/^(0[1-9]|[12][0-9]|3[0-8])$/.test(input.stateCode)) {
     throw new OrderError('ORDER.BAD_ADDRESS', 'state');
   }
-  const words = wordsOf(input);
+  const parts = wordsOf(input);
   const { authority, buyer } = await buyerOf(deps, caller);
   const { token } = await deps.vault.tokenise({
     subject: { type: 'buyer', ref: buyer },
     tokenClass: 'postal_address',
-    value: Personal.of(words),
+    value: Personal.of(JSON.stringify(parts)),
     authority,
   });
   const now = nowOf(deps);
@@ -71,27 +128,38 @@ export async function saveAddress(
      VALUES ($1, $2, $3, $4, $5, 'IN', $6)`,
     [address, buyer, token, input.pincode, input.stateCode, now],
   );
-  return { address, pincode: input.pincode, stateCode: input.stateCode, createdAt: now };
+  return {
+    address,
+    pincode: input.pincode,
+    stateCode: input.stateCode,
+    createdAt: now,
+    words: shown(parts),
+  };
 }
 
+/** The buyer's own active addresses, newest first, each with its words read back as theirs. */
 export async function addresses(deps: OrderDeps, caller: Caller): Promise<readonly AddressView[]> {
   const { buyer } = await buyerOf(deps, caller);
   const { rows } = await deps.pool.query<{
     address_id: string;
+    address_token: string;
     pincode: string;
     state_code: string;
     created_at: Date;
   }>(
-    `SELECT address_id, pincode, state_code, created_at FROM app.address
+    `SELECT address_id, address_token, pincode, state_code, created_at FROM app.address
       WHERE principal_id = $1 AND status = 'active' ORDER BY created_at DESC, address_id DESC`,
     [buyer],
   );
-  return rows.map((row) => ({
-    address: row.address_id,
-    pincode: row.pincode,
-    stateCode: row.state_code,
-    createdAt: row.created_at,
-  }));
+  return Promise.all(
+    rows.map(async (row) => ({
+      address: row.address_id,
+      pincode: row.pincode,
+      stateCode: row.state_code,
+      createdAt: row.created_at,
+      words: await ownWords(deps, caller, row.address_token),
+    })),
+  );
 }
 
 /** An address the buyer no longer wants offered; orders that used it keep it. */

@@ -58,6 +58,7 @@ const vault: VaultClient = {
         : { kind: 'value', value: Personal.of(value) },
     );
   },
+  readOwn: () => Promise.reject(new Error('A member of staff is not a buyer')),
   blindIndex(_class, value) {
     const email = value.reveal().trim().toLowerCase();
     if (!email.includes('@')) {

@@ -1,5 +1,6 @@
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from '@jest/globals';
 import type {
+  AddressView,
   AvailabilityContract,
   DeliveryPromise,
   FeedListing,
@@ -245,12 +246,34 @@ const promise = {
 };
 
 const tokenised: { subject: string; ref: string; tokenClass: string; value: string }[] = [];
+/** Each token's buyer and words: the vault's own read gives them to that buyer alone. */
+const held = new Map<string, { readonly ref: string; readonly value: string }>();
+const ownReads: { token: string; purpose: string; actor: string }[] = [];
+/** What the vault answers instead, for one test: an erased buyer, or words Order did not write. */
+let vaultSays: 'withheld_erased' | 'not_json' | 'not_words' | null = null;
 const vault: VaultClient = {
   tokenise({ subject, tokenClass, value }) {
     tokenised.push({ subject: subject.type, ref: subject.ref, tokenClass, value: value.reveal() });
-    return Promise.resolve({ token: toDisplayId('tok', newId('tok')), bidx: null });
+    const token = toDisplayId('tok', newId('tok'));
+    held.set(token, { ref: subject.ref, value: value.reveal() });
+    return Promise.resolve({ token, bidx: null });
   },
-  detokenise: () => Promise.reject(new Error('Order never reads an address')),
+  detokenise: () => Promise.reject(new Error('Order reads an address only as its buyer')),
+  readOwn({ token, purpose, caller }) {
+    ownReads.push({ token, purpose, actor: caller.actor });
+    const found = held.get(token);
+    if (found?.ref !== fromDisplayId('user', caller.actor)) {
+      return Promise.resolve({ kind: 'not_permitted', reason: 'PRIVACY.NOT_SUBJECT' });
+    }
+    if (vaultSays === 'withheld_erased') return Promise.resolve({ kind: 'withheld_erased' });
+    const value =
+      vaultSays === 'not_json'
+        ? 'not json'
+        : vaultSays === 'not_words'
+          ? JSON.stringify({ name: 'Synthetic', line1: 7 })
+          : found.value;
+    return Promise.resolve({ kind: 'value', value: Personal.of(value) });
+  },
   blindIndex: () => Promise.reject(new Error('not asked')),
   hasConsent: () => Promise.resolve(false),
 };
@@ -327,7 +350,7 @@ const codeOf = async (attempt: Promise<unknown>) =>
 const address = (over: Partial<Record<string, string>> = {}) => ({
   name: Personal.of(over['name'] ?? 'Synthetic Buyer'),
   line1: Personal.of(over['line1'] ?? '1 Sample Road'),
-  line2: null,
+  line2: over['line2'] === undefined ? null : Personal.of(over['line2']),
   city: Personal.of(over['city'] ?? 'Sampletown'),
   phone: Personal.of(over['phone'] ?? '+91 90000 00000'),
   pincode: over['pincode'] ?? '560001',
@@ -357,6 +380,22 @@ beforeEach(() => {
   serviceable = true;
   refused = false;
   gatewayDown = false;
+  vaultSays = null;
+});
+
+/** An address as the buyer sees it, every word revealed: a Personal compares equal to any other. */
+const plain = (view: AddressView) => ({
+  ...view,
+  words:
+    view.words === null
+      ? null
+      : {
+          name: view.words.name.reveal(),
+          line1: view.words.line1.reveal(),
+          line2: view.words.line2?.reveal() ?? null,
+          city: view.words.city.reveal(),
+          phone: view.words.phone.reveal(),
+        },
 });
 
 describe('addresses (DM-12 §03)', () => {
@@ -388,8 +427,46 @@ describe('addresses (DM-12 §03)', () => {
         phone: '+91 90000 00000',
       }),
     });
-    expect(await order().addresses(me)).toEqual([saved]);
+    const words = {
+      name: 'Synthetic Buyer',
+      line1: '1 Sample Road',
+      line2: null,
+      city: 'Sampletown',
+      phone: '+91 90000 00000',
+    };
+    expect(plain(saved).words).toEqual(words);
+    expect((await order().addresses(me)).map(plain)).toEqual([plain(saved)]);
     expect(await order().addresses(buyer())).toEqual([]);
+  });
+
+  it("reads the words back through the vault as the buyer's own (decision 0101)", async () => {
+    const me = buyer();
+    const saved = await order().saveAddress(me, address({ line2: '  Flat 4 ' }));
+    const before = ownReads.length;
+    const [found] = await order().addresses(me);
+    expect(found?.words?.line2?.reveal()).toBe('Flat 4');
+    expect(found?.words?.name.reveal()).toBe('Synthetic Buyer');
+    const [token] = await sql(`SELECT address_token FROM app.address WHERE address_id = $1`, [
+      saved.address,
+    ]);
+    expect(ownReads.slice(before)).toEqual([
+      {
+        token: token?.['address_token'],
+        purpose: 'shown to the buyer as their saved address',
+        actor: me.actor,
+      },
+    ]);
+  });
+
+  it.each([
+    ['an erased buyer', 'withheld_erased'],
+    ['words that are not JSON', 'not_json'],
+    ['words that are not what Order wrote', 'not_words'],
+  ] as const)('shows no words for %s, and still the address', async (_name, says) => {
+    const me = buyer();
+    const saved = await order().saveAddress(me, address());
+    vaultSays = says;
+    expect((await order().addresses(me)).map(plain)).toEqual([{ ...plain(saved), words: null }]);
   });
 
   it.each([

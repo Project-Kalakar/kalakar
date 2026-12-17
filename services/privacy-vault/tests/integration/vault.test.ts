@@ -1,7 +1,7 @@
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from '@jest/globals';
 import { createPool, transaction, type Pool } from '@kalakar/db';
 import { parseEnvelope, UserRegistered, type Envelope, type EnvelopeDraft } from '@kalakar/events';
-import { newId, newUuidV7, type Uuid } from '@kalakar/ids';
+import { newId, newUuidV7, toDisplayId, type Id, type Uuid } from '@kalakar/ids';
 import type { AccessContract, Authority, Caller, Decision } from '@kalakar/permissions';
 import { Personal, type Subject, type VaultContract } from '@kalakar/privacy';
 import { mint, startPostgres, testContext, type TestPostgres } from '@kalakar/testing';
@@ -543,6 +543,175 @@ describe('reading a value', () => {
     );
     await expect(readIt(b.token)).rejects.toThrow();
     expect(await logOf(b.token)).toEqual([]);
+  });
+});
+
+describe("a buyer's read of their own value (decision 0101)", () => {
+  const SIGNED_IN = new Date('2026-12-17T04:00:00Z');
+  const asked: string[] = [];
+  /** SVC-01 as for a buyer: their own permission, no step-up, the instant they signed in. */
+  const selfPermit = (permission: Authority['permissionUsed'], who: Caller): Decision => {
+    asked.push(permission);
+    return {
+      kind: 'permit',
+      authority: authority({
+        context: testContext({ actor: who.actor, correlationId: who.correlationId }),
+        permissionUsed: permission,
+        signedInAt: SIGNED_IN,
+      }),
+    };
+  };
+  const asThemselves = (subject: Subject, over: Partial<Caller> = {}) =>
+    caller({ actor: toDisplayId('user', subject.ref as Id<'user'>), ...over });
+  const readOwn = (token: string, who: Caller, service = 'SVC-09') =>
+    vaultContract(deps).readOwn(service, {
+      token,
+      purpose: "the buyer's saved addresses",
+      caller: who,
+    });
+  const logOf = async (token: string) =>
+    sql(
+      `SELECT outcome, denial_reason_code, actor, on_behalf_of, permission_used, elevation,
+              step_up_at, calling_service, self_subject_ref
+         FROM app.detokenisation_log WHERE token = $1 ORDER BY recorded_at`,
+      [token],
+    );
+
+  beforeEach(() => {
+    decide = selfPermit;
+    asked.length = 0;
+  });
+
+  it('gives the buyer their own address, logged as their own read with when they signed in', async () => {
+    const subject = buyer();
+    const { token } = await store(
+      subject,
+      'postal_address',
+      '{"line1":"Synthetic Lane"}',
+      'SVC-09',
+    );
+    const who = asThemselves(subject);
+    const result = await readOwn(token, who);
+    expect(result.kind === 'value' && result.value.reveal()).toBe('{"line1":"Synthetic Lane"}');
+    expect(asked).toEqual(['account.self.manage']);
+    expect(await logOf(token)).toEqual([
+      {
+        outcome: 'value',
+        denial_reason_code: null,
+        actor: who.actor,
+        on_behalf_of: null,
+        permission_used: 'account.self.manage',
+        elevation: 'subject_self',
+        step_up_at: SIGNED_IN,
+        calling_service: 'SVC-09',
+        self_subject_ref: subject.ref,
+      },
+    ]);
+  });
+
+  it("refuses another buyer's value before SVC-01 is asked, and logs the refusal", async () => {
+    const owner = buyer();
+    const { token } = await store(owner, 'postal_address', '{"line1":"Not Yours"}', 'SVC-09');
+    const someoneElse = asThemselves(buyer());
+    expect(await readOwn(token, someoneElse)).toEqual({
+      kind: 'not_permitted',
+      reason: 'PRIVACY.NOT_SUBJECT',
+    });
+    expect(asked).toEqual([]);
+    expect(await logOf(token)).toMatchObject([
+      {
+        outcome: 'not_permitted',
+        denial_reason_code: 'PRIVACY.NOT_SUBJECT',
+        actor: someoneElse.actor,
+        permission_used: 'account.self.manage',
+        elevation: 'none',
+        step_up_at: null,
+        self_subject_ref: null,
+      },
+    ]);
+  });
+
+  it('refuses a read for the buyer by someone acting for them, and a caller who is not a user', async () => {
+    const subject = buyer();
+    const { token } = await store(subject, 'postal_address', '{"line1":"Synthetic"}', 'SVC-09');
+    const forThem = asThemselves(subject, { onBehalfOf: mint('user').displayId });
+    expect(await readOwn(token, forThem)).toEqual({
+      kind: 'not_permitted',
+      reason: 'PRIVACY.NOT_SUBJECT',
+    });
+    expect(await readOwn(token, caller({ actor: 'system:order.checkout' }))).toEqual({
+      kind: 'not_permitted',
+      reason: 'PRIVACY.NOT_SUBJECT',
+    });
+    expect(asked).toEqual([]);
+  });
+
+  it("is a buyer's read alone: an artisan's own value is refused", async () => {
+    const maker = artisan();
+    const { token } = await store(maker, 'full_name', 'Synthetic Maker', 'SVC-02');
+    expect(await readOwn(token, asThemselves(maker), 'SVC-02')).toEqual({
+      kind: 'not_permitted',
+      reason: 'PRIVACY.NOT_SUBJECT',
+    });
+  });
+
+  it.each<[string, (permission: Authority['permissionUsed'], who: Caller) => Decision]>([
+    [
+      'SVC-01 refuses (the session is over)',
+      () => ({ kind: 'deny', reason: 'ACCESS.SESSION_OVER' }),
+    ],
+    [
+      'the permit gives no sign-in',
+      (permission, who) => ({
+        kind: 'permit',
+        authority: authority({
+          context: testContext({ actor: who.actor }),
+          permissionUsed: permission,
+        }),
+      }),
+    ],
+    ['the permit is for another person', (permission) => selfPermit(permission, caller())],
+    [
+      'the permit is for another permission',
+      (_permission, who) => selfPermit('privacy.token.detokenize', who),
+    ],
+  ])('refuses when %s', async (_name, decision) => {
+    const subject = buyer();
+    const { token } = await store(subject, 'postal_address', '{"line1":"Synthetic"}', 'SVC-09');
+    decide = decision;
+    expect(await readOwn(token, asThemselves(subject))).toEqual({
+      kind: 'not_permitted',
+      reason: 'PRIVACY.NO_PERMISSION',
+    });
+    expect(await logOf(token)).toMatchObject([
+      { outcome: 'not_permitted', denial_reason_code: 'PRIVACY.NO_PERMISSION', elevation: 'none' },
+    ]);
+  });
+
+  it('still needs the service to hold its grant for the class', async () => {
+    const subject = buyer();
+    const { token } = await store(subject, 'email', 'own@example.test', 'SVC-01');
+    expect(await readOwn(token, asThemselves(subject), 'SVC-09')).toEqual({
+      kind: 'not_permitted',
+      reason: 'PRIVACY.NO_GRANT',
+    });
+    expect(asked).toEqual([]);
+    const name = await store(subject, 'full_name', 'Synthetic Buyer', 'SVC-01');
+    const read = await readOwn(name.token, asThemselves(subject), 'SVC-01');
+    expect(read.kind === 'value' && read.value.reveal()).toBe('Synthetic Buyer');
+  });
+
+  it('a staff read of the same value still needs a step-up, not a sign-in', async () => {
+    const subject = buyer();
+    const { token } = await store(subject, 'postal_address', '{"line1":"Synthetic"}', 'SVC-12');
+    decide = selfPermit;
+    expect(
+      await vaultContract(deps).detokenise('SVC-12', {
+        token,
+        purpose: 'label generation',
+        caller: asThemselves(subject),
+      }),
+    ).toEqual({ kind: 'not_permitted', reason: 'PRIVACY.NO_STEP_UP' });
   });
 });
 
@@ -1243,18 +1412,20 @@ describe('starting', () => {
     await expect(start()).rejects.toMatchObject({ code: 'PRIVACY.SEED_DIFFERS' });
   });
 
-  it('widens the grants a decision widened, and no other (decisions 0032, 0042)', async () => {
+  it('widens the grants a decision widened, and no other (decisions 0032, 0042, 0101)', async () => {
     await sql(`UPDATE app.service_token_grant SET may_detokenise = false
-                WHERE service_id IN ('SVC-01', 'SVC-02')`);
+                WHERE service_id IN ('SVC-01', 'SVC-02', 'SVC-09')`);
     await PRIVACY_VAULT.seed?.({ env, auditActions: [] });
     expect(
       await sql(`SELECT service_id, token_class FROM app.service_token_grant
-                  WHERE service_id IN ('SVC-01', 'SVC-02') AND may_detokenise ORDER BY 1, 2`),
+                  WHERE service_id IN ('SVC-01', 'SVC-02', 'SVC-09') AND may_detokenise
+                  ORDER BY 1, 2`),
     ).toEqual([
       { service_id: 'SVC-01', token_class: 'email' },
       { service_id: 'SVC-01', token_class: 'full_name' },
       { service_id: 'SVC-02', token_class: 'full_name' },
       { service_id: 'SVC-02', token_class: 'phone' },
+      { service_id: 'SVC-09', token_class: 'postal_address' },
     ]);
   });
 

@@ -4,6 +4,7 @@ import type { BuyerAddress, BuyerBag, BuyerOrder, BuyerQuote } from '@kalakar/co
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useCallback, useEffect, useState, type CSSProperties, type SyntheticEvent } from 'react';
+import { addressLines } from '../lib/address';
 import { rupees } from '../lib/format';
 import {
   BAG_CHANGED,
@@ -14,6 +15,7 @@ import {
   pay,
   placeOrder,
   quote,
+  readAccount,
   readBag,
   rupeesOf,
   saveAddress,
@@ -149,7 +151,12 @@ export function CheckoutView() {
         const found = await readAddresses();
         setSaved(found);
         setChosen((was) => was ?? found[0]?.address ?? null);
-        if (found.length === 0) setAdding(true);
+        if (found.length === 0) {
+          setAdding(true);
+          // A first address is most often the buyer's own: their Google name to start from (0101).
+          const { name } = await readAccount().catch(() => ({ name: null }));
+          if (name !== null) setDraft((was) => (was.name === '' ? { ...was, name } : was));
+        }
       }
     } catch (error) {
       setProblem(wordsOf(error));
@@ -683,17 +690,33 @@ export function CheckoutView() {
                           >
                             {on ? 'Delivering here' : 'Saved address'}
                           </span>
-                          <span style={{ font: '500 15px/1.3 var(--font-body)' }}>
-                            {stateName(one.stateCode)}
+                          <span
+                            style={{
+                              font: '500 15px/1.3 var(--font-body)',
+                              overflowWrap: 'anywhere',
+                            }}
+                          >
+                            {one.words?.name ?? stateName(one.stateCode)}
                           </span>
                           <span
                             style={{
                               font: '400 13.5px/1.5 var(--font-body)',
                               color: 'var(--text-2)',
+                              overflowWrap: 'anywhere',
                             }}
                           >
-                            Pincode {one.pincode}
+                            {one.words === null ? `Pincode ${one.pincode}` : addressLines(one)}
                           </span>
+                          {one.words !== null && (
+                            <span
+                              style={{
+                                font: '400 13px/1.3 var(--font-body)',
+                                color: 'var(--text-3)',
+                              }}
+                            >
+                              {one.words.phone}
+                            </span>
+                          )}
                         </button>
                       );
                     })}

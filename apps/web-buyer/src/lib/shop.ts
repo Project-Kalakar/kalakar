@@ -1,9 +1,11 @@
 import {
+  buyerAccount,
   buyerAddress,
   buyerBag,
   buyerOrder,
   buyerPaying,
   buyerQuote,
+  type BuyerAccount,
   type BuyerAddress,
   type BuyerAddressInput,
   type BuyerBag,
@@ -71,9 +73,10 @@ const changed = () => dispatchEvent(new Event(BAG_CHANGED));
 async function call(
   path: string,
   init: { method?: string; body?: unknown } = {},
+  base = SHOP,
 ): Promise<unknown> {
   const send = () =>
-    fetch(SHOP + path, {
+    fetch(base + path, {
       method: init.method ?? 'GET',
       credentials: 'same-origin',
       cache: 'no-store',
@@ -163,6 +166,11 @@ export async function mergeGuestBag(): Promise<void> {
 export async function quote(pincode: string, listings: readonly string[]): Promise<BuyerQuote> {
   const query = new URLSearchParams({ pincode, listings: listings.join(',') });
   return buyerQuote.parse(await call(`/quote?${query.toString()}`));
+}
+
+/** The buyer's own name and address, as Google gave them (decision 0101). */
+export async function readAccount(): Promise<BuyerAccount> {
+  return buyerAccount.parse(await call('/account', {}, '/api/buyer'));
 }
 
 export async function addresses(): Promise<BuyerAddress[]> {

@@ -22,6 +22,8 @@ export interface LiveSession {
   readonly ipToken: string | null;
   readonly userAgentToken: string | null;
   readonly elevatedUntil: Date | null;
+  /** When the person signed in to this session. */
+  readonly startedAt: Date;
   readonly isSynthetic: boolean;
   readonly accountKind: 'staff' | 'buyer' | 'artisan' | 'corporate_contact';
   readonly expiresAt: Date;
@@ -41,6 +43,7 @@ export async function liveSession(
   const { rows } = await deps.pool.query<{
     status: string;
     absolute_expiry: Date;
+    started_at: Date;
     elevated_until: Date | null;
     ip_token: string | null;
     on_behalf_ref: string | null;
@@ -49,7 +52,7 @@ export async function liveSession(
     is_system_principal: boolean;
     is_synthetic: boolean;
   }>(
-    `SELECT s.status, s.absolute_expiry, s.elevated_until, s.ip_token,
+    `SELECT s.status, s.absolute_expiry, s.started_at, s.elevated_until, s.ip_token,
             b.display_id AS on_behalf_ref, u.status AS user_status, u.is_system_principal,
             u.is_synthetic, u.user_kind
        FROM app.session s
@@ -70,6 +73,7 @@ export async function liveSession(
     ipToken: row.ip_token,
     userAgentToken: caller.userAgentToken ?? null,
     elevatedUntil: row.elevated_until,
+    startedAt: row.started_at,
     accountKind: row.user_kind,
     expiresAt: row.absolute_expiry,
     isSynthetic: row.is_synthetic,
@@ -109,6 +113,7 @@ export async function evaluate(deps: IdentityDeps, request: AccessRequest): Prom
     granted: held.granted,
     elevation: given,
     ...(ceremony === null ? {} : { elevatedAt: ceremony.at }),
+    signedInAt: session.startedAt,
     session: {
       sessionId: session.sessionId,
       ipToken: session.ipToken,

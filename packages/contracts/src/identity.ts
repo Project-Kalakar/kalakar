@@ -179,6 +179,12 @@ export interface BuyerSession {
   readonly sessionExpiresAt: Date;
 }
 
+/** What a buyer sees of themselves (decision 0101). */
+export interface BuyerProfile {
+  readonly name: Personal | null;
+  readonly email: Personal | null;
+}
+
 /**
  * A buyer's sign-in, with Google only (DM-02 §03, D-19; decision 0050): 30 days away at most, and
  * always again within 90. The client secret and the check of Google's answer stay in SVC-01.
@@ -191,10 +197,19 @@ export interface BuyerAuthContract {
     client: ClientInfo,
   ) => Promise<{ readonly pair: TokenPair; readonly returnTo: string }>;
   /** Development and tests only, where no Google client is configured: a stand-in's code. */
-  readonly standInCode: (input: { readonly email: Personal; readonly state: string }) => string;
+  readonly standInCode: (input: {
+    readonly email: Personal;
+    readonly name?: Personal;
+    readonly state: string;
+  }) => string;
   readonly refresh: (token: string, client: ClientInfo) => Promise<TokenPair>;
   readonly signOut: (caller: Caller) => Promise<void>;
   readonly session: (caller: Caller) => Promise<BuyerSession>;
+  /**
+   * The signed-in buyer's own name and address, read through the vault as their own (decision
+   * 0101). Null for a value there is none of, or that cannot be shown (erased, or refused).
+   */
+  readonly profile: (caller: Caller) => Promise<BuyerProfile>;
 }
 
 export const BUYER_AUTH = contract<BuyerAuthContract>('identity.buyerAuth');

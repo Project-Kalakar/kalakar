@@ -21,7 +21,8 @@ import path from 'node:path';
  */
 const EXPECTED = {
   'DM-00': 14,
-  'DM-01': 92,
+  // 92 in revision 1.2; revision 1.3's ten more run after them (decision 0101).
+  'DM-01': 102,
   'DM-02': 88,
   'DM-03': 64,
   // 64 in revision 1.2; revision 1.3's nine more run after them (decision 0098).

@@ -1,4 +1,5 @@
 import type {
+  AddressView,
   BffRequest,
   BffResponse,
   CartView,
@@ -92,6 +93,25 @@ const answer = (body: unknown): BffResponse => ({
   body,
   headers: { 'cache-control': 'no-store' },
 });
+
+/** A saved address to its own buyer: the words revealed here, for their browser alone (0101). */
+const addressShown = (view: AddressView) =>
+  buyerAddress.parse({
+    address: view.address,
+    pincode: view.pincode,
+    stateCode: view.stateCode,
+    createdAt: view.createdAt.toISOString(),
+    words:
+      view.words === null
+        ? null
+        : {
+            name: view.words.name.reveal(),
+            line1: view.words.line1.reveal(),
+            line2: view.words.line2?.reveal() ?? null,
+            city: view.words.city.reveal(),
+            phone: view.words.phone.reveal(),
+          },
+  });
 const codeOf = (error: unknown): string | undefined => {
   const code = (error as { code?: unknown } | null)?.code;
   return typeof code === 'string' ? code : undefined;
@@ -336,11 +356,7 @@ export function buyerShopRoutes(input: {
       isPublic: false,
       async run(request) {
         const found = await order().addresses(callerOf(request));
-        return answer(
-          found.map((one) =>
-            buyerAddress.parse({ ...one, createdAt: one.createdAt.toISOString() }),
-          ),
-        );
+        return answer(found.map(addressShown));
       },
     },
     'POST /addresses': {
@@ -356,7 +372,7 @@ export function buyerShopRoutes(input: {
           pincode: given.pincode,
           stateCode: given.stateCode,
         });
-        return answer(buyerAddress.parse({ ...saved, createdAt: saved.createdAt.toISOString() }));
+        return answer(addressShown(saved));
       },
     },
     'POST /addresses/remove': {

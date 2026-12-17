@@ -10,6 +10,7 @@ import type {
   PaymentIntentView,
 } from '@kalakar/contracts';
 import { buyerBag, buyerOrder, buyerPaying } from '@kalakar/contracts/buyer';
+import { Personal } from '@kalakar/privacy';
 import { newId, newUuidV7, toDisplayId } from '@kalakar/ids';
 import type { Sources } from '../../src/compose.js';
 import { buyerShopRoutes } from '../../src/shop.js';
@@ -117,6 +118,13 @@ function shop(over: Partial<OrderContract> = {}, includeSynthetic = true) {
         pincode: input.pincode,
         stateCode: input.stateCode,
         createdAt: HELD,
+        words: {
+          name: input.name,
+          line1: input.line1,
+          line2: input.line2,
+          city: input.city,
+          phone: input.phone,
+        },
       });
     },
     addresses: () => Promise.resolve([]),
@@ -437,8 +445,62 @@ describe("the buyer site's shop routes (decision 0096)", () => {
       pincode: '560038',
       stateCode: '29',
       createdAt: HELD.toISOString(),
+      words: {
+        name: 'Sample Buyer',
+        line1: 'Sample line',
+        line2: null,
+        city: 'Sample city',
+        phone: '9000000000',
+      },
     });
     expect(calls).toEqual([`save ${BUYER.actor} Sample Buyer 560038 null`]);
+  });
+
+  it("gives the buyer their saved addresses' words, and none where the vault gave none (0101)", async () => {
+    const at = (n: number) => `019fb970-b840-7000-8000-0000000000a${String(n)}`;
+    const { routes } = shop({
+      addresses: () =>
+        Promise.resolve([
+          {
+            address: at(1),
+            pincode: '110001',
+            stateCode: '07',
+            createdAt: HELD,
+            words: {
+              name: Personal.of('Sample One'),
+              line1: Personal.of('Line one'),
+              line2: Personal.of('Line two'),
+              city: Personal.of('Sample city'),
+              phone: Personal.of('9000000001'),
+            },
+          },
+          { address: at(2), pincode: '560038', stateCode: '29', createdAt: HELD, words: null },
+        ]),
+    });
+    const response = await routes.handle(request('GET', '/shop/addresses'));
+    expect(response.headers?.['cache-control']).toBe('no-store');
+    expect(response.body).toEqual([
+      {
+        address: at(1),
+        pincode: '110001',
+        stateCode: '07',
+        createdAt: HELD.toISOString(),
+        words: {
+          name: 'Sample One',
+          line1: 'Line one',
+          line2: 'Line two',
+          city: 'Sample city',
+          phone: '9000000001',
+        },
+      },
+      {
+        address: at(2),
+        pincode: '560038',
+        stateCode: '29',
+        createdAt: HELD.toISOString(),
+        words: null,
+      },
+    ]);
   });
 
   it('places the order at the address chosen, and gives it as the buyer reads it', async () => {

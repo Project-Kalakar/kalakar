@@ -30,5 +30,10 @@ export interface Authority {
   readonly elevation: Elevation;
   /** When the actor re-authenticated. The vault's log of a read must show it (DM-01 §10). */
   readonly elevatedAt?: Date;
+  /**
+   * When the person signed in to the session they act in. A buyer's read of their own value is
+   * logged with it (DM-01 revision 1.3, decision 0101). Never a system principal's.
+   */
+  readonly signedInAt?: Date;
   readonly session?: ActingSession;
 }

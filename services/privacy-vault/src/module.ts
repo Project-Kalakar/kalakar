@@ -16,7 +16,7 @@ import { FORM, type VaultDeps } from './application/deps.js';
 import { privacyDesk } from './application/desk.js';
 import { principalOf } from './application/people.js';
 import { VaultError } from './domain/errors.js';
-import { detokenise } from './application/detokenise.js';
+import { detokenise, readOwn } from './application/detokenise.js';
 import { blindIndex, tokenise } from './application/tokens.js';
 import { AUDIT_ACTIONS } from './events/audit-actions.js';
 import { userRegistered } from './events/consumers.js';
@@ -61,6 +61,7 @@ export function vaultContract(deps: VaultDeps): VaultContract {
   return {
     tokenise: (service, request) => tokenise(deps, service, request),
     detokenise: (service, request) => detokenise(deps, service, request),
+    readOwn: (service, request) => readOwn(deps, service, request),
     blindIndex: (service, tokenClass, value) => blindIndex(deps, service, tokenClass, value),
     consentState: (subject, purpose) => consentState(deps, subject, purpose),
     principalOf: async (types, ref) => {

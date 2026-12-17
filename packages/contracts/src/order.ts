@@ -15,12 +15,26 @@ export interface AddressInput {
   readonly stateCode: string;
 }
 
-/** A saved address as Order may show it: its words are a vault token SVC-09 cannot read (0093). */
+/** What a saved address says. Shown back only to the buyer whose it is (decision 0101). */
+export interface AddressWords {
+  readonly name: Personal;
+  readonly line1: Personal;
+  readonly line2: Personal | null;
+  readonly city: Personal;
+  readonly phone: Personal;
+}
+
+/**
+ * A saved address as Order shows it to its buyer: its words are a vault token (0093), read back
+ * through the vault as the buyer's own (0101).
+ */
 export interface AddressView {
   readonly address: string;
   readonly pincode: string;
   readonly stateCode: string;
   readonly createdAt: Date;
+  /** Null where the vault does not give them back: the buyer is erased, or the read refused. */
+  readonly words: AddressWords | null;
 }
 
 export interface CartLineView {

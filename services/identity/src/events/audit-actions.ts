@@ -32,6 +32,7 @@ export const AUDIT_ACTIONS: readonly AuditAction[] = [
   row('user_account', USER, 'reinstated', 'update', 'An account reinstated'),
   row('user_account', USER, 'password_changed', 'command', 'A password changed by its holder'),
   row('user_account', USER, 'erased', 'update', 'An account closed by an erasure'),
+  row('user_account', USER, 'name_recorded', 'update', "A buyer's name kept from Google"),
   row('invitation', UUID, 'issued', 'create', 'A named address invited to a role'),
   row('invitation', UUID, 'revoked', 'update', 'An invitation withdrawn'),
   row('invitation', UUID, 'accepted', 'update', 'An invitation taken up'),

@@ -941,6 +941,8 @@ test('synthetic staff enrol, step up, invite and approve a privileged staff role
         shop.getByRole('heading', { name: 'Development stand-in for Google' }),
       ).toBeVisible();
       await shop.getByLabel('Email address').fill('journey.buyer@example.test');
+      // Google's `profile` name, played (decision 0101): kept as the buyer's own.
+      await shop.getByLabel('Name on the account (optional)').fill('Journey Buyer (synthetic)');
       await shop.getByRole('button', { name: 'Continue as this address' }).click();
       await shop.waitForURL(`${shopUrl}/gifting`);
       await expect(shop.locator('[data-buyer="signed-in"]').first()).toBeAttached();
@@ -953,6 +955,10 @@ test('synthetic staff enrol, step up, invite and approve a privileged staff role
       await shop.getByRole('link', { name: 'Checkout' }).click();
       await shop.waitForURL(`${shopUrl}/checkout`, { timeout: 30_000 });
       await expect(shop.getByText('You’re signed in with Google.')).toBeVisible();
+      // A first address starts from the buyer's own name, read back through the vault as theirs.
+      await expect(shop.getByLabel('Name')).toHaveValue('Journey Buyer (synthetic)', {
+        timeout: 30_000,
+      });
       await shop.getByRole('button', { name: 'Use this address' }).click();
       await expect(shop.getByText('Pincodes have 6 digits.')).toBeVisible();
       await shop.getByLabel('Name').fill('Journey Buyer (synthetic)');
@@ -965,6 +971,9 @@ test('synthetic staff enrol, step up, invite and approve a privileged staff role
       await expect(shop.getByRole('radio', { name: /Karnataka/ })).toHaveAttribute(
         'aria-checked',
         'true',
+      );
+      await expect(shop.getByRole('radio', { name: /Karnataka/ })).toContainText(
+        '1 Synthetic Lane, Synthetic City, Karnataka 560038',
       );
       await expect(shop.locator('[data-promise]')).toHaveText(/^Dispatched by .+\. Delivered /);
       await shot('16-checkout');
@@ -1343,6 +1352,18 @@ test('synthetic staff enrol, step up, invite and approve a privileged staff role
       await expect(again.locator('[data-return-headline]')).toHaveText('Return requested.', {
         timeout: 30_000,
       });
+      // The account page: the buyer's own name and address, and the saved address in full (0101).
+      await again.goto(`${shopUrl}/account`);
+      await expect(again.locator('[data-account]')).toContainText('Journey Buyer (synthetic)', {
+        timeout: 30_000,
+      });
+      await expect(again.locator('[data-account]')).toContainText(
+        'journey.buyer@example.test · signed in with Google',
+      );
+      await expect(
+        again.getByText('1 Synthetic Lane, Synthetic City, Karnataka 560038', { exact: true }),
+      ).toBeVisible();
+      await expect(again.getByText('9000000000', { exact: true })).toBeVisible();
       await again.close();
       await rail.getByRole('link', { name: 'Exceptions' }).click();
       await expect(

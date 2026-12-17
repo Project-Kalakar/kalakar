@@ -7,6 +7,7 @@ import { safeReturn } from '../../src/application/buyers.js';
 import {
   googleFromEnv,
   googleProvider,
+  nameOf,
   standInCode,
   standInProvider,
 } from '../../src/infrastructure/google.js';
@@ -60,7 +61,7 @@ const given = { code: 'code-1', verifier: 'v'.repeat(43), nonce: 'n'.repeat(43) 
 const codeOf = (error: unknown) => (error as { code?: string }).code;
 
 describe('Google, as an OpenID Connect client', () => {
-  it('asks for openid and email only, with PKCE S256 and its own state and nonce', () => {
+  it('asks for openid, email and profile, with PKCE S256 and its own state and nonce', () => {
     const url = new URL(
       provider(endpoint(() => json({})).fetcher).authorizeUrl({
         state: 's1',
@@ -73,7 +74,7 @@ describe('Google, as an OpenID Connect client', () => {
       client_id: CLIENT,
       redirect_uri: REDIRECT,
       response_type: 'code',
-      scope: 'openid email',
+      scope: 'openid email profile',
       state: 's1',
       nonce: 'n1',
       code_challenge: 'c1',
@@ -89,6 +90,7 @@ describe('Google, as an OpenID Connect client', () => {
     expect(claims.subject).toBe('109876543210');
     expect(claims.email.reveal()).toBe('buyer@example.test');
     expect(claims.emailVerified).toBe(true);
+    expect(claims.name).toBeNull();
     expect(Object.fromEntries(sent[0] ?? [])).toEqual({
       code: 'code-1',
       client_id: CLIENT,
@@ -97,6 +99,28 @@ describe('Google, as an OpenID Connect client', () => {
       grant_type: 'authorization_code',
       code_verifier: 'v'.repeat(43),
     });
+  });
+
+  it('gives the name on the Google account, tidied, and no name for one that is not words (0101)', async () => {
+    const named = await provider(
+      endpoint(async () => json({ id_token: await idToken({ name: '  Asha\u0020  Rao ' }) }))
+        .fetcher,
+    ).exchange(given);
+    expect(named.name?.reveal()).toBe('Asha Rao');
+    for (const name of ['', '   ', 42, null, 'x'.repeat(257)]) {
+      const claims = await provider(
+        endpoint(async () => json({ id_token: await idToken({ name }) })).fetcher,
+      ).exchange(given);
+      expect(claims.name).toBeNull();
+    }
+  });
+
+  it('keeps a name of 256 bytes and refuses 257, in composed form', () => {
+    expect(nameOf('é'.repeat(128))?.reveal()).toBe('é'.repeat(128));
+    expect(nameOf('é'.repeat(128) + 'a')).toBeNull();
+    // A decomposed é is two code points but one composed character of two bytes.
+    expect(nameOf('e\u0301'.repeat(128))?.reveal()).toBe('é'.repeat(128));
+    expect(nameOf('Ravi\tKumar\n')?.reveal()).toBe('Ravi Kumar');
   });
 
   it('says when Google has not verified the address', async () => {
@@ -175,6 +199,25 @@ describe('the stand-in and the settings', () => {
     await expect(standIn.exchange({ ...given, code: 'code-1' })).rejects.toMatchObject({
       code: 'AUTH.GOOGLE_REFUSED',
     });
+    expect(one.name).toBeNull();
+  });
+
+  it('carries the name typed on its page, and the same subject as without one', async () => {
+    const standIn = standInProvider('http://localhost:3100');
+    const named = await standIn.exchange({
+      ...given,
+      code: standInCode(Personal.of('a@example.test'), Personal.of(' Meera  Shah ')),
+    });
+    const plain = await standIn.exchange({
+      ...given,
+      code: standInCode(Personal.of('a@example.test')),
+    });
+    expect(named.name?.reveal()).toBe('Meera Shah');
+    expect(named.email.reveal()).toBe('a@example.test');
+    expect(named.subject).toBe(plain.subject);
+    expect(standInCode(Personal.of('a@example.test'), Personal.of('   '))).toBe(
+      standInCode(Personal.of('a@example.test')),
+    );
   });
 
   it('uses Google when configured, the stand-in outside production, and nothing in production', () => {

@@ -92,8 +92,8 @@ export const REFERENCE: readonly SeedTable[] = [
       ['SVC-01', 'user_agent', 'operational', true, false],
       ['SVC-02', 'phone', 'identity', true, true],
       ['SVC-02', 'full_name', 'identity', true, true],
-      // Decision 0093: Order keeps a delivery address as a token it may issue and never read.
-      ['SVC-09', 'postal_address', 'operational', true, false],
+      // Decision 0093: Order keeps a delivery address as a token it may issue; 0101 widens it.
+      ['SVC-09', 'postal_address', 'operational', true, true],
       ['SVC-10', 'full_name', 'financial', true, false],
       ['SVC-10', 'bank_account', 'financial', true, false],
       ['SVC-12', 'postal_address', 'operational', true, true],
@@ -135,6 +135,8 @@ const WIDENED = [
   // Decision 0042: an applicant's or an artisan's name and phone, when staff ask.
   ['SVC-02', 'full_name', 'identity'],
   ['SVC-02', 'phone', 'identity'],
+  // Decision 0101: Order reads a saved address back to the buyer whose it is, through `readOwn`.
+  ['SVC-09', 'postal_address', 'operational'],
 ] as const;
 
 /** Runs as the migrator: the application only reads these tables. Insert-if-absent. */

@@ -17,6 +17,10 @@ _17 December 2026: DM-04 revision 1.3 (decision 0098, under 0094): an upgrade wr
 revision 1.2's files, which are unchanged, and its own nine assertions, run after the sixty-four.
 Bootstrap applies the schema, then each `000N_dm-nn_migration_*.sql` in order._
 
+_17 December 2026: DM-01 revision 1.3 (decision 0101, under 0094): a buyer's read of their own
+value, written beside revision 1.2's files, which are unchanged, and its own ten assertions, run
+after the ninety-two._
+
 _3 December 2026: DM-18's suite carries the T15 fixture fix of decision 0020 (it was md5
 `262f81375c53411d7fecde4e264609a4`). It is otherwise v1.2._
 
@@ -28,6 +32,8 @@ _3 December 2026: DM-18's suite carries the T15 fixture fix of decision 0020 (it
 | `docs/data-model/DM-00_DIGEST.md` | `kalakar-reference/02_data-models/DM-00/DM-00_DIGEST.md` | DM-00 | 2.5 | `56812327699feeeb1cbee2a42991833f` |
 | `services/privacy-vault/src/infrastructure/migrations/0001_dm-01_schema.sql` | `kalakar-reference/02_data-models/DM-01/DM-01_schema.sql` | DM-01 | 1.2 | `0c7da69b4ecc89b5bd521c883c8a04fd` |
 | `services/privacy-vault/tests/integration/DM-01_behavioural_tests.sql` | `kalakar-reference/02_data-models/DM-01/DM-01_behavioural_tests.sql` | DM-01 | 1.2 | `038f7b8b90267b42b910aeea106b8c8d` |
+| `services/privacy-vault/src/infrastructure/migrations/0002_dm-01_migration_v1_3.sql` | `kalakar-reference/02_data-models/DM-01/DM-01_migration_v1_3.sql` | DM-01 | 1.3 | `98bd8a2a3322e366f6b8659c126a0eaa` |
+| `services/privacy-vault/tests/integration/DM-01_v1_3_behavioural_tests.sql` | `kalakar-reference/02_data-models/DM-01/DM-01_v1_3_behavioural_tests.sql` | DM-01 | 1.3 | `18bd91de7baaca2cb21d8b214a578793` |
 | `services/identity/src/infrastructure/migrations/0001_dm-02_schema.sql` | `kalakar-reference/02_data-models/DM-02/DM-02_schema.sql` | DM-02 | 1.2 | `326e494fb86f861f2c82f89283ec193a` |
 | `services/identity/tests/integration/DM-02_behavioural_tests.sql` | `kalakar-reference/02_data-models/DM-02/DM-02_behavioural_tests.sql` | DM-02 | 1.2 | `b6862f4962562964d9c7bd9bf1317d75` |
 | `services/ledger/src/infrastructure/migrations/0001_dm-03_schema.sql` | `kalakar-reference/02_data-models/DM-03/DM-03_schema.sql` | DM-03 | 1.1 | `455985a7005e21e9b7dc2b10ba4f6388` |

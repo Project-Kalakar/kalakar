@@ -12,6 +12,8 @@ export interface GoogleClaims {
   readonly subject: string;
   readonly email: Personal;
   readonly emailVerified: boolean;
+  /** The name on the Google account, from the `profile` scope (decision 0101); null if none. */
+  readonly name: Personal | null;
 }
 
 export interface GoogleProvider {
@@ -39,11 +41,22 @@ const ISSUERS = ['https://accounts.google.com', 'accounts.google.com'];
 export const CALLBACK_PATH = '/api/buyer/auth/google/callback';
 /** The development stand-in's page, served by the buyer BFF. */
 export const STAND_IN_PATH = '/api/buyer/auth/google/stand-in';
-const STAND_IN_CODE = /^stand-in\.([A-Za-z0-9_-]{1,400})$/;
+const STAND_IN_CODE = /^stand-in\.([A-Za-z0-9_-]{1,400})(?:\.([A-Za-z0-9_-]{1,400}))?$/;
+/** DM-01's `full_name` class holds 256 bytes at most. */
+const NAME_BYTES = 256;
+
+/** A name worth keeping: words, within the vault class's size; anything else is no name. */
+export function nameOf(given: unknown): Personal | null {
+  if (typeof given !== 'string') return null;
+  const name = given.normalize('NFC').replace(/\s+/g, ' ').trim();
+  if (name === '' || Buffer.byteLength(name, 'utf8') > NAME_BYTES) return null;
+  return Personal.of(name);
+}
 
 /**
- * Google itself, as an OpenID Connect client with PKCE (RFC 7636). Only `openid email` is asked
- * for: an account needs nothing else, and a name is asked at the address, where it is needed.
+ * Google itself, as an OpenID Connect client with PKCE (RFC 7636). `openid email profile` is asked
+ * for: the address is the account, and the name is shown back to the buyer on their own pages
+ * (decision 0101). The picture and the locale that `profile` also gives are not kept.
  */
 export function googleProvider(given: {
   readonly clientId: string;
@@ -62,7 +75,7 @@ export function googleProvider(given: {
         client_id: given.clientId,
         redirect_uri: given.redirectUri,
         response_type: 'code',
-        scope: 'openid email',
+        scope: 'openid email profile',
         state,
         nonce,
         code_challenge: challenge,
@@ -112,6 +125,7 @@ export function googleProvider(given: {
         subject: sub,
         email: Personal.of(email),
         emailVerified: payload['email_verified'] === true,
+        name: nameOf(payload['name']),
       };
     },
   };
@@ -131,21 +145,28 @@ export function standInProvider(siteOrigin: string): GoogleProvider {
       return url.toString();
     },
     exchange({ code }) {
-      const encoded = STAND_IN_CODE.exec(code)?.[1];
+      const found = STAND_IN_CODE.exec(code);
+      const encoded = found?.[1];
       if (encoded === undefined) return Promise.reject(new IdentityError('AUTH.GOOGLE_REFUSED'));
       const email = Buffer.from(encoded, 'base64url').toString('utf8').trim().toLowerCase();
+      const named = found?.[2];
       return Promise.resolve({
         subject:
           'stand-in-' + createHash('sha256').update(email, 'utf8').digest('hex').slice(0, 40),
         email: Personal.of(email),
         emailVerified: true,
+        name: named === undefined ? null : nameOf(Buffer.from(named, 'base64url').toString('utf8')),
       });
     },
   };
 }
 
-export function standInCode(email: Personal): string {
-  return 'stand-in.' + Buffer.from(email.reveal(), 'utf8').toString('base64url');
+/** The stand-in's code: the address, and the name typed on its page if any. */
+export function standInCode(email: Personal, name?: Personal | null): string {
+  const encode = (value: Personal): string =>
+    Buffer.from(value.reveal(), 'utf8').toString('base64url');
+  const typed = name === undefined || name === null ? null : nameOf(name.reveal());
+  return 'stand-in.' + encode(email) + (typed === null ? '' : '.' + encode(typed));
 }
 
 /**

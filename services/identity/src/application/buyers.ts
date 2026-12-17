@@ -1,6 +1,12 @@
 import { createHash, randomBytes, timingSafeEqual } from 'node:crypto';
 import { writeAudit } from '@kalakar/audit';
-import type { BuyerSession, ClientInfo, GoogleStart, TokenPair } from '@kalakar/contracts';
+import type {
+  BuyerProfile,
+  BuyerSession,
+  ClientInfo,
+  GoogleStart,
+  TokenPair,
+} from '@kalakar/contracts';
 import { constraintOf, transaction, type Tx } from '@kalakar/db';
 import { UserRegistered } from '@kalakar/events';
 import { newUuidV7, type Uuid } from '@kalakar/ids';
@@ -126,7 +132,58 @@ export async function googleFinish(
   if (!claims.emailVerified) throw new IdentityError('AUTH.EMAIL_NOT_VERIFIED');
   const isSynthetic = deps.isSynthetic || google.kind === 'stand-in';
   const userId = await buyerFor(deps, claims, client, isSynthetic);
+  await recordName(deps, userId, claims.name, client);
   return { pair: await beginSession(deps, userId, client), returnTo: pending.returnTo };
+}
+
+/**
+ * The name Google gives, kept for a buyer who has none yet (decision 0101): one who signed up
+ * before the `profile` scope was asked, or whose Google account had no name then. A name already
+ * kept is not replaced: a changed name at Google is not followed.
+ */
+async function recordName(
+  deps: BuyerDeps,
+  userId: Uuid,
+  name: Personal | null,
+  client: ClientInfo,
+): Promise<void> {
+  if (name === null) return;
+  const { rows } = await deps.pool.query<{ is_synthetic: boolean }>(
+    `SELECT is_synthetic FROM app.user_account
+      WHERE user_id = $1 AND user_kind = 'buyer' AND status = 'active'
+        AND full_name_token IS NULL`,
+    [userId],
+  );
+  const [account] = rows;
+  if (account === undefined) return;
+  const authority = await buyerAuthority(deps, userId, account.is_synthetic, client);
+  const { token } = await deps.vault.tokenise({
+    subject: { type: 'buyer', ref: userId },
+    tokenClass: 'full_name',
+    value: name,
+    authority,
+  });
+  await transaction(deps.pool, { isolation: 'READ COMMITTED' }, async (tx) => {
+    const { rowCount } = await tx.query(
+      `UPDATE app.user_account SET full_name_token = $2
+        WHERE user_id = $1 AND full_name_token IS NULL`,
+      [userId, token],
+    );
+    // A sign-in beside this one kept a name first: theirs stands.
+    if (rowCount !== 1) return;
+    await writeAudit(tx, FORM, {
+      ...authority,
+      serviceId: SERVICE,
+      entityType: 'user_account',
+      entityId: userRef(userId),
+      action: 'name_recorded',
+      change: {
+        kind: 'update',
+        before: { full_name_token: null },
+        after: { full_name_token: token },
+      },
+    });
+  });
 }
 
 /** The buyer this Google account is, made if there is none. A race with itself meets its result. */
@@ -271,14 +328,25 @@ async function registerBuyer(
     value: claims.email,
     authority,
   });
+  const nameToken =
+    claims.name === null
+      ? null
+      : (
+          await deps.vault.tokenise({
+            subject: { type: 'buyer', ref: userId },
+            tokenClass: 'full_name',
+            value: claims.name,
+            authority,
+          })
+        ).token;
   const granted = await rolePermissions(deps.pool, role.roleId);
   await transaction(deps.pool, { isolation: 'READ COMMITTED' }, async (tx) => {
     await tx.query(
       `INSERT INTO app.user_account
-         (user_id, display_id, user_kind, email_token, email_bidx_v1, status, registered_at,
-          is_synthetic)
-       VALUES ($1, $2, 'buyer', $3, $4, 'active', $5, $6)`,
-      [userId, userRef(userId), emailToken, bidx, now, isSynthetic],
+         (user_id, display_id, user_kind, email_token, email_bidx_v1, full_name_token, status,
+          registered_at, is_synthetic)
+       VALUES ($1, $2, 'buyer', $3, $4, $5, 'active', $6, $7)`,
+      [userId, userRef(userId), emailToken, bidx, nameToken, now, isSynthetic],
     );
     const assignmentId = await insertAssignment(tx, {
       userId,
@@ -299,7 +367,7 @@ async function registerBuyer(
           user_kind: 'buyer',
           email_token: emailToken,
           phone_token: null,
-          full_name_token: null,
+          full_name_token: nameToken,
         },
       }),
     );
@@ -311,7 +379,12 @@ async function registerBuyer(
       action: 'registered',
       change: {
         kind: 'create',
-        after: { user_kind: 'buyer', status: 'active', email_token: emailToken },
+        after: {
+          user_kind: 'buyer',
+          status: 'active',
+          email_token: emailToken,
+          full_name_token: nameToken,
+        },
       },
     });
     await roleGranted(tx, authority, {
@@ -397,4 +470,32 @@ export async function buyerSession(deps: IdentityDeps, caller: Caller): Promise<
     isSynthetic: session.isSynthetic,
     sessionExpiresAt: session.expiresAt,
   };
+}
+
+/** Why the buyer's own values are read: kept in the vault's log, so no personal value in it. */
+const SHOWN_TO_THEMSELVES = 'shown to the buyer on their own pages';
+
+/**
+ * The buyer's own name and address, each read through the vault as their own (decision 0101): the
+ * vault checks the caller is the person the token belongs to. Not a value, not shown.
+ */
+export async function buyerProfile(deps: IdentityDeps, caller: Caller): Promise<BuyerProfile> {
+  const session = await liveSession(deps, caller);
+  if (session === 'over' || session === 'not_active' || session.accountKind !== 'buyer') {
+    throw new IdentityError('AUTH.SESSION_OVER');
+  }
+  const { rows } = await deps.pool.query<{
+    email_token: string | null;
+    full_name_token: string | null;
+  }>(`SELECT email_token, full_name_token FROM app.user_account WHERE user_id = $1`, [
+    session.userId,
+  ]);
+  const own = async (token: string | null | undefined): Promise<Personal | null> => {
+    if (token === null || token === undefined) return null;
+    const read = await deps.vault.readOwn({ token, purpose: SHOWN_TO_THEMSELVES, caller });
+    return read.kind === 'value' ? read.value : null;
+  };
+  const [row] = rows;
+  const [name, email] = await Promise.all([own(row?.full_name_token), own(row?.email_token)]);
+  return { name, email };
 }

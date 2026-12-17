@@ -16,6 +16,7 @@ import {
   type GoogleClaims,
   type GoogleProvider,
 } from '../../src/infrastructure/google.js';
+import { userRef } from '../../src/application/ids.js';
 import { IDENTITY } from '../../src/index.js';
 
 // Every person, address and Google ID here is invented (plan §B14). The vault is a stand-in.
@@ -28,6 +29,9 @@ let buyers: BuyerAuthContract;
 const pepper = randomBytes(32);
 const stored = new Map<string, string>();
 const tokenised: { subject: string; tokenClass: string }[] = [];
+/** Each token's subject and value, as given: the vault's own read checks the one, gives the other. */
+const owned = new Map<string, { readonly ref: string; readonly value: string }>();
+const ownReads: { token: string; purpose: string; actor: string; onBehalfOf: string | null }[] = [];
 const vault: VaultClient = {
   tokenise({ subject, tokenClass, value }) {
     tokenised.push({ subject: subject.type, tokenClass });
@@ -36,10 +40,23 @@ const vault: VaultClient = {
     if (token === undefined) {
       token = mint('tok').displayId;
       stored.set(key, token);
+      owned.set(token, { ref: subject.ref, value: value.reveal() });
     }
     return Promise.resolve({ token, bidx: null });
   },
   detokenise: () => Promise.resolve({ kind: 'withheld_erased' }),
+  readOwn({ token, purpose, caller }) {
+    ownReads.push({ token, purpose, actor: caller.actor, onBehalfOf: caller.onBehalfOf });
+    const held = owned.get(token);
+    if (held === undefined) {
+      return Promise.resolve({ kind: 'not_permitted', reason: 'PRIVACY.UNKNOWN_TOKEN' });
+    }
+    return Promise.resolve(
+      userRef(held.ref) === caller.actor
+        ? { kind: 'value', value: Personal.of(held.value) }
+        : { kind: 'not_permitted', reason: 'PRIVACY.NOT_SUBJECT' },
+    );
+  },
   blindIndex(_class, value) {
     const email = value.reveal().trim().toLowerCase();
     if (!email.includes('@')) {
@@ -129,6 +146,7 @@ const claimsFor = (over: Partial<GoogleClaims> = {}): GoogleClaims => {
     subject: `1000000000${String(people)}`,
     email: Personal.of(`buyer${String(people)}@example.test`),
     emailVerified: true,
+    name: null,
     ...over,
   };
 };
@@ -352,6 +370,86 @@ describe('a buyer signs in with Google (decision 0091)', () => {
     expect(
       await sql(`SELECT count(*)::int AS n FROM app.session WHERE user_id = $1`, [userId]),
     ).toEqual([{ n: 2 }]);
+  });
+});
+
+describe("the buyer's own name and address (decision 0101)", () => {
+  const audits = async (actor: unknown, action: string) =>
+    (await envelopes('AuditRecorded')).filter(
+      (e) => e.actor === actor && e.payload['action'] === action,
+    );
+
+  it("keeps Google's name at the first sign-in and shows the buyer their own name and address", async () => {
+    const claims = claimsFor({ name: Personal.of('Asha Rao') });
+    const before = (await envelopes('UserRegistered')).length;
+    const caller = await callerOf(await signIn(claims));
+    const account = await accountOf(claims.email.reveal());
+    const nameToken = String(account?.['full_name_token']);
+    expect(nameToken).toMatch(/^tok_/);
+    expect(nameToken).not.toBe(account?.['email_token']);
+    expect(owned.get(nameToken)?.value).toBe('Asha Rao');
+    const [registered] = (await envelopes('UserRegistered')).slice(before);
+    expect(registered?.payload['full_name_token']).toBe(nameToken);
+    const [audit] = await audits(account?.['display_id'], 'registered');
+    expect(JSON.stringify(audit?.payload)).toContain(nameToken);
+
+    const reads = ownReads.length;
+    const profile = await buyers.profile(caller);
+    expect(profile.name?.reveal()).toBe('Asha Rao');
+    expect(profile.email?.reveal()).toBe(claims.email.reveal());
+    expect(ownReads.slice(reads).sort((a, b) => a.token.localeCompare(b.token))).toEqual(
+      [nameToken, String(account?.['email_token'])].sort().map((token) => ({
+        token,
+        purpose: 'shown to the buyer on their own pages',
+        actor: caller.actor,
+        onBehalfOf: null,
+      })),
+    );
+  });
+
+  it('takes a name for a buyer who had none, once: a later name does not replace it', async () => {
+    const claims = claimsFor();
+    const first = await callerOf(await signIn(claims));
+    expect((await buyers.profile(first)).name).toBeNull();
+    const account = await accountOf(claims.email.reveal());
+    expect(account?.['full_name_token']).toBeNull();
+
+    pass(MINUTE);
+    const second = await callerOf(await signIn({ ...claims, name: Personal.of('Ravi Kumar') }));
+    const named = await accountOf(claims.email.reveal());
+    const token = String(named?.['full_name_token']);
+    expect(token).toMatch(/^tok_/);
+    expect((await buyers.profile(second)).name?.reveal()).toBe('Ravi Kumar');
+    const recorded = await audits(account?.['display_id'], 'name_recorded');
+    expect(recorded).toHaveLength(1);
+    expect(JSON.stringify(recorded[0]?.payload)).toContain(token);
+
+    pass(MINUTE);
+    await signIn({ ...claims, name: Personal.of('Someone Else') });
+    expect((await accountOf(claims.email.reveal()))?.['full_name_token']).toBe(token);
+    expect(await audits(account?.['display_id'], 'name_recorded')).toHaveLength(1);
+  });
+
+  it("shows nothing the vault will not give as the buyer's own", async () => {
+    const one = claimsFor({ name: Personal.of('Meera Shah') });
+    const other = claimsFor({ name: Personal.of('Kiran Das') });
+    const caller = await callerOf(await signIn(one));
+    await signIn(other);
+    // The vault is asked as this buyer; another buyer's token would be refused, not shown.
+    const theirs = await accountOf(other.email.reveal());
+    const read = await vault.readOwn({
+      token: String(theirs?.['full_name_token']),
+      purpose: 'shown to the buyer on their own pages',
+      caller,
+    });
+    expect(read).toEqual({ kind: 'not_permitted', reason: 'PRIVACY.NOT_SUBJECT' });
+    expect((await buyers.profile(caller)).name?.reveal()).toBe('Meera Shah');
+  });
+
+  it('is refused once the buyer has signed out, and to an account that is not a buyer', async () => {
+    const caller = await callerOf(await signIn(claimsFor({ name: Personal.of('Leela Nair') })));
+    await buyers.signOut(caller);
+    expect(await codeOf(buyers.profile(caller))).toBe('AUTH.SESSION_OVER');
   });
 });
 

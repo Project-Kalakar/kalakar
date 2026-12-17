@@ -63,6 +63,11 @@ export interface VaultContract {
   readonly tokenise: (service: string, request: TokeniseRequest) => Promise<Tokenised>;
   readonly detokenise: (service: string, request: DetokeniseRequest) => Promise<Detokenised>;
   /**
+   * A buyer's read of their own value (DM-01 revision 1.3, decision 0101): the caller must be the
+   * buyer the token belongs to, signed in and acting for nobody else. The service needs its grant.
+   */
+  readonly readOwn: (service: string, request: DetokeniseRequest) => Promise<Detokenised>;
+  /**
    * The search code of a contact point, for finding the account that holds it at sign-in. Nothing
    * is stored and nothing is revealed. Identity can check email and phone (0022). Artisan can
    * check phone before accepting an application (0028).
@@ -88,6 +93,8 @@ export interface VaultContract {
 export interface VaultClient {
   readonly tokenise: (request: TokeniseRequest) => Promise<Tokenised>;
   readonly detokenise: (request: DetokeniseRequest) => Promise<Detokenised>;
+  /** The signed-in buyer's own value, for showing it back to them (decision 0101). */
+  readonly readOwn: (request: DetokeniseRequest) => Promise<Detokenised>;
   readonly blindIndex: (tokenClass: 'email' | 'phone', value: Personal) => Promise<Buffer>;
   /**
    * Whether the person has granted this purpose now. Not asked, withdrawn, or no answer is no:
@@ -104,6 +111,7 @@ export function vaultClient(service: string, vault: () => VaultContract): VaultC
   return {
     tokenise: async (request) => vault().tokenise(service, request),
     detokenise: async (request) => vault().detokenise(service, request),
+    readOwn: async (request) => vault().readOwn(service, request),
     blindIndex: async (tokenClass, value) => vault().blindIndex(service, tokenClass, value),
     hasConsent: async (subject, purpose) => {
       const state = await vault().consentState(subject, purpose);

@@ -85,6 +85,7 @@ async function start(env: Record<string, string>): Promise<ArtisanContract> {
         bidx: tokenClass === 'phone' ? createHash('sha256').update(value.reveal()).digest() : null,
       }),
     detokenise: () => Promise.reject(new Error('No fixture detokenisation')),
+    readOwn: () => Promise.reject(new Error('An artisan is not a buyer')),
     blindIndex: (_service, _class, value) =>
       Promise.resolve(createHash('sha256').update(value.reveal()).digest()),
     consentState: () => Promise.resolve(null),

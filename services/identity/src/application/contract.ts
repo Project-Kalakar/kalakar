@@ -19,7 +19,7 @@ import {
   staffName,
   suspend,
 } from './accounts.js';
-import { buyerSession, googleFinish, googleStart, type BuyerDeps } from './buyers.js';
+import { buyerProfile, buyerSession, googleFinish, googleStart, type BuyerDeps } from './buyers.js';
 import { decideApproval, ownApprovals, pendingApprovals, requestApproval } from './approvals.js';
 import { IdentityError } from '../domain/errors.js';
 import { nowOf, type IdentityDeps } from './deps.js';
@@ -111,13 +111,14 @@ export function buyerAuthContract(deps: BuyerDeps): BuyerAuthContract {
   return {
     googleStart: (returnTo) => googleStart(deps, returnTo),
     googleFinish: (input, client) => googleFinish(deps, input, client),
-    standInCode({ email }) {
+    standInCode({ email, name }) {
       if (deps.google?.kind !== 'stand-in') throw new IdentityError('AUTH.STAND_IN_ONLY');
-      return standInCode(email);
+      return standInCode(email, name);
     },
     refresh: (token, client) => refresh(deps, token, client, 'buyer'),
     signOut: (caller) => signOut(deps, caller),
     session: (caller) => buyerSession(deps, caller),
+    profile: (caller) => buyerProfile(deps, caller),
   };
 }
 

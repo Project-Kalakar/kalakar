@@ -20,4 +20,6 @@ export type DenialReason =
   /** They hold it, but have not re-authenticated. */
   | 'PRIVACY.NO_STEP_UP'
   /** There is no such token. */
-  | 'PRIVACY.UNKNOWN_TOKEN';
+  | 'PRIVACY.UNKNOWN_TOKEN'
+  /** A read of one's own value, of a value that is not one's own (decision 0101). */
+  | 'PRIVACY.NOT_SUBJECT';
