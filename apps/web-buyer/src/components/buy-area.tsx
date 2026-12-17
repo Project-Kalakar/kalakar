@@ -43,14 +43,23 @@ export function BuyArea({
   }, [listing, state.kind]);
 
   useEffect(() => {
-    void load();
-    addEventListener(BAG_CHANGED, load);
-    return () => removeEventListener(BAG_CHANGED, load);
+    const listen = () => {
+      void load();
+    };
+    listen();
+    addEventListener(BAG_CHANGED, listen);
+    return () => {
+      removeEventListener(BAG_CHANGED, listen);
+    };
   }, [load]);
   useEffect(() => {
     if (until === null) return;
-    const timer = setInterval(() => setNow(Date.now()), 1000);
-    return () => clearInterval(timer);
+    const timer = setInterval(() => {
+      setNow(Date.now());
+    }, 1000);
+    return () => {
+      clearInterval(timer);
+    };
   }, [until]);
 
   const left = until === null ? 0 : Math.max(0, new Date(until).getTime() - now);
@@ -131,9 +140,15 @@ export function BuyArea({
           onClick={() => {
             setBusy(true);
             void addToBag(listing, state.kind === 'signed-in')
-              .then(() => setProblem(null))
-              .catch((error: unknown) => setProblem(wordsOf(error)))
-              .finally(() => setBusy(false));
+              .then(() => {
+                setProblem(null);
+              })
+              .catch((error: unknown) => {
+                setProblem(wordsOf(error));
+              })
+              .finally(() => {
+                setBusy(false);
+              });
           }}
           className="action-button"
           style={{

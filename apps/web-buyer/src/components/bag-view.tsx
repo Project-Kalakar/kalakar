@@ -2,7 +2,7 @@
 
 import type { BuyerBag, BuyerQuote } from '@kalakar/contracts/buyer';
 import Link from 'next/link';
-import { Fragment, useCallback, useEffect, useState, type FormEvent } from 'react';
+import { Fragment, useCallback, useEffect, useState, type SyntheticEvent } from 'react';
 import { rupees } from '../lib/format';
 import { BAG_CHANGED, addToBag, quote, readBag, removeFromBag, wordsOf } from '../lib/shop';
 import { useBuyer } from './buyer-session';
@@ -55,19 +55,28 @@ export function BagView() {
   }, [state.kind]);
 
   useEffect(() => {
-    void load();
-    addEventListener(BAG_CHANGED, load);
-    return () => removeEventListener(BAG_CHANGED, load);
+    const listen = () => {
+      void load();
+    };
+    listen();
+    addEventListener(BAG_CHANGED, listen);
+    return () => {
+      removeEventListener(BAG_CHANGED, listen);
+    };
   }, [load]);
   useEffect(() => {
-    const timer = setInterval(() => setNow(Date.now()), 1000);
-    return () => clearInterval(timer);
+    const timer = setInterval(() => {
+      setNow(Date.now());
+    }, 1000);
+    return () => {
+      clearInterval(timer);
+    };
   }, []);
 
   const rows = (bag?.lines ?? []).map((line) => {
     const ms = left(line.heldUntil, now);
     // Not this bag's any more, and not free: someone else holds it, or it found a home.
-    const gone = ms === 0 && (line.card === null || line.card.availability !== 'available');
+    const gone = ms === 0 && line.card?.availability !== 'available';
     return { line, ms, gone, held: ms > 0, expired: !gone && ms === 0 };
   });
   const live = rows.filter((row) => !row.gone);
@@ -83,7 +92,7 @@ export function BagView() {
     }
   };
 
-  const checkPin = async (event: FormEvent) => {
+  const checkPin = async (event: SyntheticEvent) => {
     event.preventDefault();
     if (!/^[1-9][0-9]{5}$/.test(pin)) {
       setAsked({ pin, answer: 'bad' });

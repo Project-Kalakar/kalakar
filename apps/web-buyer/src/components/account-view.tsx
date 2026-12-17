@@ -250,7 +250,9 @@ export function AccountView() {
               onClick={() =>
                 void removeAddress(one.address)
                   .then(load)
-                  .catch((error: unknown) => setProblem(wordsOf(error)))
+                  .catch((error: unknown) => {
+                    setProblem(wordsOf(error));
+                  })
               }
               style={{
                 alignSelf: 'flex-start',
@@ -285,7 +287,9 @@ export function OrderPage({ order, placed }: { order: string; placed: boolean })
     if (state.kind !== 'signed-in') return;
     void readOrder(order)
       .then(setOne)
-      .catch((error: unknown) => setProblem(wordsOf(error)));
+      .catch((error: unknown) => {
+        setProblem(wordsOf(error));
+      });
   }, [order, state.kind]);
 
   if (state.kind === 'signed-out') return <SignedOut />;

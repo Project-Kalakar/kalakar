@@ -40,13 +40,13 @@ export function guestBag(): GuestBag {
   try {
     const kept: unknown = JSON.parse(localStorage.getItem(GUEST_KEY) ?? 'null');
     if (typeof kept === 'object' && kept !== null && 'listings' in kept && 'guestCart' in kept) {
-      const { guestCart, listings } = kept as { guestCart: unknown; listings: unknown };
+      const { guestCart, listings } = kept;
       if (
         (guestCart === null || typeof guestCart === 'string') &&
         Array.isArray(listings) &&
         listings.every((one) => typeof one === 'string')
       ) {
-        return { guestCart, listings: listings as string[] };
+        return { guestCart, listings: listings };
       }
     }
   } catch {

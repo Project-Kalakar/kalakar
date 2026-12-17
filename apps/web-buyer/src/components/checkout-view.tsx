@@ -3,7 +3,7 @@
 import type { BuyerAddress, BuyerBag, BuyerQuote } from '@kalakar/contracts/buyer';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { useCallback, useEffect, useState, type CSSProperties, type FormEvent } from 'react';
+import { useCallback, useEffect, useState, type CSSProperties, type SyntheticEvent } from 'react';
 import { rupees } from '../lib/format';
 import {
   BAG_CHANGED,
@@ -128,9 +128,14 @@ export function CheckoutView() {
     }
   }, [state.kind]);
   useEffect(() => {
-    void load();
-    addEventListener(BAG_CHANGED, load);
-    return () => removeEventListener(BAG_CHANGED, load);
+    const listen = () => {
+      void load();
+    };
+    listen();
+    addEventListener(BAG_CHANGED, listen);
+    return () => {
+      removeEventListener(BAG_CHANGED, listen);
+    };
   }, [load]);
 
   const live = (bag?.lines ?? []).filter(
@@ -154,7 +159,7 @@ export function CheckoutView() {
     };
   }, [where, liveKey]);
 
-  const add = async (event: FormEvent) => {
+  const add = async (event: SyntheticEvent) => {
     event.preventDefault();
     setTried(true);
     if (Object.keys(problemsOf(draft)).length > 0) return;
@@ -211,7 +216,9 @@ export function CheckoutView() {
       <input
         id={id}
         value={draft[key]}
-        onChange={(event) => setDraft({ ...draft, [key]: event.target.value })}
+        onChange={(event) => {
+          setDraft({ ...draft, [key]: event.target.value });
+        }}
         aria-invalid={errors[key] !== undefined}
         style={{
           ...field,
@@ -355,7 +362,9 @@ export function CheckoutView() {
                           type="button"
                           role="radio"
                           aria-checked={on}
-                          onClick={() => setChosen(one.address)}
+                          onClick={() => {
+                            setChosen(one.address);
+                          }}
                           style={{
                             display: 'flex',
                             flexDirection: 'column',
@@ -395,7 +404,9 @@ export function CheckoutView() {
                     })}
                     <button
                       type="button"
-                      onClick={() => setAdding(!adding)}
+                      onClick={() => {
+                        setAdding(!adding);
+                      }}
                       style={{
                         minHeight: '132px',
                         border: `1px dashed ${adding ? 'var(--text)' : 'var(--line-strong)'}`,
@@ -434,9 +445,9 @@ export function CheckoutView() {
                         <select
                           id="c-state"
                           value={draft.stateCode}
-                          onChange={(event) =>
-                            setDraft({ ...draft, stateCode: event.target.value })
-                          }
+                          onChange={(event) => {
+                            setDraft({ ...draft, stateCode: event.target.value });
+                          }}
                           aria-invalid={errors.stateCode !== undefined}
                           style={{
                             ...field,
