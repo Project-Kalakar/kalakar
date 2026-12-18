@@ -216,6 +216,7 @@ function shop(over: Partial<OrderContract> = {}, includeSynthetic = true) {
   };
   const none = () => Promise.resolve([]);
   const sources: Sources = {
+    confidence: () => ({ read: () => Promise.resolve('moderate' as const) }),
     catalogue: () => ({
       resolveSlug: () => Promise.resolve(null),
       crafts: none,

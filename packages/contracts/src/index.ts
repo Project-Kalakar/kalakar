@@ -146,6 +146,8 @@ export {
 } from './piece.js';
 export {
   AVAILABILITY,
+  AVAILABILITY_CONFIDENCE,
+  type AvailabilityConfidence,
   AVAILABILITY_PAYMENTS,
   type AvailabilityContract,
   type AvailabilityPaymentsContract,

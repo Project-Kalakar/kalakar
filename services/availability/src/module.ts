@@ -1,5 +1,6 @@
 import {
   AVAILABILITY,
+  AVAILABILITY_CONFIDENCE,
   AVAILABILITY_PAYMENTS,
   PAYMENT_INTENTS,
   PIECE_TRAVEL,
@@ -12,6 +13,13 @@ import { DATABASE, FORM, type AvailabilityDeps } from './application/deps.js';
 import { availabilityDesk } from './application/desk.js';
 import { availabilityPayments } from './application/payments.js';
 import { abandonmentSweep, holdSweep, stalenessSweep } from './application/sweeps.js';
+import {
+  seedConfidence,
+  checkConfidence,
+  refreshConfidence,
+  reliabilityMirror,
+  confidenceFor,
+} from './application/confidence.js';
 import { pieceMirror } from './events/mirror.js';
 
 /**
@@ -21,7 +29,16 @@ import { pieceMirror } from './events/mirror.js';
  */
 export const AVAILABILITY_MODULE: KalakarModule = {
   folder: 'services/availability',
-  start({ env, contracts, provide, alarm }) {
+  async seed({ env }) {
+    if (environment(env) === 'production') return;
+    const owner = createPool(databaseSettings(env, DATABASE, 'migrator'));
+    try {
+      await seedConfidence(owner, false);
+    } finally {
+      await owner.end();
+    }
+  },
+  async start({ env, contracts, provide, alarm }) {
     const pool = createPool(databaseSettings(env, DATABASE));
     const deps: AvailabilityDeps = {
       pool,
@@ -30,12 +47,27 @@ export const AVAILABILITY_MODULE: KalakarModule = {
       production: environment(env) === 'production',
       alarm: alarm ?? (() => undefined),
     };
+    try {
+      await checkConfidence(deps);
+      await refreshConfidence(deps);
+    } catch (error) {
+      await pool.end();
+      throw error;
+    }
+    provide(AVAILABILITY_CONFIDENCE, {
+      read: (piece, view) => confidenceFor(deps, piece, view.includeSynthetic),
+    });
     provide(AVAILABILITY, availabilityDesk(deps));
     provide(AVAILABILITY_PAYMENTS, availabilityPayments(deps));
     return Promise.resolve({
       outboxes: [postgresSource({ service: 'availability', pool, form: FORM })],
-      consumers: [pieceMirror(deps)],
+      consumers: [pieceMirror(deps), reliabilityMirror(deps)],
       jobs: [
+        {
+          name: 'availability.refresh_confidence',
+          every: { kind: 'daily', hour: 2, minute: 15 },
+          run: () => refreshConfidence(deps),
+        },
         {
           name: 'availability.hold_sweep',
           every: { kind: 'interval', ms: 30_000 },

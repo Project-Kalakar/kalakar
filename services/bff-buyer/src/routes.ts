@@ -356,6 +356,7 @@ export function buyerBff(
       const category = categories.find((c) => c.category === listing.category);
       return {
         card,
+        availabilityConfidence: await reader.sources.confidence().read(piece.piece, view),
         description: textOf(listing.descriptionMd),
         category: category === undefined ? null : { name: category.name, slug: category.slug },
         sizeMm: piece.dimensionsMm,

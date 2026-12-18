@@ -69,6 +69,8 @@ export default async function PiecePage({ params }: Props) {
   const page = await load((await params).slug);
   const { card, maker } = page;
   const sold = card.availability === 'sold';
+  const confidence = page.availabilityConfidence;
+  const lapsed = confidence === 'lapsed';
   const reserved = card.availability === 'reserved';
   const craftHref = card.craft === null ? '/crafts' : `/crafts/${card.craft.slug}`;
   const craftName = card.craft?.name ?? '';
@@ -346,10 +348,23 @@ export default async function PiecePage({ params }: Props) {
                         : 'var(--trust)',
                   }}
                 />
-                {sold ? 'Found a home' : reserved ? 'Reserved' : 'Available'}
+                {sold
+                  ? 'Found a home'
+                  : lapsed
+                    ? 'Unavailable'
+                    : reserved
+                      ? 'Reserved'
+                      : 'Available'}
               </span>
             </div>
-            {!sold && (
+            {!sold && !reserved && confidence !== null && (
+              <p style={{ font: '400 14px/1.5 var(--font-body)', color: 'var(--text-2)' }}>
+                {lapsed
+                  ? 'We need to confirm this piece is still available.'
+                  : `Availability confidence is ${confidence} (sample estimate).`}
+              </p>
+            )}
+            {!sold && !lapsed && (
               <BuyArea
                 listing={card.listing}
                 reservedNow={reserved}

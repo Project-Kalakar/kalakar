@@ -868,6 +868,10 @@ test('synthetic staff enrol, step up, invite and approve a privileged staff role
       for (let hop = 0; hop < 3; hop += 1) {
         expect(await app.host.runJob('outbox-relay')).toBe(true);
       }
+      await shop.reload();
+      await expect(
+        shop.getByText('Availability confidence is high (sample estimate).'),
+      ).toBeVisible();
       await shop.getByRole('button', { name: 'Add to bag' }).click();
       await expect(shop.getByText('In your bag, held for you')).toBeVisible();
       await expect(shop.locator('[data-bag-count="1"]').first()).toBeAttached();

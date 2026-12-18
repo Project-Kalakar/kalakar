@@ -263,6 +263,7 @@ function bff(
   };
   const search: SearchContract = extra.search ?? { searchListings: () => Promise.resolve([]) };
   const sources: Sources = {
+    confidence: () => ({ read: () => Promise.resolve('moderate' as const) }),
     catalogue: () => catalogue,
     pieces: () => pieces,
     artisans: () => artisans,
@@ -365,6 +366,7 @@ describe('the buyer BFF (1.52)', () => {
     }).handle(get('/piece', { slug: main.slug }));
     const piece = body as BuyerPiecePage;
     expect(piece).toMatchObject({
+      availabilityConfidence: 'moderate',
       card: { listing: main.listing, priceRupees: 14800 },
       description: {
         paragraphs: ['First paragraph.'],

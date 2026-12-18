@@ -1,5 +1,6 @@
 import type {
   ArtisanPageContract,
+  AvailabilityConfidence,
   CataloguePageContract,
   MediaPageContract,
   PiecePageContract,
@@ -24,6 +25,7 @@ import { textOf } from './text.js';
 
 /** Every service the buyer site reads, through its public contract only. */
 export interface Sources {
+  readonly confidence: () => AvailabilityConfidence;
   readonly catalogue: () => CataloguePageContract;
   readonly pieces: () => PiecePageContract;
   readonly artisans: () => ArtisanPageContract;

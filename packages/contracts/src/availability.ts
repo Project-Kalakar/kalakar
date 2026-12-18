@@ -139,3 +139,11 @@ export interface AvailabilityPaymentsContract {
 
 export const AVAILABILITY_PAYMENTS =
   contract<AvailabilityPaymentsContract>('availability.payments');
+
+export interface AvailabilityConfidence {
+  read(
+    piece: string,
+    view: { readonly includeSynthetic: boolean },
+  ): Promise<'high' | 'moderate' | 'low' | 'lapsed' | null>;
+}
+export const AVAILABILITY_CONFIDENCE = contract<AvailabilityConfidence>('availability.confidence');

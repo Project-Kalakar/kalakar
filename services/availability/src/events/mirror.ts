@@ -11,7 +11,7 @@ import { fromDisplayId, newUuidV7 } from '@kalakar/ids';
 import { consumer, type Consumer } from '@kalakar/outbox';
 import { FORM, MIRROR, nowOf, type AvailabilityDeps } from '../application/deps.js';
 import { close, reservationById } from '../application/reservations.js';
-import { toldConfidence } from '../application/sweeps.js';
+import { assess, lockMaker } from '../application/confidence.js';
 
 const PERSON = /^user_[0-7][0-9A-HJKMNP-TV-Z]{25}$/;
 
@@ -74,6 +74,8 @@ export function pieceMirror(deps: AvailabilityDeps): Consumer {
               const { piece_ref: piece } = PieceListed.read(event);
               // SVC-03 holds no such piece: delivered again until it does, or looked at by a person.
               if (listing === undefined) throw new Error('AVAIL.LISTED_UNKNOWN');
+              await lockMaker(tx, fromDisplayId('artisan', listing.artisan));
+              const prior = await lockPiece(tx, piece);
               await tx.query(
                 `INSERT INTO app.reservation_candidate (piece_id, piece_ref, artisan_id,
                    stock_posture, piece_state, is_at_hub, last_confirmed_at, is_synthetic)
@@ -101,6 +103,7 @@ export function pieceMirror(deps: AvailabilityDeps): Consumer {
                   listing.isSynthetic,
                 ],
               );
+              await assess(tx, deps, piece, at, mirrorContext(event), prior?.is_lapsed);
               return;
             }
             case PieceStateChanged.eventType:
@@ -148,12 +151,14 @@ export function pieceMirror(deps: AvailabilityDeps): Consumer {
                   WHERE piece_id = $1`,
                 [row.piece_id, atHub],
               );
-              if (atHub && row.is_lapsed) {
-                await toldConfidence(tx, moved.piece_ref, at, mirrorContext(event), {
-                  lapsed: false,
-                  lapsedRule: null,
-                });
-              }
+              await assess(
+                tx,
+                deps,
+                moved.piece_ref,
+                at,
+                mirrorContext(event),
+                atHub && row.is_lapsed,
+              );
               return;
             }
             default: {
@@ -169,12 +174,7 @@ export function pieceMirror(deps: AvailabilityDeps): Consumer {
                   WHERE piece_id = $1`,
                 [row.piece_id, new Date(event.occurred_at)],
               );
-              if (row.is_lapsed) {
-                await toldConfidence(tx, report.piece_ref, at, mirrorContext(event), {
-                  lapsed: false,
-                  lapsedRule: null,
-                });
-              }
+              await assess(tx, deps, report.piece_ref, at, mirrorContext(event), row.is_lapsed);
               // Who acted, and whom it counts for: a maker has no account, so a person reports for them.
               if (PERSON.test(event.actor)) {
                 await tx.query(

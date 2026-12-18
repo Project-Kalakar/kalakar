@@ -3,6 +3,7 @@ import type { PaymentStatusAnswer, PieceTravelContract, TravelPiece } from '@kal
 import { createPool, type Pool } from '@kalakar/db';
 import {
   PieceListed,
+  ReliabilityRecomputed,
   PieceLocationChanged,
   PieceReadyReported,
   PieceStateChanged,
@@ -16,6 +17,13 @@ import type { AvailabilityDeps } from '../../src/application/deps.js';
 import { availabilityDesk } from '../../src/application/desk.js';
 import { availabilityPayments } from '../../src/application/payments.js';
 import { abandonmentSweep, holdSweep, stalenessSweep } from '../../src/application/sweeps.js';
+import {
+  seedConfidence,
+  checkConfidence,
+  refreshConfidence,
+  reliabilityMirror,
+  confidenceFor,
+} from '../../src/application/confidence.js';
 import { pieceMirror } from '../../src/events/mirror.js';
 
 // SVC-08 (tasks 3.01 to 3.04, 3.06; DM-11). Every piece, maker, cart and order is invented (§B14);
@@ -940,4 +948,130 @@ describe("a payment's reservations (DM-11 §07 to §09; 3.03; decision 0097)", (
       ),
     ).toBe('AVAIL.BAD_ENTRY');
   });
+});
+
+describe('synthetic confidence (0106)', () => {
+  const pin = '01920000-0000-7000-8000-000000000106';
+  const read = (piece: string) => confidenceFor(deps(), piece, true);
+  beforeAll(async () => {
+    const owner = createPool(server.connection(DATABASE, 'kalakar_availability_migrator'));
+    try {
+      await expect(seedConfidence(owner, true)).rejects.toThrow('SYNTHETIC_RULE');
+      await seedConfidence(owner, false);
+      await seedConfidence(owner, false);
+    } finally {
+      await owner.end();
+    }
+  });
+  it('refuses a sample database in production and excludes real stock and public reads', async () => {
+    await expect(checkConfidence(deps({ production: true }))).rejects.toThrow('SYNTHETIC_RULE');
+    await checkConfidence(deps());
+    const real = await listed({ isSynthetic: false });
+    expect((await candidate(real))?.['confidence_bp']).toBeNull();
+    const piece = await listed();
+    expect(await confidenceFor(deps(), piece, false)).toBeNull();
+    expect(await confidenceFor(deps({ production: true }), piece, true)).toBeNull();
+  });
+  it('pins each change and distinguishes no evidence, poor history, and older news', async () => {
+    const artisan = ref('artisan');
+    const piece = await listed({ artisan });
+    expect(await read(piece)).toBe('high');
+    expect(await candidate(piece)).toMatchObject({
+      confidence_bp: 7500,
+      confidence_rule_version_id: pin,
+      confidence_assessed_at: clock,
+    });
+    const metric = (score: number, count: number, time: Date) =>
+      envelope(
+        ReliabilityRecomputed.create({
+          aggregateId: artisan,
+          context: context(),
+          occurredAt: time,
+          payload: { score_bp: score, pieces_in_window: count },
+        }),
+      );
+    const poor = metric(0, 2, clock);
+    const consumer = reliabilityMirror(deps());
+    await consumer.handle(poor);
+    await consumer.handle(poor);
+    await consumer.handle(metric(10000, 1, new Date(clock.getTime() - 1)));
+    expect(await read(piece)).toBe('moderate');
+    expect((await candidate(piece))?.['confidence_bp']).toBe(6000);
+    const other = await listed({ artisan });
+    expect(await read(other)).toBe('moderate');
+    await consumer.handle(metric(0, 0, new Date(clock.getTime() + 1)));
+    expect(await read(other)).toBe('high');
+    expect(await outboxOf(piece)).toEqual(
+      expect.arrayContaining(
+        [7500, 6000].map((bp) => [
+          'ConfidenceChanged',
+          {
+            confidence_bp: bp,
+            confidence_rule_version_id: pin,
+            is_lapsed: false,
+            lapsed_rule_version_id: null,
+          },
+        ]),
+      ),
+    );
+    expect(await outboxOf(piece)).toHaveLength(3);
+  });
+  it('refreshes age and sibling membership, leaves the lapse to the separate rule and reports recovery', async () => {
+    const artisan = ref('artisan');
+    const piece = await listed({ artisan }, new Date(clock.getTime() - 25 * DAY));
+    expect((await candidate(piece))?.['confidence_bp']).toBe(5000);
+    expect(await read(piece)).toBe('moderate');
+    const set = newId('sibset');
+    await sql(
+      'INSERT INTO app.sibling_set_aggregate(sibling_set_id,sibling_set_ref,is_synthetic) VALUES ($1,$2,true)',
+      [set, toDisplayId('sibset', set)],
+    );
+    await sql('UPDATE app.reservation_candidate SET sibling_set_id=$1 WHERE piece_ref=$2', [
+      set,
+      piece,
+    ]);
+    const future = deps({ now: () => new Date(clock.getTime() + 36 * DAY) });
+    const broken = ref('piece');
+    await sql(
+      `INSERT INTO app.reservation_candidate (piece_id,piece_ref,artisan_id,stock_posture,
+      piece_state,is_at_hub,last_confirmed_at,is_synthetic,availability_event_seq)
+      VALUES ($1,$2,$3,'village_held','listed',false,$4,true,9223372036854775807)`,
+      [newUuidV7(), broken, newUuidV7(), clock],
+    );
+    await refreshConfidence(future);
+    expect(alarms).toContainEqual(['availability.confidence_not_refreshed', { piece: broken }]);
+    expect((await candidate(piece))?.['confidence_bp']).toBe(2500);
+    expect(await read(piece)).toBe('low');
+    await stalenessSweep(future);
+    expect(await read(piece)).toBe('lapsed');
+    expect(await outboxOf(piece)).toContainEqual([
+      'ConfidenceChanged',
+      {
+        confidence_bp: 2500,
+        confidence_rule_version_id: pin,
+        is_lapsed: true,
+        lapsed_rule_version_id: '01920000-0000-7000-8000-000000000001',
+      },
+    ]);
+    await pieceMirror(future).handle(
+      envelope(
+        PieceReadyReported.create({
+          aggregateId: piece,
+          context: context(),
+          occurredAt: new Date(clock.getTime() + 36 * DAY),
+          payload: {
+            piece_ref: piece,
+            artisan_ref: artisan,
+            cluster_ref: newUuidV7(),
+            report_seq: 1,
+            ready: true,
+            reason_code: null,
+            clock_offset_ms: null,
+          },
+        }),
+      ),
+    );
+    expect(await read(piece)).toBe('high');
+    expect((await candidate(piece))?.['confidence_bp']).toBe(8500);
+  }, 30000);
 });

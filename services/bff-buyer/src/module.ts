@@ -1,5 +1,6 @@
 import {
   ARTISAN_PAGE,
+  AVAILABILITY_CONFIDENCE,
   BUYER_AUTH,
   CATALOGUE_PAGE,
   MEDIA_PAGE,
@@ -25,6 +26,7 @@ export const BFF_BUYER: KalakarModule = {
   start({ env, contracts }) {
     const includeSynthetic = environment(env) !== 'production';
     const sources = {
+      confidence: () => contracts.resolve(AVAILABILITY_CONFIDENCE),
       catalogue: () => contracts.resolve(CATALOGUE_PAGE),
       pieces: () => contracts.resolve(PIECE_PAGE),
       artisans: () => contracts.resolve(ARTISAN_PAGE),

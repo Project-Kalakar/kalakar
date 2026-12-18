@@ -185,6 +185,7 @@ export const buyerTimelineStep = z.strictObject({
 });
 
 export const buyerPiecePage = z.strictObject({
+  availabilityConfidence: z.enum(['high', 'moderate', 'low', 'lapsed']).nullable(),
   card: buyerCard,
   description: buyerText,
   category: z.strictObject({ name: z.string(), slug }).nullable(),

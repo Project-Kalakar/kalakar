@@ -1,12 +1,10 @@
-import { transaction, type Tx } from '@kalakar/db';
-import { ConfidenceChanged } from '@kalakar/events';
+import { transaction } from '@kalakar/db';
+import { assess } from './confidence.js';
 import { newId, toDisplayId, type Id } from '@kalakar/ids';
-import { writeOutbox } from '@kalakar/outbox';
 import { ruleInForce } from '@kalakar/rules';
 import {
   ABANDONMENT_MS,
   ABANDONMENT_SWEEPER,
-  FORM,
   HOLD_SWEEPER,
   STALENESS_SET,
   STALENESS_SWEEPER,
@@ -101,46 +99,13 @@ export async function stalenessSweep(deps: AvailabilityDeps): Promise<void> {
           [stale.piece_id, at, days, rule.ruleVersionId],
         );
         if (rowCount === 1) {
-          await toldConfidence(tx, stale.piece_ref, at, context, {
-            lapsed: true,
-            lapsedRule: rule.ruleVersionId,
-          });
+          await assess(tx, deps, stale.piece_ref, at, context, true);
         }
       });
     } catch (error) {
       deps.alarm('availability.piece_not_lapsed', { piece: stale.piece_ref, error: codeOf(error) });
     }
   }
-}
-
-/** The shop's "available": confidence is not assessed until a rule exists (DM-11 §04). */
-export async function toldConfidence(
-  tx: Tx,
-  piece: string,
-  at: Date,
-  context: {
-    readonly actor: string;
-    readonly correlationId: string;
-    readonly isSynthetic: boolean;
-  },
-  state: { readonly lapsed: boolean; readonly lapsedRule: string | null },
-): Promise<void> {
-  await writeOutbox(
-    tx,
-    FORM,
-    ConfidenceChanged.topic,
-    ConfidenceChanged.create({
-      aggregateId: piece,
-      context,
-      occurredAt: at,
-      payload: {
-        confidence_bp: null,
-        confidence_rule_version_id: null,
-        is_lapsed: state.lapsed,
-        lapsed_rule_version_id: state.lapsedRule,
-      },
-    }),
-  );
 }
 
 /**

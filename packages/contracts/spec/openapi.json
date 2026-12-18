@@ -24936,6 +24936,22 @@
                       "$schema": "https://json-schema.org/draft/2020-12/schema",
                       "type": "object",
                       "properties": {
+                        "availabilityConfidence": {
+                          "anyOf": [
+                            {
+                              "type": "string",
+                              "enum": [
+                                "high",
+                                "moderate",
+                                "low",
+                                "lapsed"
+                              ]
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        },
                         "card": {
                           "type": "object",
                           "properties": {
@@ -25809,6 +25825,7 @@
                         }
                       },
                       "required": [
+                        "availabilityConfidence",
                         "card",
                         "description",
                         "category",
