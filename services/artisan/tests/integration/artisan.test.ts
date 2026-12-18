@@ -2,6 +2,9 @@ import { createHash } from 'node:crypto';
 import { afterAll, beforeAll, describe, expect, it } from '@jest/globals';
 import {
   ACCESS,
+  FIRST_INSPECTIONS,
+  MAKER_CONFIRMATION,
+  ORIGINAL_DISPATCH,
   ARTISAN_DESK,
   CLUSTER_RHYTHM,
   MAKER_RATE,
@@ -34,6 +37,7 @@ import {
 } from '@kalakar/permissions';
 import { Personal, type ConsentState, type Subject } from '@kalakar/privacy';
 import { startPostgres, type TestPostgres } from '@kalakar/testing';
+import { recomputeReliability } from '../../src/application/reliability.js';
 import { ARTISAN } from '../../src/index.js';
 
 const DATABASE = 'kalakar_artisan';
@@ -298,6 +302,92 @@ describe('field onboarding', () => {
     });
     return { desk, input, artisan };
   };
+
+  it('stores monthly evidence, distinguishes no evidence and publishes each change once (0107)', async () => {
+    if (database === undefined) throw new Error('database');
+    const { artisan } = await verified('+919876509901');
+    const other = (await verified('+919876509902')).artisan;
+    const pool = createPool(database.connection(DATABASE, 'kalakar_artisan_app'));
+    const sources = new ContractRegistry();
+    const year = new Date().getUTCFullYear() + 1;
+    const start = new Date(Date.UTC(year, 0, 31, 18, 30));
+    const end = new Date(Date.UTC(year, 2, 0, 18, 30));
+    const paidAt = new Date(start.getTime() + 3600000);
+    const receivedAt = new Date(paidAt.getTime() + 24 * 3600000);
+    let replies = true;
+    sources.bind(FIRST_INSPECTIONS, {
+      read: (from, until) => {
+        expect([from, until]).toEqual([start, end]);
+        return Promise.resolve(
+          ['pass', 'fail', 'late', 'unpaid', 'other'].map((piece) => ({
+            piece,
+            receivedAt,
+            passed: piece === 'pass',
+          })),
+        );
+      },
+    });
+    sources.bind(ORIGINAL_DISPATCH, {
+      read: (piece, at) => {
+        expect(at).toEqual(receivedAt);
+        return Promise.resolve(
+          piece === 'unpaid'
+            ? null
+            : { paidAt, dispatchBy: String(year) + (piece === 'late' ? '-02-01' : '-02-02') },
+        );
+      },
+    });
+    sources.bind(MAKER_CONFIRMATION, {
+      read: (piece, paid, at) => {
+        expect([paid, at]).toEqual([paidAt, receivedAt]);
+        return Promise.resolve(
+          piece === 'other'
+            ? null
+            : {
+                artisan,
+                confirmedAt:
+                  replies && piece === 'pass' ? new Date(paidAt.getTime() + 12 * 3600000) : null,
+              },
+        );
+      },
+    });
+    const run = (at = end) => recomputeReliability(pool, sources, false, at);
+    try {
+      await expect(recomputeReliability(pool, sources, true, end)).rejects.toThrow(
+        'SYNTHETIC_RELIABILITY',
+      );
+      await run();
+      await run(new Date(end.getTime() + 1));
+      expect(
+        await onlyRow('app.reliability_metric', 'artisan_id', fromDisplayId('artisan', artisan)),
+      ).toMatchObject({
+        on_time_rate_bp: 6667,
+        qc_pass_rate_bp: 3333,
+        response_latency_hours: '12.00',
+        pieces_in_window: 3,
+        reliability_score_bp: 5556,
+      });
+      expect(await eventsOf(other, 'ReliabilityRecomputed')).toEqual([
+        { score_bp: 0, pieces_in_window: 0 },
+      ]);
+      expect(await eventsOf(artisan, 'ReliabilityRecomputed')).toEqual([
+        { score_bp: 5556, pieces_in_window: 3 },
+      ]);
+      replies = false;
+      await run(new Date(end.getTime() + 2));
+      expect(
+        (
+          await onlyRow('app.reliability_metric', 'artisan_id', fromDisplayId('artisan', artisan))
+        )?.['response_latency_hours'],
+      ).toBeNull();
+      expect(await eventsOf(artisan, 'ReliabilityRecomputed')).toEqual([
+        { score_bp: 5556, pieces_in_window: 3 },
+        { score_bp: 5000, pieces_in_window: 3 },
+      ]);
+    } finally {
+      await pool.end();
+    }
+  });
 
   it('joins the existing application, records one visit, and lets only the other reviewer approve it', async () => {
     const desk = contracts.resolve(ARTISAN_DESK);

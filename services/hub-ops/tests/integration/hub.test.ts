@@ -1,3 +1,4 @@
+import { firstInspections } from '../../src/application/reliability.js';
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from '@jest/globals';
 import {
   ContractRegistry,
@@ -813,6 +814,12 @@ describe('inspection (2.11, DM-09 §05, §06)', () => {
     });
     expect(await queueOf(ref)).toEqual([]);
     const second = await desk().inspect(lead, inspection(ref));
+    const inspections = firstInspections(pool);
+    expect((await inspections.read(START, later(1))).filter((r) => r.piece === ref)).toEqual([
+      { piece: ref, receivedAt: START, passed: false },
+    ]);
+    expect(await inspections.read(later(-1), START)).toEqual([]);
+    expect(await inspections.read(later(1), later(2))).toEqual([]);
     expect(second.attempts.map(({ attemptNo, verdict }) => [attemptNo, verdict])).toEqual([
       [1, 'failed_minor'],
       [2, 'passed'],

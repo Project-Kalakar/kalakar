@@ -1,9 +1,12 @@
+import { originalDispatch } from './application/reliability.js';
 import {
   ACCESS,
+  environment,
   AVAILABILITY,
   CATALOGUE_FEED,
   DELIVERY_PROMISE,
   ORDER,
+  ORIGINAL_DISPATCH,
   ORDER_COMMANDS,
   ORDER_RETURNS,
   PAYMENT_INTENTS,
@@ -44,6 +47,7 @@ export const ORDER_MODULE: KalakarModule = {
       pieces: () => contracts.resolve(PIECE_PAGE),
       payments: () => contracts.resolve(PAYMENT_INTENTS),
     };
+    if (environment(env) !== 'production') provide(ORIGINAL_DISPATCH, originalDispatch(pool));
     provide(ORDER, orderContract(deps));
     provide(ORDER_COMMANDS, orderCommands(deps));
     provide(ORDER_RETURNS, {

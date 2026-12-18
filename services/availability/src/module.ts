@@ -1,6 +1,8 @@
+import { makerConfirmation } from './application/reliability.js';
 import {
   AVAILABILITY,
   AVAILABILITY_CONFIDENCE,
+  MAKER_CONFIRMATION,
   AVAILABILITY_PAYMENTS,
   PAYMENT_INTENTS,
   PIECE_TRAVEL,
@@ -54,6 +56,7 @@ export const AVAILABILITY_MODULE: KalakarModule = {
       await pool.end();
       throw error;
     }
+    if (environment(env) !== 'production') provide(MAKER_CONFIRMATION, makerConfirmation(pool));
     provide(AVAILABILITY_CONFIDENCE, {
       read: (piece, view) => confidenceFor(deps, piece, view.includeSynthetic),
     });

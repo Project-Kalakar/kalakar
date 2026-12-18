@@ -14,6 +14,7 @@ import { createPool, databaseSettings } from '@kalakar/db';
 import { authorise } from '@kalakar/permissions';
 import { postgresSource } from '@kalakar/outbox';
 import { vaultClient } from '@kalakar/privacy';
+import { recomputeReliability } from './application/reliability.js';
 import { agreements } from './application/agreements.js';
 import { listClusters } from './application/clusters.js';
 import { makerRate } from './application/maker-rate.js';
@@ -97,6 +98,22 @@ export const ARTISAN: KalakarModule = {
       },
     });
     return {
+      jobs:
+        environment(env) === 'production'
+          ? []
+          : [
+              {
+                name: 'artisan.reliability',
+                every: { kind: 'daily', hour: 1, minute: 45 },
+                run: () =>
+                  recomputeReliability(
+                    pool,
+                    contracts,
+                    environment(env) === 'production',
+                    new Date(),
+                  ),
+              },
+            ],
       outboxes: [postgresSource({ service: 'artisan', pool, form: FORM })],
       consumers: [consentProjection(pool), artisanErasure(pool)],
       health: [

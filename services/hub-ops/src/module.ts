@@ -1,7 +1,9 @@
+import { firstInspections } from './application/reliability.js';
 import {
   ACCESS,
   CATALOGUE_PAGE,
   HUB_DESK,
+  FIRST_INSPECTIONS,
   LOGISTICS_DESK,
   MANIFEST,
   MEDIA_DESK,
@@ -54,6 +56,7 @@ export const HUB_OPS: KalakarModule = {
       siteUrl: siteUrl(env['PUBLIC_SITE_URL']),
       production: environment(env) === 'production',
     };
+    if (environment(env) !== 'production') provide(FIRST_INSPECTIONS, firstInspections(pool));
     provide(HUB_DESK, {
       ...floor(deps),
       ...standards(deps),

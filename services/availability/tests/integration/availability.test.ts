@@ -1,3 +1,4 @@
+import { makerConfirmation } from '../../src/application/reliability.js';
 import { afterAll, beforeAll, describe, expect, it } from '@jest/globals';
 import type { PaymentStatusAnswer, PieceTravelContract, TravelPiece } from '@kalakar/contracts';
 import { createPool, type Pool } from '@kalakar/db';
@@ -545,6 +546,17 @@ describe('the sixty days (3.04)', () => {
          FROM app.availability_confirmation WHERE source_event_id = $1`,
       [report.event_id],
     );
+    const response = makerConfirmation(pool);
+    expect(await response.read(piece, clock, clock)).toEqual({ artisan, confirmedAt: clock });
+    expect(
+      await response.read(piece, new Date(clock.getTime() + 1), new Date(clock.getTime() + 5)),
+    ).toEqual({ artisan, confirmedAt: null });
+    expect(
+      await response.read(piece, new Date(clock.getTime() - 5), new Date(clock.getTime() - 1)),
+    ).toEqual({ artisan, confirmedAt: null });
+    expect(
+      await response.read(await listed({ stockPosture: 'hub_held' }), clock, clock),
+    ).toBeNull();
     expect(confirmation).toEqual({
       actor: staff,
       on_behalf_of: artisan,

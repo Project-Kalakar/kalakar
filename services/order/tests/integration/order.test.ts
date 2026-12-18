@@ -1,3 +1,4 @@
+import { originalDispatch } from '../../src/application/reliability.js';
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from '@jest/globals';
 import type {
   AddressView,
@@ -1520,6 +1521,14 @@ describe('paying for an order (DM-12 §04, DM-11 §09; decision 0097)', () => {
     await commands().startFulfilment({ order: placed.order, ...engine() });
     await commands().startFulfilment({ order: placed.order, ...engine() });
     expect((await commands().state(placed.order))?.state).toBe('fulfilling');
+  });
+
+  it('reads the original dispatch day only after payment for a synthetic piece', async () => {
+    const { items } = await paidOrder();
+    const piece = items[0]?.piece ?? '';
+    const promises = originalDispatch(pool);
+    expect(await promises.read(piece, clock)).toEqual({ paidAt: clock, dispatchBy: '2026-12-23' });
+    expect(await promises.read(piece, new Date(clock.getTime() - 1))).toBeNull();
   });
 
   it('tells the buyer what the hub did, and moves the parcel on when it is handed over', async () => {
