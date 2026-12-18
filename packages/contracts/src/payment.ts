@@ -166,10 +166,20 @@ export interface StandInPaymentPage {
     readonly intent: string;
     readonly amountMinor: bigint;
     readonly state: 'open' | 'paid' | 'pending' | 'closed';
+    /** A payment of this order failed, which the bank may still take (the late-capture drill). */
+    readonly failedBefore: boolean;
   } | null;
   readonly finish: (
     orderRef: string,
     outcome: 'paid' | 'declined' | 'insufficient' | 'cancelled' | 'pending',
+  ) => Promise<void>;
+  /**
+   * The bank's later word (decision 0104): a pending UPI payment taken or refused, or a failed one
+   * taken after all, as Razorpay documents ("payment.failed can be followed by payment.captured").
+   */
+  readonly later: (
+    orderRef: string,
+    answer: 'captured' | 'failed' | 'captured_after_failure',
   ) => Promise<void>;
 }
 

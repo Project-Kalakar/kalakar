@@ -30,6 +30,10 @@ export function paymentIntents(deps: PaymentDeps): PaymentIntentsContract {
       ? {
           attempt: (orderRef) => gateway.attempt(orderRef),
           finish: (o, outcome) => gateway.finish(o, outcome),
+          later: (o, answer) =>
+            answer === 'captured_after_failure'
+              ? gateway.captureAfterFailure(o)
+              : gateway.settlePending(o, answer),
         }
       : null,
   };

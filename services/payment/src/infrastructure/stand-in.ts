@@ -76,6 +76,7 @@ export interface StandInGateway extends PaymentGateway {
     readonly intent: string;
     readonly amountMinor: bigint;
     readonly state: 'open' | 'paid' | 'pending' | 'closed';
+    readonly failedBefore: boolean;
   } | null;
   /** The buyer's choice on the page, told to the webhook before the browser is sent back. */
   readonly finish: (orderRef: string, outcome: StandInOutcome) => Promise<void>;
@@ -322,7 +323,14 @@ export function standInGateway(given: {
           : order.abandoned
             ? 'closed'
             : 'open';
-      return { orderRef, intent: order.receipt, amountMinor: order.amountMinor, state };
+      const failedBefore = order.payments.some((p) => p.status === 'failed');
+      return {
+        orderRef,
+        intent: order.receipt,
+        amountMinor: order.amountMinor,
+        state,
+        failedBefore,
+      };
     },
 
     async finish(orderRef, outcome) {

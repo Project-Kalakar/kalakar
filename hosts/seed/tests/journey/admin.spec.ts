@@ -988,15 +988,27 @@ test('synthetic staff enrol, step up, invite and approve a privileged staff role
       // The order was placed a moment ago: ENG-01 starts its saga before any capture can come, as it
       // does when the relay runs continuously.
       expect(await app.host.runJob('outbox-relay')).toBe(true);
-      await shop.getByRole('button', { name: 'Pay: the payment is taken' }).click();
-      await shop.waitForURL(/\/account\/orders\/order_[0-9A-Z]{26}\?placed=1$/, {
-        timeout: 30_000,
-      });
-      await expect(shop.locator('[data-order-headline]')).toHaveText('Thank you. It’s yours.');
-      const orderRef = new URL(shop.url()).pathname.split('/').pop() ?? '';
-      // The capture reaches ENG-01, which confirms the hold; SVC-08's confirmation reaches Order,
-      // which then holds both and is paid (DM-11 §09).
+      // The late-capture drill (3.31; decisions 0097, 0104): the bank declines, the pieces go back to
+      // the bag and the order waits; then the bank takes the same payment after all, as Razorpay
+      // documents, and the order is paid with the piece re-bound to it (F-16).
+      const gatewayPage = shop.url();
+      await shop.getByRole('button', { name: 'Pay: the bank declines' }).click();
+      await shop.waitForURL(/\/checkout\?paying=order_[0-9A-Z]{26}$/, { timeout: 30_000 });
+      const orderRef = new URL(shop.url()).searchParams.get('paying') ?? '';
+      // Away from checkout before the failure is told, which would hold the piece again for this
+      // buyer and so leave nothing to re-bind: the drill's other branch, a refund, is ENG-01's test.
+      await shop.goto(gatewayPage);
       for (let i = 0; i < 4; i += 1) expect(await app.host.runJob('outbox-relay')).toBe(true);
+      await shop.reload();
+      await shop
+        .getByRole('button', {
+          name: 'The bank takes the failed payment after all (the late-capture drill)',
+        })
+        .click();
+      await shop.waitForURL(`${shopUrl}/account/orders/${orderRef}`, { timeout: 30_000 });
+      // The capture reaches ENG-01, which asks SVC-08 to re-bind the released piece; the new
+      // reservation, born confirmed, reaches Order, which is then paid (DM-11 §09).
+      for (let i = 0; i < 6; i += 1) expect(await app.host.runJob('outbox-relay')).toBe(true);
       await shop.reload();
       await expect(shop.getByText('Payment received')).toBeVisible({ timeout: 30_000 });
       await expect(shop.getByText('A test order: nothing here is real.')).toBeVisible();
@@ -1379,6 +1391,166 @@ test('synthetic staff enrol, step up, invite and approve a privileged staff role
       await expect(again.locator('[data-return-headline]')).toHaveText('We have it back.', {
         timeout: 30_000,
       });
+
+      // The QC-fail refund drill (3.32; F-03, decisions 0099, 0104): a second piece of the same
+      // maker, made and listed as the first was, bought alone, fails its inspection outright. ENG-01
+      // cancels the order (QC_FULL_REFUND) and the money goes back through the stand-in.
+      await page.getByRole('button', { name: 'Pieces', exact: true }).click();
+      await pieceForm.getByLabel('Artisan').fill(artisan);
+      await pieceForm.getByLabel('Craft').fill(makerCraft);
+      await pieceForm.getByLabel('Where it is kept').selectOption('hub_held');
+      await pieceForm.getByLabel('Proven seller').check();
+      await pieceForm.getByLabel('Weight (g)').fill('600');
+      await pieceForm.getByRole('button', { name: 'Create piece' }).click();
+      const secondMade = page.getByText(/^piece_\S+ is created, in draft, with its maker\.$/);
+      await expect(secondMade).toBeVisible();
+      const secondRef = (await secondMade.innerText()).split(' ')[0] ?? '';
+      expect(await app.host.runJob('outbox-relay')).toBe(true);
+      await page.getByRole('button', { name: 'Pictures', exact: true }).click();
+      await page.getByLabel('Piece ID').fill(parseDisplayId(secondRef).id);
+      await page.getByLabel('Picture', { exact: true }).setInputFiles({
+        name: 'second.png',
+        mimeType: 'image/png',
+        buffer: greyPng(1100, 1100),
+      });
+      await page.getByRole('button', { name: 'Upload', exact: true }).click();
+      const secondSent = page
+        .getByText(/^asset_\S+ · Received, being checked/)
+        .filter({ hasNotText: primaryRef });
+      await expect(secondSent).toBeVisible();
+      const secondAsset = (await secondSent.innerText()).split(' ')[0] ?? '';
+      expect(await app.host.runJob('media-intake')).toBe(true);
+      await invited.getByRole('button', { name: 'Overview' }).click();
+      await invited.getByRole('button', { name: 'Pictures', exact: true }).click();
+      await invited
+        .getByRole('listitem')
+        .filter({ hasText: secondAsset })
+        .getByRole('button', { name: 'Approve and publish' })
+        .click();
+      await expect(invited.getByRole('listitem').filter({ hasText: secondAsset })).toHaveCount(0);
+      expect(await app.host.runJob('outbox-relay')).toBe(true);
+      await page.getByRole('button', { name: 'Pieces', exact: true }).click();
+      await showPieces.getByLabel('Artisan').fill(artisan);
+      await showPieces.getByRole('button', { name: 'Show pieces' }).click();
+      await page.getByRole('button', { name: `Reports and notes of ${secondRef}` }).click();
+      const secondPrice = page.getByRole('form', { name: `Price ${secondRef}` });
+      await secondPrice.getByLabel('Shop price (₹, whole rupees)').fill('2500');
+      await secondPrice.getByRole('button', { name: 'Set the price' }).click();
+      if (await verifyIfAsked(page, code)) {
+        await secondPrice.getByRole('button', { name: 'Set the price' }).click();
+      }
+      await page
+        .getByRole('form', { name: `Agree the payout of ${secondRef}` })
+        .getByRole('button')
+        .click();
+      await page
+        .getByRole('form', { name: `Complete documentation of ${secondRef}` })
+        .getByRole('button', { name: 'Documentation complete' })
+        .click();
+      const secondRow = page
+        .getByRole('table', { name: `Pieces of ${artisan}` })
+        .getByRole('row')
+        .filter({ hasText: secondRef });
+      await expect(secondRow.getByRole('cell', { name: 'documented', exact: true })).toBeVisible();
+      await page.getByRole('button', { name: 'Catalogue', exact: true }).click();
+      await listingForm.getByLabel('Piece').fill(secondRef);
+      await listingForm
+        .getByLabel('Category')
+        .selectOption({ label: 'Sample category (placeholder)' });
+      await listingForm.getByRole('button', { name: 'Create listing' }).click();
+      const secondItem = page
+        .getByRole('list', { name: 'Listings' })
+        .getByRole('listitem')
+        .filter({ hasText: secondRef });
+      await expect(secondItem.getByText('draft', { exact: true })).toBeVisible();
+      const secondListing =
+        ((await secondItem.getAttribute('aria-label')) ?? '').split(' ')[1] ?? '';
+      const secondWords = page.getByRole('form', { name: `Save words of ${secondListing}` });
+      await secondWords.getByLabel('title').fill('Second sample piece (placeholder title)');
+      await secondWords.getByRole('button', { name: 'Save draft' }).click();
+      await expect(
+        page
+          .getByRole('list', { name: `Texts of ${secondListing}` })
+          .getByText('en-IN · draft · Second sample piece (placeholder title)'),
+      ).toBeVisible();
+      await page
+        .getByRole('form', { name: `Publish words of ${secondListing}` })
+        .getByRole('button', { name: 'Publish the draft' })
+        .click();
+      await expect(
+        page
+          .getByRole('list', { name: `Texts of ${secondListing}` })
+          .getByText('en-IN · published · Second sample piece (placeholder title)'),
+      ).toBeVisible();
+      const secondPublish = page.getByRole('form', { name: `Publish ${secondListing}` });
+      await secondPublish.getByLabel('Page address').fill('second-sample-piece-journey');
+      await secondPublish.getByRole('button', { name: 'Publish' }).click();
+      await expect(secondItem.getByText('published', { exact: true })).toBeVisible();
+      for (let hop = 0; hop < 4; hop += 1) expect(await app.host.runJob('outbox-relay')).toBe(true);
+      // The buyer buys it alone, paying at once.
+      await again.goto(`${shopUrl}/pieces/second-sample-piece-journey`);
+      await again.getByRole('button', { name: 'Add to bag' }).click();
+      await expect(again.getByText('In your bag, held for you')).toBeVisible();
+      await again.goto(`${shopUrl}/checkout`);
+      await again.getByRole('radio', { name: /Karnataka/ }).click();
+      await expect(again.locator('[data-promise]')).toHaveText(/^Dispatched by .+\. Delivered /, {
+        timeout: 30_000,
+      });
+      await again.getByRole('button', { name: 'Pay ₹2,500' }).click();
+      await expect(
+        again.getByRole('heading', { name: 'Development stand-in for Razorpay' }),
+      ).toBeVisible({ timeout: 30_000 });
+      expect(await app.host.runJob('outbox-relay')).toBe(true);
+      await again.getByRole('button', { name: 'Pay: the payment is taken' }).click();
+      await again.waitForURL(/\/account\/orders\/order_[0-9A-Z]{26}\?placed=1$/, {
+        timeout: 30_000,
+      });
+      const secondOrder = new URL(again.url()).pathname.split('/').pop() ?? '';
+      for (let i = 0; i < 4; i += 1) expect(await app.host.runJob('outbox-relay')).toBe(true);
+      // The hub receives it, and its inspection finds a major crack: quarantine.
+      await rail.getByRole('link', { name: 'Bins' }).click();
+      await hub.getByRole('button', { name: 'Add a bin' }).click();
+      const quarantineForm = hub.getByRole('form', { name: 'Add a bin' });
+      await quarantineForm.getByLabel('Bin code').fill('QR-01-01');
+      await quarantineForm.getByLabel('Zone').selectOption('quarantine');
+      await quarantineForm.getByRole('button', { name: 'Add bin' }).click();
+      await expect(hub.getByText('Bin QR-01-01 added. Print its label next.')).toBeVisible();
+      await rail.getByRole('link', { name: 'Intake scan' }).click();
+      await hub.getByRole('radio', { name: 'Dropped directly' }).click();
+      await intakeScan.fill(secondRef.toLowerCase());
+      await intakeScan.press('Enter');
+      await expect(hub.getByText('Not on a batch · Dropped directly')).toBeVisible();
+      await hub.getByRole('button', { name: 'Receive piece' }).click();
+      await expect(
+        hub.getByRole('table', { name: 'This session' }).getByTitle(`${secondRef} · click to copy`),
+      ).toBeVisible();
+      for (let i = 0; i < 2; i += 1) expect(await app.host.runJob('outbox-relay')).toBe(true);
+      await rail.getByRole('link', { name: 'QC' }).click();
+      await waitingQc
+        .getByRole('row')
+        .filter({ has: hub.getByTitle(`${secondRef} · click to copy`) })
+        .getByRole('button', { name: 'Inspect' })
+        .click();
+      await hub.getByRole('checkbox', { name: 'Sample: the finish is even (placeholder)' }).click();
+      await hub.getByRole('button', { name: /^QC\.SAMPLE_CRACK/ }).click();
+      await hub.getByLabel('Photo of the piece').setInputFiles({
+        name: 'qc-failed.png',
+        mimeType: 'image/png',
+        buffer: greyPng(1100, 1100),
+      });
+      await expect(hub.getByText('✓ Photo taken · retake')).toBeVisible();
+      await hub.getByRole('radio', { name: 'Failed (major)' }).click();
+      await hub.getByRole('button', { name: 'Record QC result' }).click();
+      await expect(hub.getByText(/ → quarantine QR-01-01$/)).toBeVisible();
+      // ENG-01 cancels the one-piece order and refunds it whole; the stand-in tells the refund later,
+      // as Razorpay would, and Order shows it to the buyer.
+      for (let i = 0; i < 4; i += 1) expect(await app.host.runJob('outbox-relay')).toBe(true);
+      expect(await app.host.runJob('payment.stand_in_webhooks')).toBe(true);
+      for (let i = 0; i < 4; i += 1) expect(await app.host.runJob('outbox-relay')).toBe(true);
+      await again.goto(`${shopUrl}/account/orders/${secondOrder}`);
+      await expect(
+        again.getByText('₹2,500 has been refunded to the account you paid from.'),
+      ).toBeVisible({ timeout: 30_000 });
       // The account page: the buyer's own name and address, and the saved address in full (0101).
       await again.goto(`${shopUrl}/account`);
       await expect(again.locator('[data-account]')).toContainText('Journey Buyer (synthetic)', {
