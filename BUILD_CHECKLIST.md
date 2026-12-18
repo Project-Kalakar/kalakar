@@ -17,11 +17,11 @@ Every development task in the Seed Build Plan v2 (Part B), stage by stage.
 | 0 · Skeleton | 71 | 69 |
 | 1 · Supply and showroom | 76 | 60 |
 | 2 · Fulfilment spine | 51 | 38 |
-| 3 · Consumer checkout | 33 | 26 |
+| 3 · Consumer checkout | 33 | 28 |
 | 4 · Hardening and launch | 20 | 0 |
 | 5 · Corporate desk | 20 | 0 |
 | After launch | 11 | 0 |
-| **Stages 0–5** | **271** | **193** |
+| **Stages 0–5** | **271** | **195** |
 
 _Claude updates the Done column at the end of each session._
 
@@ -400,8 +400,8 @@ The stage is finished when all of these pass.
 The stage is finished when all of these pass.
 
 - [ ] 3.30 · A real paid order of a village-held piece completes, through to a paid artisan — *waits for: deploy (decision 0052): a test-mode order locally until then*
-- [ ] 3.31 · A late-payment drill runs its encoded path
-- [ ] 3.32 · A QC-fail refund runs its encoded path
+- [x] 3.31 · A late-payment drill runs its encoded path
+- [x] 3.32 · A QC-fail refund runs its encoded path
 - [ ] 3.33 · Demonstrated to you
 
 ---

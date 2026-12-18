@@ -43,8 +43,8 @@
    design later (decision 0051), and are restyled then.
 6. **The buyer's page is unchanged:** an approved return still says "Return requested." until the hub
    receives it, then "We have it back."; a declined one shows the reasons. Showing an approval's reasons to the
-   buyer, and telling them how to send the piece, waits for the return label (DM-12 version below) and a
-   courier pick-up, which come with the shipping aggregator.
+   buyer, and telling them how to send the piece, waits for a return label and a courier pick-up, which
+   come with the shipping aggregator, and for a DM-12 version that keeps a buyer's note (CLAUDE.md, Next).
 
 ## Tests
 
