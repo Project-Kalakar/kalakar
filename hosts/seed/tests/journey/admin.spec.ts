@@ -878,6 +878,8 @@ test('synthetic staff enrol, step up, invite and approve a privileged staff role
       await expect(shop.getByRole('heading', { level: 1, name: 'Your bag' })).toBeVisible();
       await expect(shop.locator('[data-hold-left]')).toHaveText(/^1[45]:\d\d$/);
       await expect(shop.locator('[data-bag-total]')).toHaveText('₹2,500');
+      // ENG-04 needs a planned departure before it can quote a village piece.
+      expect(await app.host.runJob('logistics-calendar')).toBe(true);
       await shop.getByLabel('Pincode').fill('190001');
       await shop.getByRole('button', { name: 'Check' }).click();
       await expect(
@@ -1246,7 +1248,6 @@ test('synthetic staff enrol, step up, invite and approve a privileged staff role
       await binForm.getByRole('button', { name: 'Add bin' }).click();
       await expect(hub.getByText('Bin IN-01-01 added. Print its label next.')).toBeVisible();
       // 2.45. Only the paid order lets this village piece onto a manifest.
-      expect(await app.host.runJob('logistics-calendar')).toBe(true);
       await rail.getByRole('link', { name: 'Batches' }).click();
       await hub.getByTitle('Start a batch on this departure').first().click();
       await hub.getByRole('button', { name: 'Open batch' }).click();
@@ -1443,11 +1444,15 @@ test('synthetic staff enrol, step up, invite and approve a privileged staff role
       const [paid] = await app.database.asSuperuser(
         'kalakar_ledger',
         `SELECT p.state,p.approved_by<>p.released_by AS distinct_people,
-            p.released_at AT TIME ZONE 'Asia/Kolkata' >= p.scheduled_for AS due
-         FROM app.payout p JOIN app.payout_line l USING(payout_id) WHERE l.piece_ref=$1 AND l.order_ref=$2`,
+            p.released_at AT TIME ZONE 'Asia/Kolkata' >= p.scheduled_for AND
+            p.scheduled_for=(p.delivery_confirmed_at AT TIME ZONE 'Asia/Kolkata')::date+7 AS due,
+            p.net_amount_minor=l.agreed_rate_minor AND m.amount_minor=p.net_amount_minor
+              AND m.direction='release' AND m.reason='payout_release' AS paid_in_full
+         FROM app.payout p JOIN app.payout_line l USING(payout_id)
+         JOIN app.reserve_movement m USING(payout_id) WHERE l.piece_ref=$1 AND l.order_ref=$2`,
         [parseDisplayId(pieceRef).id, parseDisplayId(orderRef).id],
       );
-      expect(paid).toEqual({ state: 'paid', distinct_people: true, due: true });
+      expect(paid).toEqual({ state: 'paid', distinct_people: true, due: true, paid_in_full: true });
       expect(await app.host.runJob('ledger.trial_balance')).toBe(true);
       await page.getByRole('button', { name: 'Overview' }).click();
       await page.getByRole('button', { name: 'Payouts', exact: true }).click();
@@ -1648,7 +1653,7 @@ test('synthetic staff enrol, step up, invite and approve a privileged staff role
       await todayScan.fill(pieceRef);
       await todayScan.press('Enter');
       await expect(hub).toHaveURL(`${hubUrl}/pieces/${pieceRef}`);
-      await expect(hub.getByText('Dropped directly', { exact: true })).toBeVisible();
+      await expect(hub.getByText('Arrived on batch', { exact: true })).toBeVisible();
       await expect(hub.getByText('Handed over', { exact: true })).toBeVisible();
       await expect(hub.getByText('BIN DS-01-01')).toBeVisible();
       await hubShot('09-one-piece');
