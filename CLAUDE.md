@@ -142,8 +142,10 @@ _Updated 18 Dec 2026, end of session 23 (Claude Code; the founder answered at th
 - **Laptop:** D: has 2.6 GB free (Windows Update and the Store write to `D:\WindowsApps` and `D:\WUDownloadCache`); Docker's disk image is on C: (`%LOCALAPPDATA%\Docker\wsl\disk`, C: 32 GB
   free), so image builds do not use D:. Never prune Docker data. Check clone `D:\Kalakar-temp\s18\repo`, fault
   clone `D:\Kalakar-temp\faults-s14\repo`. **The development stack runs session 23's code** (`84fd68e`): images rebuilt, seeded, up; every health check ok, Atlas included. It has no staff account yet.
-- **Roles (0021):** Swayam SUPER_ADMIN, the other founder FOUNDER, each approves the other's two-person actions.
-  **Neither has an account on the laptop's stack yet** (0102).
+- **Roles (0021, changed by 0105 for development):** until deployment Swayam alone makes accounts and
+  approves, holding two accounts on the stack: their own (SUPER_ADMIN, `--first-admin`) and a second
+  approver (FOUNDER, `second-approver@example.test`, opened in a private window). The co-founder (Swayam's
+  sister) takes no step. Neither account exists yet (`docs/runbooks/accounts-on-the-laptop.md`).
 - **Pending data-model work:** R-0001–R-0004, R-0006–R-0042, and a DM-12 version for a buyer's return note and an
   address label (0100, 0101). Under 0094 Claude Code or Codex may settle them as new versions.
 - **Next, in this order:**
@@ -156,8 +158,8 @@ _Updated 18 Dec 2026, end of session 23 (Claude Code; the founder answered at th
      as a labelled test step), then the payout by the two founders and the trial balance (2.45, 2.47).
   4. A DM-12 version (0094) for the address label ("Home", "Office") and the buyer's return note, with a
      retention rule for the note: its migration, suite, `MANIFEST.md` md5s and decision.
-  5. The founders, on the laptop's stack: their accounts, then their approvals of the drafts in
-     `docs/proposals/`, then the drills by hand (`docs/runbooks/drills.md`).
+  5. Swayam, on the laptop's stack (0105): the two accounts, then the drafts in `docs/proposals/` approved,
+     then the drills by hand (`docs/runbooks/drills.md`). Claude Code and Codex give the steps, never take them.
 
 ---
 
@@ -169,7 +171,8 @@ the apology credit, 3.05's weights, the handover). Still open, by whom:
 | Raised | Question | Needed by |
 |---|---|---|
 | 18 Dec 2026 | Founder: confirm decisions 0103 (staff screens for returns) and 0104 (the drills in the journey, the stand-in's later word) | When convenient |
-| 18 Dec 2026 | Founders, on the laptop's stack: the first administrator (`--first-admin`), the other founder's invitation, then **in the console** the drafts approved in words (QC checklists, packing specification, reason codes, `notification.delivery` v1): one writes and the other approves. None is in force there yet (0102) | Before any real piece is inspected or packed; before any message |
+| 18 Dec 2026 | Swayam, on the laptop's stack (0105): their own account and the second approver's (`docs/runbooks/accounts-on-the-laptop.md`), then **in the console** the drafts approved in words (QC checklists, packing specification, reason codes, `notification.delivery` v1): one account writes and the other approves. None is in force there yet (0102) | Before any piece is inspected or packed on the stack |
+| 18 Dec 2026 | Founder: who holds the second founder account in **production**, where the two-person rules need two different real people (the co-founder, shown the one screen she needs, or another trusted person; 0105) | Before launch |
 | 18 Dec 2026 | Founders: the real `availability.confidence` weights, including what a maker with no record yet scores (DM-11 §13 item 1); labelled synthetic ones are used until then (0102) | Before launch |
 | 17 Dec 2026 | Founder: change the Atlas password and the Google client secret before launch (both were pasted into the chat; not yet changed, 0102); Atlas network access is open to anywhere (kept, 0094) | Before launch |
 | 3 Dec 2026 | Accountant: GST rate per HSN code (2.22); the invoice number form (R-0035); two rates on one order (R-0037); the GST state code list in `apps/web-buyer/src/lib/states.ts` (0096); **whether `OrderDelivered` may carry tax `'0'` until then** (0099) | Before the first real invoice |
@@ -291,6 +294,7 @@ the apology credit, 3.05's weights, the handover). Still open, by whom:
 | 0102 | 18 Dec 2026 | The founder's answers: 0097–0101 confirmed; returns as DM-12 decides; the apology credit a person's; labelled weights for 3.05; the handover to Codex (tags, `AGENTS.md`, the file's ticks count); the drafts approved in words, not yet in a console | `docs/decisions/0102-the-founders-answers-session-23.md` |
 | 0103 | 18 Dec 2026 | Staff screens for returns: Order's two queues, the admin console's Returns to decide with reasons, the hub console's Returns to receive (to be confirmed) | `docs/decisions/0103-staff-screens-for-returns.md` |
 | 0104 | 18 Dec 2026 | The two drills in the journey through the stand-ins, the bank's later word on the stand-in's page, a runbook for the laptop's stack (to be confirmed) | `docs/decisions/0104-the-drills-and-the-banks-later-word.md` |
+| 0105 | 18 Dec 2026 | In development Swayam alone makes the accounts and approves, with two accounts (their own SUPER_ADMIN and a second FOUNDER); no two-person rule weakened; production's second approver an open question | `docs/decisions/0105-one-founder-approves-in-development.md` |
 
 ## Lessons and gotchas
 

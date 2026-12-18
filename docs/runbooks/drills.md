@@ -4,17 +4,16 @@ The two drills (tasks 3.31 and 3.32; decision 0104) run on every push in the jou
 person who wants to watch them on the laptop's own stack, through the stand-ins. Nothing here is real: no
 money moves, and every account the stand-ins make is a test account.
 
-## Before the first run (the founders' own steps, once)
+## Before the first run (Swayam's own steps, once)
 
-The stack starts empty of people. These need the two founders themselves, because the steps marked
-"two people" cannot be done by one, and never by Claude Code or Codex:
+The stack starts empty of people. In development Swayam holds both accounts the two-person rules need
+(decision 0105). Claude Code and Codex never do these steps:
 
-1. The first administrator: `docker compose --env-file .env -f infra/compose/compose.yaml --profile host run
-   --rm -T host-seed node dist/main.js --first-admin`. It reads three lines from standard input: the e-mail,
-   the full name and a one-time password. Sign in at http://127.0.0.1:3200 and enrol an authenticator.
-2. Invite the other founder from "Staff and roles", and give them the FOUNDER role (decision 0021).
-3. **Two people:** the hold rules (Pieces), the hub's QC checklist for the craft and the packing specification
-   (Hub standards), and the pricing rule (Pricing). In each, one founder writes and the other approves.
+1. Swayam's account and the second approver's account, as `docs/runbooks/accounts-on-the-laptop.md` says.
+2. Not yet done:
+   - **Two accounts:** the hold rules (Pieces), the hub's QC checklist for the craft and the packing
+     specification (Hub standards), and the pricing rule (Pricing). In each, one account writes and the other
+     approves.
 4. An artisan with their consent and agreement (Artisans), a hub-held piece of theirs with its picture
    (Pictures; the other founder approves it), its price, its payout, its documentation, and a published
    listing (Catalogue).

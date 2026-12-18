@@ -29,6 +29,7 @@
    `kalakar_identity` has no staff account (14 system accounts and one buyer), so no console has been signed
    in to on this stack. Read as: the founders approve the drafts' words; entering them in the console, one
    founder writing and the other approving, is still the founders' own act (DM-18's two-person rule). Claude
-   Code and Codex never do it for them. It stays on the open list.
+   Code and Codex never do it for them. It stays on the open list. *Changed by 0105:* in development Swayam
+   alone enters and approves them, with two accounts.
 8. **The Atlas password and the Google client secret** have **not** been changed yet. Both stay on the open
    list, needed before launch.

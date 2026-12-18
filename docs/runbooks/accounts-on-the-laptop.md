@@ -1,0 +1,71 @@
+# Making the two staff accounts on the laptop's stack (decision 0105)
+
+During development Swayam holds both accounts that the two-person rules need: their own (SUPER_ADMIN) and a
+second one (FOUNDER) that only approves. Everything on this stack is a test account's, and nothing here reaches
+production. About fifteen minutes, once.
+
+You need the stack running (`docker ps` shows `kalakar-host-seed-1` healthy) and an authenticator app on your
+phone (Google Authenticator or Microsoft Authenticator).
+
+## 1 · Your own account, the first administrator
+
+1. Open **PowerShell** and go to the project:
+
+   ```powershell
+   cd "D:\Project Kalakar E-commerce"
+   ```
+
+2. Paste these lines. They ask for your e-mail, your name and a one-time password (one you will change at once),
+   and give them to the stack without leaving them on the screen or in the history:
+
+   ```powershell
+   $OutputEncoding = [System.Text.UTF8Encoding]::new($false)
+   $email = Read-Host "Your e-mail"
+   $name  = Read-Host "Your full name"
+   $once  = [System.Net.NetworkCredential]::new('', (Read-Host "A one-time password" -AsSecureString)).Password
+   "$email`n$name`n$once" | docker compose --env-file .env -f infra/compose/compose.yaml --profile host run --rm -T host-seed node dist/main.js --first-admin
+   Remove-Variable once
+   ```
+
+   It works only once: there is one first administrator. It prints two lines: your account's ID (`user_…`), and
+   a line starting `otpauth://totp/…`.
+
+3. In the authenticator app, add an account: **"Enter a setup key"**. Name it "Kalakar dev – me", and as the key
+   type the letters after `secret=` in that `otpauth` line, up to the next `&`. Time-based.
+4. Open **http://127.0.0.1:3200** (the admin console), choose **Activate a first administrator account**, and
+   give your e-mail, the one-time password, a new password of your own, and the app's 6-digit code. Then sign in
+   with the e-mail, the new password and a fresh code.
+
+## 2 · The second account, which approves
+
+1. In the admin console, press **Verify identity** and give a fresh code. Some steps ask for this again later:
+   just give the next code.
+2. Open **Staff and roles**. As the invitee's e-mail type `second-approver@example.test` (it sends nothing; any
+   address that is not yours works), choose the role **FOUNDER**, and press **Create invitation**. Copy the
+   **Invitation link** it shows, then press **Done**.
+3. Open a **private window** (Ctrl+Shift+N in Chrome or Edge) and paste the link there. The private window keeps
+   the two accounts' sessions apart; the same window would mix them. Give the name "Second approver
+   (development)" and a password of its own, then press **Accept invitation**.
+4. Scan the QR code with the authenticator app, as a second entry named "Kalakar dev – approver". Give the e-mail,
+   the password and the code to activate it, then sign in.
+
+## 3 · Approving something
+
+Anything that takes two people follows the same pattern. The **normal window** (your account) writes or asks;
+the **private window** (the approver) opens **Approvals**, or the section itself, and approves. For example:
+
+- the hold rules (Pieces);
+- the hub's QC checklist for a craft and the packing specification (Hub standards), from the drafts in
+  `docs/proposals/`;
+- the pricing rule (Pricing);
+- a maker's payout rate (Artisans);
+- a payout (Payouts).
+
+The hub console is at **http://127.0.0.1:3300** and the shop at **http://127.0.0.1:3100**. Then the two drills
+can be run by hand: `docs/runbooks/drills.md`.
+
+## If something goes wrong
+
+- "Choose a different password": the password was found in a list of leaked ones. Choose another.
+- A code is refused: wait for the app's next code. Codes last 30 seconds, and each is used once.
+- The first-admin command says one exists already: your account is made. Sign in at step 1.4.

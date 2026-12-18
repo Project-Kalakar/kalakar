@@ -30,8 +30,11 @@ wins, and the plan wins over both.
 4. Never commit secrets: `.env` stays out of git. The Atlas password and the Google client secret were once
    pasted into a chat and are due to be changed (CLAUDE.md, Open questions).
 5. **Never act as a founder.** Anything two people approve (hold rules, QC checklists, the packing
-   specification, pricing, payouts, notification rules) is the founders' own act in the console. Never
-   create founders' accounts or approve for them, on any stack the founders use.
+   specification, pricing, payouts, notification rules) is the founder's own act in the console. Never
+   create staff accounts or approve on any stack the founder uses. **In development Swayam alone makes the
+   accounts and approves, holding two accounts** (their own SUPER_ADMIN and a second FOUNDER that approves;
+   decision 0105, `docs/runbooks/accounts-on-the-laptop.md`). The co-founder takes no step: never plan one
+   that needs her. Never weaken a two-person rule in code or schema to make one person enough.
 6. Ask the founder only what truly needs them: accounts, money, legal matters and their own approvals. Make
    the building choices yourself and record each in a decision "to be confirmed".
 7. After each finished task, run every check, then commit and push to `main` (decision 0012). Never
