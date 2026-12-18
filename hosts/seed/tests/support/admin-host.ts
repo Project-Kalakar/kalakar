@@ -127,7 +127,18 @@ export async function startAdminHost(port = 0, { media = false } = {}) {
           }),
     },
   };
-  const host = new Host({ config, modules: MODULES, log: () => undefined });
+  // Only the business day of the disposable ledger advances. Identity and TOTP stay in sync.
+  let offset = 0;
+  const modules = MODULES.map((m): typeof m =>
+    m.folder === 'services/ledger'
+      ? {
+          ...m,
+          start: (context) =>
+            m.start({ ...context, testBusinessTime: () => new Date(Date.now() + offset) }),
+        }
+      : m,
+  );
+  const host = new Host({ config, modules, log: () => undefined });
   await host.seed();
   await host.load();
   const app = await NestFactory.create(
@@ -140,6 +151,9 @@ export async function startAdminHost(port = 0, { media = false } = {}) {
   return {
     database,
     host,
+    reachPayoutDay: () => {
+      offset = 7 * 86400000;
+    },
     origin: await app.getUrl(),
     courierSecret,
     firstAdmin: (credentials: Parameters<typeof firstAdmin>[2]) =>

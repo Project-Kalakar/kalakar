@@ -11,6 +11,8 @@ import { FORM, type LogisticsDeps } from './deps.js';
 import { villageLeg } from './tracking.js';
 import {
   UNSEALED,
+  paidOrders,
+  stopped,
   batchOut,
   codesFor,
   desk,
@@ -122,8 +124,11 @@ export function batches(
         [found.map(({ piece }) => piece), UNSETTLED],
       );
       const taken = new Set(rows.map(({ piece_ref: piece }) => piece));
+      const orders = await paidOrders(deps, found, cluster.synthetic);
       return found.filter(
-        (piece) => !taken.has(piece.piece) && travelOf(piece, cluster).refusal === null,
+        (piece) =>
+          !taken.has(piece.piece) &&
+          travelOf(piece, cluster, orders.has(piece.piece)).refusal === null,
       );
     },
 
@@ -235,6 +240,7 @@ export function batches(
       const cluster = { clusterId: row.cluster_id, synthetic: authority.context.isSynthetic };
       const pieceId = fromDisplayId('piece', input.piece);
       const [piece] = await deps.pieces().pieces([input.piece]);
+      const orders = await paidOrders(deps, piece === undefined ? [] : [piece], cluster.synthetic);
       await transaction(pool, { isolation: 'READ COMMITTED' }, async (tx) => {
         const current = await lock(tx, row.batch_id);
         const earlier = (await linesOf(tx, row.batch_id)).find(
@@ -252,7 +258,7 @@ export function batches(
           throw new LogisticsError('LOGISTICS.ALREADY_ON_BATCH');
         }
         if (current.state !== 'open') throw new LogisticsError('LOGISTICS.NOT_OPEN');
-        const travel = travelOf(piece, cluster);
+        const travel = travelOf(piece, cluster, orders.has(input.piece));
         if (travel.refusal !== null) throw new LogisticsError(travel.refusal);
         if (piece === undefined) throw new LogisticsError('LOGISTICS.UNKNOWN_PIECE');
         // One object is on one batch: two people adding it to two batches take turns on the piece.
@@ -265,8 +271,8 @@ export function batches(
         if (rowCount !== 0) throw new LogisticsError('LOGISTICS.ON_ANOTHER_BATCH');
         await tx.query(
           `INSERT INTO app.manifest_line (manifest_line_id, batch_id, piece_id, piece_ref,
-             line_kind, artisan_id, declared_weight_g, receipt_ref)
-           VALUES ($1, $2, $3, $4, $5, $6, $7, $8)`,
+             line_kind, artisan_id, declared_weight_g, receipt_ref,order_id)
+           VALUES ($1, $2, $3, $4, $5, $6, $7, $8,$9)`,
           [
             input.line,
             row.batch_id,
@@ -276,6 +282,7 @@ export function batches(
             fromDisplayId('artisan', piece.artisan),
             input.weightG,
             receiptRef,
+            orders.get(input.piece) ?? null,
           ],
         );
         await audited(tx, authority, row.batch_ref, 'line_added', {
@@ -318,6 +325,7 @@ export function batches(
       // DM-08 §12: a piece retired since it was added must not travel, so each is asked again.
       const asked = await linesOf(pool, row.batch_id);
       const answers = await deps.pieces().pieces(asked.map((line) => line.piece_ref));
+      const orders = await paidOrders(deps, answers, cluster.synthetic);
       const pieces = new Map(answers.map((piece) => [piece.piece, piece]));
       await transaction(pool, { isolation: 'READ COMMITTED' }, async (tx) => {
         const current = await lock(tx, row.batch_id);
@@ -330,7 +338,7 @@ export function batches(
           if (!asked.some((one) => one.manifest_line_id === line.manifest_line_id)) {
             throw new LogisticsError('LOGISTICS.CHANGED_MEANWHILE');
           }
-          if (travelOf(pieces.get(line.piece_ref), cluster).refusal !== null) {
+          if (stopped(line, pieces.get(line.piece_ref), cluster, orders) !== null) {
             throw new LogisticsError('LOGISTICS.PIECE_STOPPED');
           }
         }

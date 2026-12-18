@@ -367,6 +367,43 @@ describe('the manifest (2.02, DM-08 §05)', () => {
     expect(await audits(batch)).toEqual(['created', 'opened', 'line_added', 'line_removed']);
   });
 
+  it('pins a paid village piece to the same order through sealing (0108)', async () => {
+    const where = await slot();
+    const batch = await opened(where);
+    const sold = piece(where.cluster, { state: 'sold', stockPosture: 'village_held' });
+    const reserved = piece(where.cluster, { state: 'reserved', stockPosture: 'village_held' });
+    const order = toDisplayId('order', newId('order'));
+    let answer: string | null = order;
+    const service = batches({
+      ...depsFor(false),
+      paidOrder: (ref, synthetic) => {
+        expect([ref, synthetic]).toEqual([sold.piece, true]);
+        return Promise.resolve(answer);
+      },
+    });
+    expect(await service.travelCandidates(coordinator, batch)).toEqual([sold]);
+    await expect(service.addLine(coordinator, entry(batch, reserved))).rejects.toMatchObject({
+      code: 'LOGISTICS.SOLD_NEEDS_ORDER',
+    });
+    const line = entry(batch, sold);
+    await service.addLine(coordinator, line);
+    expect(
+      await sql('SELECT order_id,line_kind FROM app.manifest_line WHERE manifest_line_id=$1', [
+        line.line,
+      ]),
+    ).toEqual([{ order_id: fromDisplayId('order', order), line_kind: 'sold_piece' }]);
+    for (answer of [null, toDisplayId('order', newId('order'))]) {
+      expect((await service.viewBatch(coordinator, batch)).lines[0]?.stopped).toBe(
+        'LOGISTICS.SOLD_NEEDS_ORDER',
+      );
+      await expect(service.sealBatch(coordinator, batch)).rejects.toMatchObject({
+        code: 'LOGISTICS.PIECE_STOPPED',
+      });
+    }
+    answer = order;
+    expect((await service.sealBatch(coordinator, batch)).state).toBe('sealed');
+  });
+
   it('refuses a piece that may not travel, and says why', async () => {
     const where = await slot();
     const batch = await opened(where);

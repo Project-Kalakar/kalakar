@@ -242,6 +242,19 @@ async function started(payoutMinor = 110_500n) {
   return { piece, artisan, payout };
 }
 
+it('refuses the journey clock outside test even before opening the books', async () => {
+  for (const env of [{}, { KALAKAR_ENV: 'development' }, { KALAKAR_ENV: 'production' }]) {
+    await expect(async () =>
+      LEDGER.start({
+        env,
+        contracts: new ContractRegistry(),
+        provide: () => undefined,
+        testBusinessTime: () => new Date(),
+      }),
+    ).rejects.toThrow('LEDGER.TEST_CLOCK');
+  }
+});
+
 beforeAll(async () => {
   database = await startPostgres(['DM-03']);
   pool = createPool({ ...database.connection(DATABASE, 'kalakar_ledger_app'), max: 8 });

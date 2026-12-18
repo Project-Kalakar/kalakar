@@ -20,10 +20,17 @@ const no = (refusal: TravelRefusal): Travel => ({ kind: null, refusal });
 export function travelOf(
   piece: TravelPiece | undefined,
   batch: { readonly clusterId: string; readonly synthetic: boolean },
+  hasPaidOrder = false,
 ): Travel {
   if (piece?.isSynthetic !== batch.synthetic) return no('LOGISTICS.UNKNOWN_PIECE');
   if (piece.clusterId !== batch.clusterId) return no('LOGISTICS.OTHER_CLUSTER');
   if (piece.location !== 'with_artisan') return no('LOGISTICS.NOT_IN_VILLAGE');
+  if (
+    hasPaidOrder &&
+    piece.stockPosture === 'village_held' &&
+    (piece.state === 'sold' || piece.state === 'in_fulfilment')
+  )
+    return { kind: 'sold_piece', refusal: null };
   if (PROMISED.includes(piece.state)) return no('LOGISTICS.SOLD_NEEDS_ORDER');
   if (!UNSOLD.includes(piece.state)) return no('LOGISTICS.NOT_FOR_TRAVEL');
   if (piece.stockPosture === 'made_to_order') return no('LOGISTICS.SOLD_NEEDS_ORDER');

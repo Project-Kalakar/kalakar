@@ -507,7 +507,7 @@ test('synthetic staff enrol, step up, invite and approve a privileged staff role
       expect(opened.status).toBe(200);
       expect(Buffer.from(await opened.arrayBuffer()).equals(signedScan)).toBe(true);
 
-      // Pieces (1.36): the hold rules by two founders (0041, 0056), then a piece held at the hub.
+      // Pieces (1.36): the hold rules by two founders (0041, 0056), then a piece held in the village.
       await page.getByRole('button', { name: 'Pieces', exact: true }).click();
       await expect(page.getByText(/^No hold rules are in force/)).toBeVisible();
       await page.getByLabel('Why version 1 now').fill('Synthetic hold rules for the journey');
@@ -532,9 +532,7 @@ test('synthetic staff enrol, step up, invite and approve a privileged staff role
       const pieceForm = page.getByRole('form', { name: 'Create a piece' });
       await pieceForm.getByLabel('Artisan').fill(artisan);
       await pieceForm.getByLabel('Craft').fill(makerCraft);
-      await pieceForm.getByLabel('Where it is kept').selectOption('hub_held');
-      await pieceForm.getByLabel('Proven seller').check();
-      await pieceForm.getByLabel('Fragile').check();
+      await pieceForm.getByLabel('Where it is kept').selectOption('village_held');
       await pieceForm.getByLabel('Weight (g)').fill('850');
       await pieceForm.getByRole('button', { name: 'Create piece' }).click();
       const pieceMade = page.getByText(/^piece_\S+ is created, in draft, with its maker\.$/);
@@ -546,7 +544,7 @@ test('synthetic staff enrol, step up, invite and approve a privileged staff role
         .filter({ hasText: pieceRef });
       await expect(pieceRow.getByRole('cell', { name: 'draft', exact: true })).toBeVisible();
       await expect(pieceRow.getByRole('cell', { name: 'with artisan', exact: true })).toBeVisible();
-      await expect(pieceRow.getByText('hub held · fragile (hold rules v1)')).toBeVisible();
+      await expect(pieceRow.getByText('village held')).toBeVisible();
 
       // Provenance (1.40–1.44): the relay delivers PieceCreated and the piece's record begins with
       // a checksummed reference. A synthetic GI registration is recorded, the piece is claimed
@@ -680,7 +678,7 @@ test('synthetic staff enrol, step up, invite and approve a privileged staff role
           .getByRole('cell', { name: 'retired', exact: true }),
       ).toBeVisible();
 
-      // Catalogue (1.45–1.51): the hub-held piece's primary photograph, approved by the other
+      // Catalogue (1.45–1.51): the village piece's primary photograph, approved by the other
       // founder; its price, typed under step-up (0057, 0066); its documentation; then a craft, a
       // category and a listing with its words, published. The relay then lists the piece.
       await page.getByRole('button', { name: 'Pictures', exact: true }).click();
@@ -1090,13 +1088,13 @@ test('synthetic staff enrol, step up, invite and approve a privileged staff role
         page.getByText('No payout is due in the next 48 hours, and none is late.'),
       ).toBeVisible();
       const reserveForm = page.getByRole('form', { name: 'Record money moved at the bank' });
-      await reserveForm.getByLabel('Amount (₹)').fill('500');
+      await reserveForm.getByLabel('Amount (₹)').fill('1500');
       await reserveForm.getByLabel('Because').selectOption('opening_balance');
       await reserveForm.getByRole('button', { name: 'Record it' }).click();
       if (await verifyIfAsked(page, code)) {
         await reserveForm.getByRole('button', { name: 'Record it' }).click();
       }
-      await expect(page.getByLabel('Reserve balance')).toContainText('Holds ₹500');
+      await expect(page.getByLabel('Reserve balance')).toContainText(/Holds ₹1,?500/);
       await expect(page.getByText(/^The books have not been proved yet/)).toBeVisible();
 
       // The invoice register (decision 0082): no GST rate is confirmed (task 2.22), so an invoice is
@@ -1247,12 +1245,37 @@ test('synthetic staff enrol, step up, invite and approve a privileged staff role
       await binForm.getByLabel('Bin code').fill('in-01-01');
       await binForm.getByRole('button', { name: 'Add bin' }).click();
       await expect(hub.getByText('Bin IN-01-01 added. Print its label next.')).toBeVisible();
+      // 2.45. Only the paid order lets this village piece onto a manifest.
+      expect(await app.host.runJob('logistics-calendar')).toBe(true);
+      await rail.getByRole('link', { name: 'Batches' }).click();
+      await hub.getByTitle('Start a batch on this departure').first().click();
+      await hub.getByRole('button', { name: 'Open batch' }).click();
+      const manifest = hub.getByRole('form', { name: 'Add a piece to the manifest' });
+      await manifest.getByLabel('Piece handed over').selectOption(pieceRef);
+      await manifest.getByLabel('Declared (g)').fill('850');
+      await manifest.getByLabel('Paper receipt').fill('SYNTHETIC-JOURNEY-01');
+      await manifest.getByRole('button', { name: 'Add to the manifest' }).click();
+      await expect(hub.getByText('SYNTHETIC-JOURNEY-01')).toBeVisible();
+      for (const name of ['Seal manifest', 'Mark dispatched', 'Mark in transit', 'Mark arrived']) {
+        await hub.getByRole('button', { name, exact: true }).click();
+        await expect(hub.getByText(name + ': done.')).toBeVisible();
+      }
+      const batchRef = hub.url().split('/').at(-1) ?? '';
+      expect(batchRef).toMatch(/^batch_/);
+      for (let i = 0; i < 3; i += 1) expect(await app.host.runJob('outbox-relay')).toBe(true);
+      const [line] = await app.database.asSuperuser(
+        'kalakar_logistics',
+        `SELECT m.line_kind,m.order_id FROM app.manifest_line m JOIN app.batch b USING(batch_id)
+         WHERE m.piece_ref=$1 AND b.batch_ref=$2 AND b.state='arrived'`,
+        [pieceRef, batchRef],
+      );
+      expect(line).toEqual({ line_kind: 'sold_piece', order_id: parseDisplayId(orderRef).id });
       await rail.getByRole('link', { name: 'Intake scan' }).click();
-      await hub.getByRole('radio', { name: 'Dropped directly' }).click();
+      await expect(hub.getByLabel('Batch', { exact: true })).toHaveValue(batchRef);
       const intakeScan = hub.getByLabel('Scan a tag or type the piece ID');
       await intakeScan.fill(pieceRef.toLowerCase());
       await intakeScan.press('Enter');
-      await expect(hub.getByText('Not on a batch · Dropped directly')).toBeVisible();
+      await expect(hub.getByText('Matches its manifest line · line 1 of 1')).toBeVisible();
       await hub.getByRole('button', { name: 'Receive piece' }).click();
       await expect(hub.getByText(/ → IN-01-01$/)).toBeVisible();
       await expect(
@@ -1396,6 +1419,45 @@ test('synthetic staff enrol, step up, invite and approve a privileged staff role
         timeout: 30_000,
       });
 
+      // 0108. The confirmed return still pays the maker in full. Only disposable test identities.
+      await invited.getByRole('button', { name: 'Payouts', exact: true }).click();
+      const payoutApproval = invited
+        .getByRole('listitem')
+        .filter({ hasText: pieceRef })
+        .getByRole('button', { name: 'Approve', exact: true });
+      await payoutApproval.click();
+      if (await verifyIfAsked(invited, invitedCode)) await payoutApproval.click();
+      await expect(invited.getByText('You approved it: the other founder pays it.')).toBeVisible();
+      await page.getByRole('button', { name: 'Payouts', exact: true }).click();
+      const paying = page.getByRole('listitem').filter({ hasText: pieceRef });
+      const begin = paying.getByRole('button', { name: 'I am paying this one now' });
+      await begin.click();
+      if (await verifyIfAsked(page, code)) await begin.click();
+      await expect(page.getByText(/It is paid on its day, not before/)).toBeVisible();
+      app.reachPayoutDay();
+      await begin.click();
+      const bankReference = paying.getByLabel('The bank’s reference');
+      await bankReference.fill('SYNTHETIC-JOURNEY');
+      await paying.getByRole('button', { name: 'Paid', exact: true }).click();
+      await expect(page.getByText('Nothing is owed to any maker now.')).toBeVisible();
+      const [paid] = await app.database.asSuperuser(
+        'kalakar_ledger',
+        `SELECT p.state,p.approved_by<>p.released_by AS distinct_people,
+            p.released_at AT TIME ZONE 'Asia/Kolkata' >= p.scheduled_for AS due
+         FROM app.payout p JOIN app.payout_line l USING(payout_id) WHERE l.piece_ref=$1 AND l.order_ref=$2`,
+        [parseDisplayId(pieceRef).id, parseDisplayId(orderRef).id],
+      );
+      expect(paid).toEqual({ state: 'paid', distinct_people: true, due: true });
+      expect(await app.host.runJob('ledger.trial_balance')).toBe(true);
+      await page.getByRole('button', { name: 'Overview' }).click();
+      await page.getByRole('button', { name: 'Payouts', exact: true }).click();
+      await expect(page.getByText(/: balanced, debits .*every posting in its chain/)).toBeVisible();
+      const [proof] = await app.database.asSuperuser(
+        'kalakar_ledger',
+        `SELECT total_debit_minor=total_credit_minor AND total_debit_minor>0 AND chain_verified AS balanced FROM app.trial_balance_run`,
+      );
+      expect(proof).toEqual({ balanced: true });
+
       // The QC-fail refund drill (3.32; F-03, decisions 0099, 0104): a second piece of the same
       // maker, made and listed as the first was, bought alone, fails its inspection outright. ENG-01
       // cancels the order (QC_FULL_REFUND) and the money goes back through the stand-in.
@@ -1404,11 +1466,18 @@ test('synthetic staff enrol, step up, invite and approve a privileged staff role
       await pieceForm.getByLabel('Craft').fill(makerCraft);
       await pieceForm.getByLabel('Where it is kept').selectOption('hub_held');
       await pieceForm.getByLabel('Proven seller').check();
+      await pieceForm.getByLabel('Fragile').check();
       await pieceForm.getByLabel('Weight (g)').fill('600');
       await pieceForm.getByRole('button', { name: 'Create piece' }).click();
       const secondMade = page.getByText(/^piece_\S+ is created, in draft, with its maker\.$/);
       await expect(secondMade).toBeVisible();
       const secondRef = (await secondMade.innerText()).split(' ')[0] ?? '';
+      await expect(
+        page
+          .getByRole('row')
+          .filter({ hasText: secondRef })
+          .getByText('hub held · fragile (hold rules v1)'),
+      ).toBeVisible();
       expect(await app.host.runJob('outbox-relay')).toBe(true);
       await page.getByRole('button', { name: 'Pictures', exact: true }).click();
       await page.getByLabel('Piece ID').fill(parseDisplayId(secondRef).id);

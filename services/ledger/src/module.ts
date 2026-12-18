@@ -19,9 +19,12 @@ export const LEDGER: KalakarModule = {
   folder: 'services/ledger',
   auditActions: AUDIT_ACTIONS,
   seed: ({ env }) => seedBooks(env),
-  start({ env, contracts, provide, alarm }) {
+  start({ env, contracts, provide, alarm, testBusinessTime }) {
+    if (testBusinessTime !== undefined && environment(env) !== 'test')
+      throw new Error('LEDGER.TEST_CLOCK');
     const pool = createPool(databaseSettings(env, DATABASE));
     const deps: LedgerDeps = {
+      ...(testBusinessTime === undefined ? {} : { now: testBusinessTime }),
       pool,
       access: () => contracts.resolve(ACCESS),
       terms: () => contracts.resolve(PIECE_TERMS),

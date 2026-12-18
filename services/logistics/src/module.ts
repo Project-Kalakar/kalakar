@@ -45,6 +45,10 @@ export const LOGISTICS: KalakarModule = {
       access: () => contracts.resolve(ACCESS),
       clusters: () => contracts.resolve(CLUSTER_RHYTHM),
       pieces: () => contracts.resolve(PIECE_TRAVEL),
+      paidOrder: async (piece: string, synthetic: boolean) => {
+        const parcel = await contracts.resolve(ORDER_COMMANDS).parcelOf(piece);
+        return parcel?.isSynthetic === synthetic ? parcel.order : null;
+      },
       production: environment(env) === 'production',
     };
     const secret = env['COURIER_SAMPLE_SECRET'] ?? '';

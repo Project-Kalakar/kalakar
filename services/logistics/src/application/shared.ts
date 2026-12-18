@@ -58,6 +58,7 @@ export interface LineRow {
   piece_id: string;
   piece_ref: string;
   line_kind: ManifestLineView['kind'];
+  order_id: string | null;
   artisan_id: string;
   declared_weight_g: number;
   receipt_ref: string;
@@ -66,6 +67,42 @@ export interface LineRow {
   arrived_at: Date | null;
   arrival_note: string | null;
   freight_share_minor: bigint | null;
+}
+
+// Only a paid allocation can move village stock. Ask Order before taking batch locks.
+export async function paidOrders(
+  deps: LogisticsDeps,
+  pieces: readonly TravelPiece[],
+  synthetic: boolean,
+) {
+  const orders = new Map<string, string>();
+  for (const p of pieces) {
+    if (
+      p.isSynthetic !== synthetic ||
+      p.stockPosture !== 'village_held' ||
+      (p.state !== 'sold' && p.state !== 'in_fulfilment')
+    )
+      continue;
+    const order = await deps.paidOrder?.(p.piece, synthetic);
+    if (order !== undefined && order !== null) orders.set(p.piece, fromDisplayId('order', order));
+  }
+  return orders;
+}
+
+export function stopped(
+  line: LineRow,
+  piece: TravelPiece | undefined,
+  cluster: { clusterId: string; synthetic: boolean },
+  orders: ReadonlyMap<string, string>,
+) {
+  const order = orders.get(line.piece_ref) ?? null;
+  const travel = travelOf(piece, cluster, order !== null);
+  return (
+    travel.refusal ??
+    (line.order_id !== order || travel.kind !== line.line_kind
+      ? ('LOGISTICS.SOLD_NEEDS_ORDER' as const)
+      : null)
+  );
 }
 
 export interface DiscrepancyRow {
@@ -102,7 +139,7 @@ export const fromBatch = `SELECT b.batch_id, b.batch_ref, b.cluster_id, b.batch_
   b.carrier_note, b.manifest_line_count, b.open_discrepancy_count, b.freight_total_minor,
   b.sealed_at, b.dispatched_at, b.arrived_at, b.reconciled_at, b.closed_at
   FROM app.batch b JOIN app.batch_departure d USING (batch_departure_id)`;
-const fromLine = `SELECT manifest_line_id, piece_id, piece_ref, line_kind, artisan_id,
+const fromLine = `SELECT manifest_line_id, piece_id, piece_ref, line_kind, order_id, artisan_id,
   declared_weight_g, receipt_ref, added_at, arrival_outcome, arrived_at, arrival_note,
   freight_share_minor FROM app.manifest_line`;
 export const fromDiscrepancy = `SELECT x.discrepancy_id, x.batch_id, b.batch_ref, b.cluster_id,
@@ -296,6 +333,7 @@ export function desk(deps: LogisticsDeps) {
       // Only while the manifest can change does it matter whether a piece may still travel.
       const open = UNSEALED.includes(row.state);
       const asked = open ? await deps.pieces().pieces(lines.map((line) => line.piece_ref)) : [];
+      const orders = await paidOrders(deps, asked, synthetic);
       const pieces = new Map<string, TravelPiece>(asked.map((piece) => [piece.piece, piece]));
       const cluster = { clusterId: row.cluster_id, synthetic };
       return {
@@ -312,7 +350,7 @@ export function desk(deps: LogisticsDeps) {
           checkedAt: line.arrived_at,
           note: line.arrival_note,
           freightMinor: line.freight_share_minor?.toString() ?? null,
-          stopped: open ? travelOf(pieces.get(line.piece_ref), cluster).refusal : null,
+          stopped: open ? stopped(line, pieces.get(line.piece_ref), cluster, orders) : null,
         })),
         discrepancies: discrepancies.rows.map(discrepancyOut),
         freight: freight.rows.map((cost) => ({

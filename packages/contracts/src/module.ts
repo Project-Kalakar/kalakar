@@ -24,6 +24,8 @@ export type JobSchedule =
   | { readonly kind: 'daily'; readonly hour: number; readonly minute: number };
 
 export interface ModuleContext {
+  /** In-memory business time for disposable tests only (0108). Never a deployment setting. */
+  readonly testBusinessTime?: () => Date;
   readonly env: Readonly<Record<string, string | undefined>>;
   readonly contracts: ContractResolver;
   /** Binds a contract this module provides. */

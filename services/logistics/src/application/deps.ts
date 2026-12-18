@@ -11,6 +11,7 @@ export interface LogisticsDeps {
   readonly pool: Pool;
   readonly access: () => AccessContract;
   readonly clusters: () => ClusterRhythmContract;
+  readonly paidOrder?: (piece: string, synthetic: boolean) => Promise<string | null>;
   readonly pieces: () => PieceTravelContract;
   /**
    * DM-08 cannot say which rows are a test account's (request R-0025), so where real ones live a
