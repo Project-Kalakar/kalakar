@@ -339,6 +339,41 @@ describe("the buyer site's sign-in routes (decision 0091)", () => {
       SITE,
     ).handle(request('GET', '/account', { caller: BUYER }));
     expect([over.status, codeOf(over)]).toEqual([401, 'AUTH.SESSION_OVER']);
+    // Anything else is a fault of ours, not a reason to sign the buyer out (AI62).
+    await expect(
+      buyerAuthRoutes(
+        () => played({ profile: () => Promise.reject(new Error('vault down')) }).auth,
+        SITE,
+      ).handle(request('GET', '/account', { caller: BUYER })),
+    ).rejects.toThrow('vault down');
+  });
+
+  it('passes the name typed on the stand-in page on, and none when none was typed (AI64)', async () => {
+    const given: { email: string; name: string | null }[] = [];
+    const standIn = played({
+      standInCode: ({ email, name }) => {
+        given.push({ email: email.reveal(), name: name?.reveal() ?? null });
+        return 'stand-in.code';
+      },
+    });
+    const on = buyerAuthRoutes(() => standIn.auth, SITE);
+    for (const name of ['  Sample Named Buyer ', '', undefined]) {
+      await on.handle(
+        request('GET', '/auth/google/stand-in/continue', {
+          query: {
+            state: STATE,
+            email: 'test.buyer@example.test',
+            ...(name === undefined ? {} : { name }),
+          },
+        }),
+      );
+    }
+    // The route asks first whether the stand-in is in use, with a probe address of its own.
+    expect(given.filter(({ email }) => email === 'test.buyer@example.test')).toEqual([
+      { email: 'test.buyer@example.test', name: 'Sample Named Buyer' },
+      { email: 'test.buyer@example.test', name: null },
+      { email: 'test.buyer@example.test', name: null },
+    ]);
   });
 
   it('answers 401 to a session that ended between the gateway and identity', async () => {

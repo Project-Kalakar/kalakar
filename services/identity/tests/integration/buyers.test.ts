@@ -7,6 +7,7 @@ import type { Caller } from '@kalakar/permissions';
 import { Personal, type VaultClient } from '@kalakar/privacy';
 import { mint, startPostgres, type TestPostgres } from '@kalakar/testing';
 import { createFirstAdmin } from '../../src/application/accounts.js';
+import { evaluate } from '../../src/application/evaluate.js';
 import type { BuyerDeps } from '../../src/application/buyers.js';
 import { buyerAuthContract, staffContract, tokenVerifier } from '../../src/application/contract.js';
 import { accessTokens } from '../../src/infrastructure/access-token.js';
@@ -32,6 +33,8 @@ const tokenised: { subject: string; tokenClass: string }[] = [];
 /** Each token's subject and value, as given: the vault's own read checks the one, gives the other. */
 const owned = new Map<string, { readonly ref: string; readonly value: string }>();
 const ownReads: { token: string; purpose: string; actor: string; onBehalfOf: string | null }[] = [];
+/** When set, each name tokenised waits until this many have arrived: two sign-ins side by side. */
+let nameGate: { readonly want: number; readonly arrived: (() => void)[] } | null = null;
 const vault: VaultClient = {
   tokenise({ subject, tokenClass, value }) {
     tokenised.push({ subject: subject.type, tokenClass });
@@ -42,7 +45,15 @@ const vault: VaultClient = {
       stored.set(key, token);
       owned.set(token, { ref: subject.ref, value: value.reveal() });
     }
-    return Promise.resolve({ token, bidx: null });
+    const answer = { token, bidx: null };
+    const gate = nameGate;
+    if (gate === null || tokenClass !== 'full_name') return Promise.resolve(answer);
+    return new Promise((resolve) => {
+      gate.arrived.push(() => {
+        resolve(answer);
+      });
+      if (gate.arrived.length === gate.want) for (const go of gate.arrived) go();
+    });
   },
   detokenise: () => Promise.resolve({ kind: 'withheld_erased' }),
   readOwn({ token, purpose, caller }) {
@@ -67,8 +78,9 @@ const vault: VaultClient = {
   hasConsent: () => Promise.resolve(false),
 };
 
-/** Google, played: it vouches for whatever the test says next. */
+/** Google, played: it vouches for whatever the test says next, or for what a code was given. */
 let next: GoogleClaims | null = null;
+const byCode = new Map<string, GoogleClaims>();
 const challenges: string[] = [];
 const played: GoogleProvider = {
   kind: 'google',
@@ -76,7 +88,10 @@ const played: GoogleProvider = {
     challenges.push(challenge);
     return `https://accounts.google.com/o/oauth2/v2/auth?state=${state}`;
   },
-  exchange: () => (next === null ? Promise.reject(new Error('no claims')) : Promise.resolve(next)),
+  exchange: ({ code }) => {
+    const claims = byCode.get(code) ?? next;
+    return claims === null ? Promise.reject(new Error('no claims')) : Promise.resolve(claims);
+  },
 };
 
 let clock = new Date('2026-12-16T05:00:00Z');
@@ -450,6 +465,81 @@ describe("the buyer's own name and address (decision 0101)", () => {
     const caller = await callerOf(await signIn(claimsFor({ name: Personal.of('Leela Nair') })));
     await buyers.signOut(caller);
     expect(await codeOf(buyers.profile(caller))).toBe('AUTH.SESSION_OVER');
+  });
+
+  it('answers no profile to a session of an account that is not a buyer (AI43)', async () => {
+    const claims = claimsFor({ name: Personal.of('Uma Iyer') });
+    const caller = await callerOf(await signIn(claims));
+    await sql(`UPDATE app.user_account SET user_kind = 'corporate_contact' WHERE user_id = $1`, [
+      (await accountOf(claims.email.reveal()))?.['user_id'],
+    ]);
+    const reads = ownReads.length;
+    expect(await codeOf(buyers.profile(caller))).toBe('AUTH.SESSION_OVER');
+    expect(ownReads.length).toBe(reads);
+  });
+
+  it('keeps the name in the account as it is made, and records no name after (AI42)', async () => {
+    const claims = claimsFor({ name: Personal.of('Neha Gill') });
+    await signIn(claims);
+    const account = await accountOf(claims.email.reveal());
+    expect(String(account?.['full_name_token'])).toMatch(/^tok_/);
+    expect(await audits(account?.['display_id'], 'name_recorded')).toEqual([]);
+  });
+
+  it('asks the vault for no name for a buyer who has one (AI39)', async () => {
+    const claims = claimsFor({ name: Personal.of('Arjun Sen') });
+    await signIn(claims);
+    pass(MINUTE);
+    const before = tokenised.length;
+    await signIn({ ...claims, name: Personal.of('Arjun Sen Junior') });
+    expect(tokenised.slice(before).filter((t) => t.tokenClass === 'full_name')).toEqual([]);
+  });
+
+  it('keeps one name when two sign-ins bring two at once: the first kept stands (AI40)', async () => {
+    const claims = claimsFor();
+    await signIn(claims);
+    const account = await accountOf(claims.email.reveal());
+    expect(account?.['full_name_token']).toBeNull();
+    pass(MINUTE);
+    const one = await buyers.googleStart('/');
+    const two = await buyers.googleStart('/');
+    byCode.set('first', { ...claims, name: Personal.of('Kavya One') });
+    byCode.set('second', { ...claims, name: Personal.of('Kavya Two') });
+    nameGate = { want: 2, arrived: [] };
+    try {
+      await Promise.all(
+        [
+          ['first', one],
+          ['second', two],
+        ].map(([code, start]) => {
+          const begun = start as Awaited<ReturnType<typeof buyers.googleStart>>;
+          return buyers.googleFinish(
+            {
+              code: code as string,
+              state: new URL(begun.url).searchParams.get('state') ?? '',
+              cookie: begun.cookie,
+            },
+            client(),
+          );
+        }),
+      );
+    } finally {
+      nameGate = null;
+      byCode.clear();
+    }
+    const kept = String((await accountOf(claims.email.reveal()))?.['full_name_token']);
+    expect(['Kavya One', 'Kavya Two']).toContain(owned.get(kept)?.value);
+    const recorded = await audits(account?.['display_id'], 'name_recorded');
+    expect(recorded).toHaveLength(1);
+    expect(JSON.stringify(recorded[0]?.payload)).toContain(kept);
+  });
+
+  it("gives the session's own sign-in instant with every permit (AI45)", async () => {
+    const signedInAt = clock;
+    const caller = await callerOf(await signIn(claimsFor()));
+    pass(5 * MINUTE);
+    const decision = await evaluate(deps, { caller, permission: 'account.self.manage' });
+    expect(decision.kind === 'permit' && decision.authority.signedInAt).toEqual(signedInAt);
   });
 });
 

@@ -701,6 +701,47 @@ describe("a buyer's read of their own value (decision 0101)", () => {
     expect(read.kind === 'value' && read.value.reveal()).toBe('Synthetic Buyer');
   });
 
+  it.each(['', 'x'.repeat(121), 'call them on 98765 43210'])(
+    'needs a reason that says nothing personal for an own read too (%j; AI11)',
+    async (purpose) => {
+      const subject = buyer();
+      const { token } = await store(subject, 'postal_address', '{"line1":"Synthetic"}', 'SVC-09');
+      await expect(
+        vaultContract(deps).readOwn('SVC-09', { token, purpose, caller: asThemselves(subject) }),
+      ).rejects.toMatchObject({ code: 'PRIVACY.BAD_PURPOSE' });
+      expect(asked).toEqual([]);
+      expect(await logOf(token)).toEqual([]);
+    },
+  );
+
+  it.each(['withheld_erased', 'value'])(
+    "has the database refuse a %s row of one's own read naming someone else (AI25)",
+    async (outcome) => {
+      const owner = buyer();
+      const { token } = await store(owner, 'postal_address', '{"line1":"Synthetic"}', 'SVC-09');
+      const intruder = buyer();
+      await store(intruder, 'email', 'intruder@example.test', 'SVC-01');
+      await expect(
+        sql(
+          `INSERT INTO app.detokenisation_log
+             (detokenisation_id, token, principal_id, token_class, outcome, actor, permission_used,
+              elevation, step_up_at, calling_service, purpose_stated, correlation_id, is_synthetic,
+              self_subject_ref)
+           VALUES ($1, $2, $3, 'postal_address', $4, $5, 'account.self.manage', 'subject_self',
+                   now(), 'SVC-09', 'a forged own read', 'req_test', true, $6)`,
+          [
+            newUuidV7(),
+            token,
+            await principalOf(owner),
+            outcome,
+            toDisplayId('user', intruder.ref as Id<'user'>),
+            intruder.ref,
+          ],
+        ),
+      ).rejects.toThrow('KLK.SELF_READ_NOT_SUBJECT');
+    },
+  );
+
   it('a staff read of the same value still needs a step-up, not a sign-in', async () => {
     const subject = buyer();
     const { token } = await store(subject, 'postal_address', '{"line1":"Synthetic"}', 'SVC-12');
@@ -1231,6 +1272,41 @@ describe('rights requests', () => {
           await principalOf(subject),
         ]),
       ).toBe(0);
+    });
+
+    it("gives an erased buyer's own read nothing, as a fact, and opens no key (AI09)", async () => {
+      const subject = await person();
+      const { token } = await store(
+        subject,
+        'postal_address',
+        '{"line1":"Synthetic Gone"}',
+        'SVC-09',
+      );
+      const requestRef = await ready(subject);
+      await desk({ suppression }).execute(approver, requestRef);
+      const own = caller({ actor: toDisplayId('user', subject.ref as Id<'user'>) });
+      const permits: string[] = [];
+      decide = (permission, who) => {
+        permits.push(permission);
+        return {
+          kind: 'permit',
+          authority: authority({
+            context: testContext({ actor: who.actor, correlationId: who.correlationId }),
+            permissionUsed: permission,
+            signedInAt: new Date(),
+          }),
+        };
+      };
+      const result = await vaultContract(deps).readOwn('SVC-09', {
+        token,
+        purpose: "the buyer's saved addresses",
+        caller: own,
+      });
+      expect(result).toEqual({ kind: 'withheld_erased' });
+      expect(permits).toEqual([]);
+      expect(
+        await sql(`SELECT outcome FROM app.detokenisation_log WHERE token = $1`, [token]),
+      ).toEqual([{ outcome: 'withheld_erased' }]);
     });
 
     it('destroys the keys that may go, keeps what the law holds, and says which', async () => {
