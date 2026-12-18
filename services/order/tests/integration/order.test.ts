@@ -8,6 +8,7 @@ import type {
   PaymentIntentsContract,
   PublicPiece,
   ReservationView,
+  ReturnQueue,
 } from '@kalakar/contracts';
 import { createPool, type Pool } from '@kalakar/db';
 import {
@@ -31,7 +32,7 @@ import { startPostgres, type TestPostgres } from '@kalakar/testing';
 import { orderContract } from '../../src/application/contract.js';
 import { DATABASE, GUEST_ACTOR, type OrderDeps } from '../../src/application/deps.js';
 import { orderCommands } from '../../src/application/payments.js';
-import { decideReturn, receiveReturn } from '../../src/application/returns.js';
+import { decideReturn, receiveReturn, returnQueue } from '../../src/application/returns.js';
 import { closeOrders } from '../../src/application/shipments.js';
 import { consignmentFacts, hubFacts } from '../../src/events/fulfilment.js';
 import { confirmations, paymentFacts } from '../../src/events/payments.js';
@@ -250,7 +251,7 @@ const tokenised: { subject: string; ref: string; tokenClass: string; value: stri
 const held = new Map<string, { readonly ref: string; readonly value: string }>();
 const ownReads: { token: string; purpose: string; actor: string }[] = [];
 /** What the vault answers instead, for one test: an erased buyer, or words Order did not write. */
-let vaultSays: 'withheld_erased' | 'not_json' | 'not_words' | null = null;
+let vaultSays: 'withheld_erased' | 'not_json' | 'not_words' | 'no_line2' | null = null;
 const vault: VaultClient = {
   tokenise({ subject, tokenClass, value }) {
     tokenised.push({ subject: subject.type, ref: subject.ref, tokenClass, value: value.reveal() });
@@ -271,16 +272,21 @@ const vault: VaultClient = {
         ? 'not json'
         : vaultSays === 'not_words'
           ? JSON.stringify({ name: 'Synthetic', line1: 7 })
-          : found.value;
+          : vaultSays === 'no_line2'
+            ? JSON.stringify({ name: 'Synthetic', line1: 'One', city: 'Two', phone: '9800000000' })
+            : found.value;
     return Promise.resolve({ kind: 'value', value: Personal.of(value) });
   },
   blindIndex: () => Promise.reject(new Error('not asked')),
   hasConsent: () => Promise.resolve(false),
 };
 let refused = false;
+/** Every permission Order asked SVC-01 for, in order. */
+const permissionsAsked: string[] = [];
 const access: AccessContract = {
-  evaluate: ({ caller, permission }) =>
-    Promise.resolve(
+  evaluate: ({ caller, permission }) => {
+    permissionsAsked.push(permission);
+    return Promise.resolve(
       refused
         ? { kind: 'deny', reason: 'ACCESS.NOT_HELD' }
         : {
@@ -296,7 +302,8 @@ const access: AccessContract = {
               elevation: { kind: 'none' },
             },
           },
-    ),
+    );
+  },
 };
 
 const deps = (): OrderDeps => ({
@@ -324,6 +331,7 @@ const deps = (): OrderDeps => ({
 });
 const order = () => orderContract(deps());
 const returnsDesk = () => ({
+  queue: (caller: Caller, which: ReturnQueue) => returnQueue(deps(), caller, which),
   decide: (caller: Caller, input: Parameters<typeof decideReturn>[2]) =>
     decideReturn(deps(), caller, input),
   receive: (caller: Caller, input: Parameters<typeof receiveReturn>[2]) =>
@@ -462,6 +470,7 @@ describe('addresses (DM-12 §03)', () => {
     ['an erased buyer', 'withheld_erased'],
     ['words that are not JSON', 'not_json'],
     ['words that are not what Order wrote', 'not_words'],
+    ['words without the second line Order always writes (AI51)', 'no_line2'],
   ] as const)('shows no words for %s, and still the address', async (_name, says) => {
     const me = buyer();
     const saved = await order().saveAddress(me, address());
@@ -1842,6 +1851,75 @@ describe('paying for an order (DM-12 §04, DM-11 §09; decision 0097)', () => {
         returns.decide(staff(), { request: id, approve: true, reasoning: 'Refused caller' }),
       ).rejects.toThrow();
       refused = false;
+    });
+
+    it('queues asked returns for a decision and approved ones for the hub, then neither (decision 0103)', async () => {
+      const returns = returnsDesk();
+      const mine = async (which: ReturnQueue, orders: readonly string[]) =>
+        (await returns.queue(staff(), which)).filter((one) => orders.includes(one.order));
+      const first = await deliveredOrder();
+      const deliveredAt = clock;
+      clock = new Date(clock.getTime() + MINUTE);
+      const damaged = await order().requestReturn(first.me, {
+        order: first.placed.order,
+        piece: first.items[0]?.piece ?? '',
+        claim: 'RET.DAMAGED_IN_TRANSIT',
+      });
+      clock = new Date(clock.getTime() + MINUTE);
+      const second = await deliveredOrder();
+      clock = new Date(clock.getTime() + MINUTE);
+      const changed = await order().requestReturn(second.me, {
+        order: second.placed.order,
+        piece: second.items[0]?.piece ?? '',
+        claim: 'RET.CHANGED_MIND',
+      });
+      const both = [first.placed.order, second.placed.order];
+
+      permissionsAsked.length = 0;
+      const asked = await mine('to_decide', both);
+      expect(permissionsAsked).toEqual(['order.view']);
+      expect(asked.map((one) => [one.order, one.claim, one.approvable, one.state])).toEqual([
+        [first.placed.order, 'RET.DAMAGED_IN_TRANSIT', true, 'requested'],
+        [second.placed.order, 'RET.CHANGED_MIND', false, 'requested'],
+      ]);
+      expect(asked[0]).toMatchObject({
+        request: damaged.returns[0]?.request,
+        piece: first.items[0]?.piece,
+        deliveredAt,
+        windowEndsAt: new Date(deliveredAt.getTime() + 7 * 24 * 60 * MINUTE),
+        isSynthetic: expect.any(Boolean),
+      });
+      expect(await mine('to_receive', both)).toEqual([]);
+
+      await returns.decide(staff(), {
+        request: damaged.returns[0]?.request ?? '',
+        approve: true,
+        reasoning: 'Photographed cracked (sample).',
+      });
+      await returns.decide(staff(), {
+        request: changed.returns[0]?.request ?? '',
+        approve: false,
+        reasoning: 'A changed mind is not taken back (sample).',
+      });
+      expect(await mine('to_decide', both)).toEqual([]);
+      permissionsAsked.length = 0;
+      expect((await mine('to_receive', both)).map((one) => [one.order, one.state])).toEqual([
+        [first.placed.order, 'approved'],
+      ]);
+      expect(permissionsAsked).toEqual(['hub.intake']);
+
+      await returns.receive(staff(), {
+        request: damaged.returns[0]?.request ?? '',
+        confirmed: true,
+      });
+      expect(await mine('to_receive', both)).toEqual([]);
+
+      refused = true;
+      expect(await codeOf(returns.queue(staff(), 'to_decide'))).not.toBeNull();
+      refused = false;
+      expect(await codeOf(returns.queue(staff(), 'everything' as unknown as ReturnQueue))).toBe(
+        'ORDER.BAD_REQUEST',
+      );
     });
   });
 });

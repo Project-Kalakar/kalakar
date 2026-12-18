@@ -300,6 +300,18 @@ const packingSpec = z
 
 const raised = { discrepancy: uuid, reasonCode: reason, dueAt: instant };
 
+/** An approved return on its way back to the hub (decision 0103): nothing of the buyer but the order. */
+const returnBack = z.object({
+  request: uuid,
+  order: ref('order'),
+  piece: pieceRef,
+  claim: z.enum(['RET.DAMAGED_IN_TRANSIT', 'RET.MISDESCRIBED']),
+  requestedAt: instant,
+  decidedAt: instant.nullable(),
+  deliveredAt: instant,
+  isSynthetic: z.boolean(),
+});
+
 function operation<I extends z.ZodType, O extends z.ZodType>(
   method: 'GET' | 'POST',
   path: string,
@@ -579,6 +591,12 @@ export const opsOperations = {
   ),
 
   shipments: read('/shipments', z.array(shipment)),
+  returns: read('/returns', z.array(returnBack)),
+  receiveReturn: ask(
+    '/returns/receive',
+    z.strictObject({ request: uuid, confirmed: z.boolean() }),
+    empty,
+  ),
   endShipment: ask(
     '/shipments/end',
     z.strictObject({

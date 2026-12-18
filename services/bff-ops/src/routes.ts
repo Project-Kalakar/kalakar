@@ -4,6 +4,7 @@ import { sessionRoutes, staffBff } from '@kalakar/staff-bff';
 import { batchRoutes } from './batches.js';
 import { floorRoutes } from './floor.js';
 import { opsProblem } from './problems.js';
+import { returnRoutes } from './returns.js';
 
 /** `bff-ops` (task 2.17): the hub console's one door, with the staff sign-in every console has. */
 export function opsBff(contracts: ContractResolver): Bff {
@@ -19,6 +20,7 @@ export function opsBff(contracts: ContractResolver): Bff {
       ...sessionRoutes(() => contracts.resolve(STAFF), cookies, 'OPS.BAD_INPUT'),
       ...floorRoutes(contracts),
       ...batchRoutes(contracts),
+      ...returnRoutes(contracts),
     ],
     marked: (browser) => browser.opsRequest === true,
     codes: { origin: 'OPS.ORIGIN_REFUSED', staff: 'OPS.STAFF_REQUIRED' },

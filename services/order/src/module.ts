@@ -17,7 +17,7 @@ import { vaultClient } from '@kalakar/privacy';
 import { orderContract } from './application/contract.js';
 import { DATABASE, FORM, SERVICE, type OrderDeps } from './application/deps.js';
 import { orderCommands } from './application/payments.js';
-import { decideReturn, receiveReturn } from './application/returns.js';
+import { decideReturn, receiveReturn, returnQueue } from './application/returns.js';
 import { AUDIT_ACTIONS } from './events/audit-actions.js';
 import { closeOrders } from './application/shipments.js';
 import { consignmentFacts, hubFacts } from './events/fulfilment.js';
@@ -47,6 +47,7 @@ export const ORDER_MODULE: KalakarModule = {
     provide(ORDER, orderContract(deps));
     provide(ORDER_COMMANDS, orderCommands(deps));
     provide(ORDER_RETURNS, {
+      queue: (caller, which) => returnQueue(deps, caller, which),
       decide: (caller, input) => decideReturn(deps, caller, input),
       receive: (caller, input) => receiveReturn(deps, caller, input),
     });

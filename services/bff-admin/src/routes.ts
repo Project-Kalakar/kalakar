@@ -19,6 +19,7 @@ import { pricingRoutes } from './pricing.js';
 import { pieceRoutes } from './piece.js';
 import { provenanceRoutes } from './provenance.js';
 import { catalogueRoutes } from './catalogue.js';
+import { returnRoutes } from './returns.js';
 
 export function adminBff(contracts: ContractResolver): Bff {
   const staff = () => contracts.resolve(STAFF);
@@ -38,6 +39,7 @@ export function adminBff(contracts: ContractResolver): Bff {
     ...invoiceRoutes(contracts),
     ...provenanceRoutes(contracts),
     ...catalogueRoutes(contracts),
+    ...returnRoutes(contracts),
     operation('acceptInvitation', async (input, request) => ({
       body: await staff().acceptInvitation(
         {

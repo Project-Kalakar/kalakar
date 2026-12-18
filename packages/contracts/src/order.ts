@@ -278,8 +278,25 @@ export interface OrderCommandsContract {
 
 export const ORDER_COMMANDS = contract<OrderCommandsContract>('order.commands');
 
+/** A return as staff see it in their queue (decision 0103): nothing of the buyer but their order. */
+export interface ReturnQueueItem extends ReturnView {
+  /** The order's reference, `order_…`. */
+  readonly order: string;
+  /** When the courier delivered the piece, and so when F-14's seven days end. */
+  readonly deliveredAt: Date;
+  readonly windowEndsAt: Date;
+  /** Damage in transit and misdescription may be approved; the other two claims only declined. */
+  readonly approvable: boolean;
+  readonly isSynthetic: boolean;
+}
+
+/** Which returns a person works on: a decision to make (staff), or an object to receive (the hub). */
+export type ReturnQueue = 'to_decide' | 'to_receive';
+
 /** Staff's side of a return (F-14; DM-12 §09): a decision with its reasoning, then the inspection. */
 export interface OrderReturnsContract {
+  /** Oldest first: asked returns for `order.view`, approved ones for `hub.intake`. */
+  readonly queue: (caller: Caller, which: ReturnQueue) => Promise<readonly ReturnQueueItem[]>;
   readonly decide: (
     caller: Caller,
     input: { readonly request: string; readonly approve: boolean; readonly reasoning: string },

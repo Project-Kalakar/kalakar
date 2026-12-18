@@ -138,6 +138,9 @@ export const PROBLEMS: Readonly<Record<string, readonly [status: number, title: 
   'MEDIA.UNKNOWN_UPLOAD': [404, 'Take the picture again'],
   'MEDIA.UNKNOWN_ASSET': [404, 'Picture not found'],
   'PROVENANCE.NOT_YET': [409, 'This piece’s record is still being made: try again'],
+  // Returns (decision 0103).
+  'ORDER.UNKNOWN_RETURN': [404, 'Return not found'],
+  'ORDER.RETURN_NOT_APPROVED': [409, 'This return is not approved, or was received already'],
 };
 
 export function opsProblem(error: unknown): BffResponse | undefined {

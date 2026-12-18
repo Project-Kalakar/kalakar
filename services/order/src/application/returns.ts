@@ -1,5 +1,11 @@
 import { writeAudit } from '@kalakar/audit';
-import type { OrderView, ReturnClaim, ReturnView } from '@kalakar/contracts';
+import type {
+  OrderView,
+  ReturnClaim,
+  ReturnQueue,
+  ReturnQueueItem,
+  ReturnView,
+} from '@kalakar/contracts';
 import { transaction, type Tx } from '@kalakar/db';
 import { ReturnReceived, ReturnRequested, rfc3339 } from '@kalakar/events';
 import {
@@ -66,6 +72,50 @@ const viewOf = (row: ReturnRow): ReturnView => ({
   receivedAt: row.received_at,
   outcome: row.inspection_outcome,
 });
+
+interface QueueRow extends ReturnRow {
+  delivered_at: Date;
+}
+
+/** What each queue holds, and the permission that opens it (decision 0103). */
+const QUEUES: Record<
+  ReturnQueue,
+  { readonly state: string; readonly permission: 'order.view' | 'hub.intake' }
+> = {
+  to_decide: { state: 'requested', permission: 'order.view' },
+  to_receive: { state: 'approved', permission: 'hub.intake' },
+};
+/** A queue is a page of work, not a report: the oldest this many. */
+const QUEUE_MOST = 200;
+
+/**
+ * The returns a person works on, oldest first (decision 0103): those asked, to decide; those
+ * approved, for the hub to receive. Nothing of the buyer but the order's reference.
+ */
+export async function returnQueue(
+  deps: OrderDeps,
+  caller: Caller,
+  which: ReturnQueue,
+): Promise<readonly ReturnQueueItem[]> {
+  const queue = QUEUES[which] as (typeof QUEUES)[ReturnQueue] | undefined;
+  if (queue === undefined) throw new OrderError('ORDER.BAD_REQUEST');
+  await authorise(deps.access(), { caller, permission: queue.permission });
+  const { rows } = await deps.pool.query<QueueRow>(
+    `SELECT ${COLUMNS}, r.delivered_at FROM ${FROM}
+      WHERE r.state = $1
+      ORDER BY r.requested_at, r.return_request_id
+      LIMIT ${QUEUE_MOST.toString()}`,
+    [queue.state],
+  );
+  return rows.map((row) => ({
+    ...viewOf(row),
+    order: row.order_ref,
+    deliveredAt: row.delivered_at,
+    windowEndsAt: new Date(row.delivered_at.getTime() + WINDOW_MS),
+    approvable: APPROVABLE.has(row.claim_reason_code),
+    isSynthetic: row.is_synthetic,
+  }));
+}
 
 export async function returnsOf(db: Reader, orderId: string): Promise<readonly ReturnView[]> {
   const { rows } = await db.query<ReturnRow>(

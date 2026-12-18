@@ -26,6 +26,7 @@ import { StandardsScreen } from './standards.js';
 import { ProvenanceScreen } from './provenance.js';
 import { CatalogueScreen } from './catalogue.js';
 import { RightsScreen } from './rights.js';
+import { ReturnsScreen } from './returns.js';
 
 export function App({ invitation }: { readonly invitation: Invitation | null }) {
   const [screen, setScreen] = useState(invitation === null ? 'loading' : 'invite');
@@ -243,6 +244,12 @@ function Console({
       label: 'Payouts',
       allowed: session.permissions.includes('payout.view'),
       content: <PayoutsScreen session={session} stepUp={stepUp} />,
+    },
+    {
+      key: 'returns',
+      label: 'Returns',
+      allowed: session.permissions.includes('order.view'),
+      content: <ReturnsScreen session={session} stepUp={stepUp} />,
     },
     {
       key: 'invoices',

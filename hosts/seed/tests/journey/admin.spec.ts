@@ -1355,6 +1355,30 @@ test('synthetic staff enrol, step up, invite and approve a privileged staff role
       await expect(again.locator('[data-return-headline]')).toHaveText('Return requested.', {
         timeout: 30_000,
       });
+      // A person decides it in the admin console, with reasons the buyer reads (decision 0103).
+      await page.getByRole('button', { name: 'Returns', exact: true }).click();
+      const asked = page.getByRole('listitem', { name: `Return of ${pieceRef}` });
+      await expect(asked).toContainText('Damaged in transit');
+      await asked.getByRole('radio', { name: 'Approve: the piece comes back to the hub' }).check();
+      await asked
+        .getByLabel('Reasons the buyer will read')
+        .fill('Sample reasons: the photographs show a crack from the journey.');
+      await asked.getByRole('button', { name: 'Record the decision' }).click();
+      await expect(page.getByText('No return is waiting for a decision.')).toBeVisible();
+      // The hub receives the piece back and says whether the claim held.
+      await rail.getByRole('link', { name: 'Returns' }).click();
+      await expect(
+        hub
+          .getByRole('table', { name: 'Returns to receive' })
+          .getByTitle(`${pieceRef} · click to copy`),
+      ).toBeVisible();
+      await hub.getByRole('button', { name: 'Claim confirmed' }).click();
+      await expect(hub.getByText(/ received: the claim held\.$/)).toBeVisible();
+      await expect(hub.getByText('No approved return is on its way back.')).toBeVisible();
+      await again.reload();
+      await expect(again.locator('[data-return-headline]')).toHaveText('We have it back.', {
+        timeout: 30_000,
+      });
       // The account page: the buyer's own name and address, and the saved address in full (0101).
       await again.goto(`${shopUrl}/account`);
       await expect(again.locator('[data-account]')).toContainText('Journey Buyer (synthetic)', {

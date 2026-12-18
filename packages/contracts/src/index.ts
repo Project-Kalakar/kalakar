@@ -368,6 +368,8 @@ export {
   ORDER_RETURNS,
   type OrderReturnsContract,
   type ReturnClaim,
+  type ReturnQueue,
+  type ReturnQueueItem,
   type ReturnView,
   type OrderCancelReason,
   type OrderCommandsContract,

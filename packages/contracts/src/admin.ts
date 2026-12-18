@@ -517,6 +517,28 @@ const gstRateWire = z.object({
   confirmedByCa: z.boolean(),
 });
 
+// Returns (decision 0103; F-14, DM-12 §09): the asked ones, decided by a person with reasons.
+const RETURN_CLAIMS = [
+  'RET.DAMAGED_IN_TRANSIT',
+  'RET.MISDESCRIBED',
+  'RET.NATURAL_VARIATION',
+  'RET.CHANGED_MIND',
+] as const;
+const returnWire = z.object({
+  request: uuid,
+  order: z.string().regex(new RegExp(`^order_${crock}$`)),
+  piece: z.string().regex(new RegExp(`^piece_${crock}$`)),
+  claim: z.enum(RETURN_CLAIMS),
+  state: z.enum(['requested', 'approved', 'declined', 'received', 'refunded', 'closed']),
+  requestedAt: instant,
+  deliveredAt: instant,
+  windowEndsAt: instant,
+  decidedAt: instant.nullable(),
+  reasoning: z.string().nullable(),
+  approvable: z.boolean(),
+  isSynthetic: z.boolean(),
+});
+
 // The in-app centre (task 2.39; DM-16 §07): what the signed-in person was told.
 const notifRef = z.string().regex(/^notif_[0-7][0-9A-HJKMNP-TV-Z]{25}$/);
 const inboxWire = z.object({
@@ -787,6 +809,17 @@ export const adminOperations = {
     invoiceWire,
   ),
   gstRates: operation('POST', '/invoices/rates', empty, z.array(gstRateWire)),
+  returns: operation('POST', '/returns/list', empty, z.array(returnWire)),
+  decideReturn: operation(
+    'POST',
+    '/returns/decide',
+    z.strictObject({
+      request: uuid,
+      approve: z.boolean(),
+      reasoning: z.string().trim().min(1).max(2_000),
+    }),
+    empty,
+  ),
   inbox: operation(
     'POST',
     '/inbox',

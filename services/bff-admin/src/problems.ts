@@ -376,6 +376,23 @@ export function domainProblem(error: unknown): BffResponse | undefined {
       return problem(403, 'A test account issues nothing where real invoices are numbered', {
         code: error.code,
       });
+    // Returns (decision 0103; F-14).
+    case 'ORDER.UNKNOWN_RETURN':
+      return problem(404, 'No return has that reference', { code: error.code });
+    case 'ORDER.RETURN_DECIDED':
+      return problem(409, 'Someone decided that return meanwhile: look again', {
+        code: error.code,
+      });
+    case 'ORDER.RETURN_NOT_APPROVABLE':
+      return problem(
+        409,
+        'Natural variation and a changed mind are declined, never approved (F-14)',
+        { code: error.code },
+      );
+    case 'ORDER.BAD_REQUEST':
+      return problem(422, 'Write the reasons: the buyer reads them as the answer', {
+        code: error.code,
+      });
     // The in-app centre (task 2.39; decision 0084).
     case 'NOTIFY.UNKNOWN':
       return problem(404, 'That message is not in your centre', { code: error.code });

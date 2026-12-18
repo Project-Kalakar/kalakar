@@ -12,6 +12,7 @@ import { Intake } from './pages/intake.js';
 import { Packing } from './pages/packing.js';
 import { PieceAtHub } from './pages/piece.js';
 import { Qc } from './pages/qc.js';
+import { Returns } from './pages/returns.js';
 import { Shipments } from './pages/shipments.js';
 import { Supplies } from './pages/supplies.js';
 import { Today } from './pages/today.js';
@@ -47,6 +48,8 @@ function page(path: string): { readonly active: string; readonly body: ReactNode
       return { active: 'shipments', body: <Shipments /> };
     case '/exceptions':
       return { active: 'exceptions', body: <Exceptions /> };
+    case '/returns':
+      return { active: 'returns', body: <Returns /> };
     default:
       return null;
   }

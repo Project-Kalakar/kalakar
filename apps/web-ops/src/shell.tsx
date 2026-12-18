@@ -71,6 +71,7 @@ const NAV: readonly { readonly g: string; readonly items: readonly NavItem[] }[]
     items: [
       { k: 'shipments', l: 'Shipments', s: 'Shipments', href: '/shipments', tab: false },
       { k: 'exceptions', l: 'Exceptions', s: 'Exceptions', href: '/exceptions', tab: false },
+      { k: 'returns', l: 'Returns', s: 'Returns', href: '/returns', tab: false },
     ],
   },
 ];
