@@ -303,6 +303,59 @@ describe('field onboarding', () => {
     return { desk, input, artisan };
   };
 
+  it('joins the existing application, records one visit, and lets only the other reviewer approve it', async () => {
+    const desk = contracts.resolve(ARTISAN_DESK);
+    const input = await application('+919876500001');
+    const review = { applicantId: input.applicantId, village: 'Synthetic village' };
+    const countBefore = issuedTo.length;
+    expect(await desk.captureFieldApplicant(caller, input)).toMatchObject({ state: 'visited' });
+    expect(
+      await desk.captureFieldApplicant(caller, { ...input, applicantId: newUuidV7() }),
+    ).toMatchObject({
+      applicantId: input.applicantId,
+    });
+    expect(issuedTo.slice(countBefore)).toEqual([
+      { type: 'artisan', ref: input.applicantId },
+      { type: 'artisan', ref: input.applicantId },
+    ]);
+    await expect(desk.approveApplicant(caller, review)).rejects.toThrow('ARTISAN.SAME_PERSON');
+    const artisan = await desk.approveApplicant(reviewer, review);
+    expect(await desk.approveApplicant(reviewer, review)).toBe(artisan);
+    expect(
+      (await desk.listApplicants(caller, input.clusterId)).some(
+        ({ applicantId }) => applicantId === input.applicantId,
+      ),
+    ).toBe(false);
+    expect(
+      await database?.asSuperuser(
+        DATABASE,
+        `SELECT a.display_id, a.user_ref, a.full_name_token, c.is_primary, a.intake_by, a.verified_by
+         FROM app.artisan a JOIN app.artisan_craft c USING (artisan_id)
+        WHERE a.artisan_id = $1`,
+        [input.applicantId],
+      ),
+    ).toEqual([
+      {
+        display_id: artisan,
+        user_ref: null,
+        full_name_token: 'tok_' + 'B'.repeat(26),
+        is_primary: true,
+        intake_by: fromDisplayId('user', caller.actor),
+        verified_by: fromDisplayId('user', reviewer.actor),
+      },
+    ]);
+    expect(
+      await database?.asSuperuser(
+        DATABASE,
+        `SELECT envelope -> 'payload' AS payload FROM app.outbox WHERE event_type = 'ArtisanVerified'`,
+      ),
+    ).toEqual([
+      {
+        payload: { artisan_ref: artisan, cluster_ref: input.clusterId, primary_craft: input.craft },
+      },
+    ]);
+  });
+
   it('stores monthly evidence, distinguishes no evidence and publishes each change once (0107)', async () => {
     if (database === undefined) throw new Error('database');
     const { artisan } = await verified('+919876509901');
@@ -387,59 +440,6 @@ describe('field onboarding', () => {
     } finally {
       await pool.end();
     }
-  });
-
-  it('joins the existing application, records one visit, and lets only the other reviewer approve it', async () => {
-    const desk = contracts.resolve(ARTISAN_DESK);
-    const input = await application('+919876500001');
-    const review = { applicantId: input.applicantId, village: 'Synthetic village' };
-    const countBefore = issuedTo.length;
-    expect(await desk.captureFieldApplicant(caller, input)).toMatchObject({ state: 'visited' });
-    expect(
-      await desk.captureFieldApplicant(caller, { ...input, applicantId: newUuidV7() }),
-    ).toMatchObject({
-      applicantId: input.applicantId,
-    });
-    expect(issuedTo.slice(countBefore)).toEqual([
-      { type: 'artisan', ref: input.applicantId },
-      { type: 'artisan', ref: input.applicantId },
-    ]);
-    await expect(desk.approveApplicant(caller, review)).rejects.toThrow('ARTISAN.SAME_PERSON');
-    const artisan = await desk.approveApplicant(reviewer, review);
-    expect(await desk.approveApplicant(reviewer, review)).toBe(artisan);
-    expect(
-      (await desk.listApplicants(caller, input.clusterId)).some(
-        ({ applicantId }) => applicantId === input.applicantId,
-      ),
-    ).toBe(false);
-    expect(
-      await database?.asSuperuser(
-        DATABASE,
-        `SELECT a.display_id, a.user_ref, a.full_name_token, c.is_primary, a.intake_by, a.verified_by
-         FROM app.artisan a JOIN app.artisan_craft c USING (artisan_id)
-        WHERE a.artisan_id = $1`,
-        [input.applicantId],
-      ),
-    ).toEqual([
-      {
-        display_id: artisan,
-        user_ref: null,
-        full_name_token: 'tok_' + 'B'.repeat(26),
-        is_primary: true,
-        intake_by: fromDisplayId('user', caller.actor),
-        verified_by: fromDisplayId('user', reviewer.actor),
-      },
-    ]);
-    expect(
-      await database?.asSuperuser(
-        DATABASE,
-        `SELECT envelope -> 'payload' AS payload FROM app.outbox WHERE event_type = 'ArtisanVerified'`,
-      ),
-    ).toEqual([
-      {
-        payload: { artisan_ref: artisan, cluster_ref: input.clusterId, primary_craft: input.craft },
-      },
-    ]);
   });
 
   // Blueprint F-04: nobody verifies their own intake, so whoever captures the record is its visitor.
