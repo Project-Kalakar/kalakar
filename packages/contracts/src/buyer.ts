@@ -337,8 +337,9 @@ export const buyerQuote = z.discriminatedUnion('outcome', [
   z.strictObject({ outcome: z.literal('unknown') }),
 ]);
 
-/** An address as the buyer types it. Every part but the pincode and state is kept in the vault. */
+/** An address as the buyer types it. The vault holds the words apart from the label, pincode and state. */
 export const buyerAddressInput = z.strictObject({
+  label: z.enum(['Home', 'Office']).nullable().optional(),
   name: z.string().trim().min(1).max(120),
   line1: z.string().trim().min(1).max(200),
   line2: z.string().trim().max(200).nullable(),
@@ -357,6 +358,7 @@ export const buyerAddressWords = z.strictObject({
   phone: z.string(),
 });
 export const buyerAddress = z.strictObject({
+  label: z.enum(['Home', 'Office']).nullable(),
   address: z.uuidv7(),
   pincode,
   stateCode,
@@ -382,6 +384,7 @@ export const buyerOrderState = z.enum([
   'cancelled',
 ]);
 export const buyerOrder = z.strictObject({
+  sampleNotes: z.boolean(),
   order: displayOf('order'),
   state: buyerOrderState,
   placedAt: instant,
@@ -452,7 +455,12 @@ export const buyerShopInput = {
   retire: z.strictObject({ address: z.uuidv7() }),
   checkout: z.strictObject({ address: z.uuidv7() }),
   pay: z.strictObject({ order: displayOf('order') }),
-  return: z.strictObject({ order: displayOf('order'), piece: pieceRef, claim: returnClaim }),
+  return: z.strictObject({
+    order: displayOf('order'),
+    piece: pieceRef,
+    claim: returnClaim,
+    note: z.string().trim().min(1).max(500).optional(),
+  }),
 } as const;
 
 /** What the pages ask by query. */

@@ -1,3 +1,4 @@
+import { Personal } from '@kalakar/privacy';
 import { describe, expect, it } from '@jest/globals';
 import {
   ContractRegistry,
@@ -52,6 +53,8 @@ const asked: ReturnQueueItem = {
 
 const calls: { method: string; args: unknown[] }[] = [];
 const stub: OrderReturnsContract = {
+  readNote: (_caller, id) =>
+    Promise.resolve(id === request ? Personal.of('Synthetic message') : null),
   queue: (_caller, which) => {
     calls.push({ method: 'queue', args: [which] });
     return Promise.resolve([asked]);
@@ -78,6 +81,7 @@ describe('returns in the console (decision 0103)', () => {
       body: [
         {
           request,
+          hasNote: false,
           order: asked.order,
           piece: asked.piece,
           claim: 'RET.DAMAGED_IN_TRANSIT',
@@ -93,6 +97,13 @@ describe('returns in the console (decision 0103)', () => {
       ],
     });
     expect(calls).toEqual([{ method: 'queue', args: ['to_decide'] }]);
+  });
+
+  it('shows a note only on its dedicated request', async () => {
+    expect(await ask('/returns/note', { request })).toEqual({
+      status: 200,
+      body: { note: 'Synthetic message' },
+    });
   });
 
   it('passes a decision on as written, its reasons trimmed', async () => {

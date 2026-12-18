@@ -205,3 +205,9 @@ describe('the vault client', () => {
     await expect(client.hasConsent(subject, 'marketing')).rejects.toThrow('not bound');
   });
 });
+
+it('redacts a note and its temporary key by field name', () => {
+  expect(
+    JSON.stringify(redact({ note: 'synthetic secret', buyer_note_key: 'synthetic secret' })),
+  ).not.toContain('synthetic secret');
+});

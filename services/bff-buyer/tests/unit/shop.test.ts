@@ -116,6 +116,7 @@ function shop(over: Partial<OrderContract> = {}, includeSynthetic = true) {
       return Promise.resolve({
         address: '019fb970-b840-7000-8000-0000000000aa',
         pincode: input.pincode,
+        label: input.label ?? null,
         stateCode: input.stateCode,
         createdAt: HELD,
         words: {
@@ -432,6 +433,7 @@ describe("the buyer site's shop routes (decision 0096)", () => {
       request('POST', '/shop/addresses', {
         body: {
           name: 'Sample Buyer',
+          label: 'Office',
           line1: 'Sample line',
           line2: '',
           city: 'Sample city',
@@ -443,6 +445,7 @@ describe("the buyer site's shop routes (decision 0096)", () => {
     );
     expect(response.body).toEqual({
       address: '019fb970-b840-7000-8000-0000000000aa',
+      label: 'Office',
       pincode: '560038',
       stateCode: '29',
       createdAt: HELD.toISOString(),
@@ -483,6 +486,7 @@ describe("the buyer site's shop routes (decision 0096)", () => {
     expect(response.body).toEqual([
       {
         address: at(1),
+        label: null,
         pincode: '110001',
         stateCode: '07',
         createdAt: HELD.toISOString(),
@@ -496,6 +500,7 @@ describe("the buyer site's shop routes (decision 0096)", () => {
       },
       {
         address: at(2),
+        label: null,
         pincode: '560038',
         stateCode: '29',
         createdAt: HELD.toISOString(),
@@ -509,6 +514,7 @@ describe("the buyer site's shop routes (decision 0096)", () => {
     const address = '019fb970-b840-7000-8000-0000000000aa';
     const response = await routes.handle(request('POST', '/shop/checkout', { body: { address } }));
     expect(buyerOrder.parse(response.body)).toEqual({
+      sampleNotes: true,
       order: ORDER_REF,
       state: 'placed',
       placedAt: '2026-12-17T06:00:00.000Z',
@@ -637,6 +643,34 @@ describe('paying (decision 0097)', () => {
 });
 
 describe('a return (F-14; 3.29)', () => {
+  it('passes a trimmed note as personal text without echoing it and hides the field in production', async () => {
+    let words: string | undefined;
+    const { routes } = shop({
+      requestReturn: (_caller, input) => {
+        words = input.note?.reveal();
+        return Promise.resolve(PLACED);
+      },
+    });
+    const answer = await routes.handle(
+      request('POST', '/shop/return', {
+        body: {
+          order: ORDER_REF,
+          piece: PIECE,
+          claim: 'RET.MISDESCRIBED',
+          note: '  Synthetic chip  ',
+        },
+      }),
+    );
+    expect(words).toBe('Synthetic chip');
+    expect(JSON.stringify(answer.body)).not.toContain('Synthetic chip');
+    const live = await shop({}, false).routes.handle(
+      request('POST', '/shop/checkout', {
+        body: { address: '019fb970-b840-7000-8000-0000000000aa' },
+      }),
+    );
+    expect(buyerOrder.parse(live.body).sampleNotes).toBe(false);
+  });
+
   it('asks Order for the buyer, and shows what they asked', async () => {
     const { routes, calls } = shop();
     const answer = await routes.handle(

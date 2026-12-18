@@ -20,6 +20,7 @@ export const GUEST_ACTOR = 'system:order.guest_cart';
 export const MOST_LINES = 20;
 
 export interface OrderDeps {
+  readonly sampleNotes?: boolean;
   readonly pool: Pool;
   readonly vault: VaultClient;
   readonly access: () => AccessContract;

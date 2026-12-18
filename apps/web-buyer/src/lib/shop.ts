@@ -208,6 +208,7 @@ export async function pay(ref: string): Promise<BuyerPaying> {
 
 /** A return of one delivered piece, within its seven days (F-14). */
 export async function requestReturn(input: {
+  readonly note?: string;
   readonly order: string;
   readonly piece: string;
   readonly claim: BuyerOrder['returns'][number]['claim'];

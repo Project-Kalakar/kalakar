@@ -963,6 +963,7 @@ test('synthetic staff enrol, step up, invite and approve a privileged staff role
       });
       await shop.getByRole('button', { name: 'Use this address' }).click();
       await expect(shop.getByText('Pincodes have 6 digits.')).toBeVisible();
+      await shop.getByLabel('Address label (optional)').selectOption('Home');
       await shop.getByLabel('Name').fill('Journey Buyer (synthetic)');
       await shop.getByLabel('Phone').fill('9000000000');
       await shop.getByLabel('Address line 1').fill('1 Synthetic Lane');
@@ -978,6 +979,12 @@ test('synthetic staff enrol, step up, invite and approve a privileged staff role
         '1 Synthetic Lane, Synthetic City, Karnataka 560038',
       );
       await expect(shop.locator('[data-promise]')).toHaveText(/^Dispatched by .+\. Delivered /);
+      await expect(shop.getByRole('radio', { name: /Karnataka/ })).toContainText(
+        'Home · Delivering here',
+      );
+      await shop.getByRole('button', { name: '+ Deliver somewhere else' }).click();
+      await expect(shop.getByLabel('Address label (optional)')).toHaveValue('');
+      await shop.getByRole('button', { name: 'Close the form' }).click();
       await shot('16-checkout');
       // Pay (3.27; decision 0097): the order placed and payment begun, so no hold runs out while
       // the buyer pays; Razorpay's window is played by the stand-in's page, whose answer reaches the
@@ -1021,6 +1028,7 @@ test('synthetic staff enrol, step up, invite and approve a privileged staff role
       await expect(shop.locator('[data-order]')).toHaveCount(1);
       await expect(shop.locator('[data-order]').getByText('₹2,500')).toBeVisible();
       // The saved address in full, read back as the buyer's own (decision 0101).
+      await expect(shop.locator('[data-saved-address]')).toContainText('Home');
       await expect(
         shop.getByText('1 Synthetic Lane, Synthetic City, Karnataka 560038', { exact: true }),
       ).toBeVisible({ timeout: 30_000 });
@@ -1390,6 +1398,8 @@ test('synthetic staff enrol, step up, invite and approve a privileged staff role
       await again.getByRole('button', { name: 'Request a return' }).click();
       await expect(again.getByText('Choose the reason that fits best.')).toBeVisible();
       await again.getByText('Damaged in transit', { exact: true }).click();
+      const sampleNote = 'Synthetic crack below the rim.';
+      await again.getByLabel('Anything we should know? (optional)').fill(sampleNote);
       await again.getByRole('button', { name: 'Request a return' }).click();
       await expect(again.locator('[data-return-headline]')).toHaveText('Return requested.', {
         timeout: 30_000,
@@ -1398,6 +1408,11 @@ test('synthetic staff enrol, step up, invite and approve a privileged staff role
       await page.getByRole('button', { name: 'Returns', exact: true }).click();
       const asked = page.getByRole('listitem', { name: `Return of ${pieceRef}` });
       await expect(asked).toContainText('Damaged in transit');
+      await expect(asked).not.toContainText(sampleNote);
+      const readNote = asked.getByRole('button', { name: 'Read buyer’s note' });
+      await readNote.click();
+      if (await verifyIfAsked(page, code)) await readNote.click();
+      await expect(asked).toContainText(sampleNote);
       await asked.getByRole('radio', { name: 'Approve: the piece comes back to the hub' }).check();
       await asked
         .getByLabel('Reasons the buyer will read')

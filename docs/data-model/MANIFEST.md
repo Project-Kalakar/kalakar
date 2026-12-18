@@ -7,8 +7,8 @@ edited, and stored by git without line-ending conversion (`.gitattributes`, deci
 - **Check:** `infra/tools/check-manifest.mjs`, `pnpm manifest:check` (task 0.17; CI task 0.23) recomputes the md5 of
   every copy and every source listed below and fails on any difference, on a file missing, or on
   a data-model file in the code that this table does not list.
-- **Change:** only when a data model is revised (a new version in `kalakar-reference/`): replace
-  the copy, update its row and its version here, and record it in the build log.
+- **Change:** keep every delivered version. Decision 0109 adds the DM-12 1.3 sources in
+  `docs/data-model/versions` and their copies beside 1.2. The reference folder stays untouched.
 - Destinations the plan leaves open are in decision 0010.
 
 _Written 28 November 2026 (task 0.16). 42 copies of 41 source files: DM-00 to DM-18._
@@ -58,6 +58,8 @@ _3 December 2026: DM-18's suite carries the T15 fixture fix of decision 0020 (it
 | `services/availability/tests/integration/DM-11_behavioural_tests.sql` | `kalakar-reference/02_data-models/DM-11/DM-11_behavioural_tests.sql` | DM-11 | 1.1 | `ac2f4ed270bb0ef31fb84f3e9dd6ee8e` |
 | `services/order/src/infrastructure/migrations/0001_dm-12_schema.sql` | `kalakar-reference/02_data-models/DM-12/DM-12_schema.sql` | DM-12 | 1.2 | `82302c3bee15ee73a73595ffcbf4f2c1` |
 | `services/order/tests/integration/DM-12_behavioural_tests.sql` | `kalakar-reference/02_data-models/DM-12/DM-12_behavioural_tests.sql` | DM-12 | 1.2 | `cf030214e82c5f2a73ef542d6ba87e04` |
+| `services/order/src/infrastructure/migrations/0002_dm-12_migration_v1_3.sql` | `docs/data-model/versions/DM-12/DM-12_migration_v1_3.sql` | DM-12 | 1.3 | `f7f4759715b5eed43e63ef0f7ceea55d` |
+| `services/order/tests/integration/DM-12_v1_3_behavioural_tests.sql` | `docs/data-model/versions/DM-12/DM-12_v1_3_behavioural_tests.sql` | DM-12 | 1.3 | `24bd4fdefed14cd38ef9294cd22b232f` |
 | `services/corporate/src/infrastructure/migrations/0001_dm-13_schema.sql` | `kalakar-reference/02_data-models/DM-13/DM-13_schema.sql` | DM-13 | 1.1 | `0429cf06d7bd643d30be4573db7716b6` |
 | `services/corporate/tests/integration/DM-13_behavioural_tests.sql` | `kalakar-reference/02_data-models/DM-13/DM-13_behavioural_tests.sql` | DM-13 | 1.1 | `c191929c12278af88909c2235d4da407` |
 | `services/campaign/src/infrastructure/migrations/0001_dm-14_schema.sql` | `kalakar-reference/02_data-models/DM-14/DM-14_schema.sql` | DM-14 | 1.2 | `75881900315a91510eff841f9f58dc2d` |

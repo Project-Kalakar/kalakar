@@ -34,7 +34,7 @@ const EXPECTED = {
   'DM-09': 175,
   'DM-10': 179,
   'DM-11': 202,
-  'DM-12': 239,
+  'DM-12': 254,
   'DM-13': 385,
   'DM-14': 361,
   'DM-15': 304,
@@ -115,6 +115,18 @@ const READERS = {
   passedFailedTotal: (text) => {
     const [passed = 0, failed = 0, total = 0] = psqlRow(text, ['passed', 'failed', 'total']);
     return { passed, failed, total };
+  },
+  // DM-12 1.3 has its own summary. Require both suites and their individual counts.
+  dm12: (text) => {
+    const [p = 0, f = 0, t = 0] = psqlRow(text, ['passed', 'failed', 'total']);
+    const [rp = 0, rf = 0, rt = 0] = psqlRow(text, [
+      'revision_passed',
+      'revision_failed',
+      'revision_total',
+    ]);
+    if (t !== 239 || rt !== 15 || p + f !== t || rp + rf !== rt)
+      throw new ReadError('DM-12 suite sizes differ from 239 + 15');
+    return { passed: p + rp, failed: f + rf, total: t + rt };
   },
   // DM-13: assertions | passing | refusals | distinct_refusers | acceptances
   dm13: (text) => {
@@ -199,7 +211,7 @@ const FORMAT = {
   'DM-09': 'passedFailedTotal',
   'DM-10': 'dm10',
   'DM-11': 'passedFailedTotal',
-  'DM-12': 'passedFailedTotal',
+  'DM-12': 'dm12',
   'DM-13': 'dm13',
   'DM-14': 'dm14',
   'DM-15': 'dm15',

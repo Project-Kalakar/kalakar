@@ -131,9 +131,30 @@ async function main() {
   for (const line of unparsed) problems.push(`unreadable manifest row: ${line}`);
   if (copies.length === 0) problems.push('the manifest lists no copies');
 
+  // 0109: explicitly pair the two local revision files. Delivered sources stay in the reference.
+  const revision = new Map([
+    [
+      'services/order/src/infrastructure/migrations/0002_dm-12_migration_v1_3.sql',
+      'docs/data-model/versions/DM-12/DM-12_migration_v1_3.sql',
+    ],
+    [
+      'services/order/tests/integration/DM-12_v1_3_behavioural_tests.sql',
+      'docs/data-model/versions/DM-12/DM-12_v1_3_behavioural_tests.sql',
+    ],
+  ]);
+  const localSources = new Set(revision.values());
+  for (const [copy, source] of revision) {
+    if (
+      !copies.some(
+        (row) =>
+          row.source === source && row.copy === copy && row.dm === 'DM-12' && row.version === '1.3',
+      )
+    )
+      problems.push('Missing DM-12 revision pair ' + copy);
+  }
   // 1 and 2: md5 of every copy and every source.
   for (const row of copies) {
-    if (!row.source.startsWith(`${referenceModels}/`)) {
+    if (revision.get(row.copy) !== row.source && !row.source.startsWith(`${referenceModels}/`)) {
       problems.push(`${row.copy}: source is not in ${referenceModels}/`);
     }
     const copyMd5 = await md5Of(row.copy);
@@ -169,7 +190,7 @@ async function main() {
     const name = path.posix.basename(file);
     if (notCopiedNames.has(name))
       problems.push(`${file}: copy of a file the manifest says is not copied`);
-    else if (DM_NAME.test(name) && !listedCopies.has(file))
+    else if (DM_NAME.test(name) && !listedCopies.has(file) && !localSources.has(file))
       problems.push(`${file}: data-model file not in the manifest`);
   }
 

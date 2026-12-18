@@ -34,12 +34,18 @@ function ReturnRow({
 }) {
   // Nothing chosen until the person chooses: a decision is never a default.
   const [choice, setChoice] = useState<'approve' | 'decline' | null>(null);
+  const [note, setNote] = useState<string | null>(null);
+  const reveal = useForm(async () => {
+    const found = await call('returnNote', { request: asked.request });
+    setNote(found.note ?? 'The note is no longer available.');
+  }, stepUp);
   const decide = useForm(async (data) => {
     await call('decideReturn', {
       request: asked.request,
       approve: value(data, 'decision') === 'approve',
       reasoning: value(data, 'reasoning'),
     });
+    setNote(null);
     onDecided();
   }, stepUp);
   const canApprove = asked.approvable && mayApprove;
@@ -54,6 +60,28 @@ function ReturnRow({
         Asked {formatDateTime(asked.requestedAt)} · delivered {formatDateTime(asked.deliveredAt)} ·
         its seven days end {formatDateTime(asked.windowEndsAt)}
       </p>
+      {asked.hasNote &&
+        (note === null ? (
+          <form onSubmit={reveal.submit}>
+            <Button type="submit" disabled={reveal.busy} variant="secondary">
+              Read buyer’s note
+            </Button>
+            {reveal.feedback !== undefined && <Notice error>{reveal.feedback}</Notice>}
+          </form>
+        ) : (
+          <div>
+            <p className="whitespace-pre-wrap break-all">{note}</p>
+            <Button
+              type="button"
+              variant="secondary"
+              onClick={() => {
+                setNote(null);
+              }}
+            >
+              Hide note
+            </Button>
+          </div>
+        ))}
       {!asked.approvable && (
         <p className="text-[#57665d]">
           Kalakar does not take this back (F-14): decline it, and say why in words the buyer will

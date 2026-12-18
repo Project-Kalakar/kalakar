@@ -98,6 +98,7 @@ const answer = (body: unknown): BffResponse => ({
 const addressShown = (view: AddressView) =>
   buyerAddress.parse({
     address: view.address,
+    label: view.label ?? null,
     pincode: view.pincode,
     stateCode: view.stateCode,
     createdAt: view.createdAt.toISOString(),
@@ -224,6 +225,7 @@ export function buyerShopRoutes(input: {
     );
     return found.map((one, i) =>
       buyerOrder.parse({
+        sampleNotes: view.includeSynthetic && one.isSynthetic,
         order: one.order,
         state: one.state,
         placedAt: one.placedAt.toISOString(),
@@ -365,6 +367,7 @@ export function buyerShopRoutes(input: {
         const given = parsed(buyerShopInput.address, request.body);
         const saved = await order().saveAddress(callerOf(request), {
           name: Personal.of(given.name),
+          label: given.label ?? null,
           line1: Personal.of(given.line1),
           line2: given.line2 === null || given.line2 === '' ? null : Personal.of(given.line2),
           city: Personal.of(given.city),
@@ -416,7 +419,12 @@ export function buyerShopRoutes(input: {
       async run(request, reader) {
         const asked = parsed(buyerShopInput.return, request.body);
         const [shown] = await ordersOf(reader, [
-          await order().requestReturn(callerOf(request), asked),
+          await order().requestReturn(callerOf(request), {
+            order: asked.order,
+            piece: asked.piece,
+            claim: asked.claim,
+            ...(asked.note === undefined ? {} : { note: Personal.of(asked.note) }),
+          }),
         ]);
         return answer(shown);
       },

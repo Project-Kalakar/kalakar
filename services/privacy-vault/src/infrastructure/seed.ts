@@ -94,6 +94,8 @@ export const REFERENCE: readonly SeedTable[] = [
       ['SVC-02', 'full_name', 'identity', true, true],
       // Decision 0093: Order keeps a delivery address as a token it may issue; 0101 widens it.
       ['SVC-09', 'postal_address', 'operational', true, true],
+      // 0109. Sealed return notes, read only on request while awaiting a decision.
+      ['SVC-09', 'message_body', 'operational', true, true],
       ['SVC-10', 'full_name', 'financial', true, false],
       ['SVC-10', 'bank_account', 'financial', true, false],
       ['SVC-12', 'postal_address', 'operational', true, true],

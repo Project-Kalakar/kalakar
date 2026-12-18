@@ -112,6 +112,9 @@ export async function saveAddress(
   if (!/^(0[1-9]|[12][0-9]|3[0-8])$/.test(input.stateCode)) {
     throw new OrderError('ORDER.BAD_ADDRESS', 'state');
   }
+  const label = input.label ?? null;
+  if (label !== null && !['Home', 'Office'].includes(label))
+    throw new OrderError('ORDER.BAD_ADDRESS', 'label');
   const parts = wordsOf(input);
   const { authority, buyer } = await buyerOf(deps, caller);
   const { token } = await deps.vault.tokenise({
@@ -124,12 +127,13 @@ export async function saveAddress(
   const address = newUuidV7(now);
   await deps.pool.query(
     `INSERT INTO app.address
-       (address_id, principal_id, address_token, pincode, state_code, country_code, created_at)
-     VALUES ($1, $2, $3, $4, $5, 'IN', $6)`,
-    [address, buyer, token, input.pincode, input.stateCode, now],
+       (address_id, principal_id, address_token, pincode, state_code, country_code, created_at,address_label)
+     VALUES ($1, $2, $3, $4, $5, 'IN', $6,$7)`,
+    [address, buyer, token, input.pincode, input.stateCode, now, label],
   );
   return {
     address,
+    label,
     pincode: input.pincode,
     stateCode: input.stateCode,
     createdAt: now,
@@ -143,17 +147,19 @@ export async function addresses(deps: OrderDeps, caller: Caller): Promise<readon
   const { rows } = await deps.pool.query<{
     address_id: string;
     address_token: string;
+    address_label: 'Home' | 'Office' | null;
     pincode: string;
     state_code: string;
     created_at: Date;
   }>(
-    `SELECT address_id, address_token, pincode, state_code, created_at FROM app.address
+    `SELECT address_id, address_token,address_label, pincode, state_code, created_at FROM app.address
       WHERE principal_id = $1 AND status = 'active' ORDER BY created_at DESC, address_id DESC`,
     [buyer],
   );
   return Promise.all(
     rows.map(async (row) => ({
       address: row.address_id,
+      label: row.address_label,
       pincode: row.pincode,
       stateCode: row.state_code,
       createdAt: row.created_at,

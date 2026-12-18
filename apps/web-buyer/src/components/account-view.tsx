@@ -298,6 +298,7 @@ export function AccountView() {
         {saved.map((one) => (
           <div
             key={one.address}
+            data-saved-address=""
             style={{
               display: 'flex',
               flexDirection: 'column',
@@ -315,7 +316,7 @@ export function AccountView() {
                 color: 'var(--text-3)',
               }}
             >
-              Address
+              {one.label ?? 'Address'}
             </span>
             <span style={{ font: '500 15.5px/1.3 var(--font-body)', overflowWrap: 'anywhere' }}>
               {one.words?.name ?? stateName(one.stateCode)}

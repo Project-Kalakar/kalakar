@@ -291,6 +291,7 @@ describe('what is seeded', () => {
       'SVC-01 full_name identity', // decision 0032
       'SVC-02 full_name identity', // decision 0042
       'SVC-02 phone identity', // decision 0042
+      'SVC-09 message_body operational',
       'SVC-09 postal_address operational', // decision 0101: the buyer's own, through readOwn
       'SVC-12 postal_address operational',
       'SVC-13 bank_account financial',

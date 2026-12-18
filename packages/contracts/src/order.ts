@@ -4,6 +4,7 @@ import { contract } from './registry.js';
 
 /** A delivery address as the buyer types it. Every part but the pincode and state is personal. */
 export interface AddressInput {
+  readonly label?: 'Home' | 'Office' | null;
   readonly name: Personal;
   readonly line1: Personal;
   readonly line2: Personal | null;
@@ -29,6 +30,7 @@ export interface AddressWords {
  * through the vault as the buyer's own (0101).
  */
 export interface AddressView {
+  readonly label?: 'Home' | 'Office' | null;
   readonly address: string;
   readonly pincode: string;
   readonly stateCode: string;
@@ -193,7 +195,12 @@ export interface OrderContract {
   /** A return of one delivered object, within its seven days (F-14). */
   readonly requestReturn: (
     caller: Caller,
-    input: { readonly order: string; readonly piece: string; readonly claim: ReturnClaim },
+    input: {
+      readonly order: string;
+      readonly piece: string;
+      readonly claim: ReturnClaim;
+      readonly note?: Personal;
+    },
   ) => Promise<OrderView>;
   /** Anyone's pincode check: nothing is recorded, and the checkout asks again. */
   readonly quote: (input: {
@@ -280,6 +287,7 @@ export const ORDER_COMMANDS = contract<OrderCommandsContract>('order.commands');
 
 /** A return as staff see it in their queue (decision 0103): nothing of the buyer but their order. */
 export interface ReturnQueueItem extends ReturnView {
+  readonly hasNote?: boolean;
   /** The order's reference, `order_…`. */
   readonly order: string;
   /** When the courier delivered the piece, and so when F-14's seven days end. */
@@ -295,6 +303,7 @@ export type ReturnQueue = 'to_decide' | 'to_receive';
 
 /** Staff's side of a return (F-14; DM-12 §09): a decision with its reasoning, then the inspection. */
 export interface OrderReturnsContract {
+  readonly readNote: (caller: Caller, request: string) => Promise<Personal | null>;
   /** Oldest first: asked returns for `order.view`, approved ones for `hub.intake`. */
   readonly queue: (caller: Caller, which: ReturnQueue) => Promise<readonly ReturnQueueItem[]>;
   readonly decide: (

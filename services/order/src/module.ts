@@ -17,6 +17,7 @@ import {
 import { createPool, databaseSettings } from '@kalakar/db';
 import { postgresSource } from '@kalakar/outbox';
 import { vaultClient } from '@kalakar/privacy';
+import { readNote } from './application/return-note.js';
 import { orderContract } from './application/contract.js';
 import { DATABASE, FORM, SERVICE, type OrderDeps } from './application/deps.js';
 import { orderCommands } from './application/payments.js';
@@ -38,6 +39,7 @@ export const ORDER_MODULE: KalakarModule = {
   start({ env, contracts, provide }) {
     const pool = createPool(databaseSettings(env, DATABASE));
     const deps: OrderDeps = {
+      sampleNotes: environment(env) !== 'production',
       pool,
       vault: vaultClient(SERVICE, () => contracts.resolve(VAULT)),
       access: () => contracts.resolve(ACCESS),
@@ -51,6 +53,7 @@ export const ORDER_MODULE: KalakarModule = {
     provide(ORDER, orderContract(deps));
     provide(ORDER_COMMANDS, orderCommands(deps));
     provide(ORDER_RETURNS, {
+      readNote: (caller, id) => readNote(deps, caller, id),
       queue: (caller, which) => returnQueue(deps, caller, which),
       decide: (caller, input) => decideReturn(deps, caller, input),
       receive: (caller, input) => receiveReturn(deps, caller, input),

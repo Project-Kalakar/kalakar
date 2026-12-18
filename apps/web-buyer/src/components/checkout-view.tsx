@@ -120,6 +120,7 @@ export function CheckoutView() {
   const router = useRouter();
   const signedIn = state.kind === 'signed-in';
   const [bag, setBag] = useState<BuyerBag | null>(null);
+  const [addressLabel, setAddressLabel] = useState<'Home' | 'Office' | null>(null);
   const [saved, setSaved] = useState<BuyerAddress[]>([]);
   const [chosen, setChosen] = useState<string | null>(null);
   const [adding, setAdding] = useState(false);
@@ -201,6 +202,7 @@ export function CheckoutView() {
     setBusy(true);
     try {
       const made = await saveAddress({
+        label: addressLabel,
         name: draft.name,
         phone: draft.phone,
         line1: draft.line1,
@@ -213,6 +215,7 @@ export function CheckoutView() {
       setChosen(made.address);
       setAdding(false);
       setDraft(EMPTY);
+      setAddressLabel(null);
       setTried(false);
       setProblem(null);
     } catch (error) {
@@ -688,6 +691,7 @@ export function CheckoutView() {
                               color: 'var(--text-3)',
                             }}
                           >
+                            {one.label === null ? '' : one.label + ' · '}
                             {on ? 'Delivering here' : 'Saved address'}
                           </span>
                           <span
@@ -750,6 +754,33 @@ export function CheckoutView() {
                         border: '1px solid var(--line)',
                       }}
                     >
+                      <div
+                        style={{
+                          display: 'flex',
+                          flexDirection: 'column',
+                          gap: '7px',
+                          gridColumn: '1/-1',
+                        }}
+                      >
+                        <label htmlFor="c-label" style={label}>
+                          Address label (optional)
+                        </label>
+                        <select
+                          id="c-label"
+                          style={field}
+                          value={addressLabel ?? ''}
+                          onChange={(event) => {
+                            const chosen = event.target.value;
+                            setAddressLabel(
+                              chosen === 'Home' || chosen === 'Office' ? chosen : null,
+                            );
+                          }}
+                        >
+                          <option value="">No label</option>
+                          <option>Home</option>
+                          <option>Office</option>
+                        </select>
+                      </div>
                       {input('name', 'c-name', 'Name')}
                       {input('phone', 'c-phone', 'Phone')}
                       {input('line1', 'c-l1', 'Address line 1', { gridColumn: '1/-1' })}

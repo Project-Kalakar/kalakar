@@ -52,6 +52,7 @@ const approved: ReturnQueueItem = {
 const calls: unknown[][] = [];
 let queued: ReturnQueueItem[] = [approved];
 const stub: OrderReturnsContract = {
+  readNote: () => Promise.resolve(null),
   queue: (_caller, which) => {
     calls.push(['queue', which]);
     return Promise.resolve(queued);

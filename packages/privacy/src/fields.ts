@@ -10,7 +10,7 @@ export type FieldClass = 'token' | 'blind_index' | 'personal' | 'other';
 
 // DM-17 §06's contact fields, with DM-01 §06's other classes.
 const PERSONAL =
-  /(^|_)(phone|mobile|msisdn|email|e_mail|address|postal_address|ip|ip_address|user_agent|upi|upi_vpa|vpa|bank_account|account_number|ifsc|gstin|pan|aadhaar|full_name|first_name|last_name|given_name|family_name|display_name|recipient_name|contact_name|message_body|likeness_ref)$/;
+  /(^|_)(phone|mobile|msisdn|email|e_mail|address|postal_address|ip|ip_address|user_agent|upi|upi_vpa|vpa|bank_account|account_number|ifsc|gstin|pan|aadhaar|full_name|first_name|last_name|given_name|family_name|display_name|recipient_name|contact_name|message_body|note|buyer_note|buyer_note_key|likeness_ref)$/;
 // A credential is not personal data, but it is never logged either.
 const SECRET =
   /(^|_)(password|otp|totp|totp_code|recovery_code|secret|access_token|refresh_token|id_token|authorization|cookie|api_key|private_key|link)$/;

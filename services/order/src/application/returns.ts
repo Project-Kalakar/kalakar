@@ -1,3 +1,5 @@
+import type { Personal } from '@kalakar/privacy';
+import { keepNote } from './return-note.js';
 import { writeAudit } from '@kalakar/audit';
 import type {
   OrderView,
@@ -74,6 +76,7 @@ const viewOf = (row: ReturnRow): ReturnView => ({
 });
 
 interface QueueRow extends ReturnRow {
+  has_note: boolean;
   delivered_at: Date;
 }
 
@@ -101,7 +104,7 @@ export async function returnQueue(
   if (queue === undefined) throw new OrderError('ORDER.BAD_REQUEST');
   await authorise(deps.access(), { caller, permission: queue.permission });
   const { rows } = await deps.pool.query<QueueRow>(
-    `SELECT ${COLUMNS}, r.delivered_at FROM ${FROM}
+    `SELECT ${COLUMNS}, r.delivered_at,r.buyer_note_token IS NOT NULL AS has_note FROM ${FROM}
       WHERE r.state = $1
       ORDER BY r.requested_at, r.return_request_id
       LIMIT ${QUEUE_MOST.toString()}`,
@@ -109,6 +112,7 @@ export async function returnQueue(
   );
   return rows.map((row) => ({
     ...viewOf(row),
+    hasNote: row.has_note,
     order: row.order_ref,
     deliveredAt: row.delivered_at,
     windowEndsAt: new Date(row.delivered_at.getTime() + WINDOW_MS),
@@ -142,7 +146,12 @@ async function returnRow(db: Reader, id: string, lock = false): Promise<ReturnRo
 export async function requestReturn(
   deps: OrderDeps,
   caller: Caller,
-  input: { readonly order: string; readonly piece: string; readonly claim: ReturnClaim },
+  input: {
+    readonly order: string;
+    readonly piece: string;
+    readonly claim: ReturnClaim;
+    readonly note?: Personal;
+  },
 ): Promise<OrderView> {
   if (
     !isDisplayId('order', input.order) ||
@@ -151,8 +160,13 @@ export async function requestReturn(
   ) {
     throw new OrderError('ORDER.BAD_REQUEST');
   }
-  const { buyer } = await buyerOf(deps, caller);
+  const { buyer, authority } = await buyerOf(deps, caller);
   const orderId = fromDisplayId('order', input.order);
+  const id = newUuidV7(nowOf(deps));
+  const note =
+    input.note === undefined
+      ? null
+      : await keepNote(deps, id, input.order, buyer, authority, input.note);
   const at = nowOf(deps);
   await transaction(deps.pool, { isolation: 'READ COMMITTED' }, async (tx) => {
     const { rows } = await tx.query<{
@@ -183,12 +197,22 @@ export async function requestReturn(
       [found.allocation_id],
     );
     if (rowCount !== 0) throw new OrderError('ORDER.RETURN_EXISTS');
-    const id = newUuidV7(at);
+
     await tx.query(
       `INSERT INTO app.return_request (return_request_id, order_id, allocation_id, shipment_id,
-         delivered_at, requested_at, claim_reason_code, state)
-       VALUES ($1, $2, $3, $4, $5, $6, $7, 'requested')`,
-      [id, orderId, found.allocation_id, found.shipment_id, found.delivered_at, at, input.claim],
+         delivered_at, requested_at, claim_reason_code, state,buyer_note_token,buyer_note_key)
+       VALUES ($1, $2, $3, $4, $5, $6, $7, 'requested',$8,$9)`,
+      [
+        id,
+        orderId,
+        found.allocation_id,
+        found.shipment_id,
+        found.delivered_at,
+        at,
+        input.claim,
+        note?.token ?? null,
+        note?.key ?? null,
+      ],
     );
     await timeline(tx, {
       order: orderId,

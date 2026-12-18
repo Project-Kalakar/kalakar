@@ -63,6 +63,7 @@ export function ReturnView({ order }: { order: string }) {
   const { state } = useBuyer();
   const [one, setOne] = useState<BuyerOrder | null>(null);
   const [chosen, setChosen] = useState<Set<string>>(new Set());
+  const [note, setNote] = useState('');
   const [claim, setClaim] = useState<Claim | null>(null);
   const [tried, setTried] = useState(false);
   const [problem, setProblem] = useState<string | null>(null);
@@ -102,7 +103,14 @@ export function ReturnView({ order }: { order: string }) {
     setProblem(null);
     try {
       let latest = one;
-      for (const piece of chosen) latest = await requestReturn({ order: one.order, piece, claim });
+      for (const piece of chosen)
+        latest = await requestReturn({
+          order: one.order,
+          piece,
+          claim,
+          ...(one.sampleNotes && note.trim() !== '' ? { note: note.trim() } : {}),
+        });
+      setNote('');
       setOne(latest);
       scrollTo(0, 0);
     } catch (error) {
@@ -483,6 +491,38 @@ export function ReturnView({ order }: { order: string }) {
               </span>
             )}
           </fieldset>
+          {one.sampleNotes && (
+            <div style={{ display: 'grid', gap: '8px' }}>
+              <label htmlFor="return-note" style={label}>
+                Anything we should know? (optional)
+              </label>
+              <textarea
+                id="return-note"
+                aria-describedby="note-help"
+                rows={4}
+                maxLength={500}
+                style={{
+                  padding: '14px',
+                  font: '400 15px/1.5 var(--font-body)',
+                  border: '1px solid var(--line-strong)',
+                  resize: 'vertical',
+                  minWidth: 0,
+                }}
+                value={note}
+                disabled={busy}
+                onChange={(event) => {
+                  setNote(event.target.value);
+                }}
+              />
+              <span
+                id="note-help"
+                style={{ font: '400 13px/1.5 var(--font-body)', color: 'var(--text-3)' }}
+              >
+                Test orders only. Leave out personal details. We discard this note when we decide
+                the return.
+              </span>
+            </div>
+          )}
           <button
             type="submit"
             disabled={busy}

@@ -525,6 +525,7 @@ const RETURN_CLAIMS = [
   'RET.CHANGED_MIND',
 ] as const;
 const returnWire = z.object({
+  hasNote: z.boolean(),
   request: uuid,
   order: z.string().regex(new RegExp(`^order_${crock}$`)),
   piece: z.string().regex(new RegExp(`^piece_${crock}$`)),
@@ -810,6 +811,12 @@ export const adminOperations = {
   ),
   gstRates: operation('POST', '/invoices/rates', empty, z.array(gstRateWire)),
   returns: operation('POST', '/returns/list', empty, z.array(returnWire)),
+  returnNote: operation(
+    'POST',
+    '/returns/note',
+    z.strictObject({ request: uuid }),
+    z.strictObject({ note: z.string().nullable() }),
+  ),
   decideReturn: operation(
     'POST',
     '/returns/decide',

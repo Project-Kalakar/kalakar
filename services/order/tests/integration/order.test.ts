@@ -1,3 +1,4 @@
+import { readNote } from '../../src/application/return-note.js';
 import { originalDispatch } from '../../src/application/reliability.js';
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from '@jest/globals';
 import type {
@@ -408,6 +409,18 @@ const plain = (view: AddressView) => ({
 });
 
 describe('addresses (DM-12 §03)', () => {
+  it('keeps the optional label on the address and off the vault value', async () => {
+    const me = buyer();
+    const saved = await order().saveAddress(me, { ...address(), label: 'Office' });
+    expect(saved.label).toBe('Office');
+    expect((await order().addresses(me))[0]?.label).toBe('Office');
+    expect(tokenised.at(-1)?.value).not.toContain('Office');
+    expect((await order().saveAddress(me, address())).label).toBeNull();
+    expect(await codeOf(order().saveAddress(me, { ...address(), label: 'Other' as 'Home' }))).toBe(
+      'ORDER.BAD_ADDRESS',
+    );
+  });
+
   it("keeps the words as a vault token under the buyer's own subject, and only the area beside it", async () => {
     const me = buyer();
     const saved = await order().saveAddress(me, address());
@@ -1732,6 +1745,90 @@ describe('paying for an order (DM-12 §04, DM-11 §09; decision 0097)', () => {
       for (const parcel of parcels) await consignmentFacts(pool).handle(scan(parcel, 'delivered'));
       return paid;
     }
+
+    it('limits sealed notes to test orders and forgets them on decision even during a read', async () => {
+      const { me, placed, items } = await deliveredOrder();
+      const words = 'Synthetic broken rim';
+      const input = {
+        order: placed.order,
+        piece: items[0]?.piece ?? '',
+        claim: 'RET.DAMAGED_IN_TRANSIT' as const,
+        note: Personal.of(words),
+      };
+      const sample = { ...deps(), sampleNotes: true };
+      const service = orderContract(sample);
+      expect(await codeOf(order().requestReturn(me, input))).toBe('ORDER.BAD_REQUEST');
+      expect(await codeOf(service.requestReturn(buyer(), input))).toBe('ORDER.NOT_RETURNABLE');
+      expect(
+        await codeOf(service.requestReturn(me, { ...input, note: Personal.of('x'.repeat(501)) })),
+      ).toBe('ORDER.BAD_REQUEST');
+      const after = await service.requestReturn(me, input);
+      const request = after.returns[0]?.request ?? '';
+      const value = tokenised.at(-1);
+      expect(value?.tokenClass).toBe('message_body');
+      expect(value?.value).not.toContain(words);
+      expect(JSON.stringify([after, await outbox('ReturnRequested')])).not.toContain(words);
+      const asked = await returnsDesk().queue(staff(), 'to_decide');
+      expect(asked.find((r) => r.request === request)?.hasNote).toBe(true);
+      expect(JSON.stringify(asked)).not.toContain(words);
+      const reviewer = staff();
+      expect(await codeOf(readNote(deps(), reviewer, request))).toBe('ORDER.UNKNOWN_RETURN');
+      expect(await codeOf(readNote(sample, reviewer, 'invalid'))).toBe('ORDER.UNKNOWN_RETURN');
+      const opening = {
+        ...sample,
+        vault: {
+          ...vault,
+          detokenise: ({ token }: { token: string }) =>
+            Promise.resolve({
+              kind: 'value' as const,
+              value: Personal.of(held.get(token)?.value ?? ''),
+            }),
+        },
+      };
+      permissionsAsked.length = 0;
+      expect((await readNote(opening, reviewer, request))?.reveal()).toBe(words);
+      expect(permissionsAsked).toEqual(['order.view', 'privacy.token.detokenize']);
+      expect(
+        await readNote(
+          {
+            ...sample,
+            vault: {
+              ...vault,
+              detokenise: () => Promise.resolve({ kind: 'withheld_erased' as const }),
+            },
+          },
+          reviewer,
+          request,
+        ),
+      ).toBeNull();
+      expect(
+        await readNote(
+          {
+            ...sample,
+            vault: {
+              ...vault,
+              detokenise: async (requested) => {
+                await returnsDesk().decide(reviewer, {
+                  request,
+                  approve: false,
+                  reasoning: 'Synthetic decision.',
+                });
+                return opening.vault.detokenise(requested);
+              },
+            },
+          },
+          reviewer,
+          request,
+        ),
+      ).toBeNull();
+      expect(
+        await sql(
+          'SELECT buyer_note_token,buyer_note_key FROM app.return_request WHERE return_request_id=$1',
+          [request],
+        ),
+      ).toEqual([{ buyer_note_key: null, buyer_note_token: null }]);
+      expect(await readNote(sample, reviewer, request)).toBeNull();
+    });
 
     it('takes a return of a delivered piece within its seven days, once, and tells everyone', async () => {
       const { me, placed, items } = await deliveredOrder();
