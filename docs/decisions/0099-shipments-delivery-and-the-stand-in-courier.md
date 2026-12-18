@@ -3,6 +3,7 @@
 - **Date:** 17 December 2026
 - **Decided by:** Claude Code, under decision 0094 (the founder: make the building choices for a fully
   working site, and record them; stand-ins for the aggregator and its couriers until the end)
+- **Confirmed by:** the founder, 18 December 2026 (decision 0102)
 - **Asked for:** tasks 3.11, 3.13, 3.19, 3.20, 3.32; stage 2's exit test (2.45, 2.47); DM-12 §07, §08,
   §10; DM-18 §06; DM-08 §10, §11; DM-03 §04
 

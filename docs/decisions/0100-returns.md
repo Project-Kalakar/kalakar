@@ -3,6 +3,7 @@
 - **Date:** 17 December 2026
 - **Decided by:** Claude Code, under decision 0094 (the founder: make the building choices for a fully
   working site, and record them)
+- **Confirmed by:** the founder, 18 December 2026 (decision 0102)
 - **Asked for:** tasks 3.12, 3.29; DM-12 §09 (F-14); the design's return page (Account.dc.html, screen 20)
 
 ## What exists now

@@ -3,6 +3,7 @@
 - **Date:** 17 December 2026
 - **Decided by:** Claude Code, under decision 0094 item 12 (the founder allowed new data-model
   versions written beside the old, each with its own decision)
+- **Confirmed by:** the founder, 18 December 2026 (decision 0102)
 - **Asked for:** tasks 3.03, 3.16, 3.31, 3.32: a late capture's refund and a QC failure's refund
 
 ## What was wrong

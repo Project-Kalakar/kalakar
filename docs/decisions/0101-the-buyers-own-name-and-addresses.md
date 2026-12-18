@@ -4,7 +4,7 @@
 - **Decided by:** Claude Code, under decision 0094: item 6 (show the buyer's name and saved addresses
   on the account and checkout pages) and item 12 (new data-model versions written beside the old,
   each with its own decision)
-- **To be confirmed by:** the founder
+- **Confirmed by:** the founder, 18 December 2026 (decision 0102)
 
 ## What was missing
 

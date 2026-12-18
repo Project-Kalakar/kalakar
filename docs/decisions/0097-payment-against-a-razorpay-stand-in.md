@@ -3,6 +3,7 @@
 - **Date:** 17 December 2026
 - **Decided by:** Claude Code, under decision 0094 (the founder: make the building choices for a fully
   working site, and record them; Razorpay at the end, a stand-in until then)
+- **Confirmed by:** the founder, 18 December 2026 (decision 0102)
 - **Asked for:** tasks 3.03, 3.14 to 3.18, 3.19 (its payment steps), 3.27; DM-04 §03 to §11, DM-11 §07
   to §09, DM-12 §04 and §10, DM-18 §06; Checkout.dc.html's paying, failed and late states
 
