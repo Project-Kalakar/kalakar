@@ -1774,8 +1774,25 @@ describe('paying for an order (DM-12 §04, DM-11 §09; decision 0097)', () => {
       const reviewer = staff();
       expect(await codeOf(readNote(deps(), reviewer, request))).toBe('ORDER.UNKNOWN_RETURN');
       expect(await codeOf(readNote(sample, reviewer, 'invalid'))).toBe('ORDER.UNKNOWN_RETURN');
+      await expect(readNote(sample, reviewer, request)).rejects.toThrow('step_up_required');
+      const elevated: AccessContract = {
+        async evaluate(check) {
+          const decision = await access.evaluate(check);
+          if (decision.kind !== 'permit' || check.permission !== 'privacy.token.detokenize')
+            return decision;
+          return {
+            kind: 'permit',
+            authority: {
+              ...decision.authority,
+              elevatedAt: clock,
+              elevation: { kind: 'step_up', elevationId: newUuidV7() },
+            },
+          };
+        },
+      };
       const opening = {
         ...sample,
+        access: () => elevated,
         vault: {
           ...vault,
           detokenise: ({ token }: { token: string }) =>
@@ -1791,7 +1808,7 @@ describe('paying for an order (DM-12 §04, DM-11 §09; decision 0097)', () => {
       expect(
         await readNote(
           {
-            ...sample,
+            ...opening,
             vault: {
               ...vault,
               detokenise: () => Promise.resolve({ kind: 'withheld_erased' as const }),
@@ -1804,7 +1821,7 @@ describe('paying for an order (DM-12 §04, DM-11 §09; decision 0097)', () => {
       expect(
         await readNote(
           {
-            ...sample,
+            ...opening,
             vault: {
               ...vault,
               detokenise: async (requested) => {
@@ -1827,7 +1844,7 @@ describe('paying for an order (DM-12 §04, DM-11 §09; decision 0097)', () => {
           [request],
         ),
       ).toEqual([{ buyer_note_key: null, buyer_note_token: null }]);
-      expect(await readNote(sample, reviewer, request)).toBeNull();
+      expect(await readNote(opening, reviewer, request)).toBeNull();
     });
 
     it('takes a return of a delivered piece within its seven days, once, and tells everyone', async () => {
