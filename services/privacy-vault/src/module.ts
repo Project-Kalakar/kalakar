@@ -2,6 +2,7 @@ import {
   ACCESS,
   ContractError,
   NOTIFICATION_SUPPRESSION,
+  ORDER_CLOSURE,
   PRIVACY_DESK,
   VAULT,
   type ContractResolver,
@@ -19,7 +20,7 @@ import { VaultError } from './domain/errors.js';
 import { detokenise, readOwn } from './application/detokenise.js';
 import { blindIndex, tokenise } from './application/tokens.js';
 import { AUDIT_ACTIONS } from './events/audit-actions.js';
-import { userRegistered } from './events/consumers.js';
+import { userRegistered, orderClosed } from './events/consumers.js';
 import { keyName, keysFromEnv, type KeyProvider } from './infrastructure/keys/index.js';
 import {
   checkReference,
@@ -108,7 +109,7 @@ export const PRIVACY_VAULT: KalakarModule = {
     provide(PRIVACY_DESK, privacyDesk(deps));
     return {
       outboxes: [postgresSource({ service: 'privacy-vault', pool, form: FORM })],
-      consumers: [userRegistered(deps)],
+      consumers: [userRegistered(deps), orderClosed(deps, () => contracts.resolve(ORDER_CLOSURE))],
       health: [
         {
           name: 'privacy-vault',

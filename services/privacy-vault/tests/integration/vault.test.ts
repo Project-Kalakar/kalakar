@@ -1,6 +1,12 @@
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from '@jest/globals';
 import { createPool, transaction, type Pool } from '@kalakar/db';
-import { parseEnvelope, UserRegistered, type Envelope, type EnvelopeDraft } from '@kalakar/events';
+import {
+  OrderClosed,
+  parseEnvelope,
+  UserRegistered,
+  type Envelope,
+  type EnvelopeDraft,
+} from '@kalakar/events';
 import { newId, newUuidV7, toDisplayId, type Id, type Uuid } from '@kalakar/ids';
 import type { AccessContract, Authority, Caller, Decision } from '@kalakar/permissions';
 import { Personal, type Subject, type VaultContract } from '@kalakar/privacy';
@@ -11,7 +17,7 @@ import { read } from '../../src/application/rights.js';
 import { correct, tokenise } from '../../src/application/tokens.js';
 import type { VaultDeps } from '../../src/application/deps.js';
 import { privacyDesk } from '../../src/application/desk.js';
-import { userRegistered } from '../../src/events/consumers.js';
+import { orderClosed, userRegistered } from '../../src/events/consumers.js';
 import { awsKeys, keysFromEnv, type KeyProvider } from '../../src/infrastructure/keys/index.js';
 import { checkReference, checkRegisters, seedRegisters } from '../../src/infrastructure/seed.js';
 import { PRIVACY_VAULT } from '../../src/index.js';
@@ -756,6 +762,63 @@ describe("a buyer's read of their own value (decision 0101)", () => {
   });
 });
 
+// Synthetic closure dates exercise the India midnight boundary and leap-day clamping.
+// Use today's event ID so that the processed-event partition is the current one.
+function closure(subject: Subject, at: string) {
+  const order = mint('order');
+  const draft = OrderClosed.create({
+    aggregateId: order.displayId,
+    context: testContext(),
+    payload: { delivered_at: new Date(Date.parse(at) - 8 * 86400000).toISOString(), closed_at: at },
+  });
+  const event = parseEnvelope({ ...draft, recorded_at: draft.occurred_at } satisfies Envelope);
+  const deliver = (matched = true) =>
+    orderClosed(deps, () => ({
+      buyerFor: (ref, day, synthetic) => {
+        expect([ref, day, synthetic]).toEqual([order.displayId, new Date(at), true]);
+        return Promise.resolve(matched ? toDisplayId('user', subject.ref as Id<'user'>) : null);
+      },
+    })).handle(event);
+  return { deliver, id: order.id };
+}
+
+describe('OrderClosed and operational retention (0110)', () => {
+  it('uses the seeded India calendar floor, retries unmatched closures and never shortens a binding', async () => {
+    const subject = buyer();
+    const first = closure(subject, '2028-02-28T18:30:00.000Z');
+    await expect(first.deliver(false)).rejects.toMatchObject({ code: 'PRIVACY.WRONG_STATE' });
+    await expect(first.deliver()).rejects.toMatchObject({ code: 'PRIVACY.UNKNOWN_PERSON' });
+    await store(subject, 'postal_address', 'Synthetic lane', 'SVC-09');
+    const principal = await principalOf(subject);
+    const binding = () =>
+      sql(
+        `SELECT retention_class, state, origin, origin_ref,shred_not_before::text AS until_day
+    FROM app.retention_binding WHERE principal_id=$1`,
+        [principal],
+      );
+    await sql('UPDATE app.principal SET is_synthetic=false WHERE principal_id=$1', [principal]);
+    await expect(first.deliver()).rejects.toMatchObject({ code: 'PRIVACY.SYNTHETIC_MISMATCH' });
+    await sql('UPDATE app.principal SET is_synthetic=true WHERE principal_id=$1', [principal]);
+    expect(await first.deliver()).toBe('handled');
+    expect(await first.deliver()).toBe('duplicate');
+    const expected = {
+      retention_class: 'operational',
+      state: 'running',
+      origin: 'order_closure',
+      origin_ref: first.id,
+      until_day: '2031-02-28',
+    };
+    expect(await binding()).toEqual([expected]);
+    await sql("UPDATE app.retention_binding SET state='due' WHERE principal_id=$1", [principal]);
+    const later = closure(subject, '2028-03-31T18:30:00.000Z');
+    expect(await later.deliver()).toBe('handled');
+    await closure(subject, '2028-02-01T06:00:00.000Z').deliver();
+    expect(await binding()).toEqual([
+      { ...expected, origin_ref: later.id, until_day: '2031-04-01' },
+    ]);
+  });
+});
+
 describe('a person announced by SVC-01', () => {
   const announce = (subject: Subject, kind = subject.type as string): EnvelopeDraft =>
     UserRegistered.create({
@@ -1205,6 +1268,69 @@ describe('rights requests', () => {
       return requestRef;
     };
 
+    it('refuses a stale assessment both before and after approval when another order closes', async () => {
+      const a = await person();
+      const { requestRef } = await lodge(a, 'erasure', requester);
+      await desk().assessScope(requester, requestRef);
+      await closure(a, '2028-02-18T10:00:00.000Z').deliver();
+      await expect(desk().approve(approver, requestRef)).rejects.toMatchObject({
+        code: 'PRIVACY.WRONG_STATE',
+      });
+
+      const b = await person();
+      await closure(b, '2028-03-18T10:00:00.000Z').deliver();
+      const approved = await ready(b);
+      await closure(b, '2028-04-18T10:00:00.000Z').deliver();
+      await expect(desk({ suppression }).execute(approver, approved)).rejects.toMatchObject({
+        code: 'PRIVACY.WRONG_STATE',
+      });
+      expect(suppressed.some((row) => row.requestRef === approved)).toBe(false);
+      expect((await read(deps, approved)).state).toBe('awaiting_approval');
+      expect(
+        await count('app.erasure_tombstone WHERE principal_id=$1', [await principalOf(b)]),
+      ).toBe(0);
+    });
+
+    it('checks again when an order closes while suppression is being recorded', async () => {
+      const subject = await person();
+      const requestRef = await ready(subject);
+      let called = false;
+      const recording = {
+        ...suppression,
+        record: async () => {
+          called = true;
+          await closure(subject, '2028-06-05T10:00:00.000Z').deliver();
+        },
+      };
+      await expect(
+        desk({ suppression: recording }).execute(approver, requestRef),
+      ).rejects.toMatchObject({ code: 'PRIVACY.WRONG_STATE' });
+      expect(called).toBe(true);
+      expect((await read(deps, requestRef)).state).toBe('awaiting_approval');
+      expect(
+        await count('app.erasure_tombstone WHERE principal_id=$1', [await principalOf(subject)]),
+      ).toBe(0);
+    });
+
+    it('defers the operational key and extends a live deferral on a late delivery of OrderClosed', async () => {
+      const subject = await person();
+      await closure(subject, '2028-01-05T10:00:00.000Z').deliver();
+      const requestRef = await ready(subject);
+      const done = await desk({ suppression }).execute(approver, requestRef);
+      expect(done.scope.find((l) => l.retentionClass === 'operational')).toMatchObject({
+        disposition: 'shred_deferred',
+        shredNotBefore: '2031-01-05',
+      });
+      await closure(subject, '2028-05-05T10:00:00.000Z').deliver();
+      expect(
+        await sql(
+          `SELECT status,shred_not_before::text AS until_day FROM app.principal_dek
+        WHERE principal_id=$1 AND retention_class='operational'`,
+          [await principalOf(subject)],
+        ),
+      ).toEqual([{ status: 'active', until_day: '2031-05-05' }]);
+    });
+
     it('is published at once, and stops new values for the person', async () => {
       const subject = await person();
       const { requestRef } = await lodge(subject, 'erasure');
@@ -1454,6 +1580,7 @@ describe('starting', () => {
     expect(running.outboxes?.map((o) => o.service)).toEqual(['privacy-vault']);
     expect(running.consumers?.map((c) => [c.group, c.eventTypes])).toEqual([
       ['privacy.principal_registrar', ['UserRegistered']],
+      ['privacy.order_closure', ['OrderClosed']],
     ]);
     await expect(running.health?.[0]?.check()).resolves.toBeUndefined();
     await running.stop?.();

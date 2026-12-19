@@ -149,6 +149,20 @@ export async function assessScope(
   return read(deps, requestRef);
 }
 
+// A closure can extend retention after assessment. An earlier scope must never authorise
+// destruction under the new floor. The person lock serialises this with the closure consumer.
+async function checkFloor(tx: Tx, request: LockedRequest, now: Date): Promise<void> {
+  const { rowCount } = await tx.query(
+    `SELECT 1 FROM app.rights_request_scope s
+    JOIN app.retention_binding b ON b.principal_id=$1 AND b.retention_class=s.retention_class
+   WHERE s.rights_request_id=$2 AND b.state IN ('running','due')
+     AND b.shred_not_before > $3::date
+     AND (s.shred_not_before IS NULL OR b.shred_not_before > s.shred_not_before)`,
+    [request.principalId, request.id, istDate(now)],
+  );
+  if (rowCount !== 0) throw new VaultError('PRIVACY.WRONG_STATE', 'scope is out of date');
+}
+
 /** The second person's approval of an erasure. The database refuses the requester here too. */
 export async function approve(
   deps: VaultDeps,
@@ -162,6 +176,7 @@ export async function approve(
       throw new VaultError('PRIVACY.SAME_PERSON');
     }
     if (request.approvedBy !== null) throw new VaultError('PRIVACY.WRONG_STATE', 'approved');
+    await checkFloor(tx, request, now);
     await tx.query(
       `UPDATE app.rights_request SET approved_by = $2, approved_at = $3
         WHERE rights_request_id = $1`,
@@ -263,15 +278,25 @@ export async function execute(
     throw new VaultError('PRIVACY.WRONG_STATE');
   }
   if (current.state === 'awaiting_approval') {
+    // Avoid even suppression on a scope already known to be stale. Check again under lock
+    // before destruction because a closure could arrive during the call.
+    await transaction(deps.pool, { isolation: 'READ COMMITTED' }, async (tx) => {
+      const assessed = await lockRequest(tx, requestRef, ['awaiting_approval']);
+      await checkFloor(tx, assessed, nowOf(deps));
+    });
     // Outside any transaction: it is a call to another service.
     await suppression.record({
       requestRef,
       contacts: await suppressionDigests(deps, suppression.pepperArn, current),
     });
-    const now = nowOf(deps);
-    await transaction(deps.pool, { isolation: 'READ COMMITTED' }, async (tx) => {
-      const request = await lockRequest(tx, requestRef, ['awaiting_approval', 'executing']);
-      if (request.state === 'executing') return;
+  } else if (current.state !== 'executing') throw new VaultError('PRIVACY.WRONG_STATE');
+
+  // Record suppression and carry out the approved scope atomically. A stale assessment
+  // rolls back to awaiting approval so the request can be closed and assessed afresh.
+  await transaction(deps.pool, { isolation: 'SERIALIZABLE' }, async (tx) => {
+    const request = await lockRequest(tx, requestRef, ['awaiting_approval', 'executing']);
+    if (request.state === 'awaiting_approval') {
+      const now = nowOf(deps);
       await tx.query(
         `UPDATE app.rights_request SET state = 'executing', suppression_recorded_at = $2
           WHERE rights_request_id = $1`,
@@ -282,12 +307,9 @@ export async function execute(
         before: { state: 'awaiting_approval' },
         after: { state: 'executing' },
       });
-    });
-  } else if (current.state !== 'executing') throw new VaultError('PRIVACY.WRONG_STATE');
-
-  await transaction(deps.pool, { isolation: 'SERIALIZABLE' }, (tx) =>
-    destroyKeys(tx, deps, authority, requestRef),
-  );
+    }
+    await destroyKeys(tx, deps, authority, requestRef);
+  });
   return read(deps, requestRef);
 }
 
@@ -352,6 +374,7 @@ async function destroyKeys(
   const request = await lockRequest(tx, requestRef, ['executing']);
   const { approvedBy } = request;
   if (approvedBy === null) throw new VaultError('PRIVACY.WRONG_STATE');
+  await checkFloor(tx, request, now);
   // The lock order of DM-01 §14: the person (with the request), then their keys in key order.
   const { rows: keys } = await tx.query<{
     dek_id: string;

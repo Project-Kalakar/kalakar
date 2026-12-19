@@ -367,6 +367,8 @@ export {
 export {
   ORDER,
   ORDER_COMMANDS,
+  ORDER_CLOSURE,
+  type OrderClosure,
   ORDER_RETURNS,
   type OrderReturnsContract,
   type ReturnClaim,

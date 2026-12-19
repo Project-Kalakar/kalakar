@@ -213,6 +213,12 @@ export interface OrderContract {
 
 export const ORDER = contract<OrderContract>('order.buyer');
 
+/** DM-01 §12. Only a matching closure can identify the buyer for the vault. */
+export interface OrderClosure {
+  readonly buyerFor: (order: string, closedAt: Date, synthetic: boolean) => Promise<string | null>;
+}
+export const ORDER_CLOSURE = contract<OrderClosure>('order.closure');
+
 /** What ENG-01 needs to know of an order to decide its next step. */
 export interface OrderStateView {
   readonly order: string;

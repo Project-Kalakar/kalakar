@@ -35,7 +35,7 @@ import { orderContract } from '../../src/application/contract.js';
 import { DATABASE, GUEST_ACTOR, type OrderDeps } from '../../src/application/deps.js';
 import { orderCommands } from '../../src/application/payments.js';
 import { decideReturn, receiveReturn, returnQueue } from '../../src/application/returns.js';
-import { closeOrders } from '../../src/application/shipments.js';
+import { closeOrders, closureBuyer } from '../../src/application/shipments.js';
 import { consignmentFacts, hubFacts } from '../../src/events/fulfilment.js';
 import { confirmations, paymentFacts } from '../../src/events/payments.js';
 import { reservationEnds } from '../../src/events/reservations.js';
@@ -1629,6 +1629,10 @@ describe('paying for an order (DM-12 §04, DM-11 §09; decision 0097)', () => {
     await closeOrders(pool, later, 'system:order.close_sweeper');
     await closeOrders(pool, later, 'system:order.close_sweeper');
     expect((await order().order(me, placed.order)).state).toBe('closed');
+    expect(await closureBuyer(pool, placed.order, later, true)).toBe(me.actor);
+    expect(await closureBuyer(pool, placed.order, clock, true)).toBeNull();
+    expect(await closureBuyer(pool, placed.order, later, false)).toBeNull();
+    expect(await closureBuyer(pool, toDisplayId('order', newId('order')), later, true)).toBeNull();
     expect(
       (await outbox('OrderClosed')).filter((e) => e.aggregate_id === placed.order),
     ).toHaveLength(1);

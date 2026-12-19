@@ -8,6 +8,7 @@ import {
   ORDER,
   ORIGINAL_DISPATCH,
   ORDER_COMMANDS,
+  ORDER_CLOSURE,
   ORDER_RETURNS,
   PAYMENT_INTENTS,
   PIECE_PAGE,
@@ -23,7 +24,7 @@ import { DATABASE, FORM, SERVICE, type OrderDeps } from './application/deps.js';
 import { orderCommands } from './application/payments.js';
 import { decideReturn, receiveReturn, returnQueue } from './application/returns.js';
 import { AUDIT_ACTIONS } from './events/audit-actions.js';
-import { closeOrders } from './application/shipments.js';
+import { closeOrders, closureBuyer } from './application/shipments.js';
 import { consignmentFacts, hubFacts } from './events/fulfilment.js';
 import { confirmations, paymentFacts } from './events/payments.js';
 import { reservationEnds } from './events/reservations.js';
@@ -51,6 +52,9 @@ export const ORDER_MODULE: KalakarModule = {
     };
     if (environment(env) !== 'production') provide(ORIGINAL_DISPATCH, originalDispatch(pool));
     provide(ORDER, orderContract(deps));
+    provide(ORDER_CLOSURE, {
+      buyerFor: (order, at, synthetic) => closureBuyer(pool, order, at, synthetic),
+    });
     provide(ORDER_COMMANDS, orderCommands(deps));
     provide(ORDER_RETURNS, {
       readNote: (caller, id) => readNote(deps, caller, id),

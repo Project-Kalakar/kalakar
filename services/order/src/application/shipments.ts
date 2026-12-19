@@ -302,3 +302,15 @@ export async function closeOrders(pool: Pool, now: Date, actor: string): Promise
     }).catch(() => undefined);
   }
 }
+
+/** The vault may match a published closure to its buyer without receiving the address. */
+export async function closureBuyer(pool: Pool, order: string, closedAt: Date, synthetic: boolean) {
+  const {
+    rows: [row],
+  } = await pool.query<{ buyer_principal_id: Id<'user'> }>(
+    `SELECT buyer_principal_id FROM app.customer_order WHERE order_ref=$1
+   AND state='closed' AND closed_at=$2 AND is_synthetic=$3`,
+    [order, closedAt, synthetic],
+  );
+  return row === undefined ? null : toDisplayId('user', row.buyer_principal_id);
+}
