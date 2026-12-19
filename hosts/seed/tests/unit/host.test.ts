@@ -437,14 +437,22 @@ describe('logging', () => {
     const line = logLine(
       'info',
       'module.note',
-      { note: 'from someone@example.test', email: 'x', rows: 3, host: '127.0.0.1', port: 3000 },
+      {
+        note: 'Synthetic chip on the rim',
+        detail: 'from someone@example.test',
+        email: 'x',
+        rows: 3,
+        host: '127.0.0.1',
+        port: 3000,
+      },
       at('2026-12-03T10:00:00Z'),
     );
     expect(JSON.parse(line)).toEqual({
       at: '2026-12-03T10:00:00.000Z',
       level: 'info',
       event: 'module.note',
-      note: 'from [redacted]',
+      note: '[redacted]',
+      detail: 'from [redacted]',
       email: '[redacted]',
       rows: 3,
       host: '[redacted]',
