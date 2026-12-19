@@ -16,12 +16,12 @@ Every development task in the Seed Build Plan v2 (Part B), stage by stage.
 |---|---:|---:|
 | 0 · Skeleton | 71 | 69 |
 | 1 · Supply and showroom | 76 | 60 |
-| 2 · Fulfilment spine | 51 | 38 |
-| 3 · Consumer checkout | 33 | 28 |
+| 2 · Fulfilment spine | 51 | 40 |
+| 3 · Consumer checkout | 33 | 30 |
 | 4 · Hardening and launch | 20 | 0 |
 | 5 · Corporate desk | 20 | 0 |
 | After launch | 11 | 0 |
-| **Stages 0–5** | **271** | **195** |
+| **Stages 0–5** | **271** | **199** |
 
 _Claude updates the Done column at the end of each session._
 
@@ -336,9 +336,9 @@ The stage is finished when all of these pass.
 
 The stage is finished when all of these pass.
 
-- [ ] 2.45 · A piece goes village → batch → intake → QC → pack → dispatch → delivered → artisan paid, from the consoles
+- [x] 2.45 · A piece goes village → batch → intake → QC → pack → dispatch → delivered → artisan paid, from the consoles
 - [ ] 2.46 · The invoice is issued
-- [ ] 2.47 · The trial balance balances
+- [x] 2.47 · The trial balance balances
 - [ ] 2.48 · The artisan gets a WhatsApp message
 - [ ] 2.49 · Demonstrated to you
 
@@ -354,7 +354,7 @@ The stage is finished when all of these pass.
 - [x] 3.02 · 15-minute hold while browsing; no timer once payment starts
 - [x] 3.03 · Late payment: re-bind if the piece is still free, otherwise refund automatically
 - [x] 3.04 · Village staleness rule (60 days), read live
-- [ ] 3.05 · Availability confidence shown to buyers — *waits for: availability.confidence weights*
+- [x] 3.05 · Availability confidence shown to buyers (labelled synthetic weights in development and tests, 0106)
 - [x] 3.06 · Publishes availability events; consumers wired
 
 ### Order · DM-12
@@ -383,7 +383,7 @@ The stage is finished when all of these pass.
 
 ### Switched on from earlier models
 
-- [ ] 3.22 · Artisan reliability scores (DM-05)
+- [x] 3.22 · Artisan reliability scores (DM-05)
 - [x] 3.23 · Pincode serviceability, with its nightly sync (DM-08)
 
 ### Buyer pages
