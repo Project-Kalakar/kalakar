@@ -105,83 +105,72 @@ Before the session ends, always do both of these:
 
 ## Current state
 
-_Updated 18 Dec 2026, end of session 23 (Claude Code; the founder answered at the start, then left it to run).
-**The founder continues with Codex from here:** `AGENTS.md` sends Codex to this file._
+_Updated 19 December 2026, session 24, Codex._
 
-- **Handover to Codex (decision 0102):** the tags `checkpoint/session-23-start` (`9cbdc01`, the start) and
-  `handover/codex-2026-12-18` (the end) on GitHub. While Codex works, **`BUILD_CHECKLIST.md` is the list that
-  counts**; the next Claude session copies its ticks to the online page (Codex cannot write it).
-- **Stage:** 3 (Consumer checkout) ****28 of 33****; stage 2 38 of 51; stage 1 60 of 76; stage 0 69 of 71 (0.10 and
-  0.21 wait for Atlas's own users, R-0002). ****195** of 282** ticked, both lists equal. **Not yet in stage 3:**
-  3.05 (confidence weights: labelled synthetic ones allowed, 0102), 3.14 (the real Razorpay adapter, at
-  deploy), 3.22 (reliability scores), 3.30 (at deploy), 3.33 (demonstrated to the founder).
-- **Returns (0100, 0103):** the buyer asks; a person decides in the admin console's **Returns** (approve only
-  F-14's two claims, reasons the buyer reads); the hub receives in the hub console's **Returns** (claim
-  confirmed or not). The refund of a returned piece still waits for its credit note (the accountant).
-- **The drills (0104):** both run in the journey, through the stand-ins, on every push: the order declined then
-  taken after all and re-bound (3.31), and a second piece bought alone that fails QC outright and is refunded
-  whole (3.32). The stand-in's page offers the bank's later word. On the laptop's stack they wait for the
-  founders' accounts and approvals (`docs/runbooks/drills.md`).
-- **Stage 2's exit test (2.45–2.49) is not done.** The journey's piece is dropped at the hub directly, never
-  carried in a batch, and "artisan paid" comes seven days after delivery, which the journey cannot reach: the
-  host's clock drives only its scheduler, and every service reads real time. What is needed: a village-held
-  piece through a batch in the journey (2.45), and a test clock the whole host and its services read, or an
-  exit-test harness that moves a delivered order's days (to be designed and recorded). 2.46 (the invoice) waits
-  for the accountant's GST rates; 2.48 (WhatsApp) for a provider; 2.49 for the founder.
-- **Fault batches:** AG and AH planted again, all 23 with tests caught (AG33, AH05, AH06 equivalent). AI
-  (decision 0101): 40 caught first, 11 with tests in `84ae2bb`, AI50 shown equivalent, three journey faults
-  written again so that they compile. AJ (returns, the drills; 24 and a control): all caught, AJ41 on its second planting (its first stopped at the journey's first sign-in); AI's 11 with tests and AI70b–AI72b all caught.
-- **Data-model versions written under 0094:** DM-04 1.3 (0098), DM-01 1.3 (0101). `MANIFEST.md` holds 46 copies;
-  `read-suite-results.mjs` expects DM-01 102 and DM-04 73. No new version this session.
-- **Checklist page:** https://claude.ai/artifact/6wHjXJnqHHRJAvuzx9wGrZ (slug
+- **Checklist** · `BUILD_CHECKLIST.md` is authoritative (0102). The online page is unchanged. The handover tags
+  `checkpoint/session-23-start` and `handover/codex-2026-12-18` remain on GitHub.
+- **Stage 3** · 30 of 33. Stage 2 has 40 of 51, stage 1 has 61 of 76 and stage 0 has 69 of 71.
+  **200 of 282** in all. The real Razorpay adapter (3.14) and real paid order (3.30) wait for deployment.
+  Demonstrations remain open (1.72, 2.49, 3.33).
+- **Availability and reliability** · Sample estimates on product pages (0106). SVC-08 pins each
+  synthetic assessment to its rule. Production refuses the fixture. The monthly DM-05 metric (0107)
+  uses the previous complete India month, first QC, receipt versus promised dispatch, and maker
+  confirmation since payment. These are synthetic proxies. The on-time measure includes transit.
+- **Stage 2 exit** · The browser journey follows paid village stock through a batch, intake, QC, packing,
+  dispatch and delivery, then exercises two distinct test identities for payout and proves the books
+  (0108). Only the test ledger advances seven days. 2.46 awaits the accountant and 2.48 a WhatsApp provider.
+  The same journey runs the late capture and QC refund drills (0104). See `docs/runbooks/drills.md`.
+- **Returns** · The buyer asks, admin decides with reasons, the hub inspects (0100, 0103). Confirmed
+  damage still pays the maker. A returned piece's refund waits for its credit note. Address labels
+  are optional. Only synthetic orders may have return notes. A decision discards access to the note.
+- **Privacy** · OrderClosed extends the buyer’s operational retention floor (0110). An assessed
+  erasure cannot proceed on a stale scope. A later order cannot revive the per-return note key.
+- **Data models** · DM-04 1.3 (0098), DM-01 1.3 (0101) and DM-12 1.3 (0109). The last has sources under
+  `docs/data-model/versions/DM-12`, 239 original probes and 15 new ones. 48 manifest copies.
+  R-0001–R-0004 and R-0006–R-0043 remain in the request register. The partition work (0016)
+  is due before 1 September 2027, including the five databases without a processed-event month function.
+- **Checklist page** · https://claude.ai/artifact/6wHjXJnqHHRJAvuzx9wGrZ (slug
   `30122b46-be63-460a-b8ea-143f860a6be6`, public), made from `BUILD_CHECKLIST.md` by `D:\Kalakar-temp\checklist\gen.py`.
-- **Repository:** private `Project-Kalakar/kalakar`, branch `main`, direct pushes after the checks (0012).
-- **Versions:** as in session 20 (Node 26.13.1, pnpm 12.23.0, TypeScript 6.0.3, Next.js 16.5.1, PostgreSQL
+- **Versions** · as in session 20 (Node 26.13.1, pnpm 12.23.0, TypeScript 6.0.3, Next.js 16.5.1, PostgreSQL
   16.16, MongoDB 8.0.38 in containers, 8.0.40 on Atlas), zod 4.6.7 in Payment.
-- **CI on GitHub:** run 134 (`4a0c0fa`, returns) green on both jobs; run 135 (`84fd68e`, the drills) green on both jobs.
-- **Laptop:** D: has 2.6 GB free (Windows Update and the Store write to `D:\WindowsApps` and `D:\WUDownloadCache`); Docker's disk image is on C: (`%LOCALAPPDATA%\Docker\wsl\disk`, C: 32 GB
-  free), so image builds do not use D:. Never prune Docker data. Check clone `D:\Kalakar-temp\s18\repo`, fault
-  clone `D:\Kalakar-temp\faults-s14\repo`. **The development stack runs session 23's code** (`84fd68e`): images rebuilt, seeded, up; every health check ok, Atlas included. It has no staff account yet.
-- **Roles (0021, changed by 0105 for development):** until deployment Swayam alone makes accounts and
-  approves, holding two accounts on the stack: their own (SUPER_ADMIN, `--first-admin`) and a second
-  approver (FOUNDER, `second-approver@example.test`, opened in a private window). The co-founder (Swayam's
-  sister) takes no step. Neither account exists yet (`docs/runbooks/accounts-on-the-laptop.md`).
-- **Pending data-model work:** R-0001–R-0004, R-0006–R-0042, and a DM-12 version for a buyer's return note and an
-  address label (0100, 0101). Under 0094 Claude Code or Codex may settle them as new versions.
-- **Next, in this order:**
-  1. Confirm `ci` is green on the last push (both jobs); if not, fix it first.
-  2. 3.05 with labelled synthetic weights (0102): an `availability.confidence` rule version in development and
-     tests only, refused in production; SVC-08's scores pinned to it (DM-11 §04), `ConfidenceChanged`, the
-     shop's words. Then 3.22, DM-05's reliability scores, which the weights read.
-  3. Stage 2's exit test in the journey: a village-held piece through a batch, and a way for the test to reach
-     "seven days after delivery" (a decision first: a host-wide test clock, or moving the days in the database
-     as a labelled test step), then the payout by the two founders and the trial balance (2.45, 2.47).
-  4. A DM-12 version (0094) for the address label ("Home", "Office") and the buyer's return note, with a
-     retention rule for the note: its migration, suite, `MANIFEST.md` md5s and decision.
-  5. Swayam, on the laptop's stack (0105): the two accounts, then the drafts in `docs/proposals/` approved,
-     then the drills by hand (`docs/runbooks/drills.md`). Claude Code and Codex give the steps, never take them.
+- **Repository** · Private `Project-Kalakar/kalakar`, branch `main`. Both GitHub jobs passed for
+  3.05 (138, `ee91695`), 3.22 (139, `dc0f89f`) and 2.45/2.47 (140, `cb234f7`).
+  Runs 141 (DM-12, `6f51013`) and 142 (1.10, `ce31a7e`) passed both jobs. Data models 12 passed both clocks.
+- **Laptop** · Docker Desktop on WSL 2. Scratch belongs under `D:\Kalakar-temp`. Under 1 GB free on D: after recovery.
+  Check clone `D:\Kalakar-temp\s18\repo` and
+  fault clone `D:\Kalakar-temp\faults-s14\repo`. Never prune Docker data. Development runs `ce31a7e` (0111).
+  Seeded, 29 readiness checks passed. No staff account or approval was made on this stack.
+- **Access** · Swayam alone sets up the laptop accounts and approves with two distinct logins
+  (0105, `docs/runbooks/accounts-on-the-laptop.md`). No staff setup or approval by an agent.
+- **Next, in this order**
+  1. Check both jobs of the latest `ci` on main first. Verify both clocks on the latest data-model run.
+     Check D: free space and Docker Desktop’s actual data folder before running local builds.
+  2. Review unfinished local tasks against their dependencies, starting with the gifting enquiry
+     form (1.57). Read the stage plan and the relevant design before changing it.
+  3. The two laptop accounts, approval of draft standards and manual drills are Swayam's own steps.
+     Continue independent work while these wait.
 
 ---
 
 ## Open questions for the founder
 
-Decision 0102 answered the questions pending at the start of session 23 (0097–0101 confirmed, the return policy,
-the apology credit, 3.05's weights, the handover). Still open, by whom:
+The remaining items need Swayam, operations, the accountant or the lawyer.
 
 | Raised | Question | Needed by |
 |---|---|---|
+| 19 Dec 2026 | Swayam to choose what to move off D: or where to relocate the Docker disk shared with other projects | Before the next standard rebuild |
+| 19 Dec 2026 | Swayam to confirm 0106–0111 (sample confidence, maker scoring, the payout journey, DM-12 notes, retention after closure and the local rebuild) | When convenient |
 | 18 Dec 2026 | Founder: confirm decisions 0103 (staff screens for returns) and 0104 (the drills in the journey, the stand-in's later word) | When convenient |
 | 18 Dec 2026 | Swayam, on the laptop's stack (0105): their own account and the second approver's (`docs/runbooks/accounts-on-the-laptop.md`), then **in the console** the drafts approved in words (QC checklists, packing specification, reason codes, `notification.delivery` v1): one account writes and the other approves. None is in force there yet (0102) | Before any piece is inspected or packed on the stack |
-| 18 Dec 2026 | Founder: who holds the second founder account in **production**, where the two-person rules need two different real people (the co-founder, shown the one screen she needs, or another trusted person; 0105) | Before launch |
-| 18 Dec 2026 | Founders: the real `availability.confidence` weights, including what a maker with no record yet scores (DM-11 §13 item 1); labelled synthetic ones are used until then (0102) | Before launch |
+| 18 Dec 2026 | Founder: who holds the second founder account in **production**, where the two-person rules need two different real people (0105) | Before launch |
+| 18 Dec 2026 | Founders: the real `availability.confidence` weights, including what a maker with no record yet scores (DM-11 §13 item 1); also confirm real measures of timeliness, QC and response before using reliability outside synthetic data (0106, 0107) | Before launch |
 | 17 Dec 2026 | Founder: change the Atlas password and the Google client secret before launch (both were pasted into the chat; not yet changed, 0102); Atlas network access is open to anywhere (kept, 0094) | Before launch |
 | 3 Dec 2026 | Accountant: GST rate per HSN code (2.22); the invoice number form (R-0035); two rates on one order (R-0037); the GST state code list in `apps/web-buyer/src/lib/states.ts` (0096); **whether `OrderDelivered` may carry tax `'0'` until then** (0099) | Before the first real invoice |
-| 3 Dec 2026 | Lawyer: consent notices (English, Hindi), privacy notice, days to answer a rights request; the artisan agreement in each language; how long a scan is kept and what an erasure does to it; a rejected applicant's retention; the HEVC licence; whether a buyer's own read of their name and addresses needs anything more than their sign-in (0101); **how long a buyer's return note may be kept**, before one is collected (0100) | Before launch (0094) |
+| 3 Dec 2026 | Lawyer: consent notices (English, Hindi), privacy notice, days to answer a rights request; the artisan agreement in each language; how long a scan is kept and what an erasure does to it; a rejected applicant's retention; the HEVC licence; whether a buyer's own read of their name and addresses needs anything more than their sign-in (0101); whether real return notes may be collected and the retention limits on pending notes, sealed messages and backups (0109) | Before launch (0094) |
 | 17 Dec 2026 | At the end (0094): Razorpay (its account, keys, webhook secret; then 3.14), the shipping aggregator and its rate cards, WhatsApp, SMS; AWS (KMS, Secrets Manager, EC2, S3, SES) and the domain at deploy | Deploy |
 | 13 Dec 2026 | Founder: look at the buyer site and both consoles beside their prototypes (1.72, stage 2); a design for the admin's Returns section and the hub's Returns page, which have none (0103) | Before stages 1 and 2 are called done |
 | 13 Dec 2026 | Founder: a design for the printed story card | Before the first real parcel |
 | 11 Dec 2026 | Operations: the real condition-note reason codes; the founder: the real craft texts, the pricing bands' figures | Before launch |
-| 3 Dec 2026 | Seven databases have no month function, five none for `processed_event` (0016): a data-model revision (Claude Code's or Codex's under 0094) | 1 Sept 2027 |
 
 ## Decisions made
 
@@ -295,8 +284,30 @@ the apology credit, 3.05's weights, the handover). Still open, by whom:
 | 0103 | 18 Dec 2026 | Staff screens for returns: Order's two queues, the admin console's Returns to decide with reasons, the hub console's Returns to receive (to be confirmed) | `docs/decisions/0103-staff-screens-for-returns.md` |
 | 0104 | 18 Dec 2026 | The two drills in the journey through the stand-ins, the bank's later word on the stand-in's page, a runbook for the laptop's stack (to be confirmed) | `docs/decisions/0104-the-drills-and-the-banks-later-word.md` |
 | 0105 | 18 Dec 2026 | In development Swayam alone makes the accounts and approves, with two accounts (their own SUPER_ADMIN and a second FOUNDER); no two-person rule weakened; production's second approver an open question | `docs/decisions/0105-one-founder-approves-in-development.md` |
+| 0106 | 19 Dec 2026 | Synthetic pinned confidence, buyer wording and production refusal (to be confirmed) | `docs/decisions/0106-synthetic-availability-confidence.md` |
+| 0107 | 19 Dec 2026 | Synthetic reliability for the previous India month from first QC, timing and responses (to be confirmed) | `docs/decisions/0107-synthetic-monthly-reliability.md` |
+| 0108 | 19 Dec 2026 | Paid village manifests and an isolated test clock for Ledger (to be confirmed) | `docs/decisions/0108-journey-business-time.md` |
+| 0109 | 19 Dec 2026 | DM-12 1.3 labels and sealed sample notes discarded at decision (to be confirmed) | `docs/decisions/0109-order-address-label-and-return-note.md` |
+| 0110 | 19 Dec 2026 | Order closure extends the buyer’s operational clock and blocks stale erasure assessments (to be confirmed) | `docs/decisions/0110-order-closure-retention.md` |
+| 0111 | 19 Dec 2026 | Rebuild checked applications over unchanged local Linux dependencies during disk recovery (to be confirmed) | `docs/decisions/0111-development-image-rebuild.md` |
 
 ## Lessons and gotchas
+
+- **A village quote needs a departure** before even an unsupported pincode can be distinguished
+  from a failed computation. Run `logistics-calendar` before the journey's first delivery check.
+  Keep the second, hub-held piece as the direct-drop path.
+- **The disposable payout clock** is injected only into Ledger. The scheduler clock cannot change
+  eligibility there. Leave wall time alone for sessions, TOTP, links and the browser.
+- **DM-12 checks its own metadata**. A new constraint name ending in `_key` looks generated.
+  N08 counts exactly eight always-on guards. Extend the return guard in the new migration, retaining
+  every previous check. A fresh bootstrap already applies the migration. On an existing volume
+  check for the columns first and apply the upgrade once before starting the new host.
+- **Shared test fixtures** can affect earlier invariants. Keep the Artisan verification that expects
+  a single event first. Isolate the Availability sequence overflow before any more outbox writes.
+- **DM-07 assertion 56** uses two separately generated references to form one invalid example.
+  An occasional valid result is possible. Keep the failing report, rerun unchanged and see R-0043.
+- **Note redaction** removes a whole field. Test embedded email masking on a separate diagnostic.
+  Order’s new message grant is seeded once. A changed grant must be refused on reseeding.
 
 - **Media quarantine:** the direct PUT signs content length, content type and the condition
   that its key is absent. Media confirms receipt by reading storage metadata. The raw upload is
@@ -711,15 +722,30 @@ the apology credit, 3.05's weights, the handover). Still open, by whom:
   checkout holds the pieces again after a failed payment. A late-capture drill re-binds only if checkout was
   left before the failure was told; otherwise it is refunded (decision 0104).
 - **A BFF route answering `null` gives 204**, with no body: a test expects `{ status: 204 }`.
-- **Docker Desktop's disk image is on C:** (`%LOCALAPPDATA%\Docker\wsl\disk`): building images uses C:, not D:.
-- **The host's clock drives only its scheduler:** every service reads real time, so the journey cannot reach "seven
-  days after delivery" (a payout's day) without a test clock the services read.
+- **Docker Desktop uses D: here.** Check `CustomWslDistroDir` in the Docker Desktop settings store.
+  On 19 Dec it was `D:\files\Docker files\DockerDesktopWSL`. The empty default directory on C: is
+  misleading. A full image build exhausted D: and stopped the engine. See 0111 before rebuilding.
+- The scheduler clock and service clocks differ. Decision 0108 lets only Ledger use the test offset.
 - **Count survivors from the report** (`awk -F'\t' '$2 ~ /not caught/'`), not from memory: session 22 wrote 24
   where the reports held 26.
 
 ---
 
 ## Session history
+
+### 2026-12-19 · Stages 3 and 2 · Confidence, reliability, a paid village batch and DM-12 1.3 (session 24)
+
+- **Done** · Buyer confidence in words, monthly artisan metrics, paid village manifests, payout and
+  trial balance in the browser, address labels, optional sealed notes for synthetic returns and the vault’s OrderClosed consumer.
+- **Tests** · Runs 138 to 142 passed both jobs. Data-model run 12 passed on both clocks with 254 DM-12 probes.
+  90 planted faults across AK–AS caught by tests. See the log for controls and the DM-07 rerun.
+- **Decisions** · 0106–0111 in the table above, all to be confirmed.
+- **Requests** · R-0043 for an intermittent DM-07 fixture. Added DM-12 1.3 under 0094. No delivered file changed.
+- **Problems** · An order-sensitive Artisan fixture, a calendar needed before quoting and a stale
+  direct-drop assertion. DM-12 needed its existing always-on guard extended in the new migration.
+  Docker Desktop exhausted D: during the image build. Recovered the stack and verified all sites (0111).
+- **Next** · Check GitHub, then the gifting enquiry form (1.57) against the plan and design.
+- **Log** · `docs/build-log/2026-12-19.md`
 
 ### 2026-12-18 · Stage 3 · Faults AG to AJ, staff screens for returns, the two drills, the handover to Codex (session 23)
 
@@ -940,26 +966,7 @@ the apology credit, 3.05's weights, the handover). Still open, by whom:
 - **Next:** fault batches P and Q, then the hub's screens (2.17–2.21) from the founder's design.
 - **Log:** `docs/build-log/2026-12-13.md`
 
-### 2026-12-11/12 · Stage 1 · Provenance, tags, notes, piece events, the catalogue; search begun (session 14)
-
-- **Done:** 1.40–1.44 provenance (SVC-04), 1.37 tags, 1.38 ready reports and condition notes, 1.39 piece
-  events, 1.45 and 1.49. Built and green in CI but not ticked until their missed faults have tests: 1.46–1.48,
-  1.51 (the catalogue, SVC-05). 1.50 search begun, **not committed**. Stage 1 at 46 of 76. Worked without the
-  founder at their request; paused at the founder's request.
-- **Tests:** 1,106 unit (was 956); integration 50 more test cases (Provenance 22, Catalogue 14 new); the
-  journey now runs through provenance and GI, a tag, a note, a ready report, a price and the catalogue.
-  Faults: 160 planted in batches E–I; every miss in E–H got a test and was caught (E50 and G12 shown
-  equivalent); batch I's I09, I18, I20, I21 and I33 wait. `ci` runs 80–84 and 87 green.
-- **Decisions:** 0060 `PublicProfileChanged` v2 · 0061 GI codes · 0062 provenance as built · 0063 tags ·
-  0064 ready reports and notes · 0065 piece events · 0066 hand prices under DM-18's `pricing.bands` v1 (with
-  a question) · 0067 the catalogue; all to be confirmed. **Plan disagreements:** none.
-- **Requests:** R-0018 (a ready report no device timed).
-- **Problems:** the host's first step outran Jest's 5 s on a busy laptop (60 s now); SERIALIZABLE's retry hid
-  DM-07's race path; Media's pictures of unknown pieces; a stale piece in the panel and a `bigint` price
-  (found by the journey and a test); the checklist page "not found" after the account changed.
-- **Next:** batch I's misses, then finish 1.50, then stop for the design (1.52).
-- **Log:** `docs/build-log/2026-12-11.md` (session 14)
-
+- **2026-12-11/12 · Stage 1** · Provenance, tags, notes, piece events, catalogue and the start of search (log `docs/build-log/2026-12-11.md`, session 14).
 - **2026-12-11 · Stage 1 · `ci` in two jobs, 1.74, 1.76 the offline field form, 1.36 pieces:** decisions 0041–0059 recorded; 91 faults planted (log `docs/build-log/2026-12-11.md`, session 13).
 - **2026-12-07 · Stage 1 · The design system synced to Claude Design:** `/design-sync` published `@kalakar/ui`
   with the admin console's stylesheet (log `docs/build-log/2026-12-07.md`, session 12).

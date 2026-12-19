@@ -15,13 +15,13 @@ Every development task in the Seed Build Plan v2 (Part B), stage by stage.
 | Stage | Tasks | Done |
 |---|---:|---:|
 | 0 · Skeleton | 71 | 69 |
-| 1 · Supply and showroom | 76 | 60 |
+| 1 · Supply and showroom | 76 | 61 |
 | 2 · Fulfilment spine | 51 | 40 |
 | 3 · Consumer checkout | 33 | 30 |
 | 4 · Hardening and launch | 20 | 0 |
 | 5 · Corporate desk | 20 | 0 |
 | After launch | 11 | 0 |
-| **Stages 0–5** | **271** | **199** |
+| **Stages 0–5** | **271** | **200** |
 
 _Claude updates the Done column at the end of each session._
 
@@ -150,7 +150,7 @@ The stage is finished when all of these pass.
 - [x] 1.07 · Consent notices and consent records
 - [x] 1.08 · Five retention classes seeded; `_pid` mint
 - [x] 1.09 · Rights requests through a simple admin form
-- [ ] 1.10 · Publishes privacy events; consumes `UserRegistered` and `OrderClosed` — *waits for: OrderClosed’s producer, stage 3 (the rest is built)*
+- [x] 1.10 · Publishes privacy events; consumes `UserRegistered` and `OrderClosed` (0110)
 
 ### Identity · DM-02
 

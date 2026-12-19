@@ -53,6 +53,7 @@ needed by.
 | R-0040 | 15 Dec 2026 | DM-02 1.2, DM-16 1.2 | `UserRegistered` carries no locale or timezone for the first preference | Before buyers register | Open |
 | R-0041 | 15 Dec 2026 | DM-16 1.2, DM-18 1.2 | Three payment events DM-18 sends to SVC-15 that DM-16 cannot consume; no template key for `PayoutScheduled` | DM-16's next revision | Open |
 | R-0042 | 16 Dec 2026 | DM-16 1.2 | An e-mail template has no subject line | DM-16's next revision | Open |
+| R-0043 | 19 Dec 2026 | DM-07 1.1 | The wrong-symbol test sometimes generates a valid reference | DM-07’s next revision | Open |
 
 ---
 
@@ -1020,3 +1021,15 @@ the body's first line is the subject.
 Nothing is sent yet in any case (R-0009).
 
 **Status:** open.
+
+## R-0043 · DM-07 sometimes tests a valid reference as invalid
+
+Raised 19 December 2026 during the DM-12 1.3 regression run.
+
+The delivered DM-07 1.1 behavioural suite failed assertion 56 in group E on the normal clock.
+It reported NO ERROR RAISED. Lines 588–589 use separate calls of `test.mint_ref()` for the body
+and the choice of a replacement symbol. A valid result is possible. The count was 212 as stated.
+
+In a future revision generate one sample, keep its body and replace its own final symbol with
+a different one. Preserve the original suite and its manifest entry. No production change or
+weaker check is needed. This request remains open.
