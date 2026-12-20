@@ -1,5 +1,5 @@
 import { writeAudit } from '@kalakar/audit';
-import { transaction } from '@kalakar/db';
+import { transaction, type Tx } from '@kalakar/db';
 import {
   needsElevation,
   permissionSpec,
@@ -281,10 +281,10 @@ async function useApproval(
 
 /** Every permission a person holds without a scope: what they may pass on is judged by it. */
 export async function permissionsOf(
-  deps: Pick<IdentityDeps, 'pool'>,
+  deps: Pick<IdentityDeps, 'pool'> | { pool: Tx },
   userId: string,
 ): Promise<Set<string>> {
-  const { rows } = await deps.pool.query<{ permission_key: string }>(
+  const { rows } = await (deps.pool as Tx).query<{ permission_key: string }>(
     `SELECT rp.permission_key
        FROM app.role_assignment a
        JOIN app.role r USING (role_id)

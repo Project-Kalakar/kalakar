@@ -55,6 +55,7 @@ describe('the catalogue', () => {
   it('marks only standard permissions for machines (permission_machine_only_is_standard)', () => {
     const machine = catalogueRows().filter((row) => row.machineEligible);
     expect(machine.map(({ key }) => key)).toEqual([
+      'account.artisan.activate',
       'account.erasure.apply',
       'audit.anchor.write',
       'audit.day.seal',
@@ -121,7 +122,7 @@ describe('the catalogue', () => {
       'system',
       'role.view role.create role.edit role.assign user.invite user.suspend audit.view settings.edit flags.edit dr.failover.execute super_admin.grant',
     ],
-    ['account', 'self.manage erasure.apply'],
+    ['account', 'self.manage erasure.apply artisan.activate'],
   ])('holds the %s group exactly', (group, keys) => {
     const held = catalogueRows().filter((row) => row.group === group);
     expect(held.map(({ key }) => key)).toEqual(

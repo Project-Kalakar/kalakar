@@ -298,12 +298,12 @@ async function approve(
   }
   const now = new Date();
   const artisan = ref(applicantId);
-  const { rows } = await tx.query(
+  const { rows } = await tx.query<{ user_ref: string | null }>(
     `INSERT INTO app.artisan
        (artisan_id, display_id, cluster_id, full_name_token, phone_token, phone_bidx_v1, village_name,
         verified_at, verified_by, intake_by, applicant_id, is_synthetic)
      SELECT $1, $2, cluster_id, $4, $5, $6, $7, $8, $9, $10, $1, $11
-       FROM app.cluster WHERE cluster_id = $3 AND status = 'active' RETURNING artisan_id`,
+       FROM app.cluster WHERE cluster_id = $3 AND status = 'active' RETURNING user_ref`,
     [
       applicantId,
       artisan,
@@ -339,6 +339,7 @@ async function approve(
       occurredAt: now,
       payload: {
         artisan_ref: artisan,
+        user_ref: rows[0]?.user_ref ?? null,
         cluster_ref: row.claimed_cluster_id,
         primary_craft: toDisplayId('craft', row.claimed_craft_ref as Id<'craft'>),
       },

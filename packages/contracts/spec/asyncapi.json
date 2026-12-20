@@ -205,8 +205,8 @@
     "kalakar.supply.artisan.v1": {
       "address": "kalakar.supply.artisan.v1",
       "messages": {
-        "ArtisanVerified_v1": {
-          "$ref": "#/components/messages/ArtisanVerified_v1"
+        "ArtisanVerified_v2": {
+          "$ref": "#/components/messages/ArtisanVerified_v2"
         },
         "AgreementSigned_v1": {
           "$ref": "#/components/messages/AgreementSigned_v1"
@@ -439,14 +439,14 @@
         }
       ]
     },
-    "publishArtisanVerified_v1": {
+    "publishArtisanVerified_v2": {
       "action": "send",
       "channel": {
         "$ref": "#/channels/kalakar.supply.artisan.v1"
       },
       "messages": [
         {
-          "$ref": "#/channels/kalakar.supply.artisan.v1/messages/ArtisanVerified_v1"
+          "$ref": "#/channels/kalakar.supply.artisan.v1/messages/ArtisanVerified_v2"
         }
       ]
     },
@@ -3258,8 +3258,8 @@
           }
         }
       },
-      "ArtisanVerified_v1": {
-        "name": "ArtisanVerified_v1",
+      "ArtisanVerified_v2": {
+        "name": "ArtisanVerified_v2",
         "contentType": "application/json",
         "correlationId": {
           "location": "$message.payload#/correlation_id"
@@ -3277,7 +3277,7 @@
                 "const": "ArtisanVerified"
               },
               "event_version": {
-                "const": 1
+                "const": 2
               },
               "aggregate_type": {
                 "const": "artisan"
@@ -3357,6 +3357,12 @@
                   "artisan_ref": {
                     "type": "string",
                     "pattern": "^artisan_[0-7][0-9A-HJKMNP-TV-Z]{25}$"
+                  },
+                  "user_ref": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
                   },
                   "cluster_ref": {
                     "type": "string"

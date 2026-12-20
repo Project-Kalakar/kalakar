@@ -26,13 +26,18 @@ export interface PermissionSpec {
  * A change here needs a new `CATALOGUE_VERSION` and its fixture in `catalogue/`; a key that is
  * removed is retired in the mirror, never deleted.
  */
-export const CATALOGUE_VERSION = 16;
+export const CATALOGUE_VERSION = 17;
 
 export const PERMISSIONS = {
   'account.self.manage': {
     sensitivity: 'standard',
     description:
       "Look after one's own account: password, second factor, own sessions, own consents",
+  },
+  'account.artisan.activate': {
+    sensitivity: 'standard',
+    description: 'Grant only the own-account role on verification of a linked artisan',
+    machineOnly: true,
   },
   'account.erasure.apply': {
     sensitivity: 'standard',

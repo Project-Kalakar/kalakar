@@ -25,7 +25,7 @@ needed by.
 | R-0012 | 3 Dec 2026 | DM-01 1.2, DM-02 1.2 | An address for a sign-in tried against no account | DM-02's next revision | Open |
 | R-0013 | 3 Dec 2026 | DM-02 1.2 | An invitation's search code must be clearable | DM-02's next revision | Open |
 | R-0014 | 3 Dec 2026 | DM-02 1.2 | A mark that an approval has been used | DM-02's next revision | Open |
-| R-0015 | 3 Dec 2026 | DM-05 1.2 | The user reference on `ArtisanVerified` | 1.17 | Open |
+| R-0015 | 3 Dec 2026 | DM-05 1.2 | The user reference on `ArtisanVerified` | 1.17 | Implemented (0115) |
 | R-0016 | 4 Dec 2026 | DM-01 1.2 | Discard tokens issued for a subject that was never kept | Before any real applicant | Open |
 | R-0017 | 4 Dec 2026 | DM-00 2.5, DM-05 1.2 | What the event archive keeps of a consented public field | Before any real artisan's profile | Open |
 | R-0018 | 11 Dec 2026 | DM-06 1.1, DM-07 1.1 | A ready report no device timed cannot be a `ReadinessReported` link | Before village stock is reported from the console for real | Open |
@@ -536,7 +536,12 @@ which is null for an artisan onboarded in the field.
 it: a consumer that cannot give the role would only mark each event done, and the artisans verified in
 the meantime would never get it. The field path leaves `artisan.user_ref` null.
 
-**Needed by.** 1.17. **Status:** open.
+**Resolution, 21 December 2026 (0115).** Event version 2 carries the nullable account UUID.
+A linked active artisan receives only ARTISAN. A field event or old event without a link
+cannot complete that grant. Any future account linking path must publish a new verification
+with the explicit reference once the link is verified. No account is inferred or created.
+
+**Needed by.** 1.17. **Status:** implemented.
 
 ---
 

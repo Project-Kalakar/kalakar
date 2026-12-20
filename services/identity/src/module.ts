@@ -20,6 +20,7 @@ import {
 import { DATABASE, FORM, SERVICE, type IdentityDeps } from './application/deps.js';
 import { PASSWORD_COSTS } from './domain/password.js';
 import { AUDIT_ACTIONS } from './events/audit-actions.js';
+import { artisanVerified } from './events/artisan-verified.js';
 import { erasureCompleted } from './events/consumers.js';
 import { accessTokensFromEnv } from './infrastructure/access-token.js';
 import { googleFromEnv } from './infrastructure/google.js';
@@ -73,8 +74,7 @@ export const IDENTITY: KalakarModule = {
       throw error;
     }
     return {
-      // ArtisanVerified waits for R-0015: a consumer that cannot act on it would only mark it done.
-      consumers: [erasureCompleted({ pool })],
+      consumers: [erasureCompleted({ pool }), artisanVerified({ pool })],
       outboxes: [postgresSource({ service: 'identity', pool, form: FORM })],
       health: [
         {

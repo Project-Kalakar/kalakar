@@ -351,7 +351,12 @@ describe('field onboarding', () => {
       ),
     ).toEqual([
       {
-        payload: { artisan_ref: artisan, cluster_ref: input.clusterId, primary_craft: input.craft },
+        payload: {
+          artisan_ref: artisan,
+          user_ref: null,
+          cluster_ref: input.clusterId,
+          primary_craft: input.craft,
+        },
       },
     ]);
   });

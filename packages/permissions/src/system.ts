@@ -15,6 +15,13 @@ export const SYSTEM_PRINCIPALS = {
     description: 'Registers a person in the vault when SVC-01 announces their account',
     permissions: ['privacy.principal.register'],
   },
+  'system:identity.artisan_activation': {
+    userId: '019aa000-0000-7000-8000-000000000016',
+    roleId: '019aa000-0000-7000-8000-000000000116',
+    roleName: 'SYS_IDENTITY_ARTISAN_ACTIVATION',
+    description: 'Gives verified artisans access to their own account',
+    permissions: ['account.artisan.activate'],
+  },
   'system:identity.erasure_applier': {
     userId: '019aa000-0000-7000-8000-000000000002',
     roleId: '019aa000-0000-7000-8000-000000000102',

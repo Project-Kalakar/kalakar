@@ -503,7 +503,7 @@ describe('two people, end to end', () => {
       village: 'Synthetic village',
     });
     await deliver();
-    // R-0015: nothing may mark this event handled in SVC-01 until it can act on it.
+    // 0115. A field visit alone gives no login and no completed grant.
     expect(
       await count('kalakar_identity', "app.processed_event WHERE event_type = 'ArtisanVerified'"),
     ).toBe(0);
