@@ -139,3 +139,4 @@ export {
   VerificationReferenceMinted,
   type ProvenanceEventType,
 } from './provenance.js';
+export { GiftingEnquiryReceived } from './corporate.js';

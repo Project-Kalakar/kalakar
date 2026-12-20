@@ -62,6 +62,7 @@ describe('the catalogue', () => {
       'batch.record',
       'batch.track',
       'catalogue.record',
+      'corporate.enquiry.receive',
       'hub.record',
       'media.intake.process',
       'media.likeness.apply',
@@ -98,7 +99,7 @@ describe('the catalogue', () => {
     ['payout', 'view schedule release override reserve.view reserve.adjust record'],
     [
       'corporate',
-      'lead.manage quote.create quote.approve order.confirm credit_terms.approve impact_report.issue',
+      'enquiry.receive lead.manage quote.create quote.approve order.confirm credit_terms.approve impact_report.issue',
     ],
     ['campaign', 'view create publish coupon.create coupon.publish discount.rule.edit'],
     [

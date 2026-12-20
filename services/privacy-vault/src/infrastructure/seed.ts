@@ -100,6 +100,11 @@ export const REFERENCE: readonly SeedTable[] = [
       ['SVC-10', 'bank_account', 'financial', true, false],
       ['SVC-12', 'postal_address', 'operational', true, true],
       ['SVC-13', 'bank_account', 'financial', false, true],
+      // 0114. Enquiry intake can issue tokens only.
+      ['SVC-14', 'email', 'identity', true, false],
+      ['SVC-14', 'phone', 'identity', true, false],
+      ['SVC-14', 'full_name', 'identity', true, false],
+      ['SVC-14', 'message_body', 'operational', true, false],
       ['SVC-15', 'phone', 'identity', false, true],
       ['SVC-15', 'email', 'identity', false, true],
       ['SVC-17', 'full_name', 'operational', true, true],
@@ -113,6 +118,7 @@ export const REFERENCE: readonly SeedTable[] = [
     columns: ['purpose_code', 'principal_type', 'display_name', 'is_refusable', 'requires_opt_in'],
     key: ['purpose_code'],
     rows: [
+      ['gifting_reply', 'corporate_contact', 'Reply to a gifting enquiry', true, true],
       ['transactional', 'buyer', 'Transactional messages', false, false],
       ['marketing', 'buyer', 'Marketing', true, true],
       ['lifecycle', 'buyer', 'Lifecycle messages', true, false],

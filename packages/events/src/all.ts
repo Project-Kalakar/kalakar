@@ -6,6 +6,7 @@ import {
   PublicProfileChanged,
   ReliabilityRecomputed,
 } from './artisan.js';
+import { GiftingEnquiryReceived } from './corporate.js';
 import { AuditRecorded } from './audit-recorded.js';
 import {
   ConfidenceChanged,
@@ -162,6 +163,7 @@ export const ALL_EVENTS = new EventRegistry()
   .add(SettlementReconciled)
   .add(OrderPaid)
   .add(OrderClosed)
+  .add(GiftingEnquiryReceived)
   .add(ReturnRequested)
   .add(ReturnReceived);
 

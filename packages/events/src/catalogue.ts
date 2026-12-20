@@ -2,7 +2,7 @@ import type { Prefix } from '@kalakar/ids';
 
 /**
  * Every topic and event, with the display-ID prefixes that may key it: DM-18 §13 (v1.2), twenty
- * topics and 108 events. Who consumes each is wired when a service is built (plan §B7).
+ * topics and 108 events, plus the website enquiry (0113). Who consumes each is wired when a service is built (plan §B7).
  *
  * `'*'` marks PostingRecorded, which DM-03 keys by the aggregate of the event it records.
  */
@@ -87,6 +87,7 @@ export const CATALOGUE = {
     OrderClosed: ['order'],
   },
   'kalakar.demand.corporate.v1': {
+    GiftingEnquiryReceived: ['req'],
     QuoteRequested: ['quote'],
     QuoteApproved: ['quote'],
     CorporateOrderConfirmed: ['corpord'],

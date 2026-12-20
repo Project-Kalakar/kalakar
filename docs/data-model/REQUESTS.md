@@ -33,7 +33,7 @@ needed by.
 | R-0020 | 13 Dec 2026 | DM-05 1.1 | A maker's public projection has no quote | Before a maker's quote is shown | Open |
 | R-0021 | 13 Dec 2026 | DM-07 1.1, DM-15 1.1 | A work-in-progress photograph has no caption | Before work-in-progress captions are shown | Open |
 | R-0022 | 13 Dec 2026 | DM-10 1.1 | A category has no one-line description | Before category pages show their line | Open |
-| R-0023 | 13 Dec 2026 | DM-13 1.1 | A corporate gifting enquiry from the website has nowhere to be kept | Before the gifting form can be sent (1.57) | Open |
+| R-0023 | 13 Dec 2026 | DM-13 1.1 | A corporate gifting enquiry from the website has nowhere to be kept | Before the gifting form can be sent (1.57) | Synthetic intake in 1.2 (0113, 0114), real consent and retention open |
 | R-0024 | 13 Dec 2026 | DM-02 1.1 | A signed-in buyer's shortlist has nowhere to be kept | Before the shortlist is kept across devices | Open |
 | R-0025 | 13 Dec 2026 | DM-08 1.2 | No row says it is a test account's, so a test batch cannot be told from a real one | Before production has real batches | Open |
 | R-0026 | 13 Dec 2026 | DM-08 1.2, DM-18 1.2 | `ClusterCalendarChanged` must be keyed by a batch, and a closure has none | Before SVC-15 tells makers of a closure | Open |
@@ -679,9 +679,13 @@ is sent under.
 its fields, the vault tokens for the person's name, email and phone, the consent purpose and notice version
 (DM-01), and its retention.
 
-**Meanwhile.** The gifting page and its form are built and check what is typed; the form cannot be sent.
+**21 December 2026.** DM-13 revision 1.2 adds the intake reservation and enquiry, separately
+from the owned account. DM-01 has issue-only grants for all five fields, including the company
+and message. The website records the exact sample notice hash with purpose `gifting_reply`.
+Production intake is off. See decisions 0113 and 0114.
 
-**Status:** open.
+**Status:** resolved for synthetic enquiries. Real retention, reply access, withdrawal and the
+published DM-01 notices await legal review.
 
 ## R-0024 · DM-02: a signed-in buyer's shortlist has nowhere to be kept
 

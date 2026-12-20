@@ -7,6 +7,41 @@ import { z } from 'zod';
  */
 export const BUYER_PREFIX = '/api/buyer';
 
+/** 0114. The exact placeholder shown, never a published consent notice. */
+export const GIFTING_NOTICE = 'I agree to Kalakar using these details to reply to this enquiry.';
+export const GIFTING_OCCASIONS = [
+  'Diwali',
+  'Year-end thank-you',
+  'Client gift',
+  'Employee milestone',
+  'Event or offsite',
+  'Something else',
+] as const;
+export const giftingInput = z.strictObject({
+  nonce: z.uuidv4(),
+  company: z.string().trim().min(1).max(256),
+  name: z.string().trim().min(1).max(256),
+  email: z
+    .string()
+    .trim()
+    .max(254)
+    .regex(/^[A-Za-z0-9._+-]{1,64}@example\.test$/i),
+  phone: z
+    .string()
+    .max(32)
+    .regex(/^(?:[ -]*(?:\+?91[ -]*)?[6-9](?:[ -]*\d){9}[ -]*)?$/),
+  occasion: z.enum(GIFTING_OCCASIONS),
+  count: z.int().min(1).max(99999),
+  date: z.iso.date(),
+  message: z.string().trim().max(1024),
+  notice: z.literal(GIFTING_NOTICE),
+  consent: z.literal(true),
+});
+export type GiftingInput = z.infer<typeof giftingInput>;
+export const giftingReceipt = z.strictObject({
+  reference: z.string().regex(/^req_[0-7][0-9A-HJKMNP-TV-Z]{25}$/),
+});
+
 /** The buyer site's cookies (decision 0091): the access token for every route, the refresh token for
  * the auth routes only, and the ten minutes at Google. */
 export const BUYER_ACCESS_COOKIE = 'klk_buyer_access';
@@ -253,6 +288,11 @@ export type BuyerMoved = z.infer<typeof buyerMoved>;
  * read answers 404 when there is no such page, and `buyerMoved` when the address changed.
  */
 export const buyerOperations = {
+  giftingMode: {
+    path: '/gifting-mode',
+    query: z.strictObject({}),
+    output: z.strictObject({ sample: z.boolean() }),
+  },
   nav: { path: '/nav', query: z.strictObject({}), output: buyerNav },
   home: { path: '/home', query: z.strictObject({}), output: buyerHome },
   crafts: { path: '/crafts', query: z.strictObject({}), output: z.array(buyerCraftSummary) },

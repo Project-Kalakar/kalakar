@@ -2,6 +2,7 @@ import {
   ARTISAN_PAGE,
   AVAILABILITY_CONFIDENCE,
   BUYER_AUTH,
+  GIFTING,
   CATALOGUE_PAGE,
   MEDIA_PAGE,
   ORDER,
@@ -40,6 +41,7 @@ export const BFF_BUYER: KalakarModule = {
           sources,
           { includeSynthetic },
           {
+            ...(includeSynthetic ? { gifting: () => contracts.resolve(GIFTING) } : {}),
             auth: () => contracts.resolve(BUYER_AUTH),
             siteOrigin: buyerSiteOrigin(env),
             order: () => contracts.resolve(ORDER),

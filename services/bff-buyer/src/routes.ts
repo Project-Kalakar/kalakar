@@ -1,6 +1,7 @@
 import type {
   Bff,
   BffResponse,
+  GiftingContract,
   BuyerAuthContract,
   OrderContract,
   PaymentIntentsContract,
@@ -22,6 +23,7 @@ import { isDisplayId } from '@kalakar/ids';
 import { buyerAuthRoutes } from './auth.js';
 import { Reader, makerMatches, type Sources } from './compose.js';
 import { standInPayRoutes } from './pay.js';
+import { gifting } from './gifting.js';
 import { buyerShopRoutes } from './shop.js';
 import { lineOf, textOf } from './text.js';
 
@@ -44,13 +46,14 @@ const problem = (status: number, title: string): BffResponse => ({
 const emptyFilters = { crafts: [], categories: [], makers: [] };
 
 /**
- * The buyer site's BFF (task 1.52): GET only, every route public, nothing written. Each page is
+ * The buyer site's BFF (task 1.52). Public page reads are separate from buyer and gifting writes. Each page is
  * read from the services' public contracts and checked against its wire form before it leaves.
  */
 export function buyerBff(
   sources: Sources,
   view: PublicView,
   account?: {
+    readonly gifting?: () => GiftingContract;
     readonly auth: () => BuyerAuthContract;
     readonly siteOrigin: string;
     /** The shop's routes (stage 3, decision 0096); absent, the site only reads. */
@@ -73,6 +76,8 @@ export function buyerBff(
         });
   const pay = account?.payments === undefined ? null : standInPayRoutes(account.payments);
   const handlers: { [K in BuyerOperation]: Handler<K> } = {
+    giftingMode: () =>
+      Promise.resolve({ sample: view.includeSynthetic && account?.gifting !== undefined }),
     async nav(_query, reader) {
       const catalogue = reader.sources.catalogue();
       const [crafts, collections, categories] = await Promise.all([
@@ -459,12 +464,18 @@ export function buyerBff(
     name: 'buyer',
     accessCookie: BUYER_ACCESS_COOKIE,
     isPublic: (method, path) => {
+      if (method === 'POST' && path === '/gifting') return true;
       if (auth?.owns(method, path) === true) return auth.isPublic(method, path);
       if (shop?.owns(method, path) === true) return shop.isPublic(method, path);
       if (pay?.owns(method, path) === true) return true;
       return method === 'GET';
     },
     async handle(request) {
+      if (request.method === 'POST' && request.path === '/gifting') {
+        if (!view.includeSynthetic || account?.gifting === undefined)
+          return problem(404, 'not found');
+        return gifting(request, account.siteOrigin, account.gifting);
+      }
       if (auth?.owns(request.method, request.path) === true) return auth.handle(request);
       if (shop?.owns(request.method, request.path) === true) return shop.handle(request);
       if (pay?.owns(request.method, request.path) === true) return pay.handle(request);

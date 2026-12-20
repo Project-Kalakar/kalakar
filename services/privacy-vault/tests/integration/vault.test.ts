@@ -141,6 +141,20 @@ describe('the seed', () => {
     expect(await count(`app.normaliser_register WHERE status = 'active'`)).toBe(3);
   });
 
+  it('limits gifting intake to issuing four token classes, with no read grant', async () => {
+    expect(
+      await sql(`SELECT token_class, retention_class, may_issue, may_detokenise
+      FROM app.service_token_grant WHERE service_id='SVC-14' ORDER BY token_class`),
+    ).toEqual(
+      ['email', 'full_name', 'message_body', 'phone'].map((token_class) => ({
+        token_class,
+        retention_class: token_class === 'message_body' ? 'operational' : 'identity',
+        may_issue: true,
+        may_detokenise: false,
+      })),
+    );
+  });
+
   it('writes no notice: the words are the lawyer’s', async () => {
     expect(await count(`app.consent_notice`)).toBe(0);
   });

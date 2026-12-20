@@ -8,6 +8,7 @@ import { ENG_PROMISE } from '@kalakar/eng-promise';
 import { BFF_ADMIN } from '@kalakar/svc-bff-admin';
 import { BFF_BUYER } from '@kalakar/svc-bff-buyer';
 import { BFF_OPS } from '@kalakar/svc-bff-ops';
+import { CORPORATE } from '@kalakar/svc-corporate';
 import { CATALOGUE } from '@kalakar/svc-catalogue';
 import { AUDIT } from '@kalakar/svc-audit';
 import { HUB_OPS } from '@kalakar/svc-hub-ops';
@@ -36,6 +37,7 @@ export const MODULES: readonly KalakarModule[] = [
   PIECE,
   PROVENANCE,
   CATALOGUE,
+  CORPORATE,
   SEARCH_MODULE,
   LOGISTICS,
   HUB_OPS,

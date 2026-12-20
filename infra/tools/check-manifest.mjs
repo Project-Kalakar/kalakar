@@ -131,8 +131,16 @@ async function main() {
   for (const line of unparsed) problems.push(`unreadable manifest row: ${line}`);
   if (copies.length === 0) problems.push('the manifest lists no copies');
 
-  // 0109: explicitly pair the two local revision files. Delivered sources stay in the reference.
+  // 0109, 0113: explicitly pair the local revision files. Delivered sources stay in the reference.
   const revision = new Map([
+    [
+      'services/corporate/src/infrastructure/migrations/0002_dm-13_migration_v1_2.sql',
+      'docs/data-model/versions/DM-13/DM-13_migration_v1_2.sql',
+    ],
+    [
+      'services/corporate/tests/integration/DM-13_v1_2_behavioural_tests.sql',
+      'docs/data-model/versions/DM-13/DM-13_v1_2_behavioural_tests.sql',
+    ],
     [
       'services/order/src/infrastructure/migrations/0002_dm-12_migration_v1_3.sql',
       'docs/data-model/versions/DM-12/DM-12_migration_v1_3.sql',
@@ -144,13 +152,16 @@ async function main() {
   ]);
   const localSources = new Set(revision.values());
   for (const [copy, source] of revision) {
+    const corporate = source.includes('/DM-13/');
+    const dm = corporate ? 'DM-13' : 'DM-12';
+    const version = corporate ? '1.2' : '1.3';
     if (
       !copies.some(
         (row) =>
-          row.source === source && row.copy === copy && row.dm === 'DM-12' && row.version === '1.3',
+          row.source === source && row.copy === copy && row.dm === dm && row.version === version,
       )
     )
-      problems.push('Missing DM-12 revision pair ' + copy);
+      problems.push('Missing ' + dm + ' revision pair ' + copy);
   }
   // 1 and 2: md5 of every copy and every source.
   for (const row of copies) {

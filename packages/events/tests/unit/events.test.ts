@@ -57,11 +57,12 @@ function errorOf(run: () => unknown): EventError {
 const codeOf = (run: () => unknown): EventErrorCode => errorOf(run).code;
 
 describe('the catalogue (DM-18 §13)', () => {
-  it('has twenty topics and 108 events, each event once', () => {
+  it('has twenty topics and 108 original events plus the website enquiry, each event once', () => {
     const types = Object.values(CATALOGUE).flatMap((events) => Object.keys(events));
     expect(TOPICS).toHaveLength(20);
-    expect(types).toHaveLength(108);
-    expect(new Set(types).size).toBe(108);
+    expect(types.filter((type) => type !== 'GiftingEnquiryReceived')).toHaveLength(108);
+    expect(types).toHaveLength(109);
+    expect(new Set(types).size).toBe(109);
   });
 
   it("has the plan's topics and commission's (plan §B7)", () => {
@@ -352,6 +353,7 @@ describe('event definitions', () => {
       'SettlementReconciled',
       'OrderPaid',
       'OrderClosed',
+      'GiftingEnquiryReceived',
       'ReturnRequested',
       'ReturnReceived',
     ]);

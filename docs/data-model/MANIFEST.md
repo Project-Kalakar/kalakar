@@ -9,6 +9,7 @@ edited, and stored by git without line-ending conversion (`.gitattributes`, deci
   a data-model file in the code that this table does not list.
 - **Change:** keep every delivered version. Decision 0109 adds the DM-12 1.3 sources in
   `docs/data-model/versions` and their copies beside 1.2. The reference folder stays untouched.
+- Decision 0113 adds the DM-13 1.2 migration and 27 behavioural probes in the same way.
 - Destinations the plan leaves open are in decision 0010.
 
 _Written 28 November 2026 (task 0.16). 42 copies of 41 source files: DM-00 to DM-18._
@@ -62,6 +63,8 @@ _3 December 2026: DM-18's suite carries the T15 fixture fix of decision 0020 (it
 | `services/order/tests/integration/DM-12_v1_3_behavioural_tests.sql` | `docs/data-model/versions/DM-12/DM-12_v1_3_behavioural_tests.sql` | DM-12 | 1.3 | `24bd4fdefed14cd38ef9294cd22b232f` |
 | `services/corporate/src/infrastructure/migrations/0001_dm-13_schema.sql` | `kalakar-reference/02_data-models/DM-13/DM-13_schema.sql` | DM-13 | 1.1 | `0429cf06d7bd643d30be4573db7716b6` |
 | `services/corporate/tests/integration/DM-13_behavioural_tests.sql` | `kalakar-reference/02_data-models/DM-13/DM-13_behavioural_tests.sql` | DM-13 | 1.1 | `c191929c12278af88909c2235d4da407` |
+| `services/corporate/src/infrastructure/migrations/0002_dm-13_migration_v1_2.sql` | `docs/data-model/versions/DM-13/DM-13_migration_v1_2.sql` | DM-13 | 1.2 | `8bc2895dd49dd280ef3e61f2acfcad92` |
+| `services/corporate/tests/integration/DM-13_v1_2_behavioural_tests.sql` | `docs/data-model/versions/DM-13/DM-13_v1_2_behavioural_tests.sql` | DM-13 | 1.2 | `e63cc42f4d5905df56f9464dde3caa83` |
 | `services/campaign/src/infrastructure/migrations/0001_dm-14_schema.sql` | `kalakar-reference/02_data-models/DM-14/DM-14_schema.sql` | DM-14 | 1.2 | `75881900315a91510eff841f9f58dc2d` |
 | `services/campaign/tests/integration/DM-14_behavioural_tests.sql` | `kalakar-reference/02_data-models/DM-14/DM-14_behavioural_tests.sql` | DM-14 | 1.2 | `892e0bf7fc1e06028071999025490511` |
 | `services/media/src/infrastructure/migrations/0001_dm-15_schema.js` | `kalakar-reference/02_data-models/DM-15/DM-15_schema.js` | DM-15 | 1.1 | `b32f6826bf2c1393905824caff61a42d` |

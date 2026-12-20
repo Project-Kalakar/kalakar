@@ -42,9 +42,9 @@ const STEPS = [
   ],
 ] as const;
 
-/** Gifting.dc.html (README §8, 12). The form's sending waits for a data model (R-0023). */
+/** Gifting.dc.html (README §8, 12). Synthetic enquiries only (0114). */
 export default async function Gifting() {
-  const nav = await read('nav', {});
+  const [nav, mode] = await Promise.all([read('nav', {}), read('giftingMode', {})]);
   const [collection] = nav.collections;
   return (
     <Reveal
@@ -393,7 +393,7 @@ export default async function Gifting() {
           </div>
         </div>
         <div style={{ flex: '1.6 1 480px', minWidth: '0' }}>
-          <GiftingForm />
+          {mode.sample ? <GiftingForm /> : <p>Online enquiries are not open yet.</p>}
         </div>
       </section>
     </Reveal>

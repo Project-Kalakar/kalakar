@@ -26,7 +26,7 @@ export interface PermissionSpec {
  * A change here needs a new `CATALOGUE_VERSION` and its fixture in `catalogue/`; a key that is
  * removed is retired in the mirror, never deleted.
  */
-export const CATALOGUE_VERSION = 15;
+export const CATALOGUE_VERSION = 16;
 
 export const PERMISSIONS = {
   'account.self.manage': {
@@ -171,6 +171,11 @@ export const PERMISSIONS = {
   'payout.record': {
     sensitivity: 'standard',
     description: "Enter other services' events in the books (system only)",
+    machineOnly: true,
+  },
+  'corporate.enquiry.receive': {
+    sensitivity: 'standard',
+    description: 'Record a website gifting enquiry (system only)',
     machineOnly: true,
   },
   'corporate.lead.manage': { sensitivity: 'standard', description: 'Work corporate leads' },

@@ -398,3 +398,4 @@ export {
   MAKER_CONFIRMATION,
   type FirstInspection,
 } from './reliability.js';
+export { GIFTING, type GiftingContract, type GiftingSubmission } from './gifting.js';

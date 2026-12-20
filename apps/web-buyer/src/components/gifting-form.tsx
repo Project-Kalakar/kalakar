@@ -1,7 +1,14 @@
 'use client';
 
+import {
+  GIFTING_NOTICE,
+  GIFTING_OCCASIONS,
+  giftingInput,
+  giftingReceipt,
+} from '@kalakar/contracts/buyer';
+import { Seal } from './brand';
 import Link from 'next/link';
-import { useState, type ChangeEvent, type CSSProperties, type SyntheticEvent } from 'react';
+import { useRef, useState, type ChangeEvent, type CSSProperties, type SyntheticEvent } from 'react';
 
 interface Fields {
   company: string;
@@ -38,14 +45,7 @@ const WORDS = [
   'Seven things',
   'Eight things',
 ];
-const OCCASIONS = [
-  'Diwali',
-  'Year-end thank-you',
-  'Client gift',
-  'Employee milestone',
-  'Event or offsite',
-  'Something else',
-];
+const OCCASIONS = GIFTING_OCCASIONS;
 
 const todayInIndia = () =>
   new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Kolkata' }).format(new Date());
@@ -58,9 +58,12 @@ function validate(f: Fields): Partial<Record<Key, string>> {
   if (f.email.trim() === '') e.email = 'We need an email to reply to.';
   else if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(f.email.trim()))
     e.email = 'That email looks incomplete. Check the part after the @.';
-  const ph = f.phone.replace(/[\s-]/g, '').replace(/^\+?91/, '');
-  if (ph !== '' && !/^\d{10}$/.test(ph))
-    e.phone = 'Phone numbers have 10 digits. Or leave it blank; it’s optional.';
+  else if (!giftingInput.shape.email.safeParse(f.email).success)
+    e.email = 'Use a sample address ending in @example.test.';
+  if (new TextEncoder().encode(f.name.trim()).length > 256)
+    e.name = 'Please shorten the sample name.';
+  if (!giftingInput.shape.phone.safeParse(f.phone).success)
+    e.phone = 'Enter a 10-digit mobile number or leave this field blank.';
   if (f.occasion === '') e.occasion = 'Choose an occasion, or “Something else”.';
   if (f.count === '' || Number(f.count) < 1)
     e.count = 'Roughly how many gifts? A best guess is fine.';
@@ -89,14 +92,14 @@ const field = (bad: boolean): CSSProperties => ({
 });
 const errorText: CSSProperties = { font: '400 13px/1.45 var(--font-body)', color: 'var(--danger)' };
 
-/**
- * The enquiry form (Gifting.dc.html): every field and check as designed. No data model holds a
- * website enquiry yet (request R-0023), so a complete form is not sent and says so (decision 0070).
- */
+/** Gifting.dc.html. Sample submissions only until the notice is reviewed (0114). */
 export function GiftingForm() {
   const [f, setF] = useState<Fields>(BLANK);
   const [tried, setTried] = useState(false);
-  const [held, setHeld] = useState(false);
+  const [failed, setFailed] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const [receipt, setReceipt] = useState('');
+  const nonce = useRef<string | null>(null);
   const e = tried ? validate(f) : {};
   const n = Object.keys(e).length;
   const set =
@@ -109,13 +112,115 @@ export function GiftingForm() {
             ? ev.target.value.replace(/\D/g, '').slice(0, 5)
             : ev.target.value;
       setF((s) => ({ ...s, [k]: value }));
-      setHeld(false);
+      setFailed(false);
     };
+  const send = async () => {
+    setBusy(true);
+    setFailed(false);
+    try {
+      nonce.current ??= crypto.randomUUID();
+      const response = await fetch('/api/buyer/gifting', {
+        method: 'POST',
+        headers: { 'content-type': 'application/json' },
+        cache: 'no-store',
+        body: JSON.stringify({
+          ...f,
+          count: Number(f.count),
+          notice: GIFTING_NOTICE,
+          nonce: nonce.current,
+        }),
+      });
+      if (!response.ok) throw new Error('Enquiry unavailable');
+      const body: unknown = await response.json();
+      setReceipt(giftingReceipt.parse(body).reference);
+    } catch {
+      setFailed(true);
+    } finally {
+      setBusy(false);
+    }
+  };
   const submit = (ev: SyntheticEvent) => {
     ev.preventDefault();
     setTried(true);
-    setHeld(Object.keys(validate(f)).length === 0);
+    if (!busy && Object.keys(validate(f)).length === 0) void send();
   };
+  if (receipt !== '')
+    return (
+      <div
+        role="status"
+        style={{
+          display: 'flex',
+          flexDirection: 'column',
+          gap: 20,
+          padding: 'clamp(28px,4vw,52px)',
+          background: 'var(--surface)',
+          border: '1px solid var(--line)',
+          overflowWrap: 'anywhere',
+        }}
+      >
+        <Seal style={{ width: 76, height: 76 }} />
+        <span
+          style={{
+            font: '400 12px/1.4 var(--font-code)',
+            letterSpacing: '.08em',
+            color: 'var(--text-3)',
+          }}
+        >
+          Enquiry {receipt}
+        </span>
+        <h3
+          style={{
+            margin: 0,
+            font: '500 clamp(34px,3.8vw,52px)/1.04 var(--font-display)',
+            fontVariationSettings: 'var(--display-axes)',
+            letterSpacing: '-.015em',
+          }}
+        >
+          Thank you, {f.name.trim().split(/\s+/)[0]}.
+        </h3>
+        <p
+          style={{
+            margin: 0,
+            maxWidth: 560,
+            font: '400 17px/1.65 var(--font-body)',
+            color: 'var(--text-2)',
+          }}
+        >
+          We saved your sample enquiry for about {f.count} gifts. No email will be sent.
+        </p>
+        <div style={{ display: 'flex', flexWrap: 'wrap', gap: '14px 28px', paddingTop: 6 }}>
+          <Link
+            href="/crafts"
+            style={{
+              paddingBottom: 4,
+              borderBottom: '1px solid currentColor',
+              font: '500 14px/1 var(--font-body)',
+            }}
+          >
+            Explore the crafts →
+          </Link>
+          <button
+            type="button"
+            style={{
+              padding: '0 0 4px',
+              border: 0,
+              borderBottom: '1px solid var(--line-strong)',
+              background: 'none',
+              font: '500 14px/1 var(--font-body)',
+              color: 'var(--text-2)',
+            }}
+            onClick={() => {
+              nonce.current = null;
+              setReceipt('');
+              setF(BLANK);
+              setTried(false);
+            }}
+          >
+            Send another enquiry
+          </button>
+        </div>
+      </div>
+    );
   const text = (
     k: 'company' | 'name' | 'email' | 'phone' | 'count',
     id: string,
@@ -142,6 +247,7 @@ export function GiftingForm() {
       </label>
       <input
         id={id}
+        maxLength={k === 'phone' ? 32 : k === 'email' ? 254 : 256}
         value={f[k]}
         onChange={set(k)}
         aria-invalid={e[k] !== undefined}
@@ -155,9 +261,15 @@ export function GiftingForm() {
   return (
     <form
       onSubmit={submit}
+      inert={busy}
+      aria-busy={busy}
       noValidate
       style={{ display: 'flex', flexDirection: 'column', gap: '24px' }}
     >
+      <p style={{ margin: 0, font: '400 15px/1.55 var(--font-body)', color: 'var(--text-2)' }}>
+        Sample form. Use fictional details and an email such as gifts@example.test. No email will be
+        sent.
+      </p>
       {n > 0 && (
         <div
           role="alert"
@@ -197,10 +309,10 @@ export function GiftingForm() {
           gap: '22px 20px',
         }}
       >
-        {text('company', 'g-company', 'Company name', { autoComplete: 'organization' })}
-        {text('name', 'g-name', 'Your name', { autoComplete: 'name' })}
-        {text('email', 'g-email', 'Work email', { inputMode: 'email', autoComplete: 'email' })}
-        {text('phone', 'g-phone', 'Phone', { inputMode: 'tel', autoComplete: 'tel' }, true)}
+        {text('company', 'g-company', 'Company name', { autoComplete: 'off' })}
+        {text('name', 'g-name', 'Your name', { autoComplete: 'off' })}
+        {text('email', 'g-email', 'Work email', { inputMode: 'email', autoComplete: 'off' })}
+        {text('phone', 'g-phone', 'Phone', { inputMode: 'tel', autoComplete: 'off' }, true)}
         <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
           <label htmlFor="g-occasion" style={label}>
             Occasion
@@ -255,6 +367,7 @@ export function GiftingForm() {
         <textarea
           id="g-msg"
           rows={5}
+          maxLength={1024}
           value={f.message}
           onChange={set('message')}
           placeholder="Who the gifts are for, a budget per gift, anything we should know."
@@ -289,9 +402,7 @@ export function GiftingForm() {
             }}
           />
           <span style={{ display: 'flex', flexDirection: 'column', gap: '6px' }}>
-            <span style={{ font: '400 15px/1.5 var(--font-body)' }}>
-              I agree to Kalakar using these details to reply to this enquiry.
-            </span>
+            <span style={{ font: '400 15px/1.5 var(--font-body)' }}>{GIFTING_NOTICE}</span>
             <span
               style={{
                 font: '400 12.5px/1.55 var(--font-body)',
@@ -299,8 +410,7 @@ export function GiftingForm() {
                 textWrap: 'pretty',
               }}
             >
-              Placeholder consent notice until our lawyer’s wording: your name, email and phone are
-              used only to reply to this enquiry. See the{' '}
+              Use invented details only. This sample won’t send an email or make a call. See the{' '}
               <Link href="/privacy">privacy notice</Link>.
             </span>
           </span>
@@ -334,13 +444,13 @@ export function GiftingForm() {
             transition: 'background var(--dur-base) var(--ease-out)',
           }}
         >
-          Send enquiry
+          {busy ? 'Sending…' : 'Send enquiry'}
         </button>
         <span style={{ font: '400 13px/1.5 var(--font-body)', color: 'var(--text-3)' }}>
-          No commitment. We write back with ideas first.
+          Sample enquiry only.
         </span>
       </div>
-      {held && (
+      {failed && (
         <div
           role="status"
           style={{
@@ -354,7 +464,7 @@ export function GiftingForm() {
             color: 'var(--text-2)',
           }}
         >
-          Online enquiries are not open yet, so nothing has been sent.
+          We couldn’t confirm your enquiry. Check the sample details and try again.
         </div>
       )}
     </form>

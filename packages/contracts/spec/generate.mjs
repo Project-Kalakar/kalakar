@@ -10,6 +10,8 @@ import {
 } from '@kalakar/contracts/admin';
 import {
   BUYER_PICTURE_PATH,
+  giftingInput,
+  giftingReceipt,
   BUYER_PREFIX,
   buyerMoved,
   buyerOperations,
@@ -114,6 +116,22 @@ function openApi() {
       ];
     }),
   );
+  buyerPaths[BUYER_PREFIX + '/gifting'] = {
+    post: {
+      operationId: 'buyer_gifting',
+      security: [],
+      description: 'Record a synthetic corporate gifting enquiry in development or tests.',
+      requestBody: { required: true, content: json(z.toJSONSchema(giftingInput, { io: 'input' })) },
+      responses: {
+        200: {
+          description: 'Enquiry receipt',
+          headers: { 'X-Correlation-ID': correlation },
+          content: json(z.toJSONSchema(giftingReceipt)),
+        },
+        default: problem,
+      },
+    },
+  };
   buyerPaths[BUYER_PREFIX + BUYER_PICTURE_PATH + '/{asset}/{profile}'] = {
     get: {
       operationId: 'buyer_picture',

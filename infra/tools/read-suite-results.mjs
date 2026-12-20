@@ -35,7 +35,7 @@ const EXPECTED = {
   'DM-10': 179,
   'DM-11': 202,
   'DM-12': 254,
-  'DM-13': 385,
+  'DM-13': 412, // 385 delivered + 27 enquiry probes (0113)
   'DM-14': 361,
   'DM-15': 304,
   'DM-16': 575,
@@ -137,7 +137,14 @@ const READERS = {
       'distinct_refusers',
       'acceptances',
     ]);
-    return { passed, failed: total - passed, total };
+    const [rp = 0, rf = 0, rt = 0] = psqlRow(text, [
+      'revision_passed',
+      'revision_failed',
+      'revision_total',
+    ]);
+    if (total !== 385 || passed > total || rt !== 27 || rp + rf !== rt)
+      throw new ReadError('DM-13 suite sizes differ from 385 + 27');
+    return { passed: passed + rp, failed: total - passed + rf, total: total + rt };
   },
   // DM-14: assertions | passing | failing
   dm14: (text) => {

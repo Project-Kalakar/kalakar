@@ -269,10 +269,17 @@ describe('choosing the keys', () => {
 describe('what is seeded', () => {
   const rowsOf = (table: string) => REFERENCE.find((t) => t.table === table)?.rows ?? [];
 
-  it('is five clocks, eleven classes and nine purposes (DM-01 §06, §08)', () => {
+  it('is five clocks, eleven classes and ten purposes (DM-01 §06, §08)', () => {
     expect(rowsOf('retention_class')).toHaveLength(5);
     expect(rowsOf('token_class')).toHaveLength(11);
-    expect(rowsOf('consent_purpose')).toHaveLength(9);
+    expect(rowsOf('consent_purpose')).toHaveLength(10);
+    expect(rowsOf('consent_purpose')).toContainEqual([
+      'gifting_reply',
+      'corporate_contact',
+      'Reply to a gifting enquiry',
+      true,
+      true,
+    ]);
   });
 
   it('gives each service one issue grant per class, and nobody a pseudonym token', () => {

@@ -101,6 +101,13 @@ export const SYSTEM_PRINCIPALS = {
     description: 'Raises what a reconciled batch said arrived and the hub never booked in',
     permissions: ['hub.record'],
   },
+  'system:corporate.enquiry_intake': {
+    userId: '019aa000-0000-7000-8000-000000000015',
+    roleId: '019aa000-0000-7000-8000-000000000115',
+    roleName: 'SYS_CORPORATE_ENQUIRY_INTAKE',
+    description: 'Records website enquiries and their reply consent',
+    permissions: ['corporate.enquiry.receive'],
+  },
   'system:ledger.recorder': {
     userId: '019aa000-0000-7000-8000-000000000014',
     roleId: '019aa000-0000-7000-8000-000000000114',

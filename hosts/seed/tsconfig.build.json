@@ -75,6 +75,9 @@
       "path": "../../services/notification/tsconfig.build.json"
     },
     {
+      "path": "../../services/corporate/tsconfig.build.json"
+    },
+    {
       "path": "../../services/order/tsconfig.build.json"
     },
     {
