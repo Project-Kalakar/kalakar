@@ -30,7 +30,7 @@ super_pw="$(env_value POSTGRES_SUPERUSER_PASSWORD)"
 [ -n "$super_pw" ] || { echo "POSTGRES_SUPERUSER_PASSWORD is empty in .env" >&2; exit 1; }
 
 client() { # run a command in a client container as the superuser
-  docker run --rm --network "$NETWORK" -v "$ROOT_MOUNT:/repo:ro" --env-file "$ROOT_MOUNT/.env" \
+  docker run --rm --tmpfs /var/lib/postgresql/data --network "$NETWORK" -v "$ROOT_MOUNT:/repo:ro" --env-file "$ROOT_MOUNT/.env" \
     -e PGHOST=postgres -e PGPORT=5433 -e PGUSER=postgres -e PGPASSWORD="$super_pw" \
     -e PGCONNECT_TIMEOUT=10 "$IMAGE" "$@"
 }

@@ -97,8 +97,11 @@ export async function startPostgres(
       return result.rows;
     },
     async stop() {
-      await Promise.all([...superusers.values()].map((pool) => pool.end()));
-      await container.stop();
+      try {
+        await Promise.all([...superusers.values()].map((pool) => pool.end()));
+      } finally {
+        await container.stop();
+      }
     },
   };
 }

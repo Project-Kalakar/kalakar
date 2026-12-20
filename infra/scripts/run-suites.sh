@@ -20,13 +20,15 @@
 # 4.4 shell for the schema, 3.6 shell for the suite). The images come from
 # build-test-images.sh. No container publishes a port. Files are never edited.
 #
-# Exit status: 0 when every suite ran to its end (whatever it reported), 1 when a container,
-# a schema or the clock failed.
+# Exit status: 0 when every suite ran to its end (whatever it reported), otherwise the first
+# failing worker's status (including 124 for timeout), or 128 + signal on cancellation.
 set -uo pipefail
 export MSYS_NO_PATHCONV=1
 
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
 ROOT_MOUNT="$( (cd "$ROOT" && pwd -W) 2>/dev/null || printf '%s' "$ROOT")"
+source "$ROOT/infra/scripts/test-containers.sh"
+unset launch
 PG_IMAGE="kalakar-test/postgres:16.16"
 FAKETIME_LIB="/usr/lib/x86_64-linux-gnu/faketime/libfaketime.so.1"
 OFFSET="+365d"
@@ -86,7 +88,7 @@ clock_ok() { # measured days
 
 run_pg() {
   local dm="$1" name target db suite start t0 days
-  name="klk-suite-$(echo "$dm" | tr 'A-Z' 'a-z')-$$"
+  name="klk-suite-$KLK_TEST_OWNER"
   target="$(pg_target "$dm")"
   db="${target%%|*}"
   suite="${target#*|}"
@@ -96,99 +98,124 @@ run_pg() {
   [ "$CLOCK" = 1 ] && env+=(-e "LD_PRELOAD=$FAKETIME_LIB" -e "FAKETIME=$OFFSET"
     -e FAKETIME_DONT_FAKE_MONOTONIC=1 -e FAKETIME_DISABLE_SHM=1)
   t0=$(date +%s)
-  docker run -d --name "$name" --label kalakar.test=suite "${env[@]}" \
+  name=$(docker run -d --rm --name "$name" --label kalakar.test=suite --label "kalakar.owner=$KLK_TEST_OWNER" \
+    --tmpfs /var/lib/postgresql/data --entrypoint bash "${env[@]}" \
     -v "$ROOT_MOUNT:/repo:ro" "$PG_IMAGE" \
-    postgres -c port=5433 -c unix_socket_directories=/tmp,/var/run/postgresql >/dev/null || return 1
+    -c '(sleep 3600; kill -TERM 1) & exec docker-entrypoint.sh postgres -c port=5433 -c unix_socket_directories=/tmp,/var/run/postgresql') || return $?
+  docker logs -f "$name" >"$OUT/$dm.server.txt" 2>&1 &
   local -a ex=(docker exec -e PGHOST=/tmp -e PGPORT=5433 -e PGUSER=postgres -w /repo "$name")
   local i ready=0
   for i in $(seq 1 120); do # PID 1 is postgres only once the image's first-run setup is over
+    docker container inspect "$name" >/dev/null || return 1
     if [ "$(docker exec "$name" cat /proc/1/comm 2>/dev/null)" = postgres ] &&
       "${ex[@]}" psql -X -At -d postgres -c 'SELECT 1' >/dev/null 2>&1; then ready=1; break; fi
     sleep 1
   done
-  [ "$ready" = 1 ] || { docker logs "$name" >"$OUT/$dm.setup.txt" 2>&1; docker rm -f "$name" >/dev/null; return 1; }
+  [ "$ready" = 1 ] || { docker logs "$name" >"$OUT/$dm.setup.txt" 2>&1; return 1; }
 
-  start="$("${ex[@]}" psql -X -At -d postgres -c 'SELECT extract(epoch FROM now())::bigint')"
+  start="$("${ex[@]}" psql -X -At -d postgres -c 'SELECT extract(epoch FROM now())::bigint')" || return $?
   days="$(days_between "$(date +%s)" "$start")"
   if ! clock_ok "$days"; then
     echo "clock is ${days} days off, expected $([ "$CLOCK" = 1 ] && echo "$OFFSET_DAYS" || echo 0)" >"$OUT/$dm.setup.txt"
-    docker rm -f "$name" >/dev/null; return 1
+    return 1
   fi
 
   if [ "$dm" = DM-00 ]; then # an empty database, created as §B4 creates every database
     "${ex[@]}" psql -X -q -v ON_ERROR_STOP=1 -d postgres -c \
       "CREATE DATABASE $db TEMPLATE template0 ENCODING 'UTF8' LC_COLLATE 'C' LC_CTYPE 'C'" \
-      >"$OUT/$dm.setup.txt" 2>&1 || { docker rm -f "$name" >/dev/null; return 1; }
+      >"$OUT/$dm.setup.txt" 2>&1 || return $?
   else
     "${ex[@]}" env KLK_LOG_DIR=/tmp/bootstrap-logs bash /repo/infra/scripts/bootstrap-pg.sh --only "$dm" \
-      >"$OUT/$dm.setup.txt" 2>&1 || { docker rm -f "$name" >/dev/null; return 1; }
+      >"$OUT/$dm.setup.txt" 2>&1 || return $?
   fi
-  "${ex[@]}" timeout 900 psql -X -d "$db" -f "$suite" >"$OUT/$dm.txt" 2>&1
+  "${ex[@]}" timeout 900 psql -X -d "$db" -f "$suite" >"$OUT/$dm.txt" 2>&1 || return $?
   # A later version's own assertions run after the delivered suite, in the same database
   # (decision 0094): the delivered count first, unchanged, then the new ones.
   local later
   for later in "$ROOT/${suite%/*}/${dm}"_v[0-9]*_behavioural_tests.sql; do
     [ -f "$later" ] || continue
-    "${ex[@]}" timeout 900 psql -X -d "$db" -f "${later#"$ROOT/"}" >>"$OUT/$dm.txt" 2>&1
+    "${ex[@]}" timeout 900 psql -X -d "$db" -f "${later#"$ROOT/"}" >>"$OUT/$dm.txt" 2>&1 || return $?
   done
   if [ "$dm" = DM-17 ]; then # the second implementation of the hash, over the suite's records
     "${ex[@]}" timeout 900 python3 services/audit/tests/integration/DM-17_merkle_verify.py \
-      "-h /tmp -p 5433 -U postgres -d kalakar_audit" >"$OUT/DM-17-merkle.txt" 2>&1
+      "-h /tmp -p 5433 -U postgres -d kalakar_audit" >"$OUT/DM-17-merkle.txt" 2>&1 || return $?
   fi
   local version
-  version="$("${ex[@]}" psql -X -At -d postgres -c 'SHOW server_version' | cut -d' ' -f1)"
-  docker rm -f "$name" >/dev/null
+  version="$("${ex[@]}" psql -X -At -d postgres -c 'SHOW server_version' | cut -d' ' -f1)" || return $?
   echo "$dm postgres-$version clock+${days}d $(($(date +%s) - t0))s" >>"$OUT/runs.txt"
 }
 
 run_mongo() {
   local dm="$1" name t0 clock shell_days server_days
-  name="klk-suite-$(echo "$dm" | tr 'A-Z' 'a-z')-$$"
-  local -a env=(KLK_MONGO_SERVER_IMAGE=kalakar-test/mongo-server:8.0.38
+  name="klk-suite-$KLK_TEST_OWNER"
+  local -a env=(KLK_SERVER_LOG="$OUT/$dm.server.txt" KLK_MONGO_SERVER_IMAGE=kalakar-test/mongo-server:8.0.38
     KLK_MONGO_SCHEMA_SHELL_IMAGE=kalakar-test/mongo-shell:4.4.30
     KLK_MONGO_SUITE_SHELL_IMAGE=kalakar-test/mongo-shell:3.6.23)
   [ "$CLOCK" = 1 ] && env+=(KLK_SHELL_FAKETIME="$OFFSET")
   local bm=(env "${env[@]}" bash "$ROOT/infra/scripts/bootstrap-mongo.sh")
   t0=$(date +%s)
-  { "${bm[@]}" up "$name" && "${bm[@]}" apply "$name" "$dm"; } >"$OUT/$dm.setup.txt" 2>&1 ||
-    { "${bm[@]}" down "$name" >/dev/null 2>&1; return 1; }
-  clock="$("${bm[@]}" clock "$name" 2>>"$OUT/$dm.setup.txt" | tail -n 1)"
+  { "${bm[@]}" up "$name" && "${bm[@]}" apply "$name" "$dm"; } >"$OUT/$dm.setup.txt" 2>&1 || return $?
+  name=$(owned_id "$name" "$KLK_TEST_OWNER" mongo) || return 1
+  clock="$("${bm[@]}" clock "$name" 2>>"$OUT/$dm.setup.txt" | tail -n 1)" || return $?
   shell_days="$(days_between "$(date +%s)" "${clock%% *}")"
   server_days="$(days_between "$(date +%s)" "${clock##* }")"
   if ! clock_ok "$shell_days" || [ "$server_days" != 0 ]; then
     echo "clock: shell ${shell_days} days, server ${server_days} days off" >>"$OUT/$dm.setup.txt"
-    "${bm[@]}" down "$name" >/dev/null 2>&1; return 1
+    return 1
   fi
-  "${bm[@]}" suite "$name" "$dm" >"$OUT/$dm.txt" 2>&1
+  "${bm[@]}" suite "$name" "$dm" >"$OUT/$dm.txt" 2>&1 || return $?
   local version
-  version="$(docker exec "$name" mongod --version 2>/dev/null | sed -n 's/^db version v//p')"
-  "${bm[@]}" down "$name" >/dev/null 2>&1
+  version="$(docker exec "$name" mongod --version 2>/dev/null | sed -n 's/^db version v//p')" || return $?
   echo "$dm mongo-$version shells-clock+${shell_days}d server-clock+${server_days}d $(($(date +%s) - t0))s" >>"$OUT/runs.txt"
 }
 
 run_one() {
-  local dm="$1"
-  rm -f "$OUT/$dm.txt" "$OUT/$dm.setup.txt"
+  local dm="$1" status
+  export KLK_TEST_OWNER="$2"
+  test_traps
+  rm -f "$OUT/$dm.txt" "$OUT/$dm.setup.txt" "$OUT/$dm.server.txt"
   case " ${MONGO_SUITES[*]} " in
     *" $dm "*) run_mongo "$dm" ;;
     *) run_pg "$dm" ;;
-  esac || { echo "$dm SETUP FAILED (see $dm.setup.txt)" >>"$OUT/runs.txt"; return 1; }
+  esac || {
+    status=$?
+    echo "$dm FAILED ($status, see $dm.setup.txt and $dm.txt)" >>"$OUT/runs.txt"
+    return "$status"
+  }
+}
+
+# A signal to just the coordinator must also unblock docker exec and legacy shells.
+# Wait for workers to finish their own EXIT traps, including a launch still in flight.
+declare -A workers=()
+cancel() {
+  local status="$1" pid
+  trap '' HUP INT TERM
+  for pid in "${!workers[@]}"; do
+    kill -TERM "$pid" 2>/dev/null || true
+    finish_tests "${workers[$pid]}" || echo "cleanup failed for worker $pid" >&2
+  done
+  wait
+  exit "$status"
+}
+trap 'cancel 129' HUP
+trap 'cancel 130' INT
+trap 'cancel 143' TERM
+
+reap() {
+  local pid status=0
+  wait -n -p pid || status=$?
+  [ "$failed" != 0 ] || failed=$status
+  unset 'workers[$pid]'
 }
 
 echo "run-suites: ${#SUITES[@]} suite(s), clock $([ "$CLOCK" = 1 ] && echo "$OFFSET" || echo real), $JOBS at a time, output in $OUT"
 failed=0
-running=0
 for dm in "${SUITES[@]}"; do
-  run_one "$dm" &
-  running=$((running + 1))
-  if [ "$running" -ge "$JOBS" ]; then
-    wait -n || failed=1
-    running=$((running - 1))
-  fi
+  owner=$(new_owner) || exit 1
+  run_one "$dm" "$owner" &
+  workers[$!]="$owner"
+  if [ "${#workers[@]}" -ge "$JOBS" ]; then reap; fi
 done
-while [ "$running" -gt 0 ]; do
-  wait -n || failed=1
-  running=$((running - 1))
-done
+while [ "${#workers[@]}" -gt 0 ]; do reap; done
 sort "$OUT/runs.txt"
 exit "$failed"

@@ -31,7 +31,7 @@ export KLK_ATLAS_URI="$uri"
 mask() { sed -E 's#(mongodb(\+srv)?://)[^@/]*@#\1<hidden>@#g'; }
 
 shell() { # mongo arguments after the URI
-  MSYS_NO_PATHCONV=1 docker run --rm -e KLK_ATLAS_URI -v "$ROOT_MOUNT:/repo:ro" -w /repo \
+  MSYS_NO_PATHCONV=1 docker run --rm --tmpfs /data/db --tmpfs /data/configdb -e KLK_ATLAS_URI -v "$ROOT_MOUNT:/repo:ro" -w /repo \
     "$SHELL_IMAGE" sh -c 'exec mongo --quiet "$KLK_ATLAS_URI" "$@"' mongo "$@" 2>&1 | mask
   return "${PIPESTATUS[0]}"
 }

@@ -66,8 +66,13 @@ jobs:
           node-version-file: .node-version
       - name: md5 of every data-model copy, before anything runs (rule 4)
         run: node infra/tools/check-manifest.mjs
+      - name: Check scoped cleanup and failure exits
+        run: bash infra/scripts/test-cleanup.sh
       - name: Build the test images (infra/test-images)
         run: bash infra/scripts/build-test-images.sh
+      - name: Exercise concurrent cleanup, cancellation, setup failure and timeout on Docker
+        if: matrix.clock == 'real'
+        run: bash infra/scripts/test-cleanup-live.sh "$RUNNER_TEMP/cleanup-probes"
       - name: Run every suite, each in a fresh container (0.26, 0.28)
         run: >-
           bash infra/scripts/run-suites.sh --out suite-output --jobs 3 --all

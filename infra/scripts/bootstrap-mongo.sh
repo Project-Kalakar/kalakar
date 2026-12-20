@@ -9,6 +9,8 @@
 #   - the 3.6 legacy shell runs each behavioural suite (`suite` below).
 # Never `mongosh`: it stores 1 as int32 where the suites expect a double (decision 0004).
 #
+# For separate commands export KLK_TEST_OWNER="$(openssl rand -hex 16)" once per server.
+# Keep this token private to that run. "all" is self-contained and cleans up on exit.
 #   bootstrap-mongo.sh up NAME               start server NAME and wait until it is PRIMARY
 #   bootstrap-mongo.sh apply NAME DM-nn...   apply DM-10, DM-15 and/or DM-16 with the 4.4 shell
 #   bootstrap-mongo.sh suite NAME DM-nn      run one behavioural suite with the 3.6 shell
@@ -48,6 +50,8 @@ ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
 # Docker Desktop on Windows needs D:/... for a bind mount; Linux uses the path as it is.
 ROOT_MOUNT="$( (cd "$ROOT" && pwd -W) 2>/dev/null || printf '%s' "$ROOT")"
 
+source "$ROOT/infra/scripts/test-containers.sh"
+
 usage() { sed -n '2,/^set -euo/p' "${BASH_SOURCE[0]}" | sed '$d' | sed 's/^# \{0,1\}//' >&2; exit 2; }
 
 # Where each data model's files are in the repository (docs/data-model/MANIFEST.md).
@@ -68,7 +72,8 @@ legacy_shell() { # image, name, then mongo arguments
   shift 2
   local -a env=()
   if [ -n "${FAKE_CLOCK:-}" ] && [ "${#SHELL_ENV[@]}" -gt 0 ]; then env=("${SHELL_ENV[@]}"); fi
-  docker run --rm --network "container:$name" -v "$ROOT_MOUNT:/repo:ro" -w /repo \
+  docker run --rm --label "kalakar.launch=$launch" --label kalakar.test=shell --label "kalakar.owner=$KLK_TEST_OWNER" \
+    --tmpfs /data/db --tmpfs /data/configdb --network "container:$name" -v "$ROOT_MOUNT:/repo:ro" -w /repo \
     ${env[@]+"${env[@]}"} "$image" timeout "${KLK_SHELL_TIMEOUT:-900}" mongo --quiet --port "$PORT" "$@"
 }
 as_root() { # image, name, then mongo arguments
@@ -92,9 +97,9 @@ eval_for() { # name, DM-nn
 
 cmd_up() {
   local name="$1"
-  docker rm -f "$name" >/dev/null 2>&1 || true
   # Auth with a replica set needs a key file; it is made inside the container and never leaves.
-  docker run -d --name "$name" --label kalakar.test=mongo \
+  name=$(docker run -d --rm --label "kalakar.launch=$launch" --name "$name" --label kalakar.test=mongo --label "kalakar.owner=$KLK_TEST_OWNER" \
+    --tmpfs /data/db --tmpfs /data/configdb \
     -e MONGO_INITDB_ROOT_USERNAME=root -e MONGO_INITDB_ROOT_PASSWORD=rootpw \
     --entrypoint bash "$SERVER_IMAGE" -c '
       set -e
@@ -103,13 +108,17 @@ cmd_up() {
       r() { head -c 18 /dev/urandom | base64 | tr -dc A-Za-z0-9; }
       printf "DM10_MIGRATOR=%s\nDM10_APP=%s\nDM15_MIGRATOR=%s\nDM15_APP=%s\n" "$(r)" "$(r)" "$(r)" "$(r)" \
         > /etc/klk-test-passwords
+      (sleep 3600; kill -TERM 1) &
       exec docker-entrypoint.sh mongod --replSet rs0 --keyFile /etc/klk-keyfile \
-        --port '"$PORT"' --bind_ip_all' >/dev/null
+        --port '"$PORT"' --bind_ip_all')
+  server_id="$name"
+  if [ -n "${KLK_SERVER_LOG:-}" ]; then docker logs -f "$name" >"$KLK_SERVER_LOG" 2>&1 & fi
 
   # Wait for the image's first-run setup (root user, on a temporary server) to finish: PID 1
   # becomes mongod itself only after it; then for the root login.
   local i
   for i in $(seq 1 90); do
+    docker container inspect "$name" >/dev/null || return 1
     if [ "$(docker exec "$name" cat /proc/1/comm 2>/dev/null)" = mongod ] &&
       as_root "$SCHEMA_SHELL_IMAGE" "$name" admin --eval 'db.adminCommand({ ping: 1 }).ok' 2>/dev/null | grep -qx 1; then
       break
@@ -141,10 +150,10 @@ cmd_apply() {
     local out
     if [ -n "$ev" ]; then
       out="$(as_root "$SCHEMA_SHELL_IMAGE" "$name" admin --eval "$ev" "$schema" 2>&1)" ||
-        { echo "FAILED: $dm schema" >&2; printf '%s\n' "$out" | tail -20 >&2; exit 1; }
+        { status=$?; echo "FAILED: $dm schema" >&2; printf '%s\n' "$out" | tail -20 >&2; exit "$status"; }
     else
       out="$(as_root "$SCHEMA_SHELL_IMAGE" "$name" admin "$schema" 2>&1)" ||
-        { echo "FAILED: $dm schema" >&2; printf '%s\n' "$out" | tail -20 >&2; exit 1; }
+        { status=$?; echo "FAILED: $dm schema" >&2; printf '%s\n' "$out" | tail -20 >&2; exit "$status"; }
     fi
     echo "  ok  $dm  $schema"
   done
@@ -183,7 +192,6 @@ cmd_check() {
     print(roles.length + " kalakar_ roles: " + roles.join(", "));'
 }
 
-cmd_down() { docker rm -f "$1" >/dev/null 2>&1 || true; echo "bootstrap-mongo: $1 removed"; }
 
 # Epoch seconds as the suite shell sees them, then as the server sees them.
 cmd_clock() {
@@ -195,13 +203,34 @@ cmd_clock() {
 [ "$#" -ge 2 ] || usage
 command="$1"
 shift
+[[ "$1" =~ ^[a-zA-Z0-9][a-zA-Z0-9_.-]+$ ]] || usage
+if [ "$command" = all ]; then KLK_TEST_OWNER=$(new_owner); fi
+[[ "${KLK_TEST_OWNER:-}" =~ ^[a-f0-9]{32}$ ]] || {
+  echo 'export a fresh KLK_TEST_OWNER=$(openssl rand -hex 16) for this test' >&2
+  exit 2
+}
+launch=$(new_owner)
 case "$command" in
-  up) cmd_up "$1" ;;
-  apply) cmd_apply "$@" ;;
-  suite) [ "$#" = 2 ] || usage; cmd_suite "$1" "$2" ;;
-  check) cmd_check "$1" ;;
-  down) cmd_down "$1" ;;
-  clock) cmd_clock "$1" ;;
-  all) cmd_up "$1"; cmd_apply "$1" DM-10 DM-15 DM-16; cmd_check "$1" ;;
-  *) usage ;;
+  up|all)
+    test_traps
+    cmd_up "$1"
+    if [ "$command" = up ]; then
+      trap - EXIT # the caller owns this live server until down
+    else
+      cmd_apply "$server_id" DM-10 DM-15 DM-16
+      cmd_check "$server_id"
+    fi
+    ;;
+  down) remove_owned "$1" "$KLK_TEST_OWNER" mongo ;;
+  *)
+    server_id=$(owned_id "$1" "$KLK_TEST_OWNER" mongo)
+    shift
+    case "$command" in
+      apply) cmd_apply "$server_id" "$@" ;;
+      suite) [ "$#" = 1 ] || usage; cmd_suite "$server_id" "$1" ;;
+      check) cmd_check "$server_id" ;;
+      clock) cmd_clock "$server_id" ;;
+      *) usage ;;
+    esac
+    ;;
 esac

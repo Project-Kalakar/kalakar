@@ -49,7 +49,7 @@ export async function startMongo(models: readonly MongoModel[]): Promise<TestMon
         `exec docker-entrypoint.sh mongod --replSet rs0 --keyFile /etc/klk-keyfile --port ${PORT.toString()} --bind_ip_all`,
       ].join('\n'),
     ])
-    .withTmpFs({ '/data/db': 'rw' })
+    .withTmpFs({ '/data/db': 'rw', '/data/configdb': 'rw' })
     .withExposedPorts(PORT)
     // First the image's own setup server (user creation), then the real one.
     .withWaitStrategy(Wait.forLogMessage(/Waiting for connections/, 2))
@@ -117,6 +117,7 @@ async function shell(
   const command = `mongo --quiet ${login} ${evalArgument} ${file} && echo ${READY} || echo KLK_FAILED`;
   const lines: string[] = [];
   const container = await new GenericContainer(MONGO_SCHEMA_SHELL_IMAGE)
+    .withTmpFs({ '/data/db': 'rw', '/data/configdb': 'rw' })
     .withNetworkMode(`container:${server.getId()}`)
     .withBindMounts([{ source: REPO_ROOT, target: '/repo', mode: 'ro' }])
     .withWorkingDir('/repo')
