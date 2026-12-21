@@ -2,6 +2,7 @@ import 'reflect-metadata';
 import { existsSync, readdirSync } from 'node:fs';
 import { describe, expect, it, jest } from '@jest/globals';
 import { contract, type Bff, type KalakarModule, type RunningModule } from '@kalakar/contracts';
+import { rateLimits } from '@kalakar/svc-gateway';
 import { REPO_ROOT } from '@kalakar/testing';
 import { NestFactory } from '@nestjs/core';
 import type { NestExpressApplication } from '@nestjs/platform-express';
@@ -390,7 +391,10 @@ describe('the address a request came from', () => {
   const asked = async (proxies: string | undefined): Promise<unknown> => {
     const { http } = readConfig({ ...settings, HOST_HTTP_TRUSTED_PROXIES: proxies });
     const app = await NestFactory.create<NestExpressApplication>(
-      HttpModule.with({ gateway: { bffs: [whence] }, health: () => [] }),
+      HttpModule.with({
+        gateway: { bffs: [whence], limits: rateLimits({ KALAKAR_ENV: 'test' }) },
+        health: () => [],
+      }),
     );
     app.useLogger(false);
     trustProxies(app, http.trustedProxies);

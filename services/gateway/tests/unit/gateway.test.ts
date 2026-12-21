@@ -6,8 +6,9 @@ import type { INestApplication } from '@nestjs/common';
 import { Test } from '@nestjs/testing';
 import supertest from 'supertest';
 import type { App } from 'supertest/types.js';
-import { Gateway, GatewayModule, HTTP_OPTIONS } from '../../src/index.js';
+import { Gateway, rateLimits, GatewayModule, HTTP_OPTIONS } from '../../src/index.js';
 
+const limits = rateLimits({ KALAKAR_ENV: 'test' });
 const caller: CallerIdentity = {
   actor: toDisplayId('user', newId('user')),
   onBehalfOf: null,
@@ -56,6 +57,7 @@ beforeAll(async () => {
     imports: [
       GatewayModule.with({
         bffs: [buyer, signed],
+        limits,
         verifier,
         onError: (bff, id, error) => errors.push(`${bff} ${id} ${String(error)}`),
       }),
@@ -102,7 +104,7 @@ describe('auth check', () => {
   });
 
   it('refuses every token until SVC-01 provides a verifier', async () => {
-    const gateway = new Gateway({ bffs: [buyer] });
+    const gateway = new Gateway({ bffs: [buyer], limits });
     const response = await gateway.handle({
       method: 'GET',
       path: '/buyer/orders',
@@ -160,7 +162,7 @@ describe('routing', () => {
     '/buyer/a%5Cb',
     '/buyer/./open',
   ])('refuses the ambiguous path %s', async (path) => {
-    const gateway = new Gateway({ bffs: [buyer], verifier });
+    const gateway = new Gateway({ bffs: [buyer], limits, verifier });
     const before = seen.length;
     const response = await gateway.handle({
       method: 'GET',
@@ -182,7 +184,7 @@ describe('routing', () => {
   });
 
   it('refuses two BFFs with one name', () => {
-    expect(() => new Gateway({ bffs: [buyer, buyer] })).toThrow('share a name');
+    expect(() => new Gateway({ bffs: [buyer, buyer], limits })).toThrow('share a name');
   });
 });
 

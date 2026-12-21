@@ -5,7 +5,13 @@
  * build serves any deployment.
  */
 const PASSED_ON = ['cookie', 'origin', 'sec-fetch-site', 'user-agent', 'accept', 'content-type'];
-const PASSED_BACK = ['content-type', 'location', 'cache-control', 'content-security-policy'];
+const PASSED_BACK = [
+  'content-type',
+  'location',
+  'cache-control',
+  'retry-after',
+  'content-security-policy',
+];
 
 export async function forward(request: Request, path: string): Promise<Response> {
   const origin = process.env['BUYER_API_ORIGIN'] ?? 'http://127.0.0.1:3000';

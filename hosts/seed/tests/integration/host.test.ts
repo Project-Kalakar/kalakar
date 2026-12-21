@@ -40,7 +40,7 @@ beforeAll(async () => {
     database: (name, role) => server.connection(name, `${name}_${role}`),
     archive: { bucket: BUCKET, ...s3Config },
     createArchiveBucket: true,
-    env: {},
+    env: { KALAKAR_ENV: 'test' },
   };
   s3 = new S3Client({ ...s3Config, forcePathStyle: true });
   await server.asSuperuser(

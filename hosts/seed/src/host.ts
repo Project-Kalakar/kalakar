@@ -13,7 +13,7 @@ import {
   type OutboxSource,
   type S3Archive,
 } from '@kalakar/outbox';
-import type { GatewayOptions } from '@kalakar/svc-gateway';
+import { rateLimits, type GatewayOptions } from '@kalakar/svc-gateway';
 import { DATABASES, type HostConfig } from './config.js';
 import { describeHorizon, readHorizons, shortHorizons, type Horizon } from './horizon.js';
 import { monthText } from './ist.js';
@@ -113,6 +113,7 @@ export class Host {
     const { log } = this.#options;
     const verifier = this.#loaded?.contracts.find(ACCESS_TOKENS);
     return {
+      limits: rateLimits(this.#options.config.env),
       // Without SVC-01 every token is refused.
       ...(verifier === undefined ? {} : { verifier }),
       bffs: this.#loaded?.modules.flatMap((m) => m.running.bffs ?? []) ?? [],

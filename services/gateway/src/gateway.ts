@@ -8,6 +8,7 @@ import {
   type CallerIdentity,
   type RawRequest,
 } from '@kalakar/contracts';
+import { Limiter, type RateLimits } from './limits.js';
 import { isDisplayId, newId, toDisplayId } from '@kalakar/ids';
 
 export interface GatewayRequest {
@@ -28,6 +29,7 @@ export interface GatewayResponse extends BffResponse {
 
 export interface GatewayOptions {
   readonly bffs: readonly Bff[];
+  readonly limits: RateLimits;
   readonly verifier?: AccessTokenVerifier;
   /** A BFF threw: the caller sees only a 500 and the correlation ID. */
   readonly onError?: (bff: string, correlationId: string, error: unknown) => void;
@@ -37,15 +39,16 @@ export interface GatewayOptions {
  * The HTTP edge: establishes who is calling, then routes to the BFF named by the first path
  * segment (plan §B3). Every route needs a caller unless its BFF declares it public.
  *
- * Rate limits come at stage 4 (checklist 4.05) and idempotency keys with the BFFs that need them:
- * no source gives a figure, and none is invented (plan §B14).
+ * Apply address budgets before verifying a token or resolving a route (0116).
  */
 export class Gateway {
+  readonly #limiter: Limiter;
   readonly #bffs: ReadonlyMap<string, Bff>;
   readonly #verifier: AccessTokenVerifier;
   readonly #onError: NonNullable<GatewayOptions['onError']>;
 
   constructor(options: GatewayOptions) {
+    this.#limiter = new Limiter(options.limits);
     this.#bffs = new Map(options.bffs.map((bff) => [bff.name, bff]));
     if (this.#bffs.size !== options.bffs.length) throw new Error('two BFFs share a name');
     this.#verifier = options.verifier ?? refuseEveryToken;
@@ -57,6 +60,18 @@ export class Gateway {
     const given = request.correlationId;
     const correlationId =
       given !== undefined && isDisplayId('req', given) ? given : toDisplayId('req', newId('req'));
+    const delay = this.#limiter.retryAfter(
+      request.browser?.ip?.reveal() ?? 'unknown',
+      request.path,
+    );
+    if (delay > 0)
+      return {
+        ...problem(429, 'too many requests', {
+          'retry-after': delay.toString(),
+          'cache-control': 'no-store',
+        }),
+        correlationId,
+      };
     return { ...(await this.#route(request, correlationId)), correlationId };
   }
 
