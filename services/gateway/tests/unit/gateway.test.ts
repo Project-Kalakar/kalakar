@@ -5,8 +5,15 @@ import { newId, toDisplayId } from '@kalakar/ids';
 import type { INestApplication } from '@nestjs/common';
 import { Test } from '@nestjs/testing';
 import supertest from 'supertest';
+import type { Express } from 'express';
 import type { App } from 'supertest/types.js';
-import { Gateway, rateLimits, GatewayModule, HTTP_OPTIONS } from '../../src/index.js';
+import {
+  Gateway,
+  rateLimits,
+  GatewayModule,
+  HTTP_OPTIONS,
+  securityHeaders,
+} from '../../src/index.js';
 
 const limits = rateLimits({ KALAKAR_ENV: 'test' });
 const caller: CallerIdentity = {
@@ -64,12 +71,49 @@ beforeAll(async () => {
     ],
   }).compile();
   app = module.createNestApplication(HTTP_OPTIONS);
+  app.use(securityHeaders);
   await app.init();
 });
 afterAll(() => app.close());
 
 const http = () => supertest(app.getHttpServer());
 const last = () => seen.at(-1);
+
+describe('HTTP security headers', () => {
+  it('covers success, auth refusal, misses and parser failures without advertising Express', async () => {
+    const requests = [
+      http().get('/api/buyer/open').expect(200),
+      http().get('/api/buyer/orders').expect(401),
+      http().get('/absent').expect(404),
+      http().post('/api/buyer/orders').type('json').send('{').expect(400),
+    ];
+    for (const request of requests) {
+      const result = await request.set('X-Forwarded-Proto', 'https');
+      expect(result.headers).toMatchObject({
+        'x-frame-options': 'DENY',
+        'x-content-type-options': 'nosniff',
+        'referrer-policy': 'strict-origin-when-cross-origin',
+        'permissions-policy': 'camera=(), microphone=(), geolocation=()',
+        'content-security-policy':
+          "default-src 'none'; base-uri 'none'; object-src 'none'; frame-ancestors 'none'",
+      });
+      expect(result.headers['x-powered-by']).toBeUndefined();
+      expect(result.headers['strict-transport-security']).toBeUndefined();
+    }
+  });
+  it('sets HSTS only when Express resolves the transport as secure', async () => {
+    const express = app.getHttpAdapter().getInstance() as Express;
+    express.set('trust proxy', 'loopback');
+    try {
+      await http()
+        .get('/api/buyer/open')
+        .set('X-Forwarded-Proto', 'https')
+        .expect('Strict-Transport-Security', 'max-age=31536000');
+    } finally {
+      express.set('trust proxy', false);
+    }
+  });
+});
 
 describe('auth check', () => {
   it('lets a verified caller through, and tells the BFF who it is', async () => {

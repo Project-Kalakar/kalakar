@@ -4,7 +4,7 @@ import { OPS_REQUEST_HEADER } from '@kalakar/contracts/ops';
 import { Personal } from '@kalakar/privacy';
 import type { RawBodyRequest } from '@nestjs/common';
 import { NestApplicationContextOptions } from '@nestjs/common/interfaces/nest-application-context-options.interface.js';
-import type { Request, Response } from 'express';
+import type { NextFunction, Request, Response } from 'express';
 import { Gateway, type GatewayOptions } from './gateway.js';
 
 export const GATEWAY = Symbol('gateway');
@@ -14,6 +14,21 @@ export const GATEWAY = Symbol('gateway');
  * beside its parsed body, because a webhook's signature is checked against them (task 2.04).
  */
 export const HTTP_OPTIONS = Object.assign(new NestApplicationContextOptions(), { rawBody: true });
+
+/** Install before body parsing, including for health, misses and malformed JSON. */
+export function securityHeaders(request: Request, response: Response, next: NextFunction): void {
+  response.removeHeader('x-powered-by');
+  response.setHeader('x-content-type-options', 'nosniff');
+  response.setHeader('x-frame-options', 'DENY');
+  response.setHeader('referrer-policy', 'strict-origin-when-cross-origin');
+  response.setHeader('permissions-policy', 'camera=(), microphone=(), geolocation=()');
+  response.setHeader(
+    'content-security-policy',
+    "default-src 'none'; base-uri 'none'; object-src 'none'; frame-ancestors 'none'",
+  );
+  if (request.secure) response.setHeader('strict-transport-security', 'max-age=31536000');
+  next();
+}
 
 @Controller('api')
 export class GatewayController {

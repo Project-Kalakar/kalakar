@@ -27,6 +27,9 @@ const HEADERS = {
   'x-content-type-options': 'nosniff',
   'referrer-policy': 'strict-origin-when-cross-origin',
   'x-frame-options': 'DENY',
+  'permissions-policy': 'camera=(self), microphone=(), geolocation=()',
+  'content-security-policy':
+    "base-uri 'none'; object-src 'none'; frame-ancestors 'none'; script-src 'self'; form-action 'self'",
 };
 
 /**
@@ -66,6 +69,7 @@ function fileOf(/** @type {string} */ address) {
 }
 
 createServer((request, response) => {
+  for (const [name, value] of Object.entries(HEADERS)) response.setHeader(name, value);
   if (target !== null && /^\/api\/ops(?:[/?]|$)/.test(request.url ?? '')) {
     pass(request, response, target);
     return;

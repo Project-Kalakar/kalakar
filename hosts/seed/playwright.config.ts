@@ -13,17 +13,17 @@ export default defineConfig({
   // and can reload a page under a test. `pnpm build` comes first, as it does for the host.
   webServer: [
     {
-      command: 'pnpm --filter @kalakar/web-admin preview --port 4318 --strictPort',
+      command: 'pnpm --filter @kalakar/web-admin exec node serve.mjs',
       stdout: 'pipe',
       url: 'http://localhost:4318',
-      env: { KALAKAR_ADMIN_API_TARGET: 'http://127.0.0.1:4317' },
+      env: { PORT: '4318', KALAKAR_ADMIN_API_TARGET: 'http://127.0.0.1:4317' },
     },
     // The hub console as built (2.17), at its own address, reading the same host's bff-ops.
     {
-      command: 'pnpm --filter @kalakar/web-ops preview --port 4319 --strictPort',
+      command: 'pnpm --filter @kalakar/web-ops exec node serve.mjs',
       stdout: 'pipe',
       url: 'http://localhost:4319',
-      env: { KALAKAR_OPS_API_TARGET: 'http://127.0.0.1:4317' },
+      env: { PORT: '4319', KALAKAR_OPS_API_TARGET: 'http://127.0.0.1:4317' },
     },
     // The buyer site as built (1.52), reading the same host's buyer BFF.
     {

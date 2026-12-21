@@ -3,7 +3,7 @@ import { NestFactory } from '@nestjs/core';
 import type { NestExpressApplication } from '@nestjs/platform-express';
 import { ConfigError, readConfig, type HostConfig } from './config.js';
 import { Host } from './host.js';
-import { HTTP_OPTIONS } from '@kalakar/svc-gateway';
+import { HTTP_OPTIONS, securityHeaders } from '@kalakar/svc-gateway';
 import { firstAdmin } from '@kalakar/svc-identity';
 import { HttpModule, trustProxies } from './http.js';
 import { errorFields, writeLog } from './log.js';
@@ -61,6 +61,7 @@ async function serve(): Promise<void> {
     HTTP_OPTIONS,
   );
   app.useLogger(['error', 'warn']);
+  app.use(securityHeaders);
   app.disable('x-powered-by');
   trustProxies(app, config.http.trustedProxies);
   await app.listen(config.http.port, config.http.host);

@@ -4,7 +4,7 @@ import { mkdtemp, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { Host, HttpModule, MODULES, type HostConfig } from '@kalakar/host-seed';
-import { HTTP_OPTIONS } from '@kalakar/svc-gateway';
+import { HTTP_OPTIONS, securityHeaders } from '@kalakar/svc-gateway';
 import { firstAdmin } from '@kalakar/svc-identity';
 import { CreateBucketCommand, PutBucketVersioningCommand, S3Client } from '@aws-sdk/client-s3';
 import { startMinio, startMongo, startPostgres, type TestMongo } from '@kalakar/testing';
@@ -146,6 +146,7 @@ export async function startAdminHost(port = 0, { media = false } = {}) {
     HttpModule.with({ gateway: host.gateway(), health: () => host.health() }),
     HTTP_OPTIONS,
   );
+  app.use(securityHeaders);
   app.useLogger(false);
   await app.listen(port, '127.0.0.1');
 
