@@ -453,6 +453,9 @@ importers:
       '@kalakar/ids':
         specifier: workspace:*
         version: link:../../packages/ids
+      '@kalakar/observability':
+        specifier: workspace:*
+        version: link:../../packages/observability
       '@kalakar/outbox':
         specifier: workspace:*
         version: link:../../packages/outbox
@@ -663,6 +666,12 @@ importers:
       '@kalakar/testing':
         specifier: workspace:*
         version: link:../testing
+
+  packages/observability:
+    dependencies:
+      '@kalakar/privacy':
+        specifier: workspace:*
+        version: link:../privacy
 
   packages/outbox:
     dependencies:

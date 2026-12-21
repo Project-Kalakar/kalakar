@@ -26,6 +26,7 @@
     "@kalakar/eng-promise": "workspace:*",
     "@kalakar/events": "workspace:*",
     "@kalakar/ids": "workspace:*",
+    "@kalakar/observability": "workspace:*",
     "@kalakar/outbox": "workspace:*",
     "@kalakar/privacy": "workspace:*",
     "@kalakar/svc-artisan": "workspace:*",

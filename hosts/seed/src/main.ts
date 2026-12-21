@@ -1,4 +1,5 @@
 import 'reflect-metadata';
+import { NestApplicationContextOptions } from '@nestjs/common/interfaces/nest-application-context-options.interface.js';
 import { NestFactory } from '@nestjs/core';
 import type { NestExpressApplication } from '@nestjs/platform-express';
 import { ConfigError, readConfig, type HostConfig } from './config.js';
@@ -6,7 +7,7 @@ import { Host } from './host.js';
 import { HTTP_OPTIONS, securityHeaders } from '@kalakar/svc-gateway';
 import { firstAdmin } from '@kalakar/svc-identity';
 import { HttpModule, trustProxies } from './http.js';
-import { errorFields, writeLog } from './log.js';
+import { errorFields, framework, telemetry, writeLog } from './log.js';
 import { MODULES } from './modules.js';
 
 // The seed host.
@@ -58,14 +59,17 @@ async function serve(): Promise<void> {
   await host.load();
   const app = await NestFactory.create<NestExpressApplication>(
     HttpModule.with({ gateway: host.gateway(), health: () => host.health() }),
-    HTTP_OPTIONS,
+    Object.assign(new NestApplicationContextOptions(), HTTP_OPTIONS, {
+      logger: framework(telemetry.log),
+    }),
   );
-  app.useLogger(['error', 'warn']);
+  app.use(telemetry.http);
   app.use(securityHeaders);
   app.disable('x-powered-by');
   trustProxies(app, config.http.trustedProxies);
   await app.listen(config.http.port, config.http.host);
   host.run();
+  const flush = telemetry.start();
   writeLog('info', 'host.listening', { host: config.http.host, port: config.http.port });
 
   let stopping = false;
@@ -78,10 +82,14 @@ async function serve(): Promise<void> {
       .close()
       .then(() => host.stop())
       .then(
-        () => process.exit(0),
+        () => {
+          flush();
+          process.stdout.write('', () => process.exit(0));
+        },
         (error: unknown) => {
           writeLog('error', 'host.stop_failed', errorFields(error));
-          process.exit(1);
+          flush();
+          process.stdout.write('', () => process.exit(1));
         },
       );
   };

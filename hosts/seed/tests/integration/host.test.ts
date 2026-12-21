@@ -1,4 +1,5 @@
 import 'reflect-metadata';
+import { Telemetry } from '@kalakar/observability';
 import { GetObjectCommand, S3Client } from '@aws-sdk/client-s3';
 import { afterAll, beforeAll, describe, expect, it } from '@jest/globals';
 import type { Bff, KalakarModule } from '@kalakar/contracts';
@@ -221,6 +222,9 @@ describe('HTTP', () => {
       imports: [HttpModule.with({ gateway: host.gateway(), health: () => host.health() })],
     }).compile();
     const app = module.createNestApplication<INestApplication<App>>();
+    const reports: string[] = [];
+    const telemetry = new Telemetry((line) => reports.push(line));
+    app.use(telemetry.http);
     await app.init();
     const http = supertest(app.getHttpServer());
     try {
@@ -236,6 +240,12 @@ describe('HTTP', () => {
       expect((await http.get('/api/synthetic/open')).status).toBe(200);
       expect((await http.get('/api/synthetic/closed')).status).toBe(401);
       expect((await http.get('/')).status).toBe(404);
+      telemetry.report();
+      expect(reports.map((line) => JSON.parse(line) as unknown)).toMatchObject([
+        { event: 'http.failed', status: 503 },
+        { event: 'host.metrics', active: 0, http2xx: 3, http4xx: 2, http5xx: 1 },
+        { event: 'host.issue', group: 'error/http.failed', count: 1 },
+      ]);
     } finally {
       await app.close();
       await host.stop();

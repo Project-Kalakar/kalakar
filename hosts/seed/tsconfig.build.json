@@ -21,6 +21,9 @@
       "path": "../../packages/ids/tsconfig.build.json"
     },
     {
+      "path": "../../packages/observability/tsconfig.build.json"
+    },
+    {
       "path": "../../packages/outbox/tsconfig.build.json"
     },
     {
