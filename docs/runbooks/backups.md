@@ -46,3 +46,28 @@ status before consuming any output. Use private scratch storage until authentica
 completes. Restore a database with pg_restore or use a verified physical base with its
 matching WAL sequence for point-in-time recovery. Never aim a drill at a live database.
 The test's restored synthetic row is not a deployment recovery record.
+
+## MongoDB
+
+Use `infra/backup/kalakar-mongo.service` and its timer as templates at deployment.
+Preload the pinned image, install the script at the path in the unit and grant the
+container's mongodb user exclusive access to the staging directory (0700). Provision
+/etc/kalakar/mongo-backup with the following files outside the repository.
+
+- `host.env` contains only KALAKAR_MONGO_HOST, the exact expected Atlas SRV hostname.
+- `recipient.pem` is the trusted public recovery certificate.
+- `tools.json` is a private 0400 or 0600 JSON object containing only the uri string,
+  owned by the container's mongodb user. Use a dedicated restricted backup identity.
+  Use the mongodb+srv scheme, encoded credentials, the approved host, a trailing slash
+  and no database, query or fragment. Never pass this value in a unit, argv or a log.
+
+The five archives cover catalogue, media, notification, support and search. Check
+SHA256SUMS, authenticate each complete decrypted archive privately, then use
+mongorestore with --gzip and --archive in the isolated recovery environment.
+[MongoDB Database Tools](https://www.mongodb.com/docs/database-tools/mongodump/)
+supports a config file and archive streams. Check the live tier's user permissions and
+consistency guarantees at deployment. The selected-database dumps have no oplog replay.
+They cannot establish a single transactionally consistent restore point across services.
+
+Use `bash /scripts/backup.sh mongo-check` with the same settings to validate the file
+and allowed host offline. It makes no database connection. It cannot confirm credentials.

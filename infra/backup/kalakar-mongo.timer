@@ -1,0 +1,9 @@
+[Unit]
+Description=Nightly Kalakar MongoDB backup
+
+[Timer]
+OnCalendar=*-*-* 03:00:00 Asia/Kolkata
+Persistent=true
+
+[Install]
+WantedBy=timers.target

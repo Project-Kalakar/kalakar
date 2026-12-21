@@ -111,7 +111,62 @@ PG
   clean
   echo 'probe: 19 encrypted pg_dumps, restored row, physical base and real WAL passed'
 }
+mongo_probe() {
+  export HOME=/work KALAKAR_ENV=test KALAKAR_MONGO_CONFIG=/work/tools.json
+  local uri='mongodb://127.0.0.1:27017/?directConnection=true'
+  (
+    export KALAKAR_ENV=production KALAKAR_MONGO_HOST=synthetic.mongodb.net
+    local good="mongodb+srv://$KALAKAR_MONGO_HOST/" bad
+    printf '{"uri":"%s"}\n' "$good" >tools.json
+    backup mongo-check
+    KALAKAR_ENV=development refuse backup mongo-check
+    for bad in "mongodb://$KALAKAR_MONGO_HOST/" "mongodb+srv://other.mongodb.net/" \
+        "${good}admin" "${good}?tls=false" "${good}#fragment"; do
+      printf '{"uri":"%s"}\n' "$bad" >tools.json
+      refuse backup mongo-check
+    done
+    printf '{"uri":"mongodb+srv://unrelated.invalid/"}\n' >tools.json
+    KALAKAR_MONGO_HOST=unrelated.invalid refuse backup mongo-check
+  )
+  refuse backup mongo-check
+  printf '{"uri":"%s"}\n' "$uri" >tools.json
+  mongod --dbpath /data/db --bind_ip 127.0.0.1 --logpath /work/server.log --fork
+  refuse backup mongo
+  mongosh --quiet --norc "$uri" --eval '
+    for (const name of ["catalogue","media","notification","support","search"]) {
+      db.getSiblingDB("kalakar_" + name).probe.insertOne({ synthetic: name });
+    }
+  ' >/dev/null
+  KALAKAR_ENV=production refuse backup mongo
+  chmod 644 tools.json
+  refuse backup mongo
+  chmod 600 tools.json
+  (
+    mongodump() { printf partial; return 44; }
+    export -f mongodump
+    if backup mongo; then echo 'probe: failed mongodump published'; exit 1; else [[ $? = 44 ]]; fi
+  )
+  clean
+  [[ -z "$(find staging -name 'mongo-*')" ]]
+  backup mongo
+  local sets=(staging/mongo-*) set db
+  [[ ${#sets[@]} = 1 && "${sets[0]}" = staging/mongo-synthetic-* ]]
+  set="${sets[0]}"
+  (cd "$set" && sha256sum -c --quiet SHA256SUMS)
+  [[ "$(wc -l < "$set/SHA256SUMS")" = 5 ]]
+  for db in catalogue media notification support search; do
+    decrypt "$set/kalakar_$db.cms" | mongorestore --quiet --gzip --archive \
+      --nsFrom="kalakar_$db.*" --nsTo="restored_$db.*"
+  done
+  mongosh --quiet --norc "$uri" --eval '
+    for (const name of ["catalogue","media","notification","support","search"]) {
+      if (db.getSiblingDB("restored_" + name).probe.countDocuments({synthetic:name}) !== 1) quit(1);
+    }
+  ' >/dev/null
+  echo 'probe: five encrypted MongoDB archives and synthetic restores passed'
+}
 case "$1" in
   postgres) postgres_probe ;;
+  mongo) mongo_probe ;;
   *) exit 2 ;;
 esac

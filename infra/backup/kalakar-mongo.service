@@ -1,0 +1,18 @@
+[Unit]
+Description=Stage encrypted Kalakar Atlas backups
+After=docker.service network-online.target
+Requires=docker.service
+
+[Service]
+Type=oneshot
+ExecStart=/usr/bin/docker run --rm --read-only --user mongodb --pull never \
+    --tmpfs /data/db --tmpfs /data/configdb --tmpfs /tmp:rw,mode=1777 \
+    --mount type=bind,src=/opt/kalakar/infra/scripts/backup.sh,dst=/scripts/backup.sh,readonly \
+    --mount type=bind,src=/etc/kalakar/mongo-backup,dst=/settings,readonly \
+    --mount type=bind,src=/var/lib/kalakar/mongo-backup,dst=/staging \
+    --env-file /etc/kalakar/mongo-backup/host.env \
+    --env HOME=/tmp --env KALAKAR_ENV=production --env KALAKAR_MONGO_CONFIG=/settings/tools.json \
+    --env KALAKAR_BACKUP_DIR=/staging --env KALAKAR_BACKUP_CERT=/settings/recipient.pem \
+    --entrypoint timeout mongo:8.0@sha256:479e85ced54ffb8a40dade1dcde2da2a9ae858515b9415e9cc54bfb8f0575d01 \
+    --kill-after=30s 6h bash /scripts/backup.sh mongo
+TimeoutStartSec=infinity

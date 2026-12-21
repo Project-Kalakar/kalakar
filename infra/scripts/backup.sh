@@ -99,15 +99,66 @@ postgres() {
   pg_basebackup --no-password --format=tar --pgdata=- --wal-method=none | gzip -c | encrypt base.tar.gz
 }
 
+mongo() {
+  local config=${KALAKAR_MONGO_CONFIG:?missing MongoDB tools config} db
+  [[ "$config" = /* && -f "$config" && -O "$config" && ! -L "$config" &&
+     "$(stat -c %a "$config")" =~ ^(400|600)$ ]] || fail 'MongoDB config must be private'
+  local databases=(catalogue media notification support search)
+  # Use JSON (a YAML subset) to share the same secret file with Database Tools. No URI in argv.
+  export KALAKAR_MONGO_DATABASES="${databases[*]}" KALAKAR_MONGO_ACTION="$1"
+  mongosh --quiet --norc --nodb --eval '
+    // Executed only by mongosh inside the backup runner. Never print config, URIs or server errors.
+    const config = JSON.parse(require("fs").readFileSync(process.env.KALAKAR_MONGO_CONFIG, "utf8"));
+    const { uri } = config;
+    if (typeof uri !== "string" || Object.keys(config).length !== 1) quit(2);
+    const local = process.env.KALAKAR_ENV === "test";
+    if (local) {
+      if (uri !== "mongodb://127.0.0.1:27017/?directConnection=true") quit(2);
+    } else {
+      const expected = process.env.KALAKAR_MONGO_HOST;
+      const target = new (require("url").URL)(uri);
+      if (
+        process.env.KALAKAR_ENV !== "production" ||
+        !expected ||
+        target.protocol !== "mongodb+srv:" ||
+        target.host !== expected ||
+        !expected.endsWith(".mongodb.net") ||
+        target.pathname !== "/" ||
+        target.search !== "" ||
+        target.hash !== ""
+      ) quit(2);
+    }
+    if (process.env.KALAKAR_MONGO_ACTION === "mongo-check") quit(0);
+    const connection = new Mongo(uri);
+    for (const name of process.env.KALAKAR_MONGO_DATABASES.split(" ")) {
+      const database = connection.getDB("kalakar_" + name);
+      if (database.getCollectionNames().length === 0) quit(3);
+    }
+  ' >/dev/null 2>&1 ||
+    fail 'MongoDB host or inventory check failed'
+  if [[ "$1" = mongo-check ]]; then return; fi
+  begin
+  for db in "${databases[@]}"; do
+    mongodump --quiet --config="$config" --db="kalakar_$db" --numParallelCollections=1 \
+      --archive --gzip 2>/dev/null | encrypt "kalakar_$db" || {
+        status=$?
+        echo "backup: could not stage kalakar_$db" >&2
+        exit "$status"
+      }
+  done
+}
+
 case "${1:-}" in
   wal) [[ $# = 2 ]] || fail 'expected a WAL filename'; cluster; wal "$2"; exit 0 ;;
   postgres) cluster ;;
-  *) fail 'expected postgres or wal' ;;
+  mongo-check) [[ $# = 1 ]] || fail 'unexpected arguments'; mongo mongo-check; exit 0 ;;
+  mongo) if [[ "${KALAKAR_ENV:-}" = test ]]; then id=synthetic; else id=atlas; fi ;;
+  *) fail 'expected postgres, mongo or wal' ;;
 esac
 [[ $# = 1 ]] || fail 'unexpected arguments'
 exec 9>"$root/.$1.lock"
 flock -n 9 || fail 'nightly backup already running'
-postgres
+"$1" "$1"
 name="$1-$id-$(date -u +%Y%m%dT%H%M%SZ)-${work##*.}"
 publish "$name"
 echo "backup: staged $name"
