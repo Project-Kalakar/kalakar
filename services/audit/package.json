@@ -17,6 +17,7 @@
     "test:integration": "node --experimental-vm-modules ../../node_modules/jest/bin/jest.js --runInBand tests/integration"
   },
   "dependencies": {
+    "@aws-sdk/client-s3": "3.1183.0",
     "@kalakar/contracts": "workspace:*",
     "@kalakar/db": "workspace:*",
     "@kalakar/events": "workspace:*",

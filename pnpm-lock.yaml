@@ -831,6 +831,9 @@ importers:
 
   services/audit:
     dependencies:
+      '@aws-sdk/client-s3':
+        specifier: 3.1183.0
+        version: 3.1183.0
       '@kalakar/contracts':
         specifier: workspace:*
         version: link:../../packages/contracts

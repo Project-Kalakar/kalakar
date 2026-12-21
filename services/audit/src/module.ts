@@ -1,5 +1,6 @@
 import { ACCESS, AUDIT_TRAIL, type KalakarModule } from '@kalakar/contracts';
 import { createPool, databaseSettings } from '@kalakar/db';
+import { sealJobs } from './application/anchor.js';
 import { previousDay, verifyDay } from './application/verify.js';
 import { auditTrail } from './application/trail.js';
 import { ingest } from './events/consumer.js';
@@ -8,8 +9,7 @@ import { registerActions } from './infrastructure/registry.js';
 const DATABASE = 'kalakar_audit';
 
 /**
- * SVC-18, audit (DM-17, the PostgreSQL half). It publishes nothing and has no outbox. The nightly
- * seal and its anchor are stage 4.
+ * SVC-18, audit (DM-17, the PostgreSQL half). It publishes nothing and has no outbox.
  */
 export const AUDIT: KalakarModule = {
   folder: 'services/audit',
@@ -27,6 +27,7 @@ export const AUDIT: KalakarModule = {
     return Promise.resolve({
       consumers: [ingest(pool)],
       jobs: [
+        ...sealJobs(pool, env, alarm),
         {
           name: 'audit.verify_day',
           every: { kind: 'daily', hour: 3, minute: 15 },
