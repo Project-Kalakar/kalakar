@@ -105,13 +105,26 @@ Before the session ends, always do both of these:
 
 ## Current state
 
-_Updated 19 December 2026, session 24, Codex._
+_Updated 21 December 2026, session 25, Codex._
 
 - **Checklist** · `BUILD_CHECKLIST.md` is authoritative (0102). The online page is unchanged. The handover tags
   `checkpoint/session-23-start` and `handover/codex-2026-12-18` remain on GitHub.
-- **Stage 3** · 30 of 33. Stage 2 has 40 of 51, stage 1 has 61 of 76 and stage 0 has 69 of 71.
-  **200 of 282** in all. The real Razorpay adapter (3.14) and real paid order (3.30) wait for deployment.
+- **Stage 3** · 30 of 33. Stage 2 has 40 of 51, stage 1 has 63 of 76 and stage 0 has 69 of 71.
+  Stage 4 has 5 of 20. **207 of 282** in all. The real Razorpay adapter (3.14) and real paid order (3.30) wait for deployment.
   Demonstrations remain open (1.72, 2.49, 3.33).
+- **Gifting (1.57)** · Synthetic only. Use invented details with an `@example.test` address
+  on /gifting. A successful submission has a receipt. No email, quote, staff owner or real
+  notice. Real intake awaits legal review, retention, withdrawal and staff access (0113–0114).
+- **Identity (1.17)** · ArtisanVerified v2 supplies the nullable user reference. Field intake
+  still creates no login. Only a linked active artisan gets ARTISAN. A later verified link
+  needs a fresh event (0115). R-0015 answered.
+- **Stage 4** · Set production gateway budgets explicitly (0116). HTTP headers cover the
+  gateway and all sites (0117). Provenance sampling runs at 03:45 India time. Follow
+  `docs/runbooks/provenance-verification.md` for each full restore (0118). Host metrics and
+  issue summaries go to the redacted log every minute (0119). SVC-18 checks the previous
+  India day’s audit leaves and root with Python at 03:15 (0120). The 02:15 seal and
+  weekly conditional-write check (0121) were exercised only with disposable MinIO.
+  No permanent storage lock or retention period was configured on the laptop.
 - **Availability and reliability** · Sample estimates on product pages (0106). SVC-08 pins each
   synthetic assessment to its rule. Production refuses the fixture. The monthly DM-05 metric (0107)
   uses the previous complete India month, first QC, receipt versus promised dispatch, and maker
@@ -126,8 +139,9 @@ _Updated 19 December 2026, session 24, Codex._
 - **Privacy** · OrderClosed extends the buyer’s operational retention floor (0110). An assessed
   erasure cannot proceed on a stale scope. A later order cannot revive the per-return note key.
 - **Data models** · DM-04 1.3 (0098), DM-01 1.3 (0101) and DM-12 1.3 (0109). The last has sources under
-  `docs/data-model/versions/DM-12`, 239 original probes and 15 new ones. 48 manifest copies.
-  R-0001–R-0004 and R-0006–R-0043 remain in the request register. The partition work (0016)
+  `docs/data-model/versions/DM-12`, 239 original probes and 15 new ones. DM-13 1.2 (0113)
+  adds 27 to the original 385. There are 50 manifest copies. Data models 14 and 15 passed both clocks.
+  See the request register for R-0001–R-0004 and R-0006–R-0043, including answered requests. The partition work (0016)
   is due before 1 September 2027, including the five databases without a processed-event month function.
 - **Checklist page** · https://claude.ai/artifact/6wHjXJnqHHRJAvuzx9wGrZ (slug
   `30122b46-be63-460a-b8ea-143f860a6be6`, public), made from `BUILD_CHECKLIST.md` by `D:\Kalakar-temp\checklist\gen.py`.
@@ -135,19 +149,30 @@ _Updated 19 December 2026, session 24, Codex._
   16.16, MongoDB 8.0.38 in containers, 8.0.40 on Atlas), zod 4.6.7 in Payment.
 - **Repository** · Private `Project-Kalakar/kalakar`, branch `main`. Both GitHub jobs passed for
   3.05 (138, `ee91695`), 3.22 (139, `dc0f89f`) and 2.45/2.47 (140, `cb234f7`).
-  Runs 141 (DM-12, `6f51013`) and 142 (1.10, `ce31a7e`) passed both jobs. Data models 12 passed both clocks.
-- **Laptop** · Docker Desktop on WSL 2. Scratch belongs under `D:\Kalakar-temp`. Under 1 GB free on D: after recovery.
+  Both jobs passed on 143 (`b79e501`), 144 (`45fcaa8`), 145 (`631c5db`), 146 (`4ab3bdb`),
+  147 (`f617dc4`), 148 (`c2de751`), 149 (`c7e20a6`), 150 (`29a98e5`)
+  and 151 (`0b6f26f`). Data models 13 passed both clocks. CI 152 for `ecf86fd` did
+  not start either job. GitHub reported an account payment or spending limit issue.
+  **4.08 stays open** until both jobs pass. Billing belongs to Swayam (0012).
+- **Laptop** · Docker Desktop on WSL 2. Scratch belongs under `D:\Kalakar-temp`. 30.57 GiB free on D: at the start of session 25.
   Check clone `D:\Kalakar-temp\s18\repo` and
-  fault clone `D:\Kalakar-temp\faults-s14\repo`. Never prune Docker data. Development runs `ce31a7e` (0111).
-  Seeded, 29 readiness checks passed. No staff account or approval was made on this stack.
+  fault clone `D:\Kalakar-temp\faults-s14\repo`. Never prune Docker data. Standard Dockerfile builds after 0111.
+  Development runs host `ecf86fd` and web images from `29a98e5`. DM-13 1.2 applied and
+  standard reference data seeded. 30 readiness checks passed. The shop is at
+  http://127.0.0.1:3100/gifting and the staff sites are on 3200 and 3300.
+  No staff account or approval was made on this stack.
 - **Access** · Swayam alone sets up the laptop accounts and approves with two distinct logins
   (0105, `docs/runbooks/accounts-on-the-laptop.md`). No staff setup or approval by an agent.
 - **Next, in this order**
   1. Check both jobs of the latest `ci` on main first. Verify both clocks on the latest data-model run.
      Check D: free space and Docker Desktop’s actual data folder before running local builds.
-  2. Review unfinished local tasks against their dependencies, starting with the gifting enquiry
-     form (1.57). Read the stage plan and the relevant design before changing it.
-  3. The two laptop accounts, approval of draft standards and manual drills are Swayam's own steps.
+  2. Check CI 152 and the latest docs run. Once Actions is available rerun the blocked jobs.
+     Confirm both passed before ticking 4.08. Never change spending, access or repository settings.
+  3. Review §B13. Start 4.01 and 4.02 on throwaway databases. Keep backup keys, retention,
+     off-site storage and restore evidence separate from the development stack. Then work through
+     monitoring (4.12–4.14). Stage 5 still requires the sourcing and bank-transfer decisions.
+     Plan the DM-15 revision in a dedicated session (R-0006). Video is required for launch.
+  4. The two laptop accounts, approval of draft standards and manual drills are Swayam's own steps.
      Continue independent work while these wait.
 
 ---
@@ -158,7 +183,10 @@ The remaining items need Swayam, operations, the accountant or the lawyer.
 
 | Raised | Question | Needed by |
 |---|---|---|
-| 19 Dec 2026 | Swayam to choose what to move off D: or where to relocate the Docker disk shared with other projects | Before the next standard rebuild |
+| 21 Dec 2026 | Swayam to check the organisation’s GitHub Actions allowance or billing. CI 152 could not start either job (0012) | Before more GitHub checks can run |
+| 21 Dec 2026 | Swayam to review 0112–0121 (test cleanup, enquiry storage and form, linked accounts, gateway limits, HTTP headers, provenance checks, host monitoring, audit verification and sealed evidence) | When convenient |
+| 21 Dec 2026 | Set retention for the locked audit evidence with counsel, including time for disposal. Choose durable log retention and an alarm destination | Before deployment |
+| 21 Dec 2026 | Counsel and operations to settle English and Hindi gifting notices, retention including abandoned attempts, withdrawal and authorised reply access | Before accepting real enquiries |
 | 19 Dec 2026 | Swayam to confirm 0106–0111 (sample confidence, maker scoring, the payout journey, DM-12 notes, retention after closure and the local rebuild) | When convenient |
 | 18 Dec 2026 | Founder: confirm decisions 0103 (staff screens for returns) and 0104 (the drills in the journey, the stand-in's later word) | When convenient |
 | 18 Dec 2026 | Swayam, on the laptop's stack (0105): their own account and the second approver's (`docs/runbooks/accounts-on-the-laptop.md`), then **in the console** the drafts approved in words (QC checklists, packing specification, reason codes, `notification.delivery` v1): one account writes and the other approves. None is in force there yet (0102) | Before any piece is inspected or packed on the stack |
@@ -290,8 +318,33 @@ The remaining items need Swayam, operations, the accountant or the lawyer.
 | 0109 | 19 Dec 2026 | DM-12 1.3 labels and sealed sample notes discarded at decision (to be confirmed) | `docs/decisions/0109-order-address-label-and-return-note.md` |
 | 0110 | 19 Dec 2026 | Order closure extends the buyer’s operational clock and blocks stale erasure assessments (to be confirmed) | `docs/decisions/0110-order-closure-retention.md` |
 | 0111 | 19 Dec 2026 | Rebuild checked applications over unchanged local Linux dependencies during disk recovery (to be confirmed) | `docs/decisions/0111-development-image-rebuild.md` |
+| 0112 | 21 Dec 2026 | Disposable storage and verified test container ownership (to be confirmed) | `docs/decisions/0112-disposable-test-storage.md` |
+| 0113 | 21 Dec 2026 | DM-13 1.2 for tokenised website enquiries (to be confirmed) | `docs/decisions/0113-gifting-enquiry-storage.md` |
+| 0114 | 21 Dec 2026 | Gifting form for sample details and a receipt (to be confirmed) | `docs/decisions/0114-sample-gifting-form.md` |
+| 0115 | 21 Dec 2026 | ARTISAN for an explicitly linked verified account (to be confirmed) | `docs/decisions/0115-verified-artisan-account.md` |
+| 0116 | 21 Dec 2026 | Per-address gateway budgets and production configuration (to be confirmed) | `docs/decisions/0116-gateway-rate-limits.md` |
+| 0117 | 21 Dec 2026 | HTTP headers on the gateway, shop and consoles (to be confirmed) | `docs/decisions/0117-http-security-headers.md` |
+| 0118 | 21 Dec 2026 | Daily samples and quarterly full walks on a separate restore (to be confirmed) | `docs/decisions/0118-provenance-verification.md` |
+| 0119 | 21 Dec 2026 | Redacted log stream, interval metrics and grouped error tracking (to be confirmed) | `docs/decisions/0119-host-observability.md` |
+| 0120 | 21 Dec 2026 | Daily independent Python verification of raw audit rows and retained leaves (to be confirmed) | `docs/decisions/0120-independent-audit-verification.md` |
+| 0121 | 21 Dec 2026 | Daily audit seals and protected version checks (to be confirmed) | `docs/decisions/0121-locked-audit-anchors.md` |
 
 ## Lessons and gotchas
+
+- **The Actions runner can refuse a job before checkout.** Check both jobs’ annotations.
+  A payment or spending-limit refusal needs Swayam. Do not change billing, make this
+  repository public or tick a task based only on local tests.
+- **Disposable setup can fail before returning a handle.** Track the resources actually
+  opened. Close them even on partial setup and keep the first error visible. When changing
+  the Python verifier, test it against a day with records and a day without records, in
+  addition to the delivered data-model checks. The host image needs its Python pin.
+- **No Docker sweeps.** The old suite servers could leave image-declared anonymous volumes.
+  Mask those paths with tmpfs, use automatic removal, verify random run ownership and remove
+  by full ID with `docker rm -fv`. Check image volume declarations on upgrades. Testcontainers
+  needs its session reaper. For manual MongoDB commands see 0112. Keep each live run's output
+  directory separate. Never reuse a test owner across runs. The Docker data disk is on D:.
+  The session 25 inventories matched all 319 pre-existing volumes after both clocks and
+  repeated intentional failures. The evidence is in `docs/build-log/2026-12-21.md`.
 
 - **A village quote needs a departure** before even an unsupported pincode can be distinguished
   from a failed computation. Run `logistics-calendar` before the journey's first delivery check.
@@ -451,7 +504,9 @@ The remaining items need Swayam, operations, the accountant or the lawyer.
   `docker exec kalakar-host-seed-1 node dist/main.js --add-months` (or `--run-job <name>`) runs one
   thing. Outside the container, `.env` needs the `KLK_PG_*`, `HOST_HTTP_*`,
   `ARCHIVE_*`, `KALAKAR_ENV`, `VAULT_*` and `IDENTITY_*` settings of `.env.example`. It stops cleanly on SIGTERM (tested: exit 0, 1.3 s).
-- Gateway rate limits are task 4.05, not forgotten.
+- **Rate limits (4.05)** are per seed host. All three gateway settings must be explicit for
+  production. The shop may share one proxy address for multiple visitors. Do not trust arbitrary
+  forwarding headers. See 0116 before configuring the public proxy.
 - **Outbox forms:** vault, identity, ledger, payment and artisan have an earlier `outbox` and
   `processed_event` (`failed`, no `event_version`, `source_topic`); use `formOf(database)`. Partition
   names are `_2026m12` in vault, identity and artisan, `_2026_12` elsewhere: match constraints with
@@ -733,6 +788,21 @@ The remaining items need Swayam, operations, the accountant or the lawyer.
 
 ## Session history
 
+### 2026-12-21 · Session 25 · Test storage, corporate enquiries, identity and stage 4
+
+- **Done** · Scoped cleanup for disposable test containers. Left historical volumes alone.
+  Ticked 1.57, 1.17, 4.05, 4.06, 4.10, 4.11 and 4.09. **207 of 282**.
+  Implemented 4.08 locally and pushed it. Awaiting CI.
+- **Tests** · Both jobs passed in CI 144–151. Data models 13–15 passed both clocks.
+  Full local checks including all integrations for the storage change. AT through BD
+  fault batches with clean controls, including a second test for each survivor.
+- **Decisions** · 0112–0121, to be confirmed. No new plan disagreement.
+- **Requests** · R-0015 implemented. R-0023 has synthetic intake only.
+- **Problems** · Plain container removal left anonymous volumes (0112). Testcontainers
+  once failed to expose a port. GitHub blocked both jobs of CI 152 before any step.
+- **Next** · Verify 4.08 in CI, then the backup and monitoring work listed above.
+- **Log** · `docs/build-log/2026-12-21.md`
+
 ### 2026-12-19 · Stages 3 and 2 · Confidence, reliability, a paid village batch and DM-12 1.3 (session 24)
 
 - **Done** · Buyer confidence in words, monthly artisan metrics, paid village manifests, payout and
@@ -946,26 +1016,7 @@ The remaining items need Swayam, operations, the accountant or the lawyer.
   the ledger and payouts.
 - **Log:** `docs/build-log/2026-12-13.md` (session 16)
 
-### 2026-12-13 · Stages 1 and 2 · Search, the buyer site, logistics and the hub (session 15)
-
-- **Done:** batch I's misses and 1.46–1.48, 1.51; 1.50 search; the buyer site from the founder's design (1.52–1.56,
-  1.68, 1.70) and the containers (1.73); then stage 2: the calendar, batches, parcels, couriers' calls and tracking
-  (2.01–2.05, 2.08). Built, not yet ticked: the hub and the story card (2.09–2.16), and the hub console's backend
-  (half of 2.17). The founder asked for no stops (0069), so the session went on past 1.52; it ended at the
-  founder's request before the hub's screens.
-- **Tests:** 1,159 unit (was 1,106); new suites for Search, Logistics (56) and the hub (28); the journey goes on into
-  the shop. Faults J to O: every miss has a test and was caught, or is shown equivalent (K29, O23). `ci` runs 91 to
-  100 green.
-- **Decisions:** 0068 search · 0069 the founder's word: build on from the design · 0070 the buyer site · 0071
-  containers · 0072 the calendar · 0073 batches · 0074 parcels and couriers · 0075 the hub · 0076 the story card ·
-  0077 `ci` time · 0078 the hub console's backend; all but 0069 to be confirmed. **Plan disagreements:** `ClusterCalendarChanged` cannot be published
-  (R-0026); Piece is at the hub on its intake, not on `BatchArrived` (0073).
-- **Requests:** R-0019 to R-0032.
-- **Problems:** one push made with two local checks failing (an editor's ignored folder; both pass on the commit);
-  the checklist page came and went; three faults survived through the test's own making.
-- **Next:** fault batches P and Q, then the hub's screens (2.17–2.21) from the founder's design.
-- **Log:** `docs/build-log/2026-12-13.md`
-
+- **2026-12-13 · Stages 1 and 2** · Search, the buyer site, logistics and the hub (log `docs/build-log/2026-12-13.md`, session 15).
 - **2026-12-11/12 · Stage 1** · Provenance, tags, notes, piece events, catalogue and the start of search (log `docs/build-log/2026-12-11.md`, session 14).
 - **2026-12-11 · Stage 1 · `ci` in two jobs, 1.74, 1.76 the offline field form, 1.36 pieces:** decisions 0041–0059 recorded; 91 faults planted (log `docs/build-log/2026-12-11.md`, session 13).
 - **2026-12-07 · Stage 1 · The design system synced to Claude Design:** `/design-sync` published `@kalakar/ui`

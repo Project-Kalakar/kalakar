@@ -15,13 +15,13 @@ Every development task in the Seed Build Plan v2 (Part B), stage by stage.
 | Stage | Tasks | Done |
 |---|---:|---:|
 | 0 · Skeleton | 71 | 69 |
-| 1 · Supply and showroom | 76 | 61 |
+| 1 · Supply and showroom | 76 | 63 |
 | 2 · Fulfilment spine | 51 | 40 |
 | 3 · Consumer checkout | 33 | 30 |
-| 4 · Hardening and launch | 20 | 0 |
+| 4 · Hardening and launch | 20 | 5 |
 | 5 · Corporate desk | 20 | 0 |
 | After launch | 11 | 0 |
-| **Stages 0–5** | **271** | **200** |
+| **Stages 0–5** | **271** | **207** |
 
 _Claude updates the Done column at the end of each session._
 
@@ -45,7 +45,7 @@ _Claude updates the Done column at the end of each session._
 ### Local environment (Docker Compose)
 
 - [x] 0.09 · PostgreSQL 16.16, one server for every database (19 after a data-model revision)
-- [ ] 0.10 · MongoDB: Atlas for the app, no local container; throwaway 8.0 containers for the suites — *waits for: your Atlas cluster*
+- [ ] 0.10 · MongoDB: Atlas for the app, no local container; throwaway 8.0 containers for the suites — *waits for: separate Atlas users and roles at deploy (0095, R-0002)*
 - [x] 0.11 · MinIO (Chainguard’s image) as the local S3
 - [x] 0.12 · Container for the seed host (the apps’ containers are 1.73 and 2.50)
 - [x] 0.13 · `.env.example` written; the real `.env` kept out of git
@@ -160,7 +160,7 @@ The stage is finished when all of these pass.
 - [x] 1.14 · Roles and permissions seeded
 - [x] 1.15 · Step-up for money actions; two-person approval, never approving your own
 - [x] 1.16 · Sign-in event log with monthly partitions
-- [ ] 1.17 · Publishes identity events; consumes `ArtisanVerified` — *waits for: R-0015’s account reference on `ArtisanVerified` (the rest is built)*
+- [x] 1.17 · Publishes identity events; consumes `ArtisanVerified`
 
 ### Audit · DM-17
 
@@ -227,7 +227,7 @@ The stage is finished when all of these pass.
 - [x] 1.54 · Artisan profiles, consented fields only
 - [x] 1.55 · Product pages with provenance
 - [x] 1.56 · Scan-a-tag lookup
-- [ ] 1.57 · Corporate gifting page with an enquiry form
+- [x] 1.57 · Corporate gifting page with an enquiry form
 - [ ] 1.58 · Privacy notice draft — *waits for: lawyer’s wording*
 
 ### Video · after DM-15 v1.2
@@ -419,19 +419,19 @@ The stage is finished when all of these pass.
 
 ### Security
 
-- [ ] 4.05 · Rate limits at the gateway
-- [ ] 4.06 · Security headers
+- [x] 4.05 · Rate limits at the gateway
+- [x] 4.06 · Security headers
 - [ ] 4.07 · Lawyer-reviewed privacy notice and consent wording on the site — *waits for: lawyer*
 
 ### Nightly checks
 
 - [ ] 4.08 · Audit seal: daily seal and Merkle anchor
-- [ ] 4.09 · Merkle roots confirmed by the second (Python) implementation
-- [ ] 4.10 · Provenance chain verification
+- [x] 4.09 · Merkle roots confirmed by the second (Python) implementation
+- [x] 4.10 · Provenance chain verification
 
 ### Monitoring
 
-- [ ] 4.11 · `observability` package: redacted logs, metrics, error tracking
+- [x] 4.11 · `observability` package: redacted logs, metrics, error tracking
 - [ ] 4.12 · Monitoring page: the four business numbers, corporate pipeline, payouts due, stuck sagas
 - [ ] 4.13 · Monitoring page: outbox lag, parked events, failed payments and webhooks
 - [ ] 4.14 · Monitoring page: last backup and restore, trial balance, partition horizon
