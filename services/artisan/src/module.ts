@@ -1,5 +1,7 @@
 import {
   ACCESS,
+  SUPPLY_FIGURES,
+  type BusinessMonth,
   ARTISAN_DESK,
   ARTISAN_PAGE,
   CLUSTER_RHYTHM,
@@ -11,7 +13,8 @@ import {
   type KalakarModule,
 } from '@kalakar/contracts';
 import { createPool, databaseSettings } from '@kalakar/db';
-import { authorise } from '@kalakar/permissions';
+import { sampleSupply } from './application/supply.js';
+import { authorise, guarded } from '@kalakar/permissions';
 import { postgresSource } from '@kalakar/outbox';
 import { vaultClient } from '@kalakar/privacy';
 import { recomputeReliability } from './application/reliability.js';
@@ -64,6 +67,13 @@ export const ARTISAN: KalakarModule = {
       throw error;
     }
     const onboarding = fieldOnboarding(deps);
+    provide(SUPPLY_FIGURES, {
+      read: guarded(access, 'artisan.view', ({ context }, month: BusinessMonth) =>
+        environment(env) === 'production' || !context.isSynthetic
+          ? Promise.resolve(null)
+          : sampleSupply(pool, month),
+      ),
+    });
     provide(ARTISAN_PAGE, artisanPage(pool));
     provide(MAKER_RATE, makerRate(pool));
     provide(CLUSTER_RHYTHM, {

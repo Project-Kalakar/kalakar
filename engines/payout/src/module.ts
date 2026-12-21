@@ -1,4 +1,12 @@
-import { ACCESS, PAYOUT_ENGINE, environment, type KalakarModule } from '@kalakar/contracts';
+import { authorise } from '@kalakar/permissions';
+import { stuckProcesses } from '@kalakar/sagas';
+import {
+  STUCK_PAYOUTS,
+  ACCESS,
+  PAYOUT_ENGINE,
+  environment,
+  type KalakarModule,
+} from '@kalakar/contracts';
 import { createPool, databaseSettings } from '@kalakar/db';
 import { DATABASE, type PayoutEngineDeps } from './application/deps.js';
 import { payoutEngine, releaseRun } from './application/due.js';
@@ -20,6 +28,12 @@ export const ENG_PAYOUT: KalakarModule = {
       production: environment(env) === 'production',
       alarm: alarm ?? (() => undefined),
     };
+    provide(STUCK_PAYOUTS, {
+      async read(caller) {
+        const { context } = await authorise(deps.access(), { caller, permission: 'payout.view' });
+        return stuckProcesses(pool, context.isSynthetic);
+      },
+    });
     provide(PAYOUT_ENGINE, payoutEngine(deps));
     return Promise.resolve({
       consumers: [deliveries(deps), payouts(deps)],

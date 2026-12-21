@@ -560,6 +560,40 @@ const inboxWire = z.object({
 
 export const adminOperations = {
   ...staffSessionOperations,
+  businessMonitor: operation(
+    'POST',
+    '/monitoring/business',
+    empty,
+    z.object({
+      at: instant,
+      month: z.iso.date(),
+      synthetic: z.boolean(),
+      orders: z.object({
+        paid: z.int(),
+        delivered: z.int(),
+        returned: z.int(),
+        dispatched: z.int(),
+        averageMinor: paiseText.nullable(),
+        days: z.string().nullable(),
+      }),
+      supply: z.object({ observed: z.int(), reliable: z.int() }).nullable(),
+      pipeline: z
+        .array(z.object({ kind: z.string(), stage: z.string(), count: z.int() }))
+        .nullable(),
+      stuck: z.array(
+        z.object({
+          engine: z.string(),
+          saga: z.string(),
+          step: z.string(),
+          deadline: instant.nullable(),
+          exception: z.boolean(),
+        }),
+      ),
+      due: z.array(
+        z.object({ saga: z.string(), step: z.string(), overdue: z.boolean(), dueAt: instant }),
+      ),
+    }),
+  ),
   acceptInvitation: operation(
     'POST',
     '/auth/accept-invitation',

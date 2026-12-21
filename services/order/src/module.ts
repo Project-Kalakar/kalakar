@@ -1,6 +1,10 @@
+import { guarded } from '@kalakar/permissions';
+import { orderFigures } from './application/figures.js';
 import { originalDispatch } from './application/reliability.js';
 import {
   ACCESS,
+  ORDER_FIGURES,
+  type BusinessMonth,
   environment,
   AVAILABILITY,
   CATALOGUE_FEED,
@@ -51,6 +55,11 @@ export const ORDER_MODULE: KalakarModule = {
       payments: () => contracts.resolve(PAYMENT_INTENTS),
     };
     if (environment(env) !== 'production') provide(ORIGINAL_DISPATCH, originalDispatch(pool));
+    provide(ORDER_FIGURES, {
+      read: guarded(deps.access, 'order.view', ({ context }, month: BusinessMonth) =>
+        orderFigures(pool, context.isSynthetic, month),
+      ),
+    });
     provide(ORDER, orderContract(deps));
     provide(ORDER_CLOSURE, {
       buyerFor: (order, at, synthetic) => closureBuyer(pool, order, at, synthetic),

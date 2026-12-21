@@ -1,10 +1,14 @@
 import {
+  ACCESS,
+  STUCK_ORDERS,
   AVAILABILITY_PAYMENTS,
   ORDER_COMMANDS,
   PAYMENT_INTENTS,
   PIECE_TRAVEL,
   type KalakarModule,
 } from '@kalakar/contracts';
+import { authorise } from '@kalakar/permissions';
+import { stuckProcesses } from '@kalakar/sagas';
 import { createPool, databaseSettings } from '@kalakar/db';
 import { paymentDeadlines } from './application/deadlines.js';
 import { DATABASE, type OrderEngineDeps } from './application/deps.js';
@@ -18,8 +22,17 @@ import { orderFacts, paymentFacts, releases } from './application/payment-steps.
  */
 export const ENG_ORDER: KalakarModule = {
   folder: 'engines/order',
-  start({ env, contracts, alarm }) {
+  start({ env, contracts, alarm, provide }) {
     const pool = createPool(databaseSettings(env, DATABASE));
+    provide(STUCK_ORDERS, {
+      async read(caller) {
+        const { context } = await authorise(contracts.resolve(ACCESS), {
+          caller,
+          permission: 'order.view',
+        });
+        return stuckProcesses(pool, context.isSynthetic);
+      },
+    });
     const deps: OrderEngineDeps = {
       pool,
       availability: () => contracts.resolve(AVAILABILITY_PAYMENTS),

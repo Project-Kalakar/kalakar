@@ -19,6 +19,7 @@ import { pricingRoutes } from './pricing.js';
 import { pieceRoutes } from './piece.js';
 import { provenanceRoutes } from './provenance.js';
 import { catalogueRoutes } from './catalogue.js';
+import { monitoring } from './monitoring.js';
 import { returnRoutes } from './returns.js';
 
 export function adminBff(contracts: ContractResolver): Bff {
@@ -40,6 +41,7 @@ export function adminBff(contracts: ContractResolver): Bff {
     ...provenanceRoutes(contracts),
     ...catalogueRoutes(contracts),
     ...returnRoutes(contracts),
+    monitoring(contracts),
     operation('acceptInvitation', async (input, request) => ({
       body: await staff().acceptInvitation(
         {

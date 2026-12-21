@@ -1,0 +1,71 @@
+import {
+  ACCESS,
+  ORDER_FIGURES,
+  SUPPLY_FIGURES,
+  PIPELINE,
+  STUCK_ORDERS,
+  STUCK_PAYOUTS,
+  PAYOUT_ENGINE,
+  type ContractResolver,
+  type StuckProcess,
+} from '@kalakar/contracts';
+import { fromMinor, INR, toWire } from '@kalakar/money';
+import { authorise } from '@kalakar/permissions';
+import { operation, staffCaller } from './operation.js';
+
+export function lastMonth(at: Date) {
+  const local = new Date(at.getTime() + 330 * 60000);
+  const day = (offset: number) =>
+    new Date(Date.UTC(local.getUTCFullYear(), local.getUTCMonth() + offset, 1))
+      .toISOString()
+      .slice(0, 10);
+  return { start: day(-1), end: day(0) };
+}
+
+const processOut = (engine: string) => (p: StuckProcess) => ({
+  engine,
+  saga: p.saga,
+  step: p.step,
+  deadline: p.deadline?.toISOString() ?? null,
+  exception: p.exception,
+});
+
+export function monitoring(contracts: ContractResolver) {
+  return operation('businessMonitor', async (_input, _request, person) => {
+    const caller = staffCaller(person);
+    const { context } = await authorise(contracts.resolve(ACCESS), {
+      caller,
+      permission: 'system.audit.view',
+    });
+    const at = new Date();
+    const month = lastMonth(at);
+    const [orders, supply, pipeline, fulfilment, transfers, due] = await Promise.all([
+      contracts.resolve(ORDER_FIGURES).read(caller, month),
+      contracts.resolve(SUPPLY_FIGURES).read(caller, month),
+      contracts.resolve(PIPELINE).read(caller),
+      contracts.resolve(STUCK_ORDERS).read(caller),
+      contracts.resolve(STUCK_PAYOUTS).read(caller),
+      contracts.resolve(PAYOUT_ENGINE).dueSoon(caller),
+    ]);
+    const { totalMinor, ...counts } = orders;
+    const n = BigInt(orders.paid);
+    const averageMinor = n === 0n ? null : toWire(fromMinor((totalMinor + n / 2n) / n, INR)).minor;
+    return {
+      body: {
+        at: at.toISOString(),
+        month: month.start,
+        synthetic: context.isSynthetic,
+        orders: { ...counts, averageMinor },
+        supply,
+        pipeline: pipeline === null ? null : [...pipeline],
+        stuck: [...fulfilment.map(processOut('Order')), ...transfers.map(processOut('Payout'))],
+        due: due.map(({ saga, dueAt, overdue, step }) => ({
+          saga,
+          dueAt: dueAt.toISOString(),
+          overdue,
+          step,
+        })),
+      },
+    };
+  });
+}

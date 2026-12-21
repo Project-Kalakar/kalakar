@@ -20,6 +20,7 @@ import { InboxScreen } from './inbox.js';
 import { InvoicesScreen } from './invoices.js';
 import { MediaScreen } from './media.js';
 import { PiecesScreen } from './pieces.js';
+import { MonitoringScreen } from './monitoring.js';
 import { PayoutsScreen } from './payouts.js';
 import { PricingScreen } from './pricing.js';
 import { StandardsScreen } from './standards.js';
@@ -190,6 +191,18 @@ function Console({
           <p className="mt-2 break-all font-mono text-xs text-[#57665d]">{session.userRef}</p>
         </section>
       ),
+    },
+    {
+      key: 'monitoring',
+      label: 'Monitoring',
+      allowed: [
+        'system.audit.view',
+        'order.view',
+        'payout.view',
+        'artisan.view',
+        'corporate.lead.manage',
+      ].every((permission) => session.permissions.includes(permission)),
+      content: <MonitoringScreen />,
     },
     {
       key: 'messages',

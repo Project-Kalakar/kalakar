@@ -1,0 +1,80 @@
+/// <reference lib="dom" />
+import { expect, test } from '@playwright/test';
+
+// Intercept the browser's reads. No account, login, write or dependency on the laptop stack.
+test('mobile monitoring distinguishes samples, missing evidence and open exceptions', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 375, height: 850 });
+  const at = '2026-12-21T12:00:00.000Z';
+  const permissions = ['system.audit.view', 'payout.view', 'order.view', 'corporate.lead.manage'];
+  await page.route('**/api/admin/session', (route) =>
+    route.fulfill({
+      json: {
+        userRef: 'user_' + '0'.repeat(26),
+        isSynthetic: true,
+        elevatedUntil: null,
+        sessionExpiresAt: at,
+        permissions,
+        mayApprove: false,
+      },
+    }),
+  );
+  let empty = false;
+  await page.route('**/api/admin/monitoring/business', (route) =>
+    route.fulfill({
+      json: {
+        at,
+        synthetic: true,
+        month: '2026-11-01',
+        orders: empty
+          ? { paid: 0, averageMinor: null, dispatched: 0, days: null, delivered: 0, returned: 0 }
+          : {
+              paid: 4,
+              averageMinor: '10125',
+              dispatched: 4,
+              days: '1.25',
+              delivered: 4,
+              returned: 1,
+            },
+        supply: empty ? null : { reliable: 1, observed: 2 },
+        pipeline: empty ? null : [{ kind: 'quote', stage: 'draft', count: 3 }],
+        due: [{ saga: 'saga_' + '1'.repeat(26), step: 'release', dueAt: at, overdue: true }],
+        stuck: [
+          {
+            engine: 'Order',
+            step: 'retry',
+            saga: 'saga_' + '2'.repeat(26),
+            deadline: null,
+            exception: true,
+          },
+        ],
+      },
+    }),
+  );
+  await page.goto('http://localhost:4318/');
+  await expect(page.getByRole('heading', { name: 'Admin console' })).toBeVisible();
+  const tab = page.getByRole('button', { name: 'Monitoring' });
+  await expect(tab).toHaveCount(0);
+  permissions.push('artisan.view');
+  await page.reload();
+  await tab.click();
+  for (const text of [
+    'Sample data',
+    'November 2026',
+    '₹101.25',
+    '25.0%',
+    '1.25',
+    '1 of 2',
+    'quote · draft',
+    'Overdue',
+    'Open exception',
+  ])
+    await expect(page.getByText(text).first()).toBeVisible();
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+  empty = true;
+  await page.getByRole('button', { name: 'Refresh', exact: true }).click();
+  await expect(page.getByText('No data', { exact: true })).toHaveCount(3);
+  await expect(page.getByText('Corporate reporting is off.')).toBeVisible();
+  await expect(page.getByText('Criteria pending review')).toBeVisible();
+});

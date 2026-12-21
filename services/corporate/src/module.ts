@@ -1,4 +1,13 @@
-import { GIFTING, VAULT, environment, type KalakarModule } from '@kalakar/contracts';
+import { authorise } from '@kalakar/permissions';
+import { pipeline } from './pipeline.js';
+import {
+  ACCESS,
+  PIPELINE,
+  GIFTING,
+  VAULT,
+  environment,
+  type KalakarModule,
+} from '@kalakar/contracts';
 import { createPool, databaseSettings } from '@kalakar/db';
 import { postgresSource } from '@kalakar/outbox';
 import { vaultClient } from '@kalakar/privacy';
@@ -18,8 +27,18 @@ export const CORPORATE: KalakarModule = {
     },
   ],
   start({ env, contracts, provide }) {
-    if (environment(env) === 'production') return Promise.resolve({});
-    const pool = createPool(databaseSettings(env, DATABASE));
+    const pool =
+      environment(env) === 'production' ? null : createPool(databaseSettings(env, DATABASE));
+    provide(PIPELINE, {
+      async read(caller) {
+        const { context } = await authorise(contracts.resolve(ACCESS), {
+          caller,
+          permission: 'corporate.lead.manage',
+        });
+        return pool === null || !context.isSynthetic ? null : pipeline(pool, context.isSynthetic);
+      },
+    });
+    if (pool === null) return Promise.resolve({});
     const vault = vaultClient(SERVICE, () => contracts.resolve(VAULT));
     provide(GIFTING, {
       receive: (form, correlationId) => receive(pool, vault, form, correlationId, new Date()),

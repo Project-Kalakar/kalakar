@@ -1,5 +1,6 @@
 // DM-18 §05 (DM-00 §18): the saga primitive the four saga engines share. Each engine's database holds
 // the same three tables under its own engine ID, reason namespace and principals.
+export { stuckProcesses } from './stuck.js';
 export { SagaError, type SagaErrorCode } from './errors.js';
 export {
   SAGA_ENGINES,
