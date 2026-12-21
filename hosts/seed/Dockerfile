@@ -18,6 +18,10 @@ RUN pnpm install --frozen-lockfile --filter "@kalakar/host-seed..." --filter kal
  && find . -name '*.ts' -not -path '*/node_modules/*' -delete
 
 FROM node:26.13.1-trixie-slim@sha256:abe7e5a82b61a8ef67b315b85497c9e65173387ccf2f4a029248184b8e020be5
+# DM-17's independent audit verifier uses only the standard library (same pin as the suite).
+RUN apt-get update \
+ && apt-get install -y --no-install-recommends python3=3.13.5-1 \
+ && rm -rf /var/lib/apt/lists/*
 ENV NODE_ENV=production
 WORKDIR /app/hosts/seed
 COPY --from=build --chown=root:root /app /app

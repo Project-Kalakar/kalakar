@@ -1,5 +1,6 @@
 import { ACCESS, AUDIT_TRAIL, type KalakarModule } from '@kalakar/contracts';
 import { createPool, databaseSettings } from '@kalakar/db';
+import { previousDay, verifyDay } from './application/verify.js';
 import { auditTrail } from './application/trail.js';
 import { ingest } from './events/consumer.js';
 import { registerActions } from './infrastructure/registry.js';
@@ -17,7 +18,7 @@ export const AUDIT: KalakarModule = {
     await registerActions(env, auditActions);
   },
 
-  start({ env, contracts, provide }) {
+  start({ env, contracts, provide, alarm }) {
     const pool = createPool(databaseSettings(env, DATABASE));
     provide(
       AUDIT_TRAIL,
@@ -25,6 +26,15 @@ export const AUDIT: KalakarModule = {
     );
     return Promise.resolve({
       consumers: [ingest(pool)],
+      jobs: [
+        {
+          name: 'audit.verify_day',
+          every: { kind: 'daily', hour: 3, minute: 15 },
+          async run() {
+            await verifyDay(pool, await previousDay(pool), alarm);
+          },
+        },
+      ],
       health: [
         {
           name: 'audit',
