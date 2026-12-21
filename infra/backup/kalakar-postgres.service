@@ -1,0 +1,9 @@
+[Unit]
+Description=Stage encrypted Kalakar PostgreSQL backups
+After=docker.service
+Requires=docker.service
+
+[Service]
+Type=oneshot
+ExecStart=/usr/bin/docker exec --user postgres kalakar-postgres-1 bash /scripts/backup.sh postgres
+TimeoutStartSec=infinity

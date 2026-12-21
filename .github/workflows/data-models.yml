@@ -70,6 +70,9 @@ jobs:
         run: bash infra/scripts/test-cleanup.sh
       - name: Build the test images (infra/test-images)
         run: bash infra/scripts/build-test-images.sh
+      - name: Encrypted backups on disposable databases
+        if: matrix.clock == 'real'
+        run: bash infra/scripts/test-backups.sh
       - name: Exercise concurrent cleanup, cancellation, setup failure and timeout on Docker
         if: matrix.clock == 'real'
         run: bash infra/scripts/test-cleanup-live.sh "$RUNNER_TEMP/cleanup-probes"
