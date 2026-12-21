@@ -125,6 +125,12 @@ _Updated 21 December 2026, session 25, Codex._
   India day’s audit leaves and root with Python at 03:15 (0120). The 02:15 seal and
   weekly conditional-write check (0121) were exercised only with disposable MinIO.
   No permanent storage lock or retention period was configured on the laptop.
+  0122–0123 stage encrypted PostgreSQL dumps, physical base, WAL and five MongoDB archives.
+  Follow `docs/runbooks/backups.md` at deployment. Timers are off on this machine. No
+  off-site copy or deployment restore claimed. Admin Monitoring (0124) covers the previous
+  India month's figures, current pipeline, payouts due and active order and payout exceptions.
+  Maker reliability and corporate intake remain sample only. No staff account is needed for
+  the isolated tests. Swayam manages both development accounts (0105).
 - **Availability and reliability** · Sample estimates on product pages (0106). SVC-08 pins each
   synthetic assessment to its rule. Production refuses the fixture. The monthly DM-05 metric (0107)
   uses the previous complete India month, first QC, receipt versus promised dispatch, and maker
@@ -151,13 +157,14 @@ _Updated 21 December 2026, session 25, Codex._
   3.05 (138, `ee91695`), 3.22 (139, `dc0f89f`) and 2.45/2.47 (140, `cb234f7`).
   Both jobs passed on 143 (`b79e501`), 144 (`45fcaa8`), 145 (`631c5db`), 146 (`4ab3bdb`),
   147 (`f617dc4`), 148 (`c2de751`), 149 (`c7e20a6`), 150 (`29a98e5`)
-  and 151 (`0b6f26f`). Data models 13 passed both clocks. CI 152 for `ecf86fd` did
-  not start either job. GitHub reported an account payment or spending limit issue.
-  **4.08 stays open** until both jobs pass. Billing belongs to Swayam (0012).
+  and 151 (`0b6f26f`). Data models 13–15 passed both clocks. GitHub refused to start
+  both jobs on CI 152–156 and both clocks on data models 16–17 for account billing
+  or a spending limit. **4.08, 4.01, 4.02 and 4.12 stay open.** Billing belongs to
+  Swayam (0012). See the session 25 log for local evidence and the checkpoint.
 - **Laptop** · Docker Desktop on WSL 2. Scratch belongs under `D:\Kalakar-temp`. 30.57 GiB free on D: at the start of session 25.
   Check clone `D:\Kalakar-temp\s18\repo` and
   fault clone `D:\Kalakar-temp\faults-s14\repo`. Never prune Docker data. Standard Dockerfile builds after 0111.
-  Development runs host `ecf86fd` and web images from `29a98e5`. DM-13 1.2 applied and
+  The host and admin console run `ffd40ab`. Buyer and ops run `29a98e5`. DM-13 1.2 applied and
   standard reference data seeded. 30 readiness checks passed. The shop is at
   http://127.0.0.1:3100/gifting and the staff sites are on 3200 and 3300.
   No staff account or approval was made on this stack.
@@ -166,11 +173,14 @@ _Updated 21 December 2026, session 25, Codex._
 - **Next, in this order**
   1. Check both jobs of the latest `ci` on main first. Verify both clocks on the latest data-model run.
      Check D: free space and Docker Desktop’s actual data folder before running local builds.
-  2. Check CI 152 and the latest docs run. Once Actions is available rerun the blocked jobs.
-     Confirm both passed before ticking 4.08. Never change spending, access or repository settings.
-  3. Review §B13. Start 4.01 and 4.02 on throwaway databases. Keep backup keys, retention,
-     off-site storage and restore evidence separate from the development stack. Then work through
-     monitoring (4.12–4.14). Stage 5 still requires the sourcing and bank-transfer decisions.
+  2. Once Actions is available, verify the blocked runs including the final handover.
+     CI 152 (`ecf86fd`, 4.08), 154 (`beda4dc`, 4.01), 155 (`97bfd47`, 4.02) and
+     156 (`ffd40ab`, 4.12) need both jobs green before ticking. Check model runs 16–17 too.
+     Never change spending, access or repository settings.
+  3. Resume at 4.13 then 4.14. Read §B12–B13, admin brief §21 and 0124. Existing outbox
+     sources expose counts and oldestUnsent. Payment records gateway outcomes in DM-04.
+     Reuse the host's partition scan and the ledger's trial balance. Local backup probes
+     are not deployment evidence. Stage 5 still requires the sourcing and bank-transfer decisions.
      Plan the DM-15 revision in a dedicated session (R-0006). Video is required for launch.
   4. The two laptop accounts, approval of draft standards and manual drills are Swayam's own steps.
      Continue independent work while these wait.
@@ -183,8 +193,9 @@ The remaining items need Swayam, operations, the accountant or the lawyer.
 
 | Raised | Question | Needed by |
 |---|---|---|
-| 21 Dec 2026 | Swayam to check the organisation’s GitHub Actions allowance or billing. CI 152 could not start either job (0012) | Before more GitHub checks can run |
-| 21 Dec 2026 | Swayam to review 0112–0121 (test cleanup, enquiry storage and form, linked accounts, gateway limits, HTTP headers, provenance checks, host monitoring, audit verification and sealed evidence) | When convenient |
+| 21 Dec 2026 | Swayam to check the organisation’s GitHub Actions allowance or billing. CI 152–156 and models 16–17 could not start (0012) | Before more GitHub checks can run |
+| 21 Dec 2026 | Swayam to review 0112–0124 (test cleanup, enquiry storage and form, linked accounts, gateway limits, HTTP headers, provenance checks, host monitoring, audit verification, sealed evidence, backup staging and the business figures) | When convenient |
+| 21 Dec 2026 | Confirm custody of recovery keys, independent off-site destination, retention and restore evidence with operations. Confirm the business measures and maker criteria before using real data (0122–0124) | Before deployment |
 | 21 Dec 2026 | Set retention for the locked audit evidence with counsel, including time for disposal. Choose durable log retention and an alarm destination | Before deployment |
 | 21 Dec 2026 | Counsel and operations to settle English and Hindi gifting notices, retention including abandoned attempts, withdrawal and authorised reply access | Before accepting real enquiries |
 | 19 Dec 2026 | Swayam to confirm 0106–0111 (sample confidence, maker scoring, the payout journey, DM-12 notes, retention after closure and the local rebuild) | When convenient |
@@ -328,8 +339,16 @@ The remaining items need Swayam, operations, the accountant or the lawyer.
 | 0119 | 21 Dec 2026 | Redacted log stream, interval metrics and grouped error tracking (to be confirmed) | `docs/decisions/0119-host-observability.md` |
 | 0120 | 21 Dec 2026 | Daily independent Python verification of raw audit rows and retained leaves (to be confirmed) | `docs/decisions/0120-independent-audit-verification.md` |
 | 0121 | 21 Dec 2026 | Daily audit seals and protected version checks (to be confirmed) | `docs/decisions/0121-locked-audit-anchors.md` |
+| 0122 | 21 Dec 2026 | PostgreSQL nightly dumps, base backup and WAL (to be confirmed) | `docs/decisions/0122-nightly-postgres-backups.md` |
+| 0123 | 21 Dec 2026 | Five nightly MongoDB archives (to be confirmed) | `docs/decisions/0123-nightly-mongo-backups.md` |
+| 0124 | 21 Dec 2026 | Business monitoring for authorised staff (to be confirmed) | `docs/decisions/0124-business-monitoring.md` |
 
 ## Lessons and gotchas
+
+- **A local test restore is not a deployment drill.** Run `bash infra/scripts/test-backups.sh`
+  on disposable servers. Keep real backup material off this stack. To run one Jest file, use
+  the package's Jest invocation with `--runTestsByPath`. Adding a pattern to a script already
+  selecting a test folder can match the whole folder.
 
 - **The Actions runner can refuse a job before checkout.** Check both jobs’ annotations.
   A payment or spending-limit refusal needs Swayam. Do not change billing, make this
@@ -792,15 +811,17 @@ The remaining items need Swayam, operations, the accountant or the lawyer.
 
 - **Done** · Scoped cleanup for disposable test containers. Left historical volumes alone.
   Ticked 1.57, 1.17, 4.05, 4.06, 4.10, 4.11 and 4.09. **207 of 282**.
-  Implemented 4.08 locally and pushed it. Awaiting CI.
+  Pushed 4.08, 4.01, 4.02 and 4.12 after local checks. Awaiting CI.
 - **Tests** · Both jobs passed in CI 144–151. Data models 13–15 passed both clocks.
-  Full local checks including all integrations for the storage change. AT through BD
-  fault batches with clean controls, including a second test for each survivor.
-- **Decisions** · 0112–0121, to be confirmed. No new plan disagreement.
+  Full local checks including all integrations for the storage change and again at
+  `c62869a`. AT–BH with clean controls and follow-up tests for surviving faults.
+  Both backup revisions passed both clocks locally. Monitoring passed 1,543 unit tests,
+  256 integration tests and six browser checks. All 319 original volume records matched.
+- **Decisions** · 0112–0124, to be confirmed. No new plan disagreement.
 - **Requests** · R-0015 implemented. R-0023 has synthetic intake only.
 - **Problems** · Plain container removal left anonymous volumes (0112). Testcontainers
-  once failed to expose a port. GitHub blocked both jobs of CI 152 before any step.
-- **Next** · Verify 4.08 in CI, then the backup and monitoring work listed above.
+  once failed to expose a port. GitHub blocked CI and model jobs before startup from CI 152.
+- **Next** · Check blocked runs and continue at 4.13 from `checkpoint/session-25-end` or newer main.
 - **Log** · `docs/build-log/2026-12-21.md`
 
 ### 2026-12-19 · Stages 3 and 2 · Confidence, reliability, a paid village batch and DM-12 1.3 (session 24)
