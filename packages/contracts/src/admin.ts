@@ -560,6 +560,48 @@ const inboxWire = z.object({
 
 export const adminOperations = {
   ...staffSessionOperations,
+  recoveryMonitor: operation(
+    'POST',
+    '/monitoring/recovery',
+    empty,
+    z.object({
+      at: instant,
+      synthetic: z.boolean(),
+      evidence: z.object({
+        state: z.enum(['absent', 'invalid', 'verified']),
+        reportedAt: instant.nullable(),
+        backupAt: instant.nullable(),
+        restoredAt: instant.nullable(),
+        restoreStartedAt: instant.nullable(),
+      }),
+      scan: z
+        .object({
+          checkedAt: instant,
+          tables: z.array(
+            z.object({
+              database: z.string(),
+              table: z.string(),
+              lastMonth: z.string().nullable(),
+              short: z.boolean(),
+            }),
+          ),
+          unavailable: z.array(z.string()),
+        })
+        .nullable(),
+      balance: z
+        .object({
+          businessDate: day,
+          ranAt: instant,
+          balanced: z.boolean(),
+          chainVerified: z.boolean(),
+          dueDay: day,
+        })
+        .nullable(),
+      sample: z
+        .object({ completedAt: instant, breaks: z.int().nonnegative(), late: z.boolean() })
+        .nullable(),
+    }),
+  ),
   deliveryMonitor: operation(
     'POST',
     '/monitoring/delivery',

@@ -2,7 +2,14 @@ import 'reflect-metadata';
 import { Telemetry } from '@kalakar/observability';
 import { GetObjectCommand, S3Client } from '@aws-sdk/client-s3';
 import { afterAll, beforeAll, describe, expect, it } from '@jest/globals';
-import type { Bff, KalakarModule } from '@kalakar/contracts';
+import {
+  ACCESS,
+  RECOVERY_REPORT,
+  PROVENANCE_SAMPLE,
+  type Bff,
+  type KalakarModule,
+} from '@kalakar/contracts';
+import { PROVENANCE } from '@kalakar/svc-provenance';
 import { createPool, sqlState, transaction, type Pool } from '@kalakar/db';
 import { buildEnvelope, parseEnvelope, type Envelope } from '@kalakar/events';
 import { archiveKey, consumer, formOf, istDay, postgresSource, writeOutbox } from '@kalakar/outbox';
@@ -369,6 +376,111 @@ describe('the partition horizon', () => {
     expect(alarm?.fields['tables']).toContain('kalakar_order.processed_event ends 2027-12');
   }, 60_000);
 });
+
+it('reports the scheduled scan, gaps and the latest daily sample with application grants', async () => {
+  const pg = server.connection('kalakar_provenance', 'kalakar_provenance_app');
+  let denied = true;
+  let unavailable = false;
+  const at = new Date('2027-08-31T18:30:00Z');
+  const caller = {
+    actor: mint('user').displayId,
+    correlationId: 'sample',
+    sessionId: mint('user').id,
+    onBehalfOf: null,
+  };
+  const host = new Host({
+    now: () => at,
+    log: () => undefined,
+    config: {
+      ...config,
+      database: (name, role) => {
+        if (unavailable && name === 'kalakar_payment') throw new Error('unavailable');
+        return config.database(name, role);
+      },
+      env: {
+        KALAKAR_ENV: 'test',
+        KLK_PG_HOST: pg.host,
+        KLK_PG_PORT: String(pg.port),
+        KLK_PG_TRUST: 'true',
+      },
+    },
+    modules: [
+      PROVENANCE,
+      {
+        folder: 'services/sample',
+        start: ({ provide }) => {
+          provide(ACCESS, {
+            evaluate: ({ permission }) => {
+              expect(permission).toBe('system.audit.view');
+              return Promise.resolve(
+                denied
+                  ? { kind: 'deny', reason: 'ACCESS.NOT_HELD' }
+                  : {
+                      kind: 'permit',
+                      authority: {
+                        context: {
+                          actor: caller.actor,
+                          correlationId: caller.correlationId,
+                          isSynthetic: true,
+                        },
+                        permissionUsed: permission,
+                        granted: { via: 'direct_grant' },
+                        elevation: { kind: 'none' },
+                      },
+                    },
+              );
+            },
+          });
+          return Promise.resolve({});
+        },
+      },
+    ],
+  });
+  try {
+    await host.load();
+    const read = () => host.contracts().resolve(RECOVERY_REPORT).read(caller);
+    const sample = () => host.contracts().resolve(PROVENANCE_SAMPLE).read(caller);
+    await expect(read()).rejects.toThrow('deny');
+    await expect(sample()).rejects.toThrow('deny');
+    denied = false;
+    expect(await read()).toMatchObject({
+      at: at.toISOString(),
+      scan: null,
+      evidence: { state: 'absent' },
+    });
+    expect(await sample()).toBeNull();
+    await server.asSuperuser(
+      'kalakar_provenance',
+      `
+ INSERT INTO app.chain_verification_run(verification_run_id,run_kind,scope_description,
+ chains_walked,events_walked,breaks_found,first_break_piece_id,first_break_chain_seq,snapshot_label,started_at,completed_at)
+ SELECT gen_random_uuid(),CASE WHEN n=3 THEN 'full_quarterly' ELSE 'sampled_daily' END,'sample',2,3,
+ CASE WHEN n=2 THEN 1 ELSE 0 END,CASE WHEN n=2 THEN gen_random_uuid() END,CASE WHEN n=2 THEN 1 END,
+ CASE WHEN n=3 THEN 'synthetic' END,'2026-12-01 00:00Z','2026-12-01 00:00Z'::timestamptz+n*interval '1 hour'
+ FROM generate_series(1,3) n`,
+    );
+    expect(await sample()).toEqual({ completedAt: new Date('2026-12-01T02:00Z'), breaks: 1 });
+    expect(await host.runJob('partition-horizon')).toBe(true);
+    const scan = (await read()).scan;
+    expect(scan?.checkedAt).toBe(at.toISOString());
+    expect(scan?.unavailable).toEqual([]);
+    expect(new Set(scan?.tables.map((t) => t.database))).toEqual(new Set(DATABASES));
+    expect(scan?.tables).toContainEqual({
+      database: 'kalakar_payment',
+      table: 'gateway_event',
+      lastMonth: '2027-12',
+      short: true,
+    });
+    unavailable = true;
+    expect(await host.runJob('partition-horizon')).toBe(false);
+    const partial = (await read()).scan;
+    expect(partial?.unavailable).toEqual(['kalakar_payment']);
+    expect(partial?.tables.some((t) => t.database === 'kalakar_payment')).toBe(false);
+    expect(partial?.tables.some((t) => t.database === 'kalakar_eng_commission')).toBe(true);
+  } finally {
+    await host.stop();
+  }
+}, 60000);
 
 // Last: it extends the partitions the tests above read.
 describe('month functions', () => {

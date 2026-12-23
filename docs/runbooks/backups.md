@@ -71,3 +71,39 @@ They cannot establish a single transactionally consistent restore point across s
 
 Use `bash /scripts/backup.sh mongo-check` with the same settings to validate the file
 and allowed host offline. It makes no database connection. It cannot confirm credentials.
+
+## Monitoring evidence at deployment
+
+After independently verifying a completed encrypted set off the server, operations
+publishes a report for Monitoring (0126). Verify all PostgreSQL databases, the physical
+base and continuous WAL, all five MongoDB archives and the event archive. After a
+successful isolated restore, also check application integrity, the audit anchors and
+the [full provenance walk](provenance-verification.md). Keep the underlying logs
+and the off-site evidence independently. Sign only verified results. Never sign a
+local staging probe or put a signing key in the application.
+
+Use a dedicated Ed25519 signing key held by operations. Configure the host with
+`RECOVERY_PUBLIC_KEY` (base64 of the DER SubjectPublicKeyInfo) and
+`RECOVERY_DEPLOYMENT` (a unique 1–64 character lower-case ASCII identifier with
+digits or hyphens). Pin that public key separately from the reports. Mount the
+operations directory read-only at `/run/kalakar`. Publish `recovery.json` by
+atomic replacement in that directory. Restrict writes to the operations publisher.
+
+The outer JSON object contains only `report` (a string with the inner JSON) and
+`signature` (standard base64 of the Ed25519 signature of the exact UTF-8 bytes
+of that string). The inner JSON follows `recoveryRecord` in
+`packages/contracts/src/monitoring.ts`. All timestamps use UTC with three
+fractional digits and a trailing Z.
+
+- `deployment` matches the configured identifier. `reportedAt` is the time of verification.
+- `backup` is null until the first verified set. Then include `completedAt` and
+  `postgres`, `wal`, `mongo`, `eventArchive`, `encrypted`, `offsiteVerified` all true.
+- `restore` is null until the first verified drill. Then include the restored set's
+  `backupAt`, the drill's `startedAt` and `completedAt`, and both `isolated` and
+  `fullRecoveryVerified` true. A drill may have used a previous backup.
+
+Keep the newest successful results across failed attempts. Alert separately on
+failures and missed schedules. Check that the report timestamp advances against the
+independent record. A previously valid report can still verify after rollback.
+If Monitoring rejects the evidence, check the mount, clocks, signature, deployment
+and chronology against the original record. Never edit the signed contents by hand.

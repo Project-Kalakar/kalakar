@@ -1,6 +1,9 @@
 import {
   ACCESS,
   ORDER_FIGURES,
+  RECOVERY_REPORT,
+  PROVENANCE_SAMPLE,
+  LEDGER_DESK,
   PAYMENT_FAILURES,
   DELIVERY_REPORT,
   SUPPLY_FIGURES,
@@ -91,6 +94,52 @@ export function deliveryMonitor(contracts: ContractResolver) {
         sources,
         hooks,
         payments,
+      },
+    };
+  });
+}
+
+/** Most recent scheduled start, in India time. */
+export function lastDue(at: Date, hour: number, minute: number) {
+  const offset = (330 - hour * 60 - minute) * 60000;
+  const day = new Date(at.getTime() + offset).toISOString().slice(0, 10);
+  return { day, instant: new Date(Date.parse(day) - offset) };
+}
+export function recoveryMonitor(contracts: ContractResolver) {
+  return operation('recoveryMonitor', async (_input, _request, person) => {
+    const caller = staffCaller(person);
+    const { context } = await authorise(contracts.resolve(ACCESS), {
+      caller,
+      permission: 'system.audit.view',
+    });
+    const [report, [latest], daily] = await Promise.all([
+      contracts.resolve(RECOVERY_REPORT).read(caller),
+      contracts.resolve(LEDGER_DESK).trialBalances(caller),
+      contracts.resolve(PROVENANCE_SAMPLE).read(caller),
+    ]);
+    const at = new Date(report.at);
+    return {
+      body: {
+        ...report,
+        synthetic: context.isSynthetic,
+        balance:
+          latest === undefined
+            ? null
+            : {
+                businessDate: latest.businessDate,
+                ranAt: latest.ranAt.toISOString(),
+                balanced: latest.balanced,
+                chainVerified: latest.chainVerified,
+                dueDay: lastDue(at, 0, 30).day,
+              },
+        sample:
+          daily === null
+            ? null
+            : {
+                completedAt: daily.completedAt.toISOString(),
+                breaks: daily.breaks,
+                late: daily.completedAt < lastDue(at, 3, 45).instant,
+              },
       },
     };
   });

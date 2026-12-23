@@ -21,6 +21,59 @@ test('mobile monitoring distinguishes samples, missing evidence and open excepti
     }),
   );
   let empty = false;
+  await page.route('**/api/admin/monitoring/recovery', (route) =>
+    route.fulfill({
+      json: {
+        at,
+        synthetic: true,
+        evidence: empty
+          ? {
+              state: 'absent',
+              reportedAt: null,
+              backupAt: null,
+              restoredAt: null,
+              restoreStartedAt: null,
+            }
+          : {
+              state: 'verified',
+              reportedAt: at,
+              backupAt: '2026-12-20T10:00:00.000Z',
+              restoredAt: at,
+              restoreStartedAt: '2026-12-21T11:42:00.000Z',
+            },
+        sample: empty ? null : { completedAt: at, breaks: 3, late: true },
+        balance: empty
+          ? null
+          : {
+              businessDate: '2026-12-20',
+              dueDay: '2026-12-21',
+              ranAt: at,
+              balanced: false,
+              chainVerified: false,
+            },
+        scan: empty
+          ? null
+          : {
+              checkedAt: at,
+              unavailable: ['kalakar_payment'],
+              tables: [
+                {
+                  database: 'kalakar_eng_promise',
+                  table: 'promise_computation_piece',
+                  lastMonth: '2027-12',
+                  short: true,
+                },
+                {
+                  database: 'kalakar_order',
+                  table: 'processed_event',
+                  lastMonth: null,
+                  short: true,
+                },
+              ],
+            },
+      },
+    }),
+  );
   await page.route('**/api/admin/monitoring/delivery', (route) =>
     route.fulfill({
       json: {
@@ -89,6 +142,14 @@ test('mobile monitoring distinguishes samples, missing evidence and open excepti
     'Open exception',
     '3 queued · 6 parked',
     '33 s',
+    'Full recovery · 18 min',
+    'Investigate balance',
+    'Overdue · 2026-12-20 · Posting chain failed',
+    '3 breaks',
+    'kalakar_payment · scan unavailable',
+    'kalakar_eng_promise.promise_computation_piece',
+    'Review · 2027-12',
+    'Review · No partition',
     'Idle',
     '2 of 41',
     '1 bad signature · 2 stale · 5 unknown · 6 duplicates excluded',
@@ -101,6 +162,9 @@ test('mobile monitoring distinguishes samples, missing evidence and open excepti
   await page.getByRole('button', { name: 'Refresh', exact: true }).click();
   await expect(page.getByText('No data', { exact: true })).toHaveCount(3);
   await expect(page.getByText('Corporate reporting is off.')).toBeVisible();
+  await expect(page.getByText('No verified record')).toHaveCount(2);
+  for (const text of ['No run recorded', 'No sample recorded', 'No completed scan.'])
+    await expect(page.getByText(text)).toBeVisible();
   await expect(page.getByText('No attempts')).toBeVisible();
   await expect(page.getByText('Partial count')).toBeVisible();
   await expect(page.getByText('Criteria pending review')).toBeVisible();

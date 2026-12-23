@@ -18,7 +18,7 @@ export interface SchedulerOptions {
 interface Entry {
   readonly job: Job;
   timer: NodeJS.Timeout | undefined;
-  current: Promise<void> | undefined;
+  current: Promise<boolean> | undefined;
   runs: number;
   failures: number;
   lastStarted: Date | null;
@@ -65,7 +65,7 @@ export class Scheduler {
   /** Plans nothing more, and waits for the jobs that are running. */
   async stop(): Promise<void> {
     this.#stopped = true;
-    const running: Promise<void>[] = [];
+    const running: Promise<boolean>[] = [];
     for (const entry of this.#entries.values()) {
       clearTimeout(entry.timer);
       if (entry.current !== undefined) running.push(entry.current);
@@ -74,11 +74,11 @@ export class Scheduler {
   }
 
   /** Runs one job now, or joins the run in progress. A failure is reported, not thrown. */
-  async runNow(name: string): Promise<JobStatus> {
+  async runNow(name: string): Promise<JobStatus & { succeeded: boolean }> {
     const entry = this.#entries.get(name);
     if (entry === undefined) throw new Error(`no job named ${name}`);
-    await this.#run(entry);
-    return statusOf(entry);
+    const succeeded = await this.#run(entry);
+    return { ...statusOf(entry), succeeded };
   }
 
   status(): JobStatus[] {
@@ -103,22 +103,24 @@ export class Scheduler {
     );
   }
 
-  #run(entry: Entry): Promise<void> {
+  #run(entry: Entry): Promise<boolean> {
     entry.current ??= this.#once(entry).finally(() => {
       entry.current = undefined;
     });
     return entry.current;
   }
 
-  async #once(entry: Entry): Promise<void> {
+  async #once(entry: Entry): Promise<boolean> {
     entry.runs += 1;
     entry.lastStarted = this.#now();
     try {
       await entry.job.run();
       entry.lastSucceeded = this.#now();
+      return true;
     } catch (error) {
       entry.failures += 1;
       this.#onError(entry.job.name, error);
+      return false;
     }
   }
 }

@@ -207,11 +207,108 @@ function Delivery({ data: d }: { readonly data: AdminOutput<'deliveryMonitor'> }
     </section>
   );
 }
+function Recovery({ data: d }: { readonly data: AdminOutput<'recoveryMonitor'> }) {
+  const { evidence: e, scan, balance, sample } = d;
+  const missing = e.state === 'invalid' ? 'Evidence rejected' : 'No verified record';
+  const duration =
+    e.restoredAt === null || e.restoreStartedAt === null
+      ? null
+      : Math.ceil((Date.parse(e.restoredAt) - Date.parse(e.restoreStartedAt)) / 60000);
+  return (
+    <section className="grid min-w-0 gap-3" aria-labelledby="recovery-title">
+      <h2 id="recovery-title" className="text-lg font-semibold">
+        Recovery and daily checks
+      </h2>
+      <p className="text-sm">
+        {d.synthetic ? 'Sample data · ' : ''}Updated {formatDateTime(d.at)}
+      </p>
+      <dl className="grid gap-3 sm:grid-cols-2">
+        {measure(
+          'Last good backup',
+          e.backupAt === null ? missing : formatDateTime(e.backupAt),
+          e.reportedAt === null
+            ? 'Requires verified off-site evidence'
+            : 'Operations report · ' + formatDateTime(e.reportedAt),
+        )}
+        {measure(
+          'Last tested restore',
+          e.restoredAt === null ? missing : formatDateTime(e.restoredAt),
+          duration === null
+            ? 'Requires an isolated deployment drill'
+            : 'Full recovery · ' + String(duration) + ' min',
+        )}
+        {measure(
+          'Daily trial balance',
+          balance === null
+            ? 'No run recorded'
+            : balance.balanced && balance.chainVerified
+              ? 'Balanced'
+              : 'Investigate balance',
+          balance === null
+            ? 'Due at 00:30 IST'
+            : (balance.businessDate < balance.dueDay ? 'Overdue · ' : '') +
+                balance.businessDate +
+                ' · ' +
+                (balance.chainVerified ? 'Posting chain verified' : 'Posting chain failed') +
+                ' · ' +
+                formatDateTime(balance.ranAt),
+        )}
+        {measure(
+          'Daily provenance sample',
+          sample === null
+            ? 'No sample recorded'
+            : sample.breaks > 0
+              ? String(sample.breaks) + ' breaks'
+              : 'No breaks found',
+          sample === null
+            ? 'Due at 03:45 IST'
+            : (sample.late ? 'Overdue · ' : '') + formatDateTime(sample.completedAt),
+        )}
+      </dl>
+      <div className="auth-panel grid min-w-0 gap-3 p-5">
+        <h3 className="font-semibold">Partition horizon</h3>
+        {scan === null ? (
+          <p>No completed scan.</p>
+        ) : (
+          <>
+            <p className="text-xs text-[#57665d]">
+              Last partition month for each table · checked {formatDateTime(scan.checkedAt)}. Review
+              from three months before the last month.
+            </p>
+            {scan.unavailable.map((name) => (
+              <p className="break-all text-[#862b20]" key={name}>
+                {name} · scan unavailable
+              </p>
+            ))}
+            <ul>
+              {scan.tables.map((t) => (
+                <li
+                  key={t.database + '.' + t.table}
+                  className="flex flex-wrap justify-between gap-x-3 border-b py-2 text-sm"
+                >
+                  <span className="font-mono text-xs break-all">
+                    {t.database}.{t.table}
+                  </span>
+                  <span className={t.short ? 'font-semibold text-[#862b20]' : ''}>
+                    {t.short ? 'Review · ' : ''}
+                    {t.lastMonth ?? 'No partition'}
+                  </span>
+                </li>
+              ))}
+            </ul>
+          </>
+        )}
+      </div>
+    </section>
+  );
+}
+const loadRecovery = () => call('recoveryMonitor', null);
 const loadDelivery = () => call('deliveryMonitor', null);
 const load = () => call('businessMonitor', null);
 export function MonitoringScreen() {
   const { result, reload } = usePanel(load);
   const delivery = usePanel(loadDelivery);
+  const recovery = usePanel(loadRecovery);
   return (
     <section className="grid min-w-0 gap-4" aria-labelledby="monitor-title">
       <div className="flex flex-wrap items-center justify-between gap-2">
@@ -223,6 +320,7 @@ export function MonitoringScreen() {
           onClick={() => {
             reload();
             delivery.reload();
+            recovery.reload();
           }}
         >
           Refresh
@@ -233,6 +331,11 @@ export function MonitoringScreen() {
         data={delivery.result}
         retry={delivery.reload}
         render={(data) => <Delivery data={data} />}
+      />
+      <PanelResult
+        data={recovery.result}
+        retry={recovery.reload}
+        render={(data) => <Recovery data={data} />}
       />
     </section>
   );

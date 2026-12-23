@@ -1,5 +1,8 @@
 import {
+  ACCESS,
   ACCESS_TOKENS,
+  RECOVERY_REPORT,
+  type PartitionScan,
   DELIVERY_REPORT,
   type Bff,
   type ContractResolver,
@@ -15,6 +18,8 @@ import {
   type OutboxSource,
   type S3Archive,
 } from '@kalakar/outbox';
+import { authorise } from '@kalakar/permissions';
+import { recoveryEvidence } from './recovery.js';
 import { rateLimits, type GatewayOptions } from '@kalakar/svc-gateway';
 import { DATABASES, type HostConfig } from './config.js';
 import { deliveryMonitor } from './delivery.js';
@@ -41,6 +46,7 @@ export class Host {
   #archive: S3Archive | undefined;
   #loaded: LoadedModules | undefined;
   #scheduler: Scheduler | undefined;
+  #scan: PartitionScan | null = null;
   #bffs: Bff[] = [];
   #outboxes: readonly OutboxSource[] = [];
 
@@ -63,6 +69,20 @@ export class Host {
     const delivery = deliveryMonitor(loaded.contracts, this.#outboxes, this.#now);
     loaded.contracts.bind(DELIVERY_REPORT, { read: delivery.read });
     this.#bffs = running.flatMap((m) => m.bffs ?? []).map(delivery.observe);
+    loaded.contracts.bind(RECOVERY_REPORT, {
+      read: async (caller) => {
+        await authorise(loaded.contracts.resolve(ACCESS), {
+          caller,
+          permission: 'system.audit.view',
+        });
+        const at = this.#now();
+        return {
+          at: at.toISOString(),
+          scan: this.#scan,
+          evidence: await recoveryEvidence(config.env, at),
+        };
+      },
+    });
     const relay = new Relay({
       sources: this.#outboxes,
       consumers,
@@ -106,8 +126,7 @@ export class Host {
 
   /** Runs one job now and reports how it went. */
   async runJob(name: string): Promise<boolean> {
-    const { lastStarted, lastSucceeded } = await this.#started().runNow(name);
-    return lastSucceeded !== null && lastStarted !== null && lastSucceeded >= lastStarted;
+    return (await this.#started().runNow(name)).succeeded;
   }
 
   /** Adds the months that are due whatever the day: for a run by hand. */
@@ -234,14 +253,36 @@ export class Host {
   async #checkHorizons(): Promise<void> {
     const { config, log } = this.#options;
     const horizons: Horizon[] = [];
+    const unavailable: string[] = [];
     for (const database of DATABASES) {
-      horizons.push(
-        ...(await withPool(config, database, 'app', (pool) => readHorizons(database, pool))),
-      );
+      try {
+        const rows = await withPool(config, database, 'app', (pool) =>
+          readHorizons(database, pool),
+        );
+        if (rows.length === 0) unavailable.push(database);
+        horizons.push(...rows);
+      } catch {
+        unavailable.push(database);
+      }
     }
-    const short = shortHorizons(horizons, this.#now());
+    const at = this.#now();
+    const short = shortHorizons(horizons, at);
+    this.#scan = {
+      checkedAt: at.toISOString(),
+      unavailable,
+      tables: horizons.map((h) => ({
+        database: h.database,
+        table: h.table,
+        lastMonth: h.lastMonth === null ? null : monthText(h.lastMonth),
+        short: short.includes(h),
+      })),
+    };
     if (short.length > 0) log('alarm', 'partitions.short', { tables: short.map(describeHorizon) });
-    else log('info', 'partitions.long_enough', { tables: horizons.length });
+    if (unavailable.length > 0) {
+      log('alarm', 'partitions.unavailable', { databases: unavailable });
+      throw new Error('incomplete partition scan');
+    }
+    if (short.length === 0) log('info', 'partitions.long_enough', { tables: horizons.length });
   }
 }
 

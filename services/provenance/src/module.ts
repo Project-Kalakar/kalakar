@@ -1,4 +1,11 @@
-import { ACCESS, PROVENANCE_DESK, PROVENANCE_PAGE, type KalakarModule } from '@kalakar/contracts';
+import { authorise } from '@kalakar/permissions';
+import {
+  ACCESS,
+  PROVENANCE_SAMPLE,
+  PROVENANCE_DESK,
+  PROVENANCE_PAGE,
+  type KalakarModule,
+} from '@kalakar/contracts';
 import { createPool, databaseSettings } from '@kalakar/db';
 import { postgresSource } from '@kalakar/outbox';
 import { DATABASE, FORM } from './application/deps.js';
@@ -24,6 +31,19 @@ export const PROVENANCE: KalakarModule = {
     const pool = createPool(databaseSettings(env, DATABASE));
     provide(PROVENANCE_DESK, provenanceDesk({ pool, access: () => contracts.resolve(ACCESS) }));
     provide(PROVENANCE_PAGE, provenancePage(pool));
+    provide(PROVENANCE_SAMPLE, {
+      read: async (caller) => {
+        await authorise(contracts.resolve(ACCESS), { caller, permission: 'system.audit.view' });
+        const { rows } = await pool.query<{ completed_at: Date; breaks_found: number }>(
+          `SELECT completed_at,breaks_found FROM app.chain_verification_run
+         WHERE run_kind='sampled_daily' ORDER BY completed_at DESC,breaks_found DESC LIMIT 1`,
+        );
+        const [last] = rows;
+        return last === undefined
+          ? null
+          : { completedAt: last.completed_at, breaks: last.breaks_found };
+      },
+    });
     return Promise.resolve({
       outboxes: [postgresSource({ service: 'provenance', pool, form: FORM })],
       consumers: [

@@ -1,3 +1,4 @@
+import { z } from 'zod';
 import type { Caller } from '@kalakar/permissions';
 import { contract } from './registry.js';
 
@@ -64,3 +65,49 @@ export interface DeliveryReport {
   hooks: { service: string; refused: number; errors: number }[];
 }
 export const DELIVERY_REPORT = contract<Current<DeliveryReport>>('host.deliveryReport');
+
+/** Operations signs the exact bytes of one report. No locations, credentials or free text. */
+const instant = z.iso.datetime({ precision: 3 });
+export const recoveryRecord = z.strictObject({
+  deployment: z.string().regex(/^[a-z0-9-]{1,64}$/),
+  reportedAt: instant,
+  backup: z
+    .strictObject({
+      completedAt: instant,
+      postgres: z.literal(true),
+      wal: z.literal(true),
+      mongo: z.literal(true),
+      eventArchive: z.literal(true),
+      encrypted: z.literal(true),
+      offsiteVerified: z.literal(true),
+    })
+    .nullable(),
+  restore: z
+    .strictObject({
+      backupAt: instant,
+      startedAt: instant,
+      completedAt: instant,
+      isolated: z.literal(true),
+      fullRecoveryVerified: z.literal(true),
+    })
+    .nullable(),
+});
+export const signedRecovery = z.strictObject({ report: z.string(), signature: z.base64() });
+export interface RecoveryEvidence {
+  state: 'absent' | 'invalid' | 'verified';
+  reportedAt: string | null;
+  backupAt: string | null;
+  restoredAt: string | null;
+  restoreStartedAt: string | null;
+}
+export interface PartitionScan {
+  checkedAt: string;
+  tables: { database: string; table: string; lastMonth: string | null; short: boolean }[];
+  unavailable: string[];
+}
+export const RECOVERY_REPORT =
+  contract<Current<{ at: string; evidence: RecoveryEvidence; scan: PartitionScan | null }>>(
+    'host.recoveryReport',
+  );
+export const PROVENANCE_SAMPLE =
+  contract<Current<{ completedAt: Date; breaks: number } | null>>('provenance.latestSample');

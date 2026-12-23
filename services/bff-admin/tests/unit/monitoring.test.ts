@@ -1,6 +1,10 @@
 import { expect, it } from '@jest/globals';
 import {
   ACCESS,
+  RECOVERY_REPORT,
+  PROVENANCE_SAMPLE,
+  LEDGER_DESK,
+  type LedgerContract,
   DELIVERY_REPORT,
   PAYMENT_FAILURES,
   ContractRegistry,
@@ -14,7 +18,7 @@ import {
 } from '@kalakar/contracts';
 import { mint } from '@kalakar/testing';
 import { adminBff } from '../../src/routes.js';
-import { lastMonth } from '../../src/monitoring.js';
+import { lastDue, lastMonth } from '../../src/monitoring.js';
 
 it('turns the calendar in India including January', () => {
   expect(lastMonth(new Date('2026-12-31T18:29:59.999Z'))).toEqual({
@@ -74,7 +78,72 @@ it('checks audit access, rounds half up in paise and never substitutes zero for 
   expect((await bff.handle(request)).status).toBe(403);
   const delivery = { ...request, path: '/monitoring/delivery' };
   expect((await bff.handle(delivery)).status).toBe(403);
+  const recovery = { ...request, path: '/monitoring/recovery' };
+  expect((await bff.handle(recovery)).status).toBe(403);
   allowed = true;
+  const reportedAt = '2027-01-01T00:00:00.000Z';
+  const evidence = {
+    state: 'absent' as const,
+    reportedAt: null,
+    backupAt: null,
+    restoredAt: null,
+    restoreStartedAt: null,
+  };
+  contracts.bind(RECOVERY_REPORT, {
+    read: (c) => {
+      expect(c.actor).toBe(user.displayId);
+      return Promise.resolve({ at: reportedAt, evidence, scan: null });
+    },
+  });
+  let missing = false;
+  const completedAt = new Date('2026-12-31T22:14:59.999Z');
+  contracts.bind(PROVENANCE_SAMPLE, {
+    read: (c) => {
+      expect(c.actor).toBe(user.displayId);
+      return Promise.resolve(missing ? null : { completedAt, breaks: 2 });
+    },
+  });
+  const run = {
+    businessDate: '2027-01-01',
+    ranAt: new Date(reportedAt),
+    balanced: false,
+    chainVerified: true,
+    postings: 12n,
+    debitMinor: 1n,
+    creditMinor: 2n,
+    coverageBp: null,
+  };
+  const ledger: Pick<LedgerContract, 'trialBalances'> = {
+    trialBalances: (c) => {
+      expect(c.actor).toBe(user.displayId);
+      return Promise.resolve(
+        missing ? [] : [run, { ...run, businessDate: '2026-12-31', balanced: true }],
+      );
+    },
+  };
+  contracts.bind(LEDGER_DESK, ledger as LedgerContract);
+  expect(await bff.handle(recovery)).toMatchObject({
+    status: 200,
+    body: {
+      at: reportedAt,
+      synthetic: true,
+      evidence,
+      scan: null,
+      sample: { completedAt: completedAt.toISOString(), breaks: 2, late: true },
+      balance: {
+        businessDate: '2027-01-01',
+        ranAt: reportedAt,
+        balanced: false,
+        chainVerified: true,
+        dueDay: '2027-01-01',
+      },
+    },
+  });
+  missing = true;
+  expect(await bff.handle(recovery)).toMatchObject({
+    status: 200,
+    body: { balance: null, sample: null },
+  });
   const at = new Date('2026-12-21T00:00:00Z');
   const observingSince = new Date('2026-12-20T12:00:00Z');
   const sources = [{ service: 'sample', counts: null }];
@@ -163,5 +232,14 @@ it('checks audit access, rounds half up in paise and never substitutes zero for 
   expect(await bff.handle(request)).toMatchObject({
     status: 200,
     body: { orders: { averageMinor: null } },
+  });
+});
+
+it('checks the latest scheduled India run across midnight and the new year', () => {
+  expect(lastDue(new Date('2026-12-31T18:59:59.999Z'), 0, 30).day).toBe('2026-12-31');
+  expect(lastDue(new Date('2026-12-31T19:00:00Z'), 0, 30).day).toBe('2027-01-01');
+  expect(lastDue(new Date('2026-12-31T22:15:00Z'), 3, 45)).toEqual({
+    day: '2027-01-01',
+    instant: new Date('2026-12-31T22:15:00Z'),
   });
 });

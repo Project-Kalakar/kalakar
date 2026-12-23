@@ -300,6 +300,28 @@ describe('Scheduler', () => {
     await expect(scheduler.runNow('none')).rejects.toThrow('no job named none');
   });
 
+  it('reports the attempt each caller joined even when the clock stays still', async () => {
+    const now = at('2026-12-24T03:30:00Z');
+    let fail = false;
+    const scheduler = new Scheduler(
+      [
+        {
+          name: 'scan',
+          every: { kind: 'interval', ms: 1000 },
+          run: () => (fail ? Promise.reject(new Error('offline')) : Promise.resolve()),
+        },
+      ],
+      { now: () => now },
+    );
+    expect((await scheduler.runNow('scan')).succeeded).toBe(true);
+    fail = true;
+    const joined = await Promise.all([scheduler.runNow('scan'), scheduler.runNow('scan')]);
+    for (const status of joined)
+      expect(status).toMatchObject({ succeeded: false, runs: 2, failures: 1, lastSucceeded: now });
+    fail = false;
+    expect(await scheduler.runNow('scan')).toMatchObject({ succeeded: true, runs: 3, failures: 1 });
+  });
+
   it('refuses two jobs with one name', () => {
     const job = {
       name: 'x',
