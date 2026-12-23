@@ -40,3 +40,27 @@ export const SUPPLY_FIGURES = contract<Monthly<SupplyFigures | null>>('artisan.s
 export const PIPELINE = contract<Current<readonly PipelineStage[] | null>>('corporate.pipeline');
 export const STUCK_ORDERS = contract<Current<readonly StuckProcess[]>>('eng-order.stuck');
 export const STUCK_PAYOUTS = contract<Current<readonly StuckProcess[]>>('eng-payout.stuck');
+
+export interface PaymentFailures {
+  attempts: number;
+  failed: number;
+  signature: number;
+  stale: number;
+  unknown: number;
+  duplicates: number;
+}
+export const PAYMENT_FAILURES = contract<{
+  read(caller: Caller, at: Date): Promise<PaymentFailures>;
+}>('payment.failures');
+
+export interface RelayReport {
+  service: string;
+  counts: { unsent: number; parked: number; lagSeconds: number | null } | null;
+}
+export interface DeliveryReport {
+  at: Date;
+  observingSince: Date;
+  sources: RelayReport[];
+  hooks: { service: string; refused: number; errors: number }[];
+}
+export const DELIVERY_REPORT = contract<Current<DeliveryReport>>('host.deliveryReport');

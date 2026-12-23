@@ -21,6 +21,24 @@ test('mobile monitoring distinguishes samples, missing evidence and open excepti
     }),
   );
   let empty = false;
+  await page.route('**/api/admin/monitoring/delivery', (route) =>
+    route.fulfill({
+      json: {
+        synthetic: true,
+        at,
+        observingSince: at,
+        sources: [
+          { service: 'payment', counts: { unsent: 2, parked: 4, lagSeconds: 33 } },
+          { service: 'ledger', counts: empty ? null : { unsent: 1, parked: 2, lagSeconds: 5 } },
+          { service: 'order', counts: { unsent: 0, parked: 0, lagSeconds: null } },
+        ],
+        hooks: [{ service: 'courier', refused: 7, errors: 3 }],
+        payments: empty
+          ? { attempts: 0, failed: 0, signature: 0, stale: 0, unknown: 0, duplicates: 0 }
+          : { attempts: 41, failed: 2, signature: 1, stale: 2, unknown: 5, duplicates: 6 },
+      },
+    }),
+  );
   await page.route('**/api/admin/monitoring/business', (route) =>
     route.fulfill({
       json: {
@@ -69,12 +87,21 @@ test('mobile monitoring distinguishes samples, missing evidence and open excepti
     'quote · draft',
     'Overdue',
     'Open exception',
+    '3 queued · 6 parked',
+    '33 s',
+    'Idle',
+    '2 of 41',
+    '1 bad signature · 2 stale · 5 unknown · 6 duplicates excluded',
+    'courier · 7 refused (4xx) · 3 errors',
   ])
     await expect(page.getByText(text).first()).toBeVisible();
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+  await expect(page.getByText('8', { exact: true })).toBeVisible();
   empty = true;
   await page.getByRole('button', { name: 'Refresh', exact: true }).click();
   await expect(page.getByText('No data', { exact: true })).toHaveCount(3);
   await expect(page.getByText('Corporate reporting is off.')).toBeVisible();
+  await expect(page.getByText('No attempts')).toBeVisible();
+  await expect(page.getByText('Partial count')).toBeVisible();
   await expect(page.getByText('Criteria pending review')).toBeVisible();
 });

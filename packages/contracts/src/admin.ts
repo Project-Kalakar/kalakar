@@ -560,6 +560,43 @@ const inboxWire = z.object({
 
 export const adminOperations = {
   ...staffSessionOperations,
+  deliveryMonitor: operation(
+    'POST',
+    '/monitoring/delivery',
+    empty,
+    z.object({
+      synthetic: z.boolean(),
+      at: instant,
+      observingSince: instant,
+      sources: z.array(
+        z.object({
+          service: z.string(),
+          counts: z
+            .object({
+              unsent: z.int().nonnegative(),
+              parked: z.int().nonnegative(),
+              lagSeconds: z.int().nonnegative().nullable(),
+            })
+            .nullable(),
+        }),
+      ),
+      hooks: z.array(
+        z.object({
+          service: z.string(),
+          refused: z.int().nonnegative(),
+          errors: z.int().nonnegative(),
+        }),
+      ),
+      payments: z.object({
+        attempts: z.int(),
+        failed: z.int(),
+        signature: z.int(),
+        stale: z.int(),
+        unknown: z.int(),
+        duplicates: z.int(),
+      }),
+    }),
+  ),
   businessMonitor: operation(
     'POST',
     '/monitoring/business',

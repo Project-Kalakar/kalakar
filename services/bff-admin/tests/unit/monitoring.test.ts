@@ -1,6 +1,8 @@
 import { expect, it } from '@jest/globals';
 import {
   ACCESS,
+  DELIVERY_REPORT,
+  PAYMENT_FAILURES,
   ContractRegistry,
   ORDER_FIGURES,
   PIPELINE,
@@ -70,7 +72,38 @@ it('checks audit access, rounds half up in paise and never substitutes zero for 
     },
   });
   expect((await bff.handle(request)).status).toBe(403);
+  const delivery = { ...request, path: '/monitoring/delivery' };
+  expect((await bff.handle(delivery)).status).toBe(403);
   allowed = true;
+  const at = new Date('2026-12-21T00:00:00Z');
+  const observingSince = new Date('2026-12-20T12:00:00Z');
+  const sources = [{ service: 'sample', counts: null }];
+  const hooks = [{ service: 'courier', errors: 2, refused: 3 }];
+  const payments = { attempts: 7, failed: 4, signature: 2, unknown: 1, duplicates: 3, stale: 5 };
+  contracts.bind(DELIVERY_REPORT, {
+    read: (c) => {
+      expect(c.actor).toBe(user.displayId);
+      return Promise.resolve({ at, observingSince, sources, hooks });
+    },
+  });
+  contracts.bind(PAYMENT_FAILURES, {
+    read: (c, t) => {
+      expect(c.actor).toBe(user.displayId);
+      expect(t).toEqual(at);
+      return Promise.resolve(payments);
+    },
+  });
+  expect(await bff.handle(delivery)).toMatchObject({
+    status: 200,
+    body: {
+      at: at.toISOString(),
+      observingSince: observingSince.toISOString(),
+      synthetic: true,
+      sources,
+      hooks,
+      payments,
+    },
+  });
   let paid = 2;
   contracts.bind(ORDER_FIGURES, {
     read: (c, m) => {

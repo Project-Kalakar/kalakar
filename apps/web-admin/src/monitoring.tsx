@@ -121,20 +121,119 @@ function Business({ data: d }: { readonly data: AdminOutput<'businessMonitor'> }
   );
 }
 
+function Delivery({ data: d }: { readonly data: AdminOutput<'deliveryMonitor'> }) {
+  const p = d.payments;
+  const queued = d.sources.reduce((n, s) => n + (s.counts?.unsent ?? 0), 0);
+  const parked = d.sources.reduce((n, s) => n + (s.counts?.parked ?? 0), 0);
+  const partial = d.sources.some((s) => s.counts === null);
+  return (
+    <section className="grid min-w-0 gap-3" aria-labelledby="delivery-title">
+      <h2 id="delivery-title" className="text-lg font-semibold">
+        Payments and event delivery
+      </h2>
+      <p className="text-sm">
+        {d.synthetic ? 'Sample data · ' : ''}Updated {formatDateTime(d.at)}
+      </p>
+      <dl className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+        {measure(
+          'Message backlog',
+          d.sources.length === 0
+            ? 'No sources'
+            : String(queued) + ' queued · ' + String(parked) + ' parked',
+          partial ? 'Partial count · some sources unavailable' : 'All connected outboxes',
+        )}
+        {measure(
+          'Failed payments · 24 h',
+          p.attempts === 0 ? 'No attempts' : String(p.failed) + ' of ' + String(p.attempts),
+          'Currently failed among attempts started in the last 24 hours',
+        )}
+        {measure(
+          'Rejected payment webhooks · 24 h',
+          String(p.signature + p.stale + p.unknown),
+          String(p.signature) +
+            ' bad signature · ' +
+            String(p.stale) +
+            ' stale · ' +
+            String(p.unknown) +
+            ' unknown · ' +
+            String(p.duplicates) +
+            ' duplicates excluded',
+        )}
+      </dl>
+      <div className="auth-panel grid content-start gap-3 p-5">
+        <h3 className="font-semibold">Webhook responses</h3>
+        <p className="text-xs text-[#57665d]">
+          On this host since {formatDateTime(d.observingSince)} · up to 24 hours. Payment refusals
+          can also appear in the register above.
+        </p>
+        {d.hooks.map((h) => (
+          <p key={h.service} className="text-sm capitalize">
+            {h.service} · {h.refused} refused (4xx) · {h.errors} errors (5xx or interrupted)
+          </p>
+        ))}
+      </div>
+      <div className="auth-panel grid min-w-0 gap-2 p-5">
+        <h3 className="font-semibold">Outbox lag</h3>
+        <p className="text-xs text-[#57665d]">
+          Age of the oldest queued event at refresh. Parked events need investigation.
+        </p>
+        <ul>
+          {d.sources.map(({ service, counts: c }) => (
+            <li
+              key={service}
+              className="flex flex-wrap justify-between gap-x-3 border-b py-2 text-sm tabular-nums"
+            >
+              <strong>{service}</strong>
+              {c === null ? (
+                <span role="status">Unavailable</span>
+              ) : (
+                <span>
+                  {c.unsent} queued ·{' '}
+                  <span className={c.parked > 0 ? 'font-semibold text-[#862b20]' : ''}>
+                    {c.parked} parked
+                  </span>{' '}
+                  ·{' '}
+                  {c.lagSeconds === null
+                    ? c.unsent === 0
+                      ? 'Idle'
+                      : 'Lag unavailable'
+                    : String(c.lagSeconds) + ' s'}
+                </span>
+              )}
+            </li>
+          ))}
+        </ul>
+      </div>
+    </section>
+  );
+}
+const loadDelivery = () => call('deliveryMonitor', null);
 const load = () => call('businessMonitor', null);
 export function MonitoringScreen() {
   const { result, reload } = usePanel(load);
+  const delivery = usePanel(loadDelivery);
   return (
     <section className="grid min-w-0 gap-4" aria-labelledby="monitor-title">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <h1 id="monitor-title" className="text-2xl font-semibold">
           Monitoring
         </h1>
-        <Button variant="secondary" onClick={reload}>
+        <Button
+          variant="secondary"
+          onClick={() => {
+            reload();
+            delivery.reload();
+          }}
+        >
           Refresh
         </Button>
       </div>
       <PanelResult data={result} retry={reload} render={(data) => <Business data={data} />} />
+      <PanelResult
+        data={delivery.result}
+        retry={delivery.reload}
+        render={(data) => <Delivery data={data} />}
+      />
     </section>
   );
 }

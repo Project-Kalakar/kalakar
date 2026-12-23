@@ -1,6 +1,8 @@
 import {
   ACCESS,
   ORDER_FIGURES,
+  PAYMENT_FAILURES,
+  DELIVERY_REPORT,
   SUPPLY_FIGURES,
   PIPELINE,
   STUCK_ORDERS,
@@ -65,6 +67,30 @@ export function monitoring(contracts: ContractResolver) {
           overdue,
           step,
         })),
+      },
+    };
+  });
+}
+
+export function deliveryMonitor(contracts: ContractResolver) {
+  return operation('deliveryMonitor', async (_input, _request, person) => {
+    const caller = staffCaller(person);
+    const { context } = await authorise(contracts.resolve(ACCESS), {
+      caller,
+      permission: 'system.audit.view',
+    });
+    const { at, observingSince, sources, hooks } = await contracts
+      .resolve(DELIVERY_REPORT)
+      .read(caller);
+    const payments = await contracts.resolve(PAYMENT_FAILURES).read(caller, at);
+    return {
+      body: {
+        synthetic: context.isSynthetic,
+        at: at.toISOString(),
+        observingSince: observingSince.toISOString(),
+        sources,
+        hooks,
+        payments,
       },
     };
   });

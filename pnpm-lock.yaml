@@ -459,6 +459,9 @@ importers:
       '@kalakar/outbox':
         specifier: workspace:*
         version: link:../../packages/outbox
+      '@kalakar/permissions':
+        specifier: workspace:*
+        version: link:../../packages/permissions
       '@kalakar/privacy':
         specifier: workspace:*
         version: link:../../packages/privacy
@@ -550,9 +553,6 @@ importers:
       '@kalakar/mongo':
         specifier: workspace:*
         version: link:../../packages/mongo
-      '@kalakar/permissions':
-        specifier: workspace:*
-        version: link:../../packages/permissions
       '@kalakar/testing':
         specifier: workspace:*
         version: link:../../packages/testing

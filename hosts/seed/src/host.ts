@@ -1,5 +1,7 @@
 import {
   ACCESS_TOKENS,
+  DELIVERY_REPORT,
+  type Bff,
   type ContractResolver,
   type HealthCheck,
   type Job,
@@ -15,6 +17,7 @@ import {
 } from '@kalakar/outbox';
 import { rateLimits, type GatewayOptions } from '@kalakar/svc-gateway';
 import { DATABASES, type HostConfig } from './config.js';
+import { deliveryMonitor } from './delivery.js';
 import { describeHorizon, readHorizons, shortHorizons, type Horizon } from './horizon.js';
 import { monthText } from './ist.js';
 import { loadModules, type LoadedModules } from './loader.js';
@@ -38,6 +41,7 @@ export class Host {
   #archive: S3Archive | undefined;
   #loaded: LoadedModules | undefined;
   #scheduler: Scheduler | undefined;
+  #bffs: Bff[] = [];
   #outboxes: readonly OutboxSource[] = [];
 
   constructor(options: HostOptions) {
@@ -56,6 +60,9 @@ export class Host {
     const running = loaded.modules.map((m) => m.running);
     const consumers: Consumer[] = running.flatMap((m) => m.consumers ?? []);
     this.#outboxes = running.flatMap((m) => m.outboxes ?? []);
+    const delivery = deliveryMonitor(loaded.contracts, this.#outboxes, this.#now);
+    loaded.contracts.bind(DELIVERY_REPORT, { read: delivery.read });
+    this.#bffs = running.flatMap((m) => m.bffs ?? []).map(delivery.observe);
     const relay = new Relay({
       sources: this.#outboxes,
       consumers,
@@ -116,7 +123,7 @@ export class Host {
       limits: rateLimits(this.#options.config.env),
       // Without SVC-01 every token is refused.
       ...(verifier === undefined ? {} : { verifier }),
-      bffs: this.#loaded?.modules.flatMap((m) => m.running.bffs ?? []) ?? [],
+      bffs: this.#bffs,
       onError: (bff, correlationId, error) => {
         log('error', 'bff.failed', { bff, correlationId, ...errorFields(error) });
       },

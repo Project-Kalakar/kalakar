@@ -1,6 +1,7 @@
 import {
   ACCESS,
   PAYMENT_DESK,
+  PAYMENT_FAILURES,
   PAYMENT_INTENTS,
   environment,
   type KalakarModule,
@@ -8,6 +9,7 @@ import {
 import { createPool, databaseSettings } from '@kalakar/db';
 import { postgresSource } from '@kalakar/outbox';
 import { DATABASE, FORM, type PaymentDeps } from './application/deps.js';
+import { paymentFailures } from './application/failures.js';
 import { invoices } from './application/invoices.js';
 import { reconcileDay, yesterdayInIndia } from './application/settlements.js';
 import { paymentGateway } from './application/wiring.js';
@@ -35,6 +37,7 @@ export const PAYMENT: KalakarModule = {
       alarm: alarm ?? (() => undefined),
     };
     const { intents, webhook } = paymentGateway(deps);
+    provide(PAYMENT_FAILURES, { read: paymentFailures(deps) });
     provide(PAYMENT_DESK, invoices(deps));
     provide(PAYMENT_INTENTS, intents);
     return Promise.resolve({
