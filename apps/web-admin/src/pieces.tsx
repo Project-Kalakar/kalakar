@@ -1,9 +1,11 @@
-import type { AdminInput, AdminOutput } from '@kalakar/contracts/admin';
+import { adminOperations, type AdminInput, type AdminOutput } from '@kalakar/contracts/admin';
 import { Button, Field, Notice, Select } from '@kalakar/ui';
-import { useCallback, useState } from 'react';
-import { call, type Session } from './api.js';
+import { useCallback, useEffect, useRef, useState } from 'react';
+import { call, RequestError, type Session } from './api.js';
 import { useForm, value } from './forms.js';
 import { uuidV7 } from './ids.js';
+import './pieces.css';
+import { rupees } from './artisans.js';
 import { PieceEvidence } from './evidence.js';
 import { formatDateTime, labelOf, PanelResult, usePanel } from './panel.js';
 
@@ -35,29 +37,49 @@ export function PiecesScreen({
 }) {
   const may = (permission: string) => session.permissions.includes(permission);
   const [artisan, setArtisan] = useState<string>();
+  const [creating, setCreating] = useState(false);
   const [revision, setRevision] = useState(0);
   const changed = useCallback(() => {
     setRevision((current) => current + 1);
   }, []);
+  const loadRules = useCallback(() => call('holdRules', null), [revision]);
+  const rules = usePanel(loadRules);
   return (
-    <section className="grid gap-5" aria-labelledby="pieces-heading">
-      <h1 id="pieces-heading" className="text-2xl font-semibold">
-        Pieces
-      </h1>
+    <section className="piece-page" aria-labelledby="pieces-heading">
+      <header>
+        <div>
+          <span className="kicker">Makers and pieces</span>
+          <h1 id="pieces-heading">Pieces</h1>
+        </div>
+        {may('piece.create') && (
+          <Button
+            aria-expanded={creating}
+            aria-controls="new-piece"
+            onClick={() => {
+              setCreating((current) => !current);
+            }}
+          >
+            {creating ? 'Hide form' : 'Create a piece'}
+          </Button>
+        )}
+      </header>
       <HoldRulesPanel
-        revision={revision}
+        rules={rules}
         mayPropose={may('engine.rule_version.approve')}
         stepUp={stepUp}
         onChanged={changed}
       />
       {may('piece.create') && (
-        <CreatePiece
-          stepUp={stepUp}
-          onCreated={(maker) => {
-            setArtisan(maker);
-            changed();
-          }}
-        />
+        <div id="new-piece" hidden={!creating}>
+          <CreatePiece
+            mayHold={rules.result.kind === 'ready' && rules.result.data.inForce !== null}
+            stepUp={stepUp}
+            onCreated={(maker) => {
+              setArtisan(maker);
+              changed();
+            }}
+          />
+        </div>
       )}
       <PieceList
         artisan={artisan}
@@ -73,38 +95,55 @@ export function PiecesScreen({
   );
 }
 
+function savedApproval() {
+  try {
+    const parsed = adminOperations.activateHoldRules.input.safeParse({
+      approvalId: localStorage.getItem(PENDING),
+    });
+    return parsed.success ? parsed.data.approvalId : null;
+  } catch {
+    return null;
+  }
+}
+
 function HoldRulesPanel({
-  revision,
+  rules,
   mayPropose,
   stepUp,
   onChanged,
 }: {
-  readonly revision: number;
+  readonly rules: ReturnType<typeof usePanel<AdminOutput<'holdRules'>>>;
   readonly mayPropose: boolean;
   readonly stepUp: () => void;
   readonly onChanged: () => void;
 }) {
-  // A new function for each revision, so that the panel reads the rules again after a change.
-  const load = useCallback(() => call('holdRules', null), [revision]);
-  const rules = usePanel(load);
-  const [pending, setPending] = useState(() => localStorage.getItem(PENDING));
+  const [pending, setPending] = useState(() => (mayPropose ? savedApproval() : null));
+  const [storageError, setStorageError] = useState(false);
+  function keep(requestId: string | null) {
+    setPending(requestId);
+    try {
+      if (requestId === null) localStorage.removeItem(PENDING);
+      else localStorage.setItem(PENDING, requestId);
+      setStorageError(false);
+    } catch {
+      setStorageError(true);
+    }
+  }
   const ask = useForm(async (data) => {
     const { requestId } = await call('requestHoldRules', {
       justification: value(data, 'justification'),
     });
-    localStorage.setItem(PENDING, requestId);
-    setPending(requestId);
+    keep(requestId);
   }, stepUp);
   const activate = useForm(async () => {
     if (pending === null) return;
     await call('activateHoldRules', { approvalId: pending });
-    localStorage.removeItem(PENDING);
-    setPending(null);
+    keep(null);
     onChanged();
   }, stepUp);
   const feedback = ask.feedback ?? activate.feedback;
   return (
-    <section className="auth-panel grid gap-3 p-5" aria-labelledby="hold-rules-heading">
+    <section className="auth-panel piece-rules" aria-labelledby="hold-rules-heading">
       <h2 id="hold-rules-heading" className="font-semibold">
         Hold rules
       </h2>
@@ -119,10 +158,27 @@ function HoldRulesPanel({
                 the four rules and no figure: whoever creates a piece ticks which apply.
               </Notice>
             ) : (
-              <p className="text-sm">
+              <p className="rule-version">
                 Version {view.inForce.version} in force since {formatDateTime(view.inForce.since)}.
-                Precedence: {HOLD_RULES.map(([, label]) => label).join(', then ')}.
               </p>
+            )}
+            <ol aria-label="Hold rules in order">
+              {HOLD_RULES.map(([rule, label], index) => (
+                <li key={rule}>
+                  <span>Rule {index + 1}</span>
+                  <strong>{label}</strong>
+                </li>
+              ))}
+            </ol>
+            <p className="text-sm text-muted">
+              The first matching rule decides the hold. Select all that apply when creating a
+              hub-held piece.
+            </p>
+            {storageError && (
+              <Notice error>
+                This browser could not update the saved request. Keep this view open and check
+                Approvals before trying again.
+              </Notice>
             )}
             {feedback !== undefined && <Notice error>{feedback}</Notice>}
             {mayPropose && view.proposable !== null && pending === null && (
@@ -166,10 +222,12 @@ function HoldRulesPanel({
 }
 
 function CreatePiece({
+  mayHold,
   stepUp,
   onCreated,
 }: {
   readonly stepUp: () => void;
+  readonly mayHold: boolean;
   readonly onCreated: (artisan: string) => void;
 }) {
   const [pieceId, setPieceId] = useState(uuidV7);
@@ -181,22 +239,32 @@ function CreatePiece({
     const height = whole(value(data, 'height'));
     const sizes = [length, width, height];
     if (sizes.some((size) => size === null) && sizes.some((size) => size !== null)) {
-      throw new Error('Give all three measurements, or none.');
+      throw new RequestError({ status: 422, title: 'Give all three measurements, or none.' }, null);
     }
+    const selected = hub
+      ? HOLD_RULES.map(([rule]) => rule).filter((rule) => data.get(rule) === 'yes')
+      : [];
+    if (hub && (!mayHold || selected.length === 0))
+      throw new RequestError(
+        {
+          status: 422,
+          title: 'Hub storage needs active hold rules and at least one matching rule.',
+        },
+        null,
+      );
     const piece = await call('createPiece', {
       pieceId,
       artisan: value(data, 'artisan').trim(),
       craft: value(data, 'craft').trim(),
       stockPosture: hub ? 'hub_held' : 'village_held',
-      holdRules: hub
-        ? HOLD_RULES.map(([rule]) => rule).filter((rule) => data.get(rule) === 'yes')
-        : [],
+      holdRules: selected,
       dimensionsMm:
         length === null || width === null || height === null ? null : { length, width, height },
       weightG: whole(value(data, 'weight')),
     });
     setMade(`${piece.piece} is created, in draft, with its maker.`);
     setPieceId(uuidV7());
+    setHub(false);
     onCreated(piece.artisan);
   }, stepUp);
   return (
@@ -222,7 +290,9 @@ function CreatePiece({
           }}
         >
           <option value="village_held">With the artisan, in the village</option>
-          <option value="hub_held">At the hub, under a hold rule</option>
+          <option disabled={!mayHold} value="hub_held">
+            At the hub, under a hold rule
+          </option>
         </Select>
         {hub && (
           <fieldset className="grid gap-1">
@@ -235,7 +305,7 @@ function CreatePiece({
             ))}
           </fieldset>
         )}
-        <div className="grid grid-cols-3 gap-2">
+        <div className="grid gap-2 sm:grid-cols-3">
           <Field name="length" label="Length (mm)" type="number" min={1} step={1} />
           <Field name="width" label="Width (mm)" type="number" min={1} step={1} />
           <Field name="height" label="Height (mm)" type="number" min={1} step={1} />
@@ -275,20 +345,34 @@ function PieceList({
     return Promise.resolve();
   });
   return (
-    <section className="auth-panel grid gap-3 p-5" aria-labelledby="piece-list-heading">
-      <h2 id="piece-list-heading" className="font-semibold">
-        A maker’s pieces
-      </h2>
-      <form
-        onSubmit={choose.submit}
-        className="flex flex-wrap items-end gap-2"
-        aria-label="Show a maker's pieces"
-      >
-        <Field name="artisan" label="Artisan" required pattern={ARTISAN_PATTERN} />
-        <Button type="submit" variant="secondary">
-          Show pieces
-        </Button>
-      </form>
+    <section className="piece-list" aria-labelledby="piece-list-heading">
+      <div className="piece-lookup">
+        <div>
+          <h2 id="piece-list-heading" className="font-semibold">
+            A maker’s pieces
+          </h2>
+          <p className="text-sm text-muted">
+            Track the sale and the location separately. A sold piece may still be at the hub.
+          </p>
+        </div>
+        <form
+          key={artisan}
+          onSubmit={choose.submit}
+          className="flex flex-wrap items-end gap-2"
+          aria-label="Show a maker's pieces"
+        >
+          <Field
+            name="artisan"
+            label="Artisan"
+            defaultValue={artisan}
+            required
+            pattern={ARTISAN_PATTERN}
+          />
+          <Button type="submit" variant="secondary">
+            Show pieces
+          </Button>
+        </form>
+      </div>
       {artisan !== undefined && (
         <Pieces
           key={artisan}
@@ -324,8 +408,6 @@ function Pieces({
 }) {
   const load = useCallback(() => call('pieces', { artisan }), [artisan, revision]);
   const pieces = usePanel(load);
-  const loadCodes = useCallback(() => call('tagCodes', null), []);
-  const codes = usePanel(loadCodes);
   // The piece as the list last read it, so the panel shows what has changed.
   const [open, setOpen] = useState<string>();
   return (
@@ -337,74 +419,230 @@ function Pieces({
         return list.length === 0 ? (
           <Notice>No piece of {artisan} yet.</Notice>
         ) : (
-          <div className="overflow-x-auto">
-            <table className="w-full text-left text-sm" aria-label={`Pieces of ${artisan}`}>
-              <thead>
-                <tr>
-                  <th scope="col">Piece</th>
-                  <th scope="col">State</th>
-                  <th scope="col">Where</th>
-                  <th scope="col">Kept</th>
-                  <th scope="col">Reference and tag</th>
-                  <th scope="col">Created</th>
-                  <th scope="col">Evidence</th>
-                </tr>
-              </thead>
-              <tbody>
-                {list.map((piece: Piece) => (
-                  <tr key={piece.piece}>
-                    <td className="break-all font-mono text-xs">{piece.piece}</td>
-                    <td>{labelOf(piece.state)}</td>
-                    <td>{labelOf(piece.location)}</td>
-                    <td>
-                      {labelOf(piece.stockPosture)}
-                      {piece.holdRule !== null && (
-                        <>
-                          {' '}
-                          · {labelOf(piece.holdRule)} (hold rules v{piece.holdRulesVersion})
-                        </>
-                      )}
-                    </td>
-                    <td>
-                      <TagCell
-                        piece={piece}
-                        mayTag={mayTag}
-                        codes={codes.result.kind === 'ready' ? codes.result.data : null}
-                        stepUp={stepUp}
-                        onChanged={onChanged}
-                      />
-                    </td>
-                    <td>{formatDateTime(piece.createdAt)}</td>
-                    <td>
-                      <Button
-                        variant="secondary"
-                        aria-label={`Reports and notes of ${piece.piece}`}
-                        onClick={() => {
-                          setOpen(piece.piece);
-                        }}
-                      >
-                        Reports and notes
-                      </Button>
-                    </td>
+          <>
+            <div className="auth-panel piece-roster">
+              <table className="w-full text-left text-sm" aria-label={`Pieces of ${artisan}`}>
+                <thead>
+                  <tr>
+                    {['Piece', 'State', 'Where it is', 'How it is kept', 'Created', 'Record'].map(
+                      (label) => (
+                        <th key={label} scope="col">
+                          {label}
+                        </th>
+                      ),
+                    )}
                   </tr>
-                ))}
-              </tbody>
-            </table>
+                </thead>
+                <tbody>
+                  {list.map((piece: Piece) => (
+                    <tr key={piece.piece}>
+                      <td>
+                        <span aria-hidden="true">Piece</span>
+                        <code>{piece.piece}</code>
+                      </td>
+                      <td>
+                        <span aria-hidden="true">State</span>
+                        <span className="piece-state" data-value={piece.state}>
+                          {labelOf(piece.state)}
+                        </span>
+                      </td>
+                      <td>
+                        <span aria-hidden="true">Where it is</span>
+                        <span className="piece-place" data-value={piece.location}>
+                          {labelOf(piece.location)}
+                        </span>
+                      </td>
+                      <td>
+                        <span aria-hidden="true">How it is kept</span>
+                        <span>
+                          {labelOf(piece.stockPosture)}
+                          {piece.holdRule !== null && (
+                            <>
+                              {' '}
+                              · {labelOf(piece.holdRule)} (hold rules v{piece.holdRulesVersion})
+                            </>
+                          )}
+                        </span>
+                      </td>
+                      <td>
+                        <span aria-hidden="true">Created</span>
+                        <time dateTime={piece.createdAt}>{formatDateTime(piece.createdAt)}</time>
+                      </td>
+                      <td>
+                        <Button
+                          id={'open-' + piece.piece}
+                          variant="secondary"
+                          aria-label={`Open ${piece.piece}`}
+                          aria-expanded={piece.piece === open}
+                          onClick={() => {
+                            setOpen(piece.piece);
+                          }}
+                        >
+                          Open
+                        </Button>
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+            <p className="piece-count">
+              {list.length} {list.length === 1 ? 'piece' : 'pieces'} ·{' '}
+              {list.filter((item) => item.state === 'listed').length} listed ·{' '}
+              {list.filter((item) => item.state === 'reserved').length} reserved
+            </p>
             {openPiece !== undefined && (
-              <PieceEvidence
+              <PieceRecord
                 key={openPiece.piece}
                 piece={openPiece}
-                mayNote={mayTag}
+                mayTag={mayTag}
                 mayReport={mayReport}
                 mayRetire={mayRetire}
                 stepUp={stepUp}
                 onChanged={onChanged}
+                close={() => {
+                  setOpen(undefined);
+                  document.getElementById('open-' + openPiece.piece)?.focus();
+                }}
               />
             )}
-          </div>
+          </>
         );
       }}
     />
+  );
+}
+
+function PieceRecord({
+  piece,
+  mayTag,
+  mayReport,
+  mayRetire,
+  stepUp,
+  onChanged,
+  close,
+}: {
+  readonly piece: Piece;
+  readonly mayTag: boolean;
+  readonly mayReport: boolean;
+  readonly mayRetire: boolean;
+  readonly stepUp: () => void;
+  readonly onChanged: () => void;
+  readonly close: () => void;
+}) {
+  const heading = useRef<HTMLHeadingElement>(null);
+  useEffect(() => {
+    heading.current?.focus();
+  }, []);
+  // Undefined until the first visit to Reports. Keep edits if the tag is viewed again.
+  const [evidence, setEvidence] = useState<boolean>();
+  const loadCodes = useCallback(
+    () => (mayTag ? call('tagCodes', null) : Promise.resolve(null)),
+    [mayTag],
+  );
+  const codes = usePanel(loadCodes);
+  const size = piece.dimensionsMm;
+  return (
+    <section aria-labelledby="piece-heading" className="piece-record">
+      <div className="piece-title">
+        <div>
+          <span className="kicker">Piece · {piece.craft}</span>
+          <h2 tabIndex={-1} id="piece-heading" ref={heading}>
+            {piece.piece}
+          </h2>
+          <span className="piece-state" data-value={piece.state}>
+            {labelOf(piece.state)}
+          </span>{' '}
+          <span className="piece-place" data-value={piece.location}>
+            {labelOf(piece.location)}
+          </span>
+        </div>
+        <Button variant="secondary" onClick={close}>
+          Close piece
+        </Button>
+      </div>
+      <dl className="auth-panel">
+        <div>
+          <dt>Maker</dt>
+          <dd>
+            <code>{piece.artisan}</code>
+          </dd>
+        </div>
+        <div>
+          <dt>Kept</dt>
+          <dd>
+            {labelOf(piece.stockPosture)}
+            {piece.holdRule !== null && <> · {labelOf(piece.holdRule)}</>}
+          </dd>
+        </div>
+        <div>
+          <dt>Size L × W × H</dt>
+          <dd>
+            {size
+              ? `${String(size.length)} × ${String(size.width)} × ${String(size.height)} mm`
+              : '—'}
+          </dd>
+        </div>
+        <div>
+          <dt>Weight</dt>
+          <dd>{piece.weightG === null ? '—' : String(piece.weightG) + ' g'}</dd>
+        </div>
+        <div>
+          <dt>Shop price</dt>
+          <dd>{piece.shopPriceMinor === null ? '—' : rupees(piece.shopPriceMinor)}</dd>
+        </div>
+        <div>
+          <dt>Created</dt>
+          <dd>{formatDateTime(piece.createdAt)}</dd>
+        </div>
+      </dl>
+      <div className="desk-tabs" role="group" aria-label="Piece record">
+        <button
+          type="button"
+          aria-pressed={!evidence}
+          onClick={() => {
+            if (evidence) setEvidence(false);
+          }}
+        >
+          Tag
+        </button>
+        <button
+          type="button"
+          aria-pressed={evidence ?? false}
+          onClick={() => {
+            setEvidence(true);
+          }}
+        >
+          Reports and notes
+        </button>
+      </div>
+      <div hidden={evidence ?? false} className="auth-panel piece-tag">
+        <span className="kicker">Verification code</span>
+        <TagCell
+          key={piece.tag?.tagId ?? 'unprinted'}
+          piece={piece}
+          mayTag={mayTag}
+          codes={codes.result.kind === 'ready' ? codes.result.data : null}
+          stepUp={stepUp}
+          onChanged={onChanged}
+        />
+        {codes.result.kind === 'error' && (
+          <PanelResult data={codes.result} retry={codes.reload} render={() => null} />
+        )}
+      </div>
+      {evidence !== undefined && (
+        <div hidden={!evidence}>
+          <PieceEvidence
+            piece={piece}
+            mayNote={mayTag}
+            mayReport={mayReport}
+            mayRetire={mayRetire}
+            stepUp={stepUp}
+            onChanged={onChanged}
+          />
+        </div>
+      )}
+    </section>
   );
 }
 
@@ -425,11 +663,13 @@ function TagCell({
   readonly stepUp: () => void;
   readonly onChanged: () => void;
 }) {
-  const [tagId, setTagId] = useState(uuidV7);
+  // Keep the same ID for retries. Only a new live tag starts a new print operation.
+  const [tagId] = useState(uuidV7);
+  const [recorded, setRecorded] = useState(false);
   const [ending, setEnding] = useState<TagEnding>('damaged');
   const print = useForm(async () => {
     await call('printTag', { piece: piece.piece, tagId });
-    setTagId(uuidV7());
+    setRecorded(true);
     onChanged();
   }, stepUp);
   const reprint = useForm(async (data) => {
@@ -439,7 +679,7 @@ function TagCell({
       ending,
       reasonCode: value(data, 'reason'),
     });
-    setTagId(uuidV7());
+    setRecorded(true);
     onChanged();
   }, stepUp);
   if (piece.verificationRef === null) {
@@ -456,7 +696,7 @@ function TagCell({
       {piece.tag === null ? (
         mayTag && (
           <form onSubmit={print.submit} aria-label={`Print tag for ${piece.piece}`}>
-            <Button type="submit" variant="secondary" disabled={print.busy}>
+            <Button type="submit" variant="secondary" disabled={print.busy || recorded}>
               Record tag printed
             </Button>
           </form>
@@ -495,7 +735,7 @@ function TagCell({
                   ))}
                 </Select>
                 <div>
-                  <Button type="submit" variant="secondary" disabled={reprint.busy}>
+                  <Button type="submit" variant="secondary" disabled={reprint.busy || recorded}>
                     Record the reprint
                   </Button>
                 </div>

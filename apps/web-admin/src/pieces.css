@@ -1,0 +1,237 @@
+.piece-page,
+.piece-list,
+.piece-record {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--sec-gap);
+  overflow-wrap: anywhere;
+}
+.piece-page header,
+.piece-lookup,
+.piece-title {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 16px;
+}
+.piece-page h1 {
+  margin-top: 8px;
+  font-size: clamp(28px, 2.8vw, 36px);
+  letter-spacing: -0.01em;
+}
+.piece-page fieldset,
+.piece-page form,
+.piece-page form > *,
+.piece-page input,
+.piece-page select {
+  min-width: 0;
+  max-width: 100%;
+}
+.piece-page .auth-panel {
+  padding: var(--card-pad);
+}
+.piece-rules {
+  display: grid;
+  gap: 14px;
+  grid-template-columns: minmax(0, 1fr);
+}
+.piece-rules ol {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 1px;
+  padding: 1px;
+  background: var(--line-strong);
+}
+.piece-rules li {
+  padding: 14px;
+  background: var(--bg);
+  display: grid;
+  align-content: start;
+  gap: 6px;
+  font-size: 14px;
+}
+.piece-rules li span,
+.rule-version,
+.piece-count,
+.piece-roster td > span[aria-hidden],
+.piece-record dt {
+  font: 400 11px/1.5 var(--font-code);
+  color: var(--text-3);
+}
+.piece-rules strong {
+  font-weight: 500;
+}
+.piece-lookup {
+  align-items: end;
+}
+.piece-lookup form {
+  width: min(100%, 455px);
+}
+.piece-lookup input {
+  width: min(100%, 330px);
+}
+.piece-lookup form > div {
+  width: min(100%, 330px);
+}
+.piece-lookup p {
+  margin-top: 6px;
+}
+.piece-list {
+  gap: 14px;
+}
+.piece-list .piece-roster {
+  padding: 0;
+}
+.piece-roster td {
+  vertical-align: middle;
+}
+.piece-roster td:first-child {
+  width: 27%;
+}
+.piece-roster code,
+.piece-record code {
+  font: 400 var(--fs-id)/1.5 var(--font-code);
+}
+.piece-roster td > span[aria-hidden] {
+  display: none;
+}
+.piece-state,
+.piece-place {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 3px 8px;
+  background: var(--st-off-bg);
+  color: var(--st-off-fg);
+  font: 500 12px/1.25 var(--font-body);
+}
+.piece-state::before,
+.piece-place::before {
+  content: '';
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  flex: none;
+  background: currentColor;
+}
+.piece-state:is([data-value='listed'], [data-value='delivered'], [data-value='sold']) {
+  background: var(--st-ok-bg);
+  color: var(--st-ok-fg);
+}
+.piece-state:is(
+  [data-value='draft'],
+  [data-value='documented'],
+  [data-value='reserved'],
+  [data-value='in_fulfilment']
+),
+.piece-place:is([data-value='in_transit'], [data-value='returning']) {
+  background: var(--st-wait-bg);
+  color: var(--st-wait-fg);
+}
+.piece-state:is([data-value='rejected'], [data-value='written_off']),
+.piece-place[data-value='unknown'] {
+  background: var(--st-bad-bg);
+  color: var(--st-bad-fg);
+}
+.piece-record {
+  padding-top: var(--sec-gap);
+  border-top: 1px solid var(--line);
+}
+.piece-title h2 {
+  margin: 6px 0 10px;
+  font: 500 clamp(17px, 2vw, 22px)/1.4 var(--font-code);
+  scroll-margin-top: 100px;
+}
+.piece-page .piece-record dl {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(150px, 100%), 1fr));
+  grid-auto-rows: 1fr;
+  gap: 1px;
+  background: var(--line);
+  padding: 0;
+}
+.piece-record dl div {
+  padding: 14px;
+  background: var(--surface);
+}
+.piece-record dt,
+.piece-roster td > span[aria-hidden] {
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+.piece-record dd {
+  margin-top: 5px;
+  font-size: 14px;
+}
+.piece-record .desk-tabs button[aria-pressed='true'] {
+  color: var(--text);
+  border-color: var(--brand);
+  font-weight: 600;
+}
+.piece-tag:not([hidden]) {
+  display: grid;
+  gap: 12px;
+  max-width: 560px;
+}
+.piece-tag span[aria-label] {
+  font: 500 clamp(20px, 2vw, 26px)/1.3 var(--font-code);
+  letter-spacing: 0.08em;
+}
+.piece-tag details {
+  margin-top: 12px;
+}
+.piece-tag summary {
+  cursor: pointer;
+  font-weight: 500;
+}
+.piece-tag form {
+  margin-top: 12px;
+}
+.piece-record section {
+  margin-top: 0;
+}
+@media (max-width: 1050px) {
+  .piece-roster :is(table, tbody, tr) {
+    display: block;
+  }
+  .piece-roster thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+  .piece-roster tr {
+    padding: var(--card-pad);
+  }
+  .piece-roster tr + tr {
+    border-top: 1px solid var(--line);
+  }
+  .piece-roster tr td,
+  .piece-roster tr td:first-child {
+    display: grid;
+    grid-template-columns: minmax(92px, 28%) minmax(0, 1fr);
+    gap: 10px;
+    justify-items: start;
+    align-items: start;
+    width: auto;
+    padding: 6px 0;
+    border: 0;
+  }
+  .piece-roster td > span[aria-hidden] {
+    display: block;
+  }
+  .piece-roster td > button {
+    grid-column: 2;
+  }
+}
+@media (max-width: 719px) {
+  .piece-rules ol {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .piece-lookup form,
+  .piece-lookup form > div {
+    width: 100%;
+  }
+}

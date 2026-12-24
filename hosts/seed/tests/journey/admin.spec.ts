@@ -562,6 +562,7 @@ test('synthetic staff enrol, step up, invite and approve a privileged staff role
       }
       await expect(page.getByText(/^Version 1 in force since /)).toBeVisible();
       const pieceForm = page.getByRole('form', { name: 'Create a piece' });
+      await page.getByRole('button', { name: 'Create a piece', exact: true }).click();
       await pieceForm.getByLabel('Artisan').fill(artisan);
       await pieceForm.getByLabel('Craft').fill(makerCraft);
       await pieceForm.getByLabel('Where it is kept').selectOption('village_held');
@@ -653,6 +654,7 @@ test('synthetic staff enrol, step up, invite and approve a privileged staff role
       const showPieces = page.getByRole('form', { name: "Show a maker's pieces" });
       await showPieces.getByLabel('Artisan').fill(artisan);
       await showPieces.getByRole('button', { name: 'Show pieces' }).click();
+      await page.getByRole('button', { name: `Open ${pieceRef}` }).click();
       await expect(page.getByLabel(`Reference of ${pieceRef}`)).toHaveText(minted);
       await expect(page.getByText(`/verify/${minted}`)).toBeVisible();
       await page
@@ -673,7 +675,7 @@ test('synthetic staff enrol, step up, invite and approve a privileged staff role
 
       // Evidence (1.38): a natural-variation note on that piece, under a labelled synthetic code
       // (0058), and a piece kept in the village reported ready for its maker.
-      await page.getByRole('button', { name: `Reports and notes of ${pieceRef}` }).click();
+      await page.getByRole('button', { name: 'Reports and notes', exact: true }).click();
       const noteForm = page.getByRole('form', { name: `Record a condition note on ${pieceRef}` });
       await noteForm.getByLabel('Kind of note').selectOption('natural_variation');
       await noteForm.getByLabel('How serious').selectOption('none');
@@ -684,13 +686,15 @@ test('synthetic staff enrol, step up, invite and approve a privileged staff role
           .getByRole('list', { name: 'Condition notes' })
           .getByText(/^1\. natural variation · none · COND\.SYNTHETIC_CODE/),
       ).toBeVisible();
+      await page.getByRole('button', { name: 'Create a piece', exact: true }).click();
       await pieceForm.getByLabel('Artisan').fill(artisan);
       await pieceForm.getByLabel('Craft').fill(makerCraft);
       await pieceForm.getByRole('button', { name: 'Create piece' }).click();
       const villageMade = page.getByText(/^piece_\S+ is created, in draft, with its maker\.$/);
       await expect(villageMade).toBeVisible();
       const villageRef = (await villageMade.innerText()).split(' ')[0] ?? '';
-      await page.getByRole('button', { name: `Reports and notes of ${villageRef}` }).click();
+      await page.getByRole('button', { name: `Open ${villageRef}` }).click();
+      await page.getByRole('button', { name: 'Reports and notes', exact: true }).click();
       await page
         .getByRole('form', { name: `Report ${villageRef} ready` })
         .getByRole('button', { name: 'Record the report' })
@@ -741,7 +745,8 @@ test('synthetic staff enrol, step up, invite and approve a privileged staff role
       await page.getByRole('button', { name: 'Pieces', exact: true }).click();
       await showPieces.getByLabel('Artisan').fill(artisan);
       await showPieces.getByRole('button', { name: 'Show pieces' }).click();
-      await page.getByRole('button', { name: `Reports and notes of ${pieceRef}` }).click();
+      await page.getByRole('button', { name: `Open ${pieceRef}` }).click();
+      await page.getByRole('button', { name: 'Reports and notes', exact: true }).click();
       const priceForm = page.getByRole('form', { name: `Price ${pieceRef}` });
       await priceForm.getByLabel('Shop price (₹, whole rupees)').fill('2500');
       await priceForm.getByRole('button', { name: 'Set the price' }).click();
@@ -1527,6 +1532,7 @@ test('synthetic staff enrol, step up, invite and approve a privileged staff role
       // maker, made and listed as the first was, bought alone, fails its inspection outright. ENG-01
       // cancels the order (QC_FULL_REFUND) and the money goes back through the stand-in.
       await page.getByRole('button', { name: 'Pieces', exact: true }).click();
+      await page.getByRole('button', { name: 'Create a piece', exact: true }).click();
       await pieceForm.getByLabel('Artisan').fill(artisan);
       await pieceForm.getByLabel('Craft').fill(makerCraft);
       await pieceForm.getByLabel('Where it is kept').selectOption('hub_held');
@@ -1574,7 +1580,8 @@ test('synthetic staff enrol, step up, invite and approve a privileged staff role
       await page.getByRole('button', { name: 'Pieces', exact: true }).click();
       await showPieces.getByLabel('Artisan').fill(artisan);
       await showPieces.getByRole('button', { name: 'Show pieces' }).click();
-      await page.getByRole('button', { name: `Reports and notes of ${secondRef}` }).click();
+      await page.getByRole('button', { name: `Open ${secondRef}` }).click();
+      await page.getByRole('button', { name: 'Reports and notes', exact: true }).click();
       const secondPrice = page.getByRole('form', { name: `Price ${secondRef}` });
       await secondPrice.getByLabel('Shop price (₹, whole rupees)').fill('2500');
       await secondPrice.getByRole('button', { name: 'Set the price' }).click();
