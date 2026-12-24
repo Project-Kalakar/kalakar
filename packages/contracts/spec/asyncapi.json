@@ -157,14 +157,14 @@
     "kalakar.platform.media.v1": {
       "address": "kalakar.platform.media.v1",
       "messages": {
-        "AssetApproved_v1": {
-          "$ref": "#/components/messages/AssetApproved_v1"
+        "AssetApproved_v2": {
+          "$ref": "#/components/messages/AssetApproved_v2"
         },
-        "AssetRejected_v1": {
-          "$ref": "#/components/messages/AssetRejected_v1"
+        "AssetRejected_v2": {
+          "$ref": "#/components/messages/AssetRejected_v2"
         },
-        "AssetWithdrawn_v1": {
-          "$ref": "#/components/messages/AssetWithdrawn_v1"
+        "AssetWithdrawn_v2": {
+          "$ref": "#/components/messages/AssetWithdrawn_v2"
         }
       }
     },
@@ -505,36 +505,36 @@
         }
       ]
     },
-    "publishAssetApproved_v1": {
+    "publishAssetApproved_v2": {
       "action": "send",
       "channel": {
         "$ref": "#/channels/kalakar.platform.media.v1"
       },
       "messages": [
         {
-          "$ref": "#/channels/kalakar.platform.media.v1/messages/AssetApproved_v1"
+          "$ref": "#/channels/kalakar.platform.media.v1/messages/AssetApproved_v2"
         }
       ]
     },
-    "publishAssetRejected_v1": {
+    "publishAssetRejected_v2": {
       "action": "send",
       "channel": {
         "$ref": "#/channels/kalakar.platform.media.v1"
       },
       "messages": [
         {
-          "$ref": "#/channels/kalakar.platform.media.v1/messages/AssetRejected_v1"
+          "$ref": "#/channels/kalakar.platform.media.v1/messages/AssetRejected_v2"
         }
       ]
     },
-    "publishAssetWithdrawn_v1": {
+    "publishAssetWithdrawn_v2": {
       "action": "send",
       "channel": {
         "$ref": "#/channels/kalakar.platform.media.v1"
       },
       "messages": [
         {
-          "$ref": "#/channels/kalakar.platform.media.v1/messages/AssetWithdrawn_v1"
+          "$ref": "#/channels/kalakar.platform.media.v1/messages/AssetWithdrawn_v2"
         }
       ]
     },
@@ -4142,8 +4142,8 @@
           }
         }
       },
-      "AssetApproved_v1": {
-        "name": "AssetApproved_v1",
+      "AssetApproved_v2": {
+        "name": "AssetApproved_v2",
         "contentType": "application/json",
         "correlationId": {
           "location": "$message.payload#/correlation_id"
@@ -4161,7 +4161,7 @@
                 "const": "AssetApproved"
               },
               "event_version": {
-                "const": 1
+                "const": 2
               },
               "aggregate_type": {
                 "const": "asset"
@@ -4238,10 +4238,20 @@
                 "$schema": "https://json-schema.org/draft/2020-12/schema",
                 "type": "object",
                 "properties": {
+                  "media_kind": {
+                    "type": "string",
+                    "enum": [
+                      "image",
+                      "document",
+                      "video"
+                    ]
+                  },
                   "usage": {
                     "type": "string",
                     "enum": [
                       "piece_primary",
+                      "piece_video",
+                      "artisan_at_work",
                       "work_in_progress",
                       "banner",
                       "artisan_portrait",
@@ -4284,7 +4294,10 @@
                         "card",
                         "detail",
                         "zoom",
-                        "wide"
+                        "wide",
+                        "720p",
+                        "480p",
+                        "poster"
                       ]
                     }
                   }
@@ -4320,8 +4333,8 @@
           }
         }
       },
-      "AssetRejected_v1": {
-        "name": "AssetRejected_v1",
+      "AssetRejected_v2": {
+        "name": "AssetRejected_v2",
         "contentType": "application/json",
         "correlationId": {
           "location": "$message.payload#/correlation_id"
@@ -4339,7 +4352,7 @@
                 "const": "AssetRejected"
               },
               "event_version": {
-                "const": 1
+                "const": 2
               },
               "aggregate_type": {
                 "const": "asset"
@@ -4416,10 +4429,20 @@
                 "$schema": "https://json-schema.org/draft/2020-12/schema",
                 "type": "object",
                 "properties": {
+                  "media_kind": {
+                    "type": "string",
+                    "enum": [
+                      "image",
+                      "document",
+                      "video"
+                    ]
+                  },
                   "usage": {
                     "type": "string",
                     "enum": [
                       "piece_primary",
+                      "piece_video",
+                      "artisan_at_work",
                       "work_in_progress",
                       "banner",
                       "artisan_portrait",
@@ -4495,8 +4518,8 @@
           }
         }
       },
-      "AssetWithdrawn_v1": {
-        "name": "AssetWithdrawn_v1",
+      "AssetWithdrawn_v2": {
+        "name": "AssetWithdrawn_v2",
         "contentType": "application/json",
         "correlationId": {
           "location": "$message.payload#/correlation_id"
@@ -4514,7 +4537,7 @@
                 "const": "AssetWithdrawn"
               },
               "event_version": {
-                "const": 1
+                "const": 2
               },
               "aggregate_type": {
                 "const": "asset"
@@ -4591,10 +4614,20 @@
                 "$schema": "https://json-schema.org/draft/2020-12/schema",
                 "type": "object",
                 "properties": {
+                  "media_kind": {
+                    "type": "string",
+                    "enum": [
+                      "image",
+                      "document",
+                      "video"
+                    ]
+                  },
                   "usage": {
                     "type": "string",
                     "enum": [
                       "piece_primary",
+                      "piece_video",
+                      "artisan_at_work",
                       "work_in_progress",
                       "banner",
                       "artisan_portrait",

@@ -106,8 +106,15 @@ export function withdrawal({
     const unpublished = new Map<string, { asset: AssetDocument; invalidation: string }>();
     if (newest && taken) {
       const shown = await assets
-        .find({ likeness_principal_id: payload.principal_id, state: 'approved' })
+        .find<AssetDocument | { media_kind: 'video' | 'document' }>({
+          likeness_principal_id: payload.principal_id,
+          state: 'approved',
+        })
         .toArray();
+      // Until video withdrawal ships, never acknowledge a likeness change
+      // through the image path when it would leave a recording public.
+      if (!shown.every((asset): asset is AssetDocument => asset.media_kind === 'image'))
+        throw new MediaError('MEDIA.ASSET_CHANGED');
       for (const asset of shown) {
         unpublished.set(asset._id, { asset, ...(await unpublish(library, cdn, asset)) });
       }

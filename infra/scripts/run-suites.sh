@@ -154,7 +154,7 @@ run_mongo() {
   [ "$CLOCK" = 1 ] && env+=(KLK_SHELL_FAKETIME="$OFFSET")
   local bm=(env "${env[@]}" bash "$ROOT/infra/scripts/bootstrap-mongo.sh")
   t0=$(date +%s)
-  { "${bm[@]}" up "$name" && "${bm[@]}" apply "$name" "$dm"; } >"$OUT/$dm.setup.txt" 2>&1 || return $?
+  { "${bm[@]}" up "$name" && "${bm[@]}" base "$name" "$dm"; } >"$OUT/$dm.setup.txt" 2>&1 || return $?
   name=$(owned_id "$name" "$KLK_TEST_OWNER" mongo) || return 1
   clock="$("${bm[@]}" clock "$name" 2>>"$OUT/$dm.setup.txt" | tail -n 1)" || return $?
   shell_days="$(days_between "$(date +%s)" "${clock%% *}")"

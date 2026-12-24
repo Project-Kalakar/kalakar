@@ -1,5 +1,11 @@
 # DM-15 revision session · video and erasure
 
+**Session 27 update · 25 December 2026** · The model and compatibility work
+is in [0144](../decisions/0144-dm-15-video-and-erasure.md). See the
+[upgrade runbook](../runbooks/media-1.2.md) and [verification log](../build-log/2026-12-25.md).
+1.60 awaits GitHub. The storage operations and recovery drills under 2.51
+and the application features below remain open. The original brief follows.
+
 Prepared 24 December 2026. This is a work plan for the separate data-model session
 in §B15. It changes no validator, asset, media policy or approval. Video still blocks
 launch. Read R-0006 and R-0044 in `docs/data-model/REQUESTS.md` before starting.

@@ -1,3 +1,4 @@
+import { imageScope } from './image-scope.js';
 import { imageSubjects, type MediaPageContract, type PublicPicture } from '@kalakar/contracts';
 import { fromDisplayId, isDisplayId, isUuid, toDisplayId, type Id } from '@kalakar/ids';
 import type { Db } from '@kalakar/mongo';
@@ -22,6 +23,7 @@ export function mediaPage(db: Db, library: Library): MediaPageContract {
       if (subjects.length === 0 || usages.length === 0) return [];
       const found = await assets
         .find({
+          ...imageScope,
           subject_id: { $in: subjects },
           usage: { $in: usages },
           state: 'approved',
@@ -48,7 +50,11 @@ export function mediaPage(db: Db, library: Library): MediaPageContract {
 
     async picture(ref, profile) {
       if (!isDisplayId('asset', ref) || !PROFILE.test(profile)) return null;
-      const asset = await assets.findOne({ _id: fromDisplayId('asset', ref), state: 'approved' });
+      const asset = await assets.findOne({
+        ...imageScope,
+        _id: fromDisplayId('asset', ref),
+        state: 'approved',
+      });
       const variant = asset?.variants?.find((v) => v.profile === profile);
       if (asset?.cdn_prefix === undefined || variant === undefined) return null;
       const bytes = await library.get(`${asset.cdn_prefix}${variant.profile}.${variant.format}`);

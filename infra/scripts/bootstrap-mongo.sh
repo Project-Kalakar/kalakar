@@ -13,7 +13,8 @@
 # Keep this token private to that run. "all" is self-contained and cleans up on exit.
 #   bootstrap-mongo.sh up NAME               start server NAME and wait until it is PRIMARY
 #   bootstrap-mongo.sh apply NAME DM-nn...   apply DM-10, DM-15 and/or DM-16 with the 4.4 shell
-#   bootstrap-mongo.sh suite NAME DM-nn      run one behavioural suite with the 3.6 shell
+#   bootstrap-mongo.sh base NAME DM-nn       apply just 0001 before running a behavioural suite
+#   bootstrap-mongo.sh suite NAME DM-nn      run on base, then upgrade and verify later revisions
 #   bootstrap-mongo.sh check NAME            replica-set state, kalakar_ databases, users, roles
 #   bootstrap-mongo.sh down NAME             delete the container
 #   bootstrap-mongo.sh clock NAME            epoch seconds seen by the suite shell, then the server
@@ -138,6 +139,8 @@ cmd_up() {
   echo "bootstrap-mongo: $name up, MongoDB $(as_root "$SCHEMA_SHELL_IMAGE" "$name" admin --eval 'db.version()'), replica set rs0, PRIMARY"
 }
 
+MEDIA_UPGRADE=services/media/src/infrastructure/migrations/0002_dm-15_migration_v1_2.js
+MEDIA_TEST=services/media/tests/integration/DM-15_v1_2_behavioural_tests.js
 cmd_apply() {
   local name="$1" dm schema ev
   local FAKE_CLOCK=1
@@ -156,6 +159,9 @@ cmd_apply() {
         { status=$?; echo "FAILED: $dm schema" >&2; printf '%s\n' "$out" | tail -20 >&2; exit "$status"; }
     fi
     echo "  ok  $dm  $schema"
+    if [ "$dm" = DM-15 ] && [ "$command" != base ]; then
+      as_root "$SCHEMA_SHELL_IMAGE" "$name" admin --eval "$ev" "$MEDIA_UPGRADE"
+    fi
   done
 }
 
@@ -173,6 +179,13 @@ cmd_suite() {
     as_root "$SUITE_SHELL_IMAGE" "$name" admin --eval "$ev" "$suite"
   else
     as_root "$SUITE_SHELL_IMAGE" "$name" admin "$suite"
+  fi
+  if [ "$dm" = DM-15 ]; then
+    as_root "$SUITE_SHELL_IMAGE" "$name" admin --eval "$ev var DM15_TEST='prepare';" "$MEDIA_TEST"
+    # A populated upgrade and a retry, without ever re-running 0001.
+    as_root "$SCHEMA_SHELL_IMAGE" "$name" admin --eval "$ev" "$MEDIA_UPGRADE"
+    as_root "$SUITE_SHELL_IMAGE" "$name" admin --eval "$ev var DM15_TEST='verify';" "$MEDIA_TEST"
+    as_root "$SCHEMA_SHELL_IMAGE" "$name" admin --eval "$ev" "$MEDIA_UPGRADE"
   fi
 }
 
@@ -226,7 +239,7 @@ case "$command" in
     server_id=$(owned_id "$1" "$KLK_TEST_OWNER" mongo)
     shift
     case "$command" in
-      apply) cmd_apply "$server_id" "$@" ;;
+      apply|base) cmd_apply "$server_id" "$@" ;;
       suite) [ "$#" = 1 ] || usage; cmd_suite "$server_id" "$1" ;;
       check) cmd_check "$server_id" ;;
       clock) cmd_clock "$server_id" ;;

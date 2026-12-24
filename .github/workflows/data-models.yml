@@ -66,6 +66,8 @@ jobs:
           node-version-file: .node-version
       - name: md5 of every data-model copy, before anything runs (rule 4)
         run: node infra/tools/check-manifest.mjs
+      - name: Check both media summaries, missing results and inconsistent totals
+        run: bash infra/scripts/test-media-reader.sh
       - name: Check scoped cleanup and failure exits
         run: bash infra/scripts/test-cleanup.sh
       - name: Build the test images (infra/test-images)

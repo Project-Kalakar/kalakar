@@ -71,7 +71,11 @@ export async function startMongo(models: readonly MongoModel[]): Promise<TestMon
         passwordVariables === null
           ? ''
           : `var ${passwordVariables.migrator}='${own.migrator}', ${passwordVariables.app}='${own.app}';`;
-      await shell(server, schema, [variables], true);
+      const files =
+        model === 'DM-15'
+          ? schema + ' services/media/src/infrastructure/migrations/0002_dm-15_migration_v1_2.js'
+          : schema;
+      await shell(server, files, [variables], true);
       if (passwordVariables === null) {
         // The schema's own passwords are in the repository: each user gets this container's.
         const users = ['notification', 'support'].flatMap((svc) => [

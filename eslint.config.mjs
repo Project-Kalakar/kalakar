@@ -14,6 +14,7 @@ export default defineConfig([
     // legacy-shell scripts, not modules.
     '**/DM-*',
     '**/0001_dm-*',
+    '**/0002_dm-*_migration_*.js',
     // Legacy-shell scripts run before and after those schemas on Atlas (decision 0095).
     'infra/atlas/**',
     // Planted violations for the boundary self-test; never real code.

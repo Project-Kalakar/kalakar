@@ -1,3 +1,4 @@
+import { imageScope } from './image-scope.js';
 import { MEDIA_TOPIC, type EnvelopeDraft } from '@kalakar/events';
 import type { ClientSession, Db, ServiceMongo } from '@kalakar/mongo';
 import { writeMongoOutbox } from '@kalakar/outbox';
@@ -37,7 +38,9 @@ export async function moveWithin(
 ): Promise<boolean> {
   const { matchedCount } = await db
     .collection<AssetDocument>('asset')
-    .replaceOne({ _id: from._id, state: from.state, version: from.version }, to, { session });
+    .replaceOne({ ...imageScope, _id: from._id, state: from.state, version: from.version }, to, {
+      session,
+    });
   if (matchedCount === 0) return false;
   await writeMediaAudit(db, session, {
     ...authority,

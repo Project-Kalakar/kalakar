@@ -5,6 +5,7 @@
 #   bash infra/scripts/atlas-apply.sh check            each database's collection count
 #   bash infra/scripts/atlas-apply.sh apply DM-10 ...  apply the schemas named (refused if not empty)
 #
+#   bash infra/scripts/atlas-apply.sh upgrade-media-1.2  only after the offline preflight (0144)
 # Each schema runs in the 4.4 legacy shell (decision 0004) after infra/atlas/schema-preamble.js,
 # which records instead of sending the createRole and createUser that Atlas refuses. The URI is
 # read from .env and handed to the container through its environment; it is never printed.
@@ -62,6 +63,10 @@ cmd_check() {
   shell --eval "$(count_js kalakar_catalogue kalakar_media kalakar_notification kalakar_support kalakar_search)"
 }
 
+upgrade_media() {
+  shell --eval "var MIGRATOR_PW='unused';" infra/atlas/schema-preamble.js services/media/src/infrastructure/migrations/0002_dm-15_migration_v1_2.js
+}
+
 cmd_apply() {
   [ "$#" -gt 0 ] || usage
   local dm schema counts
@@ -81,6 +86,7 @@ cmd_apply() {
       echo "atlas-apply: FAILED: $dm" >&2
       exit 1
     fi
+    if [ "$dm" = DM-15 ]; then upgrade_media; fi
     echo "atlas-apply: ok  $dm  $schema"
   done
 }
@@ -88,6 +94,7 @@ cmd_apply() {
 [ "$#" -gt 0 ] || usage
 case "$1" in
   check) cmd_check ;;
+  upgrade-media-1.2) [ "$#" = 1 ] || usage; upgrade_media ;;
   apply) shift; cmd_apply "$@" ;;
   *) usage ;;
 esac

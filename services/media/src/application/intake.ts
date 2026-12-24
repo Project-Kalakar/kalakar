@@ -1,3 +1,4 @@
+import { imageScope } from './image-scope.js';
 import { createHash } from 'node:crypto';
 import type { EnvelopeDraft, EventContext } from '@kalakar/events';
 import { newId, toDisplayId } from '@kalakar/ids';
@@ -89,7 +90,7 @@ export function intake({
   async function sanitise(
     asset: AssetDocument,
   ): Promise<{ asset: AssetDocument; master?: Buffer } | null> {
-    const session = await sessions.findOne({ _id: asset.upload_session_id });
+    const session = await sessions.findOne({ ...imageScope, _id: asset.upload_session_id });
     if (session === null) throw new MediaError('MEDIA.SESSION_MISSING');
     const held = await quarantine.read(asset._id);
     if (held === null) throw new MediaError('MEDIA.RAW_MISSING');
@@ -270,9 +271,12 @@ export function intake({
   return {
     async process() {
       const due = [
-        ...(await assets.find({ state: 'sanitised' }).limit(BATCH).toArray()),
         ...(await assets
-          .find({ state: 'received' })
+          .find({ ...imageScope, state: 'sanitised' })
+          .limit(BATCH)
+          .toArray()),
+        ...(await assets
+          .find({ ...imageScope, state: 'received' })
           .sort({ received_at: 1 })
           .limit(BATCH)
           .toArray()),
@@ -304,7 +308,7 @@ export function intake({
       let failed = 0;
       for (const assetId of await quarantine.list()) {
         try {
-          const session = await sessions.findOne({ asset_id: assetId });
+          const session = await sessions.findOne({ ...imageScope, asset_id: assetId });
           if (session === null || session.state === 'open') continue;
           if (now < session.expires_at.getTime() + LINK_SKEW_MS) continue;
           if (session.state === 'received') {

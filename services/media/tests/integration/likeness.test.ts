@@ -4,6 +4,7 @@ import { ConsentRecorded, ConsentWithdrawn, rfc3339, type Envelope } from '@kala
 import { newId, toDisplayId, type Id } from '@kalakar/ids';
 import { NotPermitted } from '@kalakar/permissions';
 import { mint } from '@kalakar/testing';
+import { mediaPage } from '../../src/application/page.js';
 import type { Cdn } from '../../src/infrastructure/cdn.js';
 import { gradient, jpeg } from '../support/pictures.js';
 import { MEDIA, mediaStage } from '../support/stage.js';
@@ -259,3 +260,156 @@ describe('staff', () => {
     ).rejects.toMatchObject({ code: 'MEDIA.NOT_APPROVED' });
   }, 120_000);
 });
+
+it('keeps erasure fences and video out of image upload, processing, review and the shop', async () => {
+  const principal = newId('principal');
+  const request = {
+    uploadId: mint('asset').id,
+    usage: 'artisan_portrait' as const,
+    subjectId: mint('artisan').id,
+    depictsPerson: true,
+    likenessPrincipalId: principal,
+    contentType: 'image/jpeg' as const,
+    bytes: 120,
+  };
+  const desk = stage.desk();
+  await desk.openUpload(uploader, request);
+  const sessions = stage.root.db.collection<{ _id: string; fence_id?: string }>('upload_session');
+  const assets = stage.root.db.collection<{ _id: string; fence_id?: string; state: string }>(
+    'asset',
+  );
+  const fence_id = mint('evt').id;
+  await sessions.updateOne({ _id: request.uploadId }, { $set: { fence_id } });
+  await expect(desk.openUpload(uploader, request)).rejects.toMatchObject({
+    code: 'MEDIA.UNKNOWN_UPLOAD',
+  });
+  await expect(desk.confirmUpload(uploader, request.uploadId)).rejects.toMatchObject({
+    code: 'MEDIA.UNKNOWN_UPLOAD',
+  });
+  const waiting = await portrait(principal);
+  const asset = await assetOf(waiting);
+  await sessions.updateOne({ _id: asset.upload_session_id }, { $set: { fence_id } });
+  await assets.updateOne({ _id: waiting }, { $set: { fence_id } });
+  const reader = reviews();
+  const counts = await reader.reviewCounts(founder);
+  await expect(approve(waiting)).rejects.toMatchObject({ code: 'MEDIA.UNKNOWN_ASSET' });
+  expect((await reader.myUploads(uploader)).map((a) => a.assetRef)).not.toContain(ref(waiting));
+  expect((await reader.reviewQueue(founder)).map((a) => a.assetRef)).not.toContain(ref(waiting));
+  // A synthetic 1.2 fixture with no stored binaries. This tests the old readers only.
+  const vid = mint('asset').id;
+  const clean = {
+    container_metadata: false,
+    stream_metadata: false,
+    location: false,
+    chapters: false,
+    attachments: false,
+    timed_metadata: false,
+    extra_tracks: false,
+    rotation: 0,
+  };
+  const codec = { video_codec: 'h264', audio_codec: 'none', duration_ms: 500, clean };
+  const output = (file: string, edge: number) => ({
+    key: 'variant/' + vid + '/' + file,
+    width_px: edge,
+    height_px: edge,
+    bytes: 100,
+    is_watermarked: true,
+    clean,
+  });
+  const now = new Date();
+  const subjectId = mint('piece').id;
+  const base = {
+    _id: vid,
+    upload_session_id: mint('asset').id,
+    media_kind: 'video',
+    subject_kind: 'piece',
+    usage: 'work_in_progress',
+    subject_id: subjectId,
+    depicts_person: true,
+    likeness_principal_id: principal,
+    uploaded_by: uploader.actor,
+    is_synthetic: true,
+    rule_version: 1,
+    version: 1,
+    created_at: now,
+    updated_at: now,
+    received_at: now,
+  };
+  const raw = { ...base, state: 'received' };
+  await assets.insertOne(raw);
+  await pipeline().process();
+  expect((await assetOf(vid)).state).toBe('received');
+  const ready = {
+    ...base,
+    state: 'awaiting_review',
+    quarantine_purged_at: now,
+    master: {
+      key: 'master/' + vid,
+      content_type: 'video/mp4',
+      sha256: '0'.repeat(64),
+      bytes: 100,
+      width_px: 720,
+      height_px: 720,
+    },
+    sanitisation: { stripper_version: 'synthetic', arrived_with_location: false, verified_at: now },
+    video: {
+      limits: {
+        min_short_edge_px: 720,
+        max_duration_ms: 500,
+        max_bytes: 100,
+        detector_version: 'synthetic',
+      },
+      source_bytes: 100,
+      stream_had_location: false,
+      container_had_location: false,
+      master: codec,
+    },
+    outputs: {
+      hd: { ...output('720p.mp4', 720), ...codec },
+      sd: { ...output('480p.mp4', 480), ...codec },
+      poster: output('poster.jpeg', 480),
+    },
+    gate_results: [
+      ['resolution', 720],
+      ['duration', 500],
+      ['size', 100],
+    ].map(([gate, value]) => ({
+      gate,
+      threshold: value,
+      measured: value,
+      outcome: 'passed',
+      detector_version: 'synthetic',
+    })),
+  };
+  await assets.replaceOne({ _id: vid }, ready);
+  expect(await reader.reviewCounts(founder)).toEqual(counts);
+  expect((await reader.reviewQueue(founder)).map((a) => a.assetRef)).not.toContain(ref(vid));
+  await expect(reader.viewAsset(founder, ref(vid))).rejects.toMatchObject({
+    code: 'MEDIA.UNKNOWN_ASSET',
+  });
+  const live = {
+    ...ready,
+    state: 'approved',
+    cdn_prefix: 'pub/' + vid + '/',
+    published_at: now,
+    audio_reviewed: true,
+    review: { decided_at: now, decided_by: other.actor },
+    likeness_consent: { vault_consent_seq: 1, notice_version: 2, checked_at: now },
+  };
+  await assets.replaceOne({ _id: vid }, live);
+  const page = mediaPage(stage.mongo.db, stage.stored);
+  expect(
+    await page.pictures(
+      { subjectIds: [subjectId], usages: ['work_in_progress'] },
+      { includeSynthetic: true },
+    ),
+  ).toEqual([]);
+  expect(await page.picture(ref(vid), 'poster')).toBeNull();
+  const removal = consent('withdrawn', principal, 2);
+  await expect(deliver(removal)).rejects.toMatchObject({ code: 'MEDIA.ASSET_CHANGED' });
+  expect(
+    await stage.root.db
+      .collection('processed_event')
+      .countDocuments({ event_id: removal.event_id }),
+  ).toBe(0);
+}, 120_000);

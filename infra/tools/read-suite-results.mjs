@@ -37,7 +37,7 @@ const EXPECTED = {
   'DM-12': 254,
   'DM-13': 412, // 385 delivered + 27 enquiry probes (0113)
   'DM-14': 361,
-  'DM-15': 304,
+  'DM-15': 304 + 222, // 1.1, then 1.2 after a populated upgrade (0144)
   'DM-16': 575,
   'DM-17': 202,
   'DM-17-merkle': 28,
@@ -190,10 +190,22 @@ const READERS = {
     const total = num(m[2]);
     return { passed, failed: total - passed, total };
   },
-  // DM-15: "DM-15: 304 passed, 0 failed, 304 assertions"
+  // Neither a duplicate summary nor an offsetting change of totals can hide a missing check.
   dm15: (text) => {
-    const m = only(text, /DM-15: (\d+) passed, (\d+) failed, (\d+) assertions/g);
-    return { passed: num(m[1]), failed: num(m[2]), total: num(m[3]) };
+    const base = only(text, /^DM-15: (\d+) passed, (\d+) failed, (\d+) assertions$/gm);
+    const video = only(text, /^DM-15 1\.2: (\d+) passed, (\d+) failed, (\d+) assertions$/gm);
+    for (const [line, count] of /** @type {const} */ ([
+      [base, 304],
+      [video, 222],
+    ])) {
+      if (num(line[3]) !== count || num(line[1]) + num(line[2]) !== count)
+        throw new ReadError('inconsistent DM-15 revision total');
+    }
+    return {
+      passed: num(base[1]) + num(video[1]),
+      failed: num(base[2]) + num(video[2]),
+      total: num(base[3]) + num(video[3]),
+    };
   },
   // DM-16: "PASSED 575 of 575" (with " — N FAILED" when any fail)
   dm16: (text) => {

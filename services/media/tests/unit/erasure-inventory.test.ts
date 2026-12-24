@@ -7,10 +7,11 @@ import {
 } from '@aws-sdk/client-s3';
 import { ErasureCompleted } from '@kalakar/events';
 import { mint, testContext } from '@kalakar/testing';
-import { planErasure } from '../../src/application/erasure-inventory.js';
+import { planErasure, remainingVersions } from '../../src/application/erasure-inventory.js';
 import type { AssetDocument } from '../../src/domain/asset.js';
 import {
   versionInventory,
+  owned,
   type RegionalInventory,
 } from '../../src/infrastructure/version-inventory.js';
 
@@ -223,4 +224,122 @@ it('follows both pagination markers and refuses an ambiguous or unsafe response'
   ]) {
     await expect(listing(bad).inventory.versions(id)).rejects.toThrow();
   }
+});
+
+it('requires all three video outputs in both regions and never confuses a poster with a rendition', async () => {
+  const files = ['720p.mp4', '480p.mp4', 'poster.jpeg'];
+  const key = (file: string) => 'variant/' + id + '/' + file;
+  const video = {
+    ...asset,
+    media_kind: 'video' as const,
+    master: { key: 'master/' + id },
+    outputs: {
+      hd: { key: key('720p.mp4') },
+      sd: { key: key('480p.mp4') },
+      poster: { key: key('poster.jpeg') },
+    },
+  };
+  const all = [
+    'master/' + id,
+    ...files.map(key),
+    ...files.map((file) => 'pub/' + id + '/' + file),
+  ].map((k) => ({ key: k, version_id: 'synthetic', marker: false }));
+  for (const file of [
+    '720p.jpeg',
+    'poster.mp4',
+    '720pXmp4',
+    '1080p.mp4',
+    '../poster.jpeg',
+    'poster.jpeg/extra',
+  ])
+    expect(owned(id, key(file))).toBe(false);
+  const inventory = { 'ap-south-1': copy('a', all), 'ap-south-2': copy('b', all) };
+  await expect(planErasure(event, video, inventory)).resolves.toMatchObject({ asset: id });
+  for (const missing of all)
+    await expect(
+      planErasure(event, video, {
+        ...inventory,
+        'ap-south-1': copy(
+          'a',
+          all.filter((o) => o !== missing),
+        ),
+      }),
+    ).rejects.toThrow('missing regional copy');
+  for (const missing of all) {
+    // Both listings can agree while omitting a required file.
+    const partial = all.filter((o) => o !== missing);
+    await expect(
+      planErasure(event, video, {
+        'ap-south-1': copy('a', partial),
+        'ap-south-2': copy('b', partial),
+      }),
+    ).rejects.toThrow('missing regional copy');
+  }
+  for (const name of ['hd', 'sd', 'poster'])
+    await expect(
+      planErasure(
+        event,
+        { ...video, outputs: { ...video.outputs, [name]: { key: 'wrong' } } },
+        inventory,
+      ),
+    ).rejects.toThrow('video key');
+});
+
+it('resumes a read-only inventory after each partial step and stops on late replication or changed markers', async () => {
+  const history = [
+    ...rows,
+    ...rows.map((o) => ({ ...o, version_id: 'past' })),
+    { key: 'master/' + id, version_id: 'gone', marker: true },
+  ];
+  const stores = { 'ap-south-1': copy('first', history), 'ap-south-2': copy('second', history) };
+  const plan = await planErasure(event, asset, stores);
+  const before = JSON.stringify(plan);
+  for (let n = 0; n <= plan.objects.length; n++) {
+    const left = plan.objects.slice(n);
+    expect(
+      await remainingVersions(plan, {
+        'ap-south-1': copy(
+          'first',
+          left.filter((o) => o.region === 'ap-south-1'),
+        ),
+        'ap-south-2': copy(
+          'second',
+          left.filter((o) => o.region === 'ap-south-2'),
+        ),
+      }),
+    ).toEqual(left);
+  }
+  expect(JSON.stringify(plan)).toBe(before);
+  const extra = { key: 'master/' + id, version_id: 'late', marker: false };
+  await expect(
+    remainingVersions(plan, {
+      ...stores,
+      'ap-south-2': copy('second', [{ ...extra, version_id: 'gone' }]),
+    }),
+  ).rejects.toThrow('unexpected');
+  for (const unexpected of [
+    extra,
+    { ...extra, version_id: 'gone' },
+    { ...extra, version_id: 'sample' },
+  ])
+    await expect(
+      remainingVersions(plan, {
+        ...stores,
+        'ap-south-2': copy('second', [...history, unexpected]),
+      }),
+    ).rejects.toThrow('unexpected');
+  await expect(remainingVersions(plan, { ...stores, 'ap-south-1': copy('wrong') })).rejects.toThrow(
+    'destination',
+  );
+  for (const changed of [
+    { asset: 'bad' },
+    { trigger: 'bad' },
+    { buckets: { 'ap-south-1': 'first', 'ap-south-2': 'first' } },
+    { objects: [...plan.objects, ...plan.objects] },
+    ...['late entry', 'null', ''].map((version_id) => ({
+      objects: [{ ...extra, version_id, region: 'ap-south-1' as const }],
+    })),
+    { objects: [{ ...extra, key: 'other', region: 'ap-south-2' as const }] },
+  ])
+    await expect(remainingVersions({ ...plan, ...changed }, stores)).rejects.toThrow('invalid');
 });

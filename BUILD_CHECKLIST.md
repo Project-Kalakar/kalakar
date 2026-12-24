@@ -25,7 +25,8 @@ Every development task in the Seed Build Plan v2 (Part B), stage by stage.
 
 Including the 11 after-launch tasks, **207 of 282** are checked. The local checks
 for 4.01, 4.02, 4.08 and 4.12–4.14 passed. Both GitHub jobs are still required
-under [0012](docs/decisions/0012-push-to-main.md).
+under [0012](docs/decisions/0012-push-to-main.md). The new DM-15 total is 526.
+Task 1.60 stays outside the count pending both GitHub jobs and both model clocks.
 
 ### Founder review · 25 December 2026
 
@@ -98,7 +99,7 @@ guide the build. Task completion still depends on implementation, checks and the
 - [x] 0.40 · DM-12 Order — 239 checks
 - [x] 0.41 · DM-13 Corporate — 385 checks
 - [x] 0.42 · DM-14 Campaign & Merchandising — 361 checks
-- [x] 0.43 · DM-15 Media & Search (MongoDB) — 304 checks
+- [x] 0.43 · DM-15 Media & Search (MongoDB) — 304 original checks passed. Current total 526 including 222 under 1.60 ([0144](docs/decisions/0144-dm-15-video-and-erasure.md))
 - [x] 0.44 · DM-16 Notification & Support (MongoDB) — 575 checks
 - [x] 0.45 · DM-17 Audit, PostgreSQL part (record the count it reports) — 307 checks (307 includes the ClickHouse suite, which runs later)
 - [x] 0.46 · DM-18 Engines, six databases — 488 checks
@@ -145,7 +146,7 @@ The stage is finished when all of these pass.
 
 *4–6 weeks.* Artisans and pieces are recorded with full provenance, and the public catalogue goes live.
 
-> Video must be live before launch. It waits for DM-15 v1.2, so images are built first.
+> Video must be live before launch. DM-15 v1.2 is in the repository. The running service still handles images only.
 
 ### Shared packages
 
@@ -244,7 +245,7 @@ The stage is finished when all of these pass.
 ### Video · after DM-15 v1.2
 
 - [x] 1.59 · DM-15 v1.2 request written in `REQUESTS.md` (first task of the stage)
-- [ ] 1.60 · New DM-15 schema and suite swapped in; manifest and expected total updated — *waits for: DM-15 v1.2*
+- [ ] 1.60 · DM-15 v1.2 migration, suite, manifest and expected total supplied (0144) — *waits for both GitHub jobs and both model clocks*
 - [ ] 1.61 · Multipart video upload from the admin console
 - [ ] 1.62 · Processing job: 720p and 480p MP4, poster image, all metadata and location removed
 - [ ] 1.63 · Staff review of videos, with likeness consent — *waits for: video limits*
@@ -334,7 +335,7 @@ The stage is finished when all of these pass.
 
 ### Media · DM-15
 
-- [ ] 2.51 · Erase a person's pictures on `ErasureCompleted`: every version, both regions, a purge record (DM-15 §09, decision 0040) — *read-only inventory prepared (0127). Waits for R-0044, safe execution and real replication at deploy (0052)*
+- [ ] 2.51 · Erase a person's pictures on `ErasureCompleted`: every version, both regions, a purge record (DM-15 §09, decision 0040) — *read-only inventory and permanent evidence model prepared (0127, 0144). Waits for R-0044 execution, fencing, recovery, verified CDN invalidation and real replication (0052)*
 
 ### Engines
 
@@ -451,7 +452,7 @@ The stage is finished when all of these pass.
 
 - [ ] 4.15 · Payment gateway in live mode — *waits for: deploy (decision 0052)*
 - [ ] 4.16 · `artisan_self_registration` and `custom_builds` switches engaged in the admin console — *waits for: deploy (decision 0052)*
-- [ ] 4.17 · Video live on artisan profiles and product pages — *waits for: DM-15 v1.2*
+- [ ] 4.17 · Video live on artisan profiles and product pages — *waits for 1.60–1.64, approvals and deployment checks*
 
 ### Exit test
 

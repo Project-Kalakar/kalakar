@@ -18,6 +18,8 @@ DM-00_DIGEST.md -text
 
 # Decision 0098: a later version's upgrade, copied beside the delivered schema.
 0*_dm-*_migration_*.sql -text
+DM-*_migration_*.js -text
+0*_dm-*_migration_*.js -text
 
 # Other binary files.
 *.docx binary

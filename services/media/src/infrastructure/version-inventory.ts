@@ -20,13 +20,19 @@ export interface RegionalInventory {
   readonly versions: (asset: string) => Promise<readonly Omit<ObjectVersion, 'region'>[]>;
 }
 
+export function safeVersion(id: string) {
+  return id.length > 0 && id !== 'null' && !/\s/.test(id);
+}
+
 export function owned(asset: string, key: string) {
   if (key === 'master/' + asset) return true;
   return ['variant/', 'pub/'].some((area) => {
     const prefix = area + asset + '/';
     return (
       key.startsWith(prefix) &&
-      /^(tiny|thumb|card|detail|zoom|wide)\.(avif|webp|jpeg)$/.test(key.slice(prefix.length))
+      /^((tiny|thumb|card|detail|zoom|wide)\.(avif|webp|jpeg)|(720p|480p)\.mp4|poster\.jpeg)$/.test(
+        key.slice(prefix.length),
+      )
     );
   });
 }
@@ -52,12 +58,7 @@ export function versionInventory(client: S3Client, bucket: string): RegionalInve
             version: string | undefined,
             marker: boolean,
           ) => {
-            if (
-              !key?.startsWith(prefix) ||
-              !owned(asset, key) ||
-              !version?.trim() ||
-              version === 'null'
-            )
+            if (!key?.startsWith(prefix) || !owned(asset, key) || !version || !safeVersion(version))
               throw new Error('unsafe version listing');
             objects.push({ key, version_id: version, marker });
           };

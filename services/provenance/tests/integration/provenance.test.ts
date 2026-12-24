@@ -1351,3 +1351,39 @@ describe('what the hub did with it (2.10, 2.11, 2.14; DM-07 §03, §10)', () => 
     ]);
   });
 });
+
+it('withholds a making video without rewriting the original chain (DM-15 1.2)', async () => {
+  const piece = await started();
+  const id = newId('asset');
+  const aggregateId = toDisplayId('asset', id);
+  const subject = {
+    media_kind: 'video',
+    usage: 'work_in_progress',
+    subject_kind: 'piece',
+    subject_id: idOf(piece),
+  } as const;
+  const approval = delivered(
+    AssetApproved.create({
+      aggregateId,
+      context: context(),
+      payload: { ...subject, cdn_prefix: `pub/${id}/`, profiles: ['720p', '480p', 'poster'] },
+    }),
+  );
+  expect(await consumerOf('provenance.making_recorded').handle(approval)).toBe('handled');
+  const before = await desk.viewProvenance(coordinator, piece);
+  expect((await page.verify(before.verificationRef))?.making).toEqual([
+    { seq: 2, asset: aggregateId, shown: true },
+  ]);
+  const removal = delivered(
+    AssetWithdrawn.create({
+      aggregateId,
+      context: context(),
+      payload: { ...subject, reason_code: 'MEDIA.CONSENT_WITHDRAWN' },
+    }),
+  );
+  expect(await consumerOf('provenance.withheld_assets').handle(removal)).toBe('handled');
+  expect((await page.verify(before.verificationRef))?.making).toEqual([
+    { seq: 2, asset: aggregateId, shown: false },
+  ]);
+  expect(await desk.viewProvenance(coordinator, piece)).toEqual(before);
+});

@@ -48,6 +48,7 @@ export function primaryPhoto(pool: Pool): Consumer {
     effect: async (tx, envelope) => {
       const approved = envelope.event_type === AssetApproved.eventType;
       const subject = approved ? AssetApproved.read(envelope) : AssetWithdrawn.read(envelope);
+      if (subject.media_kind !== undefined && subject.media_kind !== 'image') return;
       if (subject.usage !== 'piece_primary' || subject.subject_kind !== 'piece') return;
       const asset = parseDisplayId(envelope.aggregate_id).id;
       const { rows } = await tx.query<{

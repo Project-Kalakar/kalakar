@@ -1,3 +1,4 @@
+import { imageScope } from './image-scope.js';
 import {
   mediaAssetLookup,
   mediaReviewDecision,
@@ -50,7 +51,7 @@ export async function findAsset(
   } catch {
     throw new MediaError('MEDIA.UNKNOWN_ASSET');
   }
-  const asset = await assets.findOne({ _id: id });
+  const asset = await assets.findOne({ ...imageScope, _id: id });
   if (asset?.is_synthetic !== authority.context.isSynthetic) {
     throw new MediaError('MEDIA.UNKNOWN_ASSET');
   }
@@ -125,13 +126,13 @@ export function review({
       // By the sessions' own index on the uploader; an asset exists once its upload was received.
       const sessions = await mongo.db
         .collection<{ asset_id: string; uploaded_by: string; opened_at: Date }>('upload_session')
-        .find({ uploaded_by: actor, state: 'received', is_synthetic: isSynthetic })
+        .find({ ...imageScope, uploaded_by: actor, state: 'received', is_synthetic: isSynthetic })
         .sort({ opened_at: -1 })
         .limit(QUEUE_LIMIT)
         .project<{ asset_id: string }>({ asset_id: 1 })
         .toArray();
       const order = sessions.map(({ asset_id }) => asset_id);
-      const found = await assets.find({ _id: { $in: order } }).toArray();
+      const found = await assets.find({ ...imageScope, _id: { $in: order } }).toArray();
       found.sort((a, b) => order.indexOf(a._id) - order.indexOf(b._id));
       return Promise.all(found.map((asset) => viewOf(library, asset)));
     },
@@ -139,7 +140,9 @@ export function review({
       const { context } = await authorise(access(), { caller, permission: 'media.review' });
       const [counts] = await assets
         .aggregate<{ waiting: number; own: number }>([
-          { $match: { state: 'awaiting_review', is_synthetic: context.isSynthetic } },
+          {
+            $match: { ...imageScope, state: 'awaiting_review', is_synthetic: context.isSynthetic },
+          },
           {
             $group: {
               _id: null,
@@ -154,7 +157,11 @@ export function review({
     async reviewQueue(caller) {
       const authority = await authorise(access(), { caller, permission: 'media.review' });
       const waiting = await assets
-        .find({ state: 'awaiting_review', is_synthetic: authority.context.isSynthetic })
+        .find({
+          ...imageScope,
+          state: 'awaiting_review',
+          is_synthetic: authority.context.isSynthetic,
+        })
         .sort({ received_at: 1 })
         .limit(QUEUE_LIMIT)
         .toArray();

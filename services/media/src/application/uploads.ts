@@ -1,3 +1,4 @@
+import { imageScope } from './image-scope.js';
 import {
   imageSubjects,
   mediaUploadRequest,
@@ -23,7 +24,8 @@ interface UploadSession {
   _id: string;
   asset_id: string;
   usage: MediaUploadRequest['usage'];
-  media_kind: 'image';
+  media_kind: 'image' | 'video' | 'document';
+  fence_id?: string;
   subject_kind: (typeof imageSubjects)[keyof typeof imageSubjects];
   subject_id: string;
   depicts_person: boolean;
@@ -100,12 +102,14 @@ export function uploads({ mongo, storage, access }: UploadDeps): Pick<
         : { state: 'received' as const, received_at: receivedAt };
     return mongo.transaction(async (session) => {
       const changed = await sessions.updateOne(
-        { _id: row._id, state: 'open', version: row.version },
+        { ...imageScope, _id: row._id, state: 'open', version: row.version },
         { $set: outcome, $inc: { version: 1 } },
         { session },
       );
       if (changed.modifiedCount === 0) {
-        return (await sessions.findOne({ _id: row._id }, { session })) ?? row;
+        const current = await sessions.findOne({ ...imageScope, _id: row._id }, { session });
+        if (current === null) throw new MediaError('MEDIA.UNKNOWN_UPLOAD');
+        return current;
       }
       if (receivedAt !== null) {
         const {
@@ -250,7 +254,7 @@ export function uploads({ mongo, storage, access }: UploadDeps): Pick<
     async confirmUpload(caller, uploadId) {
       if (!isUuidV7(uploadId)) throw new MediaError('MEDIA.BAD_UPLOAD_ID');
       const authority = await authorise(access(), { caller, permission: 'media.upload' });
-      const row = await sessions.findOne({ _id: uploadId });
+      const row = await sessions.findOne({ ...imageScope, _id: uploadId });
       if (row === null) throw new MediaError('MEDIA.UNKNOWN_UPLOAD');
       requireOwner(row, authority);
       return uploadState(await reconcile(row, authority, new Date()));
@@ -258,7 +262,7 @@ export function uploads({ mongo, storage, access }: UploadDeps): Pick<
     async expire() {
       const now = new Date();
       const overdue = sessions
-        .find({ state: 'open', expires_at: { $lte: now } })
+        .find({ ...imageScope, state: 'open', expires_at: { $lte: now } })
         .sort({ expires_at: 1 });
       let failed = 0;
       for await (const row of overdue) {
@@ -279,6 +283,8 @@ export function uploads({ mongo, storage, access }: UploadDeps): Pick<
 
 function requireOwner(row: UploadSession, authority: Authority): void {
   if (
+    row.media_kind !== 'image' ||
+    row.fence_id !== undefined ||
     row.uploaded_by !== authority.context.actor ||
     row.is_synthetic !== authority.context.isSynthetic
   ) {

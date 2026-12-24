@@ -1,0 +1,74 @@
+# Upgrading Media from DM-15 1.1 to 1.2
+
+See [0144](../decisions/0144-dm-15-video-and-erasure.md). No change has been
+made to the development Atlas database in session 27. No video rule ships.
+
+## Disposable checks
+
+Use Git Bash here. Give each test run its own output path. Run these steps
+in order, with no other integration tests running. Keep the raw reports.
+
+```bash
+pnpm manifest:check
+bash infra/scripts/test-media-reader.sh
+bash infra/scripts/run-suites.sh --out scratch-real --jobs 1 --all
+pnpm suites:read scratch-real --all
+bash infra/scripts/run-suites.sh --out scratch-ahead --jobs 1 --clock-ahead --all
+pnpm suites:read scratch-ahead --all
+pnpm --filter @kalakar/mongo test:integration
+pnpm --filter @kalakar/svc-media test:integration
+```
+
+Use paths under D:/Kalakar-temp instead of relative paths on the laptop.
+Use `DM-15` in place of `--all` for a targeted run. The disposable runner
+uses `base` to install just 0001, then `suite` for the 304 original probes
+and 1.2 fixture preparation. The 4.4 shell installs 0002 over the populated
+database. The 3.6 shell runs 222 new probes. Reapply 0002 to check a retry.
+The 1.1 search reload stays pinned to 0001. Only disposable servers may run
+these probes. The tests deliberately plant defects.
+
+The normal bootstrap command `apply` and Testcontainers install both versions
+without fixtures. The empty database must have nine collections, 18 invariants
+and zero intake policies. The application can find and insert a purge plan,
+and cannot update or delete it. A migration failure stops the bootstrap.
+
+## Existing development Atlas database
+
+1. Schedule a maintenance window. Stop all application writers, expiry jobs,
+   relays and storage callbacks. Confirm the target with operations. Record
+   the deployed application revision. Make an encrypted recovery copy and
+   verify it on a separate restore before proceeding. Do not put a URI or
+   client secret in a command line, ticket or log.
+2. Check `pnpm manifest:check` and `bash infra/scripts/atlas-apply.sh check`.
+   Confirm the 1.1 database has the expected eight collections. Verify strict
+   validators, existing grants and indexes, run the stored pipelines and
+   resolve any returned IDs privately. Check the cluster supports collMod.
+   Use the 4.4 shell. Do not relax validation if a command is unavailable.
+3. With the writers still stopped, use
+   `bash infra/scripts/atlas-apply.sh upgrade-media-1.2` exactly once.
+   The preamble uses the existing development login (0095). On an empty
+   cluster use `apply DM-15` instead. Never run 0001 over existing data.
+   Do not send legacy-shell role commands to Atlas. Production requires
+   separate identities under R-0002. Extend only the Media application role
+   with find and insert on purge_plan, with no bypass or delete grant.
+4. Verify nine collections, strict/error validators, 18 empty invariant
+   results, the two named plan indexes, matching row counts and unchanged
+   policy versions. Confirm no other service received privileges. Check
+   the built host's image routes with synthetic data before resuming traffic.
+5. A partial failure must keep writers stopped. Capture the failing step
+   without documents. Recheck the recovery copy. Fix the platform issue and
+   rerun only 0002 if the metadata is still a recognised 1.1/1.2 mix. On
+   unexpected drift or failed reconciliation, restore into a separate
+   database and verify it before a controlled switch. Never drop or overwrite
+   the original. Do not downgrade a database containing 1.2 records.
+
+## Before enabling video or erasure
+
+Keep all video intake and playback disabled until 1.61–1.64 are verified.
+The service must check the current rule and grant in the write path. Stored
+invariants are independent detection, never an authorisation mechanism.
+Keep 2.51 disconnected pending the principal lock, executor, verified
+replication, CDN confirmation and end-to-end retry drills. Re-list against
+the sealed inventory on every resume. A new or changed version blocks
+completion. Never infer an empty bucket from a failed request. Do not mark
+ErasureCompleted processed until every affected session has a safe disposition.

@@ -16,7 +16,7 @@ needed by.
 | R-0003 | 28 Nov 2026 | DM-00 2.5, DM-07 1.1, DM-13 1.1, DM-14 1.2, DM-18 1.2 | Work with PostgreSQL 18+'s names for foreign-key clones (`_fkey_1`) | The move to PostgreSQL 19 (decision 0011) | Open |
 | R-0004 | 28 Nov 2026 | DM-12 1.2 (also DM-11, DM-14) | `t.gate_shape()` must sort its result; `ORDER BY 1` sorts by a constant | DM-12's next revision; before any move to PostgreSQL 17 | Open |
 | R-0005 | 28 Nov 2026 | DM-18 1.2 | T15's fixture is dated 2026-12-01: the suite fails from 1 December 2026 | Done | **Closed 3 Dec 2026** (decision 0020) |
-| R-0006 | 3 Dec 2026 | DM-15 1.1 → 1.2 (checks in DM-06, DM-07) | Video: kind, usages, gates, renditions, metadata removal, review codes | Stage 1 item 12; live by stage 4 | Open |
+| R-0006 | 3 Dec 2026 | DM-15 1.1 → 1.2 (checks in DM-06, DM-07) | Video: kind, usages, gates, renditions, metadata removal, review codes | Stage 1 item 12; live by stage 4 | Model supplied (0144), CI pending |
 | R-0007 | 3 Dec 2026 | DM-01 1.2 | Name the search-code (blind index) operation in §02 | DM-01's next revision | Open |
 | R-0008 | 3 Dec 2026 | DM-01 1.2 | Tell the suppression pepper from the search pepper | Stage 2, with SVC-15 | Open |
 | R-0009 | 3 Dec 2026 | DM-01 1.2 | How a message sent by the system may read its address | Stage 2, before any message | Open |
@@ -54,7 +54,7 @@ needed by.
 | R-0041 | 15 Dec 2026 | DM-16 1.2, DM-18 1.2 | Three payment events DM-18 sends to SVC-15 that DM-16 cannot consume; no template key for `PayoutScheduled` | DM-16's next revision | Open |
 | R-0042 | 16 Dec 2026 | DM-16 1.2 | An e-mail template has no subject line | DM-16's next revision | Open |
 | R-0043 | 19 Dec 2026 | DM-07 1.1 | The wrong-symbol test sometimes generates a valid reference | DM-07’s next revision | Open |
-| R-0044 | 24 Dec 2026 | DM-15 1.1 | Erasure of a rejected likeness and recovery after partial version deletion | Before 2.51 is connected | Open |
+| R-0044 | 24 Dec 2026 | DM-15 1.1 | Erasure of a rejected likeness and recovery after partial version deletion | Before 2.51 is connected | Evidence model supplied (0144), execution open |
 | R-0045 | 24 Dec 2026 | DM-02, DM-05 | Bind an email invitation to the intended verified artisan profile | L.02, before artisan invitation acceptance | Open |
 
 ---
@@ -349,12 +349,14 @@ limit:
   trusts whatever asset was approved, so a `piece_video` must not be able to become it.
 - **DM-10:** its schema holds no asset reference.
 
-**Meanwhile.** Images only are built (plan §B8, stage 1, item 6). Video tasks 1.60–1.64 wait. No
-schema is edited here.
-
-**Needed by.** Stage 1 item 12; live by stage 4 (plan §B15).
-
-**Status:** open.
+**25 December 2026** · [0144](../decisions/0144-dm-15-video-and-erasure.md)
+supplies the 1.2 upgrade and independent probes alongside the original 1.1
+files. The fixed output profiles are separate from each rule's image matrix.
+All three work-in-progress outputs require the watermark. A video may be
+linked and withheld in DM-07, and cannot be the primary photograph in DM-06.
+DM-10 needs no field change. The 1.60 GitHub checks remain outstanding.
+Keep 1.61–1.64, 4.17 and caption work under R-0021 open. Real rule values,
+approval, licensing and the scope of consent for voices remain outstanding.
 
 ---
 
@@ -1065,6 +1067,16 @@ intake and publication until all copies, late replication and invalidations are 
 Test restart after each partial step and keep evidence free of personal fields.
 No delivered model has changed. Do not claim the event while any affected file lacks
 a safe disposition.
+
+**25 December 2026** · [0144](../decisions/0144-dm-15-video-and-erasure.md)
+and the [runbook](../runbooks/media-1.2.md) cover the model portion. The three
+dispositions distinguish a stored master, a failed intake and an unreceived
+upload. Version inventories can be compared after interruption without deleting
+anything. Session and asset fences protect the existing image path. Keep 2.51
+open for a lock covering the principal across sessions, draining active writers
+and signed links, actual quarantine and version deletion, replication and cache
+confirmation, and crash tests through the final transaction. Neither a plan
+nor a successful listing alone permits an event acknowledgement.
 
 ## R-0045 · Artisan invitations
 

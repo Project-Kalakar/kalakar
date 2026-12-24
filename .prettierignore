@@ -4,6 +4,7 @@ kalakar-reference/
 # Data-model copies are byte-exact (rules 2 and 3).
 **/DM-*
 **/0001_dm-*
+**/0002_dm-*_migration_*.js
 *.sql
 
 # Hand-written documents keep their own layout (the checklist is kept in step with a web page).

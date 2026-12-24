@@ -57,13 +57,51 @@ describe('clause names', () => {
   it('are read for every collection of all four databases, each name its collection’s own', async () => {
     for (const database of ['catalogue', 'media', 'notification', 'support']) {
       const root = createMongo({ uri: server.rootUri, database: `kalakar_${database}` });
-      const found = Object.entries(await readClauseNames(root.db));
-      await root.close();
-      expect(found.length).toBeGreaterThan(5);
-      for (const [collection, clauses] of found) {
-        expect(clauses.length).toBeGreaterThan(0);
-        expect(new Set(clauses).size).toBe(clauses.length);
-        for (const clause of clauses) expect(clause.startsWith(collection)).toBe(true);
+      try {
+        const found = Object.entries(await readClauseNames(root.db));
+        if (database === 'media') {
+          expect(found).toHaveLength(9);
+          expect(found.find(([name]) => name === 'purge_plan')?.[1]).toContain(
+            'purge_plan_own_keys',
+          );
+          expect(found.find(([name]) => name === 'asset')?.[1]).toContain('asset_video_measured');
+          expect(await root.db.collection('intake_rule_version').countDocuments()).toBe(0);
+          const rows = await root.db
+            .collection<{ _id: string; collection: string; pipeline_json: string }>('invariant')
+            .find()
+            .toArray();
+          expect(rows).toHaveLength(18);
+          for (const row of rows) {
+            const pipeline = JSON.parse(row.pipeline_json) as Record<string, unknown>[];
+            expect(await root.db.collection(row.collection).aggregate(pipeline).toArray()).toEqual(
+              [],
+            );
+          }
+          const index = await root.db.collection('purge_plan').indexes();
+          expect(index).toContainEqual(
+            expect.objectContaining({ name: 'purge_plan_one_per_asset', unique: true }),
+          );
+          const media = createMongo({
+            uri: server.appUri('DM-15', 'kalakar_media'),
+            database: 'kalakar_media',
+          });
+          try {
+            expect(await media.db.collection('purge_plan').countDocuments()).toBe(0);
+            await expect(media.db.collection('purge_plan').deleteOne({})).rejects.toMatchObject({
+              code: 13,
+            });
+          } finally {
+            await media.close();
+          }
+        }
+        expect(found.length).toBeGreaterThan(5);
+        for (const [collection, clauses] of found) {
+          expect(clauses.length).toBeGreaterThan(0);
+          expect(new Set(clauses).size).toBe(clauses.length);
+          for (const clause of clauses) expect(clause.startsWith(collection)).toBe(true);
+        }
+      } finally {
+        await root.close();
       }
     }
   });

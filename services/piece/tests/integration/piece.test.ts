@@ -1829,3 +1829,33 @@ describe('what Availability decided about a piece (DM-06 §03, §13; decision 00
     ).toBe('handled');
   });
 });
+
+it('keeps the primary photograph empty for a video or document (DM-15 1.2)', async () => {
+  const piece = await desk.createPiece(founder, newPiece());
+  const photo = consumerOf('piece.primary_photo');
+  const id = newId('asset');
+  const video = AssetApproved.create({
+    context: { actor: founder.actor, correlationId: founder.correlationId, isSynthetic: true },
+    aggregateId: toDisplayId('asset', id),
+    payload: {
+      subject_id: parseDisplayId(piece.piece).id,
+      subject_kind: 'piece',
+      usage: 'piece_video',
+      media_kind: 'video',
+      profiles: ['720p', '480p', 'poster'],
+      cdn_prefix: `pub/${id}/`,
+    },
+  });
+  expect(await photo.handle({ ...video, recorded_at: video.occurred_at })).toBe('handled');
+  const mislabeled = photoEvent('approved', piece.piece);
+  expect(
+    await photo.handle({
+      ...mislabeled,
+      payload: { ...mislabeled.payload, media_kind: 'document' },
+    }),
+  ).toBe('handled');
+  expect((await desk.viewPiece(founder, piece.piece)).primaryAsset).toBeNull();
+  const legacy = photoEvent('approved', piece.piece);
+  expect(await photo.handle({ ...legacy, event_version: 1 })).toBe('handled');
+  expect((await desk.viewPiece(founder, piece.piece)).primaryAsset).toEqual(legacy.aggregate_id);
+});
