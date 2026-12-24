@@ -97,19 +97,92 @@ PG
   (cd "$set" && sha256sum -c --quiet SHA256SUMS)
   [[ "$(wc -l < "$set/SHA256SUMS")" = 20 ]]
   for db in $(cat inventory); do
-    decrypt "$set/$db.cms" | pg_restore --list >/dev/null
+    decrypt "$set/$db.cms" >"$db.dump"
+    pg_restore --list "$db.dump" >/dev/null
   done
-  decrypt "$set/base.tar.gz.cms" | tar -tzf - >files
+  decrypt "$set/base.tar.gz.cms" >base.tar.gz
+  tar -tzf base.tar.gz >files
   grep -qx PG_VERSION files
   local archived
   archived=$(psql -XAt -d postgres -c 'select last_archived_wal from pg_stat_archiver')
   [[ -n "$archived" && -f "staging/wal-$KALAKAR_PG_SYSTEM_ID-$archived/wal.cms" ]]
   createdb synthetic_restore
-  decrypt "$set/kalakar_vault.cms" | pg_restore -xt backup_probe -d synthetic_restore --exit-on-error
+  pg_restore -xt backup_probe -d synthetic_restore --exit-on-error kalakar_vault.dump
   [[ "$(psql -XAt -d synthetic_restore -c 'SELECT value FROM backup_probe')" = 'synthetic marker' ]]
   refuse backup postgres
   clean
   echo 'probe: 19 encrypted pg_dumps, restored row, physical base and real WAL passed'
+  replay_probe
+}
+
+probe_sql() {
+  psql -XAtq -v ON_ERROR_STOP=1 -d "$1" -c "$2"
+}
+
+# Recover a fresh cluster solely from the base and the archived WAL. Prove both
+# sides of the stop point with transactions absent from the base.
+replay_probe() {
+  local segment db
+  for db in $(cat inventory); do
+    probe_sql "$db" "CREATE TABLE replay_probe AS SELECT current_database() AS source"
+  done
+  probe_sql postgres "SELECT pg_create_restore_point('synthetic_stop')" >/dev/null
+  probe_sql kalakar_vault "UPDATE replay_probe SET source = 'too late'"
+  segment=$(probe_sql postgres 'SELECT pg_walfile_name(pg_current_wal_insert_lsn())')
+  [[ "$segment" =~ ^[A-F0-9]{24}$ ]]
+  probe_sql postgres 'SELECT pg_switch_wal()' >/dev/null
+  for _ in {1..120}; do
+    [[ -f "staging/wal-$KALAKAR_PG_SYSTEM_ID-$segment/wal.cms" ]] && break
+    sleep 0.25
+  done
+  [[ -f "staging/wal-$KALAKAR_PG_SYSTEM_ID-$segment/wal.cms" ]]
+  pg_ctl -m fast -w stop
+  trap - EXIT
+
+  mkdir -m 700 replay
+  (
+    cd replay
+    local target=pg_wal/RECOVERYXLOG
+    local archive="/work/staging/wal-$KALAKAR_PG_SYSTEM_ID-$segment"
+    mkdir pg_wal
+    refuse bash /scripts/probe-fetch-wal.sh "../$segment" "$target"
+    refuse bash /scripts/probe-fetch-wal.sh "$segment" elsewhere
+    [[ ! -e elsewhere ]]
+    mv "$archive/SOURCE" "$archive/SOURCE.good"
+    printf broken >"$archive/SOURCE"
+    refuse bash /scripts/probe-fetch-wal.sh "$segment" "$target"
+    mv "$archive/SOURCE.good" "$archive/SOURCE"
+    mv "$archive/SHA256SUMS" "$archive/checksums.good"
+    printf broken >"$archive/SHA256SUMS"
+    refuse bash /scripts/probe-fetch-wal.sh "$segment" "$target"
+    mv "$archive/checksums.good" "$archive/SHA256SUMS"
+    [[ ! -e "$target" ]]
+    rmdir pg_wal
+  )
+  tar -xzf base.tar.gz -C replay
+  [[ -s replay/backup_label ]]
+  export PGDATA=/work/replay PGPORT=5434
+  cat >> "$PGDATA/postgresql.conf" <<'PG'
+port = 5434
+archive_mode = off
+restore_command = 'bash /scripts/probe-fetch-wal.sh %f %p'
+recovery_target_name = 'synthetic_stop'
+recovery_target_action = 'promote'
+PG
+  touch "$PGDATA/recovery.signal"
+  trap 'pg_ctl -m immediate -w stop >/dev/null || true' EXIT
+  pg_ctl -l /work/replay.log -w start || { tail -30 replay.log; exit 1; }
+  for _ in {1..120}; do
+    [[ "$(probe_sql postgres 'SELECT pg_is_in_recovery()')" = f ]] && break
+    sleep 0.25
+  done
+  [[ "$(probe_sql postgres 'SELECT pg_is_in_recovery()')" = f ]]
+  [[ "$(probe_sql postgres 'SELECT system_identifier FROM pg_control_system()')" = "$KALAKAR_PG_SYSTEM_ID" ]]
+  [[ "$(probe_sql kalakar_vault 'SELECT value FROM backup_probe')" = 'synthetic marker' ]]
+  for db in $(cat inventory); do
+    [[ "$(probe_sql "$db" 'SELECT source FROM replay_probe')" = "$db" ]]
+  done
+  echo 'probe: archived WAL replay through the named restore point passed in 19 databases'
 }
 mongo_probe() {
   export HOME=/work KALAKAR_ENV=test KALAKAR_MONGO_CONFIG=/work/tools.json
@@ -155,7 +228,8 @@ mongo_probe() {
   (cd "$set" && sha256sum -c --quiet SHA256SUMS)
   [[ "$(wc -l < "$set/SHA256SUMS")" = 5 ]]
   for db in catalogue media notification support search; do
-    decrypt "$set/kalakar_$db.cms" | mongorestore --quiet --gzip --archive \
+    decrypt "$set/kalakar_$db.cms" >"$db.archive.gz"
+    mongorestore --quiet --gzip --archive="$db.archive.gz" \
       --nsFrom="kalakar_$db.*" --nsTo="restored_$db.*"
   done
   mongosh --quiet --norc "$uri" --eval '
