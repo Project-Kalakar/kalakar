@@ -105,7 +105,7 @@ Before the session ends, always do both of these:
 
 ## Current state
 
-_Updated 21 December 2026, session 25, Codex._
+_Updated 24 December 2026, session 26, Codex._
 
 - **Checklist** · `BUILD_CHECKLIST.md` is authoritative (0102). The online page is unchanged. The handover tags
   `checkpoint/session-23-start` and `handover/codex-2026-12-18` remain on GitHub.
@@ -131,6 +131,19 @@ _Updated 21 December 2026, session 25, Codex._
   India month's figures, current pipeline, payouts due and active order and payout exceptions.
   Maker reliability and corporate intake remain sample only. No staff account is needed for
   the isolated tests. Swayam manages both development accounts (0105).
+  0125 adds queue lag, parked events, payment failures and handler response counts.
+  0126 adds the latest trial balance, provenance sample, partition scan and recovery
+  evidence. Development has no production evidence. See 0128 for the synthetic WAL drill.
+- **Media** · 0127 inventories versioned masters, variants and public copies in both
+  regions. It is read-only. No deletion or acknowledgement. Keep 2.51 open for R-0044
+  and real replication. See `docs/proposals/dm-15-video-session.md` for 1.60.
+- **Admin design** · 0129 covers access, navigation, device display choices, shared
+  controls, Monitoring and Overview counts. 0130 scopes both return queues and actions.
+  0131 adds the Approvals tabs, rejection form, expiry checks and Hide on personal values.
+  0132 covers Staff and roles, permission levels and invitations. 0133 adds India date
+  and action filters on loaded audit records. 0134 covers the Rights requests form,
+  deadlines and queue. More work remains on other pages and Overview.
+  Keep the design zip in `docs/design/admin-console` as the reference.
 - **Availability and reliability** · Sample estimates on product pages (0106). SVC-08 pins each
   synthetic assessment to its rule. Production refuses the fixture. The monthly DM-05 metric (0107)
   uses the previous complete India month, first QC, receipt versus promised dispatch, and maker
@@ -147,7 +160,7 @@ _Updated 21 December 2026, session 25, Codex._
 - **Data models** · DM-04 1.3 (0098), DM-01 1.3 (0101) and DM-12 1.3 (0109). The last has sources under
   `docs/data-model/versions/DM-12`, 239 original probes and 15 new ones. DM-13 1.2 (0113)
   adds 27 to the original 385. There are 50 manifest copies. Data models 14 and 15 passed both clocks.
-  See the request register for R-0001–R-0004 and R-0006–R-0043, including answered requests. The partition work (0016)
+  See the request register for R-0001–R-0004 and R-0006–R-0044, including answered requests. The partition work (0016)
   is due before 1 September 2027, including the five databases without a processed-event month function.
 - **Checklist page** · https://claude.ai/artifact/6wHjXJnqHHRJAvuzx9wGrZ (slug
   `30122b46-be63-460a-b8ea-143f860a6be6`, public), made from `BUILD_CHECKLIST.md` by `D:\Kalakar-temp\checklist\gen.py`.
@@ -158,30 +171,32 @@ _Updated 21 December 2026, session 25, Codex._
   Both jobs passed on 143 (`b79e501`), 144 (`45fcaa8`), 145 (`631c5db`), 146 (`4ab3bdb`),
   147 (`f617dc4`), 148 (`c2de751`), 149 (`c7e20a6`), 150 (`29a98e5`)
   and 151 (`0b6f26f`). Data models 13–15 passed both clocks. GitHub refused to start
-  both jobs on CI 152–156 and both clocks on data models 16–17 for account billing
-  or a spending limit. **4.08, 4.01, 4.02 and 4.12 stay open.** Billing belongs to
-  Swayam (0012). See the session 25 log for local evidence and the checkpoint.
-- **Laptop** · Docker Desktop on WSL 2. Scratch belongs under `D:\Kalakar-temp`. 30.57 GiB free on D: at the start of session 25.
+  both jobs on CI 152–167 and both clocks on data models 16–18 for account billing
+  or a spending limit. **4.08, 4.01, 4.02, 4.12, 4.13 and 4.14 stay open.** Billing belongs to
+  Swayam (0012). See the session 25 and 26 logs for local evidence.
+- **Laptop** · Docker Desktop on WSL 2. Scratch belongs under `D:\Kalakar-temp`. 22.75 GiB free on D: at the start of session 26.
   Check clone `D:\Kalakar-temp\s18\repo` and
   fault clone `D:\Kalakar-temp\faults-s14\repo`. Never prune Docker data. Standard Dockerfile builds after 0111.
-  The host and admin console run `ffd40ab`. Buyer and ops run `29a98e5`. DM-13 1.2 applied and
+  The host and admin console run `332052c`. Buyer and ops run `29a98e5`. After refresh,
+  D: had 20.80 GiB free. All 319 volume records matched. DM-13 1.2 applied and
   standard reference data seeded. 30 readiness checks passed. The shop is at
   http://127.0.0.1:3100/gifting and the staff sites are on 3200 and 3300.
   No staff account or approval was made on this stack.
 - **Access** · Swayam alone sets up the laptop accounts and approves with two distinct logins
   (0105, `docs/runbooks/accounts-on-the-laptop.md`). No staff setup or approval by an agent.
 - **Next, in this order**
-  1. Check both jobs of the latest `ci` on main first. Verify both clocks on the latest data-model run.
-     Check D: free space and Docker Desktop’s actual data folder before running local builds.
+  1. Check D: free space first and confirm Docker Desktop’s actual data folder before builds.
+     Check both jobs of the latest `ci` on main and both clocks on the latest data-model run.
   2. Once Actions is available, verify the blocked runs including the final handover.
      CI 152 (`ecf86fd`, 4.08), 154 (`beda4dc`, 4.01), 155 (`97bfd47`, 4.02) and
-     156 (`ffd40ab`, 4.12) need both jobs green before ticking. Check model runs 16–17 too.
+     156 (`ffd40ab`, 4.12), 158 (`9edd4d4`, 4.13) and 159 (`fc80f43`, 4.14) need
+     both jobs green before ticking. Check model runs 16–18 too.
      Never change spending, access or repository settings.
-  3. Resume at 4.13 then 4.14. Read §B12–B13, admin brief §21 and 0124. Existing outbox
-     sources expose counts and oldestUnsent. Payment records gateway outcomes in DM-04.
-     Reuse the host's partition scan and the ledger's trial balance. Local backup probes
-     are not deployment evidence. Stage 5 still requires the sourcing and bank-transfer decisions.
-     Plan the DM-15 revision in a dedicated session (R-0006). Video is required for launch.
+  3. Plan §B15 requires the DM-15 video revision in a dedicated session. Follow
+     `docs/proposals/dm-15-video-session.md` and 0094. Keep original files intact.
+     Start from R-0006 and R-0044. Stage 5 still requires sourcing and bank-transfer
+     decisions. The local admin design can progress independently under 0051 and 0129.
+     Next layouts are Pictures, Artisans and Pieces.
   4. The two laptop accounts, approval of draft standards and manual drills are Swayam's own steps.
      Continue independent work while these wait.
 
@@ -193,7 +208,8 @@ The remaining items need Swayam, operations, the accountant or the lawyer.
 
 | Raised | Question | Needed by |
 |---|---|---|
-| 21 Dec 2026 | Swayam to check the organisation’s GitHub Actions allowance or billing. CI 152–156 and models 16–17 could not start (0012) | Before more GitHub checks can run |
+| 24 Dec 2026 | Swayam to review 0125–0134 (delivery, recovery, media inventory, WAL replay, admin design, returns, approvals, staff, audit and rights). See `docs/proposals/session-26-review.md` for the full list | When convenient |
+| 21 Dec 2026 | Swayam to check the organisation’s GitHub Actions allowance or billing. CI 152–167 and models 16–18 could not start (0012) | Before more GitHub checks can run |
 | 21 Dec 2026 | Swayam to review 0112–0124 (test cleanup, enquiry storage and form, linked accounts, gateway limits, HTTP headers, provenance checks, host monitoring, audit verification, sealed evidence, backup staging and the business figures) | When convenient |
 | 21 Dec 2026 | Confirm custody of recovery keys, independent off-site destination, retention and restore evidence with operations. Confirm the business measures and maker criteria before using real data (0122–0124) | Before deployment |
 | 21 Dec 2026 | Set retention for the locked audit evidence with counsel, including time for disposal. Choose durable log retention and an alarm destination | Before deployment |
@@ -342,8 +358,30 @@ The remaining items need Swayam, operations, the accountant or the lawyer.
 | 0122 | 21 Dec 2026 | PostgreSQL nightly dumps, base backup and WAL (to be confirmed) | `docs/decisions/0122-nightly-postgres-backups.md` |
 | 0123 | 21 Dec 2026 | Five nightly MongoDB archives (to be confirmed) | `docs/decisions/0123-nightly-mongo-backups.md` |
 | 0124 | 21 Dec 2026 | Business monitoring for authorised staff (to be confirmed) | `docs/decisions/0124-business-monitoring.md` |
+| 0125 | 24 Dec 2026 | Event delivery and failed payments (to be confirmed) | `docs/decisions/0125-event-and-payment-monitoring.md` |
+| 0126 | 24 Dec 2026 | Recovery and daily checks (to be confirmed) | `docs/decisions/0126-recovery-and-daily-checks.md` |
+| 0127 | 24 Dec 2026 | Media version inventory (to be confirmed) | `docs/decisions/0127-media-version-inventory.md` |
+| 0128 | 24 Dec 2026 | Synthetic WAL replay (to be confirmed) | `docs/decisions/0128-synthetic-wal-replay.md` |
+| 0129 | 24 Dec 2026 | Admin access and navigation (to be confirmed) | `docs/decisions/0129-admin-access-and-navigation.md` |
+| 0130 | 24 Dec 2026 | Sample scope on return requests and actions (to be confirmed) | `docs/decisions/0130-return-sample-boundary.md` |
+| 0131 | 24 Dec 2026 | Approvals and hiding personal information (to be confirmed) | `docs/decisions/0131-approval-desk-and-reveal.md` |
+| 0132 | 24 Dec 2026 | Staff roster and permission levels (to be confirmed) | `docs/decisions/0132-staff-and-roles.md` |
+| 0133 | 24 Dec 2026 | Audit filters on loaded records (to be confirmed) | `docs/decisions/0133-audit-record-filters.md` |
+| 0134 | 24 Dec 2026 | Rights requests and deadlines (to be confirmed) | `docs/decisions/0134-rights-request-queue.md` |
 
 ## Lessons and gotchas
+
+- When two totals could be swapped, give them different counts in the fixture.
+  To test a dialog staying closed on resize, watch for focus returning to it.
+  A final visibility check misses a brief reopening (BN).
+
+- **The clock can stand still.** A scheduled run can finish at the timestamp of a
+  preceding success. Share the actual run's outcome with every caller joining it.
+  Test failure immediately after success on a frozen clock. Keep the success time
+  for reporting only (0126).
+- **Recovery evidence.** Never use a local test's success as the deployment date in
+  Monitoring. The recovery record comes from independent operations. Keep the key off
+  the application host and watch for rollback separately (0126).
 
 - **A local test restore is not a deployment drill.** Run `bash infra/scripts/test-backups.sh`
   on disposable servers. Keep real backup material off this stack. To run one Jest file, use
@@ -807,6 +845,23 @@ The remaining items need Swayam, operations, the accountant or the lawyer.
 
 ## Session history
 
+### 2026-12-24 · Session 26 · Monitoring, recovery, returns and the admin console
+
+- **Built** · 4.13 and 4.14, read-only inventory for 2.51, a disposable WAL replay
+  drill, sample scoping for returns, admin access, Overview, Monitoring, Approvals,
+  Staff and roles, Audit trail and Rights requests. No model or checklist tick changed. **207 of 282**.
+- **Tests** · All model suites passed at both clocks twice locally, including the
+  independent Merkle check. BI–BR with controls and regressions. The last application
+  build passed 1,553 unit tests, 32 host integrations and 13 Chromium journeys.
+  See the log for the other service integrations and each single-fault batch.
+- **Decisions** · 0125–0134 to be confirmed. Swayam retains both development accounts.
+- **Requests** · R-0044 for replication, erasure fencing and purge evidence.
+- **Problems** · GitHub account billing or a spending limit prevented both jobs
+  from starting. Keep 4.08, 4.01, 4.02, 4.12, 4.13 and 4.14 open.
+- **Next** · Verify outstanding runs once available. Dedicated DM-15 revision in
+  `docs/proposals/dm-15-video-session.md`. See `docs/proposals/session-26-review.md`.
+- **Log** · `docs/build-log/2026-12-24.md`
+
 ### 2026-12-21 · Session 25 · Test storage, corporate enquiries, identity and stage 4
 
 - **Done** · Scoped cleanup for disposable test containers. Left historical volumes alone.
@@ -1012,31 +1067,7 @@ The remaining items need Swayam, operations, the accountant or the lawyer.
   the engines (2.41–2.44), the exit test.
 - **Log:** `docs/build-log/2026-12-14.md`
 
-### 2026-12-13 · Stage 2 · The founder's answers, faults P and Q, the hub console, the hub's standards (session 16)
-
-- **Done:** the founder's answers recorded (0079: eighteen decisions confirmed, three tag reasons, the gifting
-  tiers, the 71 px headline); fault batches P (the hub) and Q (`bff-ops` and the staff kit), every miss given a
-  test; 2.09–2.16 ticked; the hub console `apps/web-ops` from the founder's design (2.17–2.21) and its container
-  (2.50); the admin console's Hub standards page (0081) **built but not committed**; drafts for the founders in `docs/proposals/` (QC
-  checklists for four crafts, the packing specification, reason codes, `notification.delivery` v1); a prompt for
-  Claude Design for the story card. Stage 2 at 20 of 51. Worked without stopping while the founder slept.
-- **Tests:** 1,201 unit committed (was 1,159); the committed journey runs the hub console: sign-in, bins, intake,
-  inspection refused while the craft has no checklist, the queue, the piece by scanning, every page at 390 px, and
-  its own sign-out. With the uncommitted standards page it goes on to a refused soft verdict, QC with a photograph,
-  packing to the specification, the story card and the handover. Faults: P 54 (51 caught, 3 caught after tests), Q 62 (11
-  caught, 50 after tests, Q15 shown equivalent). `ci` runs 103 and 104 green.
-- **Decisions:** 0079 the founder's answers · 0080 the hub console as built (to be confirmed) · 0081 the hub's
-  standards page (drafted, uncommitted, with the page). **Plan disagreements:** none.
-- **Requests:** R-0033 (a damaged arrival's photograph), R-0034 (overriding a QC result); R-0031 updated with the
-  founder's answer.
-- **Problems:** D: full at the start (old fault clones removed); batch Q's first run named a missing package and
-  "passed" (the harness now reports `NOTHING RAN`); the journey's end expected no cookie while the hub's session
-  rightly remained; a strict-mode selector and the journey's 4-minute limit (now 7); the checklist page "not found".
-- **Paused** at the founder's request, with the standards page's journey rerun still running.
-- **Next:** finish and commit the standards page, faults R and S; the founder's session-17 items; then invoices,
-  the ledger and payouts.
-- **Log:** `docs/build-log/2026-12-13.md` (session 16)
-
+- **2026-12-13 · Stage 2** · Founder answers, faults P and Q, hub console and standards (log `docs/build-log/2026-12-13.md`, session 16).
 - **2026-12-13 · Stages 1 and 2** · Search, the buyer site, logistics and the hub (log `docs/build-log/2026-12-13.md`, session 15).
 - **2026-12-11/12 · Stage 1** · Provenance, tags, notes, piece events, catalogue and the start of search (log `docs/build-log/2026-12-11.md`, session 14).
 - **2026-12-11 · Stage 1 · `ci` in two jobs, 1.74, 1.76 the offline field form, 1.36 pieces:** decisions 0041–0059 recorded; 91 faults planted (log `docs/build-log/2026-12-11.md`, session 13).

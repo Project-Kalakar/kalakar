@@ -323,7 +323,7 @@ The stage is finished when all of these pass.
 
 ### Media · DM-15
 
-- [ ] 2.51 · Erase a person's pictures on `ErasureCompleted`: every version, both regions, a purge record (DM-15 §09, decision 0040) — *waits for: SVC-15 erasure; the second region at deploy (decision 0052)*
+- [ ] 2.51 · Erase a person's pictures on `ErasureCompleted`: every version, both regions, a purge record (DM-15 §09, decision 0040) — *read-only inventory prepared (0127). Waits for R-0044, safe execution and real replication at deploy (0052)*
 
 ### Engines
 
@@ -412,8 +412,8 @@ The stage is finished when all of these pass.
 
 ### Backups and recovery
 
-- [ ] 4.01 · Nightly `pg_dump` per database, plus WAL archiving
-- [ ] 4.02 · Nightly `mongodump`
+- [ ] 4.01 · Nightly `pg_dump` per database, plus WAL archiving — *waits for both GitHub CI jobs (0012)*
+- [ ] 4.02 · Nightly `mongodump` — *waits for both GitHub CI jobs (0012)*
 - [ ] 4.03 · All backups encrypted and copied off the server — *waits for: deploy (decision 0052)*
 - [ ] 4.04 · One restore tested and recorded — *waits for: deploy (decision 0052)*
 
@@ -425,16 +425,16 @@ The stage is finished when all of these pass.
 
 ### Nightly checks
 
-- [ ] 4.08 · Audit seal: daily seal and Merkle anchor
+- [ ] 4.08 · Audit seal: daily seal and Merkle anchor — *waits for both GitHub CI jobs (0012)*
 - [x] 4.09 · Merkle roots confirmed by the second (Python) implementation
 - [x] 4.10 · Provenance chain verification
 
 ### Monitoring
 
 - [x] 4.11 · `observability` package: redacted logs, metrics, error tracking
-- [ ] 4.12 · Monitoring page: the four business numbers, corporate pipeline, payouts due, stuck sagas
-- [ ] 4.13 · Monitoring page: outbox lag, parked events, failed payments and webhooks
-- [ ] 4.14 · Monitoring page: last backup and restore, trial balance, partition horizon
+- [ ] 4.12 · Monitoring page: the four business numbers, corporate pipeline, payouts due, stuck sagas — *waits for both GitHub CI jobs (0012)*
+- [ ] 4.13 · Monitoring page: outbox lag, parked events, failed payments and webhooks — *waits for both GitHub CI jobs (0012)*
+- [ ] 4.14 · Monitoring page: last backup and restore, trial balance, partition horizon — *waits for both GitHub CI jobs (0012)*
 
 ### Launch
 
