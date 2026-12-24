@@ -63,6 +63,7 @@ export function PanelResult<T>({
 const dates = new Intl.DateTimeFormat('en-IN', {
   dateStyle: 'medium',
   timeStyle: 'short',
+  hourCycle: 'h23',
   timeZone: 'Asia/Kolkata',
 });
 
@@ -99,7 +100,7 @@ export function Reveal({
         {label}
       </button>
       {form.feedback !== undefined && (
-        <span role="alert" className="text-xs text-[#862b20]">
+        <span role="alert" className="text-xs text-refusal">
           {form.feedback}
         </span>
       )}

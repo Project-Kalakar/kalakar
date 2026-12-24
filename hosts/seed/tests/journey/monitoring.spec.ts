@@ -20,6 +20,11 @@ test('mobile monitoring distinguishes samples, missing evidence and open excepti
       },
     }),
   );
+  await page.route('**/api/admin/overview', (route) =>
+    route.fulfill({
+      json: { at, synthetic: true, payouts: { due: 3, overdue: 1 }, returns: 0 },
+    }),
+  );
   let empty = false;
   await page.route('**/api/admin/monitoring/recovery', (route) =>
     route.fulfill({
@@ -109,7 +114,13 @@ test('mobile monitoring distinguishes samples, missing evidence and open excepti
               returned: 1,
             },
         supply: empty ? null : { reliable: 1, observed: 2 },
-        pipeline: empty ? null : [{ kind: 'quote', stage: 'draft', count: 3 }],
+        pipeline: empty
+          ? null
+          : [
+              { kind: 'enquiry', stage: 'received', count: 0 },
+              { kind: 'quote', stage: 'draft', count: 3 },
+              { kind: 'order', stage: 'draft', count: 1 },
+            ],
         due: [{ saga: 'saga_' + '1'.repeat(26), step: 'release', dueAt: at, overdue: true }],
         stuck: [
           {
@@ -126,10 +137,14 @@ test('mobile monitoring distinguishes samples, missing evidence and open excepti
   await page.goto('http://localhost:4318/');
   await expect(page.getByRole('heading', { name: 'Admin console' })).toBeVisible();
   const tab = page.getByRole('button', { name: 'Monitoring' });
+  const menu = page.getByRole('button', { name: 'Menu' });
+  await menu.click();
   await expect(tab).toHaveCount(0);
   permissions.push('artisan.view');
   await page.reload();
+  await menu.click();
   await tab.click();
+  await expect(page.getByRole('dialog')).toHaveCount(0);
   for (const text of [
     'Sample data',
     'November 2026',
@@ -158,10 +173,15 @@ test('mobile monitoring distinguishes samples, missing evidence and open excepti
     await expect(page.getByText(text).first()).toBeVisible();
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
   await expect(page.getByText('8', { exact: true })).toBeVisible();
+  const segments = page.locator('.pipeline-bar > span');
+  await expect(segments).toHaveCount(2);
+  await expect(segments.first()).toHaveCSS('flex-grow', '3');
+  await expect(segments.last()).toHaveCSS('flex-grow', '1');
   empty = true;
   await page.getByRole('button', { name: 'Refresh', exact: true }).click();
   await expect(page.getByText('No data', { exact: true })).toHaveCount(3);
   await expect(page.getByText('Corporate reporting is off.')).toBeVisible();
+  await expect(segments).toHaveCount(0);
   await expect(page.getByText('No verified record')).toHaveCount(2);
   for (const text of ['No run recorded', 'No sample recorded', 'No completed scan.'])
     await expect(page.getByText(text)).toBeVisible();

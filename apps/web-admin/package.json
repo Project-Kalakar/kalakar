@@ -10,6 +10,9 @@
     "typecheck": "tsc -p tsconfig.json"
   },
   "dependencies": {
+    "@fontsource-variable/bodoni-moda": "5.3.1",
+    "@fontsource-variable/jost": "5.3.1",
+    "@fontsource/dm-mono": "5.3.1",
     "@kalakar/contracts": "workspace:*",
     "@kalakar/ui": "workspace:*",
     "react": "19.3.1",

@@ -40,6 +40,24 @@ const published = async (key: string) => {
 };
 
 describe('the review queue', () => {
+  it('counts waiting pictures separately from my uploads without issuing preview links', async () => {
+    const reader = reviews();
+    await expect(reader.reviewCounts(uploader)).rejects.toThrow(NotPermitted);
+    const baseline = await reader.reviewCounts(founder);
+    const mine = await waiting(founder);
+    await waiting();
+    expect(await reader.reviewCounts(founder)).toEqual({
+      waiting: baseline.waiting + 2,
+      own: baseline.own + 1,
+    });
+    expect(await reader.reviewCounts(realPerson('media.review'))).toEqual({ waiting: 0, own: 0 });
+    await reader.decideAsset(other, { assetRef: mine.assetRef, decision: 'approve' });
+    expect(await reader.reviewCounts(founder)).toEqual({
+      waiting: baseline.waiting + 1,
+      own: baseline.own,
+    });
+  }, 90000);
+
   it('holds what waits, oldest first, each with a short-lived link to see it by', async () => {
     const first = await waiting();
     const second = await waiting();

@@ -448,7 +448,7 @@ function UploadSection() {
         retry={mine.reload}
         render={(assets) =>
           assets.length === 0 ? (
-            <p className="text-sm text-[#57665d]">You have not uploaded a picture yet.</p>
+            <p className="text-sm text-muted">You have not uploaded a picture yet.</p>
           ) : (
             <ul className="divide-y divide-[#e1e7df] text-sm">
               {assets.map((asset) => (
@@ -486,7 +486,7 @@ function ReviewSection({ session }: { readonly session: Session }) {
         retry={queue.reload}
         render={(assets) =>
           assets.length === 0 ? (
-            <p className="text-sm text-[#57665d]">No picture is waiting for review.</p>
+            <p className="text-sm text-muted">No picture is waiting for review.</p>
           ) : (
             <ul className="grid gap-5">
               {assets.map((asset) => (
@@ -535,7 +535,7 @@ function ReviewCard({
     return Promise.resolve();
   });
   return (
-    <li className="grid gap-3 border-b border-[#e1e7df] pb-5 md:grid-cols-[minmax(0,28rem)_1fr]">
+    <li className="grid gap-3 border-b border-line pb-5 md:grid-cols-[minmax(0,28rem)_1fr]">
       {asset.preview === null ? (
         <p className="text-sm">No preview</p>
       ) : (
@@ -544,7 +544,7 @@ function ReviewCard({
           width={asset.preview.width}
           height={asset.preview.height}
           alt={`Picture ${asset.assetRef} waiting for review`}
-          className="h-auto max-h-96 w-full rounded border border-[#dce1d8] object-contain"
+          className="h-auto max-h-96 w-full rounded border border-line object-contain"
         />
       )}
       <div className="grid content-start gap-2 text-sm">

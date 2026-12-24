@@ -117,7 +117,7 @@ export function AuditScreen() {
           </h2>
           {pageError !== undefined && <Notice error>{pageError}</Notice>}
           {results.lines.length === 0 ? (
-            <p className="text-sm text-[#57665d]">No records match this search.</p>
+            <p className="text-sm text-muted">No records match this search.</p>
           ) : (
             <ol className="divide-y divide-[#e1e7df]">
               {results.lines.map((line) => (
@@ -166,13 +166,13 @@ function AuditRecord({ line }: { readonly line: AuditLine }) {
           <strong>
             {labelOf(line.entityType)} · {labelOf(line.action)}
           </strong>
-          <span className="ml-2 text-[#57665d]">
+          <span className="ml-2 text-muted">
             {line.service} · {formatDateTime(line.occurredAt)}
           </span>
         </summary>
         <div className="mt-3 grid gap-4">
           <p className="break-all font-mono text-xs">{line.entityId}</p>
-          {line.isSynthetic && <p className="text-xs text-[#57665d]">Synthetic record</p>}
+          {line.isSynthetic && <p className="text-xs text-muted">Synthetic record</p>}
           <dl className="grid gap-2 text-xs sm:grid-cols-2">
             {fields.map(
               ([label, text]) =>

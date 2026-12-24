@@ -1,4 +1,5 @@
 import { Button, Field, Notice } from '@kalakar/ui';
+import { Wordmark } from './shell.js';
 import qr from 'qrcode-generator';
 import { useState, type ReactNode } from 'react';
 import { request, type Session } from './api.js';
@@ -10,24 +11,29 @@ export interface Invitation {
 
 function AuthLayout({ title, children }: { readonly title: string; readonly children: ReactNode }) {
   return (
-    <main className="mx-auto grid min-h-screen max-w-md content-center gap-5 px-5 py-10">
-      <div className="flex items-center gap-2.5">
-        <span
-          aria-hidden="true"
-          className="grid size-8 place-items-center rounded-md bg-[#263e33] font-serif text-xl text-white"
-        >
-          K
-        </span>
-        <span className="font-serif text-2xl font-semibold tracking-tight">Kalakar</span>
-        <span className="ml-1 border-l border-[#cad4c8] pl-3 text-sm font-medium text-[#57665d]">
-          Admin
-        </span>
-      </div>
-      <div className="auth-panel grid gap-5 p-6 sm:p-8">
-        <h1 className="text-xl font-semibold">{title}</h1>
-        {children}
-      </div>
-    </main>
+    <div className="access">
+      <aside>
+        <Wordmark />
+        <div className="access-copy">
+          <span>The staff workplace.</span>
+          <p>
+            Onboard artisans, record pieces, review pictures and approve each other’s sensitive
+            actions. Every action is recorded in the audit trail.
+          </p>
+        </div>
+        <small>Times in IST</small>
+      </aside>
+      <main>
+        <div className="access-body">
+          <Wordmark />
+          <div className="grid gap-2">
+            <span className="kicker">Kalakar admin</span>
+            <h1>{title}</h1>
+          </div>
+          {children}
+        </div>
+      </main>
+    </div>
   );
 }
 
@@ -36,6 +42,7 @@ export function AuthenticatorCode() {
     <Field
       name="code"
       label="Authenticator code"
+      placeholder="6 digits"
       inputMode="numeric"
       autoComplete="one-time-code"
       pattern="[0-9]{6}"
@@ -48,10 +55,12 @@ export function AuthenticatorCode() {
 interface SignInProps {
   readonly onSignedIn: (session: Session) => void;
   readonly onSetUp: () => void;
+  readonly offline: ReactNode;
+  readonly loadError: string | undefined;
   readonly notice?: string | undefined;
 }
 
-export function SignIn({ onSignedIn, onSetUp, notice }: SignInProps) {
+export function SignIn({ onSignedIn, onSetUp, notice, offline, loadError }: SignInProps) {
   const form = useForm(async (data) => {
     await request('signIn', {
       email: value(data, 'email'),
@@ -62,6 +71,7 @@ export function SignIn({ onSignedIn, onSetUp, notice }: SignInProps) {
   });
   return (
     <AuthLayout title="Staff sign-in">
+      {loadError !== undefined && <Notice error>{loadError}</Notice>}
       {notice !== undefined && <Notice>{notice}</Notice>}
       {form.feedback !== undefined && <Notice error>{form.feedback}</Notice>}
       <form className="grid gap-4" onSubmit={form.submit}>
@@ -85,13 +95,17 @@ export function SignIn({ onSignedIn, onSetUp, notice }: SignInProps) {
           Sign in
         </Button>
       </form>
-      <button
-        type="button"
-        onClick={onSetUp}
-        className="justify-self-start text-sm font-semibold underline underline-offset-4"
-      >
-        Activate a first administrator account
-      </button>
+      <div className="access-help">
+        <button
+          type="button"
+          onClick={onSetUp}
+          className="justify-self-start text-sm font-semibold underline underline-offset-4"
+        >
+          Activate a first administrator account
+        </button>
+        {offline}
+        <p>Lost your authenticator? Ask a founder to reset it. There is no self-service reset.</p>
+      </div>
     </AuthLayout>
   );
 }
@@ -123,7 +137,7 @@ export function Activate({
     <AuthLayout title="Set up your authenticator">
       {uri !== undefined && <AuthenticatorSetup uri={uri} />}
       {first === true && (
-        <p className="text-sm text-[#57665d]">
+        <p className="text-sm text-muted">
           Open the setup link from the first administrator command in your authenticator, then enter
           your details here.
         </p>

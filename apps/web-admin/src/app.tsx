@@ -11,6 +11,8 @@ import {
 } from './api.js';
 import { Activate, AuthenticatorCode, Enrol, SignIn, type Invitation } from './auth.js';
 import { useForm, value } from './forms.js';
+import { Overview } from './overview.js';
+import { Modal, Shell } from './shell.js';
 import { StaffScreen } from './staff.js';
 import { ApprovalsScreen } from './approvals.js';
 import { ArtisansScreen } from './artisans.js';
@@ -99,25 +101,10 @@ export function App({ invitation }: { readonly invitation: Invitation | null }) 
   if (screen === 'first-admin') return <Activate first onDone={finishEnrolment} onBack={signIn} />;
   if (screen === 'field') return <FieldOffline onBack={signIn} />;
   return (
-    <>
-      {loadError !== undefined && (
-        <div className="mx-auto max-w-md px-5 pt-5">
-          <Notice error>{loadError}</Notice>
-        </div>
-      )}
-      <SignIn
-        notice={notice}
-        onSignedIn={(current) => {
-          setLoadError(undefined);
-          setNotice(undefined);
-          setSession(current);
-        }}
-        onSetUp={() => {
-          setScreen('first-admin');
-        }}
-      />
-      {storedKit() !== null && (
-        <div className="mx-auto max-w-md px-5 pb-5">
+    <SignIn
+      loadError={loadError}
+      offline={
+        storedKit() === null ? null : (
           <Button
             variant="secondary"
             onClick={() => {
@@ -126,9 +113,18 @@ export function App({ invitation }: { readonly invitation: Invitation | null }) 
           >
             Capture applicants with no signal
           </Button>
-        </div>
-      )}
-    </>
+        )
+      }
+      notice={notice}
+      onSignedIn={(current) => {
+        setLoadError(undefined);
+        setNotice(undefined);
+        setSession(current);
+      }}
+      onSetUp={() => {
+        setScreen('first-admin');
+      }}
+    />
   );
 }
 
@@ -183,14 +179,7 @@ function Console({
       key: 'home',
       label: 'Overview',
       allowed: true,
-      content: (
-        <section aria-labelledby="admin-title">
-          <h1 id="admin-title" className="text-2xl font-semibold">
-            Admin console
-          </h1>
-          <p className="mt-2 break-all font-mono text-xs text-[#57665d]">{session.userRef}</p>
-        </section>
-      ),
+      content: <Overview session={session} open={setArea} now={now} />,
     },
     {
       key: 'monitoring',
@@ -301,76 +290,31 @@ function Console({
     sections.find((section) => section.key === area && section.allowed) ?? sections[0];
 
   return (
-    <div className="min-h-screen">
-      <header className="flex flex-wrap items-center justify-between gap-3 border-b border-[#dce1d8] bg-white px-5 py-3 sm:px-9">
-        <div className="flex items-center gap-3">
-          <span
-            aria-hidden="true"
-            className="grid size-8 place-items-center rounded-md bg-[#263e33] font-serif text-xl text-white"
-          >
-            K
-          </span>
-          <span className="font-serif text-xl font-semibold">Kalakar</span>
-          <span className="border-l border-[#dce1d8] pl-3 text-sm">Admin</span>
-          {session.isSynthetic && (
-            <span className="rounded border border-[#dce1d8] bg-[#f4f6f2] px-2 py-0.5 text-xs">
-              Synthetic session
-            </span>
-          )}
-        </div>
-        <div className="flex items-center gap-2">
-          <Button
-            variant="secondary"
-            onClick={() => {
-              setVerification((current) => !current);
-            }}
-          >
-            Verify identity
-          </Button>
-          <Button variant="secondary" onClick={signOut} disabled={signingOut}>
-            Sign out
-          </Button>
-        </div>
-      </header>
-      <main className="mx-auto grid max-w-7xl gap-5 px-5 py-7 sm:px-9">
-        <nav className="flex flex-wrap gap-2" aria-label="Admin sections">
-          {sections
-            .filter((section) => section.allowed)
-            .map((section) => (
-              <Button
-                key={section.key}
-                variant={current.key === section.key ? 'primary' : 'secondary'}
-                aria-current={current.key === section.key ? 'page' : undefined}
-                onClick={() => {
-                  setArea(section.key);
-                }}
-              >
-                {section.label}
-              </Button>
-            ))}
-        </nav>
-        {logoutError !== undefined && <Notice error>{logoutError}</Notice>}
-        {elevated !== null && (
-          <Notice>
-            Identity verified until{' '}
-            {new Date(elevated).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}.
-          </Notice>
-        )}
-        {verification && (
-          <StepUp
-            onDone={(until) => {
-              onSession({ ...session, elevatedUntil: until });
-              setNow(Date.now());
-              setVerification(false);
-            }}
-            onCancel={() => {
-              setVerification(false);
-            }}
-          />
-        )}
-        {current.content}
-      </main>
-    </div>
+    <Shell
+      sections={sections.filter((section) => section.allowed)}
+      active={current.key}
+      session={session}
+      elevated={elevated}
+      onOpen={setArea}
+      onVerify={stepUp}
+      onSignOut={signOut}
+      signingOut={signingOut}
+    >
+      {logoutError !== undefined && <Notice error>{logoutError}</Notice>}
+      {verification && (
+        <StepUp
+          onDone={(until) => {
+            onSession({ ...session, elevatedUntil: until });
+            setNow(Date.now());
+            setVerification(false);
+          }}
+          onCancel={() => {
+            setVerification(false);
+          }}
+        />
+      )}
+      {current.content}
+    </Shell>
   );
 }
 
@@ -386,10 +330,12 @@ function StepUp({
     onDone(result.elevatedUntil);
   });
   return (
-    <section className="auth-panel grid max-w-md gap-3 p-5" aria-labelledby="verify-heading">
+    <Modal label="Verify identity" onClose={onCancel} busy={form.busy} className="verification">
+      <span className="kicker">Step-up</span>
       <h2 id="verify-heading" className="font-semibold">
         Verify with your authenticator
       </h2>
+      <p>Enter a fresh code to verify your identity. Then retry the action.</p>
       {form.feedback !== undefined && <Notice error>{form.feedback}</Notice>}
       <form onSubmit={form.submit} className="grid gap-4">
         <AuthenticatorCode />
@@ -397,11 +343,11 @@ function StepUp({
           <Button type="submit" disabled={form.busy}>
             Verify
           </Button>
-          <Button variant="secondary" onClick={onCancel}>
+          <Button variant="secondary" disabled={form.busy} onClick={onCancel}>
             Cancel
           </Button>
         </div>
       </form>
-    </section>
+    </Modal>
   );
 }

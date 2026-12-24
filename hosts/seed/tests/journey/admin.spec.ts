@@ -1406,7 +1406,16 @@ test('synthetic staff enrol, step up, invite and approve a privileged staff role
         timeout: 30_000,
       });
       // A person decides it in the admin console, with reasons the buyer reads (decision 0103).
-      await page.getByRole('button', { name: 'Returns', exact: true }).click();
+      await page.getByRole('button', { name: 'Overview' }).click();
+      const queueCard = page.getByRole('button', { name: /Returns to decide/ });
+      await expect(queueCard.locator('strong')).toHaveText('1');
+      await expect(queueCard).not.toContainText(sampleNote);
+      await expect(queueCard).not.toContainText(pieceRef);
+      await queueCard.click();
+      await expect(page.getByRole('button', { name: 'Returns', exact: true })).toHaveAttribute(
+        'aria-current',
+        'page',
+      );
       const asked = page.getByRole('listitem', { name: `Return of ${pieceRef}` });
       await expect(asked).toContainText('Damaged in transit');
       await expect(asked).not.toContainText(sampleNote);

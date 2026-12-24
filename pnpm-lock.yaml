@@ -227,6 +227,15 @@ importers:
 
   apps/web-admin:
     dependencies:
+      '@fontsource-variable/bodoni-moda':
+        specifier: 5.3.1
+        version: 5.3.1
+      '@fontsource-variable/jost':
+        specifier: 5.3.1
+        version: 5.3.1
+      '@fontsource/dm-mono':
+        specifier: 5.3.1
+        version: 5.3.1
       '@kalakar/contracts':
         specifier: workspace:*
         version: link:../../packages/contracts

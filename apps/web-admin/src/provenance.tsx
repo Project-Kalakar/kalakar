@@ -382,7 +382,7 @@ function Decide({
     onChanged();
   }, stepUp);
   return (
-    <li className="grid gap-2 border-t border-[#dce1d8] pt-3 text-sm">
+    <li className="grid gap-2 border-t border-line pt-3 text-sm">
       <p>
         <span className="font-mono text-xs">{claim.piece}</span> under {claim.giName}, basis{' '}
         {claim.basis}, claimed by <span className="font-mono text-xs">{claim.claimedBy}</span>{' '}
@@ -527,7 +527,7 @@ function RecordRegistration({
     <form
       key={registration}
       onSubmit={record.submit}
-      className="grid max-w-xl gap-2 border-t border-[#dce1d8] pt-3"
+      className="grid max-w-xl gap-2 border-t border-line pt-3"
       aria-label="Record a GI registration"
     >
       <p className="text-sm">

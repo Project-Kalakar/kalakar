@@ -77,7 +77,7 @@ export function PrepareKit({ clusterId }: { readonly clusterId: string }) {
   return (
     <form onSubmit={prepare.submit} className="grid gap-2" aria-label="Prepare for no signal">
       {kit !== null && (
-        <p className="text-sm text-[#57665d]">
+        <p className="text-sm text-muted">
           This phone can capture applicants in {kit.clusterName} with no signal until{' '}
           {formatDateTime(kit.expiresAt)}.
         </p>
@@ -137,7 +137,7 @@ export function FieldOffline({ onBack }: { readonly onBack: () => void }) {
         </Notice>
       ) : (
         <>
-          <p className="text-sm text-[#57665d]">
+          <p className="text-sm text-muted">
             {kit.clusterName}. Enter the applicant while you are with them, after seeing their work.
             The phone keeps it sealed: nobody can read it here, and you send it later.
           </p>

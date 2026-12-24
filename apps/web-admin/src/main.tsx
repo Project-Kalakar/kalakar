@@ -1,7 +1,12 @@
+import '@fontsource/dm-mono/400.css';
+import '@fontsource/dm-mono/500.css';
 import { createRoot } from 'react-dom/client';
 import { App } from './app.js';
 import type { Invitation } from './auth.js';
+import { restoreDisplay } from './shell.js';
 import './style.css';
+
+restoreDisplay();
 
 const root = document.getElementById('root');
 if (root === null) throw new Error('Missing root');

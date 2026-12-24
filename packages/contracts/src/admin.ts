@@ -560,6 +560,28 @@ const inboxWire = z.object({
 
 export const adminOperations = {
   ...staffSessionOperations,
+  overview: operation(
+    'POST',
+    '/overview',
+    empty,
+    z.strictObject({
+      at: instant,
+      synthetic: z.boolean(),
+      approvals: z
+        .strictObject({ waiting: z.int().nonnegative(), ready: z.int().nonnegative() })
+        .nullable()
+        .optional(),
+      media: z
+        .strictObject({ waiting: z.int().nonnegative(), own: z.int().nonnegative() })
+        .nullable()
+        .optional(),
+      payouts: z
+        .strictObject({ due: z.int().nonnegative(), overdue: z.int().nonnegative() })
+        .nullable()
+        .optional(),
+      returns: z.int().nonnegative().nullable().optional(),
+    }),
+  ),
   recoveryMonitor: operation(
     'POST',
     '/monitoring/recovery',

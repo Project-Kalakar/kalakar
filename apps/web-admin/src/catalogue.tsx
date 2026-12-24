@@ -281,7 +281,7 @@ function Words({
   }, stepUp);
   const feedback = save.feedback ?? publish.feedback;
   return (
-    <div className="grid gap-2 border-t border-[#dce1d8] pt-3" aria-label={`Words of ${subject}`}>
+    <div className="grid gap-2 border-t border-line pt-3" aria-label={`Words of ${subject}`}>
       <PanelResult
         data={texts.result}
         retry={texts.reload}

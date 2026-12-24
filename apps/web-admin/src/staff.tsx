@@ -150,7 +150,7 @@ function Roles({ roles }: { readonly roles: readonly Role[] }) {
       {roles.map((role) => (
         <details key={role.name} className="px-5 py-4">
           <summary className="cursor-pointer font-semibold">{role.name}</summary>
-          <p className="my-3 text-sm text-[#57665d]">{role.description}</p>
+          <p className="my-3 text-sm text-muted">{role.description}</p>
           <ul className="grid gap-1 text-xs sm:grid-cols-2 lg:grid-cols-3">
             {role.permissions.map((permission) => (
               <li key={permission} className="break-all font-mono">
@@ -369,7 +369,7 @@ function Manage({
           <h2 id="manage-heading" className="font-semibold">
             Manage staff
           </h2>
-          <p className="break-all font-mono text-xs text-[#57665d]">{member.userRef}</p>
+          <p className="break-all font-mono text-xs text-muted">{member.userRef}</p>
         </div>
         <Button variant="secondary" onClick={onClose}>
           Close

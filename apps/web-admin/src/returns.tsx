@@ -83,7 +83,7 @@ function ReturnRow({
           </div>
         ))}
       {!asked.approvable && (
-        <p className="text-[#57665d]">
+        <p className="text-muted">
           Kalakar does not take this back (F-14): decline it, and say why in words the buyer will
           read.
         </p>
@@ -167,7 +167,7 @@ export function ReturnsScreen({
       <h2 id="returns-heading" className="font-semibold">
         Returns to decide
       </h2>
-      <p className="text-sm text-[#57665d]">
+      <p className="text-sm text-muted">
         A buyer may ask within seven days of delivery. The refund of a returned piece follows its
         credit note, which waits for the accountant’s GST rates.
       </p>

@@ -60,7 +60,7 @@ export function PieceEvidence({
   const village = piece.stockPosture !== 'hub_held' && piece.location === 'with_artisan';
   return (
     <section
-      className="mt-4 grid gap-4 border-t border-[#dce1d8] pt-4"
+      className="mt-4 grid gap-4 border-t border-line pt-4"
       aria-label={`Evidence about ${piece.piece}`}
     >
       <h3 className="font-semibold">

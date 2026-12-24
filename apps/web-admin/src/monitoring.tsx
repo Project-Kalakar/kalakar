@@ -6,13 +6,38 @@ import { formatDateTime, labelOf, PanelResult, usePanel } from './panel.js';
 
 function measure(title: string, value: string, detail: string) {
   return (
-    <div className="auth-panel grid content-start gap-2 p-4">
+    <div className="auth-panel measure grid min-w-0 content-start gap-2">
       <dt className="text-sm font-medium">{title}</dt>
-      <dd className="text-2xl font-semibold tabular-nums break-words">{value}</dd>
-      <dd className="text-xs text-[#57665d]">{detail}</dd>
+      <dd className="text-2xl font-mono font-medium tabular-nums break-words">{value}</dd>
+      <dd className="text-xs text-muted">{detail}</dd>
     </div>
   );
 }
+function Pipeline({ stages }: { readonly stages: AdminOutput<'businessMonitor'>['pipeline'] }) {
+  if (stages === null) return <p>Corporate reporting is off.</p>;
+  const active = stages.filter((row) => row.count > 0);
+  if (!active.length) return <p>No current records.</p>;
+  return (
+    <>
+      <div className="pipeline-bar" aria-hidden="true">
+        {active.map((p) => (
+          <span key={p.kind + p.stage} style={{ flexGrow: p.count }} />
+        ))}
+      </div>
+      <dl className="pipeline-key">
+        {active.map((p) => (
+          <div key={p.kind + p.stage}>
+            <dt className="capitalize">
+              {p.kind} · {labelOf(p.stage)}
+            </dt>
+            <dd>{p.count}</dd>
+          </div>
+        ))}
+      </dl>
+    </>
+  );
+}
+
 function Business({ data: d }: { readonly data: AdminOutput<'businessMonitor'> }) {
   const { orders: o, supply: s } = d;
   const month = new Intl.DateTimeFormat('en-IN', {
@@ -60,24 +85,8 @@ function Business({ data: d }: { readonly data: AdminOutput<'businessMonitor'> }
       <div className="grid gap-4 lg:grid-cols-2">
         <section className="auth-panel grid content-start gap-3 p-5">
           <h2 className="text-lg font-semibold">Corporate pipeline</h2>
-          {d.pipeline === null ? (
-            <p>Corporate reporting is off.</p>
-          ) : (
-            <dl>
-              {d.pipeline.map((p) => (
-                <div
-                  key={p.kind + p.stage}
-                  className="flex justify-between gap-3 border-b py-2 text-sm"
-                >
-                  <dt className="capitalize">
-                    {p.kind} · {labelOf(p.stage)}
-                  </dt>
-                  <dd className="font-semibold tabular-nums">{p.count}</dd>
-                </div>
-              ))}
-            </dl>
-          )}
-          <p className="text-xs text-[#57665d]">
+          <Pipeline stages={d.pipeline} />
+          <p className="text-xs text-muted">
             Current records by stage. One company may have several records.
           </p>
         </section>
@@ -162,7 +171,7 @@ function Delivery({ data: d }: { readonly data: AdminOutput<'deliveryMonitor'> }
       </dl>
       <div className="auth-panel grid content-start gap-3 p-5">
         <h3 className="font-semibold">Webhook responses</h3>
-        <p className="text-xs text-[#57665d]">
+        <p className="text-xs text-muted">
           On this host since {formatDateTime(d.observingSince)} · up to 24 hours. Payment refusals
           can also appear in the register above.
         </p>
@@ -174,7 +183,7 @@ function Delivery({ data: d }: { readonly data: AdminOutput<'deliveryMonitor'> }
       </div>
       <div className="auth-panel grid min-w-0 gap-2 p-5">
         <h3 className="font-semibold">Outbox lag</h3>
-        <p className="text-xs text-[#57665d]">
+        <p className="text-xs text-muted">
           Age of the oldest queued event at refresh. Parked events need investigation.
         </p>
         <ul>
@@ -189,7 +198,7 @@ function Delivery({ data: d }: { readonly data: AdminOutput<'deliveryMonitor'> }
               ) : (
                 <span>
                   {c.unsent} queued ·{' '}
-                  <span className={c.parked > 0 ? 'font-semibold text-[#862b20]' : ''}>
+                  <span className={c.parked > 0 ? 'font-semibold text-refusal' : ''}>
                     {c.parked} parked
                   </span>{' '}
                   ·{' '}
@@ -271,12 +280,12 @@ function Recovery({ data: d }: { readonly data: AdminOutput<'recoveryMonitor'> }
           <p>No completed scan.</p>
         ) : (
           <>
-            <p className="text-xs text-[#57665d]">
+            <p className="text-xs text-muted">
               Last partition month for each table · checked {formatDateTime(scan.checkedAt)}. Review
               from three months before the last month.
             </p>
             {scan.unavailable.map((name) => (
-              <p className="break-all text-[#862b20]" key={name}>
+              <p className="break-all text-refusal" key={name}>
                 {name} · scan unavailable
               </p>
             ))}
@@ -289,7 +298,7 @@ function Recovery({ data: d }: { readonly data: AdminOutput<'recoveryMonitor'> }
                   <span className="font-mono text-xs break-all">
                     {t.database}.{t.table}
                   </span>
-                  <span className={t.short ? 'font-semibold text-[#862b20]' : ''}>
+                  <span className={t.short ? 'font-semibold text-refusal' : ''}>
                     {t.short ? 'Review · ' : ''}
                     {t.lastMonth ?? 'No partition'}
                   </span>
@@ -310,11 +319,14 @@ export function MonitoringScreen() {
   const delivery = usePanel(loadDelivery);
   const recovery = usePanel(loadRecovery);
   return (
-    <section className="grid min-w-0 gap-4" aria-labelledby="monitor-title">
+    <section className="monitor grid min-w-0" aria-labelledby="monitor-title">
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <h1 id="monitor-title" className="text-2xl font-semibold">
-          Monitoring
-        </h1>
+        <div className="grid gap-2">
+          <span className="kicker">System · Stage 4</span>
+          <h1 id="monitor-title" className="text-2xl font-semibold">
+            Monitoring
+          </h1>
+        </div>
         <Button
           variant="secondary"
           onClick={() => {

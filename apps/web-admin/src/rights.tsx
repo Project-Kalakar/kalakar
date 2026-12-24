@@ -102,7 +102,7 @@ export function RightsScreen({
           retry={queue.reload}
           render={(data) =>
             data.length === 0 ? (
-              <p className="text-sm text-[#57665d]">No open rights requests.</p>
+              <p className="text-sm text-muted">No open rights requests.</p>
             ) : (
               <ul className="divide-y divide-[#e1e7df]">
                 {data.map((item) => (

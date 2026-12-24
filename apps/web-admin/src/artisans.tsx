@@ -227,7 +227,7 @@ function CaptureSection({
       <h2 id="capture-heading" className="font-semibold">
         Capture an applicant at the visit
       </h2>
-      <p className="text-sm text-[#57665d]">
+      <p className="text-sm text-muted">
         Enter the applicant while you are with them, after seeing their work. You become the person
         who visited, so someone else decides. Sending again after a lost connection does not make a
         second applicant.
@@ -311,7 +311,7 @@ function ApplicantsSection({
       <h2 id="applicants-heading" className="font-semibold">
         Applicants waiting for a decision
       </h2>
-      <p className="text-sm text-[#57665d]">Someone other than the person who visited decides.</p>
+      <p className="text-sm text-muted">Someone other than the person who visited decides.</p>
       {done !== undefined && <Notice>{done}</Notice>}
       <PanelResult
         data={applicants.result}
@@ -374,7 +374,7 @@ function ApplicantItem({
   });
   const feedback = approve.feedback ?? reject.feedback;
   return (
-    <li className="grid gap-3 rounded-md border border-[#dce1d8] p-4">
+    <li className="grid gap-3 rounded-md border border-line p-4">
       <p className="break-all font-mono text-xs">{applicant.applicantId}</p>
       <p className="text-sm">
         {labelOf(applicant.state)} · craft{' '}
@@ -656,7 +656,7 @@ function ProfilePanel({
   return (
     <div className="grid gap-3">
       <h3 className="text-sm font-semibold">Public profile</h3>
-      <p className="text-sm text-[#57665d]">
+      <p className="text-sm text-muted">
         What the shop shows, under the artisan’s consent to a public profile. Withdrawing that
         consent clears it.
       </p>
@@ -821,7 +821,7 @@ function ConsentsPanel({
   return (
     <div className="grid gap-3">
       <h3 className="text-sm font-semibold">Consents</h3>
-      <p className="text-sm text-[#57665d]">
+      <p className="text-sm text-muted">
         As the privacy vault holds them. A grant is made under the notice in force in the language
         the artisan was shown; withdrawing is as easy as granting.
       </p>
@@ -1136,7 +1136,7 @@ function OpenScan({
         Open scan of version {version}
       </button>
       {open.feedback !== undefined && (
-        <span role="alert" className="text-xs text-[#862b20]">
+        <span role="alert" className="text-xs text-refusal">
           {open.feedback}
         </span>
       )}
@@ -1179,7 +1179,7 @@ function RatesPanel({
   return (
     <div className="grid gap-3">
       <h3 className="text-sm font-semibold">Payout rates</h3>
-      <p className="text-sm text-[#57665d]">
+      <p className="text-sm text-muted">
         What the artisan is paid for a piece of the craft. Lowering a rate, or ending one earlier
         than agreed, needs a second person’s approval.
       </p>

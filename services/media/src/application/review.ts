@@ -111,7 +111,10 @@ export function review({
   mongo,
   library,
   access,
-}: ReviewDeps): Pick<MediaContract, 'reviewQueue' | 'viewAsset' | 'decideAsset' | 'myUploads'> {
+}: ReviewDeps): Pick<
+  MediaContract,
+  'reviewCounts' | 'reviewQueue' | 'viewAsset' | 'decideAsset' | 'myUploads'
+> {
   const assets = mongo.db.collection<AssetDocument>('asset');
   const likeness = mongo.db.collection<LikenessConsent>('likeness_consent');
 
@@ -131,6 +134,22 @@ export function review({
       const found = await assets.find({ _id: { $in: order } }).toArray();
       found.sort((a, b) => order.indexOf(a._id) - order.indexOf(b._id));
       return Promise.all(found.map((asset) => viewOf(library, asset)));
+    },
+    async reviewCounts(caller) {
+      const { context } = await authorise(access(), { caller, permission: 'media.review' });
+      const [counts] = await assets
+        .aggregate<{ waiting: number; own: number }>([
+          { $match: { state: 'awaiting_review', is_synthetic: context.isSynthetic } },
+          {
+            $group: {
+              _id: null,
+              waiting: { $sum: 1 },
+              own: { $sum: { $cond: [{ $eq: ['$uploaded_by', context.actor] }, 1, 0] } },
+            },
+          },
+        ])
+        .toArray();
+      return { waiting: counts?.waiting ?? 0, own: counts?.own ?? 0 };
     },
     async reviewQueue(caller) {
       const authority = await authorise(access(), { caller, permission: 'media.review' });

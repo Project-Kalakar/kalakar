@@ -20,6 +20,7 @@ import { pieceRoutes } from './piece.js';
 import { provenanceRoutes } from './provenance.js';
 import { catalogueRoutes } from './catalogue.js';
 import { monitoring, deliveryMonitor, recoveryMonitor } from './monitoring.js';
+import { overview } from './overview.js';
 import { returnRoutes } from './returns.js';
 
 export function adminBff(contracts: ContractResolver): Bff {
@@ -41,6 +42,7 @@ export function adminBff(contracts: ContractResolver): Bff {
     ...provenanceRoutes(contracts),
     ...catalogueRoutes(contracts),
     ...returnRoutes(contracts),
+    overview(contracts),
     monitoring(contracts),
     deliveryMonitor(contracts),
     recoveryMonitor(contracts),

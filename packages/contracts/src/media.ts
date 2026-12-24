@@ -193,6 +193,8 @@ export interface MediaContract {
   readonly openUpload: (caller: Caller, input: MediaUploadRequest) => Promise<MediaUploadTicket>;
   readonly confirmUpload: (caller: Caller, uploadId: string) => Promise<MediaUploadState>;
   /** What waits for a person (DM-15 §08), oldest first. */
+  /** Whole queue in the caller's scope, without signing any preview URLs. */
+  readonly reviewCounts: (caller: Caller) => Promise<{ waiting: number; own: number }>;
   readonly reviewQueue: (caller: Caller) => Promise<MediaAssetView[]>;
   /** One asset: for a reviewer, or for the person who uploaded it. */
   readonly viewAsset: (caller: Caller, assetRef: string) => Promise<MediaAssetView>;

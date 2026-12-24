@@ -39,6 +39,7 @@ export const MEDIA: KalakarModule = {
         publishIntakeRule: unavailable,
         openUpload: unavailable,
         confirmUpload: unavailable,
+        reviewCounts: unavailable,
         reviewQueue: unavailable,
         viewAsset: unavailable,
         decideAsset: unavailable,

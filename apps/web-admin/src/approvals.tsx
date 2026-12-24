@@ -77,7 +77,7 @@ export function ApprovalsScreen({
                 required
               />
             </label>
-            <p id="why-hint" className="text-xs text-[#57665d]">
+            <p id="why-hint" className="text-xs text-muted">
               Describe the operational reason without names or contact details.
             </p>
             <Button type="submit" disabled={ask.busy} className="justify-self-start">
@@ -97,14 +97,11 @@ export function ApprovalsScreen({
           retry={pending.reload}
           render={(rows) =>
             rows.length === 0 ? (
-              <p className="text-sm text-[#57665d]">No requests awaiting your decision.</p>
+              <p className="text-sm text-muted">No requests awaiting your decision.</p>
             ) : (
               <ul className="grid gap-3">
                 {rows.map((item) => (
-                  <li
-                    key={item.requestId}
-                    className="grid gap-3 rounded-md border border-[#dce1d8] p-4"
-                  >
+                  <li key={item.requestId} className="grid gap-3 rounded-md border border-line p-4">
                     <ApprovalSummary item={item} session={session} stepUp={stepUp} />
                     <div className="grid gap-3 sm:grid-cols-[auto_1fr] sm:items-end">
                       <form onSubmit={decide.submit}>
@@ -146,14 +143,11 @@ export function ApprovalsScreen({
           retry={own.reload}
           render={(rows) =>
             rows.length === 0 ? (
-              <p className="text-sm text-[#57665d]">You have no approval requests.</p>
+              <p className="text-sm text-muted">You have no approval requests.</p>
             ) : (
               <ul className="grid gap-3">
                 {rows.map((item) => (
-                  <li
-                    key={item.requestId}
-                    className="grid gap-3 rounded-md border border-[#dce1d8] p-4"
-                  >
+                  <li key={item.requestId} className="grid gap-3 rounded-md border border-line p-4">
                     <ApprovalSummary item={item} session={session} stepUp={stepUp} />
                     <Status item={item} />
                     {canRequest &&
@@ -206,7 +200,7 @@ function ApprovalSummary({
         <StaffName userRef={item.requestedBy} stepUp={stepUp} />
       )}
       <p>{item.justification}</p>
-      <p className="text-xs text-[#57665d]">
+      <p className="text-xs text-muted">
         Requested {formatDateTime(item.requestedAt)} · Expires {formatDateTime(item.expiresAt)}
       </p>
     </div>
