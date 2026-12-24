@@ -215,7 +215,7 @@ function Console({
       key: 'approvals',
       label: 'Approvals',
       allowed: session.mayApprove,
-      content: <ApprovalsScreen session={session} stepUp={stepUp} />,
+      content: <ApprovalsScreen now={now} session={session} stepUp={stepUp} />,
     },
     {
       key: 'artisans',

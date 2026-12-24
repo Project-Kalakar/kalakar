@@ -194,3 +194,46 @@ table tbody tr:hover {
 :is(.pipeline-key, .pipeline-bar) > :nth-child(5n + 5) {
   --swatch: var(--brand);
 }
+
+.reveal,
+.revealed,
+.erased {
+  display: inline-flex;
+  gap: 7px;
+  align-items: center;
+  min-height: 28px;
+  font: 500 12.5px/1.3 var(--font-body);
+}
+.reveal {
+  padding: 0 10px;
+  border: 1px dashed var(--line-strong);
+  color: var(--text);
+}
+.reveal:hover {
+  border-color: var(--text);
+}
+.revealed {
+  flex-wrap: wrap;
+  font-size: var(--fs);
+  overflow-wrap: anywhere;
+}
+.reveal span,
+.revealed small {
+  font: 400 11px/1.3 var(--font-code);
+  color: var(--text-3);
+}
+.revealed button {
+  color: var(--trust);
+  font: 500 12px/1 var(--font-body);
+}
+.erased {
+  padding: 3px 7px;
+  background: var(--st-off-bg);
+  color: var(--st-off-fg);
+}
+@media (max-width: 719px) {
+  .reveal,
+  .revealed button {
+    min-height: 44px;
+  }
+}

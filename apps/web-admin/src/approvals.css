@@ -1,0 +1,138 @@
+.approval-page {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--sec-gap);
+}
+.approval-page header {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 12px 24px;
+  flex-wrap: wrap;
+}
+.approval-page header h1 {
+  font-size: clamp(28px, 2.8vw, 36px);
+  letter-spacing: -0.01em;
+}
+.approval-page header p {
+  max-width: 460px;
+  font: 400 13px/1.5 var(--font-body);
+  text-wrap: pretty;
+  color: var(--text-3);
+}
+.desk-tabs {
+  display: flex;
+  gap: 4px;
+  overflow-x: auto;
+  border-bottom: 1px solid var(--line);
+  scrollbar-width: thin;
+}
+.desk-tabs button {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 40px;
+  padding: 0 12px;
+  border-bottom: 2px solid transparent;
+  color: var(--text-2);
+  font: 400 13.5px/1 var(--font-body);
+}
+.desk-tabs button:hover {
+  background: var(--hover);
+}
+.desk-tabs button[aria-selected='true'] {
+  color: var(--text);
+  font-weight: 600;
+  border-color: var(--brand);
+}
+.desk-tabs span {
+  font: 400 11.5px/1 var(--font-code);
+  color: var(--text-3);
+}
+.approval-card,
+.approval-empty {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  padding: var(--card-pad);
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.approval-card {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.approval-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+.approval-meta code {
+  font: 500 var(--fs-id)/1.3 var(--font-code);
+}
+.approval-meta span,
+.request-state {
+  align-self: start;
+  padding: 2px 6px;
+  background: var(--st-wait-bg);
+  color: var(--st-wait-fg);
+  font: 500 11px/1.3 var(--font-code);
+}
+.request-state[data-state='approved'] {
+  background: var(--st-ok-bg);
+  color: var(--st-ok-fg);
+}
+.request-state:is([data-state='used'], [data-state='expired']) {
+  background: var(--st-off-bg);
+  color: var(--st-off-fg);
+}
+.request-state[data-state='rejected'] {
+  background: var(--st-bad-bg);
+  color: var(--st-bad-fg);
+}
+.approval-meta time {
+  margin-left: auto;
+  font: 400 12px/1.4 var(--font-code);
+}
+.approval-card blockquote {
+  padding: 10px 12px;
+  background: var(--bg);
+  border: 1px solid var(--line);
+  font: 400 14px/1.55 var(--font-body);
+  text-wrap: pretty;
+}
+.approval-card dl {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(200px, 100%), 1fr));
+  gap: 8px 18px;
+  font: 400 12.5px/1.45 var(--font-body);
+  color: var(--text-3);
+}
+.approval-card dd {
+  padding-top: 2px;
+  color: var(--text);
+  font: 400 var(--fs-id)/1.45 var(--font-code);
+  word-break: break-all;
+}
+.approval-actions,
+.approval-actions form {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  align-items: center;
+  min-width: 0;
+}
+.approval-actions form > div {
+  min-width: 0;
+}
+@media (max-width: 719px) {
+  .desk-tabs button {
+    min-height: 44px;
+  }
+  .approval-meta time {
+    margin: 0;
+    width: 100%;
+  }
+}

@@ -166,17 +166,24 @@ test('synthetic staff enrol, step up, invite and approve a privileged staff role
       await page.getByRole('button', { name: 'Staff and roles' }).click();
       await founderRow.getByRole('button', { name: 'Show name' }).click();
       await expect(founderRow.getByText('Synthetic Founder')).toBeVisible();
+      await founderRow.getByRole('button', { name: 'Hide', exact: true }).click();
+      await expect(founderRow.getByText('Synthetic Founder')).toHaveCount(0);
 
       await invited.getByRole('button', { name: 'Roles', exact: true }).click();
       await expect(invited.getByText('Every permission a person can hold')).toHaveCount(1);
 
       const candidate = await enrolCandidate(page.request);
       await page.getByRole('button', { name: 'Approvals', exact: true }).click();
+      await expect(page.getByText('No requests awaiting your decision.')).toBeVisible();
+      await page.getByRole('tab', { name: 'Ask for approval' }).click();
       await page.getByLabel('Staff account ID').fill(candidate);
       await page.getByLabel('Justification').fill('Synthetic approval journey for role management');
       await page.getByRole('button', { name: 'Request approval' }).click();
       await expect(page.getByText('State · pending')).toBeVisible();
-      await expect(page.getByText('No requests awaiting your decision.')).toBeVisible();
+      await expect(page.getByRole('tab', { name: /Your requests/ })).toHaveAttribute(
+        'aria-selected',
+        'true',
+      );
       const ownResponse = await page.request.get(ADMIN_PREFIX + '/approvals/mine');
       const own = adminOperations.ownApprovals.output.parse(await ownResponse.json());
       const approval = own.find((entry) => entry.subjectRef === candidate);

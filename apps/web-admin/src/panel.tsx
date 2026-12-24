@@ -85,18 +85,47 @@ export function Reveal({
   readonly read: () => Promise<string | null>;
   readonly stepUp: () => void;
 }) {
-  const [shown, setShown] = useState<string>();
+  const [shown, setShown] = useState<{ value: string; at: string } | null>();
   const form = useForm(async () => {
-    setShown((await read()) ?? 'Erased');
+    const text = await read();
+    setShown(
+      text === null
+        ? null
+        : {
+            value: text,
+            at: new Date().toLocaleTimeString('en-GB', {
+              hour: '2-digit',
+              minute: '2-digit',
+              timeZone: 'Asia/Kolkata',
+            }),
+          },
+    );
   }, stepUp);
-  if (shown !== undefined) return <span className="text-sm">{shown}</span>;
+  if (shown === null) return <span className="erased">Erased</span>;
+  if (shown !== undefined)
+    return (
+      <span className="revealed">
+        <span>{shown.value}</span>
+        <small>shown {shown.at} IST · recorded</small>
+        <button
+          type="button"
+          onClick={() => {
+            setShown(undefined);
+          }}
+        >
+          Hide
+        </button>
+      </span>
+    );
   return (
     <form onSubmit={form.submit} className="inline-flex flex-wrap items-center gap-2">
       <button
         type="submit"
         disabled={form.busy}
-        className="text-xs font-semibold underline underline-offset-4"
+        className="reveal"
+        title="Requires verification. Each showing is recorded."
       >
+        <span aria-hidden="true">•••</span>
         {label}
       </button>
       {form.feedback !== undefined && (
