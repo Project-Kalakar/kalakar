@@ -264,6 +264,7 @@ test('synthetic staff enrol, step up, invite and approve a privileged staff role
 
       // Pictures (1.75): a rule made by two people, an upload, and review by the other founder.
       await page.getByRole('button', { name: 'Pictures', exact: true }).click();
+      await page.getByRole('button', { name: 'Picture rules', exact: true }).click();
       await expect(page.getByText('No rule is in force, so no upload can start.')).toBeVisible();
       await page.getByText('Propose the next version').click();
       await page.getByLabel('Why this version').fill('Synthetic picture rule for the journey');
@@ -287,13 +288,18 @@ test('synthetic staff enrol, step up, invite and approve a privileged staff role
       await expect(page.getByText('Version 1 is in force.')).toBeVisible();
       await expect(page.getByText('1080 pixels', { exact: true })).toBeVisible();
 
+      const pictureViews = page.getByRole('group', { name: 'Picture views' });
+      await pictureViews.getByRole('button', { name: 'Upload', exact: true }).click();
       await page.getByLabel('Piece ID').fill(newUuidV7());
       await page.getByLabel('Picture', { exact: true }).setInputFiles({
         name: 'synthetic.png',
         mimeType: 'image/png',
         buffer: greyPng(1100, 1100),
       });
-      await page.getByRole('button', { name: 'Upload', exact: true }).click();
+      await page
+        .getByRole('region', { name: 'Upload a picture' })
+        .getByRole('button', { name: 'Upload', exact: true })
+        .click();
       const sent = page.getByText(/^asset_[0-7][0-9A-HJKMNP-TV-Z]{25} · /);
       await expect(sent).toContainText('Received, being checked');
       const assetRef = (await sent.innerText()).split(' ')[0] ?? '';
@@ -309,6 +315,7 @@ test('synthetic staff enrol, step up, invite and approve a privileged staff role
       await expect(card).toHaveCount(0);
       await page.getByRole('button', { name: 'Overview' }).click();
       await page.getByRole('button', { name: 'Pictures', exact: true }).click();
+      await pictureViews.getByRole('button', { name: 'Your uploads' }).click();
       await expect(
         page
           .getByRole('listitem')
@@ -690,13 +697,17 @@ test('synthetic staff enrol, step up, invite and approve a privileged staff role
       // founder; its price, typed under step-up (0057, 0066); its documentation; then a craft, a
       // category and a listing with its words, published. The relay then lists the piece.
       await page.getByRole('button', { name: 'Pictures', exact: true }).click();
+      await pictureViews.getByRole('button', { name: 'Upload', exact: true }).click();
       await page.getByLabel('Piece ID').fill(parseDisplayId(pieceRef).id);
       await page.getByLabel('Picture', { exact: true }).setInputFiles({
         name: 'primary.png',
         mimeType: 'image/png',
         buffer: greyPng(1100, 1100),
       });
-      await page.getByRole('button', { name: 'Upload', exact: true }).click();
+      await page
+        .getByRole('region', { name: 'Upload a picture' })
+        .getByRole('button', { name: 'Upload', exact: true })
+        .click();
       const primarySent = page.getByText(/^asset_\S+ · Received, being checked/);
       await expect(primarySent).toBeVisible();
       const primaryRef = (await primarySent.innerText()).split(' ')[0] ?? '';
@@ -1517,13 +1528,17 @@ test('synthetic staff enrol, step up, invite and approve a privileged staff role
       ).toBeVisible();
       expect(await app.host.runJob('outbox-relay')).toBe(true);
       await page.getByRole('button', { name: 'Pictures', exact: true }).click();
+      await pictureViews.getByRole('button', { name: 'Upload', exact: true }).click();
       await page.getByLabel('Piece ID').fill(parseDisplayId(secondRef).id);
       await page.getByLabel('Picture', { exact: true }).setInputFiles({
         name: 'second.png',
         mimeType: 'image/png',
         buffer: greyPng(1100, 1100),
       });
-      await page.getByRole('button', { name: 'Upload', exact: true }).click();
+      await page
+        .getByRole('region', { name: 'Upload a picture' })
+        .getByRole('button', { name: 'Upload', exact: true })
+        .click();
       const secondSent = page
         .getByText(/^asset_\S+ · Received, being checked/)
         .filter({ hasNotText: primaryRef });

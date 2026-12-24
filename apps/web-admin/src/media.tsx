@@ -1,6 +1,7 @@
 import { adminOperations, type AdminInput, type AdminOutput } from '@kalakar/contracts/admin';
 import { Button, Field, Notice, Select } from '@kalakar/ui';
-import { useEffect, useRef, useState } from 'react';
+import './media.css';
+import { useEffect, useState } from 'react';
 import { call, errorMessage, type Session } from './api.js';
 import { useForm, value } from './forms.js';
 import { uuidV7 } from './ids.js';
@@ -92,39 +93,138 @@ function pictureType(file: File): (typeof PICTURE_TYPES)[number] | null {
   return null;
 }
 
+const withoutRule = () => Promise.resolve(null);
+type View = 'review' | 'upload' | 'mine' | 'published' | 'rules';
+
 export function MediaScreen({
   session,
   stepUp,
+  now,
 }: {
   readonly session: Session;
   readonly stepUp: () => void;
+  readonly now: number;
 }) {
   const may = (permission: string) => session.permissions.includes(permission);
+  const review = may('media.review');
+  const upload = may('media.upload');
+  const rules = may('media.intake.approve');
+  const withdraw = may('media.withdraw');
+  const canReadRule = review || upload || rules;
+  const rule = usePanel(canReadRule ? loadRule : withoutRule);
+  const tabs: { key: View; label: string; allowed: boolean }[] = [
+    { key: 'review', label: 'To review', allowed: review },
+    { key: 'upload', label: 'Upload', allowed: upload },
+    { key: 'mine', label: 'Your uploads', allowed: upload },
+    { key: 'published', label: 'Published', allowed: withdraw },
+    { key: 'rules', label: 'Picture rules', allowed: canReadRule },
+  ];
+  const visible = tabs.filter((tab) => tab.allowed);
+  const [choice, setChoice] = useState<View>();
+  const active = visible.find((tab) => tab.key === choice)?.key ?? visible[0]?.key;
+  const current = rule.result.kind === 'ready' ? rule.result.data : undefined;
   return (
-    <section className="grid gap-5" aria-labelledby="media-heading">
-      <h1 id="media-heading" className="text-2xl font-semibold">
-        Pictures
-      </h1>
-      <RuleSection mayPropose={may('media.intake.approve')} stepUp={stepUp} />
-      {may('media.upload') && <UploadSection />}
-      {may('media.review') && <ReviewSection session={session} />}
-      {may('media.withdraw') && <WithdrawSection />}
+    <section className="picture-page" aria-labelledby="media-heading">
+      <header>
+        <div className="grid gap-2">
+          <span className="kicker">Makers and pieces</span>
+          <h1 id="media-heading">Pictures</h1>
+        </div>
+        {canReadRule && current !== undefined && (
+          <p>
+            {current === null ? (
+              'No rule in force'
+            ) : (
+              <>
+                Rules in force{' '}
+                <span>
+                  v{current.terms.version} · since {formatDateTime(current.effectiveFrom)}
+                </span>
+              </>
+            )}
+          </p>
+        )}
+      </header>
+      <div className="desk-tabs" role="group" aria-label="Picture views">
+        {visible.map(({ key, label }) => (
+          <button
+            key={key}
+            type="button"
+            aria-pressed={active === key}
+            onClick={() => {
+              setChoice(key);
+            }}
+          >
+            {label}
+          </button>
+        ))}
+      </div>
+      {active === 'review' && <ReviewSection session={session} now={now} />}
+      {upload && (active === 'upload' || (current !== null && current !== undefined)) && (
+        <div hidden={active !== 'upload'}>
+          <PanelResult
+            data={rule.result}
+            retry={rule.reload}
+            render={(setting) =>
+              setting === null ? (
+                <Notice>No rule is in force, so no upload can start.</Notice>
+              ) : (
+                <UploadSection />
+              )
+            }
+          />
+        </div>
+      )}
+      {active === 'mine' && <MyPictures />}
+      {active === 'published' && <WithdrawSection />}
+      {active === 'rules' && <RuleSection rule={rule} mayPropose={rules} stepUp={stepUp} />}
     </section>
   );
 }
 
+function readProposal(): { terms: Terms; requestId: string } | null {
+  try {
+    const kept = window.localStorage.getItem(PROPOSAL);
+    if (kept === null) return null;
+    const candidate: unknown = JSON.parse(kept);
+    if (
+      !candidate ||
+      typeof candidate !== 'object' ||
+      !('terms' in candidate) ||
+      !('requestId' in candidate)
+    )
+      return null;
+    const parsed = adminOperations.publishMediaIntake.input.safeParse({
+      terms: candidate.terms,
+      approvalId: candidate.requestId,
+    });
+    return parsed.success ? { terms: parsed.data.terms, requestId: parsed.data.approvalId } : null;
+  } catch {
+    return null;
+  }
+}
+
 function RuleSection({
+  rule,
   mayPropose,
   stepUp,
 }: {
+  readonly rule: ReturnType<typeof usePanel<AdminOutput<'mediaIntakeRule'>>>;
   readonly mayPropose: boolean;
   readonly stepUp: () => void;
 }) {
-  const rule = usePanel(loadRule);
-  const [proposal, setProposal] = useState<{ terms: Terms; requestId: string } | null>(() => {
-    const kept = window.localStorage.getItem(PROPOSAL);
-    return kept === null ? null : (JSON.parse(kept) as { terms: Terms; requestId: string });
-  });
+  const [proposal, setProposal] = useState(() => (mayPropose ? readProposal() : null));
+  const [storageError, setStorageError] = useState(false);
+  function keep(proposalToKeep: ReturnType<typeof readProposal>) {
+    setProposal(proposalToKeep);
+    try {
+      if (proposalToKeep) window.localStorage.setItem(PROPOSAL, JSON.stringify(proposalToKeep));
+      else window.localStorage.removeItem(PROPOSAL);
+      setStorageError(false);
+    } catch {
+      setStorageError(true);
+    }
+  }
   const [published, setPublished] = useState<string>();
   const propose = useForm(async (data) => {
     const number = (name: string) => Number(value(data, name));
@@ -149,9 +249,7 @@ function RuleSection({
       terms,
       justification: value(data, 'justification'),
     });
-    const kept = { terms, requestId };
-    window.localStorage.setItem(PROPOSAL, JSON.stringify(kept));
-    setProposal(kept);
+    keep({ terms, requestId });
     setPublished(undefined);
   }, stepUp);
   const publish = useForm(async () => {
@@ -160,8 +258,7 @@ function RuleSection({
       terms: proposal.terms,
       approvalId: proposal.requestId,
     });
-    window.localStorage.removeItem(PROPOSAL);
-    setProposal(null);
+    keep(null);
     setPublished(`Version ${String(result.version)} is in force.`);
     rule.reload();
   }, stepUp);
@@ -171,6 +268,12 @@ function RuleSection({
       <h2 id="rule-heading" className="font-semibold">
         Intake rule
       </h2>
+      {storageError && (
+        <Notice error>
+          This browser could not update its saved proposal. Keep this view open and check the
+          current rule before retrying.
+        </Notice>
+      )}
       {published !== undefined && <Notice>{published}</Notice>}
       <PanelResult
         data={rule.result}
@@ -179,7 +282,7 @@ function RuleSection({
           current === null ? (
             <Notice>No rule is in force, so no upload can start.</Notice>
           ) : (
-            <dl className="grid max-w-2xl grid-cols-[auto_1fr] gap-x-4 gap-y-1 text-sm">
+            <dl className="grid max-w-2xl grid-cols-[minmax(0,2fr)_minmax(0,3fr)] gap-x-4 gap-y-1 text-sm">
               <dt className="font-semibold">Version</dt>
               <dd>
                 {current.terms.version}, in force since {formatDateTime(current.effectiveFrom)}
@@ -222,8 +325,7 @@ function RuleSection({
             <Button
               variant="secondary"
               onClick={() => {
-                window.localStorage.removeItem(PROPOSAL);
-                setProposal(null);
+                keep(null);
               }}
             >
               Forget this proposal
@@ -329,11 +431,8 @@ function ProposalForm({
 }
 
 function UploadSection() {
-  const mine = usePanel(loadMine);
-  // The console re-renders every second; the list's reload is reached through a ref, so that
-  // following an upload is not restarted by each render.
-  const reloadMine = useRef(mine.reload);
-  reloadMine.current = mine.reload;
+  const [checkError, setCheckError] = useState<string>();
+  const [retry, setRetry] = useState(0);
   const [usage, setUsage] = useState<Usage>('piece_primary');
   const [person, setPerson] = useState(false);
   const [sent, setSent] = useState<Asset | { assetRef: string; state: 'received' }>();
@@ -362,24 +461,27 @@ function UploadSection() {
     });
     if (!put.ok) throw new Error('Storage refused the picture. Try again.');
     const confirmed = await call('confirmMediaUpload', { uploadId });
+    setCheckError(undefined);
     setSent({ assetRef: confirmed.assetRef, state: 'received' });
-    mine.reload();
   });
   // Follows the upload until the pipeline has decided, a few seconds later.
   useEffect(() => {
     if (sent === undefined || (sent.state !== 'received' && sent.state !== 'sanitised')) return;
+    let gone = false;
     const timer = window.setTimeout(() => {
       void call('viewMediaAsset', { assetRef: sent.assetRef })
         .then((asset) => {
-          setSent(asset);
-          if (asset.state !== 'received' && asset.state !== 'sanitised') reloadMine.current();
+          if (!gone) setSent(asset);
         })
-        .catch(() => undefined);
+        .catch((error: unknown) => {
+          if (!gone) setCheckError(errorMessage(error));
+        });
     }, 3000);
     return () => {
+      gone = true;
       window.clearTimeout(timer);
     };
-  }, [sent]);
+  }, [sent, retry]);
 
   return (
     <section className="auth-panel grid gap-4 p-5" aria-labelledby="upload-heading">
@@ -394,6 +496,20 @@ function UploadSection() {
             <> · {sent.rejection.reasonCodes.map(reason).join(', ')}</>
           )}
         </Notice>
+      )}
+      {checkError !== undefined && (
+        <div className="grid gap-2 justify-items-start">
+          <Notice error>Could not check the picture. {checkError}</Notice>
+          <Button
+            variant="secondary"
+            onClick={() => {
+              setCheckError(undefined);
+              setRetry((n) => n + 1);
+            }}
+          >
+            Check again
+          </Button>
+        </div>
       )}
       <form onSubmit={upload.submit} className="grid max-w-3xl gap-3 sm:grid-cols-2">
         <Select
@@ -442,7 +558,22 @@ function UploadSection() {
           Upload
         </Button>
       </form>
-      <h3 className="font-semibold">Your recent pictures</h3>
+    </section>
+  );
+}
+
+function MyPictures() {
+  const mine = usePanel(loadMine);
+  return (
+    <section className="auth-panel grid gap-4 p-5" aria-labelledby="mine-pictures">
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <h2 id="mine-pictures" className="font-semibold">
+          Your recent pictures
+        </h2>
+        <Button variant="secondary" onClick={mine.reload}>
+          Refresh uploads
+        </Button>
+      </div>
       <PanelResult
         data={mine.result}
         retry={mine.reload}
@@ -450,7 +581,7 @@ function UploadSection() {
           assets.length === 0 ? (
             <p className="text-sm text-muted">You have not uploaded a picture yet.</p>
           ) : (
-            <ul className="divide-y divide-[#e1e7df] text-sm">
+            <ul className="divide-y divide-line text-sm">
               {assets.map((asset) => (
                 <li key={asset.assetRef} className="flex flex-wrap gap-x-3 py-2">
                   <span className="font-mono text-xs">{asset.assetRef}</span>
@@ -469,10 +600,10 @@ function UploadSection() {
   );
 }
 
-function ReviewSection({ session }: { readonly session: Session }) {
+function ReviewSection({ session, now }: { readonly session: Session; readonly now: number }) {
   const queue = usePanel(loadQueue);
   return (
-    <section className="auth-panel grid gap-4 p-5" aria-labelledby="review-heading">
+    <section className="grid min-w-0 gap-3" aria-labelledby="review-heading">
       <div className="flex items-center justify-between gap-2">
         <h2 id="review-heading" className="font-semibold">
           Waiting for review
@@ -488,10 +619,11 @@ function ReviewSection({ session }: { readonly session: Session }) {
           assets.length === 0 ? (
             <p className="text-sm text-muted">No picture is waiting for review.</p>
           ) : (
-            <ul className="grid gap-5">
+            <ul className="picture-grid">
               {assets.map((asset) => (
                 <ReviewCard
-                  key={asset.assetRef}
+                  key={asset.assetRef + (asset.preview?.expiresAt ?? '')}
+                  now={now}
                   asset={asset}
                   own={asset.uploadedBy === session.userRef}
                   done={queue.reload}
@@ -506,17 +638,28 @@ function ReviewSection({ session }: { readonly session: Session }) {
 }
 
 function ReviewCard({
+  now,
   asset,
   own,
   done,
 }: {
+  readonly now: number;
   readonly asset: Asset;
   readonly own: boolean;
   readonly done: () => void;
 }) {
+  const [loaded, setLoaded] = useState<string>();
+  const [failed, setFailed] = useState<string>();
+  const [rejecting, setRejecting] = useState(false);
+  const preview = asset.state === 'awaiting_review' ? asset.preview : null;
+  const fresh = preview !== null && Date.parse(preview.expiresAt) > now;
+  const ready = fresh && loaded === preview.url && failed !== preview.url;
   const [feedback, setFeedback] = useState<string>();
   const [busy, setBusy] = useState(false);
   const decide = (input: AdminInput<'decideMediaAsset'>) => {
+    if (own || busy || asset.state !== 'awaiting_review') return;
+    if (input.decision === 'approve' && (!ready || Date.parse(preview.expiresAt) <= Date.now()))
+      return;
     setBusy(true);
     setFeedback(undefined);
     void call('decideMediaAsset', input)
@@ -530,33 +673,55 @@ function ReviewCard({
   };
   const reject = useForm(async (data) => {
     const codes = REVIEW_CODES.filter((code) => data.get(code) !== null);
-    if (codes.length === 0) throw new Error('Choose at least one reason.');
+    if (codes.length === 0) {
+      setFeedback('Choose at least one reason.');
+      return Promise.resolve();
+    }
     decide({ assetRef: asset.assetRef, decision: 'reject', reasonCodes: codes });
     return Promise.resolve();
   });
   return (
-    <li className="grid gap-3 border-b border-line pb-5 md:grid-cols-[minmax(0,28rem)_1fr]">
-      {asset.preview === null ? (
-        <p className="text-sm">No preview</p>
-      ) : (
-        <img
-          src={asset.preview.url}
-          width={asset.preview.width}
-          height={asset.preview.height}
-          alt={`Picture ${asset.assetRef} waiting for review`}
-          className="h-auto max-h-96 w-full rounded border border-line object-contain"
-        />
-      )}
-      <div className="grid content-start gap-2 text-sm">
-        <p className="font-mono text-xs">{asset.assetRef}</p>
-        <p>
-          {USAGES[asset.usage].label} · for {asset.subjectId}
-        </p>
-        <p>
-          Uploaded by <span className="font-mono text-xs">{asset.uploadedBy}</span>,{' '}
-          {formatDateTime(asset.receivedAt)}
-        </p>
-        {asset.depictsPerson && <p>A person can be seen in it.</p>}
+    <li className="picture-card">
+      <div className="picture-preview">
+        {fresh && failed !== preview.url ? (
+          <img
+            src={preview.url}
+            width={preview.width}
+            height={preview.height}
+            referrerPolicy="no-referrer"
+            onLoad={() => {
+              setLoaded(preview.url);
+            }}
+            onError={() => {
+              setFailed(preview.url);
+            }}
+            alt={'Picture ' + asset.assetRef + ' waiting for review'}
+          />
+        ) : (
+          <p>
+            {preview === null ? 'No preview' : fresh ? 'Preview could not load' : 'Preview expired'}
+            . Refresh pictures before publishing.
+          </p>
+        )}
+      </div>
+      <div className="picture-content">
+        <div className="picture-tags">
+          <span>{USAGES[asset.usage].label}</span>
+          {asset.depictsPerson && <span>A person can be seen in it.</span>}
+        </div>
+        <dl>
+          <dt>Picture</dt>
+          <dd>{asset.assetRef}</dd>
+          <dt>Belongs to</dt>
+          <dd>{asset.subjectId}</dd>
+          <dt>Uploaded by</dt>
+          <dd>{asset.uploadedBy}</dd>
+          <dt>At (IST)</dt>
+          <dd>{formatDateTime(asset.receivedAt)}</dd>
+          <dt>Rule</dt>
+          <dd>v{asset.ruleVersion}</dd>
+        </dl>
+        {asset.depictsPerson && <p>Likeness consent is checked when publishing.</p>}
         {asset.arrivedWithLocation === true && (
           <p>It arrived with location data, which was removed. Check the picture itself.</p>
         )}
@@ -570,35 +735,67 @@ function ReviewCard({
             </li>
           ))}
         </ul>
-        {own ? (
+        {asset.state !== 'awaiting_review' ? (
+          <Notice>Refresh pictures to see the current queue.</Notice>
+        ) : own ? (
           <Notice>You uploaded this picture, so someone else reviews it.</Notice>
         ) : (
           <>
             {(feedback ?? reject.feedback) !== undefined && (
               <Notice error>{feedback ?? reject.feedback}</Notice>
             )}
-            <Button
-              disabled={busy}
-              onClick={() => {
-                decide({ assetRef: asset.assetRef, decision: 'approve' });
-              }}
-            >
-              Approve and publish
-            </Button>
-            <form onSubmit={reject.submit} className="grid gap-1">
-              <fieldset className="grid gap-1">
-                <legend className="font-semibold">Or reject it, because it is</legend>
-                {REVIEW_CODES.map((code) => (
-                  <label key={code} className="flex items-center gap-2">
-                    <input type="checkbox" name={code} />
-                    {reason(code)}
-                  </label>
-                ))}
-              </fieldset>
-              <Button type="submit" variant="danger" disabled={busy} className="justify-self-start">
-                Reject
-              </Button>
-            </form>
+            {!rejecting ? (
+              <div className="picture-actions">
+                <Button
+                  disabled={busy || !ready}
+                  onClick={() => {
+                    decide({ assetRef: asset.assetRef, decision: 'approve' });
+                  }}
+                >
+                  Approve and publish
+                </Button>
+                <Button
+                  variant="danger"
+                  disabled={busy}
+                  onClick={() => {
+                    setFeedback(undefined);
+                    setRejecting(true);
+                  }}
+                >
+                  Reject
+                </Button>
+              </div>
+            ) : (
+              <form onSubmit={reject.submit} className="grid gap-1">
+                <fieldset className="grid gap-1">
+                  <legend className="font-semibold">Or reject it, because it is</legend>
+                  {REVIEW_CODES.map((code) => (
+                    <label key={code} className="flex items-center gap-2">
+                      <input type="checkbox" name={code} />
+                      {reason(code)}
+                    </label>
+                  ))}
+                </fieldset>
+                <Button
+                  type="submit"
+                  variant="danger"
+                  disabled={busy}
+                  className="justify-self-start"
+                >
+                  Confirm rejection
+                </Button>
+                <Button
+                  variant="secondary"
+                  disabled={busy}
+                  onClick={() => {
+                    setFeedback(undefined);
+                    setRejecting(false);
+                  }}
+                >
+                  Cancel
+                </Button>
+              </form>
+            )}
           </>
         )}
       </div>

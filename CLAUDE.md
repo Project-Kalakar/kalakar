@@ -142,7 +142,8 @@ _Updated 24 December 2026, session 26, Codex._
   0131 adds the Approvals tabs, rejection form, expiry checks and Hide on personal values.
   0132 covers Staff and roles, permission levels and invitations. 0133 adds India date
   and action filters on loaded audit records. 0134 covers the Rights requests form,
-  deadlines and queue. More work remains on other pages and Overview.
+  deadlines and queue. 0135 covers Pictures, expiring previews and upload progress.
+  More work remains on other pages and Overview.
   Keep the design zip in `docs/design/admin-console` as the reference.
 - **Availability and reliability** · Sample estimates on product pages (0106). SVC-08 pins each
   synthetic assessment to its rule. Production refuses the fixture. The monthly DM-05 metric (0107)
@@ -171,7 +172,7 @@ _Updated 24 December 2026, session 26, Codex._
   Both jobs passed on 143 (`b79e501`), 144 (`45fcaa8`), 145 (`631c5db`), 146 (`4ab3bdb`),
   147 (`f617dc4`), 148 (`c2de751`), 149 (`c7e20a6`), 150 (`29a98e5`)
   and 151 (`0b6f26f`). Data models 13–15 passed both clocks. GitHub refused to start
-  both jobs on CI 152–167 and both clocks on data models 16–18 for account billing
+  both jobs on CI 152–168 and both clocks on data models 16–18 for account billing
   or a spending limit. **4.08, 4.01, 4.02, 4.12, 4.13 and 4.14 stay open.** Billing belongs to
   Swayam (0012). See the session 25 and 26 logs for local evidence.
 - **Laptop** · Docker Desktop on WSL 2. Scratch belongs under `D:\Kalakar-temp`. 22.75 GiB free on D: at the start of session 26.
@@ -196,7 +197,7 @@ _Updated 24 December 2026, session 26, Codex._
      `docs/proposals/dm-15-video-session.md` and 0094. Keep original files intact.
      Start from R-0006 and R-0044. Stage 5 still requires sourcing and bank-transfer
      decisions. The local admin design can progress independently under 0051 and 0129.
-     Next layouts are Pictures, Artisans and Pieces.
+     Next layouts are Artisans and Pieces.
   4. The two laptop accounts, approval of draft standards and manual drills are Swayam's own steps.
      Continue independent work while these wait.
 
@@ -208,8 +209,8 @@ The remaining items need Swayam, operations, the accountant or the lawyer.
 
 | Raised | Question | Needed by |
 |---|---|---|
-| 24 Dec 2026 | Swayam to review 0125–0134 (delivery, recovery, media inventory, WAL replay, admin design, returns, approvals, staff, audit and rights). See `docs/proposals/session-26-review.md` for the full list | When convenient |
-| 21 Dec 2026 | Swayam to check the organisation’s GitHub Actions allowance or billing. CI 152–167 and models 16–18 could not start (0012) | Before more GitHub checks can run |
+| 24 Dec 2026 | Swayam to review 0125–0135 (delivery, recovery, media inventory, WAL replay, admin design, returns, approvals, staff, audit, rights and pictures). See `docs/proposals/session-26-review.md` for the full list | When convenient |
+| 21 Dec 2026 | Swayam to check the organisation’s GitHub Actions allowance or billing. CI 152–168 and models 16–18 could not start (0012) | Before more GitHub checks can run |
 | 21 Dec 2026 | Swayam to review 0112–0124 (test cleanup, enquiry storage and form, linked accounts, gateway limits, HTTP headers, provenance checks, host monitoring, audit verification, sealed evidence, backup staging and the business figures) | When convenient |
 | 21 Dec 2026 | Confirm custody of recovery keys, independent off-site destination, retention and restore evidence with operations. Confirm the business measures and maker criteria before using real data (0122–0124) | Before deployment |
 | 21 Dec 2026 | Set retention for the locked audit evidence with counsel, including time for disposal. Choose durable log retention and an alarm destination | Before deployment |
@@ -368,6 +369,7 @@ The remaining items need Swayam, operations, the accountant or the lawyer.
 | 0132 | 24 Dec 2026 | Staff roster and permission levels (to be confirmed) | `docs/decisions/0132-staff-and-roles.md` |
 | 0133 | 24 Dec 2026 | Audit filters on loaded records (to be confirmed) | `docs/decisions/0133-audit-record-filters.md` |
 | 0134 | 24 Dec 2026 | Rights requests and deadlines (to be confirmed) | `docs/decisions/0134-rights-request-queue.md` |
+| 0135 | 24 Dec 2026 | Pictures, expiring previews and upload progress (to be confirmed) | `docs/decisions/0135-picture-review-and-upload-progress.md` |
 
 ## Lessons and gotchas
 
@@ -849,12 +851,12 @@ The remaining items need Swayam, operations, the accountant or the lawyer.
 
 - **Built** · 4.13 and 4.14, read-only inventory for 2.51, a disposable WAL replay
   drill, sample scoping for returns, admin access, Overview, Monitoring, Approvals,
-  Staff and roles, Audit trail and Rights requests. No model or checklist tick changed. **207 of 282**.
+  Staff and roles, Audit trail, Rights requests and Pictures. No model or checklist tick changed. **207 of 282**.
 - **Tests** · All model suites passed at both clocks twice locally, including the
-  independent Merkle check. BI–BR with controls and regressions. The last application
-  build passed 1,553 unit tests, 32 host integrations and 13 Chromium journeys.
+  independent Merkle check. BI–BR with controls and regressions. The check at `a66293c`
+  passed 1,553 unit tests, 1,059 integrations across 30 packages and 13 Chromium journeys.
   See the log for the other service integrations and each single-fault batch.
-- **Decisions** · 0125–0134 to be confirmed. Swayam retains both development accounts.
+- **Decisions** · 0125–0135 to be confirmed. Swayam retains both development accounts.
 - **Requests** · R-0044 for replication, erasure fencing and purge evidence.
 - **Problems** · GitHub account billing or a spending limit prevented both jobs
   from starting. Keep 4.08, 4.01, 4.02, 4.12, 4.13 and 4.14 open.

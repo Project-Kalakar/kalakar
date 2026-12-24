@@ -1,0 +1,113 @@
+.picture-page {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--sec-gap);
+  overflow-wrap: anywhere;
+}
+.picture-page header {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: end;
+  gap: 10px;
+}
+.picture-page header h1 {
+  font-size: clamp(28px, 2.8vw, 36px);
+  letter-spacing: -0.01em;
+}
+.picture-page header p {
+  font: 400 13px/1.5 var(--font-body);
+  color: var(--text-3);
+}
+.picture-page header p span {
+  display: inline-block;
+  margin-left: 6px;
+  padding: 2px 6px;
+  background: var(--st-ok-bg);
+  color: var(--st-ok-fg);
+  font: 400 12px/1.5 var(--font-code);
+}
+.picture-page .desk-tabs button[aria-pressed='true'] {
+  color: var(--text);
+  border-color: var(--brand);
+  font-weight: 600;
+}
+.picture-page form > * {
+  min-width: 0;
+}
+.picture-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 315px), 1fr));
+  gap: 16px;
+  align-items: start;
+}
+.picture-card {
+  min-width: 0;
+  background: var(--surface);
+  border: 1px solid var(--line);
+}
+.picture-preview {
+  display: grid;
+  background: var(--sunken);
+  aspect-ratio: 4/3;
+  place-items: center;
+  overflow: hidden;
+}
+.picture-preview img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  object-fit: contain;
+}
+.picture-preview p {
+  color: var(--text-2);
+  font: 400 14px/1.5 var(--font-body);
+  text-align: center;
+  padding: var(--card-pad);
+}
+.picture-content {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  padding: 14px;
+  gap: 12px;
+  font: 400 13px/1.5 var(--font-body);
+}
+.picture-tags,
+.picture-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.picture-tags span {
+  padding: 2px 6px;
+  font: 500 11px/1.5 var(--font-code);
+  background: var(--st-off-bg);
+  color: var(--st-off-fg);
+}
+.picture-tags span + span {
+  background: var(--st-brand-bg);
+  color: var(--st-brand-fg);
+}
+.picture-content dl {
+  display: grid;
+  gap: 6px 10px;
+  grid-template-columns: min(28%, 80px) minmax(0, 1fr);
+}
+.picture-content dt {
+  color: var(--text-3);
+}
+.picture-content dd {
+  font: 400 11.5px/1.45 var(--font-code);
+}
+.picture-actions button:first-child {
+  flex: 1;
+}
+.picture-content label {
+  min-height: 32px;
+}
+@media (max-width: 719px) {
+  .picture-content label {
+    min-height: 44px;
+  }
+}

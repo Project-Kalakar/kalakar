@@ -31,6 +31,7 @@ rule in force or authorise a payment. The draft choices can be reviewed by group
 | Recovery | Encrypted PostgreSQL and MongoDB staging and evidence for Monitoring | [0122](../decisions/0122-nightly-postgres-backups.md), [0123](../decisions/0123-nightly-mongo-backups.md), [0126](../decisions/0126-recovery-and-daily-checks.md), [0128](../decisions/0128-synthetic-wal-replay.md) |
 | Monitoring | Business definitions, failed payments, webhook counts and queue lag | [0124](../decisions/0124-business-monitoring.md), [0125](../decisions/0125-event-and-payment-monitoring.md) |
 | Pictures | Inventory before erasure. The executor remains off pending R-0044 and real storage | [0127](../decisions/0127-media-version-inventory.md) |
+| Picture review | Expiring previews and retrying a status check | [0135](../decisions/0135-picture-review-and-upload-progress.md) |
 | Admin design | Sign-in, navigation, verification, display choices and approval cards | [0129](../decisions/0129-admin-access-and-navigation.md), [0131](../decisions/0131-approval-desk-and-reveal.md) |
 | Access and records | Account filters, invitations, permission levels and read-only audit searches | [0132](../decisions/0132-staff-and-roles.md), [0133](../decisions/0133-audit-record-filters.md) |
 | Rights requests | Manual deadlines and second-person erasure review | [0134](../decisions/0134-rights-request-queue.md) |

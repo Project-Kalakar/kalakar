@@ -277,7 +277,7 @@ function Console({
       allowed: ['media.upload', 'media.review', 'media.withdraw', 'media.intake.approve'].some(
         (permission) => session.permissions.includes(permission),
       ),
-      content: <MediaScreen session={session} stepUp={stepUp} />,
+      content: <MediaScreen now={now} session={session} stepUp={stepUp} />,
     },
     {
       key: 'rights',
