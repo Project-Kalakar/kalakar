@@ -102,13 +102,13 @@ export async function returnQueue(
 ): Promise<readonly ReturnQueueItem[]> {
   const queue = QUEUES[which] as (typeof QUEUES)[ReturnQueue] | undefined;
   if (queue === undefined) throw new OrderError('ORDER.BAD_REQUEST');
-  await authorise(deps.access(), { caller, permission: queue.permission });
+  const { context } = await authorise(deps.access(), { caller, permission: queue.permission });
   const { rows } = await deps.pool.query<QueueRow>(
     `SELECT ${COLUMNS}, r.delivered_at,r.buyer_note_token IS NOT NULL AS has_note FROM ${FROM}
-      WHERE r.state = $1
+      WHERE r.state = $1 AND o.is_synthetic = $2
       ORDER BY r.requested_at, r.return_request_id
       LIMIT ${QUEUE_MOST.toString()}`,
-    [queue.state],
+    [queue.state, context.isSynthetic],
   );
   return rows.map((row) => ({
     ...viewOf(row),
@@ -129,11 +129,16 @@ export async function returnsOf(db: Reader, orderId: string): Promise<readonly R
   return rows.map(viewOf);
 }
 
-async function returnRow(db: Reader, id: string, lock = false): Promise<ReturnRow | undefined> {
+async function returnRow(
+  db: Reader,
+  id: string,
+  synthetic: boolean,
+  lock = false,
+): Promise<ReturnRow | undefined> {
   if (!isUuidV7(id)) return undefined;
   const { rows } = await db.query<ReturnRow>(
-    `SELECT ${COLUMNS} FROM ${FROM} WHERE r.return_request_id = $1${lock ? ' FOR UPDATE OF r' : ''}`,
-    [id],
+    `SELECT ${COLUMNS} FROM ${FROM} WHERE r.return_request_id = $1 AND o.is_synthetic = $2${lock ? ' FOR UPDATE OF r' : ''}`,
+    [id, synthetic],
   );
   return rows[0];
 }
@@ -182,10 +187,10 @@ export async function requestReturn(
          JOIN app.allocation a USING (order_id)
          JOIN app.shipment_allocation sa ON sa.allocation_id = a.allocation_id
          JOIN app.shipment s ON s.shipment_id = sa.shipment_id
-        WHERE o.order_id = $1 AND o.buyer_principal_id = $2 AND a.piece_id = $3
+        WHERE o.order_id = $1 AND o.buyer_principal_id = $2 AND a.piece_id = $3 AND o.is_synthetic = $4
           AND a.state = 'confirmed' AND s.state = 'delivered'
         FOR UPDATE OF o`,
-      [orderId, buyer, fromDisplayId('piece', input.piece)],
+      [orderId, buyer, fromDisplayId('piece', input.piece), authority.context.isSynthetic],
     );
     const [found] = rows;
     if (found === undefined) throw new OrderError('ORDER.NOT_RETURNABLE');
@@ -269,7 +274,7 @@ export async function decideReturn(
   });
   const at = nowOf(deps);
   return transaction(deps.pool, { isolation: 'READ COMMITTED' }, async (tx) => {
-    const row = await returnRow(tx, input.request, true);
+    const row = await returnRow(tx, input.request, authority.context.isSynthetic, true);
     if (row === undefined) throw new OrderError('ORDER.UNKNOWN_RETURN');
     if (row.state !== 'requested') throw new OrderError('ORDER.RETURN_DECIDED');
     if (input.approve && !APPROVABLE.has(row.claim_reason_code)) {
@@ -290,7 +295,7 @@ export async function decideReturn(
       action: 'decided',
       change: { kind: 'update', before: { state: 'requested' }, after: { state } },
     });
-    const after = await returnRow(tx, row.return_request_id);
+    const after = await returnRow(tx, row.return_request_id, authority.context.isSynthetic);
     if (after === undefined) throw new OrderError('ORDER.UNKNOWN_RETURN');
     return viewOf(after);
   });
@@ -309,7 +314,7 @@ export async function receiveReturn(
   const authority = await authorise(deps.access(), { caller, permission: 'hub.intake' });
   const at = nowOf(deps);
   return transaction(deps.pool, { isolation: 'READ COMMITTED' }, async (tx) => {
-    const row = await returnRow(tx, input.request, true);
+    const row = await returnRow(tx, input.request, authority.context.isSynthetic, true);
     if (row === undefined) throw new OrderError('ORDER.UNKNOWN_RETURN');
     if (row.state !== 'approved') throw new OrderError('ORDER.RETURN_NOT_APPROVED');
     const outcome = input.confirmed ? 'claim_confirmed' : 'claim_not_confirmed';
@@ -358,7 +363,7 @@ export async function receiveReturn(
         after: { state: 'received', inspection_outcome: outcome },
       },
     });
-    const after = await returnRow(tx, row.return_request_id);
+    const after = await returnRow(tx, row.return_request_id, authority.context.isSynthetic);
     if (after === undefined) throw new OrderError('ORDER.UNKNOWN_RETURN');
     return viewOf(after);
   });

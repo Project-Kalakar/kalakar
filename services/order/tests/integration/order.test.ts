@@ -1750,6 +1750,52 @@ describe('paying for an order (DM-12 §04, DM-11 §09; decision 0097)', () => {
       return paid;
     }
 
+    it('separates sample returns at request, both queues, decision and receipt', async () => {
+      // Change only the disposable permission response, never a stored order or login.
+      const otherScope: AccessContract = {
+        async evaluate(check) {
+          const result = await access.evaluate(check);
+          if (result.kind !== 'permit') return result;
+          const authority = result.authority;
+          return {
+            ...result,
+            authority: {
+              ...authority,
+              context: { ...authority.context, isSynthetic: false },
+            },
+          };
+        },
+      };
+      const other = { ...deps(), access: () => otherScope };
+      const { me, placed, items } = await deliveredOrder();
+      const input = {
+        order: placed.order,
+        piece: items[0]?.piece ?? '',
+        claim: 'RET.DAMAGED_IN_TRANSIT' as const,
+      };
+      expect(await codeOf(orderContract(other).requestReturn(me, input))).toBe(
+        'ORDER.NOT_RETURNABLE',
+      );
+      const result = await order().requestReturn(me, input);
+      const request = result.returns[0]?.request ?? '';
+      const reviewer = staff();
+      const hub = staff();
+      const decision = { request, approve: true, reasoning: 'Synthetic damage' };
+      const receipt = { request, confirmed: true };
+      const visible = async (source: OrderDeps, actor: Caller, queue: ReturnQueue) =>
+        (await returnQueue(source, actor, queue)).some((item) => item.request === request);
+      expect(await visible(other, reviewer, 'to_decide')).toBe(false);
+      expect(await visible(deps(), reviewer, 'to_decide')).toBe(true);
+      expect(await codeOf(decideReturn(other, reviewer, decision))).toBe('ORDER.UNKNOWN_RETURN');
+      expect(await codeOf(receiveReturn(other, hub, receipt))).toBe('ORDER.UNKNOWN_RETURN');
+      expect((await decideReturn(deps(), reviewer, decision)).state).toBe('approved');
+      expect(await visible(other, hub, 'to_receive')).toBe(false);
+      expect(await visible(deps(), hub, 'to_receive')).toBe(true);
+      expect(await codeOf(decideReturn(other, reviewer, decision))).toBe('ORDER.UNKNOWN_RETURN');
+      expect(await codeOf(receiveReturn(other, hub, receipt))).toBe('ORDER.UNKNOWN_RETURN');
+      expect((await receiveReturn(deps(), hub, receipt)).state).toBe('received');
+    });
+
     it('limits sealed notes to test orders and forgets them on decision even during a read', async () => {
       const { me, placed, items } = await deliveredOrder();
       const words = 'Synthetic broken rim';
