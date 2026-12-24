@@ -283,7 +283,7 @@ function Console({
       key: 'rights',
       label: 'Rights requests',
       allowed: session.permissions.includes('privacy.rights.lodge'),
-      content: <RightsScreen session={session} stepUp={stepUp} />,
+      content: <RightsScreen now={now} session={session} stepUp={stepUp} />,
     },
   ] as const;
   const current =

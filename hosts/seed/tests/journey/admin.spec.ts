@@ -1899,7 +1899,9 @@ async function lodgeRights(
   const ist = (at: number) => new Date(at + (5 * 60 + 30) * 60_000).toISOString().slice(0, 16);
   await page.getByLabel('Subject type').selectOption('staff');
   await page.getByLabel('Subject account ID').fill(userRef);
-  await page.getByLabel('Request type').selectOption(kind);
+  await page
+    .getByRole('radio', { name: kind === 'correction' ? 'A correction' : 'An erasure' })
+    .check();
   await page.getByLabel('Received at (IST)').fill(ist(now - 60_000));
   await page.getByLabel('Due at (IST)').fill(ist(now + 86_400_000));
   await page.getByRole('button', { name: 'Lodge request' }).click();
