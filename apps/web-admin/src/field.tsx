@@ -1,7 +1,9 @@
 import { adminOperations, type AdminOutput } from '@kalakar/contracts/admin';
 import { sealFieldEntry, sealedFieldEntry, type SealedFieldEntry } from '@kalakar/contracts/field';
 import { Button, Field, Notice } from '@kalakar/ui';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
+import { Wordmark } from './shell.js';
+import './field.css';
 import { call, errorMessage, RequestError } from './api.js';
 import { useForm, value } from './forms.js';
 import { uuidV7 } from './ids.js';
@@ -40,25 +42,77 @@ export function storedKit(now = Date.now()): Kit | null {
   return kit.success && Date.parse(kit.data.expiresAt) > now ? kit.data : null;
 }
 
-/** What the queue holds; anything else in its place is left alone and not sent. */
-export function queued(): readonly Queued[] {
-  const stored = read(QUEUE);
-  if (!Array.isArray(stored)) return [];
-  return stored.flatMap((item: unknown) => {
-    if (typeof item !== 'object' || item === null) return [];
-    const { applicantId, capturedAt, visitor, sealed } = item as Record<string, unknown>;
-    const entry = sealedFieldEntry.safeParse(sealed);
-    return typeof applicantId === 'string' &&
-      typeof capturedAt === 'string' &&
-      typeof visitor === 'string' &&
-      entry.success
-      ? [{ applicantId, capturedAt, visitor, sealed: entry.data }]
-      : [];
-  });
+const UNREADABLE =
+  'This phone could not read the sealed queue. Leave the stored entries in place and ask for help before capturing or sending more.';
+const UNSAVED = 'The phone could not save the change. Check the storage available and try again.';
+
+/** Never overwrite an unreadable queue, even when only one entry has a problem. */
+function readQueue(): readonly Queued[] | null {
+  try {
+    const text = localStorage.getItem(QUEUE);
+    if (text === null) return [];
+    const stored: unknown = JSON.parse(text);
+    if (!Array.isArray(stored)) return null;
+    const entries: Queued[] = [];
+    const ids = new Set<string>();
+    for (const item of stored as unknown[]) {
+      if (typeof item !== 'object' || item === null) return null;
+      if (
+        Object.keys(item).some(
+          (field) => !['applicantId', 'capturedAt', 'visitor', 'sealed'].includes(field),
+        )
+      )
+        return null;
+      const { applicantId, capturedAt, visitor, sealed } = item as Record<string, unknown>;
+      const parsed = sealedFieldEntry.safeParse(sealed);
+      if (
+        !parsed.success ||
+        applicantId !== parsed.data.applicantId ||
+        ids.has(parsed.data.applicantId) ||
+        typeof visitor !== 'string' ||
+        visitor === '' ||
+        typeof capturedAt !== 'string' ||
+        !Number.isFinite(Date.parse(capturedAt))
+      )
+        return null;
+      ids.add(parsed.data.applicantId);
+      entries.push({
+        applicantId: parsed.data.applicantId,
+        capturedAt,
+        visitor,
+        sealed: parsed.data,
+      });
+    }
+    return entries;
+  } catch {
+    return null;
+  }
 }
 
-function saveQueue(entries: readonly Queued[]): void {
-  localStorage.setItem(QUEUE, JSON.stringify(entries));
+function requiredQueue(): readonly Queued[] {
+  const entries = readQueue();
+  if (!entries) throw new RequestError({ status: 409, title: UNREADABLE }, null);
+  return entries;
+}
+
+function save(key: string, value: Kit | readonly Queued[]): void {
+  try {
+    localStorage.setItem(key, JSON.stringify(value));
+  } catch {
+    throw new RequestError({ status: 507, title: UNSAVED }, null);
+  }
+}
+
+// A tab can stay open longer than the preparation. A second tab may also replace it.
+function sameKit(kit: Kit) {
+  const live = storedKit();
+  return (
+    live !== null &&
+    live.visitor === kit.visitor &&
+    live.clusterId === kit.clusterId &&
+    live.keyId === kit.keyId &&
+    live.expiresAt === kit.expiresAt
+  );
 }
 
 function localInput(instant: number): string {
@@ -71,7 +125,7 @@ export function PrepareKit({ clusterId }: { readonly clusterId: string }) {
   const [kit, setKit] = useState(storedKit);
   const prepare = useForm(async () => {
     const fresh = await call('fieldKit', { clusterId });
-    localStorage.setItem(KIT, JSON.stringify(fresh));
+    save(KIT, fresh);
     setKit(fresh);
   });
   return (
@@ -97,14 +151,43 @@ export function PrepareKit({ clusterId }: { readonly clusterId: string }) {
  * itself when the console cannot reach the server.
  */
 export function FieldOffline({ onBack }: { readonly onBack: () => void }) {
-  const [kit] = useState(storedKit);
+  const [kit, setKit] = useState(storedKit);
+  useEffect(() => {
+    if (!kit) return;
+    let timer: number | undefined;
+    function check() {
+      if (!kit) return;
+      window.clearTimeout(timer);
+      if (!sameKit(kit)) {
+        setKit(null);
+        return;
+      }
+      // Thirty days is longer than a single browser timer permits.
+      timer = window.setTimeout(
+        check,
+        Math.min(DAY_MS, Math.max(1, Date.parse(kit.expiresAt) - Date.now())),
+      );
+    }
+    check();
+    window.addEventListener('storage', check);
+    window.addEventListener('focus', check);
+    return () => {
+      window.clearTimeout(timer);
+      window.removeEventListener('storage', check);
+      window.removeEventListener('focus', check);
+    };
+  }, [kit]);
   const [opened] = useState(Date.now);
-  const [count, setCount] = useState(() => queued().length);
+  const [waiting, setWaiting] = useState(readQueue);
+  const count = waiting?.filter((item) => item.visitor === kit?.visitor).length ?? 0;
   const [kept, setKept] = useState<string>();
   const [form, setForm] = useState(0);
   const capture = useForm(async (data) => {
-    if (kit === null)
-      throw new Error('This phone has not been prepared for visits with no signal.');
+    setKept(undefined);
+    if (kit === null || !sameKit(kit)) {
+      setKit(null);
+      return;
+    }
     const visited = new Date(value(data, 'visitedAt'));
     if (Number.isNaN(visited.getTime())) throw new Error('Enter when you visited.');
     const applicantId = uuidV7();
@@ -118,84 +201,108 @@ export function FieldOffline({ onBack }: { readonly onBack: () => void }) {
       workObserved: data.get('workObserved') === 'yes',
       visitor: kit.visitor,
     });
+    if (!sameKit(kit)) {
+      setKit(null);
+      return;
+    }
     const entries = [
-      ...queued(),
+      ...requiredQueue(),
       { applicantId, capturedAt: new Date().toISOString(), visitor: kit.visitor, sealed },
     ];
-    saveQueue(entries);
-    setCount(entries.length);
+    save(QUEUE, entries);
+    setWaiting(entries);
     setKept('Kept on this phone, sealed. It will be sent when you are online and signed in.');
     setForm((current) => current + 1);
   });
   return (
-    <main className="mx-auto grid max-w-xl gap-4 p-5">
-      <h1 className="text-2xl font-semibold">Capture with no signal</h1>
-      {kit === null ? (
-        <Notice error>
-          This phone has not been prepared, or its preparation has expired. Prepare it in Artisans
-          while online and signed in.
-        </Notice>
-      ) : (
-        <>
-          <p className="text-sm text-muted">
-            {kit.clusterName}. Enter the applicant while you are with them, after seeing their work.
-            The phone keeps it sealed: nobody can read it here, and you send it later.
-          </p>
-          <p className="text-sm font-semibold" role="status">
-            {count === 1 ? '1 applicant is' : `${String(count)} applicants are`} waiting to be sent.
-          </p>
-          {kept !== undefined && <Notice>{kept}</Notice>}
-          {capture.feedback !== undefined && <Notice error>{capture.feedback}</Notice>}
-          <form
-            key={form}
-            onSubmit={capture.submit}
-            className="grid gap-3"
-            aria-label="Capture an applicant with no signal"
-          >
-            <Field name="fullName" label="Full name" required maxLength={200} autoComplete="off" />
-            <Field
-              name="phone"
-              label="Phone"
-              type="tel"
-              required
-              maxLength={32}
-              autoComplete="off"
-              hint="A mobile number; +91 is assumed when no country is given"
-            />
-            <Field
-              name="craft"
-              label="Craft"
-              required
-              pattern={CRAFT_PATTERN}
-              hint="The craft's reference, craft_…"
-            />
-            <Field
-              name="visitedAt"
-              label="Visited at"
-              type="datetime-local"
-              required
-              defaultValue={localInput(opened)}
-              min={localInput(opened - 30 * DAY_MS)}
-              max={localInput(opened + 60_000)}
-            />
-            <label className="flex items-center gap-2 text-sm">
-              <input type="checkbox" name="workObserved" value="yes" required />I saw their work
-              being made at this visit
-            </label>
+    <div className="field-visit">
+      <header>
+        <Wordmark label="Capture" />
+        <span>No signal</span>
+      </header>
+      <main>
+        <h1 className="sr-only">Capture with no signal</h1>
+        {kit === null ? (
+          <Notice error>
+            This phone’s preparation is missing, changed or expired. Prepare it in Artisans while
+            online and signed in.
+          </Notice>
+        ) : waiting === null ? (
+          <Notice error>{UNREADABLE}</Notice>
+        ) : (
+          <>
             <div>
-              <Button type="submit" disabled={capture.busy}>
-                Keep applicant on this phone
-              </Button>
+              <span className="kicker">Visit · prepared until {formatDateTime(kit.expiresAt)}</span>
+              <h2>{kit.clusterName}</h2>
             </div>
-          </form>
-        </>
-      )}
-      <div>
-        <Button variant="secondary" onClick={onBack}>
-          Back to sign-in
-        </Button>
-      </div>
-    </main>
+            <p className="field-count" role="status">
+              {count === 1 ? '1 applicant is' : `${String(count)} applicants are`} waiting to be
+              sent.
+            </p>
+            {kept !== undefined && <Notice>{kept}</Notice>}
+            {capture.feedback !== undefined && <Notice error>{capture.feedback}</Notice>}
+            <form
+              key={form}
+              onSubmit={capture.submit}
+              className="grid gap-3"
+              aria-label="Capture an applicant with no signal"
+            >
+              <Field
+                name="fullName"
+                label="Full name"
+                required
+                maxLength={200}
+                autoComplete="off"
+              />
+              <Field
+                name="phone"
+                label="Phone"
+                type="tel"
+                required
+                maxLength={32}
+                autoComplete="off"
+                hint="A mobile number; +91 is assumed when no country is given"
+              />
+              <Field
+                name="craft"
+                label="Craft"
+                required
+                pattern={CRAFT_PATTERN}
+                hint="The craft's reference, craft_…"
+              />
+              <Field
+                name="visitedAt"
+                label="Visited at"
+                hint="Use the local time on this phone"
+                type="datetime-local"
+                required
+                defaultValue={localInput(opened)}
+                min={localInput(opened - 30 * DAY_MS)}
+                max={localInput(opened + 60_000)}
+              />
+              <label className="field-attest">
+                <input type="checkbox" name="workObserved" value="yes" required />I saw their work
+                being made at this visit
+              </label>
+              <div>
+                <Button type="submit" disabled={capture.busy}>
+                  Keep applicant on this phone
+                </Button>
+              </div>
+            </form>
+            <p className="text-sm text-muted">
+              Capture only while you are with the applicant. The phone seals the entry and cannot
+              show it again. Someone else must decide.
+            </p>
+          </>
+        )}
+        <div>
+          <Button variant="secondary" onClick={onBack}>
+            Back to sign-in
+          </Button>
+        </div>
+      </main>
+    </div>
   );
 }
 
@@ -210,29 +317,36 @@ export function FieldQueue({
   readonly userRef: string;
   readonly onSent: () => void;
 }) {
-  const [entries, setEntries] = useState(queued);
+  const [entries, setEntries] = useState(readQueue);
   const [outcome, setOutcome] = useState<readonly string[]>([]);
-  const mine = entries.filter((entry) => entry.visitor === userRef);
+  const mine = entries?.filter((entry) => entry.visitor === userRef) ?? [];
   const send = useForm(async () => {
     const said: string[] = [];
     let sent = 0;
-    for (const entry of queued().filter((waiting) => waiting.visitor === userRef)) {
-      try {
-        await call('captureSealedApplicant', entry.sealed);
-        sent += 1;
-      } catch (error) {
-        // Only a refusal of the entry itself drops it. No connection, a session to renew, a
-        // permission or a fault of ours: it stays, to be sent again.
-        if (!(error instanceof RequestError) || ![409, 422].includes(error.problem.status))
-          throw error;
-        said.push(`Captured ${formatDateTime(entry.capturedAt)}: ${errorMessage(error)}`);
+    try {
+      for (const entry of requiredQueue().filter((waiting) => waiting.visitor === userRef)) {
+        try {
+          await call('captureSealedApplicant', entry.sealed);
+          sent += 1;
+        } catch (error) {
+          // Only a refusal of the entry itself drops it. No connection, a session to renew, a
+          // permission or a fault of ours: it stays, to be sent again.
+          if (!(error instanceof RequestError) || ![409, 422].includes(error.problem.status))
+            throw error;
+          said.push(`Captured ${formatDateTime(entry.capturedAt)}: ${errorMessage(error)}`);
+        }
+        save(
+          QUEUE,
+          requiredQueue().filter((waiting) => waiting.applicantId !== entry.applicantId),
+        );
       }
-      saveQueue(queued().filter((waiting) => waiting.applicantId !== entry.applicantId));
+    } finally {
+      setEntries(readQueue());
+      setOutcome([`${String(sent)} sent.`, ...said.map((line) => `Not kept: ${line}`)]);
+      if (sent > 0) onSent();
     }
-    setEntries(queued());
-    setOutcome([`${String(sent)} sent.`, ...said.map((line) => `Not kept: ${line}`)]);
-    onSent();
   });
+  if (entries === null) return <Notice error>{UNREADABLE}</Notice>;
   if (mine.length === 0 && outcome.length === 0) return null;
   return (
     <section className="auth-panel grid gap-3 p-5" aria-labelledby="queue-heading">

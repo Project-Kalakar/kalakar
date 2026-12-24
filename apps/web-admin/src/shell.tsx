@@ -116,7 +116,7 @@ function DisplayMenu() {
   );
 }
 
-export function Wordmark() {
+export function Wordmark({ label = 'Admin' }: { readonly label?: string }) {
   return (
     <span className="wordmark">
       <svg aria-hidden="true" viewBox="0 0 120 120" width="24" height="24">
@@ -131,7 +131,7 @@ export function Wordmark() {
           />
         </g>
       </svg>
-      Admin
+      {label}
     </span>
   );
 }

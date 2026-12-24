@@ -33,6 +33,7 @@ rule in force or authorise a payment. The draft choices can be reviewed by group
 | Pictures | Inventory before erasure. The executor remains off pending R-0044 and real storage | [0127](../decisions/0127-media-version-inventory.md) |
 | Picture review | Expiring previews and retrying a status check | [0135](../decisions/0135-picture-review-and-upload-progress.md) |
 | Artisans | Visitor checks, private contacts, agreements and saved rate requests | [0136](../decisions/0136-artisan-visits-and-records.md) |
+| Offline visits | Preparation expiry, queue preservation and interrupted sends | [0137](../decisions/0137-offline-visit-queue.md) |
 | Admin design | Sign-in, navigation, verification, display choices and approval cards | [0129](../decisions/0129-admin-access-and-navigation.md), [0131](../decisions/0131-approval-desk-and-reveal.md) |
 | Access and records | Account filters, invitations, permission levels and read-only audit searches | [0132](../decisions/0132-staff-and-roles.md), [0133](../decisions/0133-audit-record-filters.md) |
 | Rights requests | Manual deadlines and second-person erasure review | [0134](../decisions/0134-rights-request-queue.md) |

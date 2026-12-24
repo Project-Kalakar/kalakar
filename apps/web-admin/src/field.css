@@ -1,0 +1,73 @@
+.field-visit {
+  min-height: 100dvh;
+  background: var(--bg);
+  color: var(--text);
+}
+.field-visit header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 48px;
+  padding: 8px 20px;
+  color: var(--on-chrome);
+  background: var(--chrome);
+}
+.field-visit header > span + span {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  padding: 6px 10px;
+  border: 1px solid var(--chrome-line);
+  font: 500 12px/1 var(--font-code);
+}
+.field-visit header > span + span::before {
+  content: '';
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--synthetic);
+}
+.field-visit main {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 16px;
+  max-width: 532px;
+  margin: auto;
+  padding: 30px 20px;
+  overflow-wrap: anywhere;
+}
+.field-visit h2 {
+  margin-top: 6px;
+  font: 500 30px/1.2 var(--font-display);
+  font-variation-settings: var(--display-axes);
+}
+.field-count,
+.field-attest {
+  border: 1px solid var(--line-strong);
+  padding: 14px;
+  font: 500 14px/1.5 var(--font-body);
+}
+.field-count {
+  background: var(--st-wait-bg);
+  color: var(--st-wait-fg);
+}
+.field-attest {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  background: var(--surface);
+}
+.field-visit form {
+  grid-template-columns: minmax(0, 1fr);
+  gap: 16px;
+}
+.field-visit form input:not([type='checkbox']),
+.field-visit form button {
+  min-width: 0;
+  width: 100%;
+  min-height: 48px;
+  font-size: 16px;
+}
+.field-visit form input:not([type='checkbox']) {
+  background: var(--surface);
+}

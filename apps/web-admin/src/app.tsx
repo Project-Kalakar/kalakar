@@ -52,8 +52,8 @@ export function App({ invitation }: { readonly invitation: Invitation | null }) 
       })
       .catch((error: unknown) => {
         if (gone) return;
-        // No signal, and the phone is ready for it: straight to capturing (task 1.76).
-        if (!(error instanceof RequestError) && storedKit() !== null) {
+        // With no signal show capture, or explain why preparation is needed (task 1.76).
+        if (!(error instanceof RequestError) && (!navigator.onLine || storedKit() !== null)) {
           setScreen('field');
           return;
         }
