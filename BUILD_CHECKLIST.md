@@ -8,7 +8,7 @@ Every development task in the Seed Build Plan v2 (Part B), stage by stage.
 - Everything is built locally first (decision 0052). A stage is finished when every task not waiting
   for deploy passes CI and you have seen it working locally. Deploy tasks are done together at the end.
 - Task IDs never change. A new task takes the next free number in its stage.
-- The same list, with clickable tick boxes, is at https://claude.ai/artifact/6wHjXJnqHHRJAvuzx9wGrZ (made 17 Dec 2026)
+- This file is authoritative under [0102](docs/decisions/0102-the-founders-answers-session-23.md). The [online copy](https://claude.ai/artifact/6wHjXJnqHHRJAvuzx9wGrZ) awaits the next Claude sync.
 
 ## Progress
 
@@ -26,6 +26,15 @@ Every development task in the Seed Build Plan v2 (Part B), stage by stage.
 Including the 11 after-launch tasks, **207 of 282** are checked. The local checks
 for 4.01, 4.02, 4.08 and 4.12–4.14 passed. Both GitHub jobs are still required
 under [0012](docs/decisions/0012-push-to-main.md).
+
+### Founder review · 25 December 2026
+
+**[38 of 38 questions answered](docs/proposals/session-26-review.md).** These decisions
+guide the build. Task completion still depends on implementation, checks and the applicable demonstrations.
+
+- **Corporate gifting** · Review smaller enquiries manually (1.57). Verify bank transfers manually first (5.07). Defer custom-order automation (5.18).
+- **Artisan access** · Website availability updates and email invitations for artisan accounts are pending under L.02 and R-0045. Offline registration uses manual upload (1.76).
+- **Console designs** · Use the three supplied handoffs and [matching layouts for missing screens](docs/design/supplement/README.md) under [0143](docs/decisions/0143-console-design-coverage.md). The six previews still need integration. Demonstrations 1.72, 2.49 and 3.33 remain open.
 
 ---
 
@@ -186,7 +195,7 @@ The stage is finished when all of these pass.
 - [x] 1.29 · Reads the `artisan_self_registration` switch
 - [x] 1.30 · Publishes artisan events; consumers wired as their producers are built
 - [x] 1.74 · Artisan screens in the admin console: field intake, approval, crafts, agreements, consents, rates, status, public profile
-- [x] 1.76 · Offline field intake: an applicant captured with no signal, kept protected on the phone and sent once online (F-04, decisions 0043 and 0053)
+- [x] 1.76 · Offline field intake: save an application securely on the phone and upload manually when connected (F-04, 0043, 0053, 0055, 0137)
 
 ### Media · DM-15
 
@@ -229,7 +238,7 @@ The stage is finished when all of these pass.
 - [x] 1.54 · Artisan profiles, consented fields only
 - [x] 1.55 · Product pages with provenance
 - [x] 1.56 · Scan-a-tag lookup
-- [x] 1.57 · Corporate gifting page with an enquiry form
+- [x] 1.57 · Corporate gifting page with a sample enquiry form. Advertise 25 gifts and allow smaller enquiries for manual review (0113–0114). Real intake awaits legal and access review.
 - [ ] 1.58 · Privacy notice draft — *waits for: lawyer’s wording*
 
 ### Video · after DM-15 v1.2
@@ -471,7 +480,7 @@ The stage is finished when all of these pass.
 - [ ] 5.04 · Hamper definitions and their components
 - [ ] 5.05 · Quotes and versions, each reviewed by ops
 - [ ] 5.06 · Purchase orders
-- [ ] 5.07 · Advance and balance — *waits for: bank-transfer decision*
+- [ ] 5.07 · Advance and balance — *manual verification first (0140). Awaiting accounting, reconciliation and tax confirmation.*
 - [ ] 5.08 · Production plan
 - [ ] 5.09 · Hamper assembly
 - [ ] 5.10 · Deliveries to each office site
@@ -488,7 +497,7 @@ The stage is finished when all of these pass.
 ### Engines
 
 - [ ] 5.17 · Corporate workflow saga, each step advanced by staff (ENG-02)
-- [ ] 5.18 · Minimal commission path, if chosen (ENG-06) — *waits for: made-to-order decision*
+- [ ] 5.18 · Minimal commission path, if chosen (ENG-06) — *deferred under 0139. Custom enquiries are reviewed manually.*
 
 ### Exit test
 
@@ -506,7 +515,7 @@ The stage is finished when all of these pass.
 ### Tracks, in order
 
 - [ ] L.01 · Corporate workflow automation (ENG-02) — *when: after 3–5 corporate orders run by hand*
-- [ ] L.02 · Artisan lite app: OTP sign-in, device tokens, `bff-artisan` — *when: when confirming availability for artisans becomes a bottleneck*
+- [ ] L.02 · Artisan lite app: email invitations for artisan-only account creation (0142, R-0045), OTP sign-in, device tokens, `bff-artisan`, website controls for artisans to mark their own pieces Available or Not available (0141) — *when: when confirming availability for artisans becomes a bottleneck*
 - [ ] L.03 · Festival themes and banners (DM-14) — *when: before Diwali 2027*
 - [ ] L.04 · Automated data export and erasure (DM-01) — *when: first real request, or volume*
 - [ ] L.05 · API payout rail — *when: above about 30 payouts a month*

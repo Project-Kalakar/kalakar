@@ -1,6 +1,9 @@
 # 0125 · Event delivery and failed payments
 
-24 December 2026 · Codex · **to be confirmed** · 4.13, plan §B12, admin brief §21
+24 December 2026 · Codex · **Option C confirmed by Swayam on 25 December 2026** · 4.13, plan §B12, admin brief §21
+
+Show failed payments, payment gateway errors, delayed or stuck system updates and
+errors handling incoming courier notifications. Keep the monitoring page read-only.
 
 Use the design's trailing 24 hours. Count intents created during the window and still
 failed, so a later capture changes the figure. Use the payment register's receipt time

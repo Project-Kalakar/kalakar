@@ -1,6 +1,10 @@
 # 0126 · Recovery and daily checks in Monitoring
 
-24 December 2026 · Codex · **to be confirmed** · 4.14, §B9, §B12–13, 0118 and 0122–0123
+24 December 2026 · Codex · **Option C confirmed by Swayam on 25 December 2026** · 4.14, §B9, §B12–13, 0118 and 0122–0123
+
+Show authorised staff website health, financial balance checks, product history checks,
+database status, backup status and the last successful recovery test. Keep the dashboard
+read-only and distinguish missing reports from successful checks.
 
 Keep the screen read-only. Require audit access at the admin route, the host and Provenance.
 Ledger also checks payout viewing. Show the newest trial balance, chain verdict, business

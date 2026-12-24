@@ -1,6 +1,10 @@
 # 0110 · The buyer’s operational clock after an order closes
 
-19 December 2026 · Codex · **to be confirmed** · 1.10, DM-01 §12, DM-12 amendment 45
+19 December 2026 · Codex · **Option C confirmed by Swayam on 24 December 2026** · 1.10, DM-01 §12, DM-12 amendment 45
+
+Automatically check the retention deadline for the buyer's operational data when each order
+closes. Extend it only if the new deadline is later. If this affects a pending deletion,
+require a fresh request, assessment and approval. The duration remains subject to legal review.
 
 Order already publishes OrderClosed. Keep the event as delivered. A narrow internal read in Order
 verifies the order reference, closed state, exact closure time and synthetic scope before returning

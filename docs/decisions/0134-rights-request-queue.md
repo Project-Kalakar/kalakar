@@ -1,6 +1,10 @@
 # 0134 · Rights intake and open requests
 
-24 December 2026 · Codex · **to be confirmed** · admin design §8, DM-01 §09
+24 December 2026 · Codex · **Option C confirmed by Swayam on 25 December 2026** · admin design §8, DM-01 §09
+
+Use a dedicated dashboard for requests to access, correct or delete personal data.
+Track deadlines, flag overdue requests and record each outcome and reason. Deletion
+requires a second person's approval. Legal deadlines remain subject to counsel's review.
 
 Keep the three supported subject types for lodging a request. The queue can
 display a corporate contact, but the intake contract does not accept one.

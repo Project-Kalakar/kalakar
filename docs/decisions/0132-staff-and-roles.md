@@ -1,6 +1,10 @@
 # 0132 · Staff list and permission levels
 
-24 December 2026 · Codex · **to be confirmed** · admin design §5, 0032, 0105, 0129
+24 December 2026 · Codex · **Option C confirmed by Swayam on 25 December 2026** · admin design §5, 0032, 0105, 0129
+
+Let authorised staff search by account ID, filter by status, review permission levels,
+manage invitations and suspend eligible accounts. Keep personal details hidden by default
+and record each authorised reveal. Existing approval rules remain in force.
 
 Use the existing staff list for ID and state filters. Match only the account
 reference, ignoring case and outer spaces. Keep the complete reference on

@@ -1,6 +1,10 @@
 # 0119 · Report host traffic and recurring errors through the process log
 
-21 December 2026 · Codex · **to be confirmed** · 4.11, plan §B11 and §B12
+21 December 2026 · Codex · **Option C confirmed by Swayam on 24 December 2026** · 4.11, plan §B11 and §B12
+
+Summarise traffic, response times and failed requests every minute. Group recurring
+errors and exclude customers' personal details from logs. Plan for automatic alerts
+at deployment. The alert destination and long-term log retention remain open.
 
 Keep one stream of JSON lines on standard output for the seed process. Run the shared
 privacy redactor on the entire line, reserve the timestamp, level and event, and accept

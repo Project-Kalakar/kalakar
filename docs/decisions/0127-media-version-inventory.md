@@ -1,6 +1,10 @@
 # 0127 · Inventory both copies before erasing an image
 
-24 December 2026 · Codex · **to be confirmed** · part of 2.51, DM-15 §09, R-0044
+24 December 2026 · Codex · **Option C confirmed by Swayam on 25 December 2026** · part of 2.51, DM-15 §09, R-0044
+
+For an authorised erasure request, automatically locate every version of the image
+in both storage regions. Stop if the match or inventory is uncertain. This decision
+covers the read-only inventory and grants no permission to delete images.
 
 Prepare a read-only inventory for a separate erasure executor. Keep it outside the
 ordinary upload and review paths. Accept only the current ErasureCompleted event

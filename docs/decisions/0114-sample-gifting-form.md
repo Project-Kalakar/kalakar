@@ -1,6 +1,10 @@
 # 0114 · Gifting enquiry intake before the corporate desk
 
-21 December 2026 · Codex · **to be confirmed** · 1.57, 0070, 0079, 0094, 0113
+21 December 2026 · Codex · **Option C for smaller enquiries confirmed by Swayam on 24 December 2026** · 1.57, 0070, 0079, 0094, 0113
+
+Keep the advertised corporate gifting minimum at 25 gifts. Accept enquiries for 1–24 gifts
+for manual review. Give the customer a reference number on successful submission. The receipt
+confirms only that the enquiry was received. It promises no price or fulfilment.
 
 Keep the buyer design's fields, optional phone and message, first-name thank-you, receipt
 and reset. The tiers and the offer starting at 25 remain the founder's words (0079). As in

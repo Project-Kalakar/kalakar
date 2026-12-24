@@ -1,6 +1,10 @@
 # 0131 · Review requests and hide personal details
 
-24 December 2026 · Codex · **to be confirmed** · admin design §§5–6, 0032, 0105
+24 December 2026 · Codex · **Option C confirmed by Swayam on 25 December 2026** · admin design §§5–6, 0032, 0105
+
+Show the reason and expiry for each request, warn before expiry and require a reason
+for rejection. Keep personal details hidden until an authorised person explicitly
+reveals them. Preserve the two-person approval rule.
 
 Use the handoff’s keyboard-accessible tabs for requests waiting for the caller,
 their own requests and, where already permitted, asking for a SUPER_ADMIN grant.

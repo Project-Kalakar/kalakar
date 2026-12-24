@@ -1,6 +1,11 @@
 # 0113 · DM-13 revision 1.2 for website enquiries
 
-21 December 2026 · Codex · **to be confirmed** · 0094, R-0023
+21 December 2026 · Codex · **Option C confirmed by Swayam on 24 December 2026** · 0094, R-0023
+
+Protect the contact's name, phone number, email, company name and message in the vault.
+Restrict access to authorised staff. Give each enquiry a unique reference and prevent
+retries of the same submission from creating duplicates. An enquiry creates no order
+and reserves no stock. Real submissions remain disabled pending legal and access review.
 
 Keep the original 385 assertions. Add a separate migration and probes beside the previous
 files. Keep the owner's lead, quote, order and self-service rules unchanged. A visitor can

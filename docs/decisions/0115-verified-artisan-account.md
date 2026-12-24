@@ -1,6 +1,10 @@
 # 0115 · Verified artisans with linked accounts
 
-21 December 2026 · Codex · **to be confirmed** · 1.17, R-0015
+21 December 2026 · Codex · **Option C confirmed by Swayam on 24 December 2026** · 1.17, R-0015
+
+Offline registration remains available. Grant artisan access only to an active account
+explicitly linked to the verified artisan. Swayam also requested
+[email invitations for account creation](0142-artisan-email-invitations.md).
 
 Use the existing nullable DM-05 artisan.user_ref. Version 2 of ArtisanVerified adds this
 UUID to the event. It is optional on read for version 1. Verification publishes the value

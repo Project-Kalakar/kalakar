@@ -1,6 +1,11 @@
 # 0106 · Availability confidence on the product page
 
-19 December 2026 · Codex · **to be confirmed** · 3.05, DM-11 §04, decision 0102
+19 December 2026 · Codex · **Option C confirmed by Swayam on 24 December 2026** · 3.05, DM-11 §04, decision 0102
+
+Show buyers high, moderate or low availability confidence based on how recently the piece was
+confirmed, the artisan's reliability and whether similar pieces exist. Swayam also requested
+[direct website updates by artisans](0141-artisan-availability-on-the-website.md).
+The scoring approach is confirmed. Live weights, thresholds and treatment of new artisans remain open.
 
 Use a fixed, labelled synthetic fixture only in development and tests. The migrator installs it at seed
 time. Both provenance fields say fixture:synthetic. No staff identity or founder approval is represented.

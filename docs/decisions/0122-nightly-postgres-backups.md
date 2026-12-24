@@ -1,6 +1,10 @@
 # 0122 · Stage encrypted PostgreSQL backups on a dedicated cluster
 
-21 December 2026 · Codex · **to be confirmed** · 4.01, plan §B13
+21 December 2026 · Codex · **Option C confirmed by Swayam on 25 December 2026** · 4.01, plan §B13
+
+Run encrypted PostgreSQL backups automatically each night and archive changes between
+backups for point-in-time recovery. Production storage, key custody, retention and a
+restore drill remain pending.
 
 Run the nightly timer at 01:00 India time. Use the PostgreSQL 16 tools inside the
 pinned server image. Require the expected system identifier, the production list of

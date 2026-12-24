@@ -1,6 +1,10 @@
 # 0128 · Exercise encrypted WAL replay on a disposable cluster
 
-24 December 2026 · Codex · **to be confirmed** · 4.01, 4.02, 0122–0123
+24 December 2026 · Codex · **Option C confirmed by Swayam on 25 December 2026** · 4.01, 4.02, 0122–0123
+
+Restore encrypted PostgreSQL test backups in an isolated environment. Verify that the
+restored data includes changes through the selected recovery point and excludes later
+changes. The production recovery drill remains separate.
 
 Extend the existing offline backup probe. Finish decryption in private temporary
 storage before extracting a base or restoring rows. Stop the source and recover

@@ -1,6 +1,11 @@
 # 0138 · Piece register and tag record
 
-24 December 2026 · Codex · **to be confirmed** · admin brief §12, 0041, 0056–0058
+24 December 2026 · Codex · **Option C confirmed by Swayam on 25 December 2026** · admin brief §12, 0041, 0056–0058
+
+Keep an individual record for each handcrafted piece. Show its artisan, craft, price,
+measurements, condition notes, physical location, stock and sale status. Include manual
+holds, the current verification tag and controlled reprints. Existing permissions and
+approval requirements still apply.
 
 ## Hold rules and creation
 

@@ -105,7 +105,12 @@ Before the session ends, always do both of these:
 
 ## Current state
 
-_Updated 24 December 2026, session 26, Codex._
+_Updated 25 December 2026 after the session 26 founder review, Codex._
+
+- **Founder review** · All 38 questions answered. Swayam chose B for offline artisan
+  registration (question 37) and C for the other 37. See `docs/proposals/session-26-review.md`
+  for the mapping, additions and remaining launch work. These answers do not activate policies
+  or count as approvals in the console.
 
 - **Checklist** · `BUILD_CHECKLIST.md` is authoritative (0102). The online page is unchanged. The handover tags
   `checkpoint/session-23-start` and `handover/codex-2026-12-18` remain on GitHub.
@@ -114,56 +119,93 @@ _Updated 24 December 2026, session 26, Codex._
   Demonstrations remain open (1.72, 2.49, 3.33).
 - **Gifting (1.57)** · Synthetic only. Use invented details with an `@example.test` address
   on /gifting. A successful submission has a receipt. No email, quote, staff owner or real
-  notice. Real intake awaits legal review, retention, withdrawal and staff access (0113–0114).
+  notice. Swayam confirmed vault protection for contact details, company names and messages,
+  a unique reference per enquiry and duplicate prevention on retries. Advertise a minimum of
+  25 gifts and allow smaller enquiries for manual review without promising price or fulfilment.
+  Real intake awaits legal review, retention, withdrawal and staff access rules (0113–0114).
 - **Identity (1.17)** · ArtisanVerified v2 supplies the nullable user reference. Field intake
   still creates no login. Only a linked active artisan gets ARTISAN. A later verified link
-  needs a fresh event (0115). R-0015 answered.
-- **Stage 4** · Set production gateway budgets explicitly (0116). HTTP headers cover the
-  gateway and all sites (0117). Provenance sampling runs at 03:45 India time. Follow
-  `docs/runbooks/provenance-verification.md` for each full restore (0118). Host metrics and
-  issue summaries go to the redacted log every minute (0119). SVC-18 checks the previous
-  India day’s audit leaves and root with Python at 03:15 (0120). The 02:15 seal and
+  needs a fresh event (0115). R-0015 answered. Swayam confirmed this approach and requested
+  email invitations for artisan-only account creation (0142). Pending under L.02. Resolve
+  R-0045 to bind the invitation to the verified profile. Keep staff invitations separate.
+- **Stage 4** · Swayam confirmed a general traffic limit and stricter limits for authentication
+  and gifting enquiries. Set production limits before deployment (0116). Swayam confirmed browser
+  protections tailored to the gateway, shop and staff consoles, including camera access for the
+  hub scanner and HTTPS at deployment (0117). Swayam confirmed daily random checks of up to
+  1,000 product histories and full checks on quarterly restores (0118). The daily check runs at 03:45 India time.
+  Follow `docs/runbooks/provenance-verification.md` for each full restore. Swayam confirmed
+  minute-by-minute traffic, timing and failure summaries with grouped errors and redacted logs
+  (0119). Choose log retention and an alert destination at deployment. Swayam confirmed independent,
+  read-only checks of the previous day's audit records with critical alerts on failure (0120).
+  SVC-18 runs the check at 03:15 India time. Swayam confirmed separate, locked storage
+  and regular checks for daily audit evidence. The 02:15 seal and
   weekly conditional-write check (0121) were exercised only with disposable MinIO.
   No permanent storage lock or retention period was configured on the laptop.
-  0122–0123 stage encrypted PostgreSQL dumps, physical base, WAL and five MongoDB archives.
+  Swayam confirmed encrypted nightly PostgreSQL backups with point-in-time recovery (0122).
+  Swayam also confirmed automated nightly encryption and completeness checks for backups of
+  all five MongoDB databases (0123).
   Follow `docs/runbooks/backups.md` at deployment. Timers are off on this machine. No
-  off-site copy or deployment restore claimed. Admin Monitoring (0124) covers the previous
-  India month's figures, current pipeline, payouts due and active order and payout exceptions.
+  off-site copy or deployment restore claimed. Swayam confirmed a read-only business dashboard
+  for authorised staff (0124). It covers the previous India month's sales, orders, returns,
+  dispatch times and artisan performance, plus current corporate enquiries, payouts due and
+  active order and payout exceptions.
   Maker reliability and corporate intake remain sample only. No staff account is needed for
   the isolated tests. Swayam manages both development accounts (0105).
-  0125 adds queue lag, parked events, payment failures and handler response counts.
-  0126 adds the latest trial balance, provenance sample, partition scan and recovery
-  evidence. Development has no production evidence. See 0128 for the synthetic WAL drill.
-- **Media** · 0127 inventories versioned masters, variants and public copies in both
-  regions. It is read-only. No deletion or acknowledgement. Keep 2.51 open for R-0044
+  Swayam confirmed read-only monitoring of failed payments, gateway errors, delayed or
+  stuck updates and errors handling incoming courier notifications (0125).
+  Swayam confirmed a read-only health dashboard covering website health, trial balance,
+  product history, database checks, backups and recovery tests (0126). Development has
+  no production evidence. Swayam confirmed isolated point-in-time recovery tests with
+  synthetic PostgreSQL data (0128). The deployment recovery drill remains open.
+- **Media** · Swayam confirmed a read-only inventory of every image version in both
+  regions before erasure (0127). Stop on uncertainty. No deletion or acknowledgement. Keep 2.51 open for R-0044
   and real replication. See `docs/proposals/dm-15-video-session.md` for 1.60.
+- **Console designs** · Swayam confirmed 0129 and updated 0051 with 0143. Check each brief
+  and design ZIP under `docs/design`, including tabs and embedded states. Design missing
+  views from the same console's patterns. See `docs/design/supplement/README.md` for the
+  six static previews and the coverage review. Admin returns are under Orders. Hub returns
+  follow Exceptions and Shipments. These layouts still need application integration.
 - **Admin design** · 0129 covers access, navigation, device display choices, shared
-  controls, Monitoring and Overview counts. 0130 scopes both return queues and actions.
-  0131 adds the Approvals tabs, rejection form, expiry checks and Hide on personal values.
-  0132 covers Staff and roles, permission levels and invitations. 0133 adds India date
-  and action filters on loaded audit records. 0134 covers the Rights requests form,
-  deadlines and queue. 0135 covers Pictures, expiring previews and upload progress.
-  0136 covers Artisans, contact and scan visibility and visitor separation. 0137 covers
-  offline visits and queue integrity. 0138 covers Pieces, manual holds and the live tag.
+  controls, Monitoring and Overview counts. Swayam confirmed separate test and real returns
+  in both dashboards and backend checks for requests, decisions and hub receipts (0130).
+  Swayam confirmed expiry warnings, mandatory rejection reasons and personal details
+  hidden until an authorised person chooses to reveal them (0131). Two-person approval remains required.
+  Swayam confirmed staff ID search, status filters, permission levels, invitations,
+  suspension and protected personal details (0132). Swayam confirmed read-only audit
+  searches, India date and action filters on loaded records, and before-and-after
+  values where available (0133). Swayam confirmed a dedicated rights dashboard with
+  deadline tracking, overdue warnings, recorded outcomes and second-person approval
+  for deletion (0134). Swayam confirmed upload tracking, private expiring previews, consent
+  checks, separate reviewers, rejection reasons and retries limited to status checks (0135).
+  Swayam confirmed protected artisan contacts and agreements, consent and rate records,
+  and a reviewer separate from the person who conducted the visit (0136). Swayam chose
+  offline capture with manual upload later (0137, Option B). Existing safeguards under 0055
+  remain in place. Swayam confirmed individual piece records with condition notes, separate
+  sale and location fields, manual holds, verification tags and controlled reprints (0138).
   More work remains on other pages and Overview.
   Keep the design zip in `docs/design/admin-console` as the reference.
 - **Availability and reliability** · Sample estimates on product pages (0106). SVC-08 pins each
-  synthetic assessment to its rule. Production refuses the fixture. The monthly DM-05 metric (0107)
+  synthetic assessment to its rule. Production refuses the fixture. Swayam chose monthly scoring
+  based on on-time dispatch, quality checks and response time. The sample DM-05 metric (0107)
   uses the previous complete India month, first QC, receipt versus promised dispatch, and maker
   confirmation since payment. These are synthetic proxies. The on-time measure includes transit.
+  Swayam confirmed the confidence approach and wants artisans to mark their own pieces Available
+  or Not available on the website (0141). The artisan website is still pending under L.02.
 - **Stage 2 exit** · The browser journey follows paid village stock through a batch, intake, QC, packing,
   dispatch and delivery, then exercises two distinct test identities for payout and proves the books
   (0108). Only the test ledger advances seven days. 2.46 awaits the accountant and 2.48 a WhatsApp provider.
   The same journey runs the late capture and QC refund drills (0104). See `docs/runbooks/drills.md`.
 - **Returns** · The buyer asks, admin decides with reasons, the hub inspects (0100, 0103). Confirmed
-  damage still pays the maker. A returned piece's refund waits for its credit note. Address labels
-  are optional. Only synthetic orders may have return notes. A decision discards access to the note.
-- **Privacy** · OrderClosed extends the buyer’s operational retention floor (0110). An assessed
-  erasure cannot proceed on a stale scope. A later order cannot revive the per-return note key.
+  damage still pays the maker. A returned piece's refund waits for its credit note. Swayam confirmed
+  optional Home and Office labels for saved addresses, a required return reason and an optional
+  explanation. Only synthetic orders may have notes pending legal review. A decision discards access to the note.
+- **Privacy** · Swayam confirmed automatic extensions of the buyer’s operational retention deadline
+  when an order closes and a later deadline applies (0110). The duration awaits legal review.
+  Affected deletion requests need fresh assessment and approval. A later order cannot revive the per-return note key.
 - **Data models** · DM-04 1.3 (0098), DM-01 1.3 (0101) and DM-12 1.3 (0109). The last has sources under
   `docs/data-model/versions/DM-12`, 239 original probes and 15 new ones. DM-13 1.2 (0113)
   adds 27 to the original 385. There are 50 manifest copies. Data models 14 and 15 passed both clocks.
-  See the request register for R-0001–R-0004 and R-0006–R-0044, including answered requests. The partition work (0016)
+  See the request register for R-0001–R-0004 and R-0006–R-0045, including answered requests. The partition work (0016)
   is due before 1 September 2027, including the five databases without a processed-event month function.
 - **Checklist page** · https://claude.ai/artifact/6wHjXJnqHHRJAvuzx9wGrZ (slug
   `30122b46-be63-460a-b8ea-143f860a6be6`, public), made from `BUILD_CHECKLIST.md` by `D:\Kalakar-temp\checklist\gen.py`.
@@ -174,15 +216,18 @@ _Updated 24 December 2026, session 26, Codex._
   Both jobs passed on 143 (`b79e501`), 144 (`45fcaa8`), 145 (`631c5db`), 146 (`4ab3bdb`),
   147 (`f617dc4`), 148 (`c2de751`), 149 (`c7e20a6`), 150 (`29a98e5`)
   and 151 (`0b6f26f`). Data models 13–15 passed both clocks. GitHub refused to start
-  both jobs on CI 152–172 and both clocks on data models 16–18 for account billing
+  both jobs on CI 152–173 and both clocks on data models 16–18 for account billing
   or a spending limit. **4.08, 4.01, 4.02, 4.12, 4.13 and 4.14 stay open.** Billing belongs to
   Swayam (0012). See the session 25 and 26 logs for local evidence.
 - **Laptop** · Docker Desktop on WSL 2. Scratch belongs under `D:\Kalakar-temp`. 22.75 GiB free on D: at the start of session 26.
   Check clone `D:\Kalakar-temp\s18\repo` and
-  fault clone `D:\Kalakar-temp\faults-s14\repo`. Never prune Docker data. Standard Dockerfile builds after 0111.
-  The host and admin console run `bc7a8fd`. Buyer and ops run `29a98e5`. After refresh,
+  fault clone `D:\Kalakar-temp\faults-s14\repo`. Never prune Docker data or delete historical volumes.
+  Use standard builds by default. Only for local disk emergencies, reuse verified development images
+  with unchanged dependencies and build configuration (0111). Releases always require clean builds.
+  At the last refresh the host and admin console ran `bc7a8fd`, buyer and ops `29a98e5`.
+  Swayam asked to stop servers during the review. Keep the local stack off during review.
   D: had 18.94 GiB free. All 319 volume records matched. DM-13 1.2 applied and
-  standard reference data seeded. 30 readiness checks passed. The shop is at
+  standard reference data seeded. 30 readiness checks passed. When running, the shop is at
   http://127.0.0.1:3100/gifting and the staff sites are on 3200 and 3300.
   No staff account or approval was made on this stack.
 - **Access** · Swayam alone sets up the laptop accounts and approves with two distinct logins
@@ -190,7 +235,7 @@ _Updated 24 December 2026, session 26, Codex._
 - **Next, in this order**
   1. Check D: free space first and confirm Docker Desktop’s actual data folder before builds.
      Check both jobs of the latest `ci` on main and both clocks on the latest data-model run.
-  2. Check the session 26 handover push as well as the runs through CI 172.
+  2. Check the founder review push as well as the handover at `ca00fe9` and runs through CI 173.
      Once Actions is available, verify every blocked run.
      CI 152 (`ecf86fd`, 4.08), 154 (`beda4dc`, 4.01), 155 (`97bfd47`, 4.02) and
      156 (`ffd40ab`, 4.12), 158 (`9edd4d4`, 4.13) and 159 (`fc80f43`, 4.14) need
@@ -198,8 +243,11 @@ _Updated 24 December 2026, session 26, Codex._
      Never change spending, access or repository settings.
   3. Plan §B15 requires the DM-15 video revision in a dedicated session. Follow
      `docs/proposals/dm-15-video-session.md` and 0094. Keep original files intact.
-     Start from R-0006 and R-0044. Stage 5 still requires sourcing and bank-transfer
-     decisions. The local admin design can progress independently under 0051 and 0129.
+     Start from R-0006 and R-0044. Swayam chose finished pieces and manually
+     reviewed custom enquiries (0139). Defer ENG-06. Swayam chose manual bank
+     verification first (0140). Stage 5 still needs the accountant's input on
+     recording, reconciliation and tax treatment. The local admin design
+     can progress independently under 0051 as updated by 0143, and 0129.
      Next layouts are Provenance and GI registrations.
   4. The two laptop accounts, approval of draft standards and manual drills are Swayam's own steps.
      Continue independent work while these wait.
@@ -212,14 +260,11 @@ The remaining items need Swayam, operations, the accountant or the lawyer.
 
 | Raised | Question | Needed by |
 |---|---|---|
-| 24 Dec 2026 | Swayam to review 0125–0138 (delivery, recovery, media inventory, WAL replay, admin design, returns, approvals, staff, audit, rights, pictures, artisan records, offline visits and pieces). See `docs/proposals/session-26-review.md` for the full list | When convenient |
-| 21 Dec 2026 | Swayam to check the organisation’s GitHub Actions allowance or billing. CI 152–172 and models 16–18 could not start (0012) | Before more GitHub checks can run |
-| 21 Dec 2026 | Swayam to review 0112–0124 (test cleanup, enquiry storage and form, linked accounts, gateway limits, HTTP headers, provenance checks, host monitoring, audit verification, sealed evidence, backup staging and the business figures) | When convenient |
+| 24 Dec 2026 | Swayam and the accountant to confirm how to book, reconcile and treat corporate advances for tax under the manual verification workflow (0140, 5.07) | Before stage 5 |
+| 21 Dec 2026 | Swayam to check the organisation’s GitHub Actions allowance or billing. CI 152–173 and models 16–18 could not start (0012) | Before more GitHub checks can run |
 | 21 Dec 2026 | Confirm custody of recovery keys, independent off-site destination, retention and restore evidence with operations. Confirm the business measures and maker criteria before using real data (0122–0124) | Before deployment |
 | 21 Dec 2026 | Set retention for the locked audit evidence with counsel, including time for disposal. Choose durable log retention and an alarm destination | Before deployment |
 | 21 Dec 2026 | Counsel and operations to settle English and Hindi gifting notices, retention including abandoned attempts, withdrawal and authorised reply access | Before accepting real enquiries |
-| 19 Dec 2026 | Swayam to confirm 0106–0111 (sample confidence, maker scoring, the payout journey, DM-12 notes, retention after closure and the local rebuild) | When convenient |
-| 18 Dec 2026 | Founder: confirm decisions 0103 (staff screens for returns) and 0104 (the drills in the journey, the stand-in's later word) | When convenient |
 | 18 Dec 2026 | Swayam, on the laptop's stack (0105): their own account and the second approver's (`docs/runbooks/accounts-on-the-laptop.md`), then **in the console** the drafts approved in words (QC checklists, packing specification, reason codes, `notification.delivery` v1): one account writes and the other approves. None is in force there yet (0102) | Before any piece is inspected or packed on the stack |
 | 18 Dec 2026 | Founder: who holds the second founder account in **production**, where the two-person rules need two different real people (0105) | Before launch |
 | 18 Dec 2026 | Founders: the real `availability.confidence` weights, including what a maker with no record yet scores (DM-11 §13 item 1); also confirm real measures of timeliness, QC and response before using reliability outside synthetic data (0106, 0107) | Before launch |
@@ -227,7 +272,7 @@ The remaining items need Swayam, operations, the accountant or the lawyer.
 | 3 Dec 2026 | Accountant: GST rate per HSN code (2.22); the invoice number form (R-0035); two rates on one order (R-0037); the GST state code list in `apps/web-buyer/src/lib/states.ts` (0096); **whether `OrderDelivered` may carry tax `'0'` until then** (0099) | Before the first real invoice |
 | 3 Dec 2026 | Lawyer: consent notices (English, Hindi), privacy notice, days to answer a rights request; the artisan agreement in each language; how long a scan is kept and what an erasure does to it; a rejected applicant's retention; the HEVC licence; whether a buyer's own read of their name and addresses needs anything more than their sign-in (0101); whether real return notes may be collected and the retention limits on pending notes, sealed messages and backups (0109) | Before launch (0094) |
 | 17 Dec 2026 | At the end (0094): Razorpay (its account, keys, webhook secret; then 3.14), the shipping aggregator and its rate cards, WhatsApp, SMS; AWS (KMS, Secrets Manager, EC2, S3, SES) and the domain at deploy | Deploy |
-| 13 Dec 2026 | Founder: look at the buyer site and both consoles beside their prototypes (1.72, stage 2); a design for the admin's Returns section and the hub's Returns page, which have none (0103) | Before stages 1 and 2 are called done |
+| 13 Dec 2026 | Swayam to compare the buyer site and both consoles with the prototypes (1.72, stage 2). Missing screen designs follow 0143 | Before stages 1 and 2 are called done |
 | 13 Dec 2026 | Founder: a design for the printed story card | Before the first real parcel |
 | 11 Dec 2026 | Operations: the real condition-note reason codes; the founder: the real craft texts, the pricing bands' figures | Before launch |
 
@@ -288,7 +333,7 @@ The remaining items need Swayam, operations, the accountant or the lawyer.
 | 0048 | 6 Dec 2026 | Real people's pictures allowed before 2.51; their erasure is done by hand and logged | `docs/decisions/0048-real-pictures-before-task-2-51.md` |
 | 0049 | 6 Dec 2026 | Hosting: AWS EC2 in Mumbai | `docs/decisions/0049-hosting-aws-ec2-mumbai.md` |
 | 0050 | 6 Dec 2026 | A buyer signs in again after 30 days away, and always within 90 days | `docs/decisions/0050-buyer-session-length.md` |
-| 0051 | 6 Dec 2026 | The founder designs every frontend; Claude Code builds what screens do and applies the design | `docs/decisions/0051-the-founder-designs-the-frontends.md` |
+| 0051 | 6 Dec 2026 | Follow Swayam's designs. Decision 0143 updates how to handle missing views | `docs/decisions/0051-the-founder-designs-the-frontends.md` |
 | 0052 | 6 Dec 2026 | The whole website is built locally first, deployment last; no paid service (AWS) in development; Atlas free tier | `docs/decisions/0052-build-everything-locally-first.md` |
 | 0053 | 6 Dec 2026 | The offline field form is task 1.76, in stage 1 | `docs/decisions/0053-offline-field-form-in-stage-1.md` |
 | 0054 | 11 Dec 2026 | Scans: the printed PDF is hashed (DM-05 §08); PDF/JPEG/PNG up to 20 MB, links 15 min and 60 s (confirmed) | `docs/decisions/0054-agreement-scan-settings.md` |
@@ -340,42 +385,47 @@ The remaining items need Swayam, operations, the accountant or the lawyer.
 | 0100 | 17 Dec 2026 | Returns: the buyer's request in seven days, a person's decision, the hub's inspection; the design's two claims worded as DM-12 decides them (confirmed, 0102) | `docs/decisions/0100-returns.md` |
 | 0101 | 17 Dec 2026 | The buyer's own name and addresses: DM-01 revision 1.3 (`subject_self`), the vault's `readOwn`, Google's profile name, SVC-09's address grant widened (confirmed, 0102) | `docs/decisions/0101-the-buyers-own-name-and-addresses.md` |
 | 0102 | 18 Dec 2026 | The founder's answers: 0097–0101 confirmed; returns as DM-12 decides; the apology credit a person's; labelled weights for 3.05; the handover to Codex (tags, `AGENTS.md`, the file's ticks count); the drafts approved in words, not yet in a console | `docs/decisions/0102-the-founders-answers-session-23.md` |
-| 0103 | 18 Dec 2026 | Staff screens for returns: Order's two queues, the admin console's Returns to decide with reasons, the hub console's Returns to receive (to be confirmed) | `docs/decisions/0103-staff-screens-for-returns.md` |
-| 0104 | 18 Dec 2026 | The two drills in the journey through the stand-ins, the bank's later word on the stand-in's page, a runbook for the laptop's stack (to be confirmed) | `docs/decisions/0104-the-drills-and-the-banks-later-word.md` |
+| 0103 | 18 Dec 2026 | Manual return decisions with reasons, followed by physical inspection at the hub. Workflow confirmed by Swayam on 24 Dec 2026 | `docs/decisions/0103-staff-screens-for-returns.md` |
+| 0104 | 18 Dec 2026 | Automated and manual drills for late payments and refunds after failed quality checks. Confirmed by Swayam on 24 Dec 2026 | `docs/decisions/0104-the-drills-and-the-banks-later-word.md` |
 | 0105 | 18 Dec 2026 | In development Swayam alone makes the accounts and approves, with two accounts (their own SUPER_ADMIN and a second FOUNDER); no two-person rule weakened; production's second approver an open question | `docs/decisions/0105-one-founder-approves-in-development.md` |
-| 0106 | 19 Dec 2026 | Synthetic pinned confidence, buyer wording and production refusal (to be confirmed) | `docs/decisions/0106-synthetic-availability-confidence.md` |
-| 0107 | 19 Dec 2026 | Synthetic reliability for the previous India month from first QC, timing and responses (to be confirmed) | `docs/decisions/0107-synthetic-monthly-reliability.md` |
-| 0108 | 19 Dec 2026 | Paid village manifests and an isolated test clock for Ledger (to be confirmed) | `docs/decisions/0108-journey-business-time.md` |
-| 0109 | 19 Dec 2026 | DM-12 1.3 labels and sealed sample notes discarded at decision (to be confirmed) | `docs/decisions/0109-order-address-label-and-return-note.md` |
-| 0110 | 19 Dec 2026 | Order closure extends the buyer’s operational clock and blocks stale erasure assessments (to be confirmed) | `docs/decisions/0110-order-closure-retention.md` |
-| 0111 | 19 Dec 2026 | Rebuild checked applications over unchanged local Linux dependencies during disk recovery (to be confirmed) | `docs/decisions/0111-development-image-rebuild.md` |
-| 0112 | 21 Dec 2026 | Disposable storage and verified test container ownership (to be confirmed) | `docs/decisions/0112-disposable-test-storage.md` |
-| 0113 | 21 Dec 2026 | DM-13 1.2 for tokenised website enquiries (to be confirmed) | `docs/decisions/0113-gifting-enquiry-storage.md` |
-| 0114 | 21 Dec 2026 | Gifting form for sample details and a receipt (to be confirmed) | `docs/decisions/0114-sample-gifting-form.md` |
-| 0115 | 21 Dec 2026 | ARTISAN for an explicitly linked verified account (to be confirmed) | `docs/decisions/0115-verified-artisan-account.md` |
-| 0116 | 21 Dec 2026 | Per-address gateway budgets and production configuration (to be confirmed) | `docs/decisions/0116-gateway-rate-limits.md` |
-| 0117 | 21 Dec 2026 | HTTP headers on the gateway, shop and consoles (to be confirmed) | `docs/decisions/0117-http-security-headers.md` |
-| 0118 | 21 Dec 2026 | Daily samples and quarterly full walks on a separate restore (to be confirmed) | `docs/decisions/0118-provenance-verification.md` |
-| 0119 | 21 Dec 2026 | Redacted log stream, interval metrics and grouped error tracking (to be confirmed) | `docs/decisions/0119-host-observability.md` |
-| 0120 | 21 Dec 2026 | Daily independent Python verification of raw audit rows and retained leaves (to be confirmed) | `docs/decisions/0120-independent-audit-verification.md` |
-| 0121 | 21 Dec 2026 | Daily audit seals and protected version checks (to be confirmed) | `docs/decisions/0121-locked-audit-anchors.md` |
-| 0122 | 21 Dec 2026 | PostgreSQL nightly dumps, base backup and WAL (to be confirmed) | `docs/decisions/0122-nightly-postgres-backups.md` |
-| 0123 | 21 Dec 2026 | Five nightly MongoDB archives (to be confirmed) | `docs/decisions/0123-nightly-mongo-backups.md` |
-| 0124 | 21 Dec 2026 | Business monitoring for authorised staff (to be confirmed) | `docs/decisions/0124-business-monitoring.md` |
-| 0125 | 24 Dec 2026 | Event delivery and failed payments (to be confirmed) | `docs/decisions/0125-event-and-payment-monitoring.md` |
-| 0126 | 24 Dec 2026 | Recovery and daily checks (to be confirmed) | `docs/decisions/0126-recovery-and-daily-checks.md` |
-| 0127 | 24 Dec 2026 | Media version inventory (to be confirmed) | `docs/decisions/0127-media-version-inventory.md` |
-| 0128 | 24 Dec 2026 | Synthetic WAL replay (to be confirmed) | `docs/decisions/0128-synthetic-wal-replay.md` |
-| 0129 | 24 Dec 2026 | Admin access and navigation (to be confirmed) | `docs/decisions/0129-admin-access-and-navigation.md` |
-| 0130 | 24 Dec 2026 | Sample scope on return requests and actions (to be confirmed) | `docs/decisions/0130-return-sample-boundary.md` |
-| 0131 | 24 Dec 2026 | Approvals and hiding personal information (to be confirmed) | `docs/decisions/0131-approval-desk-and-reveal.md` |
-| 0132 | 24 Dec 2026 | Staff roster and permission levels (to be confirmed) | `docs/decisions/0132-staff-and-roles.md` |
-| 0133 | 24 Dec 2026 | Audit filters on loaded records (to be confirmed) | `docs/decisions/0133-audit-record-filters.md` |
-| 0134 | 24 Dec 2026 | Rights requests and deadlines (to be confirmed) | `docs/decisions/0134-rights-request-queue.md` |
-| 0135 | 24 Dec 2026 | Pictures, expiring previews and upload progress (to be confirmed) | `docs/decisions/0135-picture-review-and-upload-progress.md` |
-| 0136 | 24 Dec 2026 | Artisan visits and records (to be confirmed) | `docs/decisions/0136-artisan-visits-and-records.md` |
-| 0137 | 24 Dec 2026 | Offline visits and the sealed queue (to be confirmed) | `docs/decisions/0137-offline-visit-queue.md` |
-| 0138 | 24 Dec 2026 | Piece register and tag record (to be confirmed) | `docs/decisions/0138-piece-register-and-tag-record.md` |
+| 0106 | 19 Dec 2026 | Swayam confirmed the three availability factors and confidence levels. Live scoring remains open | `docs/decisions/0106-synthetic-availability-confidence.md` |
+| 0107 | 19 Dec 2026 | Swayam confirmed automatic monthly scoring for on-time dispatch, quality checks and order response time. Live formula remains open | `docs/decisions/0107-synthetic-monthly-reliability.md` |
+| 0108 | 19 Dec 2026 | Swayam confirmed simulated time for payout tests. The record also covers paid village manifests | `docs/decisions/0108-journey-business-time.md` |
+| 0109 | 19 Dec 2026 | Swayam confirmed optional address labels and optional explanations alongside required return reasons. Real notes await legal review | `docs/decisions/0109-order-address-label-and-return-note.md` |
+| 0110 | 19 Dec 2026 | Swayam confirmed automatic retention updates at order closure and fresh review of affected deletion requests | `docs/decisions/0110-order-closure-retention.md` |
+| 0111 | 19 Dec 2026 | Swayam confirmed full builds by default and verified reuse only for local disk emergencies | `docs/decisions/0111-development-image-rebuild.md` |
+| 0112 | 21 Dec 2026 | Swayam confirmed automatic cleanup of each run's own temporary test resources while preserving reports and logs | `docs/decisions/0112-disposable-test-storage.md` |
+| 0113 | 21 Dec 2026 | Swayam confirmed protected enquiry storage, restricted access, unique references and duplicate prevention on retries | `docs/decisions/0113-gifting-enquiry-storage.md` |
+| 0114 | 21 Dec 2026 | Swayam confirmed the advertised 25-gift minimum, manual review of smaller enquiries and a receipt without price or fulfilment commitments | `docs/decisions/0114-sample-gifting-form.md` |
+| 0115 | 21 Dec 2026 | Swayam confirmed ARTISAN access for explicitly linked, verified accounts | `docs/decisions/0115-verified-artisan-account.md` |
+| 0116 | 21 Dec 2026 | Swayam confirmed stricter traffic limits for authentication and gifting enquiries. Production values remain open | `docs/decisions/0116-gateway-rate-limits.md` |
+| 0117 | 21 Dec 2026 | Swayam confirmed browser security tailored to the gateway, shop and staff consoles | `docs/decisions/0117-http-security-headers.md` |
+| 0118 | 21 Dec 2026 | Swayam confirmed daily product history samples and full checks on quarterly backup restores | `docs/decisions/0118-provenance-verification.md` |
+| 0119 | 21 Dec 2026 | Swayam confirmed minute-by-minute performance monitoring, redacted logs and grouped error tracking | `docs/decisions/0119-host-observability.md` |
+| 0120 | 21 Dec 2026 | Swayam confirmed independent daily audit verification with read-only access and critical alerts on failure | `docs/decisions/0120-independent-audit-verification.md` |
+| 0121 | 21 Dec 2026 | Swayam confirmed locked daily audit evidence and regular checks. Retention awaits legal review | `docs/decisions/0121-locked-audit-anchors.md` |
+| 0122 | 21 Dec 2026 | Swayam confirmed automatic encrypted nightly PostgreSQL backups with point-in-time recovery | `docs/decisions/0122-nightly-postgres-backups.md` |
+| 0123 | 21 Dec 2026 | Swayam confirmed automatic encrypted nightly backups of all five MongoDB databases with completeness checks | `docs/decisions/0123-nightly-mongo-backups.md` |
+| 0124 | 21 Dec 2026 | Swayam confirmed the scope of the read-only business dashboard for authorised staff | `docs/decisions/0124-business-monitoring.md` |
+| 0125 | 24 Dec 2026 | Swayam confirmed monitoring of payment failures, gateway errors, delayed or stuck updates and courier notification errors | `docs/decisions/0125-event-and-payment-monitoring.md` |
+| 0126 | 24 Dec 2026 | Swayam confirmed daily health checks, backup status and recovery test records on the read-only dashboard | `docs/decisions/0126-recovery-and-daily-checks.md` |
+| 0127 | 24 Dec 2026 | Swayam confirmed checking all image versions across both regions before erasure and stopping on uncertainty | `docs/decisions/0127-media-version-inventory.md` |
+| 0128 | 24 Dec 2026 | Swayam confirmed isolated PostgreSQL backup restores with point-in-time verification | `docs/decisions/0128-synthetic-wal-replay.md` |
+| 0129 | 24 Dec 2026 | Swayam confirmed responsive admin navigation, themes, density and personalised summaries | `docs/decisions/0129-admin-access-and-navigation.md` |
+| 0130 | 24 Dec 2026 | Swayam confirmed separation of test and real returns in the dashboard and backend | `docs/decisions/0130-return-sample-boundary.md` |
+| 0131 | 24 Dec 2026 | Swayam confirmed expiry warnings, required rejection reasons and controlled access to hidden personal details | `docs/decisions/0131-approval-desk-and-reveal.md` |
+| 0132 | 24 Dec 2026 | Swayam confirmed staff account management, permission levels, invitations, suspension and privacy controls | `docs/decisions/0132-staff-and-roles.md` |
+| 0133 | 24 Dec 2026 | Swayam confirmed read-only audit searches, date and action filters, and before-and-after details | `docs/decisions/0133-audit-record-filters.md` |
+| 0134 | 24 Dec 2026 | Swayam confirmed the rights dashboard, deadline tracking, recorded outcomes and second-person approval for deletion | `docs/decisions/0134-rights-request-queue.md` |
+| 0135 | 24 Dec 2026 | Swayam confirmed private picture review, consent checks, upload tracking and status retries | `docs/decisions/0135-picture-review-and-upload-progress.md` |
+| 0136 | 24 Dec 2026 | Swayam confirmed protected artisan records and independent review after field visits | `docs/decisions/0136-artisan-visits-and-records.md` |
+| 0137 | 24 Dec 2026 | Swayam chose Option B. Save artisan applications offline and upload manually when connected | `docs/decisions/0137-offline-visit-queue.md` |
+| 0138 | 24 Dec 2026 | Swayam confirmed individual piece records, condition notes, sale status, location, manual holds and controlled tag reprints | `docs/decisions/0138-piece-register-and-tag-record.md` |
+| 0139 | 24 Dec 2026 | Swayam chose ready-made pieces and manual review of custom corporate enquiries. Defer ENG-06 | `docs/decisions/0139-corporate-sourcing.md` |
+| 0140 | 24 Dec 2026 | Swayam chose manual bank verification, complete transaction history and duplicate prevention. Automate later | `docs/decisions/0140-corporate-bank-transfer-advances.md` |
+| 0141 | 24 Dec 2026 | Swayam wants artisans to mark their own pieces Available or Not available on the website (L.02). Implementation details to be confirmed | `docs/decisions/0141-artisan-availability-on-the-website.md` |
+| 0142 | 24 Dec 2026 | Swayam requested email invitations for artisan account creation with ARTISAN permissions only. Implementation details to be confirmed (L.02, R-0045) | `docs/decisions/0142-artisan-email-invitations.md` |
+| 0143 | 25 Dec 2026 | Swayam directed us to use all three design handoffs and fill missing screens from the corresponding console's patterns | `docs/decisions/0143-console-design-coverage.md` |
 
 ## Lessons and gotchas
 
@@ -874,7 +924,9 @@ The remaining items need Swayam, operations, the accountant or the lawyer.
   and BVr ran with controls. The handover check passed 1,553 unit tests, 1,059
   integrations in 30 packages and 19 Chromium journeys. See the log for the
   earlier Docker startup timeout and the individual fault batches.
-- **Decisions** · 0125–0138 to be confirmed. Swayam retains both development accounts.
+- **Decisions** · Swayam confirmed 0125–0138 during the 24–25 December review. See 0139–0143 for
+  corporate gifting, advances, artisan availability, invitations and console design coverage.
+  Swayam retains both development accounts.
 - **Requests** · R-0044 for replication, erasure fencing and purge evidence.
 - **Problems** · GitHub account billing or a spending limit prevented both jobs
   from starting. Keep 4.08, 4.01, 4.02, 4.12, 4.13 and 4.14 open.
@@ -892,7 +944,8 @@ The remaining items need Swayam, operations, the accountant or the lawyer.
   `c62869a`. AT–BH with clean controls and follow-up tests for surviving faults.
   Both backup revisions passed both clocks locally. Monitoring passed 1,543 unit tests,
   256 integration tests and six browser checks. All 319 original volume records matched.
-- **Decisions** · 0112–0124, to be confirmed. No new plan disagreement.
+- **Decisions** · 0112–0124 were pending at handover. Swayam confirmed the reviewed choices on
+  24–25 December. No new plan disagreement.
 - **Requests** · R-0015 implemented. R-0023 has synthetic intake only.
 - **Problems** · Plain container removal left anonymous volumes (0112). Testcontainers
   once failed to expose a port. GitHub blocked CI and model jobs before startup from CI 152.
@@ -905,7 +958,8 @@ The remaining items need Swayam, operations, the accountant or the lawyer.
   trial balance in the browser, address labels, optional sealed notes for synthetic returns and the vault’s OrderClosed consumer.
 - **Tests** · Runs 138 to 142 passed both jobs. Data-model run 12 passed on both clocks with 254 DM-12 probes.
   90 planted faults across AK–AS caught by tests. See the log for controls and the DM-07 rerun.
-- **Decisions** · 0106–0111 in the table above, all to be confirmed.
+- **Decisions** · Swayam confirmed the reviewed choices in 0106–0111 on 24–25 December.
+  Live scoring and legal retention periods remain open.
 - **Requests** · R-0043 for an intermittent DM-07 fixture. Added DM-12 1.3 under 0094. No delivered file changed.
 - **Problems** · An order-sensitive Artisan fixture, a calendar needed before quoting and a stale
   direct-drop assertion. DM-12 needed its existing always-on guard extended in the new migration.
@@ -925,9 +979,9 @@ The remaining items need Swayam, operations, the accountant or the lawyer.
   7, ops BFF's returns 4 unit. The journey decides and receives its return and runs both drills (3.8 min on the
   laptop). Faults: AI (55 and a control; 40 first, 11 after tests, AI50 equivalent, three false catches written
   again); AJ (24 and a control: all caught, AJ41 planted twice); AI's 14 again, all caught.
-- **Decisions:** 0102 the founder's answers · 0103 staff screens for returns · 0104 the drills (0103 and 0104 to
-  be confirmed). **Plan disagreements:** none new. The founder asked for the drills on the laptop's stack; they
-  run in the journey (§B0.6: in CI), and on the stack they wait for the founders' own accounts and approvals.
+- **Decisions** · 0102 records the founder's answers. Swayam confirmed the returns workflow
+  (0103) and drills (0104) on 24 December. The drills run in the automated journey.
+  The laptop walkthrough still awaits Swayam's two accounts and approvals (0105).
 - **Requests:** none new.
 - **Problems:** three journey faults counted as caught when the build failed; the site's pay route let only
   named paths through; a late capture is refunded if checkout holds the piece again; slow npm registry during

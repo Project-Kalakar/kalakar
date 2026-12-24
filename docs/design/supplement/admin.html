@@ -1,0 +1,352 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Kalakar Admin · Design previews</title>
+    <link rel="stylesheet" href="../../../apps/web-admin/src/admin-tokens.css" />
+    <link rel="stylesheet" href="screens.css" />
+  </head>
+  <body>
+    <header>
+      <div class="brand">
+        <svg width="24" height="24" aria-hidden="true" viewBox="0 0 120 120">
+          <path
+            transform="translate(-10.5 2.5)"
+            d="M42 18L42 100C42 82 50 62 66 58C80 55 84 68 72 73C64 76 54 73 52 71C62 77 72 98 88 100C96 101 102 98 106 94"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="12"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          /></svg
+        >Admin <span class="status test">Sample</span>
+      </div>
+      <a href="hub.html">Hub preview →</a>
+    </header>
+    <div class="frame">
+      <nav aria-label="Preview screens">
+        <small>Workspace</small><a href="#messages">Messages</a> <small>Artisans</small
+        ><a href="#invite">Invite by email</a> <small>Operations</small
+        ><a href="#standards">Hub standards</a><a href="#returns">Returns</a
+        ><a href="#invoices">Invoices</a>
+      </nav>
+      <main>
+        <article id="returns">
+          <div class="heading">
+            <div>
+              <div class="eyebrow">Orders &nbsp; / &nbsp; Returns</div>
+              <h1>Returns to decide</h1>
+            </div>
+            <span class="status">2 awaiting review</span>
+          </div>
+          <div class="split">
+            <div class="panel">
+              <div class="row">
+                <h2>Requests</h2>
+                <small>Oldest first · IST</small>
+              </div>
+              <table class="queue" aria-label="Return requests">
+                <thead>
+                  <tr>
+                    <th>Return</th>
+                    <th>Order</th>
+                    <th>Piece</th>
+                    <th>Reason</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr class="selected" aria-current="true">
+                    <td data-label="Return"><code>ret_017</code></td>
+                    <td data-label="Order"><code>ord_1392</code></td>
+                    <td data-label="Piece"><code>pc_0048</code></td>
+                    <td data-label="Reason">Damaged in transit</td>
+                  </tr>
+                  <tr>
+                    <td data-label="Return"><code>ret_018</code></td>
+                    <td data-label="Order"><code>ord_1407</code></td>
+                    <td data-label="Piece"><code>pc_0051</code></td>
+                    <td data-label="Reason">Not as described</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+            <section class="panel stack attention">
+              <div>
+                <div class="eyebrow">Review · ret_017</div>
+                <h2>Damaged in transit</h2>
+              </div>
+              <dl class="facts">
+                <dt>Delivered</dt>
+                <dd><time>20 Dec 2026, 11:30</time></dd>
+                <dt>Requested</dt>
+                <dd><time>21 Dec 2026, 09:15</time></dd>
+                <dt>Window closes</dt>
+                <dd><time>27 Dec 2026, 11:30</time></dd>
+              </dl>
+              <details class="line">
+                <summary>Read buyer’s note</summary>
+                <p>The handle was cracked when I opened the parcel.</p>
+              </details>
+              <div class="line">
+                <h3>Decision</h3>
+                <div class="actions">
+                  <label class="inline"><input type="radio" name="decision" />Approve</label
+                  ><label class="inline"><input type="radio" name="decision" />Decline</label>
+                </div>
+              </div>
+              <label
+                >Reason the buyer will read<textarea
+                  rows="3"
+                  maxlength="2000"
+                  placeholder="Explain your decision in plain language."
+                ></textarea>
+              </label>
+              <button class="primary" disabled>Record decision</button>
+            </section>
+          </div>
+        </article>
+        <article id="messages">
+          <div class="heading">
+            <div>
+              <div class="eyebrow">Workspace &nbsp; / &nbsp; Inbox</div>
+              <h1>Messages</h1>
+            </div>
+            <span class="status">2 unread</span>
+          </div>
+          <section class="panel">
+            <div class="row selected">
+              <div>
+                <div class="eyebrow">Returns · Unread</div>
+                <h3>A return is waiting for review.</h3>
+                <time>21 Dec 2026, 09:15 IST</time>
+              </div>
+              <button disabled>Mark read</button>
+            </div>
+            <div class="row">
+              <div>
+                <div class="eyebrow">Approvals · Unread</div>
+                <h3>A packing specification is awaiting review.</h3>
+                <time>20 Dec 2026, 18:40 IST</time>
+              </div>
+              <button disabled>Mark read</button>
+            </div>
+            <div class="row">
+              <div>
+                <div class="eyebrow">Pictures</div>
+                <p>Your picture submission was received.</p>
+                <time>20 Dec 2026, 15:10 IST</time>
+              </div>
+              <small>Read 20 Dec, 15:35 IST</small>
+            </div>
+          </section>
+        </article>
+        <article id="standards">
+          <div class="heading">
+            <div>
+              <div class="eyebrow">Operations &nbsp; / &nbsp; Standards</div>
+              <h1>Hub standards</h1>
+            </div>
+          </div>
+          <div class="split">
+            <section class="panel stack">
+              <div>
+                <h2>Packing specification</h2>
+                <p class="muted">No specification is in force. Packing is unavailable.</p>
+              </div>
+              <details open class="line">
+                <summary>Draft a specification</summary>
+                <table class="queue" aria-label="Packing by fragility">
+                  <thead>
+                    <tr>
+                      <th>Fragility</th>
+                      <th>Layers</th>
+                      <th>Corner blocks</th>
+                      <th>Void fill</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr>
+                      <td data-label="Fragility">Robust</td>
+                      <td data-label="Layers">
+                        <input style="max-width: 72px" type="number" aria-label="Robust layers" />
+                      </td>
+                      <td data-label="Corner blocks">
+                        <input type="checkbox" aria-label="Robust corner blocks" />
+                      </td>
+                      <td data-label="Void fill">
+                        <input type="checkbox" aria-label="Robust void fill" />
+                      </td>
+                    </tr>
+                    <tr>
+                      <td data-label="Fragility">Moderate</td>
+                      <td data-label="Layers">
+                        <input style="max-width: 72px" type="number" aria-label="Moderate layers" />
+                      </td>
+                      <td data-label="Corner blocks">
+                        <input type="checkbox" aria-label="Moderate corner blocks" />
+                      </td>
+                      <td data-label="Void fill">
+                        <input type="checkbox" aria-label="Moderate void fill" />
+                      </td>
+                    </tr>
+                    <tr>
+                      <td data-label="Fragility">Fragile</td>
+                      <td data-label="Layers">
+                        <input style="max-width: 72px" type="number" aria-label="Fragile layers" />
+                      </td>
+                      <td data-label="Corner blocks">
+                        <input type="checkbox" aria-label="Fragile corner blocks" />
+                      </td>
+                      <td data-label="Void fill">
+                        <input type="checkbox" aria-label="Fragile void fill" />
+                      </td>
+                    </tr>
+                    <tr>
+                      <td data-label="Fragility">Very fragile</td>
+                      <td data-label="Layers">
+                        <input
+                          style="max-width: 72px"
+                          type="number"
+                          aria-label="Very fragile layers"
+                        />
+                      </td>
+                      <td data-label="Corner blocks">
+                        <input type="checkbox" aria-label="Very fragile corner blocks" />
+                      </td>
+                      <td data-label="Void fill">
+                        <input type="checkbox" aria-label="Very fragile void fill" />
+                      </td>
+                    </tr>
+                  </tbody>
+                </table>
+                <label class="line">Why this specification<textarea rows="2"></textarea></label>
+              </details>
+              <button disabled>Request approval</button>
+            </section>
+            <div class="stack" style="padding: 0">
+              <section class="panel stack">
+                <h2>QC checklists</h2>
+                <p>No craft has a checklist in force. Inspection is unavailable.</p>
+                <details>
+                  <summary>Draft a checklist</summary>
+                  <div class="stack">
+                    <label
+                      >Craft<select>
+                        <option>Choose a craft</option>
+                      </select></label
+                    >
+                    <label
+                      >Inspection items<textarea
+                        rows="3"
+                        placeholder="One check per line"
+                      ></textarea>
+                    </label>
+                    <label
+                      >Findings<textarea
+                        rows="3"
+                        placeholder="Code, severity, description and scope"
+                      ></textarea>
+                    </label>
+                    <label>Why this checklist<textarea rows="2"></textarea></label
+                    ><button disabled>Request approval</button>
+                  </div>
+                </details>
+              </section>
+              <section class="panel stack attention">
+                <div class="eyebrow">Waiting for approval</div>
+                <p>
+                  Another founder reviews each draft in Approvals. The writer can then put the
+                  approved version in force.
+                </p>
+              </section>
+            </div>
+          </div>
+        </article>
+        <article id="invoices">
+          <div class="heading">
+            <div>
+              <div class="eyebrow">Operations &nbsp; / &nbsp; Register</div>
+              <h1>Invoices</h1>
+            </div>
+            <button disabled>Issue an invoice</button>
+          </div>
+          <div class="split">
+            <section class="panel">
+              <div class="stack">
+                <h2>Invoices and credit notes</h2>
+                <div class="fields">
+                  <label
+                    >Series<select>
+                      <option>Invoices to consumers</option>
+                      <option>Invoices to companies</option>
+                      <option>Credit notes to consumers</option>
+                      <option>Credit notes to companies</option>
+                    </select></label
+                  >
+                  <label>Financial year<input value="26-27" readonly /></label>
+                </div>
+              </div>
+              <div class="divide stack">
+                <h3>No records in this series.</h3>
+                <p class="muted">
+                  Issued documents will appear here with the document number, issue date and total.
+                </p>
+              </div>
+            </section>
+            <section class="panel stack attention">
+              <div class="eyebrow">GST rates in force</div>
+              <h2>Rates pending</h2>
+              <p>Invoices cannot be issued until the accountant confirms the applicable rates.</p>
+            </section>
+          </div>
+        </article>
+        <article id="invite">
+          <div class="heading">
+            <div>
+              <div class="eyebrow">Artisans &nbsp; / &nbsp; artisan_0024</div>
+              <h1>Invite by email</h1>
+            </div>
+            <span class="status ok">Verified artisan</span>
+          </div>
+          <div class="split">
+            <section class="panel stack">
+              <h2>Send an invitation</h2>
+              <p>
+                The artisan will receive a single-use link to create an account for this profile.
+              </p>
+              <label
+                >Artisan’s email address<input type="email" value="maker@example.test" readonly
+              /></label>
+              <label class="inline"
+                ><input type="checkbox" />I checked the recipient’s address and artisan
+                profile.</label
+              >
+              <div class="actions">
+                <button disabled>Cancel</button
+                ><button class="primary" disabled>Send invitation</button>
+              </div>
+            </section>
+            <section class="panel stack attention">
+              <div class="eyebrow">Account access</div>
+              <h2>Artisan only</h2>
+              <dl class="facts">
+                <dt>Profile</dt>
+                <dd><code>artisan_0024</code></dd>
+                <dt>Account</dt>
+                <dd>Not linked</dd>
+                <dt>Staff access</dt>
+                <dd>None</dd>
+              </dl>
+              <p class="line">
+                Access begins after the artisan accepts the invitation, verifies their identity and
+                links this profile.
+              </p>
+            </section>
+          </div>
+        </article>
+        <p class="foot">Design preview · Fictional records · Actions disabled</p>
+      </main>
+    </div>
+  </body>
+</html>

@@ -1,6 +1,10 @@
 # 0121 · Seal an India day and verify the locked version before recording it
 
-21 December 2026 · Codex · **to be confirmed** · 4.08, DM-17 §§07–08, D-34
+21 December 2026 · Codex · **Option C confirmed by Swayam on 25 December 2026** · 4.08, DM-17 §§07–08, D-34
+
+Keep a fingerprint of each day's audit records in separate, locked storage. Verify it
+regularly and raise an alert if evidence is missing or changed. Legal counsel still
+needs to confirm the retention period before deployment.
 
 At 02:15 India time SVC-18 calls the delivered seal for the previous day, including
 an empty day. Verify raw records and retained leaves independently (0120). No network

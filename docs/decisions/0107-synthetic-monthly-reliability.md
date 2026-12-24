@@ -1,6 +1,12 @@
 # 0107 · Monthly artisan reliability in development
 
-19 December 2026 · Codex · **to be confirmed** · 3.22, DM-05 §09, DM-11 §04
+19 December 2026 · Codex · **Option C confirmed by Swayam on 24 December 2026** · 3.22, DM-05 §09, DM-11 §04
+
+Calculate artisan reliability automatically each month using on-time dispatch, quality check
+pass rates and response time to orders. Before launch, agree on the exact measures, weights
+and treatment of new artisans. The live dispatch measure should exclude courier delays.
+
+## Development and test calculations
 
 The job and its three internal reads are wired only in development and tests. The job itself refuses
 production and writes only for synthetic makers. No real weighting or operational target is assumed.

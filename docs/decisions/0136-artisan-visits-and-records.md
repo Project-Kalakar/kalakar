@@ -1,6 +1,10 @@
 # 0136 · Artisan visits and records
 
-24 December 2026 · Codex · **to be confirmed** · admin brief §10, 0033, 0042–0044, 0055
+24 December 2026 · Codex · **Option C confirmed by Swayam on 25 December 2026** · admin brief §10, 0033, 0042–0044, 0055
+
+Group each artisan's profile, crafts, consent records, agreements and payout rates.
+Restrict access to contact details and private agreements. Only an authorised reviewer
+who did not conduct the visit may approve or reject the application.
 
 ## Waiting applicants
 

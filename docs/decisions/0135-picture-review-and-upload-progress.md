@@ -1,6 +1,10 @@
 # 0135 · Picture review and upload progress
 
-24 December 2026 · Codex · **to be confirmed** · admin design §9, 0031, 0039, 0105
+24 December 2026 · Codex · **Option C confirmed by Swayam on 25 December 2026** · admin design §9, 0031, 0039, 0105
+
+Show upload progress and review status. Use private, expiring previews and check consent
+before publication. Require a reviewer other than the uploader and a reason for rejection.
+If a status check fails, retry only that check to avoid a duplicate upload.
 
 Split Pictures into the review queue, upload form, personal uploads,
 withdrawal of a published picture and intake rules. Only offer the views

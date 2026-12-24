@@ -1,6 +1,11 @@
 # 0137 · Offline visits and the sealed queue
 
-24 December 2026 · Codex · **to be confirmed** · admin brief §11, 0033, 0043, 0053, 0055
+24 December 2026 · Codex · **Option B confirmed by Swayam on 25 December 2026** · admin brief §11, 0033, 0043, 0053, 0055
+
+Staff save an artisan application offline during a visit. When they have a connection,
+the same visitor chooses **Send them now** to upload the saved applications. This
+confirms the save-and-send workflow. Existing phone preparation and encryption under
+0055 remain in place.
 
 Use the founder's phone layout for field capture. Name the prepared
 cluster, the expiry time in India and the number waiting for this visitor.

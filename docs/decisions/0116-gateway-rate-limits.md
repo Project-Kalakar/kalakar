@@ -1,6 +1,10 @@
 # 0116 · Gateway rate limits
 
-21 December 2026 · Codex · **to be confirmed** · 4.05
+21 December 2026 · Codex · **Option C confirmed by Swayam on 24 December 2026** · 4.05
+
+Apply a general traffic limit and a stricter shared limit for authentication and gifting
+enquiries. Tell visitors when they can retry and automatically allow requests as capacity
+returns. Set the actual production limits before deployment.
 
 Use a token bucket per network address in the single seed host, before any token verification
 or BFF routing. Each bucket holds one minute of requests and refills continuously. Sign-in,

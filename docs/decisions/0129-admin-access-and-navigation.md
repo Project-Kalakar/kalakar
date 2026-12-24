@@ -1,6 +1,10 @@
 # 0129 · Apply the admin design to access, navigation and Monitoring
 
-24 December 2026 · Codex · **to be confirmed** · 0051, 0094, 0105, 0124–0126
+24 December 2026 · Codex · **Option C confirmed by Swayam on 25 December 2026** · 0051, 0094, 0105, 0124–0126
+
+Use a responsive admin layout with light and dark modes, adjustable display density,
+permission-based navigation and personalised summaries. Follow the supplied console
+designs and [extend their patterns for missing screens](0143-console-design-coverage.md).
 
 Use the supplied admin tokens unchanged, the thread mark, locally served Jost,
 Bodoni Moda and DM Mono, and light/dark and density choices. Store only an

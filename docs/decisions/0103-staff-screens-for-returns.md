@@ -3,7 +3,11 @@
 - **Date:** 18 December 2026
 - **Decided by:** Claude Code, under decision 0094 (the founder: make the building choices for a fully
   working site, and record them)
-- **To be confirmed by:** the founder
+- **Workflow confirmed by Swayam on 24 December 2026.** Option C keeps the admin decision
+  and the hub's physical inspection separate. Staff give a reason for approval or refusal.
+  On receiving an approved return, the hub checks whether the piece supports the claim.
+  The [25 December design review](0143-console-design-coverage.md) located the admin
+  layout under Orders and added a matching hub preview.
 - **Asked for:** the founder's session-23 list, item 6 (staff screens in the admin and hub consoles to decide
   and receive returns); decision 0100's choice 4; DM-12 §09 (F-14)
 
@@ -38,9 +42,10 @@
 4. **The receipt is its own step on the Returns page**, not part of the hub's intake scan. The physical
    arrival may still be recorded at intake as a `courier_return` (DM-09), but the return's outcome is the
    inspection's answer to the buyer's claim, which intake does not ask.
-5. **No design exists for either screen.** The admin section uses the console's kit; the hub page uses the
-   hub console's own parts (its table, its notice, the Exceptions page's buttons). Both are for the founder to
-   design later (decision 0051), and are restyled then.
+5. **Screen designs (updated 25 December).** Use the Returns tab in `Admin Orders.dc.html`
+   with the existing reason and note controls. The hub's handoff has no dedicated inspection
+   view. Follow the [Hub Returns preview](../design/supplement/hub.html) based on Exceptions
+   and Shipments. Decision 0143 covers further gaps.
 6. **The buyer's page is unchanged:** an approved return still says "Return requested." until the hub
    receives it, then "We have it back."; a declined one shows the reasons. Showing an approval's reasons to the
    buyer, and telling them how to send the piece, waits for a return label and a courier pick-up, which

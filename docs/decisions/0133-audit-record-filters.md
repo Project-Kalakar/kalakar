@@ -1,6 +1,10 @@
 # 0133 · Audit trail by India day
 
-24 December 2026 · Codex · **to be confirmed** · admin design §7
+24 December 2026 · Codex · **Option C confirmed by Swayam on 25 December 2026** · admin design §7
+
+Authorised staff can search the audit trail, filter loaded records by date and action,
+and inspect the available before-and-after values. Keep the audit log read-only and
+preserve all existing privacy restrictions.
 
 Keep the existing server searches by entity, person with a specific relationship
 or correlation ID. Preserve the current permission, redaction and paging rules.

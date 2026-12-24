@@ -1,6 +1,13 @@
 # 0109 · DM-12 revision 1.3, address label and return note
 
-19 December 2026 · Codex · **to be confirmed** · decisions 0094, 0100 and 0101
+19 December 2026 · Codex · **Return notes and address labels confirmed by Swayam on 24 December 2026** · decisions 0094, 0100 and 0101
+
+Swayam chose Option C for saved delivery addresses. Buyers can label an address Home or
+Office or save it without a label.
+
+Swayam chose Option C for return requests. Buyers select a reason and may add a written
+explanation. Only authorised staff can read it. Discard access to the explanation when
+staff approve or decline the return. Legal review is still required before collecting real notes.
 
 The reference folder stays untouched. The new sources live in `docs/data-model/versions/DM-12`.
 The manifest check requires the exact two pairs alongside all delivered files. Revision 1.2 still runs

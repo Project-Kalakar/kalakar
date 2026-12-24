@@ -1,5 +1,9 @@
 # 0051 · The founder designs every frontend
 
+**Updated 25 December 2026 by [0143](0143-console-design-coverage.md).** Use Swayam's
+designs first. For missing screens or states, follow the other designs for that console.
+This replaces the earlier instruction to leave missing designs plain and wait.
+
 - **Date:** 6 December 2026
 - **Decided by:** the founder
 - **Asked for:** the founder's own instruction (session 11)

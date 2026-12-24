@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Returns · Kalakar Hub · Design preview</title>
+    <link rel="stylesheet" href="../../../apps/web-ops/src/hub-tokens.css" />
+    <link rel="stylesheet" href="screens.css" />
+  </head>
+  <body class="hub">
+    <header>
+      <div class="brand">
+        <svg width="24" height="24" aria-hidden="true" viewBox="0 0 120 120">
+          <path
+            transform="translate(-10.5 2.5)"
+            d="M42 18L42 100C42 82 50 62 66 58C80 55 84 68 72 73C64 76 54 73 52 71C62 77 72 98 88 100C96 101 102 98 106 94"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="12"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          /></svg
+        >Hub <span class="status test">Sample</span>
+      </div>
+      <a href="admin.html">Admin preview →</a>
+    </header>
+    <div class="frame">
+      <nav aria-label="Hub layout preview">
+        <small>Floor</small><span>Today</span><span>Intake</span><span>QC</span><span>Packing</span
+        ><span>Dispatch</span> <small>Stock</small><span>Batches</span><span>Bins</span
+        ><span>Supplies</span> <small>Follow-up</small><span>Shipments</span><span>Exceptions</span
+        ><span aria-current="page">Returns</span>
+      </nav>
+      <main>
+        <div class="heading">
+          <div>
+            <div class="eyebrow">Follow-up &nbsp; / &nbsp; Approved returns</div>
+            <h1>Returns</h1>
+          </div>
+          <span class="status">3 awaiting receipt</span>
+        </div>
+        <div class="split">
+          <section class="panel">
+            <div class="row">
+              <h2>Returns to receive</h2>
+              <small>Approval times in IST</small>
+            </div>
+            <table class="queue" aria-label="Returns to receive">
+              <thead>
+                <tr>
+                  <th>Piece</th>
+                  <th>Order</th>
+                  <th>Claim</th>
+                  <th>Approved</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr class="selected" aria-current="true">
+                  <td data-label="Piece"><code>pc_0048</code></td>
+                  <td data-label="Order"><code>ord_1392</code></td>
+                  <td data-label="Claim">Damaged in transit</td>
+                  <td data-label="Approved">
+                    <time>22 Dec<br />10:25</time>
+                  </td>
+                </tr>
+                <tr>
+                  <td data-label="Piece"><code>pc_0051</code></td>
+                  <td data-label="Order"><code>ord_1407</code></td>
+                  <td data-label="Claim">Not as described</td>
+                  <td data-label="Approved">
+                    <time>23 Dec<br />09:18</time>
+                  </td>
+                </tr>
+                <tr>
+                  <td data-label="Piece"><code>pc_0082</code></td>
+                  <td data-label="Order"><code>ord_1416</code></td>
+                  <td data-label="Claim">Damaged in transit</td>
+                  <td data-label="Approved">
+                    <time>23 Dec<br />14:50</time>
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </section>
+          <section class="panel stack attention">
+            <div>
+              <div class="eyebrow">Inspect on arrival</div>
+              <h2><code style="font-size: 22px">pc_0048</code></h2>
+            </div>
+            <dl class="facts">
+              <dt>Order</dt>
+              <dd><code>ord_1392</code></dd>
+              <dt>Delivered</dt>
+              <dd><time>20 Dec 2026, 11:30</time></dd>
+              <dt>Approved</dt>
+              <dd><time>22 Dec 2026, 10:25</time></dd>
+            </dl>
+            <div class="line">
+              <div class="eyebrow">Buyer’s claim</div>
+              <p class="reason">Damaged in transit</p>
+            </div>
+            <p>
+              Match the piece code to the tag. Inspect the returned piece before recording your
+              finding.
+            </p>
+            <div class="actions">
+              <button disabled>Claim confirmed</button
+              ><button class="negative" disabled>Claim not confirmed</button>
+            </div>
+            <p class="muted">
+              Either choice records receipt. Confirmed transit damage still pays the artisan in
+              full.
+            </p>
+          </section>
+        </div>
+        <p class="foot">Design preview · Fictional records · Receipt actions disabled</p>
+      </main>
+    </div>
+  </body>
+</html>

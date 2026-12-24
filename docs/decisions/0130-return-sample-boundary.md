@@ -1,6 +1,9 @@
 # 0130 · Scope returns to the current account's data
 
-24 December 2026 · Codex · **to be confirmed** · 3.12, 0100, 0103, 0109
+24 December 2026 · Codex · **Option C confirmed by Swayam on 25 December 2026** · 3.12, 0100, 0103, 0109
+
+Keep test and real returns separate in the dashboard and backend. Match the order's
+test status to the account's before showing a return, deciding it or recording receipt.
 
 Checking the inputs to Overview found that the Order service authorised staff
 before loading the returns queue but selected both sample and ordinary orders.

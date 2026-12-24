@@ -1,6 +1,10 @@
 # 0124 · Read-only business monitoring
 
-21 December 2026 · Codex · **to be confirmed** · 4.12, plan §B12, admin brief §21
+21 December 2026 · Codex · **Option C confirmed by Swayam on 25 December 2026** · 4.12, plan §B12, admin brief §21
+
+Give authorised staff one read-only dashboard covering sales, orders, returns, artisan
+performance, pending payouts, dispatch times, corporate enquiries and operational issues.
+Confirm the exact measures and artisan performance criteria before using real data.
 
 Use the previous complete India calendar month, matching the maker observation window
 (0107). Take paid orders placed that month, including any subsequently cancelled. Show

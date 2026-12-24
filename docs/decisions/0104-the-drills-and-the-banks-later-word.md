@@ -3,7 +3,9 @@
 - **Date:** 18 December 2026
 - **Decided by:** Claude Code, under decision 0094 (the founder: make the building choices for a fully
   working site, and record them)
-- **To be confirmed by:** the founder
+- **Confirmed by Swayam on 24 December 2026.** Option C keeps both the automated
+  browser tests and the manual laptop walkthrough for late payments and refunds
+  after failed quality checks. Both use simulated payments.
 - **Asked for:** tasks 3.31 (a late-payment drill runs its encoded path) and 3.32 (a QC-fail refund runs its
   encoded path); plan §B8 stage 3's exit; the founder's session-23 list, item 4
 

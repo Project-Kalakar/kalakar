@@ -1,6 +1,10 @@
 # 0123 · Stage five encrypted MongoDB archives
 
-21 December 2026 · Codex · **to be confirmed** · 4.02, plan §B13, 0004, 0095
+21 December 2026 · Codex · **Option C confirmed by Swayam on 25 December 2026** · 4.02, plan §B13, 0004, 0095
+
+Automatically back up all five MongoDB databases each night. Encrypt each archive and
+reject the entire backup set if any database is missing, empty, inaccessible or fails to
+back up. Production setup and restore testing remain open.
 
 Use the pinned MongoDB image’s tools in an automatically removed, read-only container
 at 03:00 India time. Mask both data paths with tmpfs, keep the client home in memory,

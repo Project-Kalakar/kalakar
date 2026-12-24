@@ -1,6 +1,10 @@
 # 0120 · Verify the previous India day's audit records independently
 
-21 December 2026 · Codex · **to be confirmed** · 4.09, DM-17 §05 and §08
+21 December 2026 · Codex · **Option C confirmed by Swayam on 24 December 2026** · 4.09, DM-17 §05 and §08
+
+Independently check the previous day's audit records every day. The verifier has read-only
+access and raises a critical alert if verification fails. This checks internal consistency.
+Separate checks against protected external evidence are covered by 0121.
 
 Keep the delivered Python verifier and all suite fixtures unchanged. Run a second,
 application-side check in SVC-18 at 03:15 India time. For a manual retry use the

@@ -1,6 +1,10 @@
 # 0118 · Daily and restored provenance walks
 
-21 December 2026 · Codex · **to be confirmed** · 4.10, DM-07 T-07.07, plan §B9
+21 December 2026 · Codex · **Option C confirmed by Swayam on 24 December 2026** · 4.10, DM-07 T-07.07, plan §B9
+
+Check a random sample of up to 1,000 product histories daily and every history in the
+separate database restored during each quarterly backup test. Raise a critical alert
+when a check detects a break and preserve the original records for investigation.
 
 Run SVC-04's sample at 03:45 India time. Select up to 1,000 chains at random as specified
 in DM-07. Check each with the delivered app.verify_chain and check position continuity

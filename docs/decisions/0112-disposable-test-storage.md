@@ -1,6 +1,10 @@
 # 0112 · Disposable database storage and ownership
 
-21 December 2026 · Codex · **to be confirmed**
+21 December 2026 · Codex · **Option C confirmed by Swayam on 24 December 2026**
+
+Automatically remove only temporary resources verified to belong to the current test run.
+Attempt cleanup after failures and interruptions where possible. Keep test reports and
+error logs. Leave historical volumes, development databases and other projects untouched.
 
 The data-model runner used `docker rm -f`. The PostgreSQL image declares one volume and the
 MongoDB images declare two. Removing only a container can leave its anonymous storage behind.

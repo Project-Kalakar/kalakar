@@ -55,6 +55,7 @@ needed by.
 | R-0042 | 16 Dec 2026 | DM-16 1.2 | An e-mail template has no subject line | DM-16's next revision | Open |
 | R-0043 | 19 Dec 2026 | DM-07 1.1 | The wrong-symbol test sometimes generates a valid reference | DM-07’s next revision | Open |
 | R-0044 | 24 Dec 2026 | DM-15 1.1 | Erasure of a rejected likeness and recovery after partial version deletion | Before 2.51 is connected | Open |
+| R-0045 | 24 Dec 2026 | DM-02, DM-05 | Bind an email invitation to the intended verified artisan profile | L.02, before artisan invitation acceptance | Open |
 
 ---
 
@@ -1064,3 +1065,18 @@ intake and publication until all copies, late replication and invalidations are 
 Test restart after each partial step and keep evidence free of personal fields.
 No delivered model has changed. Do not claim the event while any affected file lacks
 a safe disposition.
+
+## R-0045 · Artisan invitations
+
+Swayam requested email invitations for artisan account creation (0142). DM-02
+`app.invitation` records an email, role and accepting account but has no target artisan
+profile. The current acceptance code in `services/identity/src/application/accounts.ts`
+creates a staff account. DM-05 `artisan.user_ref` holds the resulting account link.
+Decision 0115 requires an explicit verified link before granting ARTISAN.
+
+Before L.02 accepts invitations, provide a durable binding between the invitation,
+intended recipient and verified artisan profile. Keep the role fixed to ARTISAN.
+Handle expiry, revocation, replacement and concurrent acceptance without duplicate
+accounts, cross-profile access or a second grant. Prove that a retry after partial
+completion resumes the same link. Keep staff acceptance separate. Until then, field
+registration creates no login and the staff invitation path remains staff-only.
