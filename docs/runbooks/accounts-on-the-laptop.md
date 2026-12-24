@@ -52,15 +52,22 @@ phone (Google Authenticator or Microsoft Authenticator).
 
 ## 3 · Approving something
 
-Anything that takes two people follows the same pattern. The **normal window** (your account) writes or asks;
-the **private window** (the approver) opens **Approvals**, or the section itself, and approves. For example:
+Use the normal window to request a change and the private window to review
+it with your other login. Check the exact terms and any expiry in **Approvals**.
+Some actions have their own queues. These include **Applicants waiting** in
+**Artisans** and **To review** in **Pictures**.
 
-- the hold rules (Pieces);
-- the hub's QC checklist for a craft and the packing specification (Hub standards), from the drafts in
-  `docs/proposals/`;
-- the pricing rule (Pricing);
-- a maker's payout rate (Artisans);
-- a payout (Payouts).
+- For hold rules, return to **Pieces** in the requesting window after approval
+  and choose **Put hold rules in force**. The four rules are manual (0041).
+- For the craft QC checklist and packing specification, see **Hub standards**
+  and the drafts under `docs/proposals/`. Check the pricing rule in **Pricing**.
+- For a lower or shorter rate, open the maker under **Artisans** →
+  **Verified artisans** → **Payout rates**. After the other login approves
+  the request, return to the same craft to **Record approved change**.
+- For a simulated development payout, use **Payouts**.
+
+If the browser warns it could not save a request, keep the original view
+open. Check **Approvals** and the relevant history before trying again.
 
 The hub console is at **http://127.0.0.1:3300** and the shop at **http://127.0.0.1:3100**. Then the two drills
 can be run by hand: `docs/runbooks/drills.md`.

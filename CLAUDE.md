@@ -174,14 +174,14 @@ _Updated 24 December 2026, session 26, Codex._
   Both jobs passed on 143 (`b79e501`), 144 (`45fcaa8`), 145 (`631c5db`), 146 (`4ab3bdb`),
   147 (`f617dc4`), 148 (`c2de751`), 149 (`c7e20a6`), 150 (`29a98e5`)
   and 151 (`0b6f26f`). Data models 13–15 passed both clocks. GitHub refused to start
-  both jobs on CI 152–171 and both clocks on data models 16–18 for account billing
+  both jobs on CI 152–172 and both clocks on data models 16–18 for account billing
   or a spending limit. **4.08, 4.01, 4.02, 4.12, 4.13 and 4.14 stay open.** Billing belongs to
   Swayam (0012). See the session 25 and 26 logs for local evidence.
 - **Laptop** · Docker Desktop on WSL 2. Scratch belongs under `D:\Kalakar-temp`. 22.75 GiB free on D: at the start of session 26.
   Check clone `D:\Kalakar-temp\s18\repo` and
   fault clone `D:\Kalakar-temp\faults-s14\repo`. Never prune Docker data. Standard Dockerfile builds after 0111.
-  The host and admin console run `332052c`. Buyer and ops run `29a98e5`. After refresh,
-  D: had 20.80 GiB free. All 319 volume records matched. DM-13 1.2 applied and
+  The host and admin console run `bc7a8fd`. Buyer and ops run `29a98e5`. After refresh,
+  D: had 18.94 GiB free. All 319 volume records matched. DM-13 1.2 applied and
   standard reference data seeded. 30 readiness checks passed. The shop is at
   http://127.0.0.1:3100/gifting and the staff sites are on 3200 and 3300.
   No staff account or approval was made on this stack.
@@ -190,7 +190,8 @@ _Updated 24 December 2026, session 26, Codex._
 - **Next, in this order**
   1. Check D: free space first and confirm Docker Desktop’s actual data folder before builds.
      Check both jobs of the latest `ci` on main and both clocks on the latest data-model run.
-  2. Once Actions is available, verify the blocked runs including the final handover.
+  2. Check the session 26 handover push as well as the runs through CI 172.
+     Once Actions is available, verify every blocked run.
      CI 152 (`ecf86fd`, 4.08), 154 (`beda4dc`, 4.01), 155 (`97bfd47`, 4.02) and
      156 (`ffd40ab`, 4.12), 158 (`9edd4d4`, 4.13) and 159 (`fc80f43`, 4.14) need
      both jobs green before ticking. Check model runs 16–18 too.
@@ -212,7 +213,7 @@ The remaining items need Swayam, operations, the accountant or the lawyer.
 | Raised | Question | Needed by |
 |---|---|---|
 | 24 Dec 2026 | Swayam to review 0125–0138 (delivery, recovery, media inventory, WAL replay, admin design, returns, approvals, staff, audit, rights, pictures, artisan records, offline visits and pieces). See `docs/proposals/session-26-review.md` for the full list | When convenient |
-| 21 Dec 2026 | Swayam to check the organisation’s GitHub Actions allowance or billing. CI 152–171 and models 16–18 could not start (0012) | Before more GitHub checks can run |
+| 21 Dec 2026 | Swayam to check the organisation’s GitHub Actions allowance or billing. CI 152–172 and models 16–18 could not start (0012) | Before more GitHub checks can run |
 | 21 Dec 2026 | Swayam to review 0112–0124 (test cleanup, enquiry storage and form, linked accounts, gateway limits, HTTP headers, provenance checks, host monitoring, audit verification, sealed evidence, backup staging and the business figures) | When convenient |
 | 21 Dec 2026 | Confirm custody of recovery keys, independent off-site destination, retention and restore evidence with operations. Confirm the business measures and maker criteria before using real data (0122–0124) | Before deployment |
 | 21 Dec 2026 | Set retention for the locked audit evidence with counsel, including time for disposal. Choose durable log retention and an alarm destination | Before deployment |
@@ -377,6 +378,16 @@ The remaining items need Swayam, operations, the accountant or the lawyer.
 | 0138 | 24 Dec 2026 | Piece register and tag record (to be confirmed) | `docs/decisions/0138-piece-register-and-tag-record.md` |
 
 ## Lessons and gotchas
+
+- **Switching records.** Unmount a previous person's details immediately on changing
+  the record or cluster. Ignore late responses. Exercise an interrupted read and
+  an out-of-order response, including after opening another contact (0136).
+- **Offline visits.** Preserve an unreadable queue. Check for a change in preparation
+  during sealing as well as before it. If a send stops midway, the entries already
+  acknowledged and the ones waiting to retry must be visible separately (0137).
+- **Print retries.** Keep an ID until the operation's outcome is known. Block another
+  submission while the next live tag is loading. Test both a lost response and a
+  delayed refresh (0138).
 
 - When two totals could be swapped, give them different counts in the fixture.
   To test a dialog staying closed on resize, watch for focus returning to it.
@@ -858,10 +869,11 @@ The remaining items need Swayam, operations, the accountant or the lawyer.
   drill, sample scoping for returns, admin access, Overview, Monitoring, Approvals,
   Staff and roles, Audit trail, Rights requests, Pictures, Artisans, offline visits and Pieces.
   No model or checklist tick changed. **207 of 282**.
-- **Tests** · All model suites passed at both clocks twice locally, including the
-  independent Merkle check. BI–BU with controls and regressions. The check at `a66293c`
-  passed 1,553 unit tests, 1,059 integrations across 30 packages and 13 Chromium journeys.
-  See the log for the other service integrations and each single-fault batch.
+- **Tests** · All 20 model results passed on both clocks three times locally,
+  with 4,207 assertions per clock including the independent Merkle check. BI–BV
+  and BVr ran with controls. The handover check passed 1,553 unit tests, 1,059
+  integrations in 30 packages and 19 Chromium journeys. See the log for the
+  earlier Docker startup timeout and the individual fault batches.
 - **Decisions** · 0125–0138 to be confirmed. Swayam retains both development accounts.
 - **Requests** · R-0044 for replication, erasure fencing and purge evidence.
 - **Problems** · GitHub account billing or a spending limit prevented both jobs

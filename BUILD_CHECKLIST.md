@@ -23,7 +23,9 @@ Every development task in the Seed Build Plan v2 (Part B), stage by stage.
 | After launch | 11 | 0 |
 | **Stages 0–5** | **271** | **207** |
 
-_Claude updates the Done column at the end of each session._
+Including the 11 after-launch tasks, **207 of 282** are checked. The local checks
+for 4.01, 4.02, 4.08 and 4.12–4.14 passed. Both GitHub jobs are still required
+under [0012](docs/decisions/0012-push-to-main.md).
 
 ---
 

@@ -6,19 +6,30 @@ money moves, and every account the stand-ins make is a test account.
 
 ## Before the first run (Swayam's own steps, once)
 
-The stack starts empty of people. In development Swayam holds both accounts the two-person rules need
-(decision 0105). Claude Code and Codex never do these steps:
+Swayam operates both development accounts (0105). Use the normal window for
+the SUPER_ADMIN account and a separate private window for the FOUNDER account.
+Use synthetic people, documents and pieces. Check what is already in force
+before requesting anything. Never repeat an approval just to start a drill.
 
-1. Swayam's account and the second approver's account, as `docs/runbooks/accounts-on-the-laptop.md` says.
-2. Not yet done:
-   - **Two accounts:** the hold rules (Pieces), the hub's QC checklist for the craft and the packing
-     specification (Hub standards), and the pricing rule (Pricing). In each, one account writes and the other
-     approves.
-4. An artisan with their consent and agreement (Artisans), a hub-held piece of theirs with its picture
-   (Pictures; the other founder approves it), its price, its payout, its documentation, and a published
-   listing (Catalogue).
-5. In the hub console (http://127.0.0.1:3300): an intake bin, a ready bin, a dispatch bin and a quarantine
-   bin (Bins).
+1. Follow [account setup](accounts-on-the-laptop.md) for any missing login.
+2. Check the hold rules in **Pieces**, the craft QC checklist and packing
+   specification in **Hub standards**, and the pricing rule in **Pricing**.
+   Where approval is needed, the requesting account writes the proposal.
+   The second account reviews it in **Approvals**. The requester then returns
+   to the relevant desk to put the approved version in force.
+3. In **Artisans**, choose the cluster. If a sample maker is needed, use
+   **Capture at a visit**. The other account reviews **Applicants waiting**.
+   The visitor cannot decide. Under **Verified artisans**, open the maker
+   to check their craft, consents, agreement and payout rate.
+4. In **Pieces**, use **Create a piece** for a hub-held sample. Select the
+   applicable manual rules. Check its physical location separately from its
+   sale state. In **Pictures**, use **Upload** for its primary photograph.
+   The other account checks the preview in **To review**. To check the price,
+   agree the payout or complete documentation, open the piece under
+   **Show pieces** and select **Reports and notes**. Check the published
+   listing in **Catalogue**.
+5. In the [hub console](http://127.0.0.1:3300), check **Bins** for an intake
+   bin, a ready bin, a dispatch bin and a quarantine bin.
 
 ## 3.31 · The late-capture drill
 

@@ -51,7 +51,23 @@ test('piece state, location and hold order stay separate at 390 and 1440', async
       dimensionsMm: null,
       shopPriceMinor: null,
     },
-    { ...item, piece: ref(3), state: 'listed', location: 'in_transit', tag: null },
+    {
+      ...item,
+      piece: ref(3),
+      state: 'listed',
+      location: 'in_transit',
+      verificationRef: '000000000003',
+      tag: null,
+    },
+    // Use different totals so a swapped listed and reserved count fails.
+    {
+      ...item,
+      piece: ref(4),
+      state: 'listed',
+      location: 'at_hub',
+      verificationRef: '000000000004',
+      tag: null,
+    },
   ];
   let full = true;
   let active = true;
@@ -174,7 +190,7 @@ test('piece state, location and hold order stay separate at 390 and 1440', async
   await expect(row.getByRole('cell', { name: 'sold', exact: true })).toBeVisible();
   await expect(row.getByRole('cell', { name: 'at hub', exact: true })).toBeVisible();
   await expect(row).toContainText('hub held · fragile (hold rules v1)');
-  await expect(page.getByText('3 pieces · 1 listed · 1 reserved')).toBeVisible();
+  await expect(page.getByText('4 pieces · 2 listed · 1 reserved')).toBeVisible();
   expect(reads).toEqual([]);
   await page.evaluate(async () => {
     await document.fonts.ready;
