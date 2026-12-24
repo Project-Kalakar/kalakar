@@ -1,0 +1,172 @@
+.staff-page {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--sec-gap);
+}
+.staff-page header,
+.staff-filters,
+.role-list li {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+.staff-page header h1 {
+  font-size: clamp(28px, 2.8vw, 36px);
+  letter-spacing: -0.01em;
+}
+.staff-page .desk-tabs button[aria-pressed='true'] {
+  border-color: var(--brand);
+  color: var(--text);
+  font-weight: 600;
+}
+.staff-filters {
+  justify-content: flex-start;
+  margin-bottom: calc(12px - var(--sec-gap));
+}
+.staff-filters input {
+  font: 400 13px/1.4 var(--font-code);
+  max-width: 350px;
+}
+.staff-filters select {
+  width: 150px;
+}
+.staff-filters output {
+  margin-left: auto;
+  color: var(--text-3);
+  font: 400 12px/1.4 var(--font-code);
+}
+.staff-roster {
+  width: 100%;
+  border-collapse: collapse;
+  text-align: left;
+  font-size: 13px;
+}
+.staff-roster td {
+  vertical-align: middle;
+  overflow-wrap: anywhere;
+}
+.staff-roster td:first-child {
+  width: 24%;
+  word-break: break-all;
+}
+.staff-roster td:last-child {
+  text-align: right;
+}
+.staff-roster td > span[aria-hidden] {
+  display: none;
+}
+.staff-roster code,
+.role-list code {
+  font: 400 var(--fs-id)/1.45 var(--font-code);
+  overflow-wrap: anywhere;
+}
+.staff-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+.staff-tags code,
+.staff-status,
+.role-list li span {
+  display: inline-block;
+  padding: 2px 6px;
+  color: var(--st-off-fg);
+  background: var(--st-off-bg);
+  font: 400 11.5px/1.45 var(--font-code);
+}
+.staff-status::before {
+  content: '';
+  display: inline-block;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  margin: 0 6px 2px 0;
+  background: currentColor;
+}
+.staff-tags code:is([data-role='FOUNDER'], [data-role='SUPER_ADMIN']),
+.role-list li [data-level='dual_control'] {
+  background: var(--st-brand-bg);
+  color: var(--st-brand-fg);
+}
+.staff-status[data-state='active'] {
+  background: var(--st-ok-bg);
+  color: var(--st-ok-fg);
+}
+.staff-status:is([data-state='locked'], [data-state='suspended']) {
+  background: var(--st-bad-bg);
+  color: var(--st-bad-fg);
+}
+.staff-status[data-state='pending_activation'],
+.role-list li [data-level='step_up'] {
+  background: var(--st-wait-bg);
+  color: var(--st-wait-fg);
+}
+.role-list details + details,
+.role-list li + li {
+  border-top: 1px solid var(--line);
+}
+.role-list h2 {
+  margin: 18px 0 6px;
+}
+.role-list li {
+  padding: 6px 0;
+}
+@media (max-width: 950px) {
+  .staff-roster,
+  .staff-roster tbody,
+  .staff-roster tr {
+    display: block;
+  }
+  .staff-roster thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+  .staff-roster tr {
+    padding: var(--card-pad);
+    border-bottom: 1px solid var(--line);
+  }
+  .staff-roster tr:last-child {
+    border-bottom: none;
+  }
+  .staff-roster td,
+  .staff-roster td:first-child,
+  .staff-roster td:last-child {
+    display: grid;
+    grid-template-columns: minmax(82px, 32%) minmax(0, 1fr);
+    align-items: center;
+    justify-items: start;
+    padding: 5px 0;
+    border: 0;
+    width: 100%;
+    text-align: left;
+  }
+  .staff-roster td:empty {
+    display: none;
+  }
+  .staff-roster td > :last-child {
+    grid-column: 2;
+  }
+  .staff-roster td > span[aria-hidden] {
+    display: block;
+    font: 500 11px/1.4 var(--font-code);
+    color: var(--text-3);
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+  }
+}
+@media (max-width: 530px) {
+  .staff-filters input {
+    max-width: none;
+  }
+  .staff-filters select {
+    width: 135px;
+  }
+  .staff-page header h1 {
+    font-size: 26px;
+  }
+}

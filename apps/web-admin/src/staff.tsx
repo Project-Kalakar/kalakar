@@ -1,6 +1,7 @@
 import type { AdminOutput } from '@kalakar/contracts/admin';
 import { Button, Field, Notice, Select } from '@kalakar/ui';
-import { useState } from 'react';
+import './staff.css';
+import { useEffect, useRef, useState } from 'react';
 import { call, type Session } from './api.js';
 import { useForm, value } from './forms.js';
 import { formatDateTime, labelOf, PanelResult, Reveal, usePanel } from './panel.js';
@@ -17,147 +18,300 @@ interface StaffProps {
   readonly stepUp: () => void;
 }
 
+const noInvitations = () => Promise.resolve([]);
+type View = 'staff' | 'pending' | 'roles' | 'invite';
+
 export function StaffScreen({ session, stepUp }: StaffProps) {
   const staff = usePanel(loadStaff);
   const roles = usePanel(loadRoles);
-  const [tab, setTab] = useState<'staff' | 'roles'>('staff');
-  const [selected, setSelected] = useState<string>();
-  const canAssign = session.permissions.includes('system.role.assign');
-  const canSuspend = session.permissions.includes('system.user.suspend');
   const canInvite = session.permissions.includes('system.user.invite');
-  const canRead = session.permissions.includes('privacy.token.detokenize');
+  const pending = usePanel(canInvite ? loadInvitations : noInvitations);
+  const [view, setView] = useState<View>('staff');
+  const count = (n: number | undefined) =>
+    n === undefined ? null : <span aria-hidden="true">{n}</span>;
+  const invite = view === 'invite';
   return (
-    <section className="grid gap-5" aria-labelledby="staff-heading">
-      <h1 id="staff-heading" className="text-2xl font-semibold">
-        Staff and roles
-      </h1>
-      <div className="flex gap-2" aria-label="Staff and roles views">
-        <Button
-          variant={tab === 'staff' ? 'primary' : 'secondary'}
-          aria-pressed={tab === 'staff'}
+    <section className="staff-page" aria-labelledby="staff-heading">
+      <header>
+        <div className="grid gap-2">
+          <span className="kicker">People and safety</span>
+          <h1 id="staff-heading">Staff and roles</h1>
+        </div>
+        {canInvite && (
+          <Button
+            aria-pressed={invite}
+            onClick={() => {
+              setView(invite ? 'staff' : 'invite');
+            }}
+          >
+            {invite ? 'Back to staff' : 'Invite staff'}
+          </Button>
+        )}
+      </header>
+      <div className="desk-tabs" role="group" aria-label="Staff and roles views">
+        <button
+          type="button"
+          aria-pressed={view === 'staff'}
           onClick={() => {
-            setTab('staff');
+            setView('staff');
           }}
         >
-          Staff
-        </Button>
-        <Button
-          variant={tab === 'roles' ? 'primary' : 'secondary'}
-          aria-pressed={tab === 'roles'}
+          Staff {count(staff.result.kind === 'ready' ? staff.result.data.length : undefined)}
+        </button>
+        {canInvite && (
+          <button
+            type="button"
+            aria-pressed={view === 'pending'}
+            onClick={() => {
+              setView('pending');
+            }}
+          >
+            Your pending invitations{' '}
+            {count(pending.result.kind === 'ready' ? pending.result.data.length : undefined)}
+          </button>
+        )}
+        <button
+          type="button"
+          aria-pressed={view === 'roles'}
           onClick={() => {
-            setTab('roles');
+            setView('roles');
           }}
         >
-          Roles
-        </Button>
+          Roles {count(roles.result.kind === 'ready' ? roles.result.data.length : undefined)}
+        </button>
       </div>
-      {tab === 'roles' ? (
+      {view === 'staff' && (
+        <PanelResult
+          data={staff.result}
+          retry={staff.reload}
+          render={(people) => (
+            <Roster
+              people={people}
+              roles={roles.result.kind === 'ready' ? roles.result.data : []}
+              session={session}
+              stepUp={stepUp}
+              refresh={staff.reload}
+            />
+          )}
+        />
+      )}
+      {view === 'roles' && (
         <PanelResult
           data={roles.result}
           retry={roles.reload}
           render={(data) => <Roles roles={data} />}
         />
-      ) : (
-        <>
-          {canInvite && (
-            <PanelResult
-              data={roles.result}
-              retry={roles.reload}
-              render={(data) => (
-                <Invitations
-                  roles={data.filter((role) => role.invitable)}
-                  canRead={canRead}
-                  stepUp={stepUp}
-                />
-              )}
+      )}
+      {canInvite && invite && (
+        <PanelResult
+          data={roles.result}
+          retry={roles.reload}
+          render={(data) => (
+            <Invite
+              roles={data.filter((role) => role.invitable)}
+              stepUp={stepUp}
+              refresh={pending.reload}
+              done={() => {
+                setView('pending');
+              }}
             />
           )}
-          <PanelResult
-            data={staff.result}
-            retry={staff.reload}
-            render={(people) => {
-              const member = people.find((person) => person.userRef === selected);
-              return (
-                <>
-                  <div className="auth-panel overflow-x-auto">
-                    <table
-                      aria-label="Staff accounts"
-                      className="w-full border-collapse text-left text-sm"
-                    >
-                      <thead>
-                        <tr>
-                          <th scope="col">Account ID</th>
-                          <th scope="col">Roles</th>
-                          <th scope="col">State</th>
-                          {(canAssign || canSuspend) && <th scope="col">Actions</th>}
-                        </tr>
-                      </thead>
-                      <tbody>
-                        {people.map((person) => (
-                          <tr key={person.userRef}>
-                            <td>
-                              <p className="font-mono text-xs">{person.userRef}</p>
-                              {canRead && <StaffName userRef={person.userRef} stepUp={stepUp} />}
-                            </td>
-                            <td>{person.roles.join(', ') || '—'}</td>
-                            <td className="capitalize">{labelOf(person.status)}</td>
-                            {(canAssign || canSuspend) && (
-                              <td>
-                                {person.userRef !== session.userRef && (
-                                  <Button
-                                    variant="secondary"
-                                    onClick={() => {
-                                      setSelected(person.userRef);
-                                    }}
-                                  >
-                                    Manage
-                                  </Button>
-                                )}
-                              </td>
-                            )}
-                          </tr>
-                        ))}
-                      </tbody>
-                    </table>
-                  </div>
-                  {member !== undefined && (
-                    <Manage
-                      key={member.userRef + ':' + member.status + ':' + member.roles.join(',')}
-                      member={member}
-                      roles={roles.result.kind === 'ready' ? roles.result.data : []}
-                      canAssign={canAssign}
-                      canSuspend={canSuspend}
-                      stepUp={stepUp}
-                      onChange={staff.reload}
-                      onClose={() => {
-                        setSelected(undefined);
-                      }}
-                    />
-                  )}
-                </>
-              );
-            }}
-          />
-        </>
+        />
+      )}
+      {canInvite && view === 'pending' && (
+        <Pending
+          pending={pending}
+          canRead={session.permissions.includes('privacy.token.detokenize')}
+          stepUp={stepUp}
+        />
       )}
     </section>
   );
 }
 
+const states = ['active', 'suspended', 'locked', 'pending_activation', 'closed'] as const;
+
+function Roster({
+  people,
+  roles,
+  session,
+  stepUp,
+  refresh,
+}: StaffProps & {
+  readonly people: readonly Member[];
+  readonly roles: readonly Role[];
+  readonly refresh: () => void;
+}) {
+  const [query, setQuery] = useState('');
+  const [state, setState] = useState('');
+  const [selected, setSelected] = useState<string>();
+  const opener = useRef<HTMLButtonElement>(null);
+  const canAssign = session.permissions.includes('system.role.assign');
+  const canSuspend = session.permissions.includes('system.user.suspend');
+  const canRead = session.permissions.includes('privacy.token.detokenize');
+  const actions = canAssign || canSuspend;
+  const filtered = people.filter(
+    (person) =>
+      (state === '' || state === person.status) &&
+      person.userRef.toLowerCase().includes(query.trim().toLowerCase()),
+  );
+  const member = filtered.find(
+    (person) =>
+      person.userRef === selected &&
+      person.userRef !== session.userRef &&
+      person.status !== 'closed',
+  );
+  return (
+    <>
+      <div className="staff-filters">
+        <input
+          aria-label="Filter by account ID"
+          placeholder="Filter by account ID"
+          type="search"
+          autoComplete="off"
+          value={query}
+          onChange={(event) => {
+            setQuery(event.target.value);
+            setSelected(undefined);
+          }}
+        />
+        <select
+          aria-label="Filter by state"
+          value={state}
+          onChange={(event) => {
+            setState(event.target.value);
+            setSelected(undefined);
+          }}
+        >
+          <option value="">All states</option>
+          {states.map((status) => (
+            <option key={status} value={status}>
+              {labelOf(status)}
+            </option>
+          ))}
+        </select>
+        <output>
+          {filtered.length} of {people.length} accounts
+        </output>
+      </div>
+      {actions && member !== undefined && (
+        <Manage
+          key={member.userRef + ':' + member.status + ':' + member.roles.join(',')}
+          member={member}
+          roles={roles}
+          canAssign={canAssign}
+          canSuspend={canSuspend}
+          stepUp={stepUp}
+          onChange={refresh}
+          onClose={() => {
+            setSelected(undefined);
+            opener.current?.focus();
+          }}
+        />
+      )}
+      {filtered.length === 0 ? (
+        <p className="auth-panel p-5">No accounts match.</p>
+      ) : (
+        <div className="auth-panel">
+          <table className="staff-roster" aria-label="Staff accounts">
+            <thead>
+              <tr>
+                <th scope="col">Account ID</th>
+                {canRead && <th scope="col">Name</th>}
+                <th scope="col">Roles</th>
+                <th scope="col">State</th>
+                {actions && <th scope="col">Actions</th>}
+              </tr>
+            </thead>
+            <tbody>
+              {filtered.map((person) => (
+                <tr key={person.userRef}>
+                  <td>
+                    <span aria-hidden="true">Account ID</span>
+                    <code>{person.userRef}</code>
+                  </td>
+                  {canRead && (
+                    <td>
+                      <span aria-hidden="true">Name</span>
+                      <StaffName userRef={person.userRef} stepUp={stepUp} />
+                    </td>
+                  )}
+                  <td>
+                    <span aria-hidden="true">Roles</span>
+                    <div className="staff-tags">
+                      {person.roles.length === 0
+                        ? '—'
+                        : person.roles.map((role) => (
+                            <code key={role} data-role={role}>
+                              {role}
+                            </code>
+                          ))}
+                    </div>
+                  </td>
+                  <td>
+                    <span aria-hidden="true">State</span>
+                    <span className="staff-status" data-state={person.status}>
+                      {labelOf(person.status)}
+                    </span>
+                  </td>
+                  {actions && (
+                    <td>
+                      {person.userRef === session.userRef ? (
+                        <small>This is you</small>
+                      ) : (
+                        person.status !== 'closed' && (
+                          <Button
+                            variant="secondary"
+                            onClick={(event) => {
+                              opener.current = event.currentTarget;
+                              setSelected(person.userRef);
+                            }}
+                          >
+                            Manage
+                          </Button>
+                        )
+                      )}
+                    </td>
+                  )}
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      )}
+    </>
+  );
+}
+
+const level = { standard: 'Standard', step_up: 'Step-up', dual_control: 'Two-person' };
+
 function Roles({ roles }: { readonly roles: readonly Role[] }) {
   return (
-    <div className="auth-panel divide-y divide-[#e1e7df]">
+    <div className="auth-panel role-list">
       {roles.map((role) => (
         <details key={role.name} className="px-5 py-4">
           <summary className="cursor-pointer font-semibold">{role.name}</summary>
           <p className="my-3 text-sm text-muted">{role.description}</p>
-          <ul className="grid gap-1 text-xs sm:grid-cols-2 lg:grid-cols-3">
-            {role.permissions.map((permission) => (
-              <li key={permission} className="break-all font-mono">
-                {permission}
-              </li>
-            ))}
-          </ul>
+          {Object.entries(Object.groupBy(role.permissions, (key) => key.split('.')[0] ?? key)).map(
+            ([group, keys]) => (
+              <section key={group}>
+                <h2 className="kicker">{group}</h2>
+                <ul>
+                  {keys?.map((key) => {
+                    const sensitivity = role.sensitivity?.[key];
+                    return (
+                      <li key={key}>
+                        <code>{key}</code>
+                        <span data-level={sensitivity}>
+                          {sensitivity === undefined ? 'Level unavailable' : level[sensitivity]}
+                        </span>
+                      </li>
+                    );
+                  })}
+                </ul>
+              </section>
+            ),
+          )}
         </details>
       ))}
     </div>
@@ -181,18 +335,27 @@ export function StaffName({
   );
 }
 
-function Invitations({
+function Invite({
   roles,
-  canRead,
   stepUp,
+  refresh,
+  done,
 }: {
   readonly roles: readonly Role[];
-  readonly canRead: boolean;
   readonly stepUp: () => void;
+  readonly refresh: () => void;
+  readonly done: () => void;
 }) {
-  const pending = usePanel(loadInvitations);
   const [share, setShare] = useState<{ readonly link: string; readonly expiresAt: string }>();
-  const [copied, setCopied] = useState(false);
+  const [copy, setCopy] = useState<'copy' | 'ok' | 'manual'>('copy');
+  async function copyLink(link: string) {
+    try {
+      await navigator.clipboard.writeText(link);
+      setCopy('ok');
+    } catch {
+      setCopy('manual');
+    }
+  }
   const invite = useForm(async (data) => {
     const result = await call('invite', {
       email: value(data, 'email'),
@@ -201,13 +364,9 @@ function Invitations({
     const url = new URL('/invite', window.location.origin);
     url.hash = new URLSearchParams({ token: result.token }).toString();
     setShare({ link: url.href, expiresAt: result.expiresAt });
-    setCopied(false);
-    pending.reload();
-  });
-  const revoke = useForm(async (data) => {
-    await call('revokeInvitation', { invitationId: value(data, 'invitationId') });
-    pending.reload();
-  });
+    setCopy('copy');
+    refresh();
+  }, stepUp);
   return (
     <section className="auth-panel grid gap-4 p-5" aria-labelledby="invite-heading">
       <h2 id="invite-heading" className="font-semibold">
@@ -225,57 +384,76 @@ function Invitations({
             <Button
               variant="secondary"
               onClick={() => {
-                void navigator.clipboard.writeText(share.link).then(
-                  () => {
-                    setCopied(true);
-                  },
-                  () => {
-                    setCopied(false);
-                  },
-                );
+                void copyLink(share.link);
               }}
             >
-              {copied ? 'Copied' : 'Copy link'}
+              {copy === 'ok' ? 'Copied' : 'Copy link'}
             </Button>
+            {copy === 'manual' && <p role="status">Select and copy the invitation link above.</p>}
             <Button
               onClick={() => {
-                setShare(undefined);
+                done();
               }}
             >
               Done
             </Button>
           </div>
         </div>
+      ) : roles.length === 0 ? (
+        <p>No roles available to invite.</p>
       ) : (
-        roles.length > 0 && (
-          <form
-            className="grid items-end gap-3 sm:grid-cols-[2fr_1fr_auto]"
-            onSubmit={invite.submit}
-          >
-            <Field
-              name="email"
-              label="Invitee email"
-              type="email"
-              autoComplete="off"
-              maxLength={254}
-              required
-            />
-            <RoleSelect roles={roles.map(({ name }) => name)} />
-            <Button type="submit" disabled={invite.busy}>
-              Create invitation
-            </Button>
-          </form>
-        )
+        <form className="grid items-end gap-3 sm:grid-cols-[2fr_1fr_auto]" onSubmit={invite.submit}>
+          <Field
+            name="email"
+            label="Invitee email"
+            type="email"
+            autoComplete="off"
+            maxLength={254}
+            required
+          />
+          <RoleSelect roles={roles.map(({ name }) => name)} />
+          <Button type="submit" disabled={invite.busy}>
+            Create invitation
+          </Button>
+        </form>
       )}
+    </section>
+  );
+}
+
+function Pending({
+  pending,
+  canRead,
+  stepUp,
+}: {
+  readonly pending: ReturnType<typeof usePanel<AdminOutput<'pendingInvitations'>>>;
+  readonly canRead: boolean;
+  readonly stepUp: () => void;
+}) {
+  const revoke = useForm(async (data) => {
+    await call('revokeInvitation', { invitationId: value(data, 'invitationId') });
+    pending.reload();
+  }, stepUp);
+  return (
+    <section className="auth-panel grid gap-4 p-5" aria-labelledby="pending-heading">
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <h2 id="pending-heading" className="font-semibold">
+          Your pending invitations
+        </h2>
+        <Button variant="secondary" onClick={pending.reload}>
+          Refresh invitations
+        </Button>
+      </div>
       {revoke.feedback !== undefined && <Notice error>{revoke.feedback}</Notice>}
       <PanelResult
         data={pending.result}
         retry={pending.reload}
         render={(data) =>
-          data.length > 0 && (
+          data.length === 0 ? (
+            <p>No pending invitations.</p>
+          ) : (
             <>
-              <h3 className="text-sm font-semibold">Your pending invitations</h3>
-              <ul className="divide-y divide-[#e1e7df]">
+              <ul className="divide-y divide-line">
                 {data.map((item) => (
                   <li
                     key={item.invitationId}
@@ -342,6 +520,10 @@ function Manage({
   readonly onChange: () => void;
   readonly onClose: () => void;
 }) {
+  const heading = useRef<HTMLHeadingElement>(null);
+  useEffect(() => {
+    heading.current?.focus();
+  }, []);
   const action = useForm(async (data) => {
     const userRef = member.userRef;
     const operation = value(data, 'action');
@@ -366,7 +548,7 @@ function Manage({
     <section className="auth-panel grid gap-4 p-5" aria-labelledby="manage-heading">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div>
-          <h2 id="manage-heading" className="font-semibold">
+          <h2 ref={heading} tabIndex={-1} id="manage-heading" className="font-semibold">
             Manage staff
           </h2>
           <p className="break-all font-mono text-xs text-muted">{member.userRef}</p>

@@ -21570,6 +21570,21 @@
                           "pattern": "^[a-z][a-z0-9_.]+$"
                         }
                       },
+                      "sensitivity": {
+                        "type": "object",
+                        "propertyNames": {
+                          "type": "string",
+                          "pattern": "^[a-z][a-z0-9_.]+$"
+                        },
+                        "additionalProperties": {
+                          "type": "string",
+                          "enum": [
+                            "standard",
+                            "step_up",
+                            "dual_control"
+                          ]
+                        }
+                      },
                       "invitable": {
                         "type": "boolean"
                       },

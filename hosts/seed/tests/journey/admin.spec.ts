@@ -118,6 +118,7 @@ test('synthetic staff enrol, step up, invite and approve a privileged staff role
     await page.reload();
     await expect(page.getByText('Identity verified until', { exact: false })).toBeVisible();
     await page.getByRole('button', { name: 'Staff and roles' }).click();
+    await page.getByRole('button', { name: 'Invite staff', exact: true }).click();
     const invitedEmail = 'synthetic-founder@example.test';
     await page.getByLabel('Invitee email').fill(invitedEmail);
     await page.getByLabel('Role', { exact: true }).selectOption('FOUNDER');

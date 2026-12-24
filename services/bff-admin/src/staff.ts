@@ -1,4 +1,5 @@
 import type { StaffContract } from '@kalakar/contracts';
+import { permissionSpec } from '@kalakar/permissions';
 import { Personal } from '@kalakar/privacy';
 import { operation, staffCaller, type Route } from './operation.js';
 
@@ -14,6 +15,9 @@ export function staffRoutes(staff: () => StaffContract): readonly Route[] {
       body: (await staff().listRoles(staffCaller(caller))).map(({ permissions, ...role }) => ({
         ...role,
         permissions: [...permissions],
+        sensitivity: Object.fromEntries(
+          permissions.map((key) => [key, permissionSpec(key).sensitivity]),
+        ),
       })),
     })),
     operation('pendingInvitations', async (_input, _request, caller) => ({

@@ -40,9 +40,10 @@ phone (Google Authenticator or Microsoft Authenticator).
 
 1. In the admin console, press **Verify identity** and give a fresh code. Some steps ask for this again later:
    just give the next code.
-2. Open **Staff and roles**. As the invitee's e-mail type `second-approver@example.test` (it sends nothing; any
-   address that is not yours works), choose the role **FOUNDER**, and press **Create invitation**. Copy the
-   **Invitation link** it shows, then press **Done**.
+2. Open **Staff and roles** and select **Invite staff**. Enter `second-approver@example.test`
+   for the invitee, choose **FOUNDER**, then press **Create invitation**. No email is sent.
+   Copy the **Invitation link** before pressing **Done**. Leaving this view hides the link.
+   **Your pending invitations** lists the expiry and lets you revoke an unused invitation.
 3. Open a **private window** (Ctrl+Shift+N in Chrome or Edge) and paste the link there. The private window keeps
    the two accounts' sessions apart; the same window would mix them. Give the name "Second approver
    (development)" and a password of its own, then press **Accept invitation**.

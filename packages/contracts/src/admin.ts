@@ -1147,6 +1147,9 @@ export const adminOperations = {
         name: roleName,
         description: z.string(),
         permissions: z.array(permission),
+        sensitivity: z
+          .record(permission, z.enum(['standard', 'step_up', 'dual_control']))
+          .optional(),
         invitable: z.boolean(),
         assignable: z.boolean(),
       }),
