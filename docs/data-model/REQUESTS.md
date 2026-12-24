@@ -54,6 +54,7 @@ needed by.
 | R-0041 | 15 Dec 2026 | DM-16 1.2, DM-18 1.2 | Three payment events DM-18 sends to SVC-15 that DM-16 cannot consume; no template key for `PayoutScheduled` | DM-16's next revision | Open |
 | R-0042 | 16 Dec 2026 | DM-16 1.2 | An e-mail template has no subject line | DM-16's next revision | Open |
 | R-0043 | 19 Dec 2026 | DM-07 1.1 | The wrong-symbol test sometimes generates a valid reference | DM-07’s next revision | Open |
+| R-0044 | 24 Dec 2026 | DM-15 1.1 | Erasure of a rejected likeness and recovery after partial version deletion | Before 2.51 is connected | Open |
 
 ---
 
@@ -1042,3 +1043,24 @@ and the choice of a replacement symbol. A valid result is possible. The count wa
 In a future revision generate one sample, keep its body and replace its own final symbol with
 a different one. Preserve the original suite and its manifest entry. No production change or
 weaker check is needed. This request remains open.
+
+## R-0044 · Erasure when intake kept no master or a gate failed
+
+Raised 24 December 2026 while tracing 2.51 against DM-15 §09 and 0048.
+
+An image depicting a person can fail intake. SVC-07 purges the raw upload and records
+a rejection without a sanitised master. DM-15 requires a master key in every purge
+record, with a nonblank version in each region. Never invent either version. An image
+rejected at a gate can have a real master and failed gate results. The validator allows
+failed gates and rejection evidence only in the rejected state, yet §09 says to keep
+the gate results after erasure. The delivered tests cover an approved portrait.
+
+At the separate DM-15 revision, specify a terminal state for the no-master case with
+positive quarantine evidence and removal of the likeness reference. Allow erasure to
+retain the gate decision without permitting a failed gate on a usable asset. Include
+pending uploads that can complete after the trigger. Pin a durable work record before
+deleting versions, separate from the permanent completion record. Block concurrent
+intake and publication until all copies, late replication and invalidations are checked.
+Test restart after each partial step and keep evidence free of personal fields.
+No delivered model has changed. Do not claim the event while any affected file lacks
+a safe disposition.
