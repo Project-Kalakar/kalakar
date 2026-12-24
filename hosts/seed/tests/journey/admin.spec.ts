@@ -329,6 +329,7 @@ test('synthetic staff enrol, step up, invite and approve a privileged staff role
       const [cluster] = await desk.listClusters(asAdmin);
       if (cluster === undefined) throw new Error('Expected the synthetic cluster');
       await page.getByRole('button', { name: 'Artisans', exact: true }).click();
+      await page.getByRole('button', { name: 'Capture at a visit' }).click();
       const captureForm = page.getByRole('form', { name: 'Capture an applicant' });
       await captureForm.getByLabel('Full name').fill(MAKER_NAME);
       await captureForm.getByLabel('Phone').fill(MAKER_PHONE);
@@ -384,7 +385,14 @@ test('synthetic staff enrol, step up, invite and approve a privileged staff role
       });
 
       // The visitor cannot decide; the other founder approves, then records consent and a profile.
+      await page.getByRole('button', { name: 'Applicants waiting' }).click();
       await expect(page.getByText(applicantId, { exact: true })).toBeVisible();
+      const ownApplicant = page.getByRole('listitem').filter({ hasText: applicantId });
+      await expect(ownApplicant).toContainText('You visited.');
+      await expect(ownApplicant).not.toContainText(MAKER_PHONE);
+      await expect(
+        ownApplicant.getByRole('button', { name: /Approve as artisan|Reject applicant/ }),
+      ).toHaveCount(0);
       await invited.getByRole('button', { name: 'Artisans', exact: true }).click();
       const applicant = invited.getByRole('listitem').filter({ hasText: applicantId });
       // Who the applicant is, when asked for, after step-up (decision 0042).
@@ -401,12 +409,15 @@ test('synthetic staff enrol, step up, invite and approve a privileged staff role
       await expect(
         invited.getByText('No applicant in this cluster is waiting for a decision.'),
       ).toBeVisible();
+      await invited.getByRole('button', { name: 'Verified artisans', exact: true }).click();
       await invited.getByRole('button', { name: `Open ${artisan}` }).click();
+      await invited.getByRole('button', { name: 'Consents', exact: true }).click();
       await invited.getByLabel('Consent to').selectOption('platform_display');
       await invited.getByRole('button', { name: 'Record decision' }).click();
       await expect(invited.getByText('Public profile on the shop: granted.')).toBeVisible();
       // The vault's decision reaches the artisan's own record by the relay, as in production.
       for (let i = 0; i < 3; i += 1) expect(await app.host.runJob('outbox-relay')).toBe(true);
+      await invited.getByRole('button', { name: 'Public profile', exact: true }).click();
       await invited.getByLabel('Name shown on the shop').fill('Synthetic Workshop');
       await invited.getByRole('button', { name: 'Save public profile' }).click();
       await expect(invited.getByText('The public profile is saved.')).toBeVisible();
@@ -417,6 +428,7 @@ test('synthetic staff enrol, step up, invite and approve a privileged staff role
       // The admin adds a craft, agrees a rate, and lowers it with the other founder's approval.
       await page.getByRole('button', { name: 'Overview' }).click();
       await page.getByRole('button', { name: 'Artisans', exact: true }).click();
+      await page.getByRole('button', { name: 'Verified artisans', exact: true }).click();
       await page.getByRole('button', { name: `Open ${artisan}` }).click();
       await page.getByRole('button', { name: 'Show name and phone' }).click();
       if (await verifyIfAsked(page, code)) {
@@ -426,10 +438,12 @@ test('synthetic staff enrol, step up, invite and approve a privileged staff role
         page.getByRole('definition').filter({ hasText: `${MAKER_NAME} · ${MAKER_PHONE}` }),
       ).toBeVisible();
       const second = toDisplayId('craft', newId('craft'));
+      await page.getByRole('button', { name: 'Crafts', exact: true }).click();
       await page.getByLabel('Craft ID').fill(second);
       await page.getByLabel('Years in the craft').fill('5');
       await page.getByRole('button', { name: 'Save craft' }).click();
       await expect(page.getByText(`${second} is saved.`)).toBeVisible();
+      await page.getByRole('button', { name: 'Payout rates', exact: true }).click();
       await page.getByText('Record a rate').click();
       await page.getByLabel('Rate (rupees)').fill('800');
       await page.getByLabel('Trader benchmark (rupees)').fill('600');
@@ -468,6 +482,7 @@ test('synthetic staff enrol, step up, invite and approve a privileged staff role
       // (decision 0044). The other founder opens the scan, after step-up.
       const printed = Buffer.from('%PDF-1.4\n% Synthetic agreement for the journey\n%%EOF\n');
       const signedScan = greyPng(40, 60);
+      await page.getByRole('button', { name: 'Agreements', exact: true }).click();
       await page.getByText('Record a signed agreement').click();
       const agreementForm = page.getByRole('form', { name: 'Record a signed agreement' });
       await agreementForm.getByLabel('Agreement version').fill('synthetic.v1');
@@ -509,7 +524,9 @@ test('synthetic staff enrol, step up, invite and approve a privileged staff role
       expect(JSON.stringify(recorded)).not.toContain('s3://');
       await invited.getByRole('button', { name: 'Overview' }).click();
       await invited.getByRole('button', { name: 'Artisans', exact: true }).click();
+      await invited.getByRole('button', { name: 'Verified artisans', exact: true }).click();
       await invited.getByRole('button', { name: `Open ${artisan}` }).click();
+      await invited.getByRole('button', { name: 'Agreements', exact: true }).click();
       await invited.getByRole('button', { name: 'Open scan of version 1' }).click();
       if (await verifyIfAsked(invited, invitedCode)) {
         await invited.getByRole('button', { name: 'Open scan of version 1' }).click();
@@ -1747,6 +1764,7 @@ test('synthetic staff enrol, step up, invite and approve a privileged staff role
       expect(left.filter((name) => name.startsWith('__Secure-kalakar-admin-'))).toHaveLength(2);
       await hub.close();
       await page.getByRole('button', { name: 'Artisans', exact: true }).click();
+      await page.getByRole('button', { name: 'Verified artisans', exact: true }).click();
       await page.getByRole('button', { name: `Open ${artisan}` }).click();
 
       await page.getByText('Change status').click();

@@ -82,7 +82,17 @@ const answers: Readonly<Record<string, unknown>> = {
   ],
   listApplicants: [
     {
+      visitedByCaller: true,
       applicantId,
+      clusterId,
+      craft,
+      state: 'visited',
+      registeredAt: instant,
+      visitedAt: visited,
+    },
+    {
+      visitedByCaller: false,
+      applicantId: uuid,
       clusterId,
       craft,
       state: 'visited',
@@ -351,7 +361,17 @@ describe('each artisan route', () => {
     const at = instant.toISOString();
     expect((await ask('/artisans/applicants', { clusterId })).body).toEqual([
       {
+        visitedByCaller: true,
         applicantId,
+        clusterId,
+        craft,
+        state: 'visited',
+        registeredAt: at,
+        visitedAt: visited.toISOString(),
+      },
+      {
+        visitedByCaller: false,
+        applicantId: uuid,
         clusterId,
         craft,
         state: 'visited',

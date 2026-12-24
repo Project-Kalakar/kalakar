@@ -65,7 +65,12 @@ export function fieldOnboarding(
            ORDER BY registered_at, applicant_id`,
         [clusterId, authority.context.isSynthetic],
       );
-      return rows.map(toApplicant);
+      return rows.map((row) => ({
+        ...toApplicant(row),
+        visitedByCaller:
+          row.visited_by !== null &&
+          toDisplayId('user', row.visited_by as Id<'user'>) === authority.context.actor,
+      }));
     },
     async approveApplicant(caller, { applicantId, village }) {
       const name = village.trim();

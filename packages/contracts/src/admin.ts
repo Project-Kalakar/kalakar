@@ -784,7 +784,7 @@ export const adminOperations = {
     'POST',
     '/artisans/applicants',
     clusterLookup,
-    z.array(applicantWire),
+    z.array(applicantWire.extend({ visitedByCaller: z.boolean() })),
   ),
   captureApplicant: operation(
     'POST',

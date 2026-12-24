@@ -1,6 +1,7 @@
-import type { AdminInput, AdminOutput } from '@kalakar/contracts/admin';
+import { adminOperations, type AdminInput, type AdminOutput } from '@kalakar/contracts/admin';
 import { Button, Field, Notice, Select } from '@kalakar/ui';
-import { useCallback, useId, useState } from 'react';
+import './artisans.css';
+import { useCallback, useEffect, useId, useRef, useState } from 'react';
 import { call, RequestError, type Session } from './api.js';
 import { useForm, value } from './forms.js';
 import { uuidV7 } from './ids.js';
@@ -109,6 +110,8 @@ export function ArtisansScreen({
 }) {
   const may = (permission: string) => session.permissions.includes(permission);
   const clusters = usePanel(loadClusters);
+  const [view, setView] = useState<'waiting' | 'makers' | 'capture'>('waiting');
+  const [capturing, setCapturing] = useState(false);
   const [chosen, setChosen] = useState<string>();
   const [open, setOpen] = useState<string>();
   // Bumped by any change, so that every list below is read again.
@@ -118,10 +121,11 @@ export function ArtisansScreen({
   }, []);
 
   return (
-    <section className="grid gap-5" aria-labelledby="artisans-heading">
-      <h1 id="artisans-heading" className="text-2xl font-semibold">
-        Artisans
-      </h1>
+    <section className="artisan-page" aria-labelledby="artisans-heading">
+      <header>
+        <span className="kicker">Makers and pieces</span>
+        <h1 id="artisans-heading">Artisans</h1>
+      </header>
       <PanelResult
         data={clusters.result}
         retry={clusters.reload}
@@ -131,12 +135,14 @@ export function ArtisansScreen({
           }
           const clusterId = chosen ?? list[0]?.id ?? '';
           return (
-            <div className="grid gap-5">
-              <div className="max-w-sm">
+            <>
+              <div className="cluster-choice">
                 <Select
                   label="Cluster"
                   value={clusterId}
                   onChange={(event) => {
+                    setView('waiting');
+                    setCapturing(false);
                     setChosen(event.target.value);
                     setOpen(undefined);
                   }}
@@ -148,41 +154,96 @@ export function ArtisansScreen({
                   ))}
                 </Select>
               </div>
-              {may('artisan.create') && <FieldQueue userRef={session.userRef} onSent={changed} />}
-              {may('artisan.create') && (
-                <CaptureSection
-                  key={clusterId}
-                  clusterId={clusterId}
-                  stepUp={stepUp}
-                  onCaptured={changed}
-                />
-              )}
-              <ApplicantsSection
-                clusterId={clusterId}
-                revision={revision}
-                mayVerify={may('artisan.verify')}
-                mayReject={may('artisan.reject')}
-                mayRead={may('privacy.token.detokenize')}
-                stepUp={stepUp}
-                onDecided={changed}
-              />
-              <MakersSection
-                clusterId={clusterId}
-                revision={revision}
-                open={open}
-                onOpen={setOpen}
-              />
-              {open !== undefined && (
-                <ArtisanSection
-                  key={open}
-                  artisan={open}
-                  revision={revision}
-                  may={may}
-                  stepUp={stepUp}
-                  onChanged={changed}
-                />
-              )}
-            </div>
+              <div className="cluster-work">
+                {may('artisan.create') && (
+                  <div className="cluster-offline">
+                    <section
+                      className="auth-panel grid content-start gap-3 p-5"
+                      aria-label="Visits with no signal"
+                    >
+                      <h2 className="font-semibold">Visits with no signal</h2>
+                      <PrepareKit clusterId={clusterId} />
+                    </section>
+                    <FieldQueue userRef={session.userRef} onSent={changed} />
+                  </div>
+                )}
+                <div className="desk-tabs" role="group" aria-label="Artisans views">
+                  <button
+                    type="button"
+                    aria-pressed={view === 'waiting'}
+                    onClick={() => {
+                      setOpen(undefined);
+                      setView('waiting');
+                    }}
+                  >
+                    Applicants waiting
+                  </button>
+                  <button
+                    type="button"
+                    aria-pressed={view === 'makers'}
+                    onClick={() => {
+                      setOpen(undefined);
+                      setView('makers');
+                    }}
+                  >
+                    Verified artisans
+                  </button>
+                  {may('artisan.create') && (
+                    <button
+                      type="button"
+                      aria-pressed={view === 'capture'}
+                      onClick={() => {
+                        setOpen(undefined);
+                        setCapturing(true);
+                        setView('capture');
+                      }}
+                    >
+                      Capture at a visit
+                    </button>
+                  )}
+                </div>
+                {may('artisan.create') && capturing && (
+                  <div hidden={view !== 'capture'}>
+                    <CaptureSection clusterId={clusterId} stepUp={stepUp} onCaptured={changed} />
+                  </div>
+                )}
+                {view === 'waiting' && (
+                  <ApplicantsSection
+                    key={clusterId}
+                    clusterId={clusterId}
+                    revision={revision}
+                    mayVerify={may('artisan.verify')}
+                    mayReject={may('artisan.reject')}
+                    mayRead={may('privacy.token.detokenize')}
+                    stepUp={stepUp}
+                    onDecided={changed}
+                  />
+                )}
+                {view === 'makers' && (
+                  <MakersSection
+                    clusterId={clusterId}
+                    revision={revision}
+                    open={open}
+                    onOpen={setOpen}
+                  />
+                )}
+                {view === 'makers' && open !== undefined && (
+                  <ArtisanSection
+                    key={open}
+                    clusterName={list.find((item) => item.id === clusterId)?.name ?? clusterId}
+                    artisan={open}
+                    revision={revision}
+                    may={may}
+                    stepUp={stepUp}
+                    onChanged={changed}
+                    onClose={() => {
+                      setOpen(undefined);
+                      document.getElementById('open-' + open)?.focus();
+                    }}
+                  />
+                )}
+              </div>
+            </>
           );
         }}
       />
@@ -277,9 +338,28 @@ function CaptureSection({
           </Button>
         </div>
       </form>
-      <PrepareKit clusterId={clusterId} />
     </section>
   );
+}
+
+// Remount the previous disclosure alone. Its pending response can no longer become visible,
+// even if the requests finish in reverse order. Leave unfinished decision forms intact.
+function useSingleDisclosure() {
+  const [state, setState] = useState<{ active?: string; cleared: ReadonlyMap<string, number> }>({
+    cleared: new Map(),
+  });
+  return {
+    keyFor: (id: string) => state.cleared.get(id) ?? 0,
+    begin: (id: string) => {
+      setState((previous) => {
+        if (previous.active === id) return previous;
+        const cleared = new Map(previous.cleared);
+        if (previous.active !== undefined)
+          cleared.set(previous.active, (cleared.get(previous.active) ?? 0) + 1);
+        return { active: id, cleared };
+      });
+    },
+  };
 }
 
 function ApplicantsSection({
@@ -305,9 +385,10 @@ function ApplicantsSection({
     [clusterId, revision],
   );
   const applicants = usePanel(load);
+  const contact = useSingleDisclosure();
   const [done, setDone] = useState<string>();
   return (
-    <section className="auth-panel grid gap-4 p-5" aria-labelledby="applicants-heading">
+    <section className="grid min-w-0 gap-3" aria-labelledby="applicants-heading">
       <h2 id="applicants-heading" className="font-semibold">
         Applicants waiting for a decision
       </h2>
@@ -320,11 +401,12 @@ function ApplicantsSection({
           list.length === 0 ? (
             <Notice>No applicant in this cluster is waiting for a decision.</Notice>
           ) : (
-            <ul className="grid gap-3">
+            <ul className="auth-panel applicant-rows">
               {list.map((applicant) => (
                 <ApplicantItem
                   key={applicant.applicantId}
                   applicant={applicant}
+                  contact={contact}
                   mayVerify={mayVerify}
                   mayReject={mayReject}
                   mayRead={mayRead}
@@ -345,6 +427,7 @@ function ApplicantsSection({
 
 function ApplicantItem({
   applicant,
+  contact,
   mayVerify,
   mayReject,
   mayRead,
@@ -352,6 +435,7 @@ function ApplicantItem({
   onDecided,
 }: {
   readonly applicant: Applicant;
+  readonly contact: ReturnType<typeof useSingleDisclosure>;
   readonly mayVerify: boolean;
   readonly mayReject: boolean;
   readonly mayRead: boolean;
@@ -364,54 +448,85 @@ function ApplicantItem({
       village: value(data, 'village'),
     });
     onDecided(`Approved: ${artisan} is a verified artisan.`);
-  });
+  }, stepUp);
   const reject = useForm(async (data) => {
     await call('rejectApplicant', {
       applicantId: applicant.applicantId,
       reasonCode: value(data, 'reasonCode'),
     });
     onDecided(`Rejected: ${applicant.applicantId}.`);
-  });
+  }, stepUp);
   const feedback = approve.feedback ?? reject.feedback;
+  const eligible = applicant.state === 'visited' && !applicant.visitedByCaller;
   return (
-    <li className="grid gap-3 rounded-md border border-line p-4">
-      <p className="break-all font-mono text-xs">{applicant.applicantId}</p>
-      <p className="text-sm">
-        {labelOf(applicant.state)} · craft{' '}
-        <span className="break-all font-mono text-xs">{applicant.craft ?? 'not given'}</span>
-        {applicant.visitedAt !== null && <> · visited {formatDateTime(applicant.visitedAt)}</>}
-      </p>
-      {mayRead && (
-        <ContactReveal
-          stepUp={stepUp}
-          read={() => call('applicantContact', { applicantId: applicant.applicantId })}
-        />
-      )}
+    <li>
+      <dl>
+        <div>
+          <dt>Applicant</dt>
+          <dd>{applicant.applicantId}</dd>
+        </div>
+        <div>
+          <dt>State</dt>
+          <dd>
+            <span className="maker-state">{labelOf(applicant.state)}</span>
+          </dd>
+        </div>
+        <div>
+          <dt>Craft</dt>
+          <dd>{applicant.craft ?? 'Not given'}</dd>
+        </div>
+        <div>
+          <dt>Visited</dt>
+          <dd>
+            {applicant.visitedAt === null
+              ? 'No visit recorded'
+              : formatDateTime(applicant.visitedAt)}
+          </dd>
+        </div>
+        {mayRead && (
+          <div>
+            <dt>Name and phone</dt>
+            <dd>
+              <ContactReveal
+                key={contact.keyFor(applicant.applicantId)}
+                stepUp={stepUp}
+                read={() => {
+                  contact.begin(applicant.applicantId);
+                  return call('applicantContact', { applicantId: applicant.applicantId });
+                }}
+              />
+            </dd>
+          </div>
+        )}
+      </dl>
+      {applicant.visitedByCaller && <p>You visited. Someone else must decide.</p>}
       {feedback !== undefined && <Notice error>{feedback}</Notice>}
-      <div className="flex flex-wrap gap-4">
-        {mayVerify && (
-          <form onSubmit={approve.submit} className="flex flex-wrap items-end gap-2">
-            <Field name="village" label="Village" required maxLength={150} />
-            <Button type="submit" disabled={approve.busy}>
-              Approve as artisan
-            </Button>
-          </form>
-        )}
-        {mayReject && (
-          <form onSubmit={reject.submit} className="flex flex-wrap items-end gap-2">
-            <Field
-              name="reasonCode"
-              label="Reason for rejecting"
-              pattern={REASON_PATTERN}
-              hint="A reason code, such as AREA.REASON"
-              required
-            />
-            <Button type="submit" variant="danger" disabled={reject.busy}>
-              Reject applicant
-            </Button>
-          </form>
-        )}
-      </div>
+      {eligible && (mayVerify || mayReject) && (
+        <div className="applicant-actions">
+          {mayVerify && (
+            <form onSubmit={approve.submit} className="flex flex-wrap items-end gap-2">
+              <Field name="village" label="Village" required maxLength={150} />
+              <Button type="submit" disabled={approve.busy || reject.busy}>
+                Approve as artisan
+              </Button>
+            </form>
+          )}
+          {mayReject && (
+            <form onSubmit={reject.submit} className="flex flex-wrap items-end gap-2">
+              <Field
+                name="reasonCode"
+                label="Reason for rejecting"
+                pattern={REASON_PATTERN}
+                hint="A reason code, such as AREA.REASON"
+                required
+              />
+              <Button type="submit" variant="danger" disabled={approve.busy || reject.busy}>
+                Reject applicant
+              </Button>
+            </form>
+          )}
+        </div>
+      )}
     </li>
   );
 }
@@ -430,7 +545,7 @@ function MakersSection({
   const load = useCallback(() => call('artisans', { clusterId }), [clusterId, revision]);
   const makers = usePanel(load);
   return (
-    <section className="auth-panel grid gap-4 p-5" aria-labelledby="makers-heading">
+    <section className="maker-roster grid min-w-0 gap-4" aria-labelledby="makers-heading">
       <h2 id="makers-heading" className="font-semibold">
         Verified artisans
       </h2>
@@ -441,8 +556,8 @@ function MakersSection({
           list.length === 0 ? (
             <Notice>No verified artisan in this cluster yet.</Notice>
           ) : (
-            <div className="overflow-x-auto">
-              <table className="w-full text-left text-sm">
+            <div className="auth-panel">
+              <table aria-label="Verified artisans" className="w-full text-left text-sm">
                 <thead>
                   <tr>
                     <th scope="col">Artisan</th>
@@ -457,15 +572,31 @@ function MakersSection({
                 <tbody>
                   {list.map((maker: Maker) => (
                     <tr key={maker.artisan}>
-                      <td className="break-all font-mono text-xs">{maker.artisan}</td>
-                      <td>
-                        {STATUSES[maker.status]}
-                        {maker.statusReasonCode !== null && <> · {maker.statusReasonCode}</>}
+                      <td className="break-all font-mono text-xs">
+                        <span aria-hidden="true">Artisan</span>
+                        <code>{maker.artisan}</code>
                       </td>
-                      <td className="break-all font-mono text-xs">{maker.primaryCraft ?? '—'}</td>
-                      <td>{formatDateTime(maker.verifiedAt)}</td>
+                      <td>
+                        <span aria-hidden="true">Status</span>
+                        <div>
+                          <span className="maker-state" data-state={maker.status}>
+                            {STATUSES[maker.status]}
+                          </span>
+                          {maker.statusReasonCode !== null && <> · {maker.statusReasonCode}</>}
+                        </div>
+                      </td>
+                      <td className="break-all font-mono text-xs">
+                        <span aria-hidden="true">Primary craft</span>
+                        <code>{maker.primaryCraft ?? '—'}</code>
+                      </td>
+                      <td>
+                        <span aria-hidden="true">Verified</span>
+                        <time dateTime={maker.verifiedAt}>{formatDateTime(maker.verifiedAt)}</time>
+                      </td>
                       <td>
                         <Button
+                          id={'open-' + maker.artisan}
+                          aria-expanded={open === maker.artisan}
                           variant={open === maker.artisan ? 'primary' : 'secondary'}
                           aria-label={`Open ${maker.artisan}`}
                           onClick={() => {
@@ -488,6 +619,8 @@ function MakersSection({
 }
 
 interface Opened {
+  readonly clusterName: string;
+  readonly onClose: () => void;
   readonly artisan: string;
   readonly revision: number;
   readonly may: (permission: string) => boolean;
@@ -495,87 +628,159 @@ interface Opened {
   readonly onChanged: () => void;
 }
 
-function ArtisanSection({ artisan, revision, may, stepUp, onChanged }: Opened) {
+function ArtisanSection({
+  artisan,
+  clusterName,
+  revision,
+  may,
+  stepUp,
+  onChanged,
+  onClose,
+}: Opened) {
+  const sections = [
+    ...(may('artisan.consent.manage') ? ['Public profile'] : []),
+    'Crafts',
+    ...(may('artisan.consent.manage') ? ['Consents'] : []),
+    ...(may('artisan.agreement.manage') ? ['Agreements'] : []),
+    ...(may('payout.view') ? ['Payout rates'] : []),
+  ];
+  // Keep unfinished forms while moving around this record. Read agreements and rates only on demand.
+  const [opened, setOpened] = useState<string[]>([]);
+  const active = sections.find((name) => name === opened[0]) ?? sections[0];
+  const used = (name: string) => active === name || opened.includes(name);
+  const heading = useRef<HTMLHeadingElement>(null);
+  useEffect(() => {
+    heading.current?.focus();
+  }, []);
   const loadView = useCallback(() => call('artisan', { artisan }), [artisan, revision]);
   const loadCrafts = useCallback(() => call('artisanCrafts', { artisan }), [artisan, revision]);
   const view = usePanel(loadView);
   const crafts = usePanel(loadCrafts);
-  const held = crafts.result.kind === 'ready' ? crafts.result.data : [];
   return (
-    <section className="auth-panel grid gap-5 p-5" aria-labelledby="artisan-heading">
-      <h2 id="artisan-heading" className="break-all font-mono text-sm font-semibold">
-        {artisan}
-      </h2>
+    <section className="maker-detail" aria-labelledby="artisan-heading">
+      <div className="maker-title">
+        <div>
+          <span className="kicker">Artisan · {clusterName}</span>
+          <h2 ref={heading} tabIndex={-1} id="artisan-heading">
+            {artisan}
+          </h2>
+        </div>
+        <Button variant="secondary" onClick={onClose}>
+          Close artisan
+        </Button>
+      </div>
       <PanelResult
         data={view.result}
         retry={view.reload}
         render={(current) => (
-          <div className="grid gap-5">
-            <dl className="grid max-w-2xl grid-cols-[auto_1fr] gap-x-4 gap-y-1 text-sm">
-              <dt className="font-semibold">Status</dt>
-              <dd>
-                {STATUSES[current.status]}
-                {current.statusReasonCode !== null && <> · {current.statusReasonCode}</>}
-              </dd>
-              <dt className="font-semibold">Verified</dt>
-              <dd>{formatDateTime(current.verifiedAt)}</dd>
-              <dt className="font-semibold">Primary craft</dt>
-              <dd className="break-all font-mono text-xs">{current.primaryCraft ?? '—'}</dd>
-              {may('privacy.token.detokenize') && (
-                <>
-                  <dt className="font-semibold">Name and phone</dt>
+          <>
+            <div className="maker-summary">
+              <dl>
+                <div>
+                  <dt>Status</dt>
                   <dd>
-                    <ContactReveal
-                      stepUp={stepUp}
-                      read={() => call('artisanContact', { artisan: current.artisan })}
-                    />
+                    <span className="maker-state" data-state={current.status}>
+                      {STATUSES[current.status]}
+                    </span>
+                    {current.statusReasonCode !== null && <> · {current.statusReasonCode}</>}
                   </dd>
-                </>
+                </div>
+                <div>
+                  <dt>Verified</dt>
+                  <dd>{formatDateTime(current.verifiedAt)}</dd>
+                </div>
+                <div>
+                  <dt>Primary craft</dt>
+                  <dd>
+                    <code>{current.primaryCraft ?? '—'}</code>
+                  </dd>
+                </div>
+                {may('privacy.token.detokenize') && (
+                  <div>
+                    <dt>Name and phone</dt>
+                    <dd>
+                      <ContactReveal
+                        stepUp={stepUp}
+                        read={() => call('artisanContact', { artisan: current.artisan })}
+                      />
+                    </dd>
+                  </div>
+                )}
+              </dl>
+              {may('artisan.status.edit') && (
+                <StatusForm current={current} stepUp={stepUp} onChanged={onChanged} />
               )}
-            </dl>
-            {may('artisan.status.edit') && (
-              <StatusForm current={current} stepUp={stepUp} onChanged={onChanged} />
-            )}
+            </div>
+            <div role="group" className="desk-tabs" aria-label="Artisan record">
+              {sections.map((name) => (
+                <button
+                  key={name}
+                  type="button"
+                  aria-pressed={active === name}
+                  onClick={() => {
+                    setOpened((previous) => [name, ...previous.filter((value) => value !== name)]);
+                  }}
+                >
+                  {name}
+                </button>
+              ))}
+            </div>
             {may('artisan.consent.manage') && (
-              <ProfilePanel current={current} stepUp={stepUp} onChanged={onChanged} />
+              <div hidden={active !== 'Public profile'}>
+                <ProfilePanel current={current} stepUp={stepUp} onChanged={onChanged} />
+              </div>
             )}
-          </div>
+            <div hidden={active !== 'Crafts'}>
+              <CraftsPanel
+                artisan={artisan}
+                crafts={crafts}
+                mayEdit={may('artisan.create')}
+                stepUp={stepUp}
+                onChanged={onChanged}
+              />
+            </div>
+            {may('artisan.consent.manage') && used('Consents') && (
+              <div hidden={active !== 'Consents'}>
+                <ConsentsPanel
+                  artisan={artisan}
+                  revision={revision}
+                  stepUp={stepUp}
+                  onChanged={onChanged}
+                />
+              </div>
+            )}
+            {may('artisan.agreement.manage') && used('Agreements') && (
+              <div hidden={active !== 'Agreements'}>
+                <AgreementsPanel
+                  artisan={artisan}
+                  revision={revision}
+                  mayOpen={active === 'Agreements' && may('artisan.agreement.scan.view')}
+                  stepUp={stepUp}
+                  onChanged={onChanged}
+                />
+              </div>
+            )}
+            {may('payout.view') && used('Payout rates') && (
+              <div hidden={active !== 'Payout rates'}>
+                <PanelResult
+                  data={crafts.result}
+                  retry={crafts.reload}
+                  render={(held) => (
+                    <RatesPanel
+                      artisan={artisan}
+                      crafts={held}
+                      revision={revision}
+                      mayEdit={may('artisan.payout_rate.edit')}
+                      mayListAgreements={may('artisan.agreement.manage')}
+                      stepUp={stepUp}
+                    />
+                  )}
+                />
+              </div>
+            )}
+          </>
         )}
       />
-      <CraftsPanel
-        artisan={artisan}
-        crafts={crafts}
-        mayEdit={may('artisan.create')}
-        stepUp={stepUp}
-        onChanged={onChanged}
-      />
-      {may('artisan.consent.manage') && (
-        <ConsentsPanel
-          artisan={artisan}
-          revision={revision}
-          stepUp={stepUp}
-          onChanged={onChanged}
-        />
-      )}
-      {may('artisan.agreement.manage') && (
-        <AgreementsPanel
-          artisan={artisan}
-          revision={revision}
-          mayOpen={may('artisan.agreement.scan.view')}
-          stepUp={stepUp}
-          onChanged={onChanged}
-        />
-      )}
-      {may('payout.view') && (
-        <RatesPanel
-          artisan={artisan}
-          crafts={held}
-          revision={revision}
-          mayEdit={may('artisan.payout_rate.edit')}
-          mayListAgreements={may('artisan.agreement.manage')}
-          stepUp={stepUp}
-        />
-      )}
     </section>
   );
 }
@@ -658,7 +863,7 @@ function ProfilePanel({
       <h3 className="text-sm font-semibold">Public profile</h3>
       <p className="text-sm text-muted">
         What the shop shows, under the artisan’s consent to a public profile. Withdrawing that
-        consent clears it.
+        consent clears it. Leave out phone numbers, exact addresses and directions.
       </p>
       {profile.displayName === null ? (
         <Notice>No public profile is shown.</Notice>
@@ -931,6 +1136,7 @@ function AgreementsPanel({
 }) {
   const load = useCallback(() => call('artisanAgreements', { artisan }), [artisan, revision]);
   const agreements = usePanel(load);
+  const scan = useSingleDisclosure();
   return (
     <div className="grid gap-3">
       <h3 className="text-sm font-semibold">Agreements</h3>
@@ -951,6 +1157,10 @@ function AgreementsPanel({
                   </span>
                   {mayOpen && (
                     <OpenScan
+                      key={scan.keyFor(agreement.agreementId)}
+                      onOpen={() => {
+                        scan.begin(agreement.agreementId);
+                      }}
                       artisan={artisan}
                       agreementId={agreement.agreementId}
                       version={agreement.version}
@@ -1105,6 +1315,7 @@ function RecordAgreement({
 
 /** One scan, opened by a founder after step-up; each opening is in the audit trail (0044). */
 function OpenScan({
+  onOpen,
   artisan,
   agreementId,
   version,
@@ -1112,16 +1323,47 @@ function OpenScan({
 }: {
   readonly artisan: string;
   readonly agreementId: string;
+  readonly onOpen: () => void;
   readonly version: number;
   readonly stepUp: () => void;
 }) {
-  const [link, setLink] = useState<string>();
+  const [link, setLink] = useState<AdminOutput<'openAgreementScan'>>();
+  useEffect(() => {
+    if (!link) return;
+    const timer = window.setTimeout(
+      () => {
+        setLink(undefined);
+      },
+      Math.max(0, Date.parse(link.expiresAt) - Date.now()),
+    );
+    return () => {
+      window.clearTimeout(timer);
+    };
+  }, [link]);
   const open = useForm(async () => {
-    setLink((await call('openAgreementScan', { artisan, agreementId })).url);
+    onOpen();
+    const next = await call('openAgreementScan', { artisan, agreementId });
+    if (Date.parse(next.expiresAt) <= Date.now())
+      throw new RequestError(
+        { status: 410, title: 'The link has already expired. Open the scan again.' },
+        null,
+      );
+    setLink(next);
   }, stepUp);
   if (link !== undefined) {
     return (
-      <a href={link} target="_blank" rel="noopener noreferrer" className="text-xs underline">
+      <a
+        href={link.url}
+        target="_blank"
+        rel="noopener noreferrer"
+        className="text-xs underline"
+        onClick={(event) => {
+          if (Date.parse(link.expiresAt) <= Date.now()) {
+            event.preventDefault();
+            setLink(undefined);
+          }
+        }}
+      >
         Scan of version {version}: open it within a minute
       </a>
     );
@@ -1154,8 +1396,32 @@ function pendingKey(artisan: string, craft: string): string {
 }
 
 function readPending(artisan: string, craft: string): Waiting | null {
-  const kept = window.localStorage.getItem(pendingKey(artisan, craft));
-  return kept === null ? null : (JSON.parse(kept) as Waiting);
+  try {
+    const kept = window.localStorage.getItem(pendingKey(artisan, craft));
+    if (kept === null) return null;
+    const candidate: unknown = JSON.parse(kept);
+    if (
+      !candidate ||
+      typeof candidate !== 'object' ||
+      !('requestId' in candidate) ||
+      !('terms' in candidate)
+    )
+      return null;
+    const parsed = adminOperations.recordPayoutRate.input.safeParse({
+      terms: candidate.terms,
+      approvalId: candidate.requestId,
+    });
+    if (
+      !parsed.success ||
+      parsed.data.approvalId === undefined ||
+      parsed.data.terms.artisan !== artisan ||
+      parsed.data.terms.craft !== craft
+    )
+      return null;
+    return { terms: parsed.data.terms, requestId: parsed.data.approvalId };
+  } catch {
+    return null;
+  }
 }
 
 function RatesPanel({
@@ -1241,12 +1507,25 @@ function CraftRates({
   const loadAgreements = useCallback(
     () =>
       mayListAgreements ? call('artisanAgreements', { artisan }) : Promise.resolve<Agreement[]>([]),
-    [artisan, mayListAgreements],
+    [artisan, mayListAgreements, revision],
   );
   const rates = usePanel(load);
   const agreements = usePanel(loadAgreements);
   const [draft, setDraft] = useState<Terms | null>(null);
-  const [waiting, setWaiting] = useState<Waiting | null>(() => readPending(artisan, craft));
+  const [waiting, setWaiting] = useState<Waiting | null>(() =>
+    mayEdit ? readPending(artisan, craft) : null,
+  );
+  const [storageError, setStorageError] = useState(false);
+  function keep(change: Waiting | null) {
+    setWaiting(change);
+    try {
+      if (change) window.localStorage.setItem(pendingKey(artisan, craft), JSON.stringify(change));
+      else window.localStorage.removeItem(pendingKey(artisan, craft));
+      setStorageError(false);
+    } catch {
+      setStorageError(true);
+    }
+  }
   const [done, setDone] = useState<string>();
   const saved = (rate: Rate) => {
     setDone(
@@ -1297,16 +1576,13 @@ function CraftRates({
       terms: draft,
       justification: value(data, 'justification'),
     });
-    const kept = { terms: draft, requestId };
-    window.localStorage.setItem(pendingKey(artisan, craft), JSON.stringify(kept));
-    setWaiting(kept);
+    keep({ terms: draft, requestId });
     setDraft(null);
   }, stepUp);
   const apply = useForm(async () => {
     if (waiting === null) return;
     saved(await call('recordPayoutRate', { terms: waiting.terms, approvalId: waiting.requestId }));
-    window.localStorage.removeItem(pendingKey(artisan, craft));
-    setWaiting(null);
+    keep(null);
   }, stepUp);
 
   return (
@@ -1354,6 +1630,12 @@ function CraftRates({
         }
       />
       {done !== undefined && <Notice>{done}</Notice>}
+      {storageError && (
+        <Notice error>
+          This browser could not update the saved rate request. Keep this view open and check
+          Approvals and the rate history before trying again.
+        </Notice>
+      )}
       {mayEdit && waiting !== null && (
         <div className="grid justify-items-start gap-2">
           <Notice>
@@ -1361,15 +1643,15 @@ function CraftRates({
             second person to approve it in Approvals. Once they have, record it here.
           </Notice>
           {apply.feedback !== undefined && <Notice error>{apply.feedback}</Notice>}
-          <form onSubmit={apply.submit} className="flex gap-2">
+          <form onSubmit={apply.submit} className="flex flex-wrap gap-2">
             <Button type="submit" disabled={apply.busy}>
               Record approved change
             </Button>
             <Button
               variant="secondary"
+              disabled={apply.busy}
               onClick={() => {
-                window.localStorage.removeItem(pendingKey(artisan, craft));
-                setWaiting(null);
+                keep(null);
               }}
             >
               Forget this change

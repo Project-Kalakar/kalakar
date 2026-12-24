@@ -5651,6 +5651,9 @@
                             "type": "null"
                           }
                         ]
+                      },
+                      "visitedByCaller": {
+                        "type": "boolean"
                       }
                     },
                     "required": [
@@ -5659,7 +5662,8 @@
                       "craft",
                       "state",
                       "registeredAt",
-                      "visitedAt"
+                      "visitedAt",
+                      "visitedByCaller"
                     ],
                     "additionalProperties": false
                   }

@@ -23,7 +23,11 @@ export interface ArtisanContract {
   /** F-05 reads this before accepting a submission. F-04 does not depend on it. */
   readonly selfRegistrationOpen: () => Promise<boolean>;
   readonly captureFieldApplicant: (caller: Caller, input: FieldApplicant) => Promise<Applicant>;
-  readonly listApplicants: (caller: Caller, clusterId: string) => Promise<readonly Applicant[]>;
+  /** Only the relation to the current visitor, never another staff member’s identifier. */
+  readonly listApplicants: (
+    caller: Caller,
+    clusterId: string,
+  ) => Promise<readonly (Applicant & { readonly visitedByCaller: boolean })[]>;
   readonly approveApplicant: (
     caller: Caller,
     input: { readonly applicantId: string; readonly village: string },

@@ -318,6 +318,13 @@ describe('field onboarding', () => {
       { type: 'artisan', ref: input.applicantId },
       { type: 'artisan', ref: input.applicantId },
     ]);
+    for (const who of [caller, reviewer]) {
+      const own = (await desk.listApplicants(who, input.clusterId)).find(
+        (entry) => entry.applicantId === input.applicantId,
+      );
+      expect(own?.visitedByCaller).toBe(who === caller);
+      expect(JSON.stringify(own)).not.toContain(caller.actor);
+    }
     await expect(desk.approveApplicant(caller, review)).rejects.toThrow('ARTISAN.SAME_PERSON');
     const artisan = await desk.approveApplicant(reviewer, review);
     expect(await desk.approveApplicant(reviewer, review)).toBe(artisan);

@@ -82,7 +82,10 @@ export function artisanRoutes(contracts: ContractResolver): Route[] {
       body: [...(await desk().listClusters(staffCaller(caller)))],
     })),
     operation('artisanApplicants', async ({ clusterId }, _request, caller) => ({
-      body: (await desk().listApplicants(staffCaller(caller), clusterId)).map(applicantOut),
+      body: (await desk().listApplicants(staffCaller(caller), clusterId)).map((entry) => ({
+        ...applicantOut(entry),
+        visitedByCaller: entry.visitedByCaller,
+      })),
     })),
     // Field intake at the visit, online (decision 0043). The values go straight on to SVC-02.
     operation('captureApplicant', async (input, _request, caller) => ({

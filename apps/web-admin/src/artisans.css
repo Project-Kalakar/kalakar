@@ -1,0 +1,242 @@
+.artisan-page {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(240px, 360px);
+  gap: var(--sec-gap);
+  align-items: end;
+  overflow-wrap: anywhere;
+}
+.artisan-page header {
+  display: grid;
+  gap: 8px;
+}
+.artisan-page h1 {
+  font-size: clamp(28px, 2.8vw, 36px);
+  letter-spacing: -0.01em;
+}
+.artisan-page > :not(header, .cluster-choice) {
+  grid-column: 1/-1;
+}
+.artisan-page .desk-tabs button[aria-pressed='true'] {
+  color: var(--text);
+  border-color: var(--brand);
+  font-weight: 600;
+}
+.cluster-choice,
+.artisan-page form > * {
+  min-width: 0;
+}
+.cluster-work {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--sec-gap);
+}
+.cluster-offline {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(310px, 100%), 1fr));
+  gap: 12px;
+}
+.cluster-offline > section + section {
+  color: var(--st-wait-fg);
+  background: var(--st-wait-bg);
+}
+.applicant-rows > li {
+  display: grid;
+  gap: 14px;
+  grid-template-columns: minmax(0, 1fr);
+  padding: var(--card-pad);
+}
+.applicant-rows > li + li {
+  border-top: 1px solid var(--line);
+}
+.applicant-rows dl {
+  display: grid;
+  gap: 16px;
+  grid-template-columns: 1.15fr 0.65fr 1fr 0.95fr 1fr;
+}
+.applicant-rows dt,
+.maker-roster td > span[aria-hidden] {
+  font: 500 10.5px/1.4 var(--font-code);
+  text-transform: uppercase;
+  letter-spacing: 0.07em;
+  color: var(--text-3);
+}
+.applicant-rows dd {
+  font: 400 var(--fs-id)/1.45 var(--font-code);
+  margin-top: 6px;
+}
+.applicant-rows li > p {
+  padding: 8px 12px;
+  background: var(--st-info-bg);
+  color: var(--st-info-fg);
+  font: 400 13px/1.5 var(--font-body);
+}
+.applicant-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px 24px;
+  align-items: start;
+}
+.applicant-actions form {
+  min-width: 0;
+  max-width: 100%;
+}
+.maker-state {
+  display: inline-block;
+  padding: 2px 6px;
+  font: 500 11px/1.45 var(--font-code);
+  color: var(--st-wait-fg);
+  background: var(--st-wait-bg);
+}
+.maker-state[data-state='active'] {
+  color: var(--st-ok-fg);
+  background: var(--st-ok-bg);
+}
+.maker-state[data-state='retired'] {
+  color: var(--st-off-fg);
+  background: var(--st-off-bg);
+}
+.maker-state[data-state='suspended'] {
+  color: var(--st-bad-fg);
+  background: var(--st-bad-bg);
+}
+.maker-roster td {
+  vertical-align: middle;
+}
+.maker-roster td > span[aria-hidden] {
+  display: none;
+}
+.maker-roster td:first-child,
+.maker-roster td:nth-child(3) {
+  width: 25%;
+}
+@media (max-width: 1000px) {
+  .applicant-rows dl {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 10px;
+  }
+  .applicant-rows dl > div,
+  .maker-roster tr td {
+    display: grid;
+    align-items: start;
+    grid-template-columns: minmax(86px, 28%) minmax(0, 1fr);
+    gap: 12px;
+  }
+  .applicant-rows dd {
+    margin: 0;
+  }
+  .maker-roster :is(table, tbody, tr) {
+    display: block;
+  }
+  .maker-roster thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+  .maker-roster tr {
+    padding: var(--card-pad);
+  }
+  .maker-roster tr + tr {
+    border-top: 1px solid var(--line);
+  }
+  .maker-roster tr td,
+  .maker-roster td:first-child,
+  .maker-roster td:nth-child(3) {
+    width: auto;
+    padding: 5px 0;
+    border: 0;
+    justify-items: start;
+  }
+  .maker-roster td > span[aria-hidden] {
+    display: block;
+  }
+  .maker-roster td > button {
+    grid-column: 2;
+  }
+}
+@media (max-width: 719px) {
+  .artisan-page {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .applicant-actions form {
+    display: grid;
+    width: 100%;
+  }
+  .applicant-actions form button {
+    justify-self: start;
+  }
+}
+
+.maker-detail {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--sec-gap);
+  border-top: 1px solid var(--line);
+  padding-top: var(--sec-gap);
+}
+.maker-title {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+.maker-title h2 {
+  margin-top: 6px;
+  font: 500 clamp(16px, 2vw, 22px)/1.4 var(--font-code);
+  scroll-margin-top: 100px;
+}
+.maker-summary {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 14px;
+}
+.maker-summary dl {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 190px), 1fr));
+  gap: 16px;
+  font-size: 14px;
+}
+.maker-summary dt {
+  margin-bottom: 6px;
+  color: var(--text-3);
+  font: 500 11px/1.4 var(--font-code);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+.maker-summary code {
+  font-size: var(--fs-id);
+}
+.maker-detail > div[hidden] {
+  display: none;
+}
+.maker-detail > div {
+  min-width: 0;
+}
+.maker-detail > div:not([hidden]) > .grid {
+  padding: var(--card-pad);
+  background: var(--surface);
+  border: 1px solid var(--line);
+  grid-template-columns: minmax(0, 1fr);
+}
+.maker-detail input,
+.maker-detail select,
+.maker-detail textarea {
+  min-width: 0;
+  max-width: 100%;
+}
+.maker-detail details[open] > summary {
+  margin-bottom: 12px;
+}
+.maker-detail table {
+  min-width: 660px;
+}
+@media (max-width: 719px) {
+  .artisan-page .desk-tabs {
+    flex-wrap: wrap;
+  }
+  .artisan-page .desk-tabs button {
+    padding: 0 8px;
+  }
+}
