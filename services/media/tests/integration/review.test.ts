@@ -97,6 +97,16 @@ describe('the review queue', () => {
 describe('approval', () => {
   it('is by a second person, and publishes every variant under pub/', async () => {
     const { assetId, assetRef } = await waiting();
+    await expect(
+      reviews().decideAsset(founder, { assetRef, decision: 'approve', audioReviewed: true }),
+    ).rejects.toThrow('MEDIA.REVIEW_MISMATCH');
+    await expect(
+      reviews().decideAsset(founder, {
+        assetRef,
+        decision: 'reject',
+        reasonCodes: ['MEDIA.AUDIBLE_NAME'],
+      }),
+    ).rejects.toThrow('MEDIA.REVIEW_MISMATCH');
     const view = await reviews().decideAsset(founder, { assetRef, decision: 'approve' });
     expect(view).toMatchObject({ state: 'approved', review: { decidedBy: founder.actor } });
     const asset = await assetOf(assetId);

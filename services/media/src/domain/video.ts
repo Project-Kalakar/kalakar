@@ -69,3 +69,11 @@ export function videoGates(
     judge('size', video.source_bytes, limits.max_bytes, 'MEDIA.SIZE_EXCEEDED'),
   ];
 }
+
+export type ReviewAsset = AssetDocument | VideoAsset;
+export const clipScope = {
+  media_kind: 'video',
+  is_synthetic: true,
+  fence_id: { $exists: false },
+} as const;
+export const clipFiles = ['720p.mp4', '480p.mp4', 'poster.jpeg'] as const;

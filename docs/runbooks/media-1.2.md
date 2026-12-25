@@ -111,6 +111,28 @@ minutes `media-quarantine-sweep` can remove matched empty verdict markers.
 An outstanding raw object under a stale grant remains private pending an
 authorised retention or erasure operation.
 
+## Reviewing recordings in the isolated test suite
+
+See [0147](../decisions/0147-video-review.md). The test host shares one
+serial queue across approval, staff withdrawal and the likeness consumer.
+Keep one host only. Catalogue 20 updates the permission descriptions.
+Use the same disposable Media and host checks as above, including the
+browser journey in `picture-display.spec.ts`. The tests supply synthetic
+identities without enrolling anyone on the development stack.
+
+An uploader can see the receipt. A different reviewer must watch the
+recording and confirm sound or silence. The desk shows private HD playback
+with an expiring link. Refresh a stale card. A missing grant or changed
+notice prevents publication. Reject any recording with unconsented people,
+names or locations including spoken information. A new grant needs a
+fresh upload. Never treat a test identity's attestation as a live approval.
+
+After an interrupted publish check all three copies against the private
+files, the state, audit and event. Keep access blocked on any discrepancy.
+Retry a failed invalidation before acknowledging a withdrawal. No manual
+edits to approvals, grants, processed events or storage versions. A
+withdrawal keeps private copies and cannot serve as an erasure receipt.
+
 ## Before enabling video or erasure
 
 Keep all video intake and playback disabled until 1.61–1.64 are verified.

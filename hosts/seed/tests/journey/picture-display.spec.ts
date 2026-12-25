@@ -1,4 +1,5 @@
 /// <reference lib="dom" />
+import { execFileSync } from 'node:child_process';
 import { expect, test } from '@playwright/test';
 import { greyPng } from '../support/png.js';
 
@@ -252,3 +253,148 @@ test('retry checks only the uploaded picture after an interrupted status read', 
   expect(calls).toEqual(['open', 'PUT', 'confirm', 'view', 'view']);
   expect(unexpected).toEqual([]);
 });
+
+for (const width of [390, 1440]) {
+  test(
+    'video review needs playback and an explicit sound check at ' + String(width),
+    async ({ page }, info) => {
+      await page.setViewportSize({ width, height: 860 });
+      const decisions: unknown[] = [];
+      let closed = false;
+      const reads: string[] = [];
+      // Use H.264 on browsers that include it. The Chromium build on some
+      // runners omits it. Those still exercise playback with a silent WebM.
+      const mp4 = await page.evaluate(
+        () => document.createElement('video').canPlayType('video/mp4; codecs="avc1.42E01E"') !== '',
+      );
+      info.annotations.push({ type: 'decoder', description: mp4 ? 'H.264' : 'VP8' });
+      const bytes = execFileSync(
+        'ffmpeg',
+        [
+          '-nostdin',
+          '-v',
+          'error',
+          '-f',
+          'lavfi',
+          '-i',
+          'color=blue:size=320x180:rate=10:duration=1',
+          '-an',
+          '-c:v',
+          mp4 ? 'libx264' : 'libvpx',
+          '-threads',
+          '1',
+          '-f',
+          ...(mp4 ? ['mp4', '-movflags', 'frag_keyframe+empty_moov'] : ['webm']),
+          'pipe:1',
+        ],
+        { windowsHide: true, timeout: 30000 },
+      );
+      await page.route('**/sample-movie/*', (route) => {
+        reads.push(route.request().url());
+        expect(route.request().headers()['referer']).toBeUndefined();
+        return route.fulfill({
+          status: 200,
+          contentType: mp4 ? 'video/mp4' : 'video/webm',
+          body: bytes,
+        });
+      });
+      await page.route('**/api/admin/**', (route) => {
+        const { origin, pathname } = new URL(route.request().url());
+        const reply = (json: unknown) => route.fulfill({ json });
+        const clip = (n: number) => ({
+          ...row(n),
+          usage: 'piece_video',
+          uploadedBy: n === 1 ? actor : other,
+          arrivedWithLocation: n === 2,
+          video: { durationMs: 1000, hasAudio: n === 4, audioReviewed: false },
+          gates: [{ gate: 'duration', measured: 1000, threshold: 2000, outcome: 'passed' }],
+          preview: {
+            url: origin + '/sample-movie/' + String(n),
+            expiresAt: n === 3 ? current : future,
+            width: 320,
+            height: 180,
+          },
+        });
+        if (pathname === '/api/admin/session') return reply(session(['media.review']));
+        if (pathname === '/api/admin/overview') return reply({ at: current, synthetic: true });
+        if (pathname === '/api/admin/media/intake/current') return reply(rule);
+        if (pathname === '/api/admin/media/review/queue')
+          return reply(closed ? [] : decisions.length ? [clip(4)] : [clip(1), clip(2), clip(3)]);
+        if (pathname === '/api/admin/media/review/decide') {
+          decisions.push(route.request().postDataJSON());
+          if (decisions.length === 2) {
+            closed = true;
+            return reply({
+              ...clip(4),
+              state: 'rejected',
+              preview: null,
+              rejection: {
+                stage: 'review',
+                reasonCodes: ['MEDIA.UNCONSENTED_VOICE'],
+                decidedBy: actor,
+              },
+            });
+          }
+          return reply({
+            ...clip(2),
+            state: 'approved',
+            preview: null,
+            review: { decidedBy: actor, decidedAt: current },
+          });
+        }
+        return route.fulfill({ status: 404 });
+      });
+      await page.goto('/');
+      const button = (name: string) => page.getByRole('button', { name, exact: true });
+      if (width === 390) await button('Menu').click();
+      await button('Pictures').click();
+      const card = (n: number) => page.getByRole('listitem').filter({ hasText: ref(n) });
+      const approve = card(2).getByRole('button', { name: 'Approve and publish' });
+      await expect(approve).toBeDisabled();
+      await expect(card(1)).toContainText('someone else reviews it');
+      await expect(card(1).getByRole('button', { name: 'Approve and publish' })).toHaveCount(0);
+      await expect(card(3)).toContainText('Preview expired');
+      await expect(card(3).locator('video')).toHaveCount(0);
+      await expect(card(2)).toContainText('location data');
+      await expect(card(2)).toContainText('1 s, maximum 2 s');
+      const checked = card(2).getByRole('checkbox');
+      await expect(checked).toBeDisabled();
+      expect(reads).toEqual([]);
+      await card(2).getByRole('button', { name: 'Reject', exact: true }).click();
+      await expect(card(2).getByLabel('A voice lacks permission')).toBeVisible();
+      await card(2).getByRole('button', { name: 'Confirm rejection' }).click();
+      await expect(card(2)).toContainText('Choose at least one reason');
+      await card(2).getByRole('button', { name: 'Cancel' }).click();
+      expect(decisions).toEqual([]);
+      await card(2)
+        .locator('video')
+        .evaluate(async (v: HTMLVideoElement) => v.play());
+      await expect(checked).toBeEnabled();
+      await expect(approve).toBeDisabled();
+      await checked.check();
+      await expect(approve).toBeEnabled();
+      expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(
+        true,
+      );
+      await info.attach('private-video', {
+        body: await card(2).screenshot(),
+        contentType: 'image/png',
+      });
+      await approve.click();
+      await expect(card(2)).toHaveCount(0);
+      expect(decisions).toEqual([{ assetRef: ref(2), decision: 'approve', audioReviewed: true }]);
+      expect(reads.every((url) => url.endsWith('/2'))).toBe(true);
+      expect(reads.length).toBeGreaterThan(0);
+      await expect(card(4)).toContainText('with sound on');
+      await card(4).getByRole('button', { name: 'Reject', exact: true }).click();
+      await card(4).getByLabel('A voice lacks permission').check();
+      await card(4).getByRole('button', { name: 'Confirm rejection' }).click();
+      await expect(card(4)).toHaveCount(0);
+      expect(decisions[1]).toEqual({
+        assetRef: ref(4),
+        decision: 'reject',
+        reasonCodes: ['MEDIA.UNCONSENTED_VOICE'],
+      });
+    },
+  );
+}

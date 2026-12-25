@@ -5,7 +5,7 @@ import type { ServiceMongo } from '@kalakar/mongo';
 import { writeMongoOutbox } from '@kalakar/outbox';
 import { systemAuthority } from '@kalakar/permissions';
 import { MediaError } from '../domain/errors.js';
-import { videoGates, type VideoAsset } from '../domain/video.js';
+import { clipScope, videoGates, type VideoAsset } from '../domain/video.js';
 import { cleanVideo, maxTestVideo, videoDetector, VideoRefusal } from '../domain/video-probe.js';
 import { writeMediaAudit } from '../events/audit-actions.js';
 import type { Library } from '../infrastructure/library.js';
@@ -15,7 +15,7 @@ import { ruleInForce } from './intake-rules.js';
 import type { VideoSession } from './video-uploads.js';
 
 const pipeline = 'system:media.pipeline';
-const scope = { media_kind: 'video', is_synthetic: true, fence_id: { $exists: false } } as const;
+const scope = clipScope;
 const digest = (bytes: Buffer) => createHash('sha256').update(bytes).digest('hex');
 const stripper = 'ffmpeg.clean.v1';
 const detector = videoDetector;
@@ -25,14 +25,10 @@ interface Options {
   library: Library;
 }
 type Master = Awaited<ReturnType<typeof sanitiseClip>>;
-export function videoIntake({ mongo, storage, library }: Options) {
-  const { db } = mongo;
-  const assets = db.collection<VideoAsset>('asset');
+export function videoEligibility(db: ServiceMongo['db']) {
   const sessions = db.collection<VideoSession>('upload_session');
-  let running = false;
-  let after: string | undefined;
-
-  async function eligible(asset: VideoAsset) {
+  const assets = db.collection<VideoAsset>('asset');
+  async function eligible(asset: VideoAsset): Promise<VideoSession> {
     const row = await sessions.findOne({
       ...scope,
       _id: asset.upload_session_id,
@@ -83,6 +79,17 @@ export function videoIntake({ mongo, storage, library }: Options) {
       throw new MediaError('MEDIA.ASSET_CHANGED');
     return row;
   }
+
+  return eligible;
+}
+export function videoIntake({ mongo, storage, library }: Options) {
+  const { db } = mongo;
+  const assets = db.collection<VideoAsset>('asset');
+  const sessions = db.collection<VideoSession>('upload_session');
+  let running = false;
+  let after: string | undefined;
+
+  const eligible = videoEligibility(db);
 
   async function move(from: VideoAsset, to: VideoAsset) {
     const authority = systemAuthority(pipeline, 'media.intake.process', {

@@ -40,6 +40,12 @@ export const MEDIA_AUDIT_ACTIONS: readonly AuditAction[] = [
     [
       ['video_sanitised', 'Store a verified private video master and purge its source'],
       ['video_rejected', 'Reject video at intake or a measured gate'],
+      [
+        'video_approved',
+        'Publish checked video outputs after another person reviews picture and audio',
+      ],
+      ['video_review_rejected', 'Reject a recording at staff review'],
+      ['video_withdrawn', 'Take down all three public video outputs'],
       ['video_queued', 'Send checked video outputs to the private review queue'],
       ['sanitised', 'Re-encode an upload without its metadata and purge the raw file'],
       ['rejected', 'Reject a picture, with the stage and its reasons'],

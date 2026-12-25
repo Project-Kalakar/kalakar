@@ -34,7 +34,11 @@ const USAGE_KEYS = adminOperations.openMediaUpload.input.shape.usage.options;
 
 /** What each reason means to the person who reads it. */
 const REASONS: Readonly<Record<string, string>> = {
-  'MEDIA.WRONG_SUBJECT': 'Not a picture of this subject',
+  'MEDIA.WRONG_SUBJECT': 'Shows the wrong subject',
+  'MEDIA.AUDIBLE_NAME': 'Someone’s name can be heard',
+  'MEDIA.AUDIBLE_LOCATION': 'The sound reveals a location',
+  'MEDIA.UNCONSENTED_VOICE': 'A voice lacks permission',
+  'MEDIA.DURATION_EXCEEDED': 'Longer than the video rule allows',
   'MEDIA.UNCONSENTED_PERSON': 'Shows a person who has not consented',
   'MEDIA.LOCATION_VISIBLE': 'Shows where someone lives or works',
   'MEDIA.MISREPRESENTS_OBJECT': 'Misrepresents the piece',
@@ -43,7 +47,7 @@ const REASONS: Readonly<Record<string, string>> = {
   'MEDIA.BACKGROUND_INCONSISTENT': 'Background inconsistent',
   'MEDIA.COLOUR_CAST': 'Colour cast',
   'MEDIA.ASPECT_RATIO_OUT_OF_RANGE': 'Wrong shape',
-  'MEDIA.UNSUPPORTED_FORMAT': 'Not a JPEG, PNG, HEIC or WebP picture, or animated',
+  'MEDIA.UNSUPPORTED_FORMAT': 'Unsupported file format or animation',
   'MEDIA.CORRUPT_FILE': 'The file could not be read',
   'MEDIA.CONTENT_TYPE_MISMATCH': 'Not the kind of file it said it was',
   'MEDIA.SIZE_EXCEEDED': 'Too large',
@@ -63,6 +67,24 @@ const REVIEW_CODES: readonly ReviewCode[] = [
   'MEDIA.COLOUR_CAST',
   'MEDIA.ASPECT_RATIO_OUT_OF_RANGE',
 ];
+const CLIP_CODES: readonly ReviewCode[] = [
+  ...REVIEW_CODES,
+  'MEDIA.AUDIBLE_NAME',
+  'MEDIA.AUDIBLE_LOCATION',
+  'MEDIA.UNCONSENTED_VOICE',
+];
+function videoMeasure(gate: string, value: number | null) {
+  if (value === null) return 'unavailable';
+  if (gate === 'duration') return String(value / 1000) + ' s';
+  if (gate === 'resolution') return String(value) + ' px';
+  return value.toLocaleString('en-IN') + ' bytes';
+}
+function purpose(asset: Asset) {
+  if (asset.usage === 'piece_video') return 'Piece video';
+  if (asset.usage === 'artisan_at_work') return 'Artisan at work';
+  if (asset.video) return 'Work in progress video';
+  return USAGES[asset.usage].label;
+}
 const PROFILES: readonly Profile[] = ['tiny', 'thumb', 'card', 'detail', 'zoom', 'wide'];
 const STATES: Readonly<Record<Asset['state'], string>> = {
   received: 'Received, being checked',
@@ -579,7 +601,7 @@ function MyPictures() {
     <section className="auth-panel grid gap-4 p-5" aria-labelledby="mine-pictures">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <h2 id="mine-pictures" className="font-semibold">
-          Your recent pictures
+          Your recent uploads
         </h2>
         <Button variant="secondary" onClick={mine.reload}>
           Refresh uploads
@@ -590,13 +612,13 @@ function MyPictures() {
         retry={mine.reload}
         render={(assets) =>
           assets.length === 0 ? (
-            <p className="text-sm text-muted">You have not uploaded a picture yet.</p>
+            <p className="text-sm text-muted">You have no uploads yet.</p>
           ) : (
             <ul className="divide-y divide-line text-sm">
               {assets.map((asset) => (
                 <li key={asset.assetRef} className="flex flex-wrap gap-x-3 py-2">
                   <span className="font-mono text-xs">{asset.assetRef}</span>
-                  <span>{USAGES[asset.usage].label}</span>
+                  <span>{purpose(asset)}</span>
                   <span className="font-semibold">{STATES[asset.state]}</span>
                   {asset.rejection !== null && (
                     <span>{asset.rejection.reasonCodes.map(reason).join(', ')}</span>
@@ -628,7 +650,7 @@ function ReviewSection({ session, now }: { readonly session: Session; readonly n
         retry={queue.reload}
         render={(assets) =>
           assets.length === 0 ? (
-            <p className="text-sm text-muted">No picture is waiting for review.</p>
+            <p className="text-sm text-muted">Nothing is waiting for review.</p>
           ) : (
             <ul className="picture-grid">
               {assets.map((asset) => (
@@ -662,9 +684,12 @@ function ReviewCard({
   const [loaded, setLoaded] = useState<string>();
   const [failed, setFailed] = useState<string>();
   const [rejecting, setRejecting] = useState(false);
+  const [confirmed, setConfirmed] = useState(false);
+  const codesForReview = asset.video ? CLIP_CODES : REVIEW_CODES;
   const preview = asset.state === 'awaiting_review' ? asset.preview : null;
   const fresh = preview !== null && Date.parse(preview.expiresAt) > now;
-  const ready = fresh && loaded === preview.url && failed !== preview.url;
+  const played = fresh && loaded === preview.url && failed !== preview.url;
+  const ready = played && (!asset.video || confirmed);
   const [feedback, setFeedback] = useState<string>();
   const [busy, setBusy] = useState(false);
   const decide = (input: AdminInput<'decideMediaAsset'>) => {
@@ -683,7 +708,7 @@ function ReviewCard({
       });
   };
   const reject = useForm(async (data) => {
-    const codes = REVIEW_CODES.filter((code) => data.get(code) !== null);
+    const codes = codesForReview.filter((code) => data.get(code) !== null);
     if (codes.length === 0) {
       setFeedback('Choose at least one reason.');
       return Promise.resolve();
@@ -695,19 +720,53 @@ function ReviewCard({
     <li className="picture-card">
       <div className="picture-preview">
         {fresh && failed !== preview.url ? (
-          <img
-            src={preview.url}
-            width={preview.width}
-            height={preview.height}
-            referrerPolicy="no-referrer"
-            onLoad={() => {
-              setLoaded(preview.url);
-            }}
-            onError={() => {
-              setFailed(preview.url);
-            }}
-            alt={'Picture ' + asset.assetRef + ' waiting for review'}
-          />
+          asset.video ? (
+            <video
+              aria-label={'Private review for ' + purpose(asset)}
+              controls
+              playsInline
+              preload="none"
+              controlsList="nodownload noremoteplayback"
+              disablePictureInPicture
+              width={preview.width}
+              height={preview.height}
+              src={preview.url}
+              onEnded={(e) => {
+                const { played: ranges, duration, muted, volume } = e.currentTarget;
+                if (
+                  ranges.length === 1 &&
+                  ranges.start(0) <= 0.05 &&
+                  ranges.end(0) >= duration - 0.05 &&
+                  (!asset.video?.hasAudio || (!muted && volume > 0))
+                ) {
+                  setLoaded(preview.url);
+                  setFeedback(undefined);
+                } else {
+                  setLoaded(undefined);
+                  setConfirmed(false);
+                  setFeedback('Play the whole video from the start with sound on.');
+                }
+              }}
+              onError={() => {
+                setFailed(preview.url);
+                setConfirmed(false);
+              }}
+            />
+          ) : (
+            <img
+              src={preview.url}
+              width={preview.width}
+              height={preview.height}
+              referrerPolicy="no-referrer"
+              onLoad={() => {
+                setLoaded(preview.url);
+              }}
+              onError={() => {
+                setFailed(preview.url);
+              }}
+              alt={'Picture ' + asset.assetRef + ' waiting for review'}
+            />
+          )
         ) : (
           <p>
             {preview === null ? 'No preview' : fresh ? 'Preview could not load' : 'Preview expired'}
@@ -717,11 +776,21 @@ function ReviewCard({
       </div>
       <div className="picture-content">
         <div className="picture-tags">
-          <span>{USAGES[asset.usage].label}</span>
-          {asset.depictsPerson && <span>A person can be seen in it.</span>}
+          <span>{purpose(asset)}</span>
+          {asset.video && (
+            <span>
+              {asset.video.hasAudio ? 'With sound' : 'Silent'} ·{' '}
+              {String((asset.video.durationMs ?? 0) / 1000)} s
+            </span>
+          )}
+          {asset.depictsPerson && (
+            <span>
+              {asset.video ? 'A person can be seen or heard.' : 'A person can be seen in it.'}
+            </span>
+          )}
         </div>
         <dl>
-          <dt>Picture</dt>
+          <dt>{asset.video ? 'Video' : 'Picture'}</dt>
           <dd>{asset.assetRef}</dd>
           <dt>Belongs to</dt>
           <dd>{asset.subjectId}</dd>
@@ -734,7 +803,10 @@ function ReviewCard({
         </dl>
         {asset.depictsPerson && <p>Likeness consent is checked when publishing.</p>}
         {asset.arrivedWithLocation === true && (
-          <p>It arrived with location data, which was removed. Check the picture itself.</p>
+          <p>
+            It arrived with location data, which was removed. Check the{' '}
+            {asset.video ? 'recording' : 'picture'} itself.
+          </p>
         )}
         <ul>
           {asset.gates.map(({ gate, outcome, measured, threshold }) => (
@@ -742,25 +814,58 @@ function ReviewCard({
               {gate.replace('_', ' ')}:{' '}
               {outcome === 'not_configured'
                 ? 'yours to judge'
-                : `${outcome} (${String(measured)} against ${String(threshold)})`}
+                : asset.video
+                  ? `${outcome} (${videoMeasure(gate, measured)}, ${gate === 'resolution' ? 'minimum' : 'maximum'} ${videoMeasure(gate, threshold)})`
+                  : `${outcome} (${String(measured)} against ${String(threshold)})`}
             </li>
           ))}
         </ul>
         {asset.state !== 'awaiting_review' ? (
           <Notice>Refresh pictures to see the current queue.</Notice>
         ) : own ? (
-          <Notice>You uploaded this picture, so someone else reviews it.</Notice>
+          <Notice>
+            You uploaded this {asset.video ? 'video' : 'picture'}, so someone else reviews it.
+          </Notice>
         ) : (
           <>
             {(feedback ?? reject.feedback) !== undefined && (
               <Notice error>{feedback ?? reject.feedback}</Notice>
+            )}
+            {asset.video && !rejecting && fresh && failed !== preview.url && (
+              <div className="clip-check">
+                <strong>Review the full recording</strong>
+                <p>
+                  Watch from the start{asset.video.hasAudio ? ' with sound on' : ''}. Reject the
+                  video if it reveals a name or location, or if anyone seen or heard lacks
+                  permission.
+                </p>
+                <label>
+                  <input
+                    type="checkbox"
+                    disabled={!played || busy}
+                    checked={confirmed}
+                    onChange={(e) => {
+                      setConfirmed(e.target.checked);
+                    }}
+                  />
+                  <span>
+                    {asset.video.hasAudio
+                      ? 'I checked the picture and sound, including permission for every voice.'
+                      : 'I checked the picture and confirmed the recording is silent.'}
+                  </span>
+                </label>
+              </div>
             )}
             {!rejecting ? (
               <div className="picture-actions">
                 <Button
                   disabled={busy || !ready}
                   onClick={() => {
-                    decide({ assetRef: asset.assetRef, decision: 'approve' });
+                    decide({
+                      assetRef: asset.assetRef,
+                      decision: 'approve',
+                      ...(asset.video && { audioReviewed: true as const }),
+                    });
                   }}
                 >
                   Approve and publish
@@ -780,7 +885,7 @@ function ReviewCard({
               <form onSubmit={reject.submit} className="grid gap-1">
                 <fieldset className="grid gap-1">
                   <legend className="font-semibold">Or reject it, because it is</legend>
-                  {REVIEW_CODES.map((code) => (
+                  {codesForReview.map((code) => (
                     <label key={code} className="flex items-center gap-2">
                       <input type="checkbox" name={code} />
                       {reason(code)}

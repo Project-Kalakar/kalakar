@@ -14,6 +14,7 @@ import { intakeRules } from './application/intake-rules.js';
 import { mediaPage } from './application/page.js';
 import { review } from './application/review.js';
 import { withdrawal } from './application/withdrawal.js';
+import { videoReview } from './application/video-review.js';
 import { videoIntake } from './application/video-intake.js';
 import { videoUploads, videoTestMode } from './application/video-uploads.js';
 import { uploads } from './application/uploads.js';
@@ -89,12 +90,19 @@ export const MEDIA: KalakarModule = {
     const { videoUpload, expireVideos } = videoUploads({ mongo, storage, access, enabled });
     const clips = videoIntake({ mongo, storage, library: stored });
     const pipeline = intake({ mongo, quarantine: storage, library: stored, images: images() });
-    const { likeness, ...withdrawals } = withdrawal({ mongo, library: stored, cdn, access });
+    const clipDesk = enabled ? { videos: videoReview({ mongo, library: stored, cdn }) } : {};
+    const { likeness, ...withdrawals } = withdrawal({
+      mongo,
+      library: stored,
+      cdn,
+      access,
+      ...clipDesk,
+    });
     provide(MEDIA_DESK, {
       ...uploadCommands,
       videoUpload,
       ...intakeRules(mongo, access, () => contracts.resolve(STAFF), enabled),
-      ...review({ mongo, library: stored, access }),
+      ...review({ mongo, library: stored, access, ...clipDesk }),
       ...withdrawals,
     });
     provide(MEDIA_PAGE, mediaPage(mongo.db, stored));

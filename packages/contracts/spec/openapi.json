@@ -3943,19 +3943,62 @@
                         "pattern": "^asset_[0-7][0-9A-HJKMNP-TV-Z]{25}$"
                       },
                       "usage": {
-                        "type": "string",
-                        "enum": [
-                          "piece_primary",
-                          "work_in_progress",
-                          "banner",
-                          "artisan_portrait",
-                          "condition_note",
-                          "qc_finding",
-                          "delivery_receipt",
-                          "corporate_logo",
-                          "applicant_work",
-                          "support_attachment"
+                        "anyOf": [
+                          {
+                            "type": "string",
+                            "enum": [
+                              "piece_primary",
+                              "work_in_progress",
+                              "banner",
+                              "artisan_portrait",
+                              "condition_note",
+                              "qc_finding",
+                              "delivery_receipt",
+                              "corporate_logo",
+                              "applicant_work",
+                              "support_attachment"
+                            ]
+                          },
+                          {
+                            "type": "string",
+                            "enum": [
+                              "piece_video",
+                              "artisan_at_work"
+                            ]
+                          }
                         ]
+                      },
+                      "video": {
+                        "type": "object",
+                        "properties": {
+                          "durationMs": {
+                            "anyOf": [
+                              {
+                                "type": "integer",
+                                "minimum": 1,
+                                "maximum": 2147483647
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ]
+                          },
+                          "hasAudio": {
+                            "type": [
+                              "boolean",
+                              "null"
+                            ]
+                          },
+                          "audioReviewed": {
+                            "type": "boolean"
+                          }
+                        },
+                        "required": [
+                          "durationMs",
+                          "hasAudio",
+                          "audioReviewed"
+                        ],
+                        "additionalProperties": false
                       },
                       "subjectId": {
                         "type": "string",
@@ -4008,7 +4051,9 @@
                                 "blur",
                                 "background",
                                 "colour_cast",
-                                "aspect"
+                                "aspect",
+                                "duration",
+                                "size"
                               ]
                             },
                             "outcome": {
@@ -4261,19 +4306,62 @@
                       "pattern": "^asset_[0-7][0-9A-HJKMNP-TV-Z]{25}$"
                     },
                     "usage": {
-                      "type": "string",
-                      "enum": [
-                        "piece_primary",
-                        "work_in_progress",
-                        "banner",
-                        "artisan_portrait",
-                        "condition_note",
-                        "qc_finding",
-                        "delivery_receipt",
-                        "corporate_logo",
-                        "applicant_work",
-                        "support_attachment"
+                      "anyOf": [
+                        {
+                          "type": "string",
+                          "enum": [
+                            "piece_primary",
+                            "work_in_progress",
+                            "banner",
+                            "artisan_portrait",
+                            "condition_note",
+                            "qc_finding",
+                            "delivery_receipt",
+                            "corporate_logo",
+                            "applicant_work",
+                            "support_attachment"
+                          ]
+                        },
+                        {
+                          "type": "string",
+                          "enum": [
+                            "piece_video",
+                            "artisan_at_work"
+                          ]
+                        }
                       ]
+                    },
+                    "video": {
+                      "type": "object",
+                      "properties": {
+                        "durationMs": {
+                          "anyOf": [
+                            {
+                              "type": "integer",
+                              "minimum": 1,
+                              "maximum": 2147483647
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        },
+                        "hasAudio": {
+                          "type": [
+                            "boolean",
+                            "null"
+                          ]
+                        },
+                        "audioReviewed": {
+                          "type": "boolean"
+                        }
+                      },
+                      "required": [
+                        "durationMs",
+                        "hasAudio",
+                        "audioReviewed"
+                      ],
+                      "additionalProperties": false
                     },
                     "subjectId": {
                       "type": "string",
@@ -4326,7 +4414,9 @@
                               "blur",
                               "background",
                               "colour_cast",
-                              "aspect"
+                              "aspect",
+                              "duration",
+                              "size"
                             ]
                           },
                           "outcome": {
@@ -4552,6 +4642,10 @@
                       "decision": {
                         "type": "string",
                         "const": "approve"
+                      },
+                      "audioReviewed": {
+                        "type": "boolean",
+                        "const": true
                       }
                     },
                     "required": [
@@ -4573,7 +4667,7 @@
                       },
                       "reasonCodes": {
                         "minItems": 1,
-                        "maxItems": 9,
+                        "maxItems": 12,
                         "type": "array",
                         "items": {
                           "type": "string",
@@ -4586,7 +4680,10 @@
                             "MEDIA.BLURRED",
                             "MEDIA.BACKGROUND_INCONSISTENT",
                             "MEDIA.COLOUR_CAST",
-                            "MEDIA.ASPECT_RATIO_OUT_OF_RANGE"
+                            "MEDIA.ASPECT_RATIO_OUT_OF_RANGE",
+                            "MEDIA.AUDIBLE_NAME",
+                            "MEDIA.AUDIBLE_LOCATION",
+                            "MEDIA.UNCONSENTED_VOICE"
                           ]
                         }
                       }
@@ -4625,19 +4722,62 @@
                       "pattern": "^asset_[0-7][0-9A-HJKMNP-TV-Z]{25}$"
                     },
                     "usage": {
-                      "type": "string",
-                      "enum": [
-                        "piece_primary",
-                        "work_in_progress",
-                        "banner",
-                        "artisan_portrait",
-                        "condition_note",
-                        "qc_finding",
-                        "delivery_receipt",
-                        "corporate_logo",
-                        "applicant_work",
-                        "support_attachment"
+                      "anyOf": [
+                        {
+                          "type": "string",
+                          "enum": [
+                            "piece_primary",
+                            "work_in_progress",
+                            "banner",
+                            "artisan_portrait",
+                            "condition_note",
+                            "qc_finding",
+                            "delivery_receipt",
+                            "corporate_logo",
+                            "applicant_work",
+                            "support_attachment"
+                          ]
+                        },
+                        {
+                          "type": "string",
+                          "enum": [
+                            "piece_video",
+                            "artisan_at_work"
+                          ]
+                        }
                       ]
+                    },
+                    "video": {
+                      "type": "object",
+                      "properties": {
+                        "durationMs": {
+                          "anyOf": [
+                            {
+                              "type": "integer",
+                              "minimum": 1,
+                              "maximum": 2147483647
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        },
+                        "hasAudio": {
+                          "type": [
+                            "boolean",
+                            "null"
+                          ]
+                        },
+                        "audioReviewed": {
+                          "type": "boolean"
+                        }
+                      },
+                      "required": [
+                        "durationMs",
+                        "hasAudio",
+                        "audioReviewed"
+                      ],
+                      "additionalProperties": false
                     },
                     "subjectId": {
                       "type": "string",
@@ -4690,7 +4830,9 @@
                               "blur",
                               "background",
                               "colour_cast",
-                              "aspect"
+                              "aspect",
+                              "duration",
+                              "size"
                             ]
                           },
                           "outcome": {
@@ -4950,19 +5092,62 @@
                       "pattern": "^asset_[0-7][0-9A-HJKMNP-TV-Z]{25}$"
                     },
                     "usage": {
-                      "type": "string",
-                      "enum": [
-                        "piece_primary",
-                        "work_in_progress",
-                        "banner",
-                        "artisan_portrait",
-                        "condition_note",
-                        "qc_finding",
-                        "delivery_receipt",
-                        "corporate_logo",
-                        "applicant_work",
-                        "support_attachment"
+                      "anyOf": [
+                        {
+                          "type": "string",
+                          "enum": [
+                            "piece_primary",
+                            "work_in_progress",
+                            "banner",
+                            "artisan_portrait",
+                            "condition_note",
+                            "qc_finding",
+                            "delivery_receipt",
+                            "corporate_logo",
+                            "applicant_work",
+                            "support_attachment"
+                          ]
+                        },
+                        {
+                          "type": "string",
+                          "enum": [
+                            "piece_video",
+                            "artisan_at_work"
+                          ]
+                        }
                       ]
+                    },
+                    "video": {
+                      "type": "object",
+                      "properties": {
+                        "durationMs": {
+                          "anyOf": [
+                            {
+                              "type": "integer",
+                              "minimum": 1,
+                              "maximum": 2147483647
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        },
+                        "hasAudio": {
+                          "type": [
+                            "boolean",
+                            "null"
+                          ]
+                        },
+                        "audioReviewed": {
+                          "type": "boolean"
+                        }
+                      },
+                      "required": [
+                        "durationMs",
+                        "hasAudio",
+                        "audioReviewed"
+                      ],
+                      "additionalProperties": false
                     },
                     "subjectId": {
                       "type": "string",
@@ -5015,7 +5200,9 @@
                               "blur",
                               "background",
                               "colour_cast",
-                              "aspect"
+                              "aspect",
+                              "duration",
+                              "size"
                             ]
                           },
                           "outcome": {
@@ -5527,19 +5714,62 @@
                         "pattern": "^asset_[0-7][0-9A-HJKMNP-TV-Z]{25}$"
                       },
                       "usage": {
-                        "type": "string",
-                        "enum": [
-                          "piece_primary",
-                          "work_in_progress",
-                          "banner",
-                          "artisan_portrait",
-                          "condition_note",
-                          "qc_finding",
-                          "delivery_receipt",
-                          "corporate_logo",
-                          "applicant_work",
-                          "support_attachment"
+                        "anyOf": [
+                          {
+                            "type": "string",
+                            "enum": [
+                              "piece_primary",
+                              "work_in_progress",
+                              "banner",
+                              "artisan_portrait",
+                              "condition_note",
+                              "qc_finding",
+                              "delivery_receipt",
+                              "corporate_logo",
+                              "applicant_work",
+                              "support_attachment"
+                            ]
+                          },
+                          {
+                            "type": "string",
+                            "enum": [
+                              "piece_video",
+                              "artisan_at_work"
+                            ]
+                          }
                         ]
+                      },
+                      "video": {
+                        "type": "object",
+                        "properties": {
+                          "durationMs": {
+                            "anyOf": [
+                              {
+                                "type": "integer",
+                                "minimum": 1,
+                                "maximum": 2147483647
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ]
+                          },
+                          "hasAudio": {
+                            "type": [
+                              "boolean",
+                              "null"
+                            ]
+                          },
+                          "audioReviewed": {
+                            "type": "boolean"
+                          }
+                        },
+                        "required": [
+                          "durationMs",
+                          "hasAudio",
+                          "audioReviewed"
+                        ],
+                        "additionalProperties": false
                       },
                       "subjectId": {
                         "type": "string",
@@ -5592,7 +5822,9 @@
                                 "blur",
                                 "background",
                                 "colour_cast",
-                                "aspect"
+                                "aspect",
+                                "duration",
+                                "size"
                               ]
                             },
                             "outcome": {

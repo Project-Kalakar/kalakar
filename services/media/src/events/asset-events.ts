@@ -6,7 +6,7 @@ import {
   type EventContext,
 } from '@kalakar/events';
 import { toDisplayId, type Id } from '@kalakar/ids';
-import type { AssetDocument } from '../domain/asset.js';
+import type { ReviewAsset } from '../domain/video.js';
 import { MediaError } from '../domain/errors.js';
 
 /**
@@ -16,22 +16,26 @@ import { MediaError } from '../domain/errors.js';
 type Approved = Parameters<typeof AssetApproved.create>[0]['payload'];
 type Rejected = Parameters<typeof AssetRejected.create>[0]['payload'];
 type Withdrawn = Parameters<typeof AssetWithdrawn.create>[0]['payload'];
-type Subject = Pick<Approved, 'usage' | 'subject_kind' | 'subject_id'>;
+type Subject = Pick<Approved, 'media_kind' | 'usage' | 'subject_kind' | 'subject_id'>;
 
-function subjectOf(asset: AssetDocument): Subject {
+function subjectOf(asset: ReviewAsset): Subject {
   // The asset's own validator holds both to DM-15's vocabularies; the event's schema checks again.
   return {
+    ...(asset.media_kind === 'video' && { media_kind: 'video' as const }),
     usage: asset.usage as Subject['usage'],
     subject_kind: asset.subject_kind as Subject['subject_kind'],
     subject_id: asset.subject_id,
   };
 }
 
-const aggregateId = (asset: AssetDocument) => toDisplayId('asset', asset._id as Id<'asset'>);
+const aggregateId = (asset: ReviewAsset) => toDisplayId('asset', asset._id as Id<'asset'>);
 
-export function approvedEvent(asset: AssetDocument, context: EventContext): EnvelopeDraft {
+export function approvedEvent(asset: ReviewAsset, context: EventContext): EnvelopeDraft {
   if (asset.cdn_prefix === undefined) throw new MediaError('MEDIA.NOT_APPROVED');
-  const profiles = [...new Set((asset.variants ?? []).map(({ profile }) => profile))];
+  const profiles =
+    asset.media_kind === 'video'
+      ? ['720p', '480p', 'poster']
+      : [...new Set((asset.variants ?? []).map(({ profile }) => profile))];
   return AssetApproved.create({
     aggregateId: aggregateId(asset),
     payload: {
@@ -44,7 +48,7 @@ export function approvedEvent(asset: AssetDocument, context: EventContext): Enve
 }
 
 export function rejectedEvent(
-  asset: AssetDocument,
+  asset: ReviewAsset,
   stage: Rejected['stage'],
   reasonCodes: readonly string[],
   context: EventContext,
@@ -57,7 +61,7 @@ export function rejectedEvent(
 }
 
 export function withdrawnEvent(
-  asset: AssetDocument,
+  asset: ReviewAsset,
   reasonCode: Withdrawn['reason_code'],
   context: EventContext,
 ): EnvelopeDraft {

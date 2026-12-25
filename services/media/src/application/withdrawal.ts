@@ -4,7 +4,8 @@ import { newUuidV7 } from '@kalakar/ids';
 import type { ServiceMongo } from '@kalakar/mongo';
 import type { Consumer } from '@kalakar/outbox';
 import { authorise, systemAuthority, type AccessContract } from '@kalakar/permissions';
-import type { AssetDocument } from '../domain/asset.js';
+import type { ReviewAsset } from '../domain/video.js';
+import type { VideoReview } from './video-review.js';
 import { MediaError } from '../domain/errors.js';
 import type { Cdn } from '../infrastructure/cdn.js';
 import type { Library } from '../infrastructure/library.js';
@@ -24,6 +25,7 @@ interface LikenessConsent {
 }
 
 interface WithdrawalDeps {
+  readonly videos?: VideoReview;
   readonly mongo: ServiceMongo;
   readonly library: Library;
   readonly cdn: Cdn;
@@ -40,8 +42,9 @@ interface WithdrawalDeps {
 async function unpublish(
   library: Library,
   cdn: Cdn,
-  asset: AssetDocument,
+  asset: ReviewAsset,
 ): Promise<{ invalidation: string }> {
+  if (asset.media_kind !== 'image') throw new MediaError('MEDIA.ASSET_CHANGED');
   const prefix = asset.cdn_prefix ?? `pub/${asset._id}/`;
   for (const { profile, format } of asset.variants ?? []) {
     await library.unpublish(`${prefix}${profile}.${format}`);
@@ -50,13 +53,13 @@ async function unpublish(
 }
 
 function withdrawn(
-  asset: AssetDocument,
+  asset: ReviewAsset,
   reasonCode: string,
   by: string,
   invalidation: string,
   now: Date,
-): AssetDocument {
-  const next: AssetDocument = {
+): ReviewAsset {
+  const next: ReviewAsset = {
     ...asset,
     state: 'withdrawn',
     withdrawal: {
@@ -78,8 +81,9 @@ export function withdrawal({
   cdn,
   access,
   beforeRecord,
+  videos,
 }: WithdrawalDeps): Pick<MediaContract, 'withdrawAsset'> & { readonly likeness: Consumer } {
-  const assets = mongo.db.collection<AssetDocument>('asset');
+  const assets = mongo.db.collection<ReviewAsset>('asset');
   const mirror = mongo.db.collection<LikenessConsent>('likeness_consent');
   const processed = mongo.db.collection<{
     _id: string;
@@ -89,6 +93,11 @@ export function withdrawal({
     processed_at: Date;
   }>('processed_event');
   const group = 'media.likeness';
+  async function remove(asset: ReviewAsset) {
+    if (asset.media_kind === 'image') return unpublish(library, cdn, asset);
+    if (!videos || !asset.is_synthetic) throw new MediaError('MEDIA.ASSET_CHANGED');
+    return { invalidation: await videos.remove(asset._id) };
+  }
 
   /** DM-15 §11: one consumer group for both consent events, newest sequence wins (L01, L02). */
   async function handle(envelope: Envelope): Promise<'handled' | 'duplicate'> {
@@ -103,20 +112,33 @@ export function withdrawal({
     const before = relevant ? await mirror.findOne({ _id: payload.principal_id }) : null;
     const newest = relevant && (before === null || before.vault_consent_seq < payload.consent_seq);
     // Unpublished before the record says so, outside the transaction: storage is not transactional.
-    const unpublished = new Map<string, { asset: AssetDocument; invalidation: string }>();
-    if (newest && taken) {
+    const unpublished = new Map<string, { asset: ReviewAsset; invalidation: string }>();
+    // Any newer grant supersedes the sequence pinned by a published recording.
+    // Do not claim a withdrawal if the vault sent a new grant.
+    const reason = taken ? 'MEDIA.CONSENT_WITHDRAWN' : 'MEDIA.TAKEDOWN';
+    if (newest && (taken || videos)) {
       const shown = await assets
-        .find<AssetDocument | { media_kind: 'video' | 'document' }>({
+        .find<ReviewAsset | { media_kind: 'document' }>({
+          ...(!taken && { media_kind: 'video' as const }),
           likeness_principal_id: payload.principal_id,
           state: 'approved',
         })
         .toArray();
-      // Until video withdrawal ships, never acknowledge a likeness change
-      // through the image path when it would leave a recording public.
-      if (!shown.every((asset): asset is AssetDocument => asset.media_kind === 'image'))
+      // Refuse the whole event before removing anything if any live file
+      // cannot be taken down on this stack.
+      if (
+        !shown.every(
+          (asset): asset is ReviewAsset =>
+            asset.media_kind === 'image' ||
+            (asset.media_kind === 'video' &&
+              !!videos &&
+              envelope.is_synthetic &&
+              asset.is_synthetic),
+        )
+      )
         throw new MediaError('MEDIA.ASSET_CHANGED');
       for (const asset of shown) {
-        unpublished.set(asset._id, { asset, ...(await unpublish(library, cdn, asset)) });
+        unpublished.set(asset._id, { asset, ...(await remove(asset)) });
       }
     }
     const authority = systemAuthority('system:media.likeness_consumer', 'media.likeness.apply', {
@@ -154,24 +176,19 @@ export function withdrawal({
           { upsert: true, session },
         );
         for (const { asset, invalidation } of unpublished.values()) {
-          const next = withdrawn(
-            asset,
-            'MEDIA.CONSENT_WITHDRAWN',
-            authority.context.actor,
-            invalidation,
-            now,
-          );
+          const next = withdrawn(asset, reason, authority.context.actor, invalidation, now);
           // The same transaction as the mirror (DM-15 §09): both move, or neither does.
-          await moveWithin(
+          const moved = await moveWithin(
             mongo.db,
             session,
             authority,
             asset,
             next,
-            'withdrawn',
-            { state: 'withdrawn', 'withdrawal.reason_code': 'MEDIA.CONSENT_WITHDRAWN' },
-            withdrawnEvent(next, 'MEDIA.CONSENT_WITHDRAWN', authority.context),
+            asset.media_kind === 'video' ? 'video_withdrawn' : 'withdrawn',
+            { state: 'withdrawn', 'withdrawal.reason_code': reason },
+            withdrawnEvent(next, reason, authority.context),
           );
+          if (!moved) throw new MediaError('MEDIA.ASSET_CHANGED');
         }
         return 'handled';
       });
@@ -186,28 +203,37 @@ export function withdrawal({
       group,
       topic: ConsentRecorded.topic,
       eventTypes: [ConsentRecorded.eventType, ConsentWithdrawn.eventType],
-      handle,
+      handle: (envelope) => (videos ? videos.serial(() => handle(envelope)) : handle(envelope)),
     },
 
     /** A picture replaced by a better one, or taken down, by staff who may withdraw (DM-15 §06). */
     async withdrawAsset(caller, input) {
       const { assetRef, reasonCode } = mediaWithdrawal.parse(input);
       const authority = await authorise(access(), { caller, permission: 'media.withdraw' });
-      const asset = await findAsset(assets, assetRef, authority);
-      if (asset.state !== 'approved') throw new MediaError('MEDIA.NOT_APPROVED');
-      const { invalidation } = await unpublish(library, cdn, asset);
-      const next = withdrawn(asset, reasonCode, authority.context.actor, invalidation, new Date());
-      const moved = await move(
-        mongo,
-        authority,
-        asset,
-        next,
-        'withdrawn',
-        { state: 'withdrawn', 'withdrawal.reason_code': reasonCode },
-        withdrawnEvent(next, reasonCode, authority.context),
-      );
-      if (!moved) throw new MediaError('MEDIA.ASSET_CHANGED');
-      return viewOf(library, next);
+      const takeDown = async () => {
+        const asset = await findAsset(assets, assetRef, authority, videos);
+        if (asset.state !== 'approved') throw new MediaError('MEDIA.NOT_APPROVED');
+        const { invalidation } = await remove(asset);
+        const next = withdrawn(
+          asset,
+          reasonCode,
+          authority.context.actor,
+          invalidation,
+          new Date(),
+        );
+        const moved = await move(
+          mongo,
+          authority,
+          asset,
+          next,
+          asset.media_kind === 'video' ? 'video_withdrawn' : 'withdrawn',
+          { state: 'withdrawn', 'withdrawal.reason_code': reasonCode },
+          withdrawnEvent(next, reasonCode, authority.context),
+        );
+        if (!moved) throw new MediaError('MEDIA.ASSET_CHANGED');
+        return viewOf(library, next, videos);
+      };
+      return videos ? videos.serial(takeDown) : takeDown();
     },
   };
 }

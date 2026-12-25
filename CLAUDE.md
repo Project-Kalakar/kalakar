@@ -163,7 +163,8 @@ _Updated 25 December 2026 during session 28, Codex._
   The development Atlas database has not been upgraded. Read `docs/runbooks/media-1.2.md`
   before any upgrade. No real video rules are in force. 0145 adds a multipart
   path for synthetic data on the isolated test host. 0146 adds a private
-  FFmpeg worker on that host. Seed catalogue 19 and
+  FFmpeg worker on that host. 0147 includes recordings in the private
+  review queue and handles staff and vault withdrawal. Seed catalogue 20 and
   the new audit actions before restarting a rebuilt stack. The development
   laptop is unchanged. No real uploads. Keep 1.61–1.64 and 4.17 open.
   Swayam authorised read-only inventories (0127). R-0044 now has a durable evidence
@@ -226,8 +227,8 @@ _Updated 25 December 2026 during session 28, Codex._
   Both jobs passed on 143 (`b79e501`), 144 (`45fcaa8`), 145 (`631c5db`), 146 (`4ab3bdb`),
   147 (`f617dc4`), 148 (`c2de751`), 149 (`c7e20a6`), 150 (`29a98e5`)
   and 151 (`0b6f26f`). Data models 13–15 passed both clocks. GitHub refused to start
-  both jobs on CI 152–176 and both clocks on data models 16–19 for account billing
-  or a spending limit. **1.60–1.62, 4.08, 4.01, 4.02, 4.12, 4.13 and 4.14 stay open.** Billing belongs to
+  both jobs on CI 152–177 and both clocks on data models 16–19 for account billing
+  or a spending limit. **1.60–1.63, 4.08, 4.01, 4.02, 4.12, 4.13 and 4.14 stay open.** Billing belongs to
   Swayam (0012). See the session 25–28 logs for local evidence.
 - **Laptop** · Docker Desktop on WSL 2. Scratch belongs under `D:\Kalakar-temp`. 18.87 GiB free on D: at the start of session 27.
   Check clone `D:\Kalakar-temp\s18\repo` and
@@ -246,7 +247,8 @@ _Updated 25 December 2026 during session 28, Codex._
 - **Next, in this order**
   1. Check D: free space first and confirm Docker Desktop’s actual data folder before builds.
      Check both jobs of the latest `ci` on main and both clocks on the latest data-model run.
-  2. Session 28 at `14c916c` reached CI 176. Both jobs were blocked before
+  2. Session 28 reached CI 177 at `75b17c5` and CI 176 at `14c916c`.
+     Both jobs in each run were blocked before
      the first step. Session 27 at `2f7904e` was blocked on CI 175 and models 19. Check the
      application pushes as well. 1.60 needs both CI jobs and both clocks.
      CI 174 at `0ed55b9` and the handover at `ca00fe9` were blocked like earlier runs.
@@ -255,9 +257,9 @@ _Updated 25 December 2026 during session 28, Codex._
      156 (`ffd40ab`, 4.12), 158 (`9edd4d4`, 4.13) and 159 (`fc80f43`, 4.14) need
      both jobs green before ticking. Check model runs 16–19 too.
      Never change spending, access or repository settings.
-  3. Read 0144–0146 and the Media runbook. Session 28 has the isolated
-     admin multipart intake and processing jobs. Continue with second-person
-     staff review and withdrawal (1.63), then playback (1.64). Use disposable
+  3. Read 0144–0147 and the Media runbook. Session 28 has isolated
+     admin multipart intake, processing and second-person staff review.
+     Continue with buyer playback (1.64) and range requests. Use disposable
      data. Keep production closed. No real rule, uploads or Atlas upgrade.
      Recheck rights, consent, fencing, abort, late callbacks and replay.
   4. Continue admin Provenance and GI registrations under 0129 and 0143. Use all
@@ -279,7 +281,7 @@ The remaining items need Swayam, operations, the accountant or the lawyer.
 |---|---|---|
 | 25 Dec 2026 | Real video resolution, duration, size and detector version require a two-person media rule. Counsel to confirm the scope of likeness and voice permissions and codec licensing (0144) | Before enabling video |
 | 24 Dec 2026 | Swayam and the accountant to confirm how to book, reconcile and treat corporate advances for tax under the manual verification workflow (0140, 5.07) | Before stage 5 |
-| 21 Dec 2026 | Swayam to check the organisation’s GitHub Actions allowance or billing. CI 152–176 and models 16–19 could not start (0012) | Before more GitHub checks can run |
+| 21 Dec 2026 | Swayam to check the organisation’s GitHub Actions allowance or billing. CI 152–177 and models 16–19 could not start (0012) | Before more GitHub checks can run |
 | 21 Dec 2026 | Confirm custody of recovery keys, independent off-site destination, retention and restore evidence with operations. Confirm the business measures and maker criteria before using real data (0122–0124) | Before deployment |
 | 21 Dec 2026 | Set retention for the locked audit evidence with counsel, including time for disposal. Choose durable log retention and an alarm destination | Before deployment |
 | 21 Dec 2026 | Counsel and operations to settle English and Hindi gifting notices, retention including abandoned attempts, withdrawal and authorised reply access | Before accepting real enquiries |
@@ -447,6 +449,7 @@ The remaining items need Swayam, operations, the accountant or the lawyer.
 | 0144 | 25 Dec 2026 | DM-15 1.2 video evidence, event compatibility, fencing and resumable inventories (to be confirmed) | `docs/decisions/0144-dm-15-video-and-erasure.md` |
 | 0145 | 25 Dec 2026 | Admin multipart video transfers on the isolated test host (to be confirmed) | `docs/decisions/0145-admin-video-transfer.md` |
 | 0146 | 25 Dec 2026 | Private single-host video processing in tests (to be confirmed) | `docs/decisions/0146-video-processing.md` |
+| 0147 | 25 Dec 2026 | Second-person video review and withdrawal in isolation (to be confirmed) | `docs/decisions/0147-video-review.md` |
 
 ## Lessons and gotchas
 
@@ -950,6 +953,21 @@ The remaining items need Swayam, operations, the accountant or the lawyer.
 
 ## Session history
 
+### 2026-12-25 · Session 28 continued · Staff review
+
+- **Built** · Task 1.63 in isolation. Shared review queue, expiring private
+  playback, explicit audio check, voice refusal reasons and rollback of
+  partial copies. Serialised the consent consumer and review on the test
+  host. Staff and the vault can withdraw a recording from public view.
+- **Tests** · 1,569 unit, 1,082 integration and 23 Chromium journeys passed.
+  The local batches CH and CI caught 30 faults with four clean controls.
+  Checked H.264 playback on both phone and desktop layouts. Both model
+  clocks passed all 4,429 checks and all 319 volume records matched.
+- **Decision** · 0147 to be confirmed. Catalogue 20, unchanged grants.
+  No deployment, real permission, approval or policy.
+- **Next** · Buyer playback and byte ranges under 1.64. Keep 2.51 disconnected.
+- **Log** · `docs/build-log/2026-12-25.md`.
+
 ### 2026-12-25 · Session 28 continued · Video processing
 
 - **Built** · Task 1.62 in isolation. Single-item job, private clean master,
@@ -960,7 +978,8 @@ The remaining items need Swayam, operations, the accountant or the lawyer.
   file cleanup after a failed control. Testcontainers had one unbound reaper
   port. Repeated all integration tests once Docker released it.
   Both model clocks passed all 4,429 checks on the first run. Both
-  reader paths verified. All 319 volume records matched.
+  reader paths verified. All 319 volume records matched. GitHub blocked
+  both CI 177 jobs on `75b17c5` before any steps ran.
 - **Decision** · 0146 to be confirmed. Require FFmpeg, ffprobe and drawtext
   in integration tests. Keep video disabled outside the synthetic test host.
 - **Next** · 1.63 and 1.64. Keep 2.51 disconnected.

@@ -130,7 +130,15 @@ export const mediaIntakePublication = z.strictObject({
 });
 
 const assetRef = z.string().regex(/^asset_[0-7][0-9A-HJKMNP-TV-Z]{25}$/);
-const gateName = z.enum(['resolution', 'blur', 'background', 'colour_cast', 'aspect']);
+const gateName = z.enum([
+  'resolution',
+  'blur',
+  'background',
+  'colour_cast',
+  'aspect',
+  'duration',
+  'size',
+]);
 
 /** DM-15 §06: what a reviewer may reject for, its own four and every gate's. */
 export const MEDIA_REVIEW_CODES = [
@@ -143,11 +151,18 @@ export const MEDIA_REVIEW_CODES = [
   'MEDIA.BACKGROUND_INCONSISTENT',
   'MEDIA.COLOUR_CAST',
   'MEDIA.ASPECT_RATIO_OUT_OF_RANGE',
+  'MEDIA.AUDIBLE_NAME',
+  'MEDIA.AUDIBLE_LOCATION',
+  'MEDIA.UNCONSENTED_VOICE',
 ] as const;
 
 export const mediaAssetLookup = z.strictObject({ assetRef });
 export const mediaReviewDecision = z.discriminatedUnion('decision', [
-  z.strictObject({ assetRef, decision: z.literal('approve') }),
+  z.strictObject({
+    assetRef,
+    decision: z.literal('approve'),
+    audioReviewed: z.literal(true).optional(),
+  }),
   z.strictObject({
     assetRef,
     decision: z.literal('reject'),
@@ -161,7 +176,14 @@ export const mediaWithdrawal = z.strictObject({
 });
 export const mediaAssetView = z.strictObject({
   assetRef,
-  usage: z.enum(Object.keys(imageSubjects) as (keyof typeof imageSubjects)[]),
+  usage: mediaUploadRequest.shape.usage.or(z.enum(['piece_video', 'artisan_at_work'])),
+  video: z
+    .strictObject({
+      durationMs: positiveInt.nullable(),
+      hasAudio: z.boolean().nullable(),
+      audioReviewed: z.boolean(),
+    })
+    .optional(),
   subjectId: uuidV7,
   depictsPerson: z.boolean(),
   uploadedBy: z.string(),
@@ -196,7 +218,7 @@ export const mediaAssetView = z.strictObject({
     .nullable(),
   review: z.strictObject({ decidedBy: z.string(), decidedAt: utc }).nullable(),
   publishedAt: utc.nullable(),
-  /** A short-lived signed link to the largest JPEG variant, from the private bucket. */
+  /** A short-lived signed link to a private JPEG or HD review video. */
   preview: z
     .strictObject({
       url: z.url({ protocol: /^https?$/ }),

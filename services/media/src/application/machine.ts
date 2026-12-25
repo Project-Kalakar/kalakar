@@ -3,7 +3,7 @@ import { MEDIA_TOPIC, type EnvelopeDraft } from '@kalakar/events';
 import type { ClientSession, Db, ServiceMongo } from '@kalakar/mongo';
 import { writeMongoOutbox } from '@kalakar/outbox';
 import type { Authority } from '@kalakar/permissions';
-import type { AssetDocument } from '../domain/asset.js';
+import { clipScope, type ReviewAsset } from '../domain/video.js';
 import { writeMediaAudit } from '../events/audit-actions.js';
 
 /**
@@ -14,8 +14,8 @@ import { writeMediaAudit } from '../events/audit-actions.js';
 export function move(
   mongo: ServiceMongo,
   authority: Authority,
-  from: AssetDocument,
-  to: AssetDocument,
+  from: ReviewAsset,
+  to: ReviewAsset,
   action: string,
   after: Record<string, string>,
   event?: EnvelopeDraft,
@@ -30,15 +30,17 @@ export async function moveWithin(
   db: Db,
   session: ClientSession,
   authority: Authority,
-  from: AssetDocument,
-  to: AssetDocument,
+  from: ReviewAsset,
+  to: ReviewAsset,
   action: string,
   after: Record<string, string>,
   event?: EnvelopeDraft,
 ): Promise<boolean> {
+  if (from.media_kind !== to.media_kind || from.is_synthetic !== to.is_synthetic) return false;
+  const scope = from.media_kind === 'video' ? clipScope : imageScope;
   const { matchedCount } = await db
-    .collection<AssetDocument>('asset')
-    .replaceOne({ ...imageScope, _id: from._id, state: from.state, version: from.version }, to, {
+    .collection<ReviewAsset>('asset')
+    .replaceOne({ ...scope, _id: from._id, state: from.state, version: from.version }, to, {
       session,
     });
   if (matchedCount === 0) return false;
