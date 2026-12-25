@@ -97,6 +97,17 @@ export interface AccountBalanceView {
 export interface LedgerContract {
   /** Payouts still to be paid or settled, soonest first. */
   readonly openPayouts: (caller: Caller) => Promise<readonly PayoutView[]>;
+  /** Full INR balances, including makers with no remaining debt. */
+  readonly makerBalances: (caller: Caller) => Promise<
+    readonly {
+      readonly artisan: string;
+      readonly owedMinor: bigint;
+      readonly advancesMinor: bigint;
+      readonly paidMinor: bigint;
+      readonly monthPaidMinor: bigint;
+      readonly monthCount: number;
+    }[]
+  >;
   readonly artisanAccount: (caller: Caller, artisan: string) => Promise<ArtisanAccountView>;
   /** The first of two people: this amount may go to this maker. */
   readonly approvePayout: (caller: Caller, payout: string) => Promise<PayoutView>;
@@ -108,11 +119,11 @@ export interface LedgerContract {
   /** The transfer went out of the bank: its reference closes the payout and the debt. */
   readonly recordPaid: (
     caller: Caller,
-    input: { readonly payout: string; readonly bankReference: string },
+    input: { readonly payout: string; readonly attemptNo: number; readonly bankReference: string },
   ) => Promise<PayoutView>;
   readonly recordFailed: (
     caller: Caller,
-    input: { readonly payout: string; readonly failure: PayoutFailure },
+    input: { readonly payout: string; readonly attemptNo: number; readonly failure: PayoutFailure },
   ) => Promise<PayoutView>;
   readonly reserve: (caller: Caller) => Promise<ReserveView>;
   /** Money a person moved at the bank, between the operating account and the reserve. */

@@ -97,6 +97,16 @@ const reserveWire = {
 
 const calls: { method: string; args: unknown[] }[] = [];
 const answers: Partial<Record<keyof LedgerContract, (...args: unknown[]) => unknown>> = {
+  makerBalances: () => [
+    {
+      artisan: payout.artisan,
+      owedMinor: payout.amountMinor,
+      advancesMinor: 0n,
+      paidMinor: 505n,
+      monthPaidMinor: 202n,
+      monthCount: 2,
+    },
+  ],
   openPayouts: () => [payout],
   approvePayout: () => payout,
   startPayout: () => payout,
@@ -192,6 +202,25 @@ describe('paying makers in the console (decision 0083)', () => {
     });
   });
 
+  it('reads the maker balances without accepting a caller partition or rounding paise', async () => {
+    expect((await ask('/payouts/balances', { synthetic: true })).status).toBe(400);
+    expect(calls).toEqual([]);
+    expect(await ask('/payouts/balances', null)).toEqual({
+      status: 200,
+      body: [
+        {
+          artisan: payout.artisan,
+          owedMinor: '9007199254740993',
+          advancesMinor: '0',
+          paidMinor: '505',
+          monthPaidMinor: '202',
+          monthCount: 2,
+        },
+      ],
+    });
+    expect(calls).toEqual([{ method: 'makerBalances', args: [] }]);
+  });
+
   it('sends each step exactly as asked', async () => {
     const attempt = mint('artisan').id;
     for (const [path, body, method, args] of [
@@ -204,15 +233,15 @@ describe('paying makers in the console (decision 0083)', () => {
       ],
       [
         '/payouts/paid',
-        { payout: payoutRef, bankReference: ' UTR-SAMPLE-1 ' },
+        { payout: payoutRef, attemptNo: 2, bankReference: ' UTR-SAMPLE-1 ' },
         'recordPaid',
-        [{ payout: payoutRef, bankReference: 'UTR-SAMPLE-1' }],
+        [{ payout: payoutRef, attemptNo: 2, bankReference: 'UTR-SAMPLE-1' }],
       ],
       [
         '/payouts/failed',
-        { payout: payoutRef, failure: 'rail_declined' },
+        { payout: payoutRef, attemptNo: 2, failure: 'rail_declined' },
         'recordFailed',
-        [{ payout: payoutRef, failure: 'rail_declined' }],
+        [{ payout: payoutRef, attemptNo: 2, failure: 'rail_declined' }],
       ],
     ] as const) {
       expect(await ask(path, body)).toEqual({ status: 200, body: payoutWire });
@@ -233,9 +262,13 @@ describe('paying makers in the console (decision 0083)', () => {
   it('refuses what the ledger would refuse before asking it', async () => {
     for (const [path, body] of [
       ['/payouts/approve', { payout: 'po_x' }],
+      ['/payouts/paid', { payout: payoutRef, bankReference: 'UTR-1' }],
+      ['/payouts/failed', { payout: payoutRef, failure: 'rail_declined' }],
+      ['/payouts/paid', { payout: payoutRef, bankReference: 'UTR-1', attemptNo: 0 }],
+      ['/payouts/failed', { payout: payoutRef, failure: 'rail_declined', attemptNo: -1 }],
       ['/payouts/start', { payout: payoutRef, attempt: 'x' }],
-      ['/payouts/paid', { payout: payoutRef, bankReference: 'UT' }],
-      ['/payouts/failed', { payout: payoutRef, failure: 'lost' }],
+      ['/payouts/paid', { payout: payoutRef, attemptNo: 2, bankReference: 'UT' }],
+      ['/payouts/failed', { payout: payoutRef, attemptNo: 2, failure: 'lost' }],
       [
         '/payouts/reserve/move',
         { movement, direction: 'fund', amountMinor: '0', reason: 'correction' },
@@ -267,6 +300,7 @@ describe('paying makers in the console (decision 0083)', () => {
       ['LEDGER.BAD_ENTRY', 422],
       ['LEDGER.CONFLICT', 409],
       ['LEDGER.TEST_ACCOUNT', 403],
+      ['LEDGER.BOOKS_ENVIRONMENT', 403],
       ['PIECE.NO_RATE', 409],
     ] as const) {
       expect(domainProblem(Object.assign(new Error(code), { code }))).toMatchObject({

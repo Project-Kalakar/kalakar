@@ -885,6 +885,21 @@ export const adminOperations = {
   ),
   createPiece: operation('POST', '/pieces/create', newPieceWire, pieceWire),
   agreePayout: operation('POST', '/pieces/agree-payout', pieceLookup, pieceWire),
+  makerBalances: operation(
+    'POST',
+    '/payouts/balances',
+    empty,
+    z.array(
+      z.strictObject({
+        artisan: artisanRef,
+        owedMinor: paiseText,
+        advancesMinor: paiseText,
+        paidMinor: paiseText,
+        monthPaidMinor: paiseText,
+        monthCount: z.int().nonnegative(),
+      }),
+    ),
+  ),
   openPayouts: operation('POST', '/payouts/open', empty, z.array(payoutWire)),
   payoutsDueSoon: operation('POST', '/payouts/due-soon', empty, z.array(payoutSagaWire)),
   pricingBands: operation('POST', '/pricing/bands', empty, pricingBandsWire),
@@ -920,7 +935,11 @@ export const adminOperations = {
   recordPaid: operation(
     'POST',
     '/payouts/paid',
-    z.strictObject({ payout: payoutRef, bankReference: z.string().trim().min(4).max(40) }),
+    z.strictObject({
+      payout: payoutRef,
+      attemptNo: z.int().positive(),
+      bankReference: z.string().trim().min(4).max(40),
+    }),
     payoutWire,
   ),
   recordFailed: operation(
@@ -928,6 +947,7 @@ export const adminOperations = {
     '/payouts/failed',
     z.strictObject({
       payout: payoutRef,
+      attemptNo: z.int().positive(),
       failure: z.enum([
         'bad_beneficiary',
         'rail_declined',

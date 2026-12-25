@@ -63,11 +63,18 @@ export function ledgerDesk(deps: LedgerDeps): LedgerContract {
       permission,
       ...(stepUp ? { stepUp: true } : {}),
     });
-    // There is one reserve and one set of books: in production a test account only looks.
+    // Production never accepts a write from a synthetic account.
     if (deps.production && authority.context.isSynthetic && !permission.endsWith('view')) {
       throw new LedgerError('LEDGER.TEST_ACCOUNT');
     }
     return authority;
+  };
+
+  // DM-03 has one reserve and a single set of daily proofs. Unlike an
+  // individual payout, these totals cannot be sliced by the caller's account.
+  const checkBooks = (authority: Authority) => {
+    if (authority.context.isSynthetic === deps.production)
+      throw new LedgerError('LEDGER.BOOKS_ENVIRONMENT');
   };
 
   const payoutRow = async (
@@ -225,6 +232,44 @@ export function ledgerDesk(deps: LedgerDeps): LedgerContract {
       return rows.map(payoutOut);
     },
 
+    async makerBalances(caller) {
+      const authority = await may(caller, 'payout.view');
+      // Account totals cover all deliveries, including those outside the open queue.
+      // One snapshot, with both India month boundaries independent of the database zone.
+      const { rows } = await pool.query<{
+        artisan_ref: string;
+        payable_balance_minor: bigint;
+        advance_balance_minor: bigint;
+        lifetime_paid_minor: bigint;
+        month_paid: string;
+        month_count: number;
+      }>(
+        `WITH bounds AS (
+           SELECT date_trunc('month', $2::timestamptz AT TIME ZONE 'Asia/Kolkata') AS first_day
+         )
+         SELECT a.artisan_ref, a.payable_balance_minor, a.advance_balance_minor,
+                a.lifetime_paid_minor, coalesce(sum(p.net_amount_minor),0)::text AS month_paid,
+                count(p.payout_id)::int AS month_count
+           FROM app.artisan_account a CROSS JOIN bounds
+           LEFT JOIN app.payout p ON p.artisan_account_id = a.artisan_account_id
+            AND p.currency_code = a.currency_code AND p.is_synthetic = a.is_synthetic AND p.state = 'paid'
+            AND p.released_at >= (first_day AT TIME ZONE 'Asia/Kolkata')
+            AND p.released_at < ((first_day + interval '1 month') AT TIME ZONE 'Asia/Kolkata')
+          WHERE a.is_synthetic = $1 AND a.currency_code = 'INR'
+          GROUP BY a.artisan_account_id
+          ORDER BY a.payable_balance_minor DESC, a.artisan_ref`,
+        [authority.context.isSynthetic, now()],
+      );
+      return rows.map((row) => ({
+        artisan: artisanOf(row),
+        owedMinor: row.payable_balance_minor,
+        advancesMinor: row.advance_balance_minor,
+        paidMinor: row.lifetime_paid_minor,
+        monthPaidMinor: BigInt(row.month_paid),
+        monthCount: row.month_count,
+      }));
+    },
+
     async artisanAccount(caller, artisan) {
       const authority = await may(caller, 'payout.view');
       if (!isDisplayId('artisan', artisan)) throw new LedgerError('LEDGER.UNKNOWN_ARTISAN');
@@ -286,16 +331,15 @@ export function ledgerDesk(deps: LedgerDeps): LedgerContract {
       const actor = fromDisplayId('user', authority.context.actor);
       await transaction(pool, { isolation: 'SERIALIZABLE' }, async (tx) => {
         const row = await inState(tx, payout, synthetic, ['approved', 'failed', 'releasing']);
+        if (row.approved_by === actor) throw new LedgerError('LEDGER.SAME_PERSON');
         if (row.state === 'releasing') {
           const { rowCount } = await tx.query(
-            'SELECT 1 FROM app.payout_attempt WHERE attempt_id = $1 AND payout_id = $2',
+            "SELECT 1 FROM app.payout_attempt WHERE attempt_id = $1 AND payout_id = $2 AND state = 'submitted'",
             [attempt, row.payout_id],
           );
           if (rowCount !== 0) return;
           throw new LedgerError('LEDGER.WRONG_STATE');
         }
-        // Blueprint §13: who approved a payout never pays it.
-        if (row.approved_by === actor) throw new LedgerError('LEDGER.SAME_PERSON');
         // Paid on its day and not before: until then the buyer may still send it back.
         if (row.scheduled_for > indiaDay(now())) throw new LedgerError('LEDGER.NOT_DUE');
         const attemptNo = row.attempts + 1;
@@ -329,7 +373,7 @@ export function ledgerDesk(deps: LedgerDeps): LedgerContract {
       return viewOf(payout, synthetic);
     },
 
-    async recordPaid(caller, { payout, bankReference }) {
+    async recordPaid(caller, { payout, attemptNo, bankReference }) {
       const authority = await may(caller, 'payout.release');
       const reference = bankReference.trim().toUpperCase();
       if (!BANK_REFERENCE.test(reference)) throw new LedgerError('LEDGER.BAD_REFERENCE');
@@ -339,11 +383,12 @@ export function ledgerDesk(deps: LedgerDeps): LedgerContract {
       await worded(() =>
         transaction(pool, { isolation: 'SERIALIZABLE' }, async (tx) => {
           const row = await inState(tx, payout, synthetic, ['releasing', 'paid']);
+          if (row.approved_by === actor) throw new LedgerError('LEDGER.SAME_PERSON');
+          if (row.attempts !== attemptNo) throw new LedgerError('LEDGER.WRONG_STATE');
           if (row.state === 'paid') {
             if (row.bank_reference === reference) return;
             throw new LedgerError('LEDGER.WRONG_STATE');
           }
-          if (row.approved_by === actor) throw new LedgerError('LEDGER.SAME_PERSON');
           // No advance is issued before stage 5, so none is netted (DM-03 §08).
           const advance = 0n;
           const gross = row.gross_amount_minor;
@@ -415,13 +460,16 @@ export function ledgerDesk(deps: LedgerDeps): LedgerContract {
       return viewOf(payout, synthetic);
     },
 
-    async recordFailed(caller, { payout, failure }) {
+    async recordFailed(caller, { payout, attemptNo, failure }) {
       const authority = await may(caller, 'payout.release');
       if (!PAYOUT_FAILURES.includes(failure)) throw new LedgerError('LEDGER.BAD_ENTRY');
       const synthetic = authority.context.isSynthetic;
       const at = now();
       await transaction(pool, { isolation: 'SERIALIZABLE' }, async (tx) => {
         const row = await inState(tx, payout, synthetic, ['releasing']);
+        if (row.attempts !== attemptNo) throw new LedgerError('LEDGER.WRONG_STATE');
+        if (row.approved_by === fromDisplayId('user', authority.context.actor))
+          throw new LedgerError('LEDGER.SAME_PERSON');
         await tx.query(
           `UPDATE app.payout_attempt SET state = 'failed', failure_class = $2,
              failure_reason_code = $3, resolved_at = $4
@@ -465,11 +513,13 @@ export function ledgerDesk(deps: LedgerDeps): LedgerContract {
 
     async reserve(caller) {
       const authority = await may(caller, 'payout.reserve.view');
+      checkBooks(authority);
       return reserveView(authority.context.isSynthetic);
     },
 
     async moveReserve(caller, input) {
       const authority = await may(caller, 'payout.reserve.adjust', true);
+      checkBooks(authority);
       if (
         !isUuidV7(input.movement) ||
         !DIRECTIONS.includes(input.direction) ||
@@ -544,7 +594,7 @@ export function ledgerDesk(deps: LedgerDeps): LedgerContract {
     },
 
     async trialBalances(caller) {
-      await may(caller, 'payout.view');
+      checkBooks(await may(caller, 'payout.view'));
       const { rows } = await pool.query<{
         business_date: string;
         total_debit_minor: bigint;
@@ -572,7 +622,7 @@ export function ledgerDesk(deps: LedgerDeps): LedgerContract {
     },
 
     async accounts(caller) {
-      await may(caller, 'payout.view');
+      checkBooks(await may(caller, 'payout.view'));
       const { rows } = await pool.query<{
         account_code: string;
         account_name: string;

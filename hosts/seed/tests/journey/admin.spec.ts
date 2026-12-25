@@ -1197,6 +1197,7 @@ test('synthetic staff enrol, step up, invite and approve a privileged staff role
       await expect(
         page.getByText('No payout is due in the next 48 hours, and none is late.'),
       ).toBeVisible();
+      await page.getByRole('tab', { name: 'Reserve', exact: true }).click();
       const reserveForm = page.getByRole('form', { name: 'Record money moved at the bank' });
       await reserveForm.getByLabel('Amount (₹)').fill('1500');
       await reserveForm.getByLabel('Because').selectOption('opening_balance');
@@ -1205,7 +1206,9 @@ test('synthetic staff enrol, step up, invite and approve a privileged staff role
         await reserveForm.getByRole('button', { name: 'Record it' }).click();
       }
       await expect(page.getByLabel('Reserve balance')).toContainText(/Holds ₹1,?500/);
+      await page.getByRole('tab', { name: 'Daily trial balance' }).click();
       await expect(page.getByText(/^The books have not been proved yet/)).toBeVisible();
+      await expect(page.getByRole('list', { name: 'Chart of accounts' })).toContainText('1010');
 
       // The invoice register (decision 0082): no GST rate is confirmed (task 2.22), so an invoice is
       // refused by name, and nothing takes a number.
@@ -1546,14 +1549,20 @@ test('synthetic staff enrol, step up, invite and approve a privileged staff role
 
       // 0108. The confirmed return still pays the maker in full. Only disposable test identities.
       await invited.getByRole('button', { name: 'Payouts', exact: true }).click();
+      await invited.getByRole('tab', { name: /Record a manual payout/ }).click();
       const payoutApproval = invited
         .getByRole('listitem')
         .filter({ hasText: pieceRef })
         .getByRole('button', { name: 'Approve', exact: true });
       await payoutApproval.click();
       if (await verifyIfAsked(invited, invitedCode)) await payoutApproval.click();
-      await expect(invited.getByText('You approved it: the other founder pays it.')).toBeVisible();
+      await expect(
+        invited.getByText('You approved this payout. A different founder must pay it.'),
+      ).toBeVisible();
       await page.getByRole('button', { name: 'Payouts', exact: true }).click();
+      await page.getByRole('tab', { name: /Balances/ }).click();
+      await expect(page.getByRole('list', { name: 'Artisan balances' })).toContainText(artisan);
+      await page.getByRole('tab', { name: /Record a manual payout/ }).click();
       const paying = page.getByRole('listitem').filter({ hasText: pieceRef });
       const begin = paying.getByRole('button', { name: 'I am paying this one now' });
       await begin.click();
@@ -1580,7 +1589,11 @@ test('synthetic staff enrol, step up, invite and approve a privileged staff role
       expect(await app.host.runJob('ledger.trial_balance')).toBe(true);
       await page.getByRole('button', { name: 'Overview' }).click();
       await page.getByRole('button', { name: 'Payouts', exact: true }).click();
-      await expect(page.getByText(/: balanced, debits .*every posting in its chain/)).toBeVisible();
+      await page.getByRole('tab', { name: 'Daily trial balance' }).click();
+      const check = page.getByRole('list', { name: 'Daily checks' }).getByRole('listitem').first();
+      await expect(check).toContainText('· Balanced');
+      await expect(check).toContainText(/Debits ₹.+ · Credits ₹/);
+      await expect(check).toContainText('Every posting is in its chain.');
       const [proof] = await app.database.asSuperuser(
         'kalakar_ledger',
         `SELECT total_debit_minor=total_credit_minor AND total_debit_minor>0 AND chain_verified AS balanced FROM app.trial_balance_run`,

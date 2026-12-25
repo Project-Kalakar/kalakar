@@ -455,6 +455,10 @@ export function domainProblem(error: unknown): BffResponse | undefined {
       return problem(422, 'Check the reference and the amount', { code: error.code });
     case 'LEDGER.CONFLICT':
       return problem(409, 'That movement was recorded with other figures', { code: error.code });
+    case 'LEDGER.BOOKS_ENVIRONMENT':
+      return problem(403, 'This account cannot access the books on this system.', {
+        code: error.code,
+      });
     case 'LEDGER.TEST_ACCOUNT':
       return problem(403, 'A test account changes nothing where real money is', {
         code: error.code,

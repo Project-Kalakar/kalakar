@@ -613,7 +613,7 @@ describe('the manual rail (2.28 to 2.30)', () => {
     expect(await codeOf(desk().startPayout(otherFounder, { payout, attempt: newUuidV7() }))).toBe(
       'LEDGER.WRONG_STATE',
     );
-    const paying = { payout, bankReference: ' utr-sample-0001 ' };
+    const paying = { payout, attemptNo: 1, bankReference: ' utr-sample-0001 ' };
     expect(await codeOf(desk().recordPaid(otherFounder, paying))).toBe('LEDGER.RESERVE_SHORT');
     await fund(100_000n);
     expect(await codeOf(desk().recordPaid(otherFounder, paying))).toBe('LEDGER.RESERVE_SHORT');
@@ -630,8 +630,11 @@ describe('the manual rail (2.28 to 2.30)', () => {
       amountMinor: 110_500n,
     });
     expect(await desk().recordPaid(otherFounder, paying)).toEqual(paid);
+    expect(await codeOf(desk().recordPaid(founder, paying))).toBe('LEDGER.SAME_PERSON');
     expect(
-      await codeOf(desk().recordPaid(otherFounder, { payout, bankReference: 'UTR-OTHER-1' })),
+      await codeOf(
+        desk().recordPaid(otherFounder, { payout, attemptNo: 1, bankReference: 'UTR-OTHER-1' }),
+      ),
     ).toBe('LEDGER.WRONG_STATE');
     expect(await balance()).toBe(0n);
     expect(await desk().artisanAccount(founder, artisan)).toMatchObject({
@@ -668,6 +671,63 @@ describe('the manual rail (2.28 to 2.30)', () => {
     });
   });
 
+  it('shows each maker balance once, scopes the books and counts the India month of payment', async () => {
+    const { artisan, payout } = await started(100_100n);
+    const second = agreed(22_300n, artisan);
+    const another = agreed(9_900n);
+    await delivery(deps()).handle(deliveredAt(DAY, [second.piece, another.piece]));
+    const balances = async () =>
+      (await desk().makerBalances(founder)).filter((row) => row.artisan === artisan);
+    expect(await balances()).toEqual([
+      {
+        artisan,
+        owedMinor: 122_400n,
+        advancesMinor: 0n,
+        paidMinor: 0n,
+        monthPaidMinor: 0n,
+        monthCount: 0,
+      },
+    ]);
+    expect(asked.at(-1)?.permission).toBe('payout.view');
+    expect((await desk().makerBalances(real)).map((row) => row.artisan)).not.toContain(artisan);
+    denied = 'payout.view';
+    await expect(balances()).rejects.toThrow();
+    denied = undefined;
+    await fund(122_400n);
+    clock = new Date('2026-12-31T18:29:59.999Z');
+    await desk().recordPaid(otherFounder, {
+      payout,
+      attemptNo: 1,
+      bankReference: 'SYNTH-DECEMBER',
+    });
+    const next = await payoutOf(second.piece);
+    await desk().approvePayout(founder, next);
+    await desk().startPayout(otherFounder, { payout: next, attempt: newUuidV7() });
+    clock = new Date('2026-12-31T18:30:00.000Z');
+    await desk().recordPaid(otherFounder, {
+      payout: next,
+      attemptNo: 1,
+      bankReference: 'SYNTH-JANUARY',
+    });
+    expect(await balances()).toEqual([
+      {
+        artisan,
+        owedMinor: 0n,
+        advancesMinor: 0n,
+        paidMinor: 122_400n,
+        monthPaidMinor: 22_300n,
+        monthCount: 1,
+      },
+    ]);
+    clock = DAY;
+    expect(await balances()).toMatchObject([{ artisan, monthPaidMinor: 100_100n, monthCount: 1 }]);
+    const makers = await desk().makerBalances(founder);
+    expect(makers.find((row) => row.artisan === another.artisan)).toMatchObject({
+      owedMinor: 9_900n,
+      monthCount: 0,
+    });
+  });
+
   it('pays nothing before its day, and records a failure so that it can be tried again', async () => {
     const { piece } = agreed(20_000n);
     await delivery(deps()).handle(deliveredAt(DAY, [piece]));
@@ -678,10 +738,23 @@ describe('the manual rail (2.28 to 2.30)', () => {
     );
     // The seventh India day, at its first minute.
     clock = new Date('2026-12-20T18:30:00.000Z');
-    await desk().startPayout(otherFounder, { payout, attempt: newUuidV7() });
+    const firstAttempt = newUuidV7();
+    await desk().startPayout(otherFounder, { payout, attempt: firstAttempt });
+    expect(await codeOf(desk().startPayout(founder, { payout, attempt: firstAttempt }))).toBe(
+      'LEDGER.SAME_PERSON',
+    );
     const from = await lastSent();
     expect(
-      await desk().recordFailed(otherFounder, { payout, failure: 'bad_beneficiary' }),
+      await codeOf(
+        desk().recordFailed(founder, { payout, attemptNo: 1, failure: 'bad_beneficiary' }),
+      ),
+    ).toBe('LEDGER.SAME_PERSON');
+    expect((await desk().openPayouts(founder)).find((row) => row.payout === payout)?.state).toBe(
+      'releasing',
+    );
+    expect(await sent('PayoutFailed', from)).toEqual([]);
+    expect(
+      await desk().recordFailed(otherFounder, { payout, attemptNo: 1, failure: 'bad_beneficiary' }),
     ).toMatchObject({
       state: 'failed',
       reasonCode: 'PAYOUT.BAD_BENEFICIARY',
@@ -693,17 +766,43 @@ describe('the manual rail (2.28 to 2.30)', () => {
       amount_minor: '20000',
     });
     expect(
-      await codeOf(desk().recordFailed(otherFounder, { payout, failure: 'bad_beneficiary' })),
+      await codeOf(
+        desk().recordFailed(otherFounder, { payout, attemptNo: 1, failure: 'bad_beneficiary' }),
+      ),
     ).toBe('LEDGER.WRONG_STATE');
     expect(
-      await codeOf(desk().recordFailed(otherFounder, { payout, failure: 'lost' as never })),
+      await codeOf(
+        desk().recordFailed(otherFounder, { payout, attemptNo: 1, failure: 'lost' as never }),
+      ),
     ).toBe('LEDGER.BAD_ENTRY');
     expect(
       (await desk().startPayout(otherFounder, { payout, attempt: newUuidV7() })).attempts,
     ).toBe(2);
     await fund(20_000n);
+    const beforeRetry = await lastSent();
+    expect(await codeOf(desk().startPayout(otherFounder, { payout, attempt: firstAttempt }))).toBe(
+      'LEDGER.WRONG_STATE',
+    );
     expect(
-      (await desk().recordPaid(otherFounder, { payout, bankReference: 'UTR-SAMPLE-2' })).state,
+      await codeOf(
+        desk().recordFailed(otherFounder, { payout, attemptNo: 1, failure: 'rail_declined' }),
+      ),
+    ).toBe('LEDGER.WRONG_STATE');
+    expect(
+      await codeOf(
+        desk().recordPaid(otherFounder, { payout, attemptNo: 1, bankReference: 'STALE-SAMPLE' }),
+      ),
+    ).toBe('LEDGER.WRONG_STATE');
+    expect(await sent('PayoutFailed', beforeRetry)).toEqual([]);
+    expect(await sent('PayoutReleased', beforeRetry)).toEqual([]);
+    expect(
+      (
+        await desk().recordPaid(otherFounder, {
+          payout,
+          attemptNo: 2,
+          bankReference: 'UTR-SAMPLE-2',
+        })
+      ).state,
     ).toBe('paid');
   });
 
@@ -714,7 +813,11 @@ describe('the manual rail (2.28 to 2.30)', () => {
     const results = await Promise.all(
       [one, two].map(({ payout }) =>
         codeOf(
-          desk().recordPaid(otherFounder, { payout, bankReference: `UTR-${payout.slice(3, 12)}` }),
+          desk().recordPaid(otherFounder, {
+            payout,
+            attemptNo: 1,
+            bankReference: `UTR-${payout.slice(3, 12)}`,
+          }),
         ),
       ),
     );
@@ -759,6 +862,29 @@ describe('the manual rail (2.28 to 2.30)', () => {
     ).toBe(true);
   });
 
+  it('keeps the single reserve and the whole books within the deployment', async () => {
+    const live = desk({ production: true });
+    for (const [book, caller] of [
+      [live, founder],
+      [desk(), real],
+    ] as const) {
+      for (const read of [book.reserve, book.trialBalances, book.accounts]) {
+        await expect(read(caller)).rejects.toThrow('LEDGER.BOOKS_ENVIRONMENT');
+      }
+    }
+    await expect(live.accounts(real)).resolves.toHaveLength(23);
+    const before = await balance();
+    await expect(
+      desk().moveReserve(real, {
+        movement: newUuidV7(),
+        direction: 'fund',
+        amountMinor: 1n,
+        reason: 'correction',
+      }),
+    ).rejects.toThrow('LEDGER.BOOKS_ENVIRONMENT');
+    expect(await balance()).toBe(before);
+  });
+
   it('asks for the permission of each act, and in production lets a test account only look', async () => {
     const { payout } = await started(10_000n);
     const acts: [Permission, () => Promise<unknown>][] = [
@@ -766,11 +892,11 @@ describe('the manual rail (2.28 to 2.30)', () => {
       ['payout.release', () => desk().approvePayout(founder, payout)],
       [
         'payout.release',
-        () => desk().recordPaid(otherFounder, { payout, bankReference: 'UTR-X-1' }),
+        () => desk().recordPaid(otherFounder, { payout, attemptNo: 1, bankReference: 'UTR-X-1' }),
       ],
       [
         'payout.release',
-        () => desk().recordFailed(otherFounder, { payout, failure: 'rail_declined' }),
+        () => desk().recordFailed(otherFounder, { payout, attemptNo: 1, failure: 'rail_declined' }),
       ],
       ['payout.reserve.view', () => desk().reserve(founder)],
       ['payout.reserve.adjust', () => fund(1n)],
@@ -783,9 +909,11 @@ describe('the manual rail (2.28 to 2.30)', () => {
     }
     denied = undefined;
     const live = desk({ production: true });
-    expect(await codeOf(live.recordPaid(otherFounder, { payout, bankReference: 'UTR-X-1' }))).toBe(
-      'LEDGER.TEST_ACCOUNT',
-    );
+    expect(
+      await codeOf(
+        live.recordPaid(otherFounder, { payout, attemptNo: 1, bankReference: 'UTR-X-1' }),
+      ),
+    ).toBe('LEDGER.TEST_ACCOUNT');
     expect(await live.openPayouts(founder)).not.toEqual([]);
     // Each kind of account sees its own.
     expect((await desk().openPayouts(real)).map((one) => one.payout)).not.toContain(payout);

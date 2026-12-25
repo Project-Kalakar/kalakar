@@ -37,6 +37,16 @@ export function ledgerRoutes(contracts: ContractResolver): Route[] {
     operation('agreePayout', async ({ piece }, _request, caller) => ({
       body: pieceOut(await contracts.resolve(PIECE_DESK).agreePayout(staffCaller(caller), piece)),
     })),
+    operation('makerBalances', async (_input, _request, caller) => ({
+      body: (await desk().makerBalances(staffCaller(caller))).map((row) => ({
+        artisan: row.artisan,
+        owedMinor: row.owedMinor.toString(),
+        advancesMinor: row.advancesMinor.toString(),
+        paidMinor: row.paidMinor.toString(),
+        monthPaidMinor: row.monthPaidMinor.toString(),
+        monthCount: row.monthCount,
+      })),
+    })),
     operation('openPayouts', async (_input, _request, caller) => ({
       body: (await desk().openPayouts(staffCaller(caller))).map(payoutOut),
     })),

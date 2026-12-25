@@ -110,7 +110,7 @@ Before the session ends, always do both of these:
 
 ## Current state
 
-_Updated 26 December 2026 during session 33, Codex._
+_Updated 26 December 2026 during session 34, Codex._
 
 - **Founder review** · All 38 questions answered. Swayam chose B for offline artisan
   registration (question 37) and C for the other 37. See `docs/proposals/session-26-review.md`
@@ -188,6 +188,10 @@ _Updated 26 December 2026 during session 33, Codex._
   can see the current decision per registration and piece. They still
   cannot verify or refuse their own claim. Missing and altered entries
   block new claims and verification. No real GI code was added.
+- **Payouts and ledger** · 0155 adds balances, the current India month,
+  manual transfers tied to an attempt and separate checks on access to
+  the shared books. Keep maker payments at seven India days. The 48 hours
+  are the visibility window. No actual transfer or approval.
 - **Settings** · 0153 adds a read-only view and a guarded change for artisan
   self-registration. Every change requires a fresh code, the last observed
   timestamp and a reason. Seed the audit catalogue on the next host refresh.
@@ -247,7 +251,7 @@ _Updated 26 December 2026 during session 33, Codex._
   the first attempt of both jobs on CI 152–179 and both clocks on data models 16–19 for account billing
   or a spending limit. Both jobs passed on retries 152–176 and both clocks on
   model retries 16–19. CI 177–179 failed integration before the FFmpeg fix under
-  0151. Both jobs passed in CI 180–182. **1.61–1.64 stay open for activation.** Billing belongs to
+  0151. Both jobs passed in CI 180–183. **1.61–1.64 stay open for activation.** Billing belongs to
   Swayam (0012). See the session 25–28 logs for local evidence.
 - **Laptop** · Docker Desktop on WSL 2. Scratch belongs under `D:\Kalakar-temp`. 17.64 GiB free on D: at the start of session 33.
   Check clone `D:\Kalakar-temp\s18\repo` and
@@ -278,7 +282,7 @@ _Updated 26 December 2026 during session 33, Codex._
      The historical video attempts 177–179 failed in integration. The
      corrected worker passed in CI 180 and 181. Keep metadata checks,
      production gates and the separation of 2.51. See 0144–0148 and 0151.
-  4. Check the Messages push and continue Payouts and ledger under 0129 and 0143. Use all
+  4. Messages passed CI 183 at `1ff1219`. Verify 0155, then Hub standards under 0129 and 0143. Use all
      three briefs, archives and the supplement as relevant. Continue independently
      while external checks wait. Preserve 0115, 0141, 0142, L.02 and R-0045.
      Swayam chose finished pieces and manually reviewed custom enquiries (0139).
@@ -473,6 +477,7 @@ The remaining items need Swayam, operations, the accountant or the lawyer.
 | 0152 | 25 Dec 2026 | Catalogue titles, address history and the staff editor (to be confirmed) | `docs/decisions/0152-staff-catalogue.md` |
 | 0153 | 25 Dec 2026 | Settings, stepped-up registration changes and audit (to be confirmed) | `docs/decisions/0153-registration-switch.md` |
 | 0154 | 26 Dec 2026 | Staff Messages, stable pagination and recovery after marking read (to be confirmed) | `docs/decisions/0154-staff-inbox.md` |
+| 0155 | 26 Dec 2026 | Payouts and ledger, manual attempt checks and the monthly maker balances (to be confirmed) | `docs/decisions/0155-payouts-and-ledger.md` |
 
 ## Lessons and gotchas
 
@@ -985,6 +990,19 @@ The remaining items need Swayam, operations, the accountant or the lawyer.
 
 ## Session history
 
+### 2026-12-26 · Session 34 · Payouts and ledger
+
+- **Built** · 0155 to be confirmed. Due list, maker balances, manual
+  payments, reserve and trial balance. Added attempt checks to the
+  staff interface. No change to amounts, timing or the manual rail.
+- **Tests** · Initial 20 ledger integrations, five staff API tests and
+  both browser widths passed. All 47 faults caught with passing controls.
+  Clean checks passed with 1,583 units, 1,089 integrations and 35 browser
+  journeys. Both clocks passed 4,429 assertions each. All 319 historical
+  volume records matched. GitHub verification pending.
+- **Next** · Verify Payouts, then continue the admin designs.
+- **Log** · `docs/build-log/2026-12-26.md`.
+
 ### 2026-12-26 · Session 33 · Settings verification and staff Messages
 
 - **Scope** · Preserved the staged 0153 implementation and the two verified
@@ -1001,7 +1019,8 @@ The remaining items need Swayam, operations, the accountant or the lawyer.
 - **Tests** · The clean application checks passed including 1,582 unit
   tests, 1,087 integrations and 33 browser journeys. Both model clocks
   passed 4,429 assertions and 319 volume records matched. 214 of 282.
-- **Next** · Check CI for Messages, then continue Payouts and ledger.
+- **GitHub** · Both jobs passed on CI 183 at `1ff1219`.
+- **Next** · Payouts and ledger.
 - **Log** · `docs/build-log/2026-12-26.md`.
 
 ### 2026-12-25 · Session 32 · Settings and switches
@@ -1182,44 +1201,8 @@ The remaining items need Swayam, operations, the accountant or the lawyer.
 - **Next** · Check blocked runs and continue at 4.13 from `checkpoint/session-25-end` or newer main.
 - **Log** · `docs/build-log/2026-12-21.md`
 
-### 2026-12-19 · Stages 3 and 2 · Confidence, reliability, a paid village batch and DM-12 1.3 (session 24)
-
-- **Done** · Buyer confidence in words, monthly artisan metrics, paid village manifests, payout and
-  trial balance in the browser, address labels, optional sealed notes for synthetic returns and the vault’s OrderClosed consumer.
-- **Tests** · Runs 138 to 142 passed both jobs. Data-model run 12 passed on both clocks with 254 DM-12 probes.
-  90 planted faults across AK–AS caught by tests. See the log for controls and the DM-07 rerun.
-- **Decisions** · Swayam confirmed the reviewed choices in 0106–0111 on 24–25 December.
-  Live scoring and legal retention periods remain open.
-- **Requests** · R-0043 for an intermittent DM-07 fixture. Added DM-12 1.3 under 0094. No delivered file changed.
-- **Problems** · An order-sensitive Artisan fixture, a calendar needed before quoting and a stale
-  direct-drop assertion. DM-12 needed its existing always-on guard extended in the new migration.
-  Docker Desktop exhausted D: during the image build. Recovered the stack and verified all sites (0111).
-- **Next** · Check GitHub, then the gifting enquiry form (1.57) against the plan and design.
-- **Log** · `docs/build-log/2026-12-19.md`
-
-### 2026-12-18 · Stage 3 · Faults AG to AJ, staff screens for returns, the two drills, the handover to Codex (session 23)
-
-- **Done:** the founder's answers at the start (0102: 0097–0101 confirmed, the return policy, the apology credit,
-  3.05's labelled weights, the handover); the checkpoint tag; AG's and AH's 26 survivors planted again (all 23
-  with tests caught); batch AI for 0101 and its tests; staff screens for returns in both consoles (0103); the
-  bank's later word on the stand-in's page and both drills in the journey (0104), with a runbook for the
-  laptop's stack; `AGENTS.md` and the handover tag for Codex. Ticked: 3.31 and 3.32 (`ci` run 135 green; the drills ran in the journey, not on the laptop's stack: 0104). Stage 3 at **28 of 33**;
-  **195** of 282 in all.
-- **Tests:** vault 101, Identity's buyers 33, Order 64, Payment 48 integration; buyer BFF 61, admin BFF's returns
-  7, ops BFF's returns 4 unit. The journey decides and receives its return and runs both drills (3.8 min on the
-  laptop). Faults: AI (55 and a control; 40 first, 11 after tests, AI50 equivalent, three false catches written
-  again); AJ (24 and a control: all caught, AJ41 planted twice); AI's 14 again, all caught.
-- **Decisions** · 0102 records the founder's answers. Swayam confirmed the returns workflow
-  (0103) and drills (0104) on 24 December. The drills run in the automated journey.
-  The laptop walkthrough still awaits Swayam's two accounts and approvals (0105).
-- **Requests:** none new.
-- **Problems:** three journey faults counted as caught when the build failed; the site's pay route let only
-  named paths through; a late capture is refunded if checkout holds the piece again; slow npm registry during
-  the stack's rebuild; the CI watcher lost its connection once.
-- **Next:** 3.05 with labelled weights, then 3.22; stage 2's exit test (a batch, and a way to reach a payout's
-  day); a DM-12 version for the address label and the return note; the founders' own setup on the stack.
-- **Log:** `docs/build-log/2026-12-18.md`
-
+- **2026-12-19 · Stages 3 and 2** · Confidence, reliability, a paid village batch and DM-12 1.3 (log `docs/build-log/2026-12-19.md`, session 24).
+- **2026-12-18 · Stage 3** · Returns, drills, founder answers and the handover to Codex (log `docs/build-log/2026-12-18.md`, session 23).
 - **2026-12-17 · Stage 3** · Payments, delivery, returns and buyer details (log `docs/build-log/2026-12-17.md`, session 22).
 - **2026-12-17 · Stages 0, 1 and 3** · Atlas, real Google sign-in and the buyer shop (log `docs/build-log/2026-12-17.md`, session 21).
 - **2026-12-16 · Stages 1 and 3** · Google sign-in, ENG-04 and the first part of Order (log `docs/build-log/2026-12-16.md`, session 20).
@@ -1236,30 +1219,7 @@ The remaining items need Swayam, operations, the accountant or the lawyer.
 - **Log:** `docs/build-log/YYYY-MM-DD.md`
 -->
 
-### 2026-12-16 · Stages 2 and 3 · The engines, e-mail, availability (session 19)
-
-- **Done:** 2.41 the `sagas` package (DM-18 §05), 2.43–2.44 ENG-05 watching the ledger (0086, built in place of the
-  unanswered engines question), 2.42 ENG-03 and the console's Pricing (0087). 2.34 e-mail built (0088: SES at deploy,
-  a local stand-in now; R-0042), not ticked. Stage 3 begun at the founder's "keep building" (0089): SVC-08
-  availability, Piece recording its decisions, and SVC-11's serviceability sync with no source yet (0090). Stage 2 at 38 of 51. The founder's answers were not given (the slots held their template).
-- **Tests:** new suites sagas 45, ENG-05 25, ENG-03 15, Availability 24 integration and 7 unit, e-mail 22 unit and 2
-  integration, Piece 5 more (its side of availability); the
-  journey now has Pricing (two founders) and the 48-hour list. Faults: W (79; 65 first, 13 after tests, W67 shown
-  equivalent), X (30; 26 first, 4 after tests), Y (26; 24 first, 2 after tests), Z (35; 26 first, 5 after tests, 4 shown equivalent, the pairs caught), AA (10; 9 first, 1 after a test), AB (11; 10 first, 1 after a test). `ci`
-  runs 116, 118, 119, 120, 122 green (117 cancelled by a push).
-- **Decisions:** 0086 ENG-05 watches the ledger · 0087 the pricing engine · 0088 e-mail · 0089 stage 3 begun,
-  availability as built · 0090 the serviceability sync without a source (all to be confirmed). **Plan disagreements:** stage 3 begun before stage 2's exit test;
-  ENG-05 consumes `PayoutScheduled`, which plan §B6 does not list.
-- **Requests:** R-0042 (an e-mail template's subject).
-- **Problems:** ENG-03's first audit action was refused by DM-17's own vocabulary (found by the host suite in the full
-  check; fixed in `eded125`); a full check named a suite that does not exist and its lint child had to be stopped by
-  ID; two hourly runs could close one window twice (W73; now locked); a version put in force at the instant the last
-  began met the database's own refusal (now refused by name); `moveState` published a reservation undone as a
-  listing (fixed); three full checks stopped on my misses (the AsyncAPI description, a test's typing, a package with
-  no unit tests); the checklist page "not found".
-- **Next:** the founder's answers (0084–0089, the delivery question, accounts); then Order (SVC-09).
-- **Log:** `docs/build-log/2026-12-16.md`
-
+- **2026-12-16 · Stages 2 and 3** · Engines, email, availability and serviceability (log `docs/build-log/2026-12-16.md`, session 19).
 - **2026-12-15 · Stage 2** · Notifications, suppression, Messages and Invoices (log `docs/build-log/2026-12-15.md`, session 18).
 - **2026-12-14 · Stage 2** · Standards, faults R–U, invoices, ledger and maker payments (log `docs/build-log/2026-12-14.md`, session 17).
 - **2026-12-13 · Stage 2** · Founder answers, faults P and Q, hub console and standards (log `docs/build-log/2026-12-13.md`, session 16).
