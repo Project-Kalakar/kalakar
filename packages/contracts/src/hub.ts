@@ -95,6 +95,8 @@ export interface StandardView<Body> {
 }
 /** A standard one founder wrote, waiting for the other (as hold.rules, decision 0056). */
 export interface StandardDraft {
+  /** Exact subject used to ask Identity for this version and text. */
+  readonly subjectRef: string;
   readonly draft: string;
   readonly kind: 'checklist' | 'packing_spec';
   /** `craft_…`, for a checklist. */

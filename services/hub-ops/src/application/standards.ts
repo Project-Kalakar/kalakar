@@ -1,6 +1,7 @@
 import type { HubContract, StandardDraft } from '@kalakar/contracts';
 import { transaction } from '@kalakar/db';
 import { fromDisplayId, isDisplayId, isUuidV7, newUuidV7 } from '@kalakar/ids';
+import type { Caller } from '@kalakar/permissions';
 import { ruleInForceOrNone } from '@kalakar/rules';
 import { HubError } from '../domain/errors.js';
 import {
@@ -46,6 +47,14 @@ export function standards(
 > {
   const { pool, now, may, audited } = desk(deps);
 
+  // Only the initial read can happen before asking for or spending a ticket.
+  // A synthetic session can view the hub under 0075, but cannot author a
+  // shared production rule or consume approval on the way to a refusal.
+  const mayWrite = async (caller: Caller) => {
+    const authority = await may(caller, 'hub.view');
+    if (deps.production && authority.context.isSynthetic) throw new HubError('HUB.TEST_ACCOUNT');
+  };
+
   const inForce = async <Body>(ruleSet: string, read: (body: unknown) => Body) => {
     const rule = await ruleInForceOrNone(pool, ruleSet, now());
     return rule === undefined
@@ -86,6 +95,7 @@ export function standards(
       );
       return rows.map((row): StandardDraft => ({
         draft: row.rule_version_id,
+        subjectRef: standardSubject(row.rule_set, row.version_no, row.body),
         kind: row.rule_set === PACKING_SPEC ? 'packing_spec' : 'checklist',
         craft: craftOf(row.rule_set),
         versionNo: row.version_no,
@@ -96,6 +106,7 @@ export function standards(
     },
 
     async writeStandard(caller, input) {
+      await mayWrite(caller);
       if (!isUuidV7(input.draft)) throw new HubError('HUB.BAD_ENTRY');
       if (input.kind === 'checklist' && !isDisplayId('craft', input.craft)) {
         throw new HubError('HUB.BAD_ENTRY');
@@ -129,6 +140,7 @@ export function standards(
     },
 
     async activateStandard(caller, { draft, approvalId }) {
+      await mayWrite(caller);
       if (!isUuidV7(draft) || !isUuidV7(approvalId)) throw new HubError('HUB.APPROVAL_REQUIRED');
       const row = await draftById(draft);
       if (row === undefined) throw new HubError('HUB.UNKNOWN_DRAFT');
@@ -152,6 +164,14 @@ export function standards(
       await transaction(deps.owner, { isolation: 'READ COMMITTED' }, async (tx) => {
         await tx.query(`SET LOCAL ROLE ${OWNER}`);
         await tx.query('SELECT pg_advisory_xact_lock(hashtextextended($1, 1))', [row.rule_set]);
+        // Another approved version may have gone live while this one waited.
+        // Keep the guard inside the per-rule lock, ahead of any code changes.
+        const current = await tx.query(
+          `SELECT 1 FROM app.rule_version
+            WHERE rule_set = $1 AND status = 'active' AND version_no > $2`,
+          [row.rule_set, row.version_no],
+        );
+        if (current.rows.length) throw new HubError('HUB.WRITTEN_MEANWHILE');
         for (const finding of 'findings' in body ? body.findings : []) {
           const { rows } = await tx.query<{ severity: string; craft_id: string | null }>(
             'SELECT severity, craft_id FROM app.qc_finding_code WHERE code = $1',

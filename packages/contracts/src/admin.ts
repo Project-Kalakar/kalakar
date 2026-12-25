@@ -315,6 +315,7 @@ const hubStandardsWire = z.object({
   drafts: z.array(
     z.object({
       draft: uuid,
+      subjectRef: z.string().min(1),
       kind: z.enum(['checklist', 'packing_spec']),
       craft: craftRefWire.nullable(),
       versionNo: z.int(),

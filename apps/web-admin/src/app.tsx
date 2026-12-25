@@ -247,7 +247,7 @@ function Console({
       key: 'hub',
       label: 'Hub standards',
       allowed: session.permissions.includes('hub.view'),
-      content: <StandardsScreen session={session} stepUp={stepUp} />,
+      content: <StandardsScreen now={now} session={session} stepUp={stepUp} />,
     },
     {
       key: 'pricing',

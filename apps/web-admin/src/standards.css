@@ -1,0 +1,205 @@
+.std-page,
+.std-panel,
+.std-review,
+.std-page form fieldset,
+.std-list,
+.std-text,
+.std-page form label {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 12px;
+  min-width: 0;
+}
+.std-page {
+  gap: var(--sec-gap);
+  overflow-wrap: anywhere;
+  font: 400 var(--fs)/1.5 var(--font-body);
+}
+.std-page header,
+.std-line {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px 20px;
+}
+.std-page h1 {
+  font-size: clamp(28px, 2.8vw, 36px);
+  letter-spacing: -0.01em;
+}
+.std-page header p {
+  max-width: 470px;
+  text-wrap: pretty;
+}
+.std-page header p,
+.std-page small,
+.std-review p,
+.std-panel form p {
+  font-size: var(--fs-small);
+  color: var(--text-3);
+}
+.std-grid {
+  display: grid;
+  min-width: 0;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: start;
+  gap: 16px;
+}
+.std-panel {
+  padding: var(--card-pad);
+  background: var(--surface);
+  border: 1px solid var(--line);
+}
+.std-panel h2 {
+  font: 600 17px/1.4 var(--font-body);
+}
+.std-panel h3,
+.std-panel h4 {
+  font: 600 14px/1.4 var(--font-body);
+}
+.std-panel p.std-active {
+  color: var(--st-ok-fg);
+}
+.std-pending {
+  color: var(--st-wait-fg);
+}
+.std-panel details {
+  border-top: 1px solid var(--line);
+}
+.std-panel summary {
+  padding-block: var(--cell-py);
+  min-height: var(--ctl-h);
+  cursor: pointer;
+  color: var(--trust);
+  font-weight: 500;
+}
+.std-panel summary:hover {
+  background: var(--hover);
+}
+.std-panel form label {
+  gap: 4px;
+  font-weight: 500;
+}
+.std-panel form :is(button, input, textarea, select) {
+  max-width: 100%;
+  min-width: 0;
+}
+.std-panel form button {
+  justify-self: start;
+}
+.std-panel code,
+.std-page textarea {
+  font: 400 var(--fs-id)/1.55 var(--font-code);
+}
+.std-page textarea {
+  padding: var(--cell-px);
+  background: var(--bg);
+  border: 1px solid var(--line-strong);
+  resize: vertical;
+}
+.std-pack {
+  width: 100%;
+  table-layout: fixed;
+  font-size: var(--fs-small);
+  border-collapse: collapse;
+}
+.std-pack :is(th, td) {
+  padding: var(--cell-py) 4px;
+  text-align: center;
+  border-bottom: 1px solid var(--line);
+}
+.std-pack th {
+  font-weight: 500;
+}
+.std-pack thead {
+  background: var(--sunken);
+  color: var(--text-2);
+}
+.std-pack tr th:first-child {
+  text-align: left;
+  padding-inline-start: 8px;
+}
+.std-pack tbody th::first-letter {
+  text-transform: uppercase;
+}
+.std-pack input[type='number'] {
+  max-width: 72px;
+  width: 100%;
+  padding-inline: 6px;
+}
+.std-pack input[type='checkbox'] {
+  width: 20px;
+  height: 20px;
+  accent-color: var(--trust);
+  vertical-align: middle;
+}
+.std-drafts {
+  grid-column: 1/-1;
+}
+.std-list,
+.std-text {
+  gap: 8px;
+}
+.std-review {
+  border-top: 1px solid var(--line);
+  padding-top: var(--cell-py);
+  gap: 6px;
+}
+.std-review details {
+  border-top: 0;
+}
+.std-text ul,
+.std-text ol {
+  display: grid;
+  gap: 6px;
+}
+.std-text {
+  padding: var(--cell-px);
+  background: var(--bg);
+  margin-bottom: 8px;
+}
+.std-status {
+  padding: 3px 8px;
+  font-size: var(--fs-small);
+  color: var(--st-off-fg);
+  background: var(--st-off-bg);
+}
+.std-status::first-letter {
+  text-transform: uppercase;
+}
+.std-status[data-state='approved'] {
+  color: var(--st-ok-fg);
+  background: var(--st-ok-bg);
+}
+.std-status[data-state='pending'] {
+  color: var(--st-wait-fg);
+  background: var(--st-wait-bg);
+}
+.std-status:is([data-state='rejected'], [data-state='expired']) {
+  color: var(--st-bad-fg);
+  background: var(--st-bad-bg);
+}
+@media (max-width: 1120px) {
+  .std-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+@media (max-width: 520px) {
+  .std-panel {
+    padding: 14px;
+  }
+  .std-pack tr th:first-child {
+    padding-inline-start: 4px;
+  }
+  .std-pack input[type='number'] {
+    min-height: 44px;
+  }
+  .std-pack input[type='checkbox'] {
+    width: 24px;
+    height: 24px;
+  }
+  .std-panel button {
+    white-space: normal;
+    height: auto;
+  }
+}

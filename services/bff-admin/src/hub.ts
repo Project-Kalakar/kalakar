@@ -44,6 +44,7 @@ export function hubRoutes(contracts: ContractResolver): Route[] {
                 },
           drafts: drafts.map((draft) => ({
             draft: draft.draft,
+            subjectRef: draft.subjectRef,
             kind: draft.kind,
             craft: draft.craft,
             versionNo: draft.versionNo,

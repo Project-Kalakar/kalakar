@@ -110,7 +110,7 @@ Before the session ends, always do both of these:
 
 ## Current state
 
-_Updated 26 December 2026 during session 34, Codex._
+_Updated 26 December 2026 during session 35, Codex._
 
 - **Founder review** · All 38 questions answered. Swayam chose B for offline artisan
   registration (question 37) and C for the other 37. See `docs/proposals/session-26-review.md`
@@ -182,7 +182,9 @@ _Updated 26 December 2026 during session 34, Codex._
   views from the same console's patterns. See `docs/design/supplement/README.md` for the
   six static previews and the coverage review. Admin returns are under Orders. Hub returns
   follow Exceptions and Shipments. 0154 connects the personal staff inbox.
-  Five supplemental layouts remain. Template administration is separate.
+  0156 connects Hub standards. The four remaining
+  layouts cover admin and hub returns, invoices and the gated artisan invitation.
+  Template administration is separate.
 - **Provenance** · 0149 adds staff lookup by verification code, the
   oldest-first chain, break position and a separate GI register. Reviewers
   can see the current decision per registration and piece. They still
@@ -251,7 +253,7 @@ _Updated 26 December 2026 during session 34, Codex._
   the first attempt of both jobs on CI 152–179 and both clocks on data models 16–19 for account billing
   or a spending limit. Both jobs passed on retries 152–176 and both clocks on
   model retries 16–19. CI 177–179 failed integration before the FFmpeg fix under
-  0151. Both jobs passed in CI 180–183. **1.61–1.64 stay open for activation.** Billing belongs to
+  0151. Both jobs passed in CI 180–184. **1.61–1.64 stay open for activation.** Billing belongs to
   Swayam (0012). See the session 25–28 logs for local evidence.
 - **Laptop** · Docker Desktop on WSL 2. Scratch belongs under `D:\Kalakar-temp`. 17.64 GiB free on D: at the start of session 33.
   Check clone `D:\Kalakar-temp\s18\repo` and
@@ -282,7 +284,8 @@ _Updated 26 December 2026 during session 34, Codex._
      The historical video attempts 177–179 failed in integration. The
      corrected worker passed in CI 180 and 181. Keep metadata checks,
      production gates and the separation of 2.51. See 0144–0148 and 0151.
-  4. Messages passed CI 183 at `1ff1219`. Verify 0155, then Hub standards under 0129 and 0143. Use all
+  4. Messages passed CI 183 at `1ff1219`. Payouts passed CI 184 at `8e026b8`.
+     Verify the Hub standards push, then Invoices under 0129 and 0143. Use all
      three briefs, archives and the supplement as relevant. Continue independently
      while external checks wait. Preserve 0115, 0141, 0142, L.02 and R-0045.
      Swayam chose finished pieces and manually reviewed custom enquiries (0139).
@@ -478,6 +481,7 @@ The remaining items need Swayam, operations, the accountant or the lawyer.
 | 0153 | 25 Dec 2026 | Settings, stepped-up registration changes and audit (to be confirmed) | `docs/decisions/0153-registration-switch.md` |
 | 0154 | 26 Dec 2026 | Staff Messages, stable pagination and recovery after marking read (to be confirmed) | `docs/decisions/0154-staff-inbox.md` |
 | 0155 | 26 Dec 2026 | Payouts and ledger, manual attempt checks and the monthly maker balances (to be confirmed) | `docs/decisions/0155-payouts-and-ledger.md` |
+| 0156 | 26 Dec 2026 | Hub standards, exact approvals and the writer’s production checks (to be confirmed) | `docs/decisions/0156-hub-standards-review.md` |
 
 ## Lessons and gotchas
 
@@ -990,6 +994,19 @@ The remaining items need Swayam, operations, the accountant or the lawyer.
 
 ## Session history
 
+### 2026-12-26 · Session 35 · Hub standards
+
+- **Built** · 0156 to be confirmed. Staff can compare QC and packing
+  drafts with exact approval subjects. Identity remains the authority.
+  No new standard or live approval. The writer must have hub access.
+- **Tests** · 30 hub integrations, six staff API tests and both browser
+  widths passed. The tests caught all 38 faults after adding a cross-queue
+  case. Full clean checks passed with 1,583 unit tests, 1,091 integrations
+  and 37 browser journeys. Each clock passed all 4,429 assertions.
+  All 319 volume records matched. Check both GitHub jobs after push.
+- **Next** · Verify Hub standards, then Invoices. Keep 2.22 and 2.46 open.
+- **Log** · `docs/build-log/2026-12-26.md`.
+
 ### 2026-12-26 · Session 34 · Payouts and ledger
 
 - **Built** · 0155 to be confirmed. Due list, maker balances, manual
@@ -999,8 +1016,8 @@ The remaining items need Swayam, operations, the accountant or the lawyer.
   both browser widths passed. All 47 faults caught with passing controls.
   Clean checks passed with 1,583 units, 1,089 integrations and 35 browser
   journeys. Both clocks passed 4,429 assertions each. All 319 historical
-  volume records matched. GitHub verification pending.
-- **Next** · Verify Payouts, then continue the admin designs.
+  volume records matched. Both jobs passed on CI 184 at `8e026b8`.
+- **Next** · Hub standards, then the invoice register.
 - **Log** · `docs/build-log/2026-12-26.md`.
 
 ### 2026-12-26 · Session 33 · Settings verification and staff Messages
@@ -1183,24 +1200,7 @@ The remaining items need Swayam, operations, the accountant or the lawyer.
   `docs/proposals/dm-15-video-session.md`. See `docs/proposals/session-26-review.md`.
 - **Log** · `docs/build-log/2026-12-24.md`
 
-### 2026-12-21 · Session 25 · Test storage, corporate enquiries, identity and stage 4
-
-- **Done** · Scoped cleanup for disposable test containers. Left historical volumes alone.
-  Ticked 1.57, 1.17, 4.05, 4.06, 4.10, 4.11 and 4.09. **207 of 282**.
-  Pushed 4.08, 4.01, 4.02 and 4.12 after local checks. Awaiting CI.
-- **Tests** · Both jobs passed in CI 144–151. Data models 13–15 passed both clocks.
-  Full local checks including all integrations for the storage change and again at
-  `c62869a`. AT–BH with clean controls and follow-up tests for surviving faults.
-  Both backup revisions passed both clocks locally. Monitoring passed 1,543 unit tests,
-  256 integration tests and six browser checks. All 319 original volume records matched.
-- **Decisions** · 0112–0124 were pending at handover. Swayam confirmed the reviewed choices on
-  24–25 December. No new plan disagreement.
-- **Requests** · R-0015 implemented. R-0023 has synthetic intake only.
-- **Problems** · Plain container removal left anonymous volumes (0112). Testcontainers
-  once failed to expose a port. GitHub blocked CI and model jobs before startup from CI 152.
-- **Next** · Check blocked runs and continue at 4.13 from `checkpoint/session-25-end` or newer main.
-- **Log** · `docs/build-log/2026-12-21.md`
-
+- **2026-12-21 · Stages 1 and 4** · Test storage, corporate enquiries, identity and monitoring (log `docs/build-log/2026-12-21.md`, session 25).
 - **2026-12-19 · Stages 3 and 2** · Confidence, reliability, a paid village batch and DM-12 1.3 (log `docs/build-log/2026-12-19.md`, session 24).
 - **2026-12-18 · Stage 3** · Returns, drills, founder answers and the handover to Codex (log `docs/build-log/2026-12-18.md`, session 23).
 - **2026-12-17 · Stage 3** · Payments, delivery, returns and buyer details (log `docs/build-log/2026-12-17.md`, session 22).

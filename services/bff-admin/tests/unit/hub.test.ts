@@ -31,6 +31,7 @@ const [withList, without, alsoList] = [
   mint('craft').displayId,
 ];
 const draft = mint('artisan').id;
+const subjectRef = `qc.checklist.${without.toLowerCase()}@3:${'b'.repeat(64)}`;
 const requestId = mint('artisan').id;
 const since = new Date('2026-12-10T10:00:00Z');
 const later = new Date('2026-12-11T10:00:00Z');
@@ -60,6 +61,7 @@ const answers: Partial<Record<keyof HubContract, (...args: unknown[]) => unknown
   standardDrafts: () => [
     {
       draft,
+      subjectRef,
       kind: 'checklist',
       craft: without,
       versionNo: 3,
@@ -118,6 +120,7 @@ describe('the hub’s standards in the console (decision 0081)', () => {
         drafts: [
           {
             draft,
+            subjectRef,
             kind: 'checklist',
             craft: without,
             versionNo: 3,

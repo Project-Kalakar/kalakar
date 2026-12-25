@@ -1234,13 +1234,19 @@ test('synthetic staff enrol, step up, invite and approve a privileged staff role
       // the packing specification, the other founder approves each, and the admin puts them in force.
       await page.getByRole('button', { name: 'Hub standards', exact: true }).click();
       await expect(page.getByText(/^No craft has a checklist in force/)).toBeVisible();
-      const askApproval = async (form: ReturnType<Page['getByRole']>) => {
+      const asks = page.getByRole('list', { name: 'Standard drafts' });
+      const activateDraft = page.getByRole('button', { name: 'Put it in force' });
+      const askApproval = async (form: ReturnType<Page['getByRole']>, label: string) => {
         await form.getByRole('button', { name: 'Ask the other founder to approve it' }).click();
         if (await verifyIfAsked(page, code)) {
           await form.getByRole('button', { name: 'Ask the other founder to approve it' }).click();
         }
-        await expect(page.getByText(/^Asked for approval: request /).last()).toBeVisible();
+        await expect(
+          page.getByText(label + ' sent for approval ·', { exact: false }),
+        ).toBeVisible();
+        await expect(activateDraft).toHaveCount(0);
       };
+      await page.getByText('Draft a checklist', { exact: true }).click();
       const checklistForm = page.getByRole('form', { name: 'Write a QC checklist' });
       await checklistForm.getByLabel('Craft', { exact: true }).selectOption(makerCraft);
       await checklistForm
@@ -1255,7 +1261,8 @@ test('synthetic staff enrol, step up, invite and approve a privileged staff role
       await checklistForm
         .getByLabel('Why this checklist')
         .fill('Synthetic checklist for the journey');
-      await askApproval(checklistForm);
+      await askApproval(checklistForm, 'QC checklist');
+      await expect(asks.getByText('Awaiting approval')).toHaveCount(1);
       const specForm = page.getByRole('form', { name: 'Write a packing specification' });
       for (const [fragility, layers] of [
         ['robust', '1'],
@@ -1269,7 +1276,14 @@ test('synthetic staff enrol, step up, invite and approve a privileged staff role
       await specForm
         .getByLabel('Why this specification')
         .fill('Synthetic specification for the journey');
-      await askApproval(specForm);
+      await askApproval(specForm, 'Packing specification');
+      await expect(asks.getByText('Awaiting approval')).toHaveCount(2);
+      await invited.getByRole('button', { name: 'Hub standards', exact: true }).click();
+      const review = invited.getByRole('list', { name: 'Standard drafts' });
+      await expect(review.getByText('Awaiting approval')).toHaveCount(2);
+      await expect(review.getByRole('button', { name: 'Put it in force' })).toHaveCount(0);
+      for (const row of await review.getByText('Review the exact draft').all()) await row.click();
+      await expect(review.getByText('QC.SAMPLE_SCUFF')).toBeVisible();
       await invited.getByRole('button', { name: 'Approvals', exact: true }).click();
       for (let n = 0; n < 2; n += 1) {
         await invited.getByRole('button', { name: 'Approve', exact: true }).first().click();
@@ -1280,15 +1294,20 @@ test('synthetic staff enrol, step up, invite and approve a privileged staff role
       await expect(invited.getByText('No requests awaiting your decision.')).toBeVisible();
       await page.getByRole('button', { name: 'Overview' }).click();
       await page.getByRole('button', { name: 'Hub standards', exact: true }).click();
+      await expect(asks.getByText('approved', { exact: true })).toHaveCount(2);
       for (let n = 0; n < 2; n += 1) {
-        await page.getByRole('button', { name: 'Put it in force' }).first().click();
+        await expect(activateDraft).toHaveCount(2 - n);
+        await activateDraft.first().click();
         if (await verifyIfAsked(page, code)) {
           await page.getByRole('button', { name: 'Put it in force' }).first().click();
         }
       }
-      await expect(
-        page.getByText(/version 1 in force since .*, 1 items, QC\.SAMPLE_SCUFF/),
-      ).toBeVisible();
+      await expect(activateDraft).toHaveCount(0);
+      const active = page.getByRole('list', { name: 'Checklists in force' });
+      await active.getByText(/version 1$/).click();
+      await expect(active.getByText(/^In force since /)).toBeVisible();
+      await expect(active.getByText('sample_finish')).toBeVisible();
+      await expect(active.getByText('QC.SAMPLE_SCUFF')).toBeVisible();
       await expect(page.getByText(/^Version 1 in force since /)).toBeVisible();
 
       // The pricing engine (2.42, decision 0087): DM-18's version 1 classes no craft; the admin gives

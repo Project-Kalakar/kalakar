@@ -1,32 +1,148 @@
-import type { AdminInput, AdminOutput } from '@kalakar/contracts/admin';
+import { checklistBodyWire, type AdminInput, type AdminOutput } from '@kalakar/contracts/admin';
 import { Button, Field, Notice, Select } from '@kalakar/ui';
 import { useCallback, useState } from 'react';
 import { call, type Session } from './api.js';
 import { useForm, value } from './forms.js';
 import { uuidV7 } from './ids.js';
 import { formatDateTime, PanelResult, usePanel } from './panel.js';
+import './standards.css';
 
-// The hub's standards (decision 0081; DM-09 §04, §07): a QC checklist for each craft and one packing
-// specification. One founder writes one, the other approves exactly that text in Approvals, and the
-// first puts it in force (as hold.rules, decision 0056). Nothing here is a figure of ours.
 type Standards = AdminOutput<'hubStandards'>;
+type Draft = Standards['drafts'][number];
+type Crafts = AdminOutput<'crafts'>;
 type Checklist = Extract<AdminInput<'writeStandard'>, { kind: 'checklist' }>['body'];
+type Packing = Extract<AdminInput<'writeStandard'>, { kind: 'packing_spec' }>['body'];
+type Ticket = AdminOutput<'ownApprovals'>[number];
 const FRAGILITIES = ['robust', 'moderate', 'fragile', 'very_fragile'] as const;
-const PENDING = 'kalakar-hub-standard-requests';
+const RULE = 'engine.rule_version.approve';
 
-/** The approvals asked for, by draft, kept on this device until the draft is in force. */
-function pending(): Record<string, string> {
-  try {
-    const kept: unknown = JSON.parse(localStorage.getItem(PENDING) ?? '{}');
-    return typeof kept === 'object' && kept !== null ? (kept as Record<string, string>) : {};
-  } catch {
-    return {};
+// The hub can be viewed without permission to list the catalogue. Never turn
+// that into a claim that there are no checklists. The API takes 200 crafts.
+async function loadStandards(catalogue: boolean, writer: boolean, user: string) {
+  const crafts = catalogue ? await call('crafts', null) : [];
+  const ids = crafts.map(({ craft }) => craft);
+  const standards = await call('hubStandards', { crafts: ids.slice(0, 200) });
+  for (let start = 200; start < ids.length; start += 200) {
+    const more = await call('hubStandards', { crafts: ids.slice(start, start + 200) });
+    standards.checklists.push(...more.checklists);
   }
+  const drafts = standards.drafts;
+  const [own, waiting] = await Promise.all([
+    writer && drafts.some((d) => d.writtenBy === user) ? call('ownApprovals', null) : [],
+    writer && drafts.some((d) => d.writtenBy !== user) ? call('pendingApprovals', null) : [],
+  ]);
+  const tickets: Ticket[] = [
+    ...own.filter((t) => t.requestedBy === user),
+    ...waiting
+      .filter((t) => t.requestedBy !== user)
+      .map((t) => ({ ...t, state: 'pending' as const })),
+  ].filter((t) => t.permission === RULE);
+  return { standards, crafts, tickets };
 }
-function remember(draft: string, requestId: string | null): void {
-  const kept = Object.entries(pending()).filter(([one]) => one !== draft);
-  const all = Object.fromEntries(requestId === null ? kept : [...kept, [draft, requestId]]);
-  localStorage.setItem(PENDING, JSON.stringify(all));
+type Book = Awaited<ReturnType<typeof loadStandards>>;
+
+function nameOf(crafts: Crafts, id: string | null) {
+  const craft = crafts.find((c) => c.craft === id);
+  return craft?.name ?? craft?.slug ?? id ?? 'Unknown craft';
+}
+
+function ChecklistText({ body }: { readonly body: Checklist }) {
+  return (
+    <div className="std-text">
+      <h4>Inspection items</h4>
+      <ol>
+        {body.items.map((row) => (
+          <li key={row.item}>
+            <code>{row.item}</code> · {row.label}
+          </li>
+        ))}
+      </ol>
+      <h4>Findings</h4>
+      <ul>
+        {body.findings.map((f) => (
+          <li key={f.code}>
+            <code>{f.code}</code> · {f.severity} · {f.everyCraft ? 'every craft' : 'this craft'}
+            <p>{f.label}</p>
+          </li>
+        ))}
+      </ul>
+    </div>
+  );
+}
+
+function PackingTable({
+  body,
+  editing = false,
+}: {
+  readonly body?: Packing;
+  readonly editing?: boolean;
+}) {
+  return (
+    <table className="std-pack" aria-label={editing ? 'Packing by fragility' : 'Packing layers'}>
+      <thead>
+        <tr>
+          <th scope="col">Fragility</th>
+          <th scope="col">Layers</th>
+          <th scope="col">Corner blocks</th>
+          <th scope="col">Void fill</th>
+        </tr>
+      </thead>
+      <tbody>
+        {FRAGILITIES.map((f) => {
+          const label = f.replace('_', ' ');
+          const row = body?.[f];
+          return (
+            <tr key={f}>
+              <th scope="row">{label}</th>
+              <td>
+                {editing ? (
+                  <input
+                    name={f + '-layers'}
+                    aria-label={'Layers (' + label + ')'}
+                    type="number"
+                    min={1}
+                    max={20}
+                    required
+                    defaultValue={row?.layers ?? ''}
+                  />
+                ) : (
+                  row?.layers
+                )}
+              </td>
+              <td>
+                {editing ? (
+                  <input
+                    name={f + '-corners'}
+                    aria-label={'Corner blocks (' + label + ')'}
+                    type="checkbox"
+                    defaultChecked={row?.cornerBlocks ?? false}
+                  />
+                ) : row?.cornerBlocks ? (
+                  'Yes'
+                ) : (
+                  'No'
+                )}
+              </td>
+              <td>
+                {editing ? (
+                  <input
+                    name={f + '-fill'}
+                    aria-label={'Void fill (' + label + ')'}
+                    type="checkbox"
+                    defaultChecked={row?.voidFill ?? false}
+                  />
+                ) : row?.voidFill ? (
+                  'Yes'
+                ) : (
+                  'No'
+                )}
+              </td>
+            </tr>
+          );
+        })}
+      </tbody>
+    </table>
+  );
 }
 
 /**
@@ -59,84 +175,113 @@ export function readChecklist(items: string, findings: string): Checklist | stri
     }
     read.findings.push({ code, severity, label, everyCraft: scope === 'every craft' });
   }
+  if (!checklistBodyWire.safeParse(read).success) {
+    return 'Enter 1 to 60 items and findings. Check the IDs, QC codes and labels.';
+  }
+  if (new Set(read.items.map(({ item }) => item)).size !== read.items.length)
+    return 'Give each inspection item a distinct ID.';
+  if (new Set(read.findings.map(({ code }) => code)).size !== read.findings.length)
+    return 'Give each finding a distinct QC code.';
   return read;
 }
 
-function Drafts({
-  standards,
-  session,
-  stepUp,
-  onChanged,
-}: {
-  readonly standards: Standards;
-  readonly session: Session;
+interface Action {
   readonly stepUp: () => void;
-  readonly onChanged: () => void;
-}) {
-  const [asked, setAsked] = useState(pending);
-  const activate = useForm(async (data) => {
-    const draft = value(data, 'draft');
-    const approvalId = asked[draft];
-    if (approvalId === undefined) return;
-    await call('activateStandard', { draft, approvalId });
-    remember(draft, null);
-    setAsked(pending());
-    onChanged();
-  }, stepUp);
-  if (standards.drafts.length === 0) return null;
-  return (
-    <div className="grid gap-2">
-      <h3 className="font-semibold">Waiting for approval</h3>
-      {activate.feedback !== undefined && <Notice error>{activate.feedback}</Notice>}
-      <ul className="grid gap-2">
-        {standards.drafts.map((d) => {
-          const mine = d.writtenBy === session.userRef;
-          return (
-            <li key={d.draft} className="grid gap-1 text-sm">
-              <span>
-                {d.kind === 'checklist'
-                  ? `Checklist for ${d.craft ?? ''}`
-                  : 'Packing specification'}{' '}
-                version {d.versionNo}, written {formatDateTime(d.writtenAt)}
-                {mine ? ' by you' : ''}.
-              </span>
-              {mine && asked[d.draft] !== undefined && (
-                <form onSubmit={activate.submit} aria-label={`Put draft ${d.draft} in force`}>
-                  <input type="hidden" name="draft" value={d.draft} />
-                  <Button type="submit" variant="secondary" disabled={activate.busy}>
-                    Put it in force
-                  </Button>
-                </form>
-              )}
-              {!mine && (
-                <span className="text-xs">
-                  Approve it in Approvals: its writer then puts it in force.
-                </span>
-              )}
-            </li>
-          );
-        })}
-      </ul>
-    </div>
-  );
+  readonly changed: (message: string) => void;
+}
+interface DraftProps extends Action {
+  readonly book: Book;
+  readonly user: string;
+  readonly now: number;
+  readonly draft: Draft;
 }
 
-function PackingSpec({
-  standards,
+function DraftReview({ book, user, now, draft, stepUp, changed }: DraftProps) {
+  const { standards, crafts, tickets } = book;
+  const mine = draft.writtenBy === user;
+  const matched = tickets.filter(
+    (t) => t.requestedBy === draft.writtenBy && t.subjectRef === draft.subjectRef,
+  );
+  // No ticket, or two indistinguishable tickets, is never proof of approval.
+  const ticket = matched.length === 1 ? matched[0] : undefined;
+  const current =
+    draft.kind === 'packing_spec'
+      ? standards.packingSpec
+      : standards.checklists.find((c) => c.craft === draft.craft);
+  const superseded = current && current.versionNo >= draft.versionNo;
+  const state = superseded
+    ? 'older version'
+    : ticket &&
+        (ticket.state === 'pending' || ticket.state === 'approved') &&
+        Date.parse(ticket.expiresAt) <= now
+      ? 'expired'
+      : ticket?.state;
+  const action = useForm(async () => {
+    if (!mine || !ticket || state !== 'approved') return;
+    await call('activateStandard', { draft: draft.draft, approvalId: ticket.requestId });
+    changed('Version ' + String(draft.versionNo) + ' is now in force.');
+  }, stepUp);
+  const label =
+    draft.kind === 'packing_spec'
+      ? 'Packing specification'
+      : 'Checklist for ' + nameOf(crafts, draft.craft);
+  return (
+    <li className="std-review">
+      <div className="std-line">
+        <h3>
+          {label} · version {draft.versionNo}
+        </h3>
+        <span className="std-status" data-state={state}>
+          {state === 'pending' ? 'Awaiting approval' : (state ?? 'Draft')}
+        </span>
+      </div>
+      <p>
+        Written {formatDateTime(draft.writtenAt)} by {mine ? 'you' : draft.writtenBy}
+      </p>
+      {ticket && (
+        <p>
+          Request <code>{ticket.requestId}</code>
+          {(state === 'approved' || state === 'pending') && (
+            <> · expires {formatDateTime(ticket.expiresAt)}</>
+          )}
+        </p>
+      )}
+      {mine && !ticket && <p>Approval status unavailable. Check your requests in Approvals.</p>}
+      {!mine && state === 'pending' && (
+        <p>Review this version in Approvals. Only its writer can put it in force.</p>
+      )}
+      <details>
+        <summary>Review the exact draft</summary>
+        {'items' in draft.body ? (
+          <ChecklistText body={draft.body} />
+        ) : (
+          <PackingTable body={draft.body} />
+        )}
+        <p>Approval subject</p>
+        <code>{draft.subjectRef}</code>
+      </details>
+      {mine && state === 'approved' && (
+        <form aria-label={'Put draft ' + draft.draft + ' in force'} onSubmit={action.submit}>
+          {action.feedback !== undefined && <Notice error>{action.feedback}</Notice>}
+          <Button type="submit" disabled={action.busy}>
+            Put it in force
+          </Button>
+        </form>
+      )}
+    </li>
+  );
+}
+function PackingForm({
+  spec,
   stepUp,
-  onAsked,
-}: {
-  readonly standards: Standards;
-  readonly stepUp: () => void;
-  readonly onAsked: () => void;
-}) {
+  changed,
+}: Action & { readonly spec: Standards['packingSpec'] }) {
   const [draft, setDraft] = useState(uuidV7);
-  const [sent, setSent] = useState<string | null>(null);
   const write = useForm(async (data) => {
-    const layer = (fragility: (typeof FRAGILITIES)[number]) => ({
-      layers: Number(value(data, `${fragility}-layers`)),
-      cornerBlocks: data.get(`${fragility}-corners`) === 'on',
-      voidFill: data.get(`${fragility}-fill`) === 'on',
+    const layer = (f: (typeof FRAGILITIES)[number]) => ({
+      layers: Number(value(data, f + '-layers')),
+      cornerBlocks: data.get(f + '-corners') === 'on',
+      voidFill: data.get(f + '-fill') === 'on',
     });
     const { requestId } = await call('writeStandard', {
       kind: 'packing_spec',
@@ -149,237 +294,235 @@ function PackingSpec({
       },
       justification: value(data, 'justification'),
     });
-    remember(draft, requestId);
-    setSent(requestId);
     setDraft(uuidV7());
-    onAsked();
+    changed('Packing specification sent for approval · ' + requestId);
   }, stepUp);
-  const inForce = standards.packingSpec;
   return (
-    <section className="auth-panel grid gap-3 p-5" aria-labelledby="packing-spec-heading">
-      <h2 id="packing-spec-heading" className="font-semibold">
-        Packing specification
-      </h2>
-      {inForce === null ? (
-        <Notice>
-          No packing specification is in force, so nothing can be packed at the hub yet.
-        </Notice>
-      ) : (
-        <table className="text-sm" aria-label="Packing specification in force">
-          <caption className="text-left">
-            Version {inForce.versionNo} in force since {formatDateTime(inForce.since)}
-          </caption>
-          <thead>
-            <tr>
-              <th className="text-left">Fragility</th>
-              <th className="text-left">Layers</th>
-              <th className="text-left">Corner blocks</th>
-              <th className="text-left">Void fill</th>
-            </tr>
-          </thead>
-          <tbody>
-            {FRAGILITIES.map((f) => (
-              <tr key={f}>
-                <td>{f.replace('_', ' ')}</td>
-                <td>{inForce.body[f].layers}</td>
-                <td>{inForce.body[f].cornerBlocks ? 'yes' : 'no'}</td>
-                <td>{inForce.body[f].voidFill ? 'yes' : 'no'}</td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      )}
-      {write.feedback !== undefined && <Notice error>{write.feedback}</Notice>}
-      {sent !== null && (
-        <Notice>
-          Asked for approval: request <span className="font-mono text-xs">{sent}</span>. Once the
-          other founder approves it in Approvals, put it in force below.
-        </Notice>
-      )}
-      <form
-        onSubmit={write.submit}
-        className="grid max-w-2xl gap-3"
-        aria-label="Write a packing specification"
-      >
-        {FRAGILITIES.map((f) => (
-          <fieldset key={f} className="grid grid-cols-3 items-end gap-2">
-            <legend className="text-sm font-semibold">{f.replace('_', ' ')}</legend>
-            <Field
-              name={`${f}-layers`}
-              label={`Layers (${f.replace('_', ' ')})`}
-              type="number"
-              min={1}
-              max={20}
-              required
-              defaultValue={String(inForce?.body[f].layers ?? '')}
-            />
-            <label className="text-sm">
-              <input
-                type="checkbox"
-                name={`${f}-corners`}
-                defaultChecked={inForce?.body[f].cornerBlocks ?? false}
-              />{' '}
-              Corner blocks ({f.replace('_', ' ')})
-            </label>
-            <label className="text-sm">
-              <input
-                type="checkbox"
-                name={`${f}-fill`}
-                defaultChecked={inForce?.body[f].voidFill ?? false}
-              />{' '}
-              Void fill ({f.replace('_', ' ')})
-            </label>
-          </fieldset>
-        ))}
-        <Field
-          name="justification"
-          label="Why this specification"
-          required
-          minLength={10}
-          maxLength={500}
-        />
-        <div>
+    <details open={spec === null}>
+      <summary>Draft a specification</summary>
+      <form key={draft} onSubmit={write.submit} aria-label="Write a packing specification">
+        <fieldset disabled={write.busy}>
+          <PackingTable editing {...(spec ? { body: spec.body } : {})} />
+          <Field
+            name="justification"
+            label="Why this specification"
+            required
+            minLength={10}
+            maxLength={500}
+          />
+          {write.feedback !== undefined && <Notice error>{write.feedback}</Notice>}
           <Button type="submit" disabled={write.busy}>
             Ask the other founder to approve it
           </Button>
-        </div>
+        </fieldset>
       </form>
-    </section>
+    </details>
   );
 }
 
-function Checklists({
-  standards,
-  crafts,
-  stepUp,
-  onAsked,
-}: {
-  readonly standards: Standards;
-  readonly crafts: AdminOutput<'crafts'>;
-  readonly stepUp: () => void;
-  readonly onAsked: () => void;
-}) {
+function ChecklistForm({ crafts, stepUp, changed }: Action & { readonly crafts: Crafts }) {
   const [draft, setDraft] = useState(uuidV7);
-  const [sent, setSent] = useState<string | null>(null);
-  const [problem, setProblem] = useState<string | null>(null);
+  const [problem, setProblem] = useState<string>();
   const write = useForm(async (data) => {
     const body = readChecklist(value(data, 'items'), value(data, 'findings'));
     if (typeof body === 'string') {
       setProblem(body);
       return;
     }
-    setProblem(null);
+    setProblem(undefined);
     const { requestId } = await call('writeStandard', {
       kind: 'checklist',
       draft,
-      craft: value(data, 'craft'),
       body,
+      craft: value(data, 'craft'),
       justification: value(data, 'justification'),
     });
-    remember(draft, requestId);
-    setSent(requestId);
     setDraft(uuidV7());
-    onAsked();
+    changed('QC checklist sent for approval · ' + requestId);
   }, stepUp);
-  const nameOf = (craft: string) => crafts.find((c) => c.craft === craft)?.name ?? craft;
+  if (!crafts.length) return <p>There are no crafts to choose from yet.</p>;
   return (
-    <section className="auth-panel grid gap-3 p-5" aria-labelledby="checklists-heading">
-      <h2 id="checklists-heading" className="font-semibold">
-        QC checklists
-      </h2>
-      {standards.checklists.length === 0 ? (
-        <Notice>No craft has a checklist in force, so no piece can be inspected yet.</Notice>
-      ) : (
-        <ul className="grid gap-2 text-sm">
-          {standards.checklists.map((c) => (
-            <li key={c.craft}>
-              <span className="font-semibold">{nameOf(c.craft)}</span>: version {c.versionNo} in
-              force since {formatDateTime(c.since)}, {c.body.items.length} items,{' '}
-              {c.body.findings.map((f) => `${f.code} (${f.severity})`).join(', ')}.
-            </li>
-          ))}
-        </ul>
-      )}
-      {write.feedback !== undefined && <Notice error>{write.feedback}</Notice>}
-      {problem !== null && <Notice error>{problem}</Notice>}
-      {sent !== null && (
-        <Notice>
-          Asked for approval: request <span className="font-mono text-xs">{sent}</span>. Once the
-          other founder approves it in Approvals, put it in force below.
-        </Notice>
-      )}
+    <details>
+      <summary>Draft a checklist</summary>
       <form
+        key={draft}
         onSubmit={write.submit}
-        className="grid max-w-2xl gap-3"
         aria-label="Write a QC checklist"
+        onChange={() => {
+          setProblem(undefined);
+        }}
       >
-        <Select name="craft" label="Craft" required>
-          {crafts.map((c) => (
-            <option key={c.craft} value={c.craft}>
-              {c.name ?? c.slug}
+        <fieldset disabled={write.busy}>
+          <Select name="craft" label="Craft" required defaultValue="">
+            <option value="" disabled>
+              Choose a craft
             </option>
-          ))}
-        </Select>
-        <label className="grid gap-1 text-sm">
-          What is checked, one a line: id | what is checked
-          <textarea name="items" required rows={6} className="border p-2 font-mono text-xs" />
-        </label>
-        <label className="grid gap-1 text-sm">
-          What can be found wrong, one a line: QC.CODE | minor or major | what it means | every
-          craft or this craft
-          <textarea name="findings" required rows={6} className="border p-2 font-mono text-xs" />
-        </label>
-        <Field
-          name="justification"
-          label="Why this checklist"
-          required
-          minLength={10}
-          maxLength={500}
-        />
-        <div>
-          <Button type="submit" disabled={write.busy || crafts.length === 0}>
+            {crafts.map((c) => (
+              <option key={c.craft} value={c.craft}>
+                {c.name ?? c.slug}
+              </option>
+            ))}
+          </Select>
+          <label>
+            What is checked, one item per line
+            <small>id | what is checked</small>
+            <small>Use 2–64 lower-case letters, digits, dots or underscores for each ID.</small>
+            <textarea name="items" required rows={4} />
+          </label>
+          <label>
+            What can be found wrong, one finding per line
+            <small>QC.CODE | minor or major | what it means | every craft or this craft</small>
+            <textarea name="findings" required rows={4} />
+          </label>
+          <p>A finding code keeps its meaning for good.</p>
+          <Field
+            name="justification"
+            label="Why this checklist"
+            required
+            minLength={10}
+            maxLength={500}
+          />
+          {problem !== undefined && <Notice error>{problem}</Notice>}
+          {write.feedback !== undefined && <Notice error>{write.feedback}</Notice>}
+          <Button type="submit" disabled={write.busy}>
             Ask the other founder to approve it
           </Button>
-        </div>
+        </fieldset>
       </form>
-    </section>
+    </details>
+  );
+}
+interface ScreenProps {
+  readonly session: Session;
+  readonly now: number;
+  readonly stepUp: () => void;
+}
+export function StandardsScreen(props: ScreenProps) {
+  const { session } = props;
+  return (
+    <Standards
+      key={[session.userRef, String(session.mayApprove), ...session.permissions].join('/')}
+      {...props}
+    />
   );
 }
 
-/** The Hub standards section of the console. */
-export function StandardsScreen({
-  session,
-  stepUp,
-}: {
-  readonly session: Session;
-  readonly stepUp: () => void;
-}) {
-  const [revision, setRevision] = useState(0);
-  const changed = () => {
-    setRevision((n) => n + 1);
+function Standards({ session, now, stepUp }: ScreenProps) {
+  const catalogue = session.permissions.includes('catalogue.view');
+  const writer = session.mayApprove && session.permissions.includes(RULE);
+  const user = session.userRef;
+  const load = useCallback(() => loadStandards(catalogue, writer, user), [catalogue, writer, user]);
+  const all = usePanel(load);
+  const [old, setOld] = useState<Book>();
+  const [receipt, setReceipt] = useState<string>();
+  const refresh = () => {
+    if (all.result.kind === 'ready') setOld(all.result.data);
+    all.reload();
   };
-  const load = useCallback(async () => {
-    const crafts = await call('crafts', null);
-    const standards = await call('hubStandards', { crafts: crafts.map(({ craft }) => craft) });
-    return { crafts, standards };
-  }, [revision]);
-  const both = usePanel(load);
+  const changed = (message: string) => {
+    setReceipt(message);
+    refresh();
+  };
   return (
-    <PanelResult
-      data={both.result}
-      retry={both.reload}
-      render={({ crafts, standards }) => (
-        <div className="grid gap-4">
-          <p className="max-w-3xl text-sm">
-            The hub inspects against a checklist for each craft and packs to one specification. One
-            founder writes it here, the other approves exactly that text in Approvals, and the
-            writer puts it in force. A finding code keeps its meaning for good.
-          </p>
-          <Drafts standards={standards} session={session} stepUp={stepUp} onChanged={changed} />
-          <Checklists standards={standards} crafts={crafts} stepUp={stepUp} onAsked={changed} />
-          <PackingSpec standards={standards} stepUp={stepUp} onAsked={changed} />
+    <section className="std-page" aria-labelledby="std-title">
+      <header>
+        <div>
+          <span className="kicker">Operations</span>
+          <h1 id="std-title">Hub standards</h1>
         </div>
+        <p>
+          One founder writes a version. Another reviews it in Approvals. Only the writer can put the
+          approved version in force.
+        </p>
+      </header>
+      {receipt !== undefined && <Notice>{receipt}</Notice>}
+      {!writer && (
+        <Notice>View only. Writing a standard requires permission to approve rule versions.</Notice>
       )}
-    />
+      <PanelResult
+        data={all.result}
+        retry={all.reload}
+        render={(book) => {
+          const { crafts, standards } = book;
+          const { packingSpec: spec, checklists, drafts } = standards;
+          const refreshing = book === old;
+          return (
+            <fieldset className="std-grid" disabled={refreshing} aria-busy={refreshing}>
+              <section className="std-panel" aria-labelledby="packing-spec-heading">
+                <h2 id="packing-spec-heading">Packing specification</h2>
+                {spec === null ? (
+                  <p className="std-pending">
+                    No packing specification is in force, so nothing can be packed at the hub yet.
+                  </p>
+                ) : (
+                  <>
+                    <p className="std-active">
+                      Version {spec.versionNo} in force since {formatDateTime(spec.since)}
+                    </p>
+                    <PackingTable body={spec.body} />
+                  </>
+                )}
+                {writer && <PackingForm spec={spec} stepUp={stepUp} changed={changed} />}
+              </section>
+              <section className="std-panel" aria-labelledby="checklists-heading">
+                <h2 id="checklists-heading">QC checklists</h2>
+                {!catalogue ? (
+                  <p>Catalogue access is needed to list checklists by craft.</p>
+                ) : (
+                  <>
+                    {!checklists.length ? (
+                      <p className="std-pending">
+                        No craft has a checklist in force, so no piece can be inspected yet.
+                      </p>
+                    ) : (
+                      <ul className="std-list" aria-label="Checklists in force">
+                        {checklists.map((c) => (
+                          <li key={c.craft}>
+                            <details>
+                              <summary>
+                                {nameOf(crafts, c.craft)} · version {c.versionNo}
+                              </summary>
+                              <p className="std-active">In force since {formatDateTime(c.since)}</p>
+                              <ChecklistText body={c.body} />
+                            </details>
+                          </li>
+                        ))}
+                      </ul>
+                    )}
+                    {writer && <ChecklistForm crafts={crafts} stepUp={stepUp} changed={changed} />}
+                  </>
+                )}
+              </section>
+              <section className="std-panel std-drafts" aria-labelledby="drafts-heading">
+                <div className="std-line">
+                  <h2 id="drafts-heading">Drafts and approvals</h2>
+                  <Button type="button" variant="secondary" onClick={refresh}>
+                    {refreshing ? 'Refreshing…' : 'Refresh standards'}
+                  </Button>
+                </div>
+                {drafts.length === 100 && <p>Showing the 100 most recent drafts.</p>}
+                {drafts.length === 0 ? (
+                  <p>No drafts to review.</p>
+                ) : (
+                  <ul className="std-list" aria-label="Standard drafts">
+                    {drafts.map((draft) => (
+                      <DraftReview
+                        key={draft.draft}
+                        draft={draft}
+                        book={book}
+                        user={user}
+                        now={now}
+                        stepUp={stepUp}
+                        changed={changed}
+                      />
+                    ))}
+                  </ul>
+                )}
+              </section>
+            </fieldset>
+          );
+        }}
+      />
+    </section>
   );
 }

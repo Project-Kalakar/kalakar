@@ -628,13 +628,24 @@ describe('the standards two founders write (2.11, 2.12, DM-09 §04; decision 007
       justification: 'A labelled sample for tests',
     });
     expect(await desk().standardDrafts(lead)).toMatchObject([
-      { draft, kind: 'checklist', craft: other, versionNo: 1, body: CHECKLIST },
+      {
+        draft,
+        kind: 'checklist',
+        craft: other,
+        versionNo: 1,
+        body: CHECKLIST,
+        subjectRef: approvals.get(requestId)?.subjectRef,
+      },
     ]);
     const activate = (by: Caller) => desk().activateStandard(by, { draft, approvalId: requestId });
     await expect(activate(founder)).rejects.toBeInstanceOf(NotPermitted);
     const request = approvals.get(requestId);
     if (request === undefined) throw new Error('Expected the request');
     request.approvedBy = otherFounder.actor;
+    await expect(
+      desk(true).activateStandard(founder, { draft, approvalId: requestId }),
+    ).rejects.toMatchObject({ code: 'HUB.TEST_ACCOUNT' });
+    expect(approvals.get(requestId)).toBe(request);
     await expect(activate(otherFounder)).rejects.toBeInstanceOf(NotPermitted);
     // Were Identity to let a third person spend it, the hub would still refuse: its writer does.
     anyoneSpends = true;
@@ -647,6 +658,7 @@ describe('the standards two founders write (2.11, 2.12, DM-09 §04; decision 007
         WHERE rule_version_id = $1`,
       [draft],
     );
+    expect((await desk().standardDrafts(lead))[0]?.subjectRef).not.toBe(request.subjectRef);
     await expect(activate(founder)).rejects.toBeInstanceOf(NotPermitted);
     await sql(
       `UPDATE app.rule_version SET body = jsonb_set(body, '{items,0,label}', to_jsonb($2::text))
@@ -695,6 +707,54 @@ describe('the standards two founders write (2.11, 2.12, DM-09 §04; decision 007
       inForce({ kind: 'checklist', craft, body: { ...CHECKLIST, findings: [bleed] } }),
     ).rejects.toMatchObject({ code: 'HUB.CODE_MEANS_OTHERWISE' });
     expect(await desk().checklist(lead, other)).toMatchObject({ versionNo: 2 });
+  });
+
+  it('does not let an older approved checklist replace a newer one', async () => {
+    const id = toDisplayId('craft', newId('craft'));
+    const draft = newUuidV7();
+    const body = {
+      items: CHECKLIST.items,
+      findings: CHECKLIST.findings.filter(({ everyCraft }) => everyCraft),
+    };
+    const { requestId } = await desk().writeStandard(founder, {
+      kind: 'checklist',
+      craft: id,
+      draft,
+      body,
+      justification: 'Synthetic earlier version',
+    });
+    const request = approvals.get(requestId);
+    if (request === undefined) throw new Error('Expected the earlier request');
+    request.approvedBy = otherFounder.actor;
+    const changed = { ...body, items: body.items.slice(0, 2) };
+    await inForce({ kind: 'checklist', craft: id, body: changed });
+    await expect(
+      desk().activateStandard(founder, { draft, approvalId: requestId }),
+    ).rejects.toMatchObject({ code: 'HUB.WRITTEN_MEANWHILE' });
+    expect(await desk().checklist(lead, id)).toMatchObject({ versionNo: 2, body: changed });
+    expect(await audits(draft)).toEqual([]);
+  });
+
+  it('refuses a synthetic production writer before asking Identity or keeping a draft', async () => {
+    const before = await desk().standardDrafts(lead);
+    const count = approvals.size;
+    const draft = {
+      draft: newUuidV7(),
+      kind: 'packing_spec' as const,
+      body: SPEC,
+      justification: 'Synthetic specification for tests',
+    };
+    await expect(desk(true).writeStandard(founder, draft)).rejects.toMatchObject({
+      code: 'HUB.TEST_ACCOUNT',
+    });
+    denied = 'hub.view';
+    try {
+      await expect(desk().writeStandard(founder, draft)).rejects.toBeInstanceOf(NotPermitted);
+    } finally {
+      denied = undefined;
+    }
+    expect(approvals.size).toBe(count);
+    expect(await desk().standardDrafts(lead)).toEqual(before);
   });
 
   it('refuses what is not a standard', async () => {
