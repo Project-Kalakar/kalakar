@@ -80,8 +80,16 @@ export function domainProblem(error: unknown): BffResponse | undefined {
       );
     case 'MEDIA.UNKNOWN_UPLOAD':
       return problem(404, 'Upload session was not found', { code: error.code });
+    case 'MEDIA.VIDEO_DISABLED':
+      return problem(403, 'Video needs a test session and an approved video rule', {
+        code: error.code,
+      });
+    case 'MEDIA.VIDEO_INCOMPLETE':
+      return problem(409, 'The video parts are incomplete or have changed', { code: error.code });
+    case 'MEDIA.VIDEO_PART':
+      return problem(422, 'This part is outside the video', { code: error.code });
     case 'MEDIA.SIZE_EXCEEDED':
-      return problem(413, 'The image exceeds the approved upload limit', { code: error.code });
+      return problem(413, 'The file exceeds the approved upload limit', { code: error.code });
     case 'MEDIA.BAD_LIKENESS':
     case 'MEDIA.BAD_VARIANTS':
     case 'MEDIA.BAD_ASPECT_RATIOS':
@@ -115,13 +123,9 @@ export function domainProblem(error: unknown): BffResponse | undefined {
         },
       );
     case 'MEDIA.LIKENESS_NOT_CONSENTED':
-      return problem(
-        409,
-        'The person in this picture has not consented to their likeness being shown',
-        {
-          code: error.code,
-        },
-      );
+      return problem(409, 'Current likeness consent is required for this person', {
+        code: error.code,
+      });
     case 'MEDIA.NOT_APPROVED':
       return problem(409, 'Only a published picture can be withdrawn', { code: error.code });
     case 'MEDIA.NOTHING_TO_PUBLISH':

@@ -829,13 +829,44 @@ describe('two people, end to end', () => {
       ]);
 
       // Review (1.33): a full-size picture passes its gate and waits; the other founder approves it.
-      const normal = { ...terms, version: 3 };
+      const normal = {
+        ...terms,
+        version: 3,
+        video: {
+          minShortEdgePx: 720,
+          maxBytes: 1024,
+          maxDurationMs: 5000,
+          detectorVersion: 'test.video',
+        },
+      };
       const third = await media.requestIntakeRule(requester, {
         terms: normal,
         justification: 'Synthetic Media policy',
       });
       await staff().decideApproval(approver, { requestId: third.requestId, decision: 'approved' });
       await media.publishIntakeRule(requester, { terms: normal, approvalId: third.requestId });
+      // Synthetic bytes exercise the full authenticated multipart path through MinIO.
+      const clip = {
+        ...draft,
+        action: 'open',
+        usage: 'piece_video',
+        contentType: 'video/mp4',
+        uploadId: mint('asset').id,
+        bytes: 3,
+      };
+      const video = async (data: object) =>
+        adminOperations.videoUpload.output.parse(
+          (await post('/media/video').send(data).expect(200)).body,
+        );
+      expect((await video(clip)).state).toBe('open');
+      const signedPart = await video({ action: 'part', uploadId: clip.uploadId, partNumber: 1 });
+      if (!signedPart.part) throw new Error('Missing video part');
+      expect((await fetch(signedPart.part.url, { method: 'PUT', body: Buffer.alloc(3) })).ok).toBe(
+        true,
+      );
+      const receivedClip = await video({ action: 'complete', uploadId: clip.uploadId });
+      expect(receivedClip.state).toBe('received');
+      expect(await video({ action: 'complete', uploadId: clip.uploadId })).toEqual(receivedClip);
       const picture = greyPng(1100, 1100);
       const full = { ...draft, uploadId: mint('asset').id, bytes: picture.length };
       const ticketed = adminOperations.openMediaUpload.output.parse(

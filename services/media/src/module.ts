@@ -14,6 +14,7 @@ import { intakeRules } from './application/intake-rules.js';
 import { mediaPage } from './application/page.js';
 import { review } from './application/review.js';
 import { withdrawal } from './application/withdrawal.js';
+import { videoUploads, videoTestMode } from './application/video-uploads.js';
 import { uploads } from './application/uploads.js';
 import { MediaError } from './domain/errors.js';
 import { MEDIA_AUDIT_ACTIONS } from './events/audit-actions.js';
@@ -37,6 +38,7 @@ export const MEDIA: KalakarModule = {
       provide(MEDIA_DESK, {
         requestIntakeRule: unavailable,
         publishIntakeRule: unavailable,
+        videoUpload: unavailable,
         openUpload: unavailable,
         confirmUpload: unavailable,
         reviewCounts: unavailable,
@@ -82,11 +84,14 @@ export const MEDIA: KalakarModule = {
     }
     const access = () => contracts.resolve(ACCESS);
     const { expire, ...uploadCommands } = uploads({ mongo, storage, access });
+    const enabled = videoTestMode(env);
+    const { videoUpload, expireVideos } = videoUploads({ mongo, storage, access, enabled });
     const pipeline = intake({ mongo, quarantine: storage, library: stored, images: images() });
     const { likeness, ...withdrawals } = withdrawal({ mongo, library: stored, cdn, access });
     provide(MEDIA_DESK, {
       ...uploadCommands,
-      ...intakeRules(mongo, access, () => contracts.resolve(STAFF)),
+      videoUpload,
+      ...intakeRules(mongo, access, () => contracts.resolve(STAFF), enabled),
       ...review({ mongo, library: stored, access }),
       ...withdrawals,
     });
@@ -95,7 +100,17 @@ export const MEDIA: KalakarModule = {
       outboxes: [mongoSource('media', mongo.db)],
       consumers: [likeness],
       jobs: [
-        { name: 'media-upload-expiry', every: { kind: 'interval', ms: 60_000 }, run: expire },
+        {
+          name: 'media-upload-expiry',
+          every: { kind: 'interval', ms: 60_000 },
+          run: async () => {
+            try {
+              await expire();
+            } finally {
+              await expireVideos();
+            }
+          },
+        },
         { name: 'media-intake', every: { kind: 'interval', ms: 10_000 }, run: pipeline.process },
         {
           name: 'media-quarantine-sweep',

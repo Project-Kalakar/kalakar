@@ -1,6 +1,7 @@
 import { adminOperations, type AdminInput, type AdminOutput } from '@kalakar/contracts/admin';
 import { Button, Field, Notice, Select } from '@kalakar/ui';
 import './media.css';
+import { VideoUpload } from './video-upload.js';
 import { useEffect, useState } from 'react';
 import { call, errorMessage, type Session } from './api.js';
 import { useForm, value } from './forms.js';
@@ -94,7 +95,7 @@ function pictureType(file: File): (typeof PICTURE_TYPES)[number] | null {
 }
 
 const withoutRule = () => Promise.resolve(null);
-type View = 'review' | 'upload' | 'mine' | 'published' | 'rules';
+type View = 'video' | 'review' | 'upload' | 'mine' | 'published' | 'rules';
 
 export function MediaScreen({
   session,
@@ -112,9 +113,14 @@ export function MediaScreen({
   const withdraw = may('media.withdraw');
   const canReadRule = review || upload || rules;
   const rule = usePanel(canReadRule ? loadRule : withoutRule);
+  const video =
+    upload && session.isSynthetic && rule.result.kind === 'ready'
+      ? rule.result.data?.terms.video
+      : undefined;
   const tabs: { key: View; label: string; allowed: boolean }[] = [
     { key: 'review', label: 'To review', allowed: review },
     { key: 'upload', label: 'Upload', allowed: upload },
+    { key: 'video', label: 'Video', allowed: !!video },
     { key: 'mine', label: 'Your uploads', allowed: upload },
     { key: 'published', label: 'Published', allowed: withdraw },
     { key: 'rules', label: 'Picture rules', allowed: canReadRule },
@@ -173,6 +179,11 @@ export function MediaScreen({
               )
             }
           />
+        </div>
+      )}
+      {video && (
+        <div hidden={active !== 'video'}>
+          <VideoUpload limits={video} />
         </div>
       )}
       {active === 'mine' && <MyPictures />}

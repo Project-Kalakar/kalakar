@@ -99,6 +99,8 @@ import {
   mediaUploadRequest,
   mediaUploadState,
   mediaUploadTicket,
+  videoUploadCommand,
+  videoUploadResult,
   mediaWithdrawal,
 } from './media.js';
 
@@ -765,6 +767,7 @@ export const adminOperations = {
     mediaIntakePublication,
     mediaIntakePublished,
   ),
+  videoUpload: operation('POST', '/media/video', videoUploadCommand, videoUploadResult),
   openMediaUpload: operation('POST', '/media/uploads/open', mediaUploadRequest, mediaUploadTicket),
   confirmMediaUpload: operation(
     'POST',

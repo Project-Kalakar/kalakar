@@ -20,6 +20,9 @@ export const MEDIA_AUDIT_ACTIONS: readonly AuditAction[] = [
       ['opened', 'create', 'Open an image upload session'],
       ['received', 'update', 'Receive an image in quarantine'],
       ['expired', 'update', 'Expire an image upload session'],
+      ['video_opened', 'create', 'Open a multipart video upload'],
+      ['video_received', 'update', 'Receive a video in quarantine'],
+      ['video_expired', 'update', 'Expire an unfinished multipart video upload'],
     ] as const
   ).map(
     ([action, changeKind, description]) =>

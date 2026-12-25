@@ -20,7 +20,7 @@ import { writeMediaAudit } from '../events/audit-actions.js';
 import type { Quarantine, QuarantineFile } from '../infrastructure/quarantine.js';
 import { ruleInForce } from './intake-rules.js';
 
-interface UploadSession {
+export interface UploadSession {
   _id: string;
   asset_id: string;
   usage: MediaUploadRequest['usage'];
@@ -317,7 +317,9 @@ function verifiedArrival(row: UploadSession, file: QuarantineFile | null): Date 
   return file.receivedAt < row.opened_at ? row.opened_at : file.receivedAt;
 }
 
-function uploadState(row: UploadSession): MediaUploadState {
+export function uploadState(
+  row: Pick<UploadSession, '_id' | 'asset_id' | 'state' | 'rule_version' | 'expires_at'>,
+): MediaUploadState {
   return {
     uploadId: row._id,
     assetRef: toDisplayId('asset', row.asset_id as Id<'asset'>),

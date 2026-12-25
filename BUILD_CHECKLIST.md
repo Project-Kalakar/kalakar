@@ -246,7 +246,7 @@ The stage is finished when all of these pass.
 
 - [x] 1.59 · DM-15 v1.2 request written in `REQUESTS.md` (first task of the stage)
 - [ ] 1.60 · DM-15 v1.2 migration, suite, manifest and expected total supplied (0144) — *waits for both GitHub jobs and both model clocks*
-- [ ] 1.61 · Multipart video upload from the admin console
+- [ ] 1.61 · Multipart video upload from the admin console — [isolated transfer path](docs/decisions/0145-admin-video-transfer.md) · *pending GitHub verification and the video activation checks*
 - [ ] 1.62 · Processing job: 720p and 480p MP4, poster image, all metadata and location removed
 - [ ] 1.63 · Staff review of videos, with likeness consent — *waits for: video limits*
 - [ ] 1.64 · Playback on artisan profiles, product pages and work-in-progress

@@ -137,6 +137,7 @@ export function mediaStage() {
       mongo,
       () => access,
       () => staff,
+      true,
     );
   const publish = async (over: Partial<MediaIntakeTerms> = {}) => {
     const terms = v1((await latest()) + 1, over);
@@ -254,6 +255,7 @@ export function mediaStage() {
     realPerson,
     access,
     latest,
+    approvalSubject: (id: string) => approvals.get(id),
     publish,
     rules,
     desk,

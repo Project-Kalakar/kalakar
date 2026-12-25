@@ -22,6 +22,14 @@ export const mediaIntakeTerms = z.strictObject({
   sessionLifetimeSeconds: z.int().min(1).max(604800),
   maxImageBytes: positiveInt,
   maxDocumentBytes: positiveInt,
+  video: z
+    .strictObject({
+      minShortEdgePx: positiveInt,
+      maxDurationMs: positiveInt,
+      maxBytes: positiveInt,
+      detectorVersion: detector,
+    })
+    .optional(),
   gates: z.strictObject({
     resolution: z.strictObject({ threshold: positiveInt, detectorVersion: detector }).optional(),
     blur: basisPointGate.optional(),
@@ -75,6 +83,31 @@ export const mediaUploadTicket = mediaUploadState.extend({
     })
     .nullable(),
 });
+
+// Multipart identifiers and ETags belong to storage. Callers supply only the session.
+export const videoUploadCommand = z.discriminatedUnion('action', [
+  mediaUploadRequest.extend({
+    action: z.literal('open'),
+    usage: z.enum(['piece_video', 'artisan_at_work', 'work_in_progress']),
+    contentType: z.enum(['video/mp4', 'video/quicktime']),
+  }),
+  mediaUploadLookup.extend({ action: z.literal('part'), partNumber: positiveInt }),
+  mediaUploadLookup.extend({ action: z.literal('complete') }),
+  mediaUploadLookup.extend({ action: z.literal('abort') }),
+]);
+export const videoUploadResult = mediaUploadState.extend({
+  state: z.enum(['open', 'received', 'expired', 'cancelled']),
+  part: z
+    .strictObject({
+      partNumber: positiveInt,
+      offset: z.int().nonnegative(),
+      bytes: positiveInt,
+      url: z.url({ protocol: /^https?$/ }),
+    })
+    .nullable(),
+});
+export type VideoUploadCommand = z.infer<typeof videoUploadCommand>;
+export type VideoUploadResult = z.infer<typeof videoUploadResult>;
 
 export const mediaIntakeApproval = z.strictObject({ requestId: uuidV7, expiresAt: utc });
 /** The rule in force: its terms, when it took effect, and the two people who made it. */
@@ -182,6 +215,7 @@ export type MediaUploadState = z.infer<typeof mediaUploadState>;
 export type MediaUploadTicket = z.infer<typeof mediaUploadTicket>;
 
 export interface MediaContract {
+  readonly videoUpload: (caller: Caller, command: VideoUploadCommand) => Promise<VideoUploadResult>;
   readonly requestIntakeRule: (
     caller: Caller,
     input: z.infer<typeof mediaIntakeProposal>,

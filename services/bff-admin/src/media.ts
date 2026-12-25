@@ -10,6 +10,9 @@ export function mediaRoutes(contracts: ContractResolver): Route[] {
     operation('publishMediaIntake', async (input, _request, caller) => ({
       body: await media().publishIntakeRule(staffCaller(caller), input),
     })),
+    operation('videoUpload', async (input, _request, caller) => ({
+      body: await media().videoUpload(staffCaller(caller), input),
+    })),
     operation('openMediaUpload', async (input, _request, caller) => ({
       body: await media().openUpload(staffCaller(caller), input),
     })),

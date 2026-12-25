@@ -10,6 +10,7 @@ import {
   type S3ClientConfig,
 } from '@aws-sdk/client-s3';
 import { getSignedUrl } from '@aws-sdk/s3-request-presigner';
+import { multipart, type Multipart } from './multipart.js';
 import { MediaError } from '../domain/errors.js';
 
 export interface QuarantineFile {
@@ -70,7 +71,7 @@ export function quarantine(
   bucket: string,
   configuration: S3ClientConfig,
   links: S3ClientConfig = configuration,
-): Quarantine & QuarantineIntake {
+): Quarantine & QuarantineIntake & { multipart: Multipart } {
   const client = new S3Client({ ...configuration, requestChecksumCalculation: 'WHEN_REQUIRED' });
   const signer =
     links === configuration
@@ -78,6 +79,7 @@ export function quarantine(
       : new S3Client({ ...links, requestChecksumCalculation: 'WHEN_REQUIRED' });
   const key = (assetId: string) => 'quarantine/' + assetId;
   return {
+    multipart: multipart(bucket, client, signer),
     sign: (target) =>
       getSignedUrl(
         signer,

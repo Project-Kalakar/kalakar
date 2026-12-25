@@ -27,7 +27,15 @@ interface StoredGate {
   allowed_ratios?: { w: number; h: number }[];
 }
 
+export interface VideoLimits {
+  min_short_edge_px: number;
+  max_duration_ms: number;
+  max_bytes: number;
+  detector_version: string;
+}
+
 interface RuleParameters {
+  video?: VideoLimits;
   rule_set: 'media.intake';
   version: number;
   upload: {
@@ -65,6 +73,7 @@ export function intakeRules(
   mongo: ServiceMongo,
   access: () => AccessContract,
   staff: () => StaffContract,
+  allowTestVideo = false,
 ): Pick<MediaContract, 'requestIntakeRule' | 'publishIntakeRule' | 'currentIntakeRule'> {
   const { db } = mongo;
   const rules = db.collection<IntakeRule>('intake_rule_version');
@@ -86,7 +95,9 @@ export function intakeRules(
     },
     async requestIntakeRule(caller, { terms, justification }) {
       const parameters = toParameters(mediaIntakeTerms.parse(terms));
-      await authorise(access(), { caller, permission, dualControl: 'own_row' });
+      const authority = await authorise(access(), { caller, permission, dualControl: 'own_row' });
+      if (parameters.video && (!allowTestVideo || !authority.context.isSynthetic))
+        throw new MediaError('MEDIA.VIDEO_DISABLED');
       await requireNextVersion(db, parameters.version);
       const request = await staff().requestApproval(caller, {
         permission,
@@ -99,6 +110,8 @@ export function intakeRules(
       const parameters = toParameters(mediaIntakeTerms.parse(terms));
       if (!isUuidV7(approvalId)) throw new MediaError('MEDIA.BAD_APPROVAL');
       const authorised = await authorise(access(), { caller, permission, dualControl: 'own_row' });
+      if (parameters.video && (!allowTestVideo || !authorised.context.isSynthetic))
+        throw new MediaError('MEDIA.VIDEO_DISABLED');
       const existing = await rules.findOne({ _id: approvalId });
       if (existing !== null) {
         if (
@@ -181,6 +194,14 @@ function termsOf(rule: IntakeRule): MediaIntakeTerms {
     sessionLifetimeSeconds: rule.upload.session_lifetime_seconds,
     maxImageBytes: rule.upload.max_image_bytes,
     maxDocumentBytes: rule.upload.max_document_bytes,
+    ...(rule.video && {
+      video: {
+        minShortEdgePx: rule.video.min_short_edge_px,
+        maxDurationMs: rule.video.max_duration_ms,
+        maxBytes: rule.video.max_bytes,
+        detectorVersion: rule.video.detector_version,
+      },
+    }),
     gates,
     variantProfiles: rule.variant_profiles.map(({ profile, long_edge_px }) => ({
       profile: profile as MediaIntakeTerms['variantProfiles'][number]['profile'],
@@ -230,6 +251,14 @@ function toParameters(terms: MediaIntakeTerms): RuleParameters {
   return {
     rule_set: 'media.intake',
     version: terms.version,
+    ...(terms.video && {
+      video: {
+        min_short_edge_px: terms.video.minShortEdgePx,
+        max_duration_ms: terms.video.maxDurationMs,
+        max_bytes: terms.video.maxBytes,
+        detector_version: terms.video.detectorVersion,
+      },
+    }),
     upload: {
       session_lifetime_seconds: terms.sessionLifetimeSeconds,
       max_image_bytes: terms.maxImageBytes,
@@ -248,6 +277,7 @@ function approvalSubject({
   upload,
   gates,
   variant_profiles: profiles,
+  video,
 }: RuleParameters): string {
   const gateTerms = Object.entries(gates).map(([name, gate]) => [
     name,
@@ -262,6 +292,7 @@ function approvalSubject({
     upload.max_document_bytes,
     JSON.stringify(gateTerms),
     JSON.stringify(profiles),
+    ...(video ? [JSON.stringify(video)] : []),
   ]).toString('hex');
   const sizes = profiles
     .map(({ profile, long_edge_px }) => [profile, long_edge_px].join('='))
@@ -269,5 +300,8 @@ function approvalSubject({
   const thresholds = Object.entries(gates)
     .map(([name, { threshold }]) => [name, threshold].join('='))
     .join(' ');
-  return `media.intake v${String(version)} | ${String(upload.session_lifetime_seconds)} s | images ${String(upload.max_image_bytes)} bytes | documents ${String(upload.max_document_bytes)} bytes | ${sizes} | ${thresholds} | ${digest}`;
+  const clip = video
+    ? `video ${String(video.min_short_edge_px)}px ${String(video.max_duration_ms)}ms ${String(video.max_bytes)} bytes ${video.detector_version} | `
+    : '';
+  return `media.intake v${String(version)} | ${String(upload.session_lifetime_seconds)} s | images ${String(upload.max_image_bytes)} bytes | documents ${String(upload.max_document_bytes)} bytes | ${sizes} | ${thresholds} | ${clip}${digest}`;
 }

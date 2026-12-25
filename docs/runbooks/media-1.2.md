@@ -62,6 +62,34 @@ and cannot update or delete it. A migration failure stops the bootstrap.
    database and verify it before a controlled switch. Never drop or overwrite
    the original. Do not downgrade a database containing 1.2 records.
 
+## Testing multipart uploads in isolation
+
+[0145](../decisions/0145-admin-video-transfer.md) is available only to
+synthetic uploaders on the test host with an explicit storage endpoint and
+a two-person test rule. Use the fixtures in the suites. Do not set test mode
+on a shared stack. All test bytes are invented. Run one suite at a time.
+
+```bash
+pnpm build
+pnpm --filter @kalakar/svc-media test:integration
+pnpm --filter @kalakar/host-seed test:integration
+pnpm --filter @kalakar/host-seed test:journey video-upload.spec.ts
+```
+
+The Media tests use disposable MongoDB and MinIO. The host test uses the
+authenticated admin route and signs against MinIO. The browser journey
+intercepts storage and the API to exercise interrupted requests reliably.
+Catalogue 18 and the additional audit actions require the standard
+`host-seed --seed` deployment step on the next host refresh. This step
+does not approve an intake rule. No change to the founder's database here.
+
+If a transfer fails, retry the displayed step. A lost completion response
+requires checking the receipt. Do not start another upload. A cancellation
+may leave an empty marker until expiry. If cleanup fails, inspect the
+expiry job and retry it on the same isolated test stack. Never manually
+remove quarantine keys, remove fences or edit outbox rows. Discard test
+containers through their own run's teardown only.
+
 ## Before enabling video or erasure
 
 Keep all video intake and playback disabled until 1.61–1.64 are verified.

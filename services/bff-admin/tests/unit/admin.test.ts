@@ -168,7 +168,11 @@ describe('each route', () => {
   };
   contracts.bind(
     MEDIA_DESK,
-    recorder({ openUpload: { ...ticket, upload: null }, confirmUpload: ticket }) as MediaContract,
+    recorder({
+      openUpload: { ...ticket, upload: null },
+      confirmUpload: ticket,
+      videoUpload: { ...ticket, part: null },
+    }) as MediaContract,
   );
   const desk = adminBff(contracts);
   const requestRef = mint('dsar').displayId;
@@ -229,6 +233,12 @@ describe('each route', () => {
       'close',
       { requestRef, outcome: 'withdrawn', reasonCode },
     ],
+    [
+      '/media/video',
+      { action: 'abort', uploadId: uuid },
+      'videoUpload',
+      { action: 'abort', uploadId: uuid },
+    ],
     ['/media/uploads/confirm', { uploadId: uuid }, 'confirmUpload', uuid],
   ])('%s %j asks for exactly that', async (path, body, method, input) => {
     calls.length = 0;
@@ -240,6 +250,8 @@ describe('each route', () => {
   it('refuses a body that is not what it takes, before anything is asked', async () => {
     calls.length = 0;
     for (const [path, body] of [
+      ['/media/video', { action: 'complete', uploadId: uuid, parts: [] }],
+      ['/media/video', { action: 'part', uploadId: uuid, partNumber: 0 }],
       ['/staff/suspend', { userRef: user, reasonCode, also: 'this' }],
       ['/staff/suspend', { userRef: 'user_x', reasonCode }],
       ['/approvals/decide', { requestId: uuid, decision: 'maybe' }],
@@ -290,6 +302,9 @@ describe('what a service refuses', () => {
     ['PRIVACY.REAL_DATA_ON_LOCAL_KEYS', 503],
     ['PRIVACY.NO_ACTIVE_KEY', 503],
     ['PRIVACY.KEYS_BUSY', 503],
+    ['MEDIA.VIDEO_DISABLED', 403],
+    ['MEDIA.VIDEO_INCOMPLETE', 409],
+    ['MEDIA.VIDEO_PART', 422],
     ['MEDIA.UNKNOWN_DETECTOR', 422],
     ['MEDIA.WATERMARK_NOT_CHOSEN', 409],
     ['MEDIA.UNKNOWN_ASSET', 404],
