@@ -20,7 +20,7 @@ import { ruleInForce, type VideoLimits } from './intake-rules.js';
 import { uploadState, type UploadSession } from './uploads.js';
 
 type Open = Extract<VideoUploadCommand, { action: 'open' }>;
-type VideoSession = Omit<UploadSession, 'usage' | 'declared_content_type' | 'media_kind'> & {
+export type VideoSession = Omit<UploadSession, 'usage' | 'declared_content_type' | 'media_kind'> & {
   media_kind: 'video';
   usage: Open['usage'];
   declared_content_type: Open['contentType'];

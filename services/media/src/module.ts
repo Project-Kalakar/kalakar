@@ -14,6 +14,7 @@ import { intakeRules } from './application/intake-rules.js';
 import { mediaPage } from './application/page.js';
 import { review } from './application/review.js';
 import { withdrawal } from './application/withdrawal.js';
+import { videoIntake } from './application/video-intake.js';
 import { videoUploads, videoTestMode } from './application/video-uploads.js';
 import { uploads } from './application/uploads.js';
 import { MediaError } from './domain/errors.js';
@@ -86,6 +87,7 @@ export const MEDIA: KalakarModule = {
     const { expire, ...uploadCommands } = uploads({ mongo, storage, access });
     const enabled = videoTestMode(env);
     const { videoUpload, expireVideos } = videoUploads({ mongo, storage, access, enabled });
+    const clips = videoIntake({ mongo, storage, library: stored });
     const pipeline = intake({ mongo, quarantine: storage, library: stored, images: images() });
     const { likeness, ...withdrawals } = withdrawal({ mongo, library: stored, cdn, access });
     provide(MEDIA_DESK, {
@@ -111,11 +113,23 @@ export const MEDIA: KalakarModule = {
             }
           },
         },
+        ...(enabled
+          ? [
+              {
+                name: 'media-video-intake',
+                every: { kind: 'interval' as const, ms: 10000 },
+                run: clips.processOne,
+              },
+            ]
+          : []),
         { name: 'media-intake', every: { kind: 'interval', ms: 10_000 }, run: pipeline.process },
         {
           name: 'media-quarantine-sweep',
           every: { kind: 'interval', ms: 300_000 },
-          run: pipeline.sweep,
+          async run() {
+            await pipeline.sweep();
+            if (enabled) await clips.sweep();
+          },
         },
       ],
       health: [

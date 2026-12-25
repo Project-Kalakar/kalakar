@@ -18,7 +18,7 @@ const limits = {
   minShortEdgePx: 720,
   maxBytes: size + 3,
   maxDurationMs: 4000,
-  detectorVersion: 'test.video',
+  detectorVersion: 'video.measurements.v1',
 };
 const draft = () =>
   ({

@@ -86,6 +86,10 @@ export function domainProblem(error: unknown): BffResponse | undefined {
       });
     case 'MEDIA.VIDEO_INCOMPLETE':
       return problem(409, 'The video parts are incomplete or have changed', { code: error.code });
+    case 'MEDIA.VIDEO_UPSCALE':
+      return problem(422, 'The video rule must support a 720p rendition without upscaling', {
+        code: error.code,
+      });
     case 'MEDIA.VIDEO_PART':
       return problem(422, 'This part is outside the video', { code: error.code });
     case 'MEDIA.SIZE_EXCEEDED':

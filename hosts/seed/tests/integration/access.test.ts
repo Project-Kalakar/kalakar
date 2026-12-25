@@ -836,7 +836,7 @@ describe('two people, end to end', () => {
           minShortEdgePx: 720,
           maxBytes: 1024,
           maxDurationMs: 5000,
-          detectorVersion: 'test.video',
+          detectorVersion: 'video.measurements.v1',
         },
       };
       const third = await media.requestIntakeRule(requester, {
@@ -867,6 +867,13 @@ describe('two people, end to end', () => {
       const receivedClip = await video({ action: 'complete', uploadId: clip.uploadId });
       expect(receivedClip.state).toBe('received');
       expect(await video({ action: 'complete', uploadId: clip.uploadId })).toEqual(receivedClip);
+      expect(await host.runJob('media-video-intake')).toBe(true);
+      expect(
+        await mediaRoot.db.collection('asset').findOne({ upload_session_id: clip.uploadId }),
+      ).toMatchObject({
+        state: 'rejected',
+        rejection: { stage: 'intake', reason_codes: ['MEDIA.UNSUPPORTED_FORMAT'] },
+      });
       const picture = greyPng(1100, 1100);
       const full = { ...draft, uploadId: mint('asset').id, bytes: picture.length };
       const ticketed = adminOperations.openMediaUpload.output.parse(

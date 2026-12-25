@@ -15,6 +15,7 @@ import {
   type Caller,
   type Permission,
 } from '@kalakar/permissions';
+import { maxTestVideo, videoDetector } from '../domain/video-probe.js';
 import { MediaError } from '../domain/errors.js';
 import { hasDetector } from '../domain/gates.js';
 import { writeMediaAudit } from '../events/audit-actions.js';
@@ -218,6 +219,13 @@ async function requireNextVersion(db: Db, version: number): Promise<void> {
 }
 
 function toParameters(terms: MediaIntakeTerms): RuleParameters {
+  if (terms.video) {
+    if (terms.video.detectorVersion !== videoDetector)
+      throw new MediaError('MEDIA.UNKNOWN_DETECTOR');
+    if (terms.video.maxBytes > maxTestVideo || terms.video.maxDurationMs > 120000)
+      throw new MediaError('MEDIA.SIZE_EXCEEDED');
+    if (terms.video.minShortEdgePx < 720) throw new MediaError('MEDIA.VIDEO_UPSCALE');
+  }
   const profiles = terms.variantProfiles.toSorted((a, b) =>
     a.profile.localeCompare(b.profile, 'en'),
   );

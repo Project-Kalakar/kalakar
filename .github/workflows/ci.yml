@@ -66,6 +66,10 @@ jobs:
       - name: Build
         run: pnpm build
       # Each package's own tests on throwaway servers (Testcontainers, plan §B2).
+      - name: Install the video test tools and watermark font
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends ffmpeg fonts-dejavu-core
       - name: Integration tests
         run: pnpm test:integration
       # Chromium alone, without Ubuntu's system packages (decision 0037).

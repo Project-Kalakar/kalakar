@@ -90,6 +90,27 @@ expiry job and retry it on the same isolated test stack. Never manually
 remove quarantine keys, remove fences or edit outbox rows. Discard test
 containers through their own run's teardown only.
 
+## Checking video processing in isolation
+
+For [0146](../decisions/0146-video-processing.md) install FFmpeg and ffprobe
+on the test runner with libx264, AAC, drawtext and an available font.
+Confirm the two executables are on the PATH for pnpm. CI uses Ubuntu's
+FFmpeg and DejaVu packages. Check the master and both short edges, silent
+playback and a labelled WIP poster using the Media integration suite above.
+It generates only synthetic silent video in temporary storage. Catalogue
+19 supersedes 18 on the next standard host refresh.
+
+The test job is `media-video-intake`. Run it once to remove raw material
+and again to check gates and produce private files. A missing rule,
+mismatching receipt, changed grant, fence or storage discrepancy needs
+investigation. Preserve evidence. Never repair it by editing the state.
+On transient storage failure restore access and retry the job. It checks
+the master digest and resumes a partial set of renditions. Keep raw probe
+output and tool error streams out of logs. After link expiry plus five
+minutes `media-quarantine-sweep` can remove matched empty verdict markers.
+An outstanding raw object under a stale grant remains private pending an
+authorised retention or erasure operation.
+
 ## Before enabling video or erasure
 
 Keep all video intake and playback disabled until 1.61–1.64 are verified.

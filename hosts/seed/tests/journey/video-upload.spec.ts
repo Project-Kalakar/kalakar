@@ -17,7 +17,12 @@ const rule = {
     maxDocumentBytes: 1000,
     gates: {},
     variantProfiles: [{ profile: 'tiny', longEdgePx: 12 }],
-    video: { minShortEdgePx: 720, maxBytes: 8, maxDurationMs: 5000, detectorVersion: 'test.video' },
+    video: {
+      minShortEdgePx: 720,
+      maxBytes: 8,
+      maxDurationMs: 5000,
+      detectorVersion: 'video.measurements.v1',
+    },
   },
 };
 for (const width of [390, 1440]) {

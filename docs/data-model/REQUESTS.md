@@ -53,7 +53,7 @@ needed by.
 | R-0040 | 15 Dec 2026 | DM-02 1.2, DM-16 1.2 | `UserRegistered` carries no locale or timezone for the first preference | Before buyers register | Open |
 | R-0041 | 15 Dec 2026 | DM-16 1.2, DM-18 1.2 | Three payment events DM-18 sends to SVC-15 that DM-16 cannot consume; no template key for `PayoutScheduled` | DM-16's next revision | Open |
 | R-0042 | 16 Dec 2026 | DM-16 1.2 | An e-mail template has no subject line | DM-16's next revision | Open |
-| R-0043 | 19 Dec 2026 | DM-07 1.1 | The wrong-symbol test sometimes generates a valid reference | DM-07’s next revision | Open |
+| R-0043 | 19 Dec 2026 | DM-07 1.1 | Wrong-symbol and transposition fixtures can yield valid references | DM-07’s next revision | Open |
 | R-0044 | 24 Dec 2026 | DM-15 1.1 | Erasure of a rejected likeness and recovery after partial version deletion | Before 2.51 is connected | Evidence model supplied (0144), execution open |
 | R-0045 | 24 Dec 2026 | DM-02, DM-05 | Bind an email invitation to the intended verified artisan profile | L.02, before artisan invitation acceptance | Open |
 
@@ -1046,6 +1046,14 @@ and the choice of a replacement symbol. A valid result is possible. The count wa
 In a future revision generate one sample, keep its body and replace its own final symbol with
 a different one. Preserve the original suite and its manifest entry. No production change or
 weaker check is needed. This request remains open.
+
+On 25 December the +365-day run on the 1.61 tree also failed assertion 58
+in E. Lines 598–600 swap the first two characters of a fresh reference.
+The generator permits equal neighbours. Swapping an equal pair changes
+nothing. The report did not print this sample, so the cause for this
+particular run cannot be proved. In the next revision use a known valid
+reference with two distinct starting characters. Keep the assertion.
+Retain both raw runs and check each from its own directory.
 
 ## R-0044 · Erasure when intake kept no master or a gate failed
 

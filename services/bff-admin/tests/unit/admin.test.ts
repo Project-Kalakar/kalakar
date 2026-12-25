@@ -305,6 +305,7 @@ describe('what a service refuses', () => {
     ['MEDIA.VIDEO_DISABLED', 403],
     ['MEDIA.VIDEO_INCOMPLETE', 409],
     ['MEDIA.VIDEO_PART', 422],
+    ['MEDIA.VIDEO_UPSCALE', 422],
     ['MEDIA.UNKNOWN_DETECTOR', 422],
     ['MEDIA.WATERMARK_NOT_CHOSEN', 409],
     ['MEDIA.UNKNOWN_ASSET', 404],
