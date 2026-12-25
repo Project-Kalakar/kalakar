@@ -110,7 +110,7 @@ Before the session ends, always do both of these:
 
 ## Current state
 
-_Updated 26 December 2026 during session 35, Codex._
+_Updated 26 December 2026 during session 36, Codex._
 
 - **Founder review** · All 38 questions answered. Swayam chose B for offline artisan
   registration (question 37) and C for the other 37. See `docs/proposals/session-26-review.md`
@@ -182,8 +182,8 @@ _Updated 26 December 2026 during session 35, Codex._
   views from the same console's patterns. See `docs/design/supplement/README.md` for the
   six static previews and the coverage review. Admin returns are under Orders. Hub returns
   follow Exceptions and Shipments. 0154 connects the personal staff inbox.
-  0156 connects Hub standards. The four remaining
-  layouts cover admin and hub returns, invoices and the gated artisan invitation.
+  0156 connects Hub standards. 0157 is in local verification for
+  invoices. Three previews remain for admin and hub returns and the gated artisan invitation.
   Template administration is separate.
 - **Provenance** · 0149 adds staff lookup by verification code, the
   oldest-first chain, break position and a separate GI register. Reviewers
@@ -253,7 +253,7 @@ _Updated 26 December 2026 during session 35, Codex._
   the first attempt of both jobs on CI 152–179 and both clocks on data models 16–19 for account billing
   or a spending limit. Both jobs passed on retries 152–176 and both clocks on
   model retries 16–19. CI 177–179 failed integration before the FFmpeg fix under
-  0151. Both jobs passed in CI 180–184. **1.61–1.64 stay open for activation.** Billing belongs to
+  0151. Both jobs passed in CI 180–185. **1.61–1.64 stay open for activation.** Billing belongs to
   Swayam (0012). See the session 25–28 logs for local evidence.
 - **Laptop** · Docker Desktop on WSL 2. Scratch belongs under `D:\Kalakar-temp`. 17.64 GiB free on D: at the start of session 33.
   Check clone `D:\Kalakar-temp\s18\repo` and
@@ -285,7 +285,7 @@ _Updated 26 December 2026 during session 35, Codex._
      corrected worker passed in CI 180 and 181. Keep metadata checks,
      production gates and the separation of 2.51. See 0144–0148 and 0151.
   4. Messages passed CI 183 at `1ff1219`. Payouts passed CI 184 at `8e026b8`.
-     Verify the Hub standards push, then Invoices under 0129 and 0143. Use all
+     Hub standards passed CI 185 at `992e8d4`. Verify Invoices. Continue with notification templates and delivery rules under 0129 and 0143. Use all
      three briefs, archives and the supplement as relevant. Continue independently
      while external checks wait. Preserve 0115, 0141, 0142, L.02 and R-0045.
      Swayam chose finished pieces and manually reviewed custom enquiries (0139).
@@ -482,6 +482,7 @@ The remaining items need Swayam, operations, the accountant or the lawyer.
 | 0154 | 26 Dec 2026 | Staff Messages, stable pagination and recovery after marking read (to be confirmed) | `docs/decisions/0154-staff-inbox.md` |
 | 0155 | 26 Dec 2026 | Payouts and ledger, manual attempt checks and the monthly maker balances (to be confirmed) | `docs/decisions/0155-payouts-and-ledger.md` |
 | 0156 | 26 Dec 2026 | Hub standards, exact approvals and the writer’s production checks (to be confirmed) | `docs/decisions/0156-hub-standards-review.md` |
+| 0157 | 26 Dec 2026 | Invoice register, financial-year filters and guarded credit notes (to be confirmed) | `docs/decisions/0157-invoice-register.md` |
 
 ## Lessons and gotchas
 
@@ -994,6 +995,21 @@ The remaining items need Swayam, operations, the accountant or the lawyer.
 
 ## Session history
 
+### 2026-12-26 · Session 36 · Invoice register
+
+- **Built** · 0157 to be confirmed. Separate the rate panel, check
+  financial years, read earlier records by serial, retain retries and
+  restrict credit notes to eligible invoices.
+- **Tests** · Targeted browser widths, typecheck and lint passed.
+  DJ and DK caught 26 distinct faults with clean controls.
+  The rules test container failed to bind its port on the first run.
+  Clean checks passed on the same tree after rerunning all integrations.
+  1,583 unit tests, 1,091 integration tests and 39 journeys passed.
+  Both clocks passed all 4,429 assertions. Verify both jobs on GitHub.
+- **Next** · Verify Invoices. Keep 2.22 and 2.46 open. Continue with
+  the separate template and delivery rule work under 2.36.
+- **Log** · `docs/build-log/2026-12-26.md`.
+
 ### 2026-12-26 · Session 35 · Hub standards
 
 - **Built** · 0156 to be confirmed. Staff can compare QC and packing
@@ -1003,8 +1019,8 @@ The remaining items need Swayam, operations, the accountant or the lawyer.
   widths passed. The tests caught all 38 faults after adding a cross-queue
   case. Full clean checks passed with 1,583 unit tests, 1,091 integrations
   and 37 browser journeys. Each clock passed all 4,429 assertions.
-  All 319 volume records matched. Check both GitHub jobs after push.
-- **Next** · Verify Hub standards, then Invoices. Keep 2.22 and 2.46 open.
+  All 319 volume records matched. Both jobs passed on CI 185 at `992e8d4`.
+- **Next** · Invoices. Keep 2.22 and 2.46 open.
 - **Log** · `docs/build-log/2026-12-26.md`.
 
 ### 2026-12-26 · Session 34 · Payouts and ledger
@@ -1179,27 +1195,7 @@ The remaining items need Swayam, operations, the accountant or the lawyer.
   Resume application development under 1.61 and 0143 in the next session.
 - **Log and session 28 prompt** · `docs/build-log/2026-12-25.md`
 
-### 2026-12-24 · Session 26 · Monitoring, recovery, returns and the admin console
-
-- **Built** · 4.13 and 4.14, read-only inventory for 2.51, a disposable WAL replay
-  drill, sample scoping for returns, admin access, Overview, Monitoring, Approvals,
-  Staff and roles, Audit trail, Rights requests, Pictures, Artisans, offline visits and Pieces.
-  No model or checklist tick changed. **207 of 282**.
-- **Tests** · All 20 model results passed on both clocks three times locally,
-  with 4,207 assertions per clock including the independent Merkle check. BI–BV
-  and BVr ran with controls. The handover check passed 1,553 unit tests, 1,059
-  integrations in 30 packages and 19 Chromium journeys. See the log for the
-  earlier Docker startup timeout and the individual fault batches.
-- **Decisions** · Swayam confirmed 0125–0138 during the 24–25 December review. See 0139–0143 for
-  corporate gifting, advances, artisan availability, invitations and console design coverage.
-  Swayam retains both development accounts.
-- **Requests** · R-0044 for replication, erasure fencing and purge evidence.
-- **Problems** · GitHub account billing or a spending limit prevented both jobs
-  from starting. Keep 4.08, 4.01, 4.02, 4.12, 4.13 and 4.14 open.
-- **Next** · Verify outstanding runs once available. Dedicated DM-15 revision in
-  `docs/proposals/dm-15-video-session.md`. See `docs/proposals/session-26-review.md`.
-- **Log** · `docs/build-log/2026-12-24.md`
-
+- **2026-12-24 · Stages 1–4** · Monitoring, recovery, returns and admin designs (log `docs/build-log/2026-12-24.md`, session 26).
 - **2026-12-21 · Stages 1 and 4** · Test storage, corporate enquiries, identity and monitoring (log `docs/build-log/2026-12-21.md`, session 25).
 - **2026-12-19 · Stages 3 and 2** · Confidence, reliability, a paid village batch and DM-12 1.3 (log `docs/build-log/2026-12-19.md`, session 24).
 - **2026-12-18 · Stage 3** · Returns, drills, founder answers and the handover to Codex (log `docs/build-log/2026-12-18.md`, session 23).

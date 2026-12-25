@@ -1215,6 +1215,8 @@ test('synthetic staff enrol, step up, invite and approve a privileged staff role
       await page.getByRole('button', { name: 'Invoices', exact: true }).click();
       await expect(page.getByLabel('GST rates in force')).toContainText('No GST rate is in force');
       await expect(page.getByText('None in this series and year.')).toBeVisible();
+      await expect(page.getByText('Rates pending')).toBeVisible();
+      await page.getByRole('button', { name: 'Issue an invoice', exact: true }).click();
       const issueForm = page.getByRole('form', { name: 'Issue an invoice' });
       await issueForm.getByLabel('Order (order_…)').fill(toDisplayId('order', newId('order')));
       await issueForm.getByLabel('Place of supply (state code)').fill('02');
