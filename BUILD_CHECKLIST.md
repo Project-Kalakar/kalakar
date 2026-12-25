@@ -35,7 +35,7 @@ guide the build. Task completion still depends on implementation, checks and the
 
 - **Corporate gifting** · Review smaller enquiries manually (1.57). Verify bank transfers manually first (5.07). Defer custom-order automation (5.18).
 - **Artisan access** · Website availability updates and email invitations for artisan accounts are pending under L.02 and R-0045. Offline registration uses manual upload (1.76).
-- **Console designs** · Use the three supplied handoffs and [matching layouts for missing screens](docs/design/supplement/README.md) under [0143](docs/decisions/0143-console-design-coverage.md). The six previews still need integration. Demonstrations 1.72, 2.49 and 3.33 remain open.
+- **Console designs** · Use the three supplied handoffs and [matching layouts for missing screens](docs/design/supplement/README.md) under [0143](docs/decisions/0143-console-design-coverage.md). [Staff Messages](docs/decisions/0154-staff-inbox.md) uses the inbox preview. Five supplemental layouts remain. Demonstrations 1.72, 2.49 and 3.33 remain open.
 
 ---
 

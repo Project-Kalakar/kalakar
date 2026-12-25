@@ -1534,11 +1534,10 @@ describe('the in-app centre (2.39; DM-16 §07)', () => {
     correlationId: toDisplayId('req', newId('req')),
   });
 
-  it('shows a person their own messages, newest first, in the words they were queued under', async () => {
-    const staff = person('staff');
+  async function sendDeskMessages(staff: Person, minutes: number[]) {
     const owner = toDisplayId('user', staff.subject.ref as never);
     const batches: string[] = [];
-    for (const minute of [0, 1, 2]) {
+    for (const minute of minutes) {
       const batch = toDisplayId('batch', newId('batch'));
       batches.push(batch);
       await batchEvents(
@@ -1562,6 +1561,41 @@ describe('the in-app centre (2.39; DM-16 §07)', () => {
         ),
       );
     }
+    return batches;
+  }
+
+  it('pages through messages sharing a millisecond exactly once, only for their recipient', async () => {
+    const staff = person('staff');
+    const other = person('staff');
+    const batches = await sendDeskMessages(staff, [0, 1, 1, 1, 1, 2]);
+    await sendDeskMessages(other, [1, 1]);
+    const { inbox: centre } = await startedModule();
+    const me = callerOf(staff);
+    const all = await centre.inbox(me);
+    expect(all.items).toHaveLength(batches.length);
+    const ids = all.items.map((item) => item.notification);
+    const ties = ids.slice(1, 5);
+    expect(ties).toEqual([...ties].sort().reverse());
+    const messages: string[] = [];
+    let before: string | undefined;
+    for (let n = 0; n < 3; n++) {
+      const page = await centre.inbox(me, { limit: 2, ...(before ? { before } : {}) });
+      expect(page.unread).toBe(batches.length);
+      expect(page.items).toHaveLength(2);
+      messages.push(...page.items.map((item) => item.notification));
+      before = page.next ?? undefined;
+    }
+    expect(before).toBeUndefined();
+    expect(messages).toEqual(ids);
+    expect(new Set(messages).size).toBe(batches.length);
+    await expect(centre.inbox(callerOf(other), { before: ties[0] ?? '' })).rejects.toMatchObject({
+      code: 'NOTIFY.UNKNOWN',
+    });
+  });
+
+  it('shows a person their own messages, newest first, in the words they were queued under', async () => {
+    const staff = person('staff');
+    const batches = await sendDeskMessages(staff, [0, 1, 2]);
     const { inbox: centre } = await startedModule();
     const me = callerOf(staff);
     const first = await centre.inbox(me, { limit: 2 });

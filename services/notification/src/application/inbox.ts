@@ -37,7 +37,7 @@ export function inbox(deps: InboxDeps): NotificationInboxContract {
       if (recipient === null) return { items: [], unread: 0, next: null };
       const c = collections(deps.mongo.db);
       const limit = Math.min(Math.max(Math.trunc(page.limit ?? PAGE), 1), PAGE_AT_MOST);
-      let before: Date | undefined;
+      let before: { created: Date; id: string } | undefined;
       if (page.before !== undefined) {
         if (!isDisplayId('notif', page.before)) throw new NotificationError('NOTIFY.UNKNOWN');
         const mark = await c.notification.findOne({
@@ -45,17 +45,25 @@ export function inbox(deps: InboxDeps): NotificationInboxContract {
           recipient_principal_id: recipient,
         });
         if (mark === null) throw new NotificationError('NOTIFY.UNKNOWN');
-        before = mark.created_at;
+        before = { created: mark.created_at, id: mark._id };
       }
       const rows = await c.notification
         .find(
           {
             recipient_principal_id: recipient,
-            ...(before === undefined ? {} : { created_at: { $lt: before } }),
+            // Messages can share a clock tick. The cursor uses the whole sort key.
+            ...(before === undefined
+              ? {}
+              : {
+                  $or: [
+                    { created_at: { $lt: before.created } },
+                    { created_at: before.created, _id: { $lt: before.id } },
+                  ],
+                }),
           },
           { hint: 'notification_inbox' },
         )
-        .sort({ created_at: -1 })
+        .sort({ created_at: -1, _id: -1 })
         .limit(limit + 1)
         .toArray();
       const shown = rows.slice(0, limit);

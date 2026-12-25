@@ -169,12 +169,12 @@ export function Modal({ label, onClose, className, children, busy }: ModalProps)
 }
 
 const groups = [
-  ['Workspace', ['home', 'approvals']],
+  ['Workspace', ['home', 'approvals', 'messages']],
   ['Makers and pieces', ['artisans', 'pieces', 'media', 'provenance', 'gi', 'hub']],
   ['Shop', ['catalogue', 'pricing', 'returns']],
   ['Money', ['payouts', 'invoices']],
   ['People and safety', ['staff', 'rights', 'audit']],
-  ['System', ['messages', 'monitoring', 'switches']],
+  ['System', ['monitoring', 'switches']],
 ] as const;
 
 interface ShellProps {

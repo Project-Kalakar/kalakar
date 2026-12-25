@@ -181,7 +181,8 @@ _Updated 26 December 2026 during session 33, Codex._
   and design ZIP under `docs/design`, including tabs and embedded states. Design missing
   views from the same console's patterns. See `docs/design/supplement/README.md` for the
   six static previews and the coverage review. Admin returns are under Orders. Hub returns
-  follow Exceptions and Shipments. These layouts still need application integration.
+  follow Exceptions and Shipments. 0154 connects the personal staff inbox.
+  Five supplemental layouts remain. Template administration is separate.
 - **Provenance** · 0149 adds staff lookup by verification code, the
   oldest-first chain, break position and a separate GI register. Reviewers
   can see the current decision per registration and piece. They still
@@ -244,10 +245,11 @@ _Updated 26 December 2026 during session 33, Codex._
   147 (`f617dc4`), 148 (`c2de751`), 149 (`c7e20a6`), 150 (`29a98e5`)
   and 151 (`0b6f26f`). Data models 13–15 passed both clocks. GitHub refused to start
   the first attempt of both jobs on CI 152–179 and both clocks on data models 16–19 for account billing
-  or a spending limit. Both jobs on model retries 16–19 passed. CI 179 ran
-  and exposed the FFmpeg discrepancy fixed under 0151. Both jobs passed at `742b563` in CI 180. **1.61–1.64 stay open for activation.** Billing belongs to
+  or a spending limit. Both jobs passed on retries 152–176 and both clocks on
+  model retries 16–19. CI 177–179 failed integration before the FFmpeg fix under
+  0151. Both jobs passed in CI 180–182. **1.61–1.64 stay open for activation.** Billing belongs to
   Swayam (0012). See the session 25–28 logs for local evidence.
-- **Laptop** · Docker Desktop on WSL 2. Scratch belongs under `D:\Kalakar-temp`. 18.87 GiB free on D: at the start of session 27.
+- **Laptop** · Docker Desktop on WSL 2. Scratch belongs under `D:\Kalakar-temp`. 17.64 GiB free on D: at the start of session 33.
   Check clone `D:\Kalakar-temp\s18\repo` and
   fault clone `D:\Kalakar-temp\faults-s14\repo`. Never prune Docker data or delete historical volumes.
   Use standard builds by default. Only for local disk emergencies, reuse verified development images
@@ -267,17 +269,16 @@ _Updated 26 December 2026 during session 33, Codex._
      Local main can be ahead of origin. Preserve every local commit and edit.
      Check both jobs of the latest `ci` on main and both clocks on the latest data-model run.
   2. Swayam resumed work on 26 December. Continue independent tasks in
-     order. Leave the old automatic follow-up disabled. Check both jobs
-     on the Settings commit after the normal push under 0012 and 0150.
-  3. CI 181 passed on Catalogue. CI 152–170 and 175–176 passed on retry.
-     Model retries 16–19 passed both clocks. CI 171 attempt three started
-     on 26 December. CI 172–174 still need retries. Verify current status,
+     order. Leave the old automatic follow-up disabled. Settings passed
+     both jobs on CI 182 at `4f7d0b9`. Keep 4.16 open.
+  3. The historical queue finished. CI 171 passed on attempt three and
+     172–174 on attempt two. Verify current status,
      visibility and commit IDs before proceeding. Keep main runs sequential.
      Never change spending, access or repository settings.
      The historical video attempts 177–179 failed in integration. The
      corrected worker passed in CI 180 and 181. Keep metadata checks,
      production gates and the separation of 2.51. See 0144–0148 and 0151.
-  4. Continue staff Messages, then Payouts and ledger under 0129 and 0143. Use all
+  4. Check the Messages push and continue Payouts and ledger under 0129 and 0143. Use all
      three briefs, archives and the supplement as relevant. Continue independently
      while external checks wait. Preserve 0115, 0141, 0142, L.02 and R-0045.
      Swayam chose finished pieces and manually reviewed custom enquiries (0139).
@@ -471,8 +472,14 @@ The remaining items need Swayam, operations, the accountant or the lawyer.
 | 0151 | 25 Dec 2026 | Strip FFmpeg encoder labels without changing the video packets (to be confirmed) | `docs/decisions/0151-video-encoder-tags.md` |
 | 0152 | 25 Dec 2026 | Catalogue titles, address history and the staff editor (to be confirmed) | `docs/decisions/0152-staff-catalogue.md` |
 | 0153 | 25 Dec 2026 | Settings, stepped-up registration changes and audit (to be confirmed) | `docs/decisions/0153-registration-switch.md` |
+| 0154 | 26 Dec 2026 | Staff Messages, stable pagination and recovery after marking read (to be confirmed) | `docs/decisions/0154-staff-inbox.md` |
 
 ## Lessons and gotchas
+
+- **Inbox tests** · Run the entire notification integration file. The
+  no-rule case installs the synthetic templates and then the rule for
+  the following examples. Filtering to the inbox alone skips that setup
+  and the clean control receives no messages.
 
 - **Buyer playback** · The Media intake integration suite inventories all
   storage methods, including range. Keep its version and private path
@@ -978,7 +985,7 @@ The remaining items need Swayam, operations, the accountant or the lawyer.
 
 ## Session history
 
-### 2026-12-26 · Session 33 · Resume Settings verification
+### 2026-12-26 · Session 33 · Settings verification and staff Messages
 
 - **Scope** · Preserved the staged 0153 implementation and the two verified
   Monitoring checks. 214 of 282. No new activation or approval.
@@ -987,7 +994,14 @@ The remaining items need Swayam, operations, the accountant or the lawyer.
   for 4.13 and 4.14. Both fresh clocks passed all 4,429 assertions.
   All 319 historical volume records matched. Retried the cancelled
   CI 171 on its original commit.
-- **Next** · Verify the Settings push, then Messages and Payouts and ledger.
+- **Settings** · Both GitHub jobs passed on CI 182 at `4f7d0b9`.
+- **Messages** · 0154 to be confirmed. The inbox retains the original
+  language and handles tied timestamps and interrupted refreshes. DAr
+  and DB caught all 26 faults with passing controls.
+- **Tests** · The clean application checks passed including 1,582 unit
+  tests, 1,087 integrations and 33 browser journeys. Both model clocks
+  passed 4,429 assertions and 319 volume records matched. 214 of 282.
+- **Next** · Check CI for Messages, then continue Payouts and ledger.
 - **Log** · `docs/build-log/2026-12-26.md`.
 
 ### 2026-12-25 · Session 32 · Settings and switches
