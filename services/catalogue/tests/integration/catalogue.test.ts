@@ -273,6 +273,71 @@ describe('crafts, categories and their words (1.45, 1.48)', () => {
     expect((await desk.listCrafts(real)).map(({ craft: ref }) => ref)).not.toContain(input.craft);
   });
 
+  it('keeps the staff directory scoped while showing separate titles, drafts and historical addresses', async () => {
+    const craft = await sampleCraft();
+    const peer = await sampleCraft(real);
+    const category = await sampleCategory();
+    const { listing } = await draftListing(craft.craft, category.category);
+    const collection = toDisplayId('coll', newId('coll'));
+    await desk.createCollection(editor, { collection });
+    await desk.saveText(editor, {
+      kind: 'collection',
+      subject: collection,
+      locale: 'en-IN',
+      fields: { title: 'Synthetic collection', description_md: 'Unpublished synthetic body' },
+    });
+    const slug = slugOf();
+    await desk.changeSlug(editor, { namespace: 'craft', subject: craft.craft, slug });
+    await desk.saveText(editor, {
+      kind: 'craft',
+      subject: craft.craft,
+      locale: 'en-IN',
+      fields: { name: 'Synthetic replacement title', summary: 'Sample private summary' },
+    });
+    await desk.saveText(editor, {
+      kind: 'craft',
+      subject: craft.craft,
+      locale: 'hi-IN',
+      fields: { name: 'नमूना' },
+    });
+    const directory = await desk.directory(editor);
+    expect(asked.at(-1)?.permission).toBe('catalogue.view');
+    const row = directory.find((x) => x.subject === craft.craft);
+    expect(row).toMatchObject({
+      kind: 'craft',
+      slug,
+      published: { title: craft.name, version: 1 },
+      draft: { title: 'Synthetic replacement title', version: 1 },
+    });
+    expect(row?.addresses.map((a) => a.slug).sort()).toEqual([slug, craft.slug].sort());
+    expect(JSON.stringify(row)).not.toContain(editor.actor);
+    expect(JSON.stringify(row)).not.toContain('Sample private summary');
+    expect(directory.find((x) => x.subject === listing.listing)).toMatchObject({
+      kind: 'listing',
+      draft: null,
+      published: null,
+      addresses: [],
+      slug: null,
+    });
+    expect(directory.find((x) => x.subject === collection)).toMatchObject({
+      kind: 'collection',
+      draft: { title: 'Synthetic collection' },
+    });
+    expect(JSON.stringify(directory)).not.toContain('Unpublished synthetic body');
+    expect(directory.find((x) => x.subject === peer.craft)).toBeUndefined();
+    const other = (await desk.directory(real)).map((x) => x.subject);
+    expect(other).toContain(category.category);
+    expect(other).toContain(peer.craft);
+    for (const hidden of [listing.listing, collection, craft.craft])
+      expect(other).not.toContain(hidden);
+    denied = 'catalogue.view';
+    try {
+      await expect(desk.directory(editor)).rejects.toThrow();
+    } finally {
+      denied = undefined;
+    }
+  });
+
   it('keeps every slug: an old one redirects for ever and is never another craft’s', async () => {
     const craft = await sampleCraft();
     const first = craft.slug;

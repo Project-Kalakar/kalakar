@@ -804,8 +804,12 @@ test('synthetic staff enrol, step up, invite and approve a privileged staff role
       await expect(
         page
           .getByRole('list', { name: 'Crafts' })
-          .getByText(/^Sample craft \(placeholder\) · \/crafts\/sample-craft-journey$/),
+          .getByText('Sample craft (placeholder)', { exact: true }),
       ).toBeVisible();
+      await expect(
+        page.getByRole('region', { name: 'GI registrations for this craft' }),
+      ).toContainText('SYNTH-GI-1');
+      await page.getByRole('tab', { name: /Categories/ }).click();
       const categoryForm = page.getByRole('form', { name: 'Create a category' });
       await categoryForm.getByLabel('Category address').fill('sample-category-journey');
       await categoryForm.getByLabel('Category name').fill('Sample category (placeholder)');
@@ -815,6 +819,7 @@ test('synthetic staff enrol, step up, invite and approve a privileged staff role
           .getByRole('list', { name: 'Categories' })
           .getByText(/^Sample category \(placeholder\)/),
       ).toBeVisible();
+      await page.getByRole('tab', { name: /Listings/ }).click();
       const listingForm = page.getByRole('form', { name: 'Create a listing' });
       await listingForm.getByLabel('Piece').fill(pieceRef);
       await listingForm
@@ -829,7 +834,7 @@ test('synthetic staff enrol, step up, invite and approve a privileged staff role
       const listingRef = ((await listingItem.getAttribute('aria-label')) ?? '').split(' ')[1] ?? '';
       // A listing is published only with its English title (DM-10 §09).
       const wordsForm = page.getByRole('form', { name: `Save words of ${listingRef}` });
-      await wordsForm.getByLabel('title').fill('Sample piece (placeholder title)');
+      await wordsForm.getByLabel('Title', { exact: true }).fill('Sample piece (placeholder title)');
       await wordsForm.getByRole('button', { name: 'Save draft' }).click();
       await expect(
         page
@@ -1642,6 +1647,7 @@ test('synthetic staff enrol, step up, invite and approve a privileged staff role
         .filter({ hasText: secondRef });
       await expect(secondRow.getByRole('cell', { name: 'documented', exact: true })).toBeVisible();
       await page.getByRole('button', { name: 'Catalogue', exact: true }).click();
+      await page.getByRole('tab', { name: /Listings/ }).click();
       await listingForm.getByLabel('Piece').fill(secondRef);
       await listingForm
         .getByLabel('Category')
@@ -1655,7 +1661,9 @@ test('synthetic staff enrol, step up, invite and approve a privileged staff role
       const secondListing =
         ((await secondItem.getAttribute('aria-label')) ?? '').split(' ')[1] ?? '';
       const secondWords = page.getByRole('form', { name: `Save words of ${secondListing}` });
-      await secondWords.getByLabel('title').fill('Second sample piece (placeholder title)');
+      await secondWords
+        .getByLabel('Title', { exact: true })
+        .fill('Second sample piece (placeholder title)');
       await secondWords.getByRole('button', { name: 'Save draft' }).click();
       await expect(
         page

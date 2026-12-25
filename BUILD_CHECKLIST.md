@@ -18,16 +18,16 @@ Every development task in the Seed Build Plan v2 (Part B), stage by stage.
 | 1 · Supply and showroom | 76 | 64 |
 | 2 · Fulfilment spine | 51 | 40 |
 | 3 · Consumer checkout | 33 | 30 |
-| 4 · Hardening and launch | 20 | 7 |
+| 4 · Hardening and launch | 20 | 9 |
 | 5 · Corporate desk | 20 | 0 |
 | After launch | 11 | 0 |
-| **Stages 0–5** | **271** | **210** |
+| **Stages 0–5** | **271** | **212** |
 
-Including the 11 after-launch tasks, **210 of 282** are checked. The local checks
-for 4.02 and 4.12–4.14 passed. Both GitHub jobs are still required
+Including the 11 after-launch tasks, **212 of 282** are checked. The local checks
+for 4.13 and 4.14 passed. Both GitHub jobs are still required
 under [0012](docs/decisions/0012-push-to-main.md). The new DM-15 total is 526.
 Task 1.60 passed both [model clocks](https://github.com/Project-Kalakar/kalakar/actions/runs/51670114919) and both [CI jobs](https://github.com/Project-Kalakar/kalakar/actions/runs/51670115002) on retry.
-The isolated work on 1.61–1.64 awaits CI and activation checks.
+Both jobs passed on [CI 180](https://github.com/Project-Kalakar/kalakar/actions/runs/51724150928) with the corrected video worker. 1.61–1.64 still need activation checks.
 
 ### Founder review · 25 December 2026
 
@@ -247,10 +247,10 @@ The stage is finished when all of these pass.
 
 - [x] 1.59 · DM-15 v1.2 request written in `REQUESTS.md` (first task of the stage)
 - [x] 1.60 · DM-15 v1.2 migration, suite, manifest and expected total supplied (0144) — models 19 and CI 175 passed
-- [ ] 1.61 · Multipart video upload from the admin console — [isolated transfer path](docs/decisions/0145-admin-video-transfer.md) · *pending GitHub verification and the video activation checks*
-- [ ] 1.62 · Processing job: 720p and 480p MP4, poster image, all metadata and location removed — [isolated worker](docs/decisions/0146-video-processing.md) · *pending GitHub and activation checks*
-- [ ] 1.63 · Staff review of videos, with likeness consent — [isolated review and withdrawal](docs/decisions/0147-video-review.md) · *pending CI, live limits and activation checks*
-- [ ] 1.64 · Playback on artisan profiles, product pages and work-in-progress — [isolated playback and ranges](docs/decisions/0148-video-playback.md) · *pending CI, live limits and activation checks*
+- [ ] 1.61 · Multipart video upload from the admin console — [isolated transfer path](docs/decisions/0145-admin-video-transfer.md) · *pending video activation checks*
+- [ ] 1.62 · Processing job: 720p and 480p MP4, poster image, all metadata and location removed — [isolated worker](docs/decisions/0146-video-processing.md) · *pending activation checks*
+- [ ] 1.63 · Staff review of videos, with likeness consent — [isolated review and withdrawal](docs/decisions/0147-video-review.md) · *pending live limits and activation checks*
+- [ ] 1.64 · Playback on artisan profiles, product pages and work-in-progress — [isolated playback and ranges](docs/decisions/0148-video-playback.md) · *pending live limits and activation checks*
 
 ### Go live
 
@@ -267,7 +267,7 @@ The stage is finished when all of these pass.
 - [ ] 1.69 · The public catalogue is live — *waits for: deploy (decision 0052)*
 - [x] 1.70 · A Playwright journey covers it
 - [ ] 1.71 · A search of every database finds no personal data outside vault tokens — *waits for: deploy (decision 0052), for the search on the live site; it runs locally in the host test*
-- [ ] 1.72 · Demonstrated to you — include [staff provenance and GI review](docs/decisions/0149-provenance-and-gi.md)
+- [ ] 1.72 · Demonstrated to you — include [staff provenance and GI review](docs/decisions/0149-provenance-and-gi.md) and [Catalogue](docs/decisions/0152-staff-catalogue.md)
 
 ---
 
@@ -426,7 +426,7 @@ The stage is finished when all of these pass.
 ### Backups and recovery
 
 - [x] 4.01 · Nightly `pg_dump` per database, plus WAL archiving — [CI 154](https://github.com/Project-Kalakar/kalakar/actions/runs/50767677997) passed both jobs
-- [ ] 4.02 · Nightly `mongodump` — *waits for both GitHub CI jobs (0012)*
+- [x] 4.02 · Nightly `mongodump` — [CI 155](https://github.com/Project-Kalakar/kalakar/actions/runs/50770329857) passed both jobs
 - [ ] 4.03 · All backups encrypted and copied off the server — *waits for: deploy (decision 0052)*
 - [ ] 4.04 · One restore tested and recorded — *waits for: deploy (decision 0052)*
 
@@ -445,7 +445,7 @@ The stage is finished when all of these pass.
 ### Monitoring
 
 - [x] 4.11 · `observability` package: redacted logs, metrics, error tracking
-- [ ] 4.12 · Monitoring page: the four business numbers, corporate pipeline, payouts due, stuck sagas — *waits for both GitHub CI jobs (0012)*
+- [x] 4.12 · Monitoring page: the four business numbers, corporate pipeline, payouts due, stuck sagas — [CI 156](https://github.com/Project-Kalakar/kalakar/actions/runs/50776177950) passed both jobs
 - [ ] 4.13 · Monitoring page: outbox lag, parked events, failed payments and webhooks — *waits for both GitHub CI jobs (0012)*
 - [ ] 4.14 · Monitoring page: last backup and restore, trial balance, partition horizon — *waits for both GitHub CI jobs (0012)*
 

@@ -61,6 +61,7 @@ import {
   collectionPublicationWire,
   collectionUnpublicationWire,
   collectionViewWire,
+  catalogueEntryWire,
   craftViewWire,
   listingPublicationWire,
   listingUnpublicationWire,
@@ -75,6 +76,7 @@ import {
   textPublicationWire,
   textViewWire,
 } from './catalogue.js';
+export { TEXT_FIELDS } from './catalogue.js';
 import {
   giClaimDecision,
   giClaimEntry,
@@ -999,6 +1001,7 @@ export const adminOperations = {
   retirePiece: operation('POST', '/pieces/retire', pieceRetirement, pieceWire),
   setPrice: operation('POST', '/pieces/price', piecePrice, pieceWire),
   // Catalogue (1.45–1.49): crafts, categories, words, listings and collections (decision 0067).
+  catalogueDirectory: operation('POST', '/catalogue/directory', empty, z.array(catalogueEntryWire)),
   crafts: operation('POST', '/catalogue/crafts', empty, z.array(craftViewWire)),
   createCraft: operation('POST', '/catalogue/crafts/create', newCraftWire, craftViewWire),
   categories: operation('POST', '/catalogue/categories', empty, z.array(categoryViewWire)),

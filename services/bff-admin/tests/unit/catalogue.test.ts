@@ -82,6 +82,16 @@ const codes = {
 
 const calls: { method: string; args: unknown[] }[] = [];
 const answers: Readonly<Record<string, unknown>> = {
+  directory: [
+    {
+      kind: 'craft',
+      subject: craft,
+      slug: 'sample-craft',
+      published: { version: 1, title: 'Sample' },
+      draft: null,
+      addresses: [{ slug: 'sample-craft', issuedAt: at.toISOString() }],
+    },
+  ],
   listCrafts: [craftView],
   createCraft: craftView,
   listCategories: [categoryView],
@@ -136,6 +146,7 @@ const order = { collection: collectionRef, listings: [listingRef] };
 
 describe('each catalogue route', () => {
   it.each<[string, unknown, string, unknown[]]>([
+    ['/catalogue/directory', null, 'directory', []],
     ['/catalogue/crafts', null, 'listCrafts', []],
     ['/catalogue/crafts/create', newCraft, 'createCraft', [newCraft]],
     ['/catalogue/categories', null, 'listCategories', []],
@@ -176,6 +187,7 @@ describe('each catalogue route', () => {
   });
 
   it('answers in the wire form', async () => {
+    expect((await ask('/catalogue/directory', null)).body).toEqual(answers['directory']);
     expect((await ask('/catalogue/crafts', null)).body).toEqual([
       { ...craftView, createdAt: at.toISOString() },
     ]);
@@ -192,6 +204,7 @@ describe('each catalogue route', () => {
 
   it('refuses a body that is not what it takes, before anything is asked', async () => {
     for (const [path, body] of [
+      ['/catalogue/directory', { isSynthetic: false }],
       ['/catalogue/crafts/create', { ...newCraft, slug: 'Not A Slug' }],
       ['/catalogue/crafts/create', { ...newCraft, craft: 'craft_x' }],
       ['/catalogue/texts/save', { ...draft, locale: 'fr-FR' }],

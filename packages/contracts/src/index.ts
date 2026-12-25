@@ -202,6 +202,7 @@ export {
   TEXT_FIELDS,
   type CatalogueCodes,
   type CatalogueContract,
+  type CatalogueEntry,
   type CataloguePageContract,
   type PublicCategory,
   type PublicCollection,

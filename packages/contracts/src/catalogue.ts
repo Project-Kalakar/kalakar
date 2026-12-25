@@ -120,6 +120,8 @@ export interface SlugResolution {
 
 /** SVC-05, Catalogue (DM-10): what staff read and do. */
 export interface CatalogueContract {
+  /** Address history and titles, limited to subjects the caller may see. */
+  readonly directory: (caller: Caller) => Promise<readonly CatalogueEntry[]>;
   readonly listCrafts: (caller: Caller) => Promise<readonly CraftView[]>;
   /** A craft under the ID other records already cite, made by the caller (`craft_…`). */
   readonly createCraft: (
@@ -292,6 +294,17 @@ export const listingRefWire = displayOf('listing');
 export const collectionRefWire = displayOf('coll');
 const kind = z.enum(['craft', 'listing', 'category', 'collection']);
 const status = z.enum(['draft', 'published', 'unpublished']);
+
+const titleRevision = z.strictObject({ version: z.int().positive(), title: z.string() });
+export const catalogueEntryWire = z.strictObject({
+  kind,
+  subject: z.string(),
+  slug: slugWire.nullable(),
+  published: titleRevision.nullable(),
+  draft: titleRevision.nullable(),
+  addresses: z.array(z.strictObject({ slug: slugWire, issuedAt: instant })),
+});
+export type CatalogueEntry = z.infer<typeof catalogueEntryWire>;
 
 export const craftViewWire = z.object({
   craft: craftRefWireCatalogue,

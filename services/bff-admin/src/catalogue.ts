@@ -24,6 +24,9 @@ const listingOut = (listing: ListingView) => ({
 export function catalogueRoutes(contracts: ContractResolver): Route[] {
   const desk = () => contracts.resolve(CATALOGUE_DESK);
   return [
+    operation('catalogueDirectory', async (_input, _request, caller) => ({
+      body: [...(await desk().directory(staffCaller(caller)))],
+    })),
     operation('crafts', async (_input, _request, caller) => ({
       body: (await desk().listCrafts(staffCaller(caller))).map(craftOut),
     })),

@@ -110,7 +110,7 @@ Before the session ends, always do both of these:
 
 ## Current state
 
-_Updated 25 December 2026 during session 30, Codex._
+_Updated 25 December 2026 during session 31, Codex._
 
 - **Founder review** · All 38 questions answered. Swayam chose B for offline artisan
   registration (question 37) and C for the other 37. See `docs/proposals/session-26-review.md`
@@ -120,7 +120,7 @@ _Updated 25 December 2026 during session 30, Codex._
 - **Checklist** · `BUILD_CHECKLIST.md` is authoritative (0102). The online page is unchanged. The handover tags
   `checkpoint/session-23-start` and `handover/codex-2026-12-18` remain on GitHub.
 - **Stage 3** · 30 of 33. Stage 2 has 40 of 51, stage 1 has 64 of 76 and stage 0 has 69 of 71.
-  Stage 4 has 7 of 20. **210 of 282** in all. The real Razorpay adapter (3.14) and real paid order (3.30) wait for deployment.
+  Stage 4 has 9 of 20. **212 of 282** in all. The real Razorpay adapter (3.14) and real paid order (3.30) wait for deployment.
   Demonstrations remain open (1.72, 2.49, 3.33).
 - **Gifting (1.57)** · Synthetic only. Use invented details with an `@example.test` address
   on /gifting. A successful submission has a receipt. No email, quote, staff owner or real
@@ -241,7 +241,7 @@ _Updated 25 December 2026 during session 30, Codex._
   and 151 (`0b6f26f`). Data models 13–15 passed both clocks. GitHub refused to start
   the first attempt of both jobs on CI 152–179 and both clocks on data models 16–19 for account billing
   or a spending limit. Both jobs on model retries 16–19 passed. CI 179 ran
-  and exposed the FFmpeg discrepancy fixed under 0151. **1.61–1.64, 4.02, 4.12, 4.13 and 4.14 stay open.** Billing belongs to
+  and exposed the FFmpeg discrepancy fixed under 0151. Both jobs passed at `742b563` in CI 180. **1.61–1.64, 4.13 and 4.14 stay open.** Billing belongs to
   Swayam (0012). See the session 25–28 logs for local evidence.
 - **Laptop** · Docker Desktop on WSL 2. Scratch belongs under `D:\Kalakar-temp`. 18.87 GiB free on D: at the start of session 27.
   Check clone `D:\Kalakar-temp\s18\repo` and
@@ -270,18 +270,19 @@ _Updated 25 December 2026 during session 30, Codex._
      Check the existing retry queues before retrying any more blocked runs.
      Both CI 152 jobs passed for 4.08 (`ecf86fd`).
      Both CI 154 jobs passed for 4.01 (`beda4dc`).
-     CI 155 (`97bfd47`, 4.02) and
-     156 (`ffd40ab`, 4.12), 158 (`9edd4d4`, 4.13) and 159 (`fc80f43`, 4.14) need
+     Both CI 155 jobs passed for 4.02 (`97bfd47`).
+     Both CI 156 jobs passed for 4.12 (`ffd40ab`).
+     CI 158 (`9edd4d4`, 4.13) and 159 (`fc80f43`, 4.14) need
      both jobs green before ticking. Model retries 16–19 passed both clocks.
      Never change spending, access or repository settings.
   3. Read 0144–0148 and the Media runbook. CI 179 retried. Its first job
      passed. Ubuntu FFmpeg 6.1.1 emits an encoder tag on the synthetic
-     master even after deleting the tag. See 0151 for the fix. Check
-     its run on Ubuntu. Keep the metadata rejection.
+     master even after deleting the tag. Both jobs passed on the follow-up
+     in CI 180. Keep the metadata rejection under 0151.
      Session 28 covers admin multipart intake through buyer playback
      with disposable data. Keep production closed and 2.51 disconnected.
      No real rule, uploads or Atlas upgrade.
-  4. Continue admin Catalogue, then Settings under 0129 and 0143. Use all
+  4. Continue Settings and switches, then staff Messages under 0129 and 0143. Use all
      three briefs, archives and the supplement as relevant. Continue independently
      while external checks wait. Preserve 0115, 0141, 0142, L.02 and R-0045.
      Swayam chose finished pieces and manually reviewed custom enquiries (0139).
@@ -473,6 +474,7 @@ The remaining items need Swayam, operations, the accountant or the lawyer.
 | 0149 | 25 Dec 2026 | Staff provenance lookup, verification and GI decisions (to be confirmed) | `docs/decisions/0149-provenance-and-gi.md` |
 | 0150 | 25 Dec 2026 | Swayam authorised normal pushes during temporary public visibility and requested GitHub retries | `docs/decisions/0150-github-retries.md` |
 | 0151 | 25 Dec 2026 | Strip FFmpeg encoder labels without changing the video packets (to be confirmed) | `docs/decisions/0151-video-encoder-tags.md` |
+| 0152 | 25 Dec 2026 | Catalogue titles, address history and the staff editor (to be confirmed) | `docs/decisions/0152-staff-catalogue.md` |
 
 ## Lessons and gotchas
 
@@ -980,6 +982,19 @@ The remaining items need Swayam, operations, the accountant or the lawyer.
 
 ## Session history
 
+### 2026-12-25 · Session 31 · Staff Catalogue
+
+- **Built** · Five tabs, scoped title and address history, guarded GI
+  and piece details, two languages, named refusals and collection order.
+- **Tests** · 1,578 unit tests, 1,085 integration tests and 29 Chromium
+  journeys passed locally. All 34 distinct faults caught in CS–CW.
+  Both clocks passed 4,429 assertions and all 319 volume records matched.
+  CI 180 passed at `742b563`. Both jobs passed on retries 155 and 156.
+  Checked 4.02 and 4.12, reaching 212 of 282.
+- **Decision** · 0152 to be confirmed. Keep 1.72 open for demonstration.
+- **Next** · Check GitHub retries, then Settings and Messages.
+- **Log** · `docs/build-log/2026-12-25.md`.
+
 ### 2026-12-25 · Session 30 · Video on the Ubuntu runner
 
 - **Built** · Remove encoder metadata in a final stream copy for the
@@ -1213,24 +1228,7 @@ The remaining items need Swayam, operations, the accountant or the lawyer.
 - **Next:** payment with a Razorpay stand-in, then shipments, delivery and returns.
 - **Log:** `docs/build-log/2026-12-17.md` (session 21)
 
-### 2026-12-16 · Stages 1 and 3 · Google sign-in, ENG-04, Order's first part (session 20)
-
-- **Done:** CI runs 122 and 123 confirmed green. Atlas **not** connected: `.env` had no connection string (0.10, 0.21
-  open; `packages/mongo/scripts/atlas-check.mjs` waits for them). 1.12 Google sign-in built against a stand-in (0091),
-  not ticked. 3.21 ENG-04 (0092). Order's first part (0093): addresses, carts, the guest cart's merge (SVC-08's new
-  `mergeCarts`), checkout to placed, cancellation when a hold ends; `OrderPlaced`, `OrderCancelled`. No task ticked
-  (stage 3 waits for 0089, as in session 19).
-- **Tests:** identity's buyers 24 and Google 24 unit; ENG-04 27 unit, 21 integration; SVC-11's inputs 7; Order 32
-  integration, 4 unit; SVC-08 3 more; the journey signs a buyer in and out. Faults: AC (44; 36 first, 8 after tests),
-  AD (33; all), AE (32; 26 first, 5 after tests, AE27 shown equivalent). `ci` run 124 green.
-- **Decisions:** 0091 buyer sign-in · 0092 ENG-04 · 0093 Order's first part (all to be confirmed).
-  **Plan disagreements:** none new (stage 3 still begun before stage 2's exit test, 0089).
-- **Requests:** none.
-- **Problems:** the journey timed out twice on my stand-in page (a string body sent as JSON; found by a diagnostic run
-  in the clone), then on its own cookie check; session 19's sync refused a night that withdrew more than it listed
-  (fixed); `heldFor` counted a lapsed hold (fixed); the checklist page "not found".
-- **Next:** the founder's answers (0084–0093, Atlas strings, Google values); Order's pages and BFF routes; payment.
-- **Log:** `docs/build-log/2026-12-16.md` (session 20)
+- **2026-12-16 · Stages 1 and 3** · Google sign-in, ENG-04 and the first part of Order (log `docs/build-log/2026-12-16.md`, session 20).
 
 <!-- Newest first. Copy this template for each session:
 

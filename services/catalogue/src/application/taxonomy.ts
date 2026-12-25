@@ -7,6 +7,7 @@ import {
   SYNTHETIC_CATALOGUE_CODES,
   TEXT_FIELDS,
   type CatalogueCodes,
+  type CatalogueEntry,
   type CatalogueContract,
   type CategoryView,
   type CraftView,
@@ -72,6 +73,7 @@ export function taxonomy(
   deps: CatalogueDeps,
 ): Pick<
   CatalogueContract,
+  | 'directory'
   | 'listCrafts'
   | 'createCraft'
   | 'listCategories'
@@ -321,6 +323,76 @@ export function taxonomy(
   };
 
   return {
+    async directory(caller) {
+      const authority = await ask(caller, 'catalogue.view');
+      const scoped = { is_synthetic: authority.context.isSynthetic };
+      // A single snapshot. Never include actors, draft bodies or addresses
+      // whose owner is outside this view. Categories are shared under DM-10.
+      return mongo.transaction(async (session) => {
+        const output: CatalogueEntry[] = [];
+        const options = { session, projection: { _id: 1, slug: 1 } };
+        const group = async (
+          kind: TextKind,
+          subjects: readonly { _id: string; slug?: string }[],
+        ) => {
+          if (subjects.length === 0) return;
+          const rows = new Map<string, CatalogueEntry>();
+          const prefix = { craft: 'craft', listing: 'listing', collection: 'coll' } as const;
+          for (const doc of subjects) {
+            const entry: CatalogueEntry = {
+              kind,
+              subject:
+                kind === 'category'
+                  ? doc._id
+                  : toDisplayId(prefix[kind], doc._id as Id<(typeof prefix)[keyof typeof prefix]>),
+              slug: doc.slug ?? null,
+              published: null,
+              draft: null,
+              addresses: [],
+            };
+            rows.set(doc._id, entry);
+            output.push(entry);
+          }
+          const ids = [...rows.keys()];
+          const texts = await c.text
+            .find(
+              { subject_kind: kind, subject_id: { $in: ids }, locale: ROOT_LOCALE },
+              {
+                session,
+                projection: {
+                  subject_id: 1,
+                  state: 1,
+                  version: 1,
+                  'fields.name': 1,
+                  'fields.title': 1,
+                },
+              },
+            )
+            .toArray();
+          for (const text of texts) {
+            const row = rows.get(text.subject_id);
+            const title = text.fields[TEXT_FIELDS[kind][0]];
+            if (row && title !== undefined) row[text.state] = { version: text.version, title };
+          }
+          const addresses = await c.slug
+            .find(
+              { namespace: kind, subject_id: { $in: ids } },
+              { session, projection: { subject_id: 1, slug: 1, issued_at: 1 } },
+            )
+            .sort({ issued_at: -1, _id: 1 })
+            .toArray();
+          for (const row of addresses)
+            rows
+              .get(row.subject_id)
+              ?.addresses.push({ slug: row.slug, issuedAt: row.issued_at.toISOString() });
+        };
+        await group('craft', await c.craft.find(scoped, options).toArray());
+        await group('category', await c.category.find({}, options).toArray());
+        await group('listing', await c.listing.find(scoped, options).toArray());
+        await group('collection', await c.collection.find(scoped, options).toArray());
+        return output;
+      });
+    },
     async listCrafts(caller) {
       const authority = await ask(caller, 'catalogue.view');
       const crafts = await c.craft
