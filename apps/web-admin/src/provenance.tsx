@@ -1,105 +1,230 @@
-import type { AdminOutput } from '@kalakar/contracts/admin';
+import type { AdminInput, AdminOutput } from '@kalakar/contracts/admin';
 import { Button, Field, Notice, Select } from '@kalakar/ui';
 import { useCallback, useState } from 'react';
 import { call, type Session } from './api.js';
 import { useForm, value } from './forms.js';
 import { uuidV7 } from './ids.js';
 import { formatDateTime, labelOf, PanelResult, usePanel } from './panel.js';
+import { Modal } from './shell.js';
+import './provenance.css';
 
-// Provenance (checklist 1.40–1.44, DM-07): a piece's chain as it was recorded, the GI registrations
-// the Registry granted, and claims that a piece falls inside one, each verified by a second person.
-// No GI code has been written yet (decision 0061): only test accounts see the labelled synthetic ones.
 type Registration = AdminOutput<'giRegistrations'>[number];
-type Claim = AdminOutput<'giClaimsAwaiting'>[number];
-type Codes = AdminOutput<'giCodes'>;
-
-const PIECE_PATTERN = 'piece_[0-7][0-9A-HJKMNP-TV-Z]{25}';
-
-/** `GiClaimRecorded` as "GI claim recorded". */
-function typeLabel(type: string): string {
-  const spaced = type.replace(/([a-z])([A-Z])/g, '$1 $2').toLowerCase();
-  return (spaced.charAt(0).toUpperCase() + spaced.slice(1)).replace(/^Gi /, 'GI ');
+type Claim = AdminOutput<'giClaims'>[number];
+type RecordView = AdminOutput<'provenance'>;
+interface Staff {
+  readonly session: Session;
+  readonly stepUp: () => void;
 }
 const CRAFT_PATTERN = 'craft_[0-7][0-9A-HJKMNP-TV-Z]{25}';
 
-export function ProvenanceScreen({
-  session,
-  stepUp,
-}: {
-  readonly session: Session;
-  readonly stepUp: () => void;
-}) {
-  const may = (permission: string) => session.permissions.includes(permission);
-  const [piece, setPiece] = useState<string>();
-  const [revision, setRevision] = useState(0);
-  const changed = useCallback(() => {
-    setRevision((current) => current + 1);
-  }, []);
-  const loadCodes = useCallback(() => call('giCodes', null), []);
-  const codes = usePanel(loadCodes);
-  const loadRegistrations = useCallback(() => call('giRegistrations', null), [revision]);
-  const registrations = usePanel(loadRegistrations);
-  const choose = useForm(async (data) => {
-    setPiece(value(data, 'piece').trim());
+function typeLabel(type: string) {
+  const spaced = type.replace(/([a-z])([A-Z])/g, '$1 $2').toLowerCase();
+  return (spaced.charAt(0).toUpperCase() + spaced.slice(1)).replace(/^Gi /, 'GI ');
+}
+const indiaDay = new Intl.DateTimeFormat('sv-SE', {
+  year: 'numeric',
+  month: '2-digit',
+  day: '2-digit',
+  timeZone: 'Asia/Kolkata',
+});
+const displayDay = new Intl.DateTimeFormat('en-GB', {
+  day: 'numeric',
+  month: 'short',
+  year: 'numeric',
+  timeZone: 'UTC',
+});
+
+function Id({ text }: { text: string }) {
+  if (text.length <= 22) return <code>{text}</code>;
+  return (
+    <details className="pv-id">
+      <summary title={text}>
+        {text.slice(0, 7)}…{text.slice(-4)}
+      </summary>
+      <code>{text}</code>
+    </details>
+  );
+}
+
+export function ProvenanceScreen({ session, stepUp }: Staff) {
+  const [selection, setSelection] = useState<{
+    input: AdminInput<'provenance'>;
+    version: number;
+  }>();
+  const lookup = useForm((data) => {
+    const typed = value(data, 'query').trim();
+    const input = typed.startsWith('piece_') ? { piece: typed } : { verificationRef: typed };
+    setSelection((old) => ({ input, version: (old?.version ?? 0) + 1 }));
     return Promise.resolve();
   });
   return (
-    <section className="grid gap-5" aria-labelledby="provenance-heading">
-      <h1 id="provenance-heading" className="text-2xl font-semibold">
-        Provenance
-      </h1>
-      <section className="auth-panel grid gap-3 p-5" aria-labelledby="chain-heading">
-        <h2 id="chain-heading" className="font-semibold">
-          A piece’s record
-        </h2>
-        <form onSubmit={choose.submit} className="flex flex-wrap items-end gap-2">
-          <Field name="piece" label="Piece" required pattern={PIECE_PATTERN} hint="piece_…" />
-          <Button type="submit" variant="secondary">
-            Show record
-          </Button>
-        </form>
-        {piece !== undefined && codes.result.kind === 'ready' && (
-          <PieceRecord
-            key={piece}
-            piece={piece}
-            revision={revision}
-            codes={codes.result.data}
-            registrations={registrations.result.kind === 'ready' ? registrations.result.data : []}
-            mayClaim={may('provenance.gi.claim')}
-            stepUp={stepUp}
-            onChanged={changed}
-          />
-        )}
-      </section>
-      {may('provenance.gi.verify') && codes.result.kind === 'ready' && (
-        <AwaitingClaims
-          revision={revision}
-          codes={codes.result.data}
+    <section className="pv-page" aria-labelledby="provenance-heading">
+      <header>
+        <div className="grid gap-2">
+          <span className="kicker">Makers and pieces</span>
+          <h1 id="provenance-heading">Provenance</h1>
+        </div>
+        <p>
+          Each piece’s chain is append only. Entries are added by the actions that cause them.
+          Nothing here can be edited.
+        </p>
+      </header>
+      <form
+        className="auth-panel pv-lookup"
+        onSubmit={lookup.submit}
+        onChange={() => {
+          setSelection(undefined);
+        }}
+      >
+        <Field
+          label="Verification code or piece ID"
+          name="query"
+          required
+          maxLength={40}
+          pattern=".*\S.*"
+          autoComplete="off"
+          spellCheck={false}
+        />
+        <Button type="submit" disabled={lookup.busy}>
+          Look up
+        </Button>
+        <p>Codes have 12 characters. O is read as 0, I and L as 1. Codes never use U.</p>
+      </form>
+      {selection && (
+        <PieceRecord
+          key={selection.version}
+          input={selection.input}
+          session={session}
           stepUp={stepUp}
-          onChanged={changed}
+          onChanged={() => {
+            setSelection((old) =>
+              old === selection ? { ...selection, version: selection.version + 1 } : old,
+            );
+          }}
         />
       )}
-      <section className="auth-panel grid gap-3 p-5" aria-labelledby="gi-heading">
-        <h2 id="gi-heading" className="font-semibold">
-          GI registrations
-        </h2>
-        <PanelResult
-          data={registrations.result}
-          retry={registrations.reload}
-          render={(list) => (
-            <RegistrationList
-              list={list}
-              mayEdit={may('provenance.gi.registry.edit')}
-              stepUp={stepUp}
-              onChanged={changed}
-            />
-          )}
-        />
-        {may('provenance.gi.registry.edit') && (
-          <RecordRegistration stepUp={stepUp} onChanged={changed} />
-        )}
-      </section>
     </section>
+  );
+}
+
+function PieceRecord({
+  input,
+  session,
+  stepUp,
+  onChanged,
+}: Staff & { input: AdminInput<'provenance'>; onChanged: () => void }) {
+  const load = useCallback(() => call('provenance', input), [input]);
+  const record = usePanel(load);
+  return (
+    <PanelResult
+      data={record.result}
+      retry={record.reload}
+      render={(view) => (
+        <>
+          <div className="pv-report">
+            <div className="pv-summary">
+              <section className="auth-panel" aria-label="Piece summary">
+                <span className="kicker">Code</span>
+                <strong aria-label="Verification reference">
+                  {view.verificationRef.match(/.{4}/g)?.join('-')}
+                </strong>
+                <dl>
+                  <dt>Piece</dt>
+                  <dd>
+                    <code>{view.piece}</code>
+                  </dd>
+                  <dt>Maker</dt>
+                  <dd>
+                    <code>{view.artisan}</code>
+                  </dd>
+                  <dt>Entries</dt>
+                  <dd>{view.links.length}</dd>
+                  <dt>Last checked</dt>
+                  <dd>{formatDateTime(view.checkedAt)}</dd>
+                  <dt>Minted</dt>
+                  <dd>{formatDateTime(view.mintedAt)}</dd>
+                </dl>
+              </section>
+              {view.brokenAt === null ? (
+                <div className="pv-check" role="status">
+                  <b aria-hidden>✓</b>
+                  <div>
+                    <strong>The chain verifies.</strong>
+                    <p>
+                      Every entry matches the record before it, from the first entry to the last.
+                    </p>
+                  </div>
+                </div>
+              ) : (
+                <div className="pv-check" role="alert">
+                  <b aria-hidden>!</b>
+                  <div>
+                    <strong>The chain does not verify at entry {view.brokenAt}.</strong>
+                    <p>
+                      Report this as a P1 incident. Ask operations to freeze the affected page and
+                      preserve the record for engineering.
+                    </p>
+                  </div>
+                </div>
+              )}
+              <p>
+                Buyer verification path
+                <br />
+                <code>/verify/{view.verificationRef}</code>
+              </p>
+            </div>
+            <section className="pv-history" aria-labelledby="entries-heading">
+              <div>
+                <h2 id="entries-heading">Chain of entries</h2>
+                <small>oldest first · IST</small>
+              </div>
+              <ol className="auth-panel" aria-label={'Record of ' + view.piece}>
+                {view.links.map((link) => (
+                  <li key={link.seq} data-broken={view.brokenAt === link.seq}>
+                    <span>{String(link.seq).padStart(2, '0')}</span>
+                    <i aria-hidden />
+                    <div>
+                      <div>
+                        <strong>{typeLabel(link.type)}</strong>
+                        <time dateTime={link.occurredAt}>{formatDateTime(link.occurredAt)}</time>
+                      </div>
+                      {link.seq === view.brokenAt && <strong>Verification failed here</strong>}
+                      <div className="pv-who">
+                        <span>{link.confidence} · by</span> <Id text={link.actor} />
+                      </div>
+                      {link.onBehalfOf && (
+                        <div className="pv-who">
+                          On behalf of <Id text={link.onBehalfOf} />
+                        </div>
+                      )}
+                      {link.reasonCode && <code>{link.reasonCode}</code>}
+                      {link.asset && <code>{link.asset}</code>}
+                      <small>
+                        prev {link.previousPrefix ?? '—'} → {link.entryPrefix}
+                      </small>
+                    </div>
+                  </li>
+                ))}
+              </ol>
+            </section>
+          </div>
+          {view.giClaims.length > 0 && (
+            <section className="grid gap-3">
+              <h2>GI claim history</h2>
+              <Claims
+                list={view.giClaims}
+                session={session}
+                stepUp={stepUp}
+                onChanged={onChanged}
+              />
+            </section>
+          )}
+          {session.permissions.includes('provenance.gi.claim') && (
+            <ClaimActions view={view} stepUp={stepUp} onChanged={onChanged} />
+          )}
+        </>
+      )}
+    />
   );
 }
 
@@ -133,25 +258,21 @@ function CodeChoice({
   );
 }
 
-function PieceRecord({
-  piece,
-  revision,
-  codes,
-  registrations,
-  mayClaim,
+function ClaimActions({
+  view,
   stepUp,
   onChanged,
 }: {
-  readonly piece: string;
-  readonly revision: number;
-  readonly codes: Codes;
-  readonly registrations: readonly Registration[];
-  readonly mayClaim: boolean;
-  readonly stepUp: () => void;
-  readonly onChanged: () => void;
+  view: RecordView;
+  stepUp: () => void;
+  onChanged: () => void;
 }) {
-  const load = useCallback(() => call('provenance', { piece }), [piece, revision]);
-  const record = usePanel(load);
+  const load = useCallback(
+    async () => Promise.all([call('giCodes', null), call('giRegistrations', null)]),
+    [],
+  );
+  const resources = usePanel(load);
+  const { piece } = view;
   const [claimId, setClaimId] = useState(uuidV7);
   const claim = useForm(async (data) => {
     await call('claimGi', {
@@ -163,96 +284,41 @@ function PieceRecord({
     setClaimId(uuidV7());
     onChanged();
   }, stepUp);
+  const [withdrawalId] = useState(uuidV7);
   const withdraw = useForm(async (data) => {
     await call('withdrawGiClaim', {
-      withdrawalId: uuidV7(),
+      withdrawalId,
       claim: value(data, 'claim'),
       reasonCode: value(data, 'reason'),
     });
     onChanged();
   }, stepUp);
-  const live = registrations.filter((registration) => registration.status === 'registered');
+
   return (
     <PanelResult
-      data={record.result}
-      retry={record.reload}
-      render={(view) => {
-        const verified = view.giClaims.filter(
-          (row) =>
-            row.decision === 'verified' &&
-            !view.giClaims.some((later) => later.supersedes === row.claim),
+      data={resources.result}
+      retry={resources.reload}
+      render={([codes, registrations]) => {
+        const today = indiaDay.format(new Date(view.checkedAt));
+        // Claim rows arrive in sequence order. A refusal permits a new submission.
+        const latest = new Map(view.giClaims.map((row) => [row.registration, row]));
+        const live = registrations.filter(
+          (r) =>
+            view.brokenAt === null &&
+            r.craft === view.craft &&
+            r.status === 'registered' &&
+            r.registeredOn <= today &&
+            r.validUntil >= today &&
+            (!latest.has(r.registration) || latest.get(r.registration)?.decision === 'refused'),
         );
+        const verified = [...latest.values()].filter((row) => row.decision === 'verified');
+        if (live.length === 0 && verified.length === 0) return null;
         return (
-          <div className="grid gap-4">
-            <p className="text-sm">
-              Verification reference{' '}
-              <strong className="font-mono" aria-label="Verification reference">
-                {view.verificationRef}
-              </strong>
-              , minted {formatDateTime(view.mintedAt)}.{' '}
-              {view.brokenAt === null ? (
-                <span>The whole chain verifies.</span>
-              ) : (
-                <strong>The chain stops adding up at position {view.brokenAt}.</strong>
-              )}
-            </p>
-            <div className="overflow-x-auto">
-              <table className="w-full text-left text-sm" aria-label={`Record of ${piece}`}>
-                <thead>
-                  <tr>
-                    <th scope="col">#</th>
-                    <th scope="col">What happened</th>
-                    <th scope="col">When</th>
-                    <th scope="col">Reason</th>
-                    <th scope="col">By</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {view.links.map((link) => (
-                    <tr key={link.seq}>
-                      <td>{link.seq}</td>
-                      <td>
-                        {typeLabel(link.type)}
-                        {link.asset !== null && (
-                          <span className="block font-mono text-xs">{link.asset}</span>
-                        )}
-                      </td>
-                      <td>
-                        {formatDateTime(link.occurredAt)}
-                        {link.confidence === 'reported' && ' (reported)'}
-                      </td>
-                      <td>{link.reasonCode ?? '—'}</td>
-                      <td className="break-all font-mono text-xs">{link.actor}</td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
-            {view.giClaims.length > 0 && (
-              <table className="w-full text-left text-sm" aria-label={`GI claims of ${piece}`}>
-                <thead>
-                  <tr>
-                    <th scope="col">#</th>
-                    <th scope="col">Registration</th>
-                    <th scope="col">Decision</th>
-                    <th scope="col">Basis or reason</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {view.giClaims.map((row) => (
-                    <tr key={row.claim}>
-                      <td>{row.seq}</td>
-                      <td>{row.giName}</td>
-                      <td>{labelOf(row.decision)}</td>
-                      <td>{row.reasonCode ?? row.basis}</td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            )}
+          <div className="auth-panel pv-actions">
+            <h2>GI actions</h2>
             {claim.feedback !== undefined && <Notice error>{claim.feedback}</Notice>}
             {withdraw.feedback !== undefined && <Notice error>{withdraw.feedback}</Notice>}
-            {mayClaim && live.length > 0 && (
+            {live.length > 0 && (
               <form
                 key={claimId}
                 onSubmit={claim.submit}
@@ -281,7 +347,7 @@ function PieceRecord({
                 )}
               </form>
             )}
-            {mayClaim && verified.length > 0 && (
+            {verified.length > 0 && (
               <form
                 onSubmit={withdraw.submit}
                 className="grid max-w-xl gap-2"
@@ -316,60 +382,413 @@ function PieceRecord({
   );
 }
 
-function AwaitingClaims({
-  revision,
-  codes,
-  stepUp,
-  onChanged,
-}: {
-  readonly revision: number;
-  readonly codes: Codes;
-  readonly stepUp: () => void;
-  readonly onChanged: () => void;
-}) {
-  const load = useCallback(() => call('giClaimsAwaiting', null), [revision]);
-  const awaiting = usePanel(load);
+export function GiScreen({ session, stepUp, now }: Staff & { now: number }) {
+  const [tab, setTab] = useState<'registrations' | 'claims'>('registrations');
+  const [revision, bump] = useState(0);
+  const [confirmation, confirm] = useState('');
+  const refresh = (message: string) => {
+    confirm(message);
+    bump((v) => v + 1);
+  };
   return (
-    <section className="auth-panel grid gap-3 p-5" aria-labelledby="awaiting-heading">
-      <h2 id="awaiting-heading" className="font-semibold">
-        GI claims waiting for a second person
-      </h2>
-      <PanelResult
-        data={awaiting.result}
-        retry={awaiting.reload}
-        render={(list) =>
-          list.length === 0 ? (
-            <Notice>No claim is waiting.</Notice>
-          ) : (
-            <ul className="grid gap-3">
-              {list.map((claim) => (
-                <Decide
-                  key={claim.claim}
-                  claim={claim}
-                  codes={codes}
-                  stepUp={stepUp}
-                  onChanged={onChanged}
-                />
-              ))}
-            </ul>
-          )
-        }
+    <section className="pv-page" aria-labelledby="gi-heading">
+      <header>
+        <div className="grid gap-2">
+          <span className="kicker">Makers and pieces · Geographical indications</span>
+          <h1 id="gi-heading">GI registrations and claims</h1>
+          {session.isSynthetic && <small>Synthetic session · Use only test records</small>}
+        </div>
+      </header>
+      {confirmation && (
+        <p className="pv-saved" role="status">
+          {confirmation}
+        </p>
+      )}
+      <Registry
+        today={indiaDay.format(now)}
+        key={revision}
+        session={session}
+        stepUp={stepUp}
+        tab={tab}
+        onSelect={(next) => {
+          confirm('');
+          setTab(next);
+        }}
+        onChanged={refresh}
       />
     </section>
   );
 }
 
-function Decide({
-  claim,
-  codes,
+type GiTab = 'registrations' | 'claims';
+function Registry({
+  today,
+  session,
+  stepUp,
+  tab,
+  onSelect,
+  onChanged,
+}: Staff & {
+  today: string;
+  tab: GiTab;
+  onSelect: (next: GiTab) => void;
+  onChanged: (message: string) => void;
+}) {
+  const loadRegistrations = useCallback(() => call('giRegistrations', null), []);
+  const registrations = usePanel(loadRegistrations);
+  const loadClaims = useCallback(() => call('giClaims', null), []);
+  const claims = usePanel(loadClaims);
+  const mayEdit = session.permissions.includes('provenance.gi.registry.edit');
+  const tabs = [
+    ['registrations', 'Registrations', registrations.result],
+    ['claims', 'Claims', claims.result],
+  ] as const;
+  return (
+    <>
+      <div className="desk-tabs" role="tablist" aria-label="GI views">
+        {tabs.map(([key, label, result]) => (
+          <button
+            type="button"
+            key={key}
+            role="tab"
+            id={'gi-tab-' + key}
+            aria-controls={'gi-' + key}
+            aria-selected={key === tab}
+            tabIndex={key === tab ? 0 : -1}
+            onClick={() => {
+              onSelect(key);
+            }}
+            onKeyDown={(event) => {
+              const next =
+                event.key === 'Home'
+                  ? 'registrations'
+                  : event.key === 'End'
+                    ? 'claims'
+                    : ['ArrowLeft', 'ArrowRight'].includes(event.key)
+                      ? key === 'claims'
+                        ? 'registrations'
+                        : 'claims'
+                      : null;
+              if (!next) return;
+              event.preventDefault();
+              onSelect(next);
+              document.getElementById('gi-tab-' + next)?.focus();
+            }}
+          >
+            {label}
+            {result.kind === 'ready' && <span>{result.data.length}</span>}
+          </button>
+        ))}
+      </div>
+      <div
+        role="tabpanel"
+        id="gi-registrations"
+        aria-labelledby="gi-tab-registrations"
+        hidden={tab !== 'registrations'}
+      >
+        <div className="pv-tab">
+          <PanelResult
+            data={registrations.result}
+            retry={registrations.reload}
+            render={(list) => (
+              <RegistrationList
+                today={today}
+                list={list}
+                mayEdit={mayEdit}
+                stepUp={stepUp}
+                onChanged={() => {
+                  onChanged('Registration updated.');
+                }}
+              />
+            )}
+          />
+          {mayEdit && (
+            <details className="auth-panel pv-new">
+              <summary>Record a GI registration</summary>
+              <RecordRegistration
+                stepUp={stepUp}
+                onChanged={() => {
+                  onChanged('Registration recorded.');
+                }}
+              />
+            </details>
+          )}
+        </div>
+      </div>
+      <div role="tabpanel" id="gi-claims" aria-labelledby="gi-tab-claims" hidden={tab !== 'claims'}>
+        <PanelResult
+          data={claims.result}
+          retry={claims.reload}
+          render={(list) =>
+            list.length === 0 ? (
+              <Notice>No GI claims yet.</Notice>
+            ) : (
+              <div className="pv-tab">
+                <p>
+                  The latest decision for each piece and registration is shown here. Look up the
+                  piece in Provenance for its full history.
+                </p>
+                <Claims
+                  list={list}
+                  session={session}
+                  stepUp={stepUp}
+                  onChanged={() => {
+                    onChanged('Decision recorded.');
+                  }}
+                  review
+                />
+              </div>
+            )
+          }
+        />
+      </div>
+    </>
+  );
+}
+
+function State({ value }: { value: string }) {
+  return (
+    <span className="gi-state" data-state={value}>
+      {labelOf(value)}
+    </span>
+  );
+}
+function RegistrationList({
+  today,
+  list,
+  mayEdit,
   stepUp,
   onChanged,
 }: {
-  readonly claim: Claim;
-  readonly codes: Codes;
-  readonly stepUp: () => void;
-  readonly onChanged: () => void;
+  today: string;
+  list: readonly Registration[];
+  mayEdit: boolean;
+  stepUp: () => void;
+  onChanged: () => void;
 }) {
+  const [selected, setSelected] = useState<Registration>();
+  if (!list.length) return <Notice>No GI registration is recorded yet.</Notice>;
+  return (
+    <>
+      <div className="gi-sheet">
+        <table aria-label="GI registrations">
+          <thead>
+            <tr>
+              {[
+                'GI name',
+                'Registration',
+                'Protected scope',
+                'Registered proprietor',
+                'Territory',
+                'Status',
+                'Valid until',
+              ].map((name) => (
+                <th scope="col" key={name}>
+                  {name}
+                </th>
+              ))}
+            </tr>
+          </thead>
+          <tbody>
+            {list.map((row) => (
+              <tr key={row.registration}>
+                <td data-label="GI name">
+                  <strong>{row.giName}</strong>
+                  <details>
+                    <summary>Details</summary>
+                    <div className="gi-facts">
+                      <p>
+                        Application <code>{row.applicationNumber}</code>
+                      </p>
+                      <p>
+                        Class {row.giClass} · {row.goodsDescription}
+                      </p>
+                      <p>
+                        Journal <code>{row.journalNumber}</code>
+                      </p>
+                      <p>
+                        Craft <code>{row.craft}</code>
+                      </p>
+                      <p>Registered on {displayDay.format(new Date(row.registeredOn))}</p>
+                    </div>
+                  </details>
+                </td>
+                <td data-label="Registration">
+                  <code>{row.registrationNumber}</code>
+                </td>
+                <td data-label="Protected scope">{row.protectedScope}</td>
+                <td data-label="Registered proprietor">{row.registeredProprietor}</td>
+                <td data-label="Territory">{row.territory}</td>
+                <td data-label="Status">
+                  <div>
+                    <State value={row.status} />
+                    {row.status === 'registered' && row.validUntil < today && (
+                      <small>Validity ended</small>
+                    )}
+                    {row.status === 'registered' && row.registeredOn > today && (
+                      <small>Not yet in force</small>
+                    )}
+                    {mayEdit && row.status !== 'removed' && (
+                      <button
+                        className="gi-change"
+                        type="button"
+                        aria-label={'Change ' + row.registrationNumber}
+                        onClick={() => {
+                          setSelected(row);
+                        }}
+                      >
+                        Change
+                      </button>
+                    )}
+                  </div>
+                </td>
+                <td data-label="Valid until">
+                  <time dateTime={row.validUntil}>
+                    {displayDay.format(new Date(row.validUntil))}
+                  </time>
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+      {selected && (
+        <ChangeRegistration
+          registration={selected}
+          stepUp={stepUp}
+          onChanged={onChanged}
+          close={() => {
+            setSelected(undefined);
+          }}
+        />
+      )}
+      <p>
+        Copy the wording from the registration certificate exactly. Lapsed and removed registrations
+        cannot receive new claims.
+      </p>
+    </>
+  );
+}
+
+function Claims({
+  list,
+  review = false,
+  session,
+  stepUp,
+  onChanged,
+}: Staff & { list: readonly Claim[]; review?: boolean; onChanged: () => void }) {
+  const mayReview = review && session.permissions.includes('provenance.gi.verify');
+  const [selected, setSelected] = useState<Claim>();
+  const active =
+    mayReview &&
+    selected &&
+    list.find(
+      (c) =>
+        c.claim === selected.claim && c.decision === 'claimed' && c.claimedBy !== session.userRef,
+    );
+  return (
+    <>
+      <div className="gi-sheet">
+        <table aria-label={review ? 'GI claims' : 'GI claim history'}>
+          <thead>
+            <tr>
+              {['Claim', 'Piece', 'GI', 'Claimed by', 'Evidence', 'Reviewed by', 'State'].map(
+                (name) => (
+                  <th key={name} scope="col">
+                    {name}
+                  </th>
+                ),
+              )}
+            </tr>
+          </thead>
+          <tbody>
+            {list.map((row) => {
+              const own = row.claimedBy === session.userRef;
+              const pending = row.decision === 'claimed';
+              return (
+                <tr key={row.claim} data-waiting={review && pending}>
+                  <td data-label="Claim">
+                    <div>
+                      <Id text={row.claim} />
+                      <small>{formatDateTime(row.occurredAt)}</small>
+                    </div>
+                  </td>
+                  <td data-label="Piece">
+                    <Id text={row.piece} />
+                  </td>
+                  <td data-label="GI">
+                    <strong>{row.giName}</strong>
+                  </td>
+                  <td data-label={row.decision === 'withdrawn' ? 'Withdrawn by' : 'Claimed by'}>
+                    <div>
+                      {row.decision === 'withdrawn' && <small>Withdrawn by</small>}
+                      <Id text={row.claimedBy} />
+                      {own && <small>you</small>}
+                    </div>
+                  </td>
+                  <td data-label="Evidence">
+                    <code>{row.basis}</code>
+                  </td>
+                  <td data-label="Reviewed by">
+                    <div>
+                      {row.verifiedBy ? <Id text={row.verifiedBy} /> : '—'}
+                      {row.decidedAt && <small>{formatDateTime(row.decidedAt)}</small>}
+                    </div>
+                  </td>
+                  <td data-label="State">
+                    <div className="gi-stage">
+                      <State value={row.decision} />
+                      {row.reasonCode && <code>{row.reasonCode}</code>}
+                      {mayReview &&
+                        pending &&
+                        (own ? (
+                          <small>Another person must decide.</small>
+                        ) : (
+                          <Button
+                            variant="secondary"
+                            onClick={() => {
+                              setSelected(row);
+                            }}
+                          >
+                            Review
+                          </Button>
+                        ))}
+                    </div>
+                  </td>
+                </tr>
+              );
+            })}
+          </tbody>
+        </table>
+      </div>
+      {active && (
+        <Decide
+          key={active.claim}
+          claim={active}
+          stepUp={stepUp}
+          onChanged={onChanged}
+          close={() => {
+            setSelected(undefined);
+          }}
+        />
+      )}
+    </>
+  );
+}
+
+function Decide({
+  claim,
+  stepUp,
+  onChanged,
+  close,
+}: {
+  claim: Claim;
+  stepUp: () => void;
+  onChanged: () => void;
+  close: () => void;
+}) {
+  const load = useCallback(() => call('giCodes', null), []);
+  const codes = usePanel(load);
   const [decisionId] = useState(uuidV7);
   const [refusing, setRefusing] = useState(false);
   const decide = useForm(async (data) => {
@@ -382,79 +801,67 @@ function Decide({
     onChanged();
   }, stepUp);
   return (
-    <li className="grid gap-2 border-t border-line pt-3 text-sm">
-      <p>
-        <span className="font-mono text-xs">{claim.piece}</span> under {claim.giName}, basis{' '}
-        {claim.basis}, claimed by <span className="font-mono text-xs">{claim.claimedBy}</span>{' '}
-        {formatDateTime(claim.occurredAt)}.
-      </p>
-      {decide.feedback !== undefined && <Notice error>{decide.feedback}</Notice>}
-      <form onSubmit={decide.submit} className="grid max-w-xl gap-2" aria-label="Decide a GI claim">
-        <Select
-          label="Decision"
-          value={refusing ? 'refused' : 'verified'}
-          onChange={(event) => {
-            setRefusing(event.target.value === 'refused');
-          }}
-        >
-          <option value="verified">Verify: the maker is entitled</option>
-          <option value="refused">Refuse</option>
-        </Select>
-        {refusing && (
-          <CodeChoice
-            name="reason"
-            label="Refusal reason"
-            list={codes.refusals}
-            synthetic={codes.synthetic}
-          />
-        )}
-        {(!refusing || codes.refusals.length > 0) && (
-          <div>
-            <Button type="submit" disabled={decide.busy}>
-              {refusing ? 'Refuse the claim' : 'Verify the claim'}
-            </Button>
-          </div>
-        )}
-      </form>
-    </li>
-  );
-}
-
-function RegistrationList({
-  list,
-  mayEdit,
-  stepUp,
-  onChanged,
-}: {
-  readonly list: readonly Registration[];
-  readonly mayEdit: boolean;
-  readonly stepUp: () => void;
-  readonly onChanged: () => void;
-}) {
-  if (list.length === 0) return <Notice>No GI registration is recorded yet.</Notice>;
-  return (
-    <ul className="grid gap-3">
-      {list.map((registration) => (
-        <li key={registration.registration} className="grid gap-1 text-sm">
-          <p>
-            <strong>{registration.giName}</strong> · {registration.registrationNumber} · class{' '}
-            {registration.giClass} · {labelOf(registration.status)} until {registration.validUntil}
-          </p>
-          <p>Protects: {registration.protectedScope}</p>
-          {mayEdit && registration.status !== 'removed' && (
-            <ChangeRegistration registration={registration} stepUp={stepUp} onChanged={onChanged} />
+    <Modal label="Claim review" className="pv-dialog" busy={decide.busy} onClose={close}>
+      <div className="pv-actions">
+        <h2>Review {claim.giName}</h2>
+        <p>
+          Piece <code>{claim.piece}</code>
+        </p>
+        <p>
+          Claim <code>{claim.claim}</code> · {formatDateTime(claim.occurredAt)}
+        </p>
+        <p>
+          Claimed by <code>{claim.claimedBy}</code> on the basis of <code>{claim.basis}</code>.
+        </p>
+        <PanelResult
+          data={codes.result}
+          retry={codes.reload}
+          render={(choices) => (
+            <form onSubmit={decide.submit} aria-label="Decide a GI claim" className="grid gap-3">
+              {decide.feedback !== undefined && <Notice error>{decide.feedback}</Notice>}
+              <Select
+                label="Decision"
+                disabled={decide.busy}
+                value={refusing ? 'refused' : 'verified'}
+                onChange={(e) => {
+                  setRefusing(e.target.value === 'refused');
+                }}
+              >
+                <option value="verified">Verify the maker’s entitlement</option>
+                <option value="refused">Refuse</option>
+              </Select>
+              {refusing && (
+                <CodeChoice
+                  name="reason"
+                  label="Refusal reason"
+                  list={choices.refusals}
+                  synthetic={choices.synthetic}
+                />
+              )}
+              <div className="flex flex-wrap gap-2">
+                {(!refusing || choices.refusals.length > 0) && (
+                  <Button type="submit" disabled={decide.busy}>
+                    {refusing ? 'Refuse the claim' : 'Verify the claim'}
+                  </Button>
+                )}
+                <Button type="button" variant="secondary" disabled={decide.busy} onClick={close}>
+                  Cancel
+                </Button>
+              </div>
+            </form>
           )}
-        </li>
-      ))}
-    </ul>
+        />
+      </div>
+    </Modal>
   );
 }
-
 function ChangeRegistration({
+  close,
   registration,
   stepUp,
   onChanged,
 }: {
+  readonly close: () => void;
   readonly registration: Registration;
   readonly stepUp: () => void;
   readonly onChanged: () => void;
@@ -469,29 +876,48 @@ function ChangeRegistration({
     onChanged();
   }, stepUp);
   return (
-    <form
-      onSubmit={change.submit}
-      className="flex flex-wrap items-end gap-2"
-      aria-label={`Change ${registration.registrationNumber}`}
+    <Modal
+      label={'Change ' + registration.registrationNumber}
+      className="pv-dialog"
+      busy={change.busy}
+      onClose={close}
     >
-      {change.feedback !== undefined && <Notice error>{change.feedback}</Notice>}
-      <Select name="status" label="Status" defaultValue={registration.status}>
-        <option value="registered">Registered</option>
-        <option value="lapsed">Lapsed</option>
-        <option value="removed">Removed</option>
-      </Select>
-      <Field name="journal" label="Journal" required defaultValue={registration.journalNumber} />
-      <Field
-        name="validUntil"
-        label="Valid until"
-        type="date"
-        required
-        defaultValue={registration.validUntil}
-      />
-      <Button type="submit" variant="secondary" disabled={change.busy}>
-        Record the change
-      </Button>
-    </form>
+      <div className="pv-actions">
+        <h2>Change {registration.giName}</h2>
+        <p>{registration.registrationNumber} · Removal is final.</p>
+        <form
+          onSubmit={change.submit}
+          className="grid gap-3"
+          aria-label={`Change ${registration.registrationNumber}`}
+        >
+          {change.feedback !== undefined && <Notice error>{change.feedback}</Notice>}
+          <Select name="status" label="Status" defaultValue={registration.status}>
+            <option value="registered">Registered</option>
+            <option value="lapsed">Lapsed</option>
+            <option value="removed">Removed</option>
+          </Select>
+          <Field
+            name="journal"
+            label="Journal"
+            required
+            defaultValue={registration.journalNumber}
+          />
+          <Field
+            name="validUntil"
+            label="Valid until"
+            type="date"
+            required
+            defaultValue={registration.validUntil}
+          />
+          <Button type="submit" variant="secondary" disabled={change.busy}>
+            Record the change
+          </Button>
+          <Button type="button" variant="secondary" disabled={change.busy} onClick={close}>
+            Cancel
+          </Button>
+        </form>
+      </div>
+    </Modal>
   );
 }
 
@@ -527,11 +953,12 @@ function RecordRegistration({
     <form
       key={registration}
       onSubmit={record.submit}
-      className="grid max-w-xl gap-2 border-t border-line pt-3"
+      className="gi-fields"
       aria-label="Record a GI registration"
     >
       <p className="text-sm">
-        Type each fact exactly as the Registry publishes it: once recorded, they cannot be edited.
+        Copy the Registry’s published facts exactly. Only the status, journal and validity date can
+        change later.
       </p>
       {record.feedback !== undefined && <Notice error>{record.feedback}</Notice>}
       <Field name="registrationNumber" label="Registration number" required maxLength={60} />

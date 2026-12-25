@@ -1,3 +1,4 @@
+import { chainCheck } from './integrity.js';
 import type { ModuleContext } from '@kalakar/contracts';
 import { createPool, databaseSettings, transaction, type Pool } from '@kalakar/db';
 import { newUuidV7 } from '@kalakar/ids';
@@ -17,15 +18,9 @@ async function walk(source: Pool, full: boolean, alarm: Alarm) {
   return transaction(source, { isolation: 'REPEATABLE READ' }, async (tx) => {
     const choose = full ? 'ORDER BY piece_id' : 'ORDER BY random() LIMIT 1000';
     await tx.query(`DECLARE provenance_walk NO SCROLL CURSOR FOR
-    SELECT c.piece_id, counts.events,
-      least(app.verify_chain(c.piece_id),counts.gap,
-        CASE WHEN counts.events=0 THEN 1 END) AS first_break
+    SELECT c.piece_id, checked.events, checked.first_break
       FROM (SELECT piece_id FROM app.provenance_chain ${choose}) c
-      CROSS JOIN LATERAL (
-       SELECT count(*) AS events, (min(expected) FILTER (WHERE chain_seq<>expected))::integer AS gap
-        FROM (SELECT chain_seq, row_number() OVER (ORDER BY chain_seq) AS expected
-                FROM app.provenance_event WHERE piece_id=c.piece_id) positions
-      ) counts`);
+      CROSS JOIN LATERAL (${chainCheck}) checked`);
     let chains = 0n,
       events = 0n,
       breaks = 0;

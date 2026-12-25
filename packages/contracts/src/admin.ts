@@ -1059,7 +1059,23 @@ export const adminOperations = {
   ),
   catalogueCodes: operation('POST', '/catalogue/codes', empty, catalogueCodesWire),
   // Provenance (1.40–1.44): a piece's chain, the GI registry and claims (decision 0061).
-  provenance: operation('POST', '/provenance/view', pieceLookup, provenanceWire),
+  provenance: operation(
+    'POST',
+    '/provenance/view',
+    z.union([
+      pieceLookup,
+      z.strictObject({
+        verificationRef: z
+          .string()
+          .trim()
+          .min(1)
+          .max(40)
+          .regex(/^[0-9A-Za-z -]+$/),
+      }),
+    ]),
+    provenanceWire,
+  ),
+  giClaims: operation('POST', '/provenance/gi/claims', empty, z.array(giClaimWire)),
   giRegistrations: operation(
     'POST',
     '/provenance/gi/registrations',

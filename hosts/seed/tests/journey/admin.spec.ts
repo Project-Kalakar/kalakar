@@ -589,7 +589,8 @@ test('synthetic staff enrol, step up, invite and approve a privileged staff role
       // a checksummed reference. A synthetic GI registration is recorded, the piece is claimed
       // under it with a labelled synthetic code (0061), and the other founder verifies the claim.
       expect(await app.host.runJob('outbox-relay')).toBe(true);
-      await page.getByRole('button', { name: 'Provenance', exact: true }).click();
+      await page.getByRole('button', { name: 'GI registrations', exact: true }).click();
+      await page.getByText('Record a GI registration', { exact: true }).click();
       const registryForm = page.getByRole('form', { name: 'Record a GI registration' });
       for (const [label, text] of [
         ['Registration number', 'SYNTH-GI-1'],
@@ -612,34 +613,48 @@ test('synthetic staff enrol, step up, invite and approve a privileged staff role
         await registryForm.getByRole('button', { name: 'Record registration' }).click();
       }
       await expect(
-        page.getByText(/^Synthetic GI \(test only\) · SYNTH-GI-1 · class 24/),
+        page
+          .getByRole('table', { name: 'GI registrations' })
+          .getByText('SYNTH-GI-1', { exact: true }),
       ).toBeVisible();
-      await page.getByLabel('Piece', { exact: true }).fill(pieceRef);
-      await page.getByRole('button', { name: 'Show record' }).click();
+      await page.getByRole('button', { name: 'Provenance', exact: true }).click();
+      const lookupRecord = async (query: string) => {
+        await page.getByLabel('Verification code or piece ID').fill(query);
+        await page.getByRole('button', { name: 'Look up', exact: true }).click();
+      };
+      await lookupRecord(pieceRef);
       const reference = page.getByLabel('Verification reference');
-      await expect(reference).toHaveText(/^[0-9A-HJKMNP-TV-Z]{12}$/);
-      const chainTable = page.getByRole('table', { name: `Record of ${pieceRef}` });
-      await expect(chainTable.getByRole('cell', { name: 'Piece registered' })).toBeVisible();
-      await expect(page.getByText('The whole chain verifies.')).toBeVisible();
+      await expect(reference).toHaveText(/^[0-9A-HJKMNP-TV-Z]{4}(-[0-9A-HJKMNP-TV-Z]{4}){2}$/);
+      const groupedCode = await reference.innerText();
+      const minted = groupedCode.replaceAll('-', '');
+      const chainList = page.getByRole('list', { name: 'Record of ' + pieceRef });
+      await expect(chainList.getByText('Piece registered')).toBeVisible();
+      await expect(page.getByText('The chain verifies.')).toBeVisible();
       const claimForm = page.getByRole('form', { name: 'Claim a GI' });
       await claimForm.getByLabel('Basis').selectOption('GI.SYNTHETIC_BASIS');
       await claimForm.getByRole('button', { name: 'Claim this GI for the piece' }).click();
       await expect(
-        page.getByRole('table', { name: `GI claims of ${pieceRef}` }).getByText('claimed'),
+        page
+          .getByRole('table', { name: 'GI claim history' })
+          .getByRole('cell', { name: 'claimed', exact: true }),
       ).toBeVisible();
-      await invited.getByRole('button', { name: 'Provenance', exact: true }).click();
+      await invited.getByRole('button', { name: 'GI registrations', exact: true }).click();
+      await invited.getByRole('tab', { name: /Claims/ }).click();
+      await invited.getByRole('button', { name: 'Review', exact: true }).click();
       const decideForm = invited.getByRole('form', { name: 'Decide a GI claim' });
       await decideForm.getByRole('button', { name: 'Verify the claim' }).click();
       if (await verifyIfAsked(invited, invitedCode)) {
         await decideForm.getByRole('button', { name: 'Verify the claim' }).click();
       }
-      await expect(invited.getByText('No claim is waiting.')).toBeVisible();
+      await expect(
+        invited.getByRole('table', { name: 'GI claims' }).getByText('verified', { exact: true }),
+      ).toBeVisible();
       await page.getByRole('button', { name: 'Overview' }).click();
       await page.getByRole('button', { name: 'Provenance', exact: true }).click();
-      await page.getByLabel('Piece', { exact: true }).fill(pieceRef);
-      await page.getByRole('button', { name: 'Show record' }).click();
-      await expect(chainTable.getByRole('cell', { name: 'GI claim recorded' })).toBeVisible();
-      await expect(page.getByText('The whole chain verifies.')).toBeVisible();
+      await lookupRecord(groupedCode.toLowerCase());
+      await expect(chainList.getByText('GI claim recorded')).toBeVisible();
+      await expect(page.getByText('The chain verifies.')).toBeVisible();
+      await expect(reference).toHaveText(groupedCode);
       // What the scan-a-tag page will show, whatever case the buyer types it in: the craft, the
       // maker as they agreed to be shown (mirrored from Artisan's PublicProfileChanged v2, 0060),
       // and the claim with what it protects.
@@ -654,7 +669,6 @@ test('synthetic staff enrol, step up, invite and approve a privileged staff role
         history: [{ type: 'GiClaimRecorded' }],
       });
       // Tags (1.37): Piece keeps the reference Provenance minted, and a tag carrying it is put on.
-      const minted = await reference.innerText();
       expect(await app.host.runJob('outbox-relay')).toBe(true);
       await page.getByRole('button', { name: 'Pieces', exact: true }).click();
       const showPieces = page.getByRole('form', { name: "Show a maker's pieces" });

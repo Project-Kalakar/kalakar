@@ -26,7 +26,7 @@ import { MonitoringScreen } from './monitoring.js';
 import { PayoutsScreen } from './payouts.js';
 import { PricingScreen } from './pricing.js';
 import { StandardsScreen } from './standards.js';
-import { ProvenanceScreen } from './provenance.js';
+import { GiScreen, ProvenanceScreen } from './provenance.js';
 import { CatalogueScreen } from './catalogue.js';
 import { RightsScreen } from './rights.js';
 import { ReturnsScreen } from './returns.js';
@@ -264,6 +264,12 @@ function Console({
       label: 'Provenance',
       allowed: session.permissions.includes('provenance.view'),
       content: <ProvenanceScreen session={session} stepUp={stepUp} />,
+    },
+    {
+      key: 'gi',
+      label: 'GI registrations',
+      allowed: session.permissions.includes('provenance.view'),
+      content: <GiScreen now={now} session={session} stepUp={stepUp} />,
     },
     {
       key: 'catalogue',

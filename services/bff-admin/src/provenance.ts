@@ -29,8 +29,16 @@ const provenanceOut = (view: ProvenanceView) => ({
 export function provenanceRoutes(contracts: ContractResolver): Route[] {
   const desk = () => contracts.resolve(PROVENANCE_DESK);
   return [
-    operation('provenance', async ({ piece }, _request, caller) => ({
-      body: provenanceOut(await desk().viewProvenance(staffCaller(caller), piece)),
+    operation('provenance', async (input, _request, caller) => ({
+      body: {
+        ...provenanceOut(
+          await desk().viewProvenance(
+            staffCaller(caller),
+            'piece' in input ? input.piece : input.verificationRef,
+          ),
+        ),
+        checkedAt: new Date().toISOString(),
+      },
     })),
     operation('giRegistrations', async (_input, _request, caller) => ({
       body: [...(await desk().listGiRegistrations(staffCaller(caller)))],
@@ -60,6 +68,9 @@ export function provenanceRoutes(contracts: ContractResolver): Route[] {
     })),
     operation('withdrawGiClaim', async (input, _request, caller) => ({
       body: claimOut(await desk().withdrawGiClaim(staffCaller(caller), input)),
+    })),
+    operation('giClaims', async (_input, _request, caller) => ({
+      body: (await desk().listGiClaims(staffCaller(caller))).map(claimOut),
     })),
     operation('giClaimsAwaiting', async (_input, _request, caller) => ({
       body: (await desk().listGiClaimsAwaiting(staffCaller(caller))).map(claimOut),

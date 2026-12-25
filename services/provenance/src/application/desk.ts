@@ -1,3 +1,4 @@
+import { firstBreak, requireIntact } from './integrity.js';
 import { writeAudit } from '@kalakar/audit';
 import {
   GI_CLAIM_BASES,
@@ -16,6 +17,7 @@ import {
 import { constraintOf, transaction, type Tx } from '@kalakar/db';
 import { fromDisplayId, isDisplayId, isUuidV7, toDisplayId, type Id } from '@kalakar/ids';
 import { authorise, type Authority, type Caller } from '@kalakar/permissions';
+import { readReference } from '../domain/reference.js';
 import { ProvenanceError } from '../domain/errors.js';
 import {
   appendInTransaction,
@@ -47,6 +49,8 @@ function codesFor(authority: Authority): GiCodes {
 }
 
 interface LinkRow {
+  previous_prefix: string | null;
+  entry_prefix: string;
   chain_seq: number;
   event_type: string;
   occurred_at: Date;
@@ -141,6 +145,8 @@ function claimOut(row: ClaimRow): GiClaimView {
 function linkOut(row: LinkRow): ProvenanceLinkView {
   return {
     seq: row.chain_seq,
+    previousPrefix: row.previous_prefix,
+    entryPrefix: row.entry_prefix,
     type: row.event_type,
     occurredAt: row.occurred_at,
     recordedAt: row.recorded_at,
@@ -192,6 +198,22 @@ export function provenanceDesk(deps: ProvenanceDeps): ProvenanceContract {
     );
     return rows[0];
   };
+
+  // Coordinate a new claim or verification with a registration change.
+  // The validity interval includes both India calendar dates. A refusal
+  // must still be possible after the registration lapses.
+  async function currentRegistration(tx: Tx, id: string, at: Date) {
+    const { rows } = await tx.query<RegistrationRow>(
+      `SELECT ${registrationColumns} FROM app.gi_registration WHERE gi_registration_id=$1 FOR SHARE`,
+      [id],
+    );
+    const row = rows[0];
+    if (!row) throw new ProvenanceError('PROVENANCE.UNKNOWN_REGISTRATION');
+    const day = indiaToday(at);
+    if (row.status !== 'registered' || row.registered_on > day || row.valid_until < day)
+      throw new ProvenanceError('PROVENANCE.GI_NOT_IN_FORCE');
+    return row;
+  }
 
   const claimRow = async (tx: Reader, id: string) => {
     const { rows } = await tx.query<ClaimRow>(
@@ -279,31 +301,71 @@ export function provenanceDesk(deps: ProvenanceDeps): ProvenanceContract {
       change: { kind: 'create', after },
     });
 
+  async function claimsFor(caller: Caller, waitingOnly: boolean) {
+    const authority = await authorise(deps.access(), { caller, permission: 'provenance.view' });
+    // A claim waits while it is the newest row for its piece and registration.
+    const { rows } = await pool.query<ClaimRow>(
+      `SELECT ${claimColumns} ${fromClaim}
+           JOIN app.provenance_chain c ON c.piece_id = k.piece_id
+          WHERE c.is_synthetic = $1 AND (NOT $2::boolean OR k.decision = 'claimed')
+            AND NOT EXISTS (SELECT 1 FROM app.piece_gi_claim later
+                             WHERE later.piece_id = k.piece_id
+                               AND later.gi_registration_id = k.gi_registration_id
+                               AND later.claim_seq > k.claim_seq)
+          ORDER BY (k.decision = 'claimed') DESC, k.occurred_at, k.gi_claim_id`,
+      [authority.context.isSynthetic, waitingOnly],
+    );
+    return rows.map(claimOut);
+  }
+
   return {
-    async viewProvenance(caller, piece) {
+    async viewProvenance(caller, pieceOrReference) {
+      let piece = pieceOrReference;
+      if (!isDisplayId('piece', piece)) {
+        const reference = readReference(pieceOrReference);
+        const found =
+          reference === null
+            ? undefined
+            : (
+                await pool.query<{ piece_id: string }>(
+                  'SELECT piece_id FROM app.provenance_chain WHERE verification_ref = $1',
+                  [reference],
+                )
+              ).rows[0];
+        if (!found) {
+          await authorise(deps.access(), { caller, permission: 'provenance.view' });
+          throw new ProvenanceError('PROVENANCE.UNKNOWN_PIECE');
+        }
+        piece = toDisplayId('piece', found.piece_id as Id<'piece'>);
+      }
       const { header } = await chainFor(caller, piece, 'provenance.view');
-      const [links, broken, claims] = await Promise.all([
-        pool.query<LinkRow>(
+      // One read snapshot keeps the reported position, links and GI decisions consistent.
+      return transaction(pool, { isolation: 'REPEATABLE READ' }, async (tx) => {
+        const links = await tx.query<LinkRow>(
           `SELECT chain_seq, event_type, occurred_at, recorded_at, reason_code, actor, on_behalf_of,
-                  observation_confidence, asset_ref
+                  observation_confidence, asset_ref,
+                  left(encode(prev_row_hash, 'hex'),10) AS previous_prefix,
+                  left(encode(row_hash, 'hex'),10) AS entry_prefix
              FROM app.provenance_event WHERE piece_id = $1 ORDER BY chain_seq`,
           [header.pieceId],
-        ),
-        pool.query<{ at: number | null }>('SELECT app.verify_chain($1) AS at', [header.pieceId]),
-        pool.query<ClaimRow>(
+        );
+        const brokenAt = await firstBreak(tx, header.pieceId);
+        const claims = await tx.query<ClaimRow>(
           `SELECT ${claimColumns} ${fromClaim} WHERE k.piece_id = $1 ORDER BY k.claim_seq`,
           [header.pieceId],
-        ),
-      ]);
-      return {
-        piece,
-        chain: header.display,
-        verificationRef: header.verificationRef,
-        mintedAt: header.mintedAt,
-        links: links.rows.map(linkOut),
-        brokenAt: broken.rows[0]?.at ?? null,
-        giClaims: claims.rows.map(claimOut),
-      };
+        );
+        return {
+          piece,
+          artisan: toDisplayId('artisan', header.artisanId as Id<'artisan'>),
+          craft: toDisplayId('craft', header.craftId as Id<'craft'>),
+          chain: header.display,
+          verificationRef: header.verificationRef,
+          mintedAt: header.mintedAt,
+          links: links.rows.map(linkOut),
+          brokenAt,
+          giClaims: claims.rows.map(claimOut),
+        };
+      });
     },
 
     async listGiRegistrations(caller) {
@@ -477,13 +539,8 @@ export function provenanceDesk(deps: ProvenanceDeps): ProvenanceContract {
       }
       const at = now();
       await claimWrite(async (tx) => {
-        const granted = await registration(tx, input.registration);
-        if (granted === undefined) throw new ProvenanceError('PROVENANCE.UNKNOWN_REGISTRATION');
-        // Only where the maker is genuinely entitled (blueprint §27): a live registration for the
-        // craft the piece was recorded under.
-        if (granted.status !== 'registered' || granted.valid_until < indiaToday(at)) {
-          throw new ProvenanceError('PROVENANCE.GI_NOT_IN_FORCE');
-        }
+        await requireIntact(tx, header.pieceId);
+        const granted = await currentRegistration(tx, input.registration, at);
         if (granted.craft_id !== header.craftId) {
           throw new ProvenanceError('PROVENANCE.GI_OTHER_CRAFT');
         }
@@ -563,6 +620,10 @@ export function provenanceDesk(deps: ProvenanceDeps): ProvenanceContract {
         const standing = await latest(tx, claim.piece_id, claim.gi_registration_id);
         if (standing?.gi_claim_id !== claim.gi_claim_id || claim.decision !== 'claimed') {
           throw new ProvenanceError('PROVENANCE.GI_DECIDED');
+        }
+        if (input.decision === 'verified') {
+          await requireIntact(tx, claim.piece_id);
+          await currentRegistration(tx, claim.gi_registration_id, at);
         }
         const seq = await insertDecision(tx, {
           gi_claim_id: input.decisionId,
@@ -663,22 +724,8 @@ export function provenanceDesk(deps: ProvenanceDeps): ProvenanceContract {
       return claimOut(saved);
     },
 
-    async listGiClaimsAwaiting(caller) {
-      const authority = await authorise(deps.access(), { caller, permission: 'provenance.view' });
-      // A claim waits while it is the newest row for its piece and registration.
-      const { rows } = await pool.query<ClaimRow>(
-        `SELECT ${claimColumns} ${fromClaim}
-           JOIN app.provenance_chain c ON c.piece_id = k.piece_id
-          WHERE k.decision = 'claimed' AND c.is_synthetic = $1
-            AND NOT EXISTS (SELECT 1 FROM app.piece_gi_claim later
-                             WHERE later.piece_id = k.piece_id
-                               AND later.gi_registration_id = k.gi_registration_id
-                               AND later.claim_seq > k.claim_seq)
-          ORDER BY k.occurred_at, k.gi_claim_id`,
-        [authority.context.isSynthetic],
-      );
-      return rows.map(claimOut);
-    },
+    listGiClaims: (caller) => claimsFor(caller, false),
+    listGiClaimsAwaiting: (caller) => claimsFor(caller, true),
   };
 }
 

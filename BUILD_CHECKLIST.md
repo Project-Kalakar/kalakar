@@ -26,7 +26,7 @@ Every development task in the Seed Build Plan v2 (Part B), stage by stage.
 Including the 11 after-launch tasks, **207 of 282** are checked. The local checks
 for 4.01, 4.02, 4.08 and 4.12–4.14 passed. Both GitHub jobs are still required
 under [0012](docs/decisions/0012-push-to-main.md). The new DM-15 total is 526.
-Task 1.60 stays outside the count pending both GitHub jobs and both model clocks.
+Both model clocks passed [run 19](https://github.com/Project-Kalakar/kalakar/actions/runs/51670114919) on retry. Task 1.60 awaits both CI jobs.
 The isolated work on 1.61–1.64 awaits CI and activation checks.
 
 ### Founder review · 25 December 2026
@@ -246,7 +246,7 @@ The stage is finished when all of these pass.
 ### Video · after DM-15 v1.2
 
 - [x] 1.59 · DM-15 v1.2 request written in `REQUESTS.md` (first task of the stage)
-- [ ] 1.60 · DM-15 v1.2 migration, suite, manifest and expected total supplied (0144) — *waits for both GitHub jobs and both model clocks*
+- [ ] 1.60 · DM-15 v1.2 migration, suite, manifest and expected total supplied (0144) — *models 19 passed both clocks, waits for both CI 175 jobs*
 - [ ] 1.61 · Multipart video upload from the admin console — [isolated transfer path](docs/decisions/0145-admin-video-transfer.md) · *pending GitHub verification and the video activation checks*
 - [ ] 1.62 · Processing job: 720p and 480p MP4, poster image, all metadata and location removed — [isolated worker](docs/decisions/0146-video-processing.md) · *pending GitHub and activation checks*
 - [ ] 1.63 · Staff review of videos, with likeness consent — [isolated review and withdrawal](docs/decisions/0147-video-review.md) · *pending CI, live limits and activation checks*
@@ -267,7 +267,7 @@ The stage is finished when all of these pass.
 - [ ] 1.69 · The public catalogue is live — *waits for: deploy (decision 0052)*
 - [x] 1.70 · A Playwright journey covers it
 - [ ] 1.71 · A search of every database finds no personal data outside vault tokens — *waits for: deploy (decision 0052), for the search on the live site; it runs locally in the host test*
-- [ ] 1.72 · Demonstrated to you
+- [ ] 1.72 · Demonstrated to you — include [staff provenance and GI review](docs/decisions/0149-provenance-and-gi.md)
 
 ---
 

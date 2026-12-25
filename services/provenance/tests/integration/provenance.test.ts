@@ -347,24 +347,57 @@ describe('a piece’s record begins (1.40, 1.41)', () => {
     const making = consumerOf('provenance.making_recorded');
     await making.handle(workInProgress(piece));
     await making.handle(workInProgress(piece));
+    const registration = await desk.recordGiRegistration(coordinator, registrationOf());
+    const submission = {
+      claim: newUuidV7(),
+      piece,
+      registration: registration.registration,
+      basis: 'GI.SYNTHETIC_BASIS',
+    };
+    const pending = await desk.claimGi(coordinator, submission);
     expect((await desk.viewProvenance(coordinator, piece)).brokenAt).toBeNull();
-    // What a principal with owner rights could do: disable the guards, rewrite, re-enable.
+    // Simulate damage on the disposable database only, restoring guards before reading.
     const id = idOf(piece);
     const [partition] = await sql(
       `SELECT tableoid::regclass::text AS t FROM app.provenance_event WHERE piece_id = $1 LIMIT 1`,
       [id],
     );
     const table = String(partition?.['t']);
-    await sql(`ALTER TABLE app.provenance_event DISABLE TRIGGER provenance_event_ao`);
-    await sql(`ALTER TABLE ${table} DISABLE TRIGGER ${table.replace('app.', '')}_ao`);
-    await sql(
-      `UPDATE app.provenance_event SET actor = 'system:someone.else'
-        WHERE piece_id = $1 AND chain_seq = 2`,
-      [id],
-    );
-    await sql(`ALTER TABLE app.provenance_event ENABLE ALWAYS TRIGGER provenance_event_ao`);
-    await sql(`ALTER TABLE ${table} ENABLE ALWAYS TRIGGER ${table.replace('app.', '')}_ao`);
+    async function damage(statement: string) {
+      await sql(`ALTER TABLE app.provenance_event DISABLE TRIGGER provenance_event_ao`);
+      try {
+        await sql(`ALTER TABLE ${table} DISABLE TRIGGER ${table.replace('app.', '')}_ao`);
+        await sql(statement, [id]);
+      } finally {
+        await sql(`ALTER TABLE app.provenance_event ENABLE ALWAYS TRIGGER provenance_event_ao`);
+        await sql(`ALTER TABLE ${table} ENABLE ALWAYS TRIGGER ${table.replace('app.', '')}_ao`);
+      }
+    }
+    await damage(`UPDATE app.provenance_event SET actor = 'system:someone.else'
+        WHERE piece_id = $1 AND chain_seq = 2`);
     expect((await desk.viewProvenance(coordinator, piece)).brokenAt).toBe(2);
+    const decision = {
+      decisionId: newUuidV7(),
+      claim: pending.claim,
+      decision: 'verified' as const,
+      reasonCode: null,
+    };
+    await expect(desk.decideGiClaim(verifier, decision)).rejects.toMatchObject({
+      code: 'PROVENANCE.CHAIN_BROKEN',
+    });
+    expect((await desk.viewProvenance(coordinator, piece)).giClaims).toEqual([pending]);
+    await desk.decideGiClaim(verifier, {
+      ...decision,
+      decision: 'refused',
+      reasonCode: 'GI.SYNTHETIC_REFUSAL',
+    });
+    await damage('DELETE FROM app.provenance_event WHERE piece_id = $1 AND chain_seq = 2');
+    expect((await desk.viewProvenance(coordinator, piece)).brokenAt).toBe(2);
+    await expect(
+      desk.claimGi(coordinator, { ...submission, claim: newUuidV7() }),
+    ).rejects.toMatchObject({ code: 'PROVENANCE.CHAIN_BROKEN' });
+    await damage('DELETE FROM app.provenance_event WHERE piece_id = $1');
+    expect(await desk.viewProvenance(coordinator, piece)).toMatchObject({ brokenAt: 1, links: [] });
   });
 
   it('is not shown before it begins, nor to another kind of account, nor without the permission', async () => {
@@ -376,12 +409,28 @@ describe('a piece’s record begins (1.40, 1.41)', () => {
     // Asked first, so "not yet" tells nothing to someone who may not see provenance at all.
     expect(asked).toEqual([expect.objectContaining({ permission: 'provenance.view' })]);
     const shown = await started();
+    const byPiece = await desk.viewProvenance(coordinator, shown);
+    const code = byPiece.verificationRef;
+    const grouped = code.slice(0, 4).toLowerCase() + '-' + code.slice(4, 8) + ' ' + code.slice(8);
+    expect(await desk.viewProvenance(coordinator, grouped)).toEqual(byPiece);
+    expect(asked.at(-1)).toMatchObject({
+      permission: 'provenance.view',
+      scope: { cluster, craft: idOf(craft) },
+    });
+    await expect(desk.viewProvenance(real, code)).rejects.toMatchObject({
+      code: 'PROVENANCE.UNKNOWN_PIECE',
+    });
     await expect(desk.viewProvenance(real, shown)).rejects.toMatchObject({
       code: 'PROVENANCE.UNKNOWN_PIECE',
     });
     denied = 'provenance.view';
     try {
       await expect(desk.viewProvenance(coordinator, shown)).rejects.toBeInstanceOf(NotPermitted);
+      await expect(desk.viewProvenance(coordinator, code)).rejects.toBeInstanceOf(NotPermitted);
+      await expect(desk.viewProvenance(coordinator, 'invalid')).rejects.toBeInstanceOf(
+        NotPermitted,
+      );
+      await expect(desk.listGiClaims(coordinator)).rejects.toBeInstanceOf(NotPermitted);
       await expect(desk.viewProvenance(coordinator, piece)).rejects.toBeInstanceOf(NotPermitted);
     } finally {
       denied = undefined;
@@ -732,6 +781,9 @@ describe('Geographical Indication (1.42, DM-07 §07)', () => {
       dualControl: 'own_row',
       scope: { cluster, craft: idOf(craft) },
     });
+    const current = async () =>
+      (await desk.listGiClaims(verifier)).filter((row) => row.piece === piece);
+    expect(await current()).toEqual([verified]);
     expect(verified).toMatchObject({
       seq: 2,
       decision: 'verified',
@@ -745,6 +797,10 @@ describe('Geographical Indication (1.42, DM-07 §07)', () => {
       type: 'GiClaimRecorded',
       actor: verifier.actor,
     });
+    expect(view.links[0]?.previousPrefix).toBeNull();
+    expect(view.links[0]?.entryPrefix).toMatch(/^[0-9a-f]{10}$/);
+    expect(view.links[1]?.previousPrefix).toBe(view.links[0]?.entryPrefix);
+    expect(view.links[1]?.entryPrefix).not.toBe(view.links[0]?.entryPrefix);
     const before = await page.verify(view.verificationRef);
     expect(before?.gi).toEqual([
       { giName: 'Synthetic GI (test only)', protectedScope: 'Synthetic protected scope' },
@@ -757,6 +813,7 @@ describe('Geographical Indication (1.42, DM-07 §07)', () => {
       claim: verified.claim,
       reasonCode: 'GI.SYNTHETIC_WITHDRAWAL',
     });
+    expect(await current()).toEqual([withdrawn]);
     expect(withdrawn).toMatchObject({
       seq: 3,
       decision: 'withdrawn',
@@ -831,6 +888,53 @@ describe('Geographical Indication (1.42, DM-07 §07)', () => {
     // A refusal leaves nothing on the chain, and a new claim may follow it.
     expect((await desk.viewProvenance(coordinator, piece)).links).toHaveLength(1);
     expect((await claimOn(live.registration)).seq).toBe(3);
+  });
+
+  it('checks both dates and current status again before verification, while allowing refusal', async () => {
+    const piece = await started();
+    const future = await desk.recordGiRegistration(
+      coordinator,
+      registrationOf({ registeredOn: '2098-01-01', validUntil: '2099-01-01' }),
+    );
+    const request = (registration: string) =>
+      desk.claimGi(coordinator, {
+        piece,
+        registration,
+        claim: newUuidV7(),
+        basis: 'GI.SYNTHETIC_BASIS',
+      });
+    await expect(request(future.registration)).rejects.toMatchObject({
+      code: 'PROVENANCE.GI_NOT_IN_FORCE',
+    });
+    const live = await desk.recordGiRegistration(coordinator, registrationOf());
+    const submitted = await request(live.registration);
+    expect((await desk.listGiClaims(verifier)).find((row) => row.piece === piece)).toEqual(
+      submitted,
+    );
+    await desk.changeGiRegistration(coordinator, {
+      registration: live.registration,
+      status: 'lapsed',
+      journalNumber: 'SYNTHETIC-LAPSE',
+      validUntil: live.validUntil,
+    });
+    await expect(
+      desk.decideGiClaim(verifier, {
+        decisionId: newUuidV7(),
+        claim: submitted.claim,
+        decision: 'verified',
+        reasonCode: null,
+      }),
+    ).rejects.toMatchObject({ code: 'PROVENANCE.GI_NOT_IN_FORCE' });
+    const refused = await desk.decideGiClaim(verifier, {
+      decisionId: newUuidV7(),
+      claim: submitted.claim,
+      decision: 'refused',
+      reasonCode: 'GI.SYNTHETIC_REFUSAL',
+    });
+    expect((await desk.listGiClaims(verifier)).filter((row) => row.piece === piece)).toEqual([
+      refused,
+    ]);
+    expect((await desk.viewProvenance(coordinator, piece)).links).toHaveLength(1);
   });
 
   it('gives a real account no synthetic code, so no real claim exists until the codes are written', async () => {
@@ -1135,6 +1239,8 @@ describe('GI claims an entitlement cannot reach', () => {
       (await desk.listGiClaimsAwaiting(who)).map(({ claim }) => claim);
     expect(await waiting(verifier)).not.toContain(realClaim);
     expect(await waiting(real)).toEqual([realClaim]);
+    expect((await desk.listGiClaims(verifier)).map((row) => row.claim)).not.toContain(realClaim);
+    expect((await desk.listGiClaims(real)).map((row) => row.claim)).toEqual([realClaim]);
   });
 });
 

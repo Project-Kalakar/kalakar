@@ -55,6 +55,8 @@ const claim = {
   occurredAt: decided,
 };
 const view = {
+  artisan: mint('artisan').displayId,
+  craft,
   piece,
   chain: mint('prov').displayId,
   verificationRef: 'CQ31REXGRJ15',
@@ -63,6 +65,8 @@ const view = {
     {
       seq: 1,
       type: 'MakingRecorded',
+      previousPrefix: null,
+      entryPrefix: '0123456789',
       occurredAt: occurred,
       recordedAt: recorded,
       reasonCode: null,
@@ -130,6 +134,7 @@ const answers: Readonly<Record<string, unknown>> = {
   decideGiClaim: claim,
   withdrawGiClaim: claim,
   listGiClaimsAwaiting: [claim],
+  listGiClaims: [claim],
 };
 const contracts = new ContractRegistry();
 contracts.bind(
@@ -156,6 +161,13 @@ const wireClaim = { ...claim, decidedAt: decided.toISOString(), occurredAt: deci
 describe('each provenance route', () => {
   it.each<[string, unknown, string, unknown[]]>([
     ['/provenance/view', { piece }, 'viewProvenance', [piece]],
+    [
+      '/provenance/view',
+      { verificationRef: 'cq31-rexg-rj15' },
+      'viewProvenance',
+      ['cq31-rexg-rj15'],
+    ],
+    ['/provenance/gi/claims', null, 'listGiClaims', []],
     ['/provenance/gi/registrations', null, 'listGiRegistrations', []],
     [
       '/provenance/gi/registrations/record',
@@ -178,6 +190,7 @@ describe('each provenance route', () => {
   it('answers in the wire form', async () => {
     expect((await ask('/provenance/view', { piece })).body).toEqual({
       ...view,
+      checkedAt: expect.stringMatching(/^\d{4}-.*Z$/) as unknown,
       mintedAt: minted.toISOString(),
       links: [
         {
@@ -188,6 +201,7 @@ describe('each provenance route', () => {
       ],
       giClaims: [wireClaim],
     });
+    expect((await ask('/provenance/gi/claims', null)).body).toEqual([wireClaim]);
     expect((await ask('/provenance/gi/claims/awaiting', null)).body).toEqual([wireClaim]);
     expect((await ask('/provenance/gi/claims/claim', claimEntry)).body).toEqual(wireClaim);
     expect((await ask('/provenance/gi/codes', null)).body).toEqual(codes);
@@ -197,6 +211,9 @@ describe('each provenance route', () => {
   it('refuses a body that is not what it takes, before anything is asked', async () => {
     for (const [path, body] of [
       ['/provenance/view', { piece: 'piece_x' }],
+      ['/provenance/view', { piece, verificationRef: 'CQ31REXGRJ15' }],
+      ['/provenance/view', { verificationRef: 'piece_invalid' }],
+      ['/provenance/view', { verificationRef: 'A'.repeat(41) }],
       ['/provenance/gi/registrations/record', { ...newRegistration, giClass: 46 }],
       ['/provenance/gi/registrations/record', { ...newRegistration, protectedScope: '  ' }],
       ['/provenance/gi/registrations/record', { ...newRegistration, registeredOn: '1 Jan 2020' }],
@@ -224,6 +241,7 @@ describe('what SVC-04 refuses', () => {
     ['PROVENANCE.UNKNOWN_PIECE', 404],
     ['PROVENANCE.NOT_YET', 409],
     ['PROVENANCE.BAD_REGISTRATION', 422],
+    ['PROVENANCE.CHAIN_BROKEN', 409],
     ['PROVENANCE.CONFLICT', 409],
     ['PROVENANCE.GI_NUMBER_TAKEN', 409],
     ['PROVENANCE.UNKNOWN_REGISTRATION', 404],

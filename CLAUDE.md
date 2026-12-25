@@ -1,5 +1,9 @@
 # CLAUDE.md — Kalakar e-commerce
 
+**GitHub · 0150** · Swayam made the repository public for retries and
+authorised normal 0012 pushes during this period. He alone controls
+visibility. Check the active workflows before pushing or retrying.
+
 Claude Code reads this file at the start of every session. **Update it at the end of every
 session** (see "End of session" below). It is the one place that says where the build stands.
 
@@ -76,7 +80,7 @@ These are in the plan (§B0, §B1). The ones most easily broken by accident:
 5. Never invent a real-world figure (prices, GST rates, rule versions). Use labelled synthetic
    values in tests only (§B14).
 6. Never commit secrets. `.env` files stay out of git.
-7. **Commits and pushes** (decision 0012): after each finished task, when `pnpm lint`,
+7. **Commits and pushes** (0012 and 0150): after each finished task, when `pnpm lint`,
    `format:check`, `typecheck`, `manifest:check`, `boundaries`, `build` and the tests that apply
    pass, commit and push to `main`. Never force-push. Then look at `ci` on GitHub; a task counts as
    passing in CI only once GitHub has run it.
@@ -106,7 +110,7 @@ Before the session ends, always do both of these:
 
 ## Current state
 
-_Updated 25 December 2026 at session 28 handover, Codex._
+_Updated 25 December 2026 during session 29, Codex._
 
 - **Founder review** · All 38 questions answered. Swayam chose B for offline artisan
   registration (question 37) and C for the other 37. See `docs/proposals/session-26-review.md`
@@ -158,8 +162,9 @@ _Updated 25 December 2026 at session 28 handover, Codex._
   product history, database checks, backups and recovery tests (0126). Development has
   no production evidence. Swayam confirmed isolated point-in-time recovery tests with
   synthetic PostgreSQL data (0128). The deployment recovery drill remains open.
-- **Media** · DM-15 1.2 is in the repository (0144). 1.60 waits for both CI jobs and
-  both GitHub model clocks. Existing 1.1 files and search templates are unchanged.
+- **Media** · DM-15 1.2 is in the repository (0144). 1.60 awaits both CI 175
+  jobs. GitHub models 19 passed both clocks on retry.
+  Existing 1.1 files and search templates are unchanged.
   The development Atlas database has not been upgraded. Read `docs/runbooks/media-1.2.md`
   before any upgrade. No real video rules are in force. 0145 adds a multipart
   path for synthetic data on the isolated test host. 0146 adds a private
@@ -177,6 +182,11 @@ _Updated 25 December 2026 at session 28 handover, Codex._
   views from the same console's patterns. See `docs/design/supplement/README.md` for the
   six static previews and the coverage review. Admin returns are under Orders. Hub returns
   follow Exceptions and Shipments. These layouts still need application integration.
+- **Provenance** · 0149 adds staff lookup by verification code, the
+  oldest-first chain, break position and a separate GI register. Reviewers
+  can see the current decision per registration and piece. They still
+  cannot verify or refuse their own claim. Missing and altered entries
+  block new claims and verification. No real GI code was added.
 - **Admin design** · 0129 covers access, navigation, device display choices, shared
   controls, Monitoring and Overview counts. Swayam confirmed separate test and real returns
   in both dashboards and backend checks for requests, decisions and hub receipts (0130).
@@ -224,12 +234,12 @@ _Updated 25 December 2026 at session 28 handover, Codex._
   `30122b46-be63-460a-b8ea-143f860a6be6`, public), made from `BUILD_CHECKLIST.md` by `D:\Kalakar-temp\checklist\gen.py`.
 - **Versions** · as in session 20 (Node 26.13.1, pnpm 12.23.0, TypeScript 6.0.3, Next.js 16.5.1, PostgreSQL
   16.16, MongoDB 8.0.38 in containers, 8.0.40 on Atlas), zod 4.6.7 in Payment.
-- **Repository** · Private `Project-Kalakar/kalakar`, branch `main`. Both GitHub jobs passed for
+- **Repository** · `Project-Kalakar/kalakar`, branch `main`. Public at the last check (0150). Both GitHub jobs passed for
   3.05 (138, `ee91695`), 3.22 (139, `dc0f89f`) and 2.45/2.47 (140, `cb234f7`).
   Both jobs passed on 143 (`b79e501`), 144 (`45fcaa8`), 145 (`631c5db`), 146 (`4ab3bdb`),
   147 (`f617dc4`), 148 (`c2de751`), 149 (`c7e20a6`), 150 (`29a98e5`)
   and 151 (`0b6f26f`). Data models 13–15 passed both clocks. GitHub refused to start
-  both jobs on CI 152–178 and both clocks on data models 16–19 for account billing
+  the first attempt of both jobs on CI 152–179 and both clocks on data models 16–19 for account billing
   or a spending limit. **1.60–1.64, 4.08, 4.01, 4.02, 4.12, 4.13 and 4.14 stay open.** Billing belongs to
   Swayam (0012). See the session 25–28 logs for local evidence.
 - **Laptop** · Docker Desktop on WSL 2. Scratch belongs under `D:\Kalakar-temp`. 18.87 GiB free on D: at the start of session 27.
@@ -248,22 +258,27 @@ _Updated 25 December 2026 at session 28 handover, Codex._
   (0105, `docs/runbooks/accounts-on-the-laptop.md`). No staff setup or approval by an agent.
 - **Next, in this order**
   1. Check D: free space first and confirm Docker Desktop’s actual data folder before builds.
+     Verify repository visibility and check the existing retry queues (0150).
+     Local main can be ahead of origin. Preserve every local commit and edit.
      Check both jobs of the latest `ci` on main and both clocks on the latest data-model run.
-  2. Session 28 reached CI 178 at `36b77bf`, 177 at `75b17c5` and 176 at `14c916c`.
+  2. Session 28 reached CI 179 at `c094577`, 178 at `36b77bf`, 177 at `75b17c5` and 176 at `14c916c`.
      Both jobs in each run were blocked before
      the first step. Session 27 at `2f7904e` was blocked on CI 175 and models 19. Check the
-     application pushes as well. 1.60 needs both CI jobs and both clocks.
+     application pushes as well. Both model clocks passed on retry 19. Check CI 175 for 1.60.
      CI 174 at `0ed55b9` and the handover at `ca00fe9` were blocked like earlier runs.
-     Once Actions is available, verify every blocked run.
+     Check the existing retry queues before retrying any more blocked runs.
      CI 152 (`ecf86fd`, 4.08), 154 (`beda4dc`, 4.01), 155 (`97bfd47`, 4.02) and
      156 (`ffd40ab`, 4.12), 158 (`9edd4d4`, 4.13) and 159 (`fc80f43`, 4.14) need
-     both jobs green before ticking. Check model runs 16–19 too.
+     both jobs green before ticking. Model retries 16–19 passed both clocks.
      Never change spending, access or repository settings.
-  3. Read 0144–0148 and the Media runbook. Verify the 1.64 push.
+  3. Read 0144–0148 and the Media runbook. CI 179 retried. Its first job
+     passed. Ubuntu FFmpeg 6.1.1 emits an encoder tag on the synthetic
+     master even after deleting the tag. Fix the output in a follow-up
+     commit before pushing. Keep the metadata rejection.
      Session 28 covers admin multipart intake through buyer playback
      with disposable data. Keep production closed and 2.51 disconnected.
      No real rule, uploads or Atlas upgrade.
-  4. Continue admin Provenance and GI registrations under 0129 and 0143. Use all
+  4. Continue admin Catalogue, then Settings under 0129 and 0143. Use all
      three briefs, archives and the supplement as relevant. Continue independently
      while external checks wait. Preserve 0115, 0141, 0142, L.02 and R-0045.
      Swayam chose finished pieces and manually reviewed custom enquiries (0139).
@@ -282,7 +297,7 @@ The remaining items need Swayam, operations, the accountant or the lawyer.
 |---|---|---|
 | 25 Dec 2026 | Real video resolution, duration, size and detector version require a two-person media rule. Counsel to confirm the scope of likeness and voice permissions and codec licensing (0144) | Before enabling video |
 | 24 Dec 2026 | Swayam and the accountant to confirm how to book, reconcile and treat corporate advances for tax under the manual verification workflow (0140, 5.07) | Before stage 5 |
-| 21 Dec 2026 | Swayam to check the organisation’s GitHub Actions allowance or billing. CI 152–178 and models 16–19 could not start (0012) | Before more GitHub checks can run |
+| 25 Dec 2026 | Swayam controls restoration of private visibility. Check the Actions allowance on returning to private (0150) | After GitHub verification |
 | 21 Dec 2026 | Confirm custody of recovery keys, independent off-site destination, retention and restore evidence with operations. Confirm the business measures and maker criteria before using real data (0122–0124) | Before deployment |
 | 21 Dec 2026 | Set retention for the locked audit evidence with counsel, including time for disposal. Choose durable log retention and an alarm destination | Before deployment |
 | 21 Dec 2026 | Counsel and operations to settle English and Hindi gifting notices, retention including abandoned attempts, withdrawal and authorised reply access | Before accepting real enquiries |
@@ -452,6 +467,8 @@ The remaining items need Swayam, operations, the accountant or the lawyer.
 | 0146 | 25 Dec 2026 | Private single-host video processing in tests (to be confirmed) | `docs/decisions/0146-video-processing.md` |
 | 0147 | 25 Dec 2026 | Second-person video review and withdrawal in isolation (to be confirmed) | `docs/decisions/0147-video-review.md` |
 | 0148 | 25 Dec 2026 | Buyer video playback and partial reads in isolation (to be confirmed) | `docs/decisions/0148-video-playback.md` |
+| 0149 | 25 Dec 2026 | Staff provenance lookup, verification and GI decisions (to be confirmed) | `docs/decisions/0149-provenance-and-gi.md` |
+| 0150 | 25 Dec 2026 | Swayam authorised normal pushes during temporary public visibility and requested GitHub retries | `docs/decisions/0150-github-retries.md` |
 
 ## Lessons and gotchas
 
@@ -958,6 +975,23 @@ The remaining items need Swayam, operations, the accountant or the lawyer.
 ---
 
 ## Session history
+
+### 2026-12-25 · Session 29 · Provenance and GI registrations
+
+- **Built** · Staff can use a piece ID or a code, see the first broken
+  entry, check registration information and review the latest claim.
+  A pending claim is checked again against the current registration.
+  The daily walk and staff lookup share the sequence and entry checks.
+- **Tests** · 1,577 unit, 1,083 integration and 27 browser journeys.
+  Batches CN–CQ caught all 37 faults. All six controls passed.
+  Both clocks passed 4,429 checks after one repeat of the ahead clock
+  for R-0043. All 319 historical volume records matched.
+- **Decision** · 0150 confirmed. Continue checked pushes and GitHub retries
+  during temporary public visibility. 0149 to be confirmed. No live approval, permission
+  change, new GI code or change to existing verified claims.
+- **Next** · Fix CI 179 on Ubuntu, then Catalogue and Settings under 0143.
+  Keep 1.72 open.
+- **Log** · `docs/build-log/2026-12-25.md`.
 
 ### 2026-12-25 · Session 28 continued · Buyer playback
 

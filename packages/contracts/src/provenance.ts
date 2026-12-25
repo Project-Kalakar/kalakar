@@ -28,6 +28,9 @@ export type GiDecision = 'claimed' | 'verified' | 'refused' | 'withdrawn';
 
 /** One link of a piece's chain, as staff see it. `payload` is never shown: it is not evidence. */
 export interface ProvenanceLinkView {
+  /** Short display hints from stored entries. Only the database checks the whole record. */
+  readonly previousPrefix: string | null;
+  readonly entryPrefix: string;
   readonly seq: number;
   readonly type: string;
   readonly occurredAt: Date;
@@ -112,6 +115,8 @@ export interface GiCodes {
 
 /** A piece's provenance, as staff see it. */
 export interface ProvenanceView {
+  readonly artisan: string;
+  readonly craft: string;
   readonly piece: string;
   readonly chain: string;
   readonly verificationRef: string;
@@ -125,7 +130,7 @@ export interface ProvenanceView {
 /** SVC-04, Provenance (DM-07): what staff read and do. */
 export interface ProvenanceContract {
   /** Refused with PROVENANCE.NOT_YET while the piece's chain has not been started. */
-  readonly viewProvenance: (caller: Caller, piece: string) => Promise<ProvenanceView>;
+  readonly viewProvenance: (caller: Caller, pieceOrReference: string) => Promise<ProvenanceView>;
   readonly listGiRegistrations: (caller: Caller) => Promise<readonly GiRegistrationView[]>;
   readonly recordGiRegistration: (
     caller: Caller,
@@ -159,6 +164,8 @@ export interface ProvenanceContract {
     caller: Caller,
     input: { readonly withdrawalId: string; readonly claim: string; readonly reasonCode: string },
   ) => Promise<GiClaimView>;
+  /** Latest decision per piece and GI registration, with pending decisions first. */
+  readonly listGiClaims: (caller: Caller) => Promise<readonly GiClaimView[]>;
   /** The queue of claims waiting for a second pair of eyes. */
   readonly listGiClaimsAwaiting: (caller: Caller) => Promise<readonly GiClaimView[]>;
 }
@@ -229,7 +236,10 @@ const code = z.string().regex(/^[A-Z]+\.[A-Z_]+$/);
 const text = (max: number) => z.string().trim().min(1).max(max);
 export const giRegistrationRefWire = z.uuidv7();
 const status = z.enum(['registered', 'lapsed', 'removed']);
+const hashPrefix = z.string().regex(/^[0-9a-f]{10}$/);
 export const provenanceLinkWire = z.object({
+  previousPrefix: hashPrefix.nullable(),
+  entryPrefix: hashPrefix,
   seq: z.int().min(1),
   type: z.string(),
   occurredAt: instant,
@@ -256,6 +266,9 @@ export const giClaimWire = z.object({
   occurredAt: instant,
 });
 export const provenanceWire = z.object({
+  artisan: z.string().regex(/^artisan_[0-7][0-9A-HJKMNP-TV-Z]{25}$/),
+  craft: craftRefWire,
+  checkedAt: instant,
   piece: pieceRefWire,
   chain: z.string().regex(/^prov_[0-7][0-9A-HJKMNP-TV-Z]{25}$/),
   verificationRef: z.string().regex(/^[0-9A-HJKMNP-TV-Z]{12}$/),

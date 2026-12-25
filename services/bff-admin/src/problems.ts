@@ -640,6 +640,12 @@ export function domainProblem(error: unknown): BffResponse | undefined {
         'Check the registration: every field filled in, a class from 1 to 45, and an expiry after the grant',
         { code: error.code },
       );
+    case 'PROVENANCE.CHAIN_BROKEN':
+      return problem(
+        409,
+        'The provenance check failed. Stop and report this piece as a P1 incident.',
+        { code: error.code },
+      );
     case 'PROVENANCE.CONFLICT':
       return problem(409, 'This was already recorded with other details', { code: error.code });
     case 'PROVENANCE.GI_NUMBER_TAKEN':
@@ -662,7 +668,7 @@ export function domainProblem(error: unknown): BffResponse | undefined {
         { code: error.code },
       );
     case 'PROVENANCE.GI_NOT_IN_FORCE':
-      return problem(409, 'The registration has lapsed, expired or been removed', {
+      return problem(409, 'The registration is outside its validity dates, lapsed or removed', {
         code: error.code,
       });
     case 'PROVENANCE.GI_OTHER_CRAFT':

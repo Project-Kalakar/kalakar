@@ -18843,17 +18843,36 @@
             "application/json": {
               "schema": {
                 "$schema": "https://json-schema.org/draft/2020-12/schema",
-                "type": "object",
-                "properties": {
-                  "piece": {
-                    "type": "string",
-                    "pattern": "^piece_[0-7][0-9A-HJKMNP-TV-Z]{25}$"
+                "anyOf": [
+                  {
+                    "type": "object",
+                    "properties": {
+                      "piece": {
+                        "type": "string",
+                        "pattern": "^piece_[0-7][0-9A-HJKMNP-TV-Z]{25}$"
+                      }
+                    },
+                    "required": [
+                      "piece"
+                    ],
+                    "additionalProperties": false
+                  },
+                  {
+                    "type": "object",
+                    "properties": {
+                      "verificationRef": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 40,
+                        "pattern": "^[0-9A-Za-z -]+$"
+                      }
+                    },
+                    "required": [
+                      "verificationRef"
+                    ],
+                    "additionalProperties": false
                   }
-                },
-                "required": [
-                  "piece"
-                ],
-                "additionalProperties": false
+                ]
               }
             }
           }
@@ -18875,6 +18894,19 @@
                   "$schema": "https://json-schema.org/draft/2020-12/schema",
                   "type": "object",
                   "properties": {
+                    "artisan": {
+                      "type": "string",
+                      "pattern": "^artisan_[0-7][0-9A-HJKMNP-TV-Z]{25}$"
+                    },
+                    "craft": {
+                      "type": "string",
+                      "pattern": "^craft_[0-7][0-9A-HJKMNP-TV-Z]{25}$"
+                    },
+                    "checkedAt": {
+                      "type": "string",
+                      "format": "date-time",
+                      "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
+                    },
                     "piece": {
                       "type": "string",
                       "pattern": "^piece_[0-7][0-9A-HJKMNP-TV-Z]{25}$"
@@ -18897,6 +18929,21 @@
                       "items": {
                         "type": "object",
                         "properties": {
+                          "previousPrefix": {
+                            "anyOf": [
+                              {
+                                "type": "string",
+                                "pattern": "^[0-9a-f]{10}$"
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ]
+                          },
+                          "entryPrefix": {
+                            "type": "string",
+                            "pattern": "^[0-9a-f]{10}$"
+                          },
                           "seq": {
                             "type": "integer",
                             "minimum": 1,
@@ -18950,6 +18997,8 @@
                           }
                         },
                         "required": [
+                          "previousPrefix",
+                          "entryPrefix",
                           "seq",
                           "type",
                           "occurredAt",
@@ -19085,6 +19134,9 @@
                     }
                   },
                   "required": [
+                    "artisan",
+                    "craft",
+                    "checkedAt",
                     "piece",
                     "chain",
                     "verificationRef",
@@ -19094,6 +19146,163 @@
                     "giClaims"
                   ],
                   "additionalProperties": false
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Request refused",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/admin/provenance/gi/claims": {
+      "post": {
+        "operationId": "giClaims",
+        "security": [
+          {
+            "accessCookie": []
+          }
+        ],
+        "parameters": [
+          {
+            "in": "header",
+            "name": "x-kalakar-admin",
+            "required": true,
+            "schema": {
+              "const": "1",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Result",
+            "headers": {
+              "X-Correlation-ID": {
+                "schema": {
+                  "type": "string"
+                },
+                "description": "Request correlation ID."
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$schema": "https://json-schema.org/draft/2020-12/schema",
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "claim": {
+                        "type": "string",
+                        "format": "uuid",
+                        "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-7[0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12})$"
+                      },
+                      "piece": {
+                        "type": "string",
+                        "pattern": "^piece_[0-7][0-9A-HJKMNP-TV-Z]{25}$"
+                      },
+                      "registration": {
+                        "type": "string",
+                        "format": "uuid",
+                        "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-7[0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12})$"
+                      },
+                      "giName": {
+                        "type": "string"
+                      },
+                      "seq": {
+                        "type": "integer",
+                        "minimum": 1,
+                        "maximum": 9007199254740991
+                      },
+                      "decision": {
+                        "type": "string",
+                        "enum": [
+                          "claimed",
+                          "verified",
+                          "refused",
+                          "withdrawn"
+                        ]
+                      },
+                      "basis": {
+                        "type": "string",
+                        "pattern": "^[A-Z]+\\.[A-Z_]+$"
+                      },
+                      "claimedBy": {
+                        "type": "string"
+                      },
+                      "verifiedBy": {
+                        "type": [
+                          "string",
+                          "null"
+                        ]
+                      },
+                      "reasonCode": {
+                        "anyOf": [
+                          {
+                            "type": "string",
+                            "pattern": "^[A-Z]+\\.[A-Z_]+$"
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ]
+                      },
+                      "supersedes": {
+                        "anyOf": [
+                          {
+                            "type": "string",
+                            "format": "uuid",
+                            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-7[0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12})$"
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ]
+                      },
+                      "decidedAt": {
+                        "anyOf": [
+                          {
+                            "type": "string",
+                            "format": "date-time",
+                            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ]
+                      },
+                      "occurredAt": {
+                        "type": "string",
+                        "format": "date-time",
+                        "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
+                      }
+                    },
+                    "required": [
+                      "claim",
+                      "piece",
+                      "registration",
+                      "giName",
+                      "seq",
+                      "decision",
+                      "basis",
+                      "claimedBy",
+                      "verifiedBy",
+                      "reasonCode",
+                      "supersedes",
+                      "decidedAt",
+                      "occurredAt"
+                    ],
+                    "additionalProperties": false
+                  }
                 }
               }
             }
