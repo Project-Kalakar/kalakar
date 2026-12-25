@@ -1,3 +1,9 @@
+import { execFile } from 'node:child_process';
+import { mkdtemp, readFile, rm, rmdir, truncate, writeFile } from 'node:fs/promises';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { promisify } from 'node:util';
+import { finishEncodedMovie } from '../../src/infrastructure/video-codec.js';
 import { video, fixture, marker, videoSender } from '../support/videos.js';
 import { afterAll, beforeAll, expect, it } from '@jest/globals';
 import { mint } from '@kalakar/testing';
@@ -6,7 +12,7 @@ import sharp from 'sharp';
 import { videoIntake } from '../../src/application/video-intake.js';
 import { leftovers } from '../../src/domain/clean.js';
 import type { VideoAsset } from '../../src/domain/video.js';
-import { inspectMovie } from '../../src/domain/video-probe.js';
+import { inspectMovie, maxTestVideo } from '../../src/domain/video-probe.js';
 import { mediaStage } from '../support/stage.js';
 const stage = mediaStage();
 const service = () =>
@@ -25,6 +31,100 @@ beforeAll(async () => {
 }, 240000);
 afterAll(async () => {
   await stage.stop();
+});
+
+it('strips the FFmpeg 6 compressor tag without changing the video packets', async () => {
+  const dir = await mkdtemp(join(tmpdir(), 'kalakar-encoder-'));
+  const exec = promisify(execFile);
+  const opts = { cwd: dir, windowsHide: true, timeout: 30000 };
+  const intermediate = 'encoded-clean.mp4';
+  const packets = async (name: string) =>
+    (
+      await exec(
+        'ffprobe',
+        [
+          '-v',
+          'error',
+          '-select_streams',
+          'v',
+          '-show_packets',
+          '-show_data_hash',
+          'sha256',
+          '-show_entries',
+          'packet=data_hash',
+          '-of',
+          'csv=p=0',
+          name,
+        ],
+        opts,
+      )
+    ).stdout;
+  try {
+    await writeFile(join(dir, 'fixture.mp4'), await fixture('1280x720'), { flag: 'wx' });
+    // Reproduce Ubuntu's automatic stream label even on newer versions.
+    await exec(
+      'ffmpeg',
+      [
+        '-nostdin',
+        '-v',
+        'error',
+        '-i',
+        'fixture.mp4',
+        '-map',
+        '0',
+        '-c',
+        'copy',
+        '-metadata:s:v:0',
+        'encoder=Lavc libx264',
+        intermediate,
+      ],
+      opts,
+    );
+    const tagged = await readFile(join(dir, intermediate));
+    expect(tagged.includes('Lavc libx264')).toBe(true);
+    expect(tagged.includes(marker)).toBe(true);
+    const original = await packets(intermediate);
+    expect(original.trim().split(/\r?\n/)).toHaveLength(10);
+    const clean = await finishEncodedMovie(dir, 'clean.mp4');
+    expect(clean.bytes.includes('Lavc libx264')).toBe(false);
+    expect(clean.bytes.includes(marker)).toBe(false);
+    expect(clean.playback).toMatchObject({ duration_ms: 1000, audio_codec: 'none' });
+    expect(await packets('clean.mp4')).toBe(original);
+    await rm(join(dir, 'clean.mp4'));
+    for (const size of [maxTestVideo, 0]) {
+      await truncate(join(dir, intermediate), size);
+      await expect(finishEncodedMovie(dir, 'clean.mp4')).rejects.toMatchObject({
+        reason: 'MEDIA.SIZE_EXCEEDED',
+      });
+    }
+    // The final pass must preserve unexpected tracks for the verifier to reject.
+    await exec(
+      'ffmpeg',
+      [
+        '-nostdin',
+        '-y',
+        '-v',
+        'error',
+        '-i',
+        'fixture.mp4',
+        '-map',
+        '0:v',
+        '-map',
+        '0:v',
+        '-c',
+        'copy',
+        intermediate,
+      ],
+      opts,
+    );
+    await expect(finishEncodedMovie(dir, 'clean.mp4')).rejects.toMatchObject({
+      reason: 'MEDIA.METADATA_NOT_REMOVABLE',
+    });
+  } finally {
+    for (const name of ['fixture.mp4', intermediate, 'clean.mp4'])
+      await rm(join(dir, name), { force: true });
+    await rmdir(dir);
+  }
 });
 
 it('refuses policy settings outside the isolated decoder or measured profile', async () => {

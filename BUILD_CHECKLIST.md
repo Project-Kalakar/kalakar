@@ -15,18 +15,18 @@ Every development task in the Seed Build Plan v2 (Part B), stage by stage.
 | Stage | Tasks | Done |
 |---|---:|---:|
 | 0 · Skeleton | 71 | 69 |
-| 1 · Supply and showroom | 76 | 63 |
+| 1 · Supply and showroom | 76 | 64 |
 | 2 · Fulfilment spine | 51 | 40 |
 | 3 · Consumer checkout | 33 | 30 |
-| 4 · Hardening and launch | 20 | 5 |
+| 4 · Hardening and launch | 20 | 7 |
 | 5 · Corporate desk | 20 | 0 |
 | After launch | 11 | 0 |
-| **Stages 0–5** | **271** | **207** |
+| **Stages 0–5** | **271** | **210** |
 
-Including the 11 after-launch tasks, **207 of 282** are checked. The local checks
-for 4.01, 4.02, 4.08 and 4.12–4.14 passed. Both GitHub jobs are still required
+Including the 11 after-launch tasks, **210 of 282** are checked. The local checks
+for 4.02 and 4.12–4.14 passed. Both GitHub jobs are still required
 under [0012](docs/decisions/0012-push-to-main.md). The new DM-15 total is 526.
-Both model clocks passed [run 19](https://github.com/Project-Kalakar/kalakar/actions/runs/51670114919) on retry. Task 1.60 awaits both CI jobs.
+Task 1.60 passed both [model clocks](https://github.com/Project-Kalakar/kalakar/actions/runs/51670114919) and both [CI jobs](https://github.com/Project-Kalakar/kalakar/actions/runs/51670115002) on retry.
 The isolated work on 1.61–1.64 awaits CI and activation checks.
 
 ### Founder review · 25 December 2026
@@ -246,7 +246,7 @@ The stage is finished when all of these pass.
 ### Video · after DM-15 v1.2
 
 - [x] 1.59 · DM-15 v1.2 request written in `REQUESTS.md` (first task of the stage)
-- [ ] 1.60 · DM-15 v1.2 migration, suite, manifest and expected total supplied (0144) — *models 19 passed both clocks, waits for both CI 175 jobs*
+- [x] 1.60 · DM-15 v1.2 migration, suite, manifest and expected total supplied (0144) — models 19 and CI 175 passed
 - [ ] 1.61 · Multipart video upload from the admin console — [isolated transfer path](docs/decisions/0145-admin-video-transfer.md) · *pending GitHub verification and the video activation checks*
 - [ ] 1.62 · Processing job: 720p and 480p MP4, poster image, all metadata and location removed — [isolated worker](docs/decisions/0146-video-processing.md) · *pending GitHub and activation checks*
 - [ ] 1.63 · Staff review of videos, with likeness consent — [isolated review and withdrawal](docs/decisions/0147-video-review.md) · *pending CI, live limits and activation checks*
@@ -425,7 +425,7 @@ The stage is finished when all of these pass.
 
 ### Backups and recovery
 
-- [ ] 4.01 · Nightly `pg_dump` per database, plus WAL archiving — *waits for both GitHub CI jobs (0012)*
+- [x] 4.01 · Nightly `pg_dump` per database, plus WAL archiving — [CI 154](https://github.com/Project-Kalakar/kalakar/actions/runs/50767677997) passed both jobs
 - [ ] 4.02 · Nightly `mongodump` — *waits for both GitHub CI jobs (0012)*
 - [ ] 4.03 · All backups encrypted and copied off the server — *waits for: deploy (decision 0052)*
 - [ ] 4.04 · One restore tested and recorded — *waits for: deploy (decision 0052)*
@@ -438,7 +438,7 @@ The stage is finished when all of these pass.
 
 ### Nightly checks
 
-- [ ] 4.08 · Audit seal: daily seal and Merkle anchor — *waits for both GitHub CI jobs (0012)*
+- [x] 4.08 · Audit seal: daily seal and Merkle anchor — [CI 152](https://github.com/Project-Kalakar/kalakar/actions/runs/50709175898) passed both jobs
 - [x] 4.09 · Merkle roots confirmed by the second (Python) implementation
 - [x] 4.10 · Provenance chain verification
 

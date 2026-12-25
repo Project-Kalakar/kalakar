@@ -59,6 +59,7 @@ it('never keeps tags, audio names, coordinates or stream metadata from probe rep
     { ...report, streams: [{ ...main, codec_name: 'hevc' }] },
     { ...report, streams: [main, { ...sound, codec_name: 'opus' }] },
     { ...report, streams: [{ ...main, tags: { handler_name: 'private' } }] },
+    { ...report, streams: [{ ...main, tags: { encoder: 'Lavc libx264' } }] },
   ]) {
     expect(() => read(changed)).toThrow('MEDIA.METADATA_NOT_REMOVABLE');
   }

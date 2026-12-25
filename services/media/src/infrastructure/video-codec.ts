@@ -80,7 +80,10 @@ const ffmpeg = [
 ];
 const source = 'source.mov';
 const output = 'clean.mp4';
-const files = [source, output, '720p.mp4', '480p.mp4', 'frame.png'];
+type MovieName = typeof output | '720p.mp4' | '480p.mp4';
+const encoded = (name: MovieName) => 'encoded-' + name;
+const movies: MovieName[] = [output, '720p.mp4', '480p.mp4'];
+const files = [source, ...movies, ...movies.map(encoded), 'frame.png'];
 
 async function cleanup(dir: string) {
   // Never accept file names from an upload. Only remove this worker's own fixed files.
@@ -157,11 +160,15 @@ async function probe(dir: string, name: string, clean: boolean) {
   return measurements(report, clean);
 }
 
-async function bounded(dir: string, name: string) {
+async function verifySize(dir: string, name: string) {
   const path = join(dir, name);
   const { size } = await stat(path);
   if (size <= 0 || size >= maxTestVideo) throw new VideoRefusal('MEDIA.SIZE_EXCEEDED');
-  return readFile(path);
+}
+
+async function bounded(dir: string, name: string) {
+  await verifySize(dir, name);
+  return readFile(join(dir, name));
 }
 
 function codec(facts: Facts): Playback {
@@ -172,7 +179,30 @@ function codec(facts: Facts): Playback {
     clean: cleanVideo,
   };
 }
-async function verified(dir: string, name: string) {
+// FFmpeg 6.1 writes a compressor name after clearing stream metadata during
+// encoding. Copy the encoded packets into a fresh container without invoking
+// the encoder again. Keep every track so verification can refuse extras.
+export async function finishEncodedMovie(dir: string, name: MovieName) {
+  const intermediate = encoded(name);
+  await verifySize(dir, intermediate);
+  await run(dir, 'ffmpeg', [
+    ...ffmpeg,
+    ...movieInput,
+    '-i',
+    intermediate,
+    '-map',
+    '0',
+    ...noTags,
+    '-c',
+    'copy',
+    '-fflags',
+    '+bitexact',
+    '-movflags',
+    '+faststart',
+    '-fs',
+    String(maxTestVideo),
+    name,
+  ]);
   const bytes = await bounded(dir, name);
   inspectMovie(bytes);
   const facts = await probe(dir, name, true);
@@ -209,11 +239,11 @@ export async function sanitiseClip(raw: Buffer, contentType: string) {
         '1',
         '-flags:a',
         '+bitexact',
-        output,
+        encoded(output),
       ],
       true,
     );
-    const clean = await verified(dir, output);
+    const clean = await finishEncodedMovie(dir, output);
     if (
       (clean.playback.audio_codec === 'aac') !== original.audio ||
       clean.playback.duration_ms !== original.duration_ms
@@ -234,7 +264,7 @@ export async function variantsForClip(master: Buffer, watermark: boolean) {
     if (Math.min(original.width_px, original.height_px) < 720)
       throw new MediaError('MEDIA.VIDEO_UPSCALE');
     const rendition = async (edge: 720 | 480) => {
-      const file = String(edge) + 'p.mp4';
+      const file = edge === 720 ? '720p.mp4' : '480p.mp4';
       const scale =
         original.width_px >= original.height_px
           ? `scale=-2:${String(edge)}`
@@ -257,9 +287,9 @@ export async function variantsForClip(master: Buffer, watermark: boolean) {
         ...h264,
         '-c:a',
         'copy',
-        file,
+        encoded(file),
       ]);
-      const clip = await verified(dir, file);
+      const clip = await finishEncodedMovie(dir, file);
       if (
         Math.min(clip.width_px, clip.height_px) !== edge ||
         clip.playback.duration_ms !== original.duration_ms ||

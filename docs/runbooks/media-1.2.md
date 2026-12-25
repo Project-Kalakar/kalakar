@@ -100,6 +100,13 @@ playback and a labelled WIP poster using the Media integration suite above.
 It generates only synthetic silent video in temporary storage. Catalogue
 19 supersedes 18 on the next standard host refresh.
 
+Check [0151](../decisions/0151-video-encoder-tags.md) on the runner’s FFmpeg
+version. Older encoders may write a compressor label after tag removal.
+The worker copies the packets to a new container and inspects the result.
+Run the Media suite with the tagged fixture and verify identical packets.
+Budget private temporary space for the intermediate files as well as the
+final movies. Never accept a residual label to get through a failed review.
+
 The test job is `media-video-intake`. Run it once to remove raw material
 and again to check gates and produce private files. A missing rule,
 mismatching receipt, changed grant, fence or storage discrepancy needs

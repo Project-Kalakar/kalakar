@@ -110,7 +110,7 @@ Before the session ends, always do both of these:
 
 ## Current state
 
-_Updated 25 December 2026 during session 29, Codex._
+_Updated 25 December 2026 during session 30, Codex._
 
 - **Founder review** · All 38 questions answered. Swayam chose B for offline artisan
   registration (question 37) and C for the other 37. See `docs/proposals/session-26-review.md`
@@ -119,8 +119,8 @@ _Updated 25 December 2026 during session 29, Codex._
 
 - **Checklist** · `BUILD_CHECKLIST.md` is authoritative (0102). The online page is unchanged. The handover tags
   `checkpoint/session-23-start` and `handover/codex-2026-12-18` remain on GitHub.
-- **Stage 3** · 30 of 33. Stage 2 has 40 of 51, stage 1 has 63 of 76 and stage 0 has 69 of 71.
-  Stage 4 has 5 of 20. **207 of 282** in all. The real Razorpay adapter (3.14) and real paid order (3.30) wait for deployment.
+- **Stage 3** · 30 of 33. Stage 2 has 40 of 51, stage 1 has 64 of 76 and stage 0 has 69 of 71.
+  Stage 4 has 7 of 20. **210 of 282** in all. The real Razorpay adapter (3.14) and real paid order (3.30) wait for deployment.
   Demonstrations remain open (1.72, 2.49, 3.33).
 - **Gifting (1.57)** · Synthetic only. Use invented details with an `@example.test` address
   on /gifting. A successful submission has a receipt. No email, quote, staff owner or real
@@ -162,8 +162,8 @@ _Updated 25 December 2026 during session 29, Codex._
   product history, database checks, backups and recovery tests (0126). Development has
   no production evidence. Swayam confirmed isolated point-in-time recovery tests with
   synthetic PostgreSQL data (0128). The deployment recovery drill remains open.
-- **Media** · DM-15 1.2 is in the repository (0144). 1.60 awaits both CI 175
-  jobs. GitHub models 19 passed both clocks on retry.
+- **Media** · DM-15 1.2 is in the repository (0144). 1.60 passed both CI 175
+  jobs and both model clocks on run 19 at `2f7904e`.
   Existing 1.1 files and search templates are unchanged.
   The development Atlas database has not been upgraded. Read `docs/runbooks/media-1.2.md`
   before any upgrade. No real video rules are in force. 0145 adds a multipart
@@ -240,7 +240,8 @@ _Updated 25 December 2026 during session 29, Codex._
   147 (`f617dc4`), 148 (`c2de751`), 149 (`c7e20a6`), 150 (`29a98e5`)
   and 151 (`0b6f26f`). Data models 13–15 passed both clocks. GitHub refused to start
   the first attempt of both jobs on CI 152–179 and both clocks on data models 16–19 for account billing
-  or a spending limit. **1.60–1.64, 4.08, 4.01, 4.02, 4.12, 4.13 and 4.14 stay open.** Billing belongs to
+  or a spending limit. Both jobs on model retries 16–19 passed. CI 179 ran
+  and exposed the FFmpeg discrepancy fixed under 0151. **1.61–1.64, 4.02, 4.12, 4.13 and 4.14 stay open.** Billing belongs to
   Swayam (0012). See the session 25–28 logs for local evidence.
 - **Laptop** · Docker Desktop on WSL 2. Scratch belongs under `D:\Kalakar-temp`. 18.87 GiB free on D: at the start of session 27.
   Check clone `D:\Kalakar-temp\s18\repo` and
@@ -264,17 +265,19 @@ _Updated 25 December 2026 during session 29, Codex._
   2. Session 28 reached CI 179 at `c094577`, 178 at `36b77bf`, 177 at `75b17c5` and 176 at `14c916c`.
      Both jobs in each run were blocked before
      the first step. Session 27 at `2f7904e` was blocked on CI 175 and models 19. Check the
-     application pushes as well. Both model clocks passed on retry 19. Check CI 175 for 1.60.
+     application pushes as well. CI 175 and models 19 passed on retry for 1.60.
      CI 174 at `0ed55b9` and the handover at `ca00fe9` were blocked like earlier runs.
      Check the existing retry queues before retrying any more blocked runs.
-     CI 152 (`ecf86fd`, 4.08), 154 (`beda4dc`, 4.01), 155 (`97bfd47`, 4.02) and
+     Both CI 152 jobs passed for 4.08 (`ecf86fd`).
+     Both CI 154 jobs passed for 4.01 (`beda4dc`).
+     CI 155 (`97bfd47`, 4.02) and
      156 (`ffd40ab`, 4.12), 158 (`9edd4d4`, 4.13) and 159 (`fc80f43`, 4.14) need
      both jobs green before ticking. Model retries 16–19 passed both clocks.
      Never change spending, access or repository settings.
   3. Read 0144–0148 and the Media runbook. CI 179 retried. Its first job
      passed. Ubuntu FFmpeg 6.1.1 emits an encoder tag on the synthetic
-     master even after deleting the tag. Fix the output in a follow-up
-     commit before pushing. Keep the metadata rejection.
+     master even after deleting the tag. See 0151 for the fix. Check
+     its run on Ubuntu. Keep the metadata rejection.
      Session 28 covers admin multipart intake through buyer playback
      with disposable data. Keep production closed and 2.51 disconnected.
      No real rule, uploads or Atlas upgrade.
@@ -469,6 +472,7 @@ The remaining items need Swayam, operations, the accountant or the lawyer.
 | 0148 | 25 Dec 2026 | Buyer video playback and partial reads in isolation (to be confirmed) | `docs/decisions/0148-video-playback.md` |
 | 0149 | 25 Dec 2026 | Staff provenance lookup, verification and GI decisions (to be confirmed) | `docs/decisions/0149-provenance-and-gi.md` |
 | 0150 | 25 Dec 2026 | Swayam authorised normal pushes during temporary public visibility and requested GitHub retries | `docs/decisions/0150-github-retries.md` |
+| 0151 | 25 Dec 2026 | Strip FFmpeg encoder labels without changing the video packets (to be confirmed) | `docs/decisions/0151-video-encoder-tags.md` |
 
 ## Lessons and gotchas
 
@@ -975,6 +979,19 @@ The remaining items need Swayam, operations, the accountant or the lawyer.
 ---
 
 ## Session history
+
+### 2026-12-25 · Session 30 · Video on the Ubuntu runner
+
+- **Built** · Remove encoder metadata in a final stream copy for the
+  master and both renditions. Keep strict output verification.
+- **Tests** · 1,577 unit, 1,084 integration and 27 Chromium journeys
+  passed locally. The ten-test CR control passed and all nine mutations
+  were caught. Verified unchanged packets on Ubuntu with FFmpeg 6.1.1.
+  Both model clocks passed 4,429 assertions. All 319 volume records matched.
+  CI retries cleared 1.60, 4.08 and 4.01. The total is 210 of 282.
+- **Decision** · 0151 to be confirmed. No change to activation.
+- **Next** · Check the Ubuntu jobs, then Catalogue and Settings.
+- **Log** · `docs/build-log/2026-12-25.md`.
 
 ### 2026-12-25 · Session 29 · Provenance and GI registrations
 
