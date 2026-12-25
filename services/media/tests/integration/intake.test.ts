@@ -466,6 +466,7 @@ describe('the media bucket', () => {
       'head',
       'publish',
       'put',
+      'range',
       'signGet',
       'unpublish',
     ]);
@@ -479,6 +480,7 @@ describe('the media bucket', () => {
       });
     }
     for (const other of [key, 'variant/x/tiny.jpeg', 'quarantine/x']) {
+      expect(await stage.stored.range(other, 0, 1)).toBeNull();
       await expect(stage.stored.unpublish(other)).rejects.toMatchObject({
         code: 'MEDIA.NOT_A_PUBLIC_PATH',
       });

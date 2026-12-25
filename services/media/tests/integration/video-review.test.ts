@@ -3,6 +3,7 @@ import { ConsentRecorded, ConsentWithdrawn, rfc3339, type Envelope } from '@kala
 import { toDisplayId, type Id } from '@kalakar/ids';
 import { mint } from '@kalakar/testing';
 import { NotPermitted } from '@kalakar/permissions';
+import { mediaPage } from '../../src/application/page.js';
 import { videoIntake } from '../../src/application/video-intake.js';
 import { videoReview } from '../../src/application/video-review.js';
 import { review } from '../../src/application/review.js';
@@ -152,6 +153,24 @@ it('removes partial public copies and permits one retry and a staff takedown', a
   ]);
   expect(decisions.map((d) => d.status)).toEqual(['fulfilled', 'rejected']);
   const published = await api.viewAsset(reviewer, assetRef);
+  const view = { includeSynthetic: true };
+  const real = { includeSynthetic: false };
+  const client = mediaPage(stage.mongo.db, stage.stored, true).videos;
+  if (!client) throw new Error('Synthetic video should be enabled');
+  expect(mediaPage(stage.mongo.db, stage.stored).videos).toBeUndefined();
+  expect(await client.find(assetRef, real)).toBeNull();
+  expect(await client.list(published.subjectId, 'work_in_progress', real)).toEqual([]);
+  expect(await client.list(published.subjectId, 'work_in_progress', view)).toMatchObject([
+    { asset: assetRef, usage: 'work_in_progress', width: 1280, height: 720, hasAudio: false },
+  ]);
+  const full = await stage.stored.get('pub/' + id + '/720p.mp4');
+  if (!full) throw new Error('Missing public movie');
+  expect(await client.read(assetRef, '720p', 1, 11, view)).toEqual(full.subarray(1, 12));
+  expect(await client.read(assetRef, '720p', -1, 2, view)).toBeNull();
+  expect(await client.read(assetRef, '720p', 3, 2, view)).toBeNull();
+  expect(await client.read(assetRef, '720p', 0, full.length, view)).toBeNull();
+  expect(await client.read(assetRef, '720p', 0, 10, real)).toBeNull();
+  expect(await client.read(assetRef, '../master' as '720p', 0, 10, view)).toBeNull();
   expect(published).toMatchObject({
     state: 'approved',
     video: { audioReviewed: true },
@@ -173,7 +192,27 @@ it('removes partial public copies and permits one retry and a staff takedown', a
       },
     },
   ]);
-  await api.withdrawAsset(reviewer, { assetRef, reasonCode: 'MEDIA.REPLACED' });
+  expect(await stage.stored.range('variant/' + id + '/720p.mp4', 1, 11)).toBeNull();
+  let reads = 0;
+  const concurrent = mediaPage(
+    stage.mongo.db,
+    {
+      ...stage.stored,
+      range: async (key, start, end) => {
+        reads++;
+        const result = await stage.stored.range(key, start, end);
+        await api.withdrawAsset(reviewer, { assetRef, reasonCode: 'MEDIA.REPLACED' });
+        return result;
+      },
+    },
+    true,
+  ).videos;
+  if (!concurrent) throw new Error('Missing video service');
+  expect(await concurrent.read(assetRef, '720p', 0, 20, view)).toBeNull();
+  expect(reads).toBe(1);
+  expect(await client.read(assetRef, '720p', 0, 20, view)).toBeNull();
+  expect(await client.find(assetRef, view)).toBeNull();
+  expect(await client.list(published.subjectId, 'work_in_progress', view)).toEqual([]);
   await privateOnly(id);
   expect((await stage.eventsOf(id)).at(-1)).toMatchObject({
     type: 'AssetWithdrawn',
@@ -213,6 +252,23 @@ it('pins the consent sequence and retries a failed CDN removal before acknowledg
     audio_reviewed: true,
     likeness_consent: { vault_consent_seq: 1, notice_version: 2 },
   });
+  const clips = mediaPage(stage.mongo.db, stage.stored, true).videos;
+  if (!clips) throw new Error('Missing video service');
+  const view = { includeSynthetic: true };
+  expect(await clips.find(yes.assetRef, view)).not.toBeNull();
+  const grants = stage.root.db.collection<{ _id: string; notice_version: number }>(
+    'likeness_consent',
+  );
+  await grants.updateOne({ _id: principal }, { $set: { notice_version: 3 } });
+  expect(await clips.find(yes.assetRef, view)).toBeNull();
+  await grants.updateOne({ _id: principal }, { $set: { notice_version: 2 } });
+  const mirror = stage.root.db.collection<{ _id: string; vault_consent_seq: number }>(
+    'likeness_consent',
+  );
+  await mirror.updateOne({ _id: principal }, { $set: { vault_consent_seq: 2 } });
+  expect(await clips.find(yes.assetRef, view)).toBeNull();
+  await mirror.updateOne({ _id: principal }, { $set: { vault_consent_seq: 1 } });
+  expect(await clips.find(yes.assetRef, view)).not.toBeNull();
   const revoke = consent(principal, 2, true);
   const bad = desk(stage.stored, {
     kind: 'stand-in',

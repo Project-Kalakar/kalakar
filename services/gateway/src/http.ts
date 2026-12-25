@@ -36,6 +36,7 @@ export class GatewayController {
 
   @All('*path')
   async route(@Req() request: RawBodyRequest<Request>, @Res() response: Response): Promise<void> {
+    const range = request.get('range');
     const result = await this.gateway.handle({
       method: request.method,
       path: request.path.replace(/^\/api/, ''),
@@ -49,6 +50,7 @@ export class GatewayController {
         header: (name) => request.get(name),
       },
       browser: {
+        ...(range !== undefined && { range }),
         cookie: request.get('cookie'),
         host: request.get('host'),
         origin: request.get('origin'),

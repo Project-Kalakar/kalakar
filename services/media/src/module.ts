@@ -105,7 +105,7 @@ export const MEDIA: KalakarModule = {
       ...review({ mongo, library: stored, access, ...clipDesk }),
       ...withdrawals,
     });
-    provide(MEDIA_PAGE, mediaPage(mongo.db, stored));
+    provide(MEDIA_PAGE, mediaPage(mongo.db, stored, enabled));
     return {
       outboxes: [mongoSource('media', mongo.db)],
       consumers: [likeness],

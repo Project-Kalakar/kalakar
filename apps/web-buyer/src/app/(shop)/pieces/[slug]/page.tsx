@@ -1,3 +1,4 @@
+import { Recordings } from '../../../../components/recordings';
 import { BuyArea } from '../../../../components/buy-area';
 import type { BuyerPiecePage, BuyerTimelineStep } from '@kalakar/contracts/buyer';
 import type { Metadata } from 'next';
@@ -100,6 +101,7 @@ export default async function PiecePage({ params }: Props) {
         dot: withheld ? 'var(--text-3)' : 'var(--trust)',
         ring: withheld ? 'var(--text-3)' : 'var(--trust)',
         chips,
+        videos: s.videos,
       },
     ];
   });
@@ -112,6 +114,7 @@ export default async function PiecePage({ params }: Props) {
         dot: 'var(--sunken)',
         ring: 'var(--trust)',
         chips: [],
+        videos: undefined,
       });
     }
     if (reserved) {
@@ -122,6 +125,7 @@ export default async function PiecePage({ params }: Props) {
         dot: 'var(--sunken)',
         ring: 'var(--hallmark)',
         chips: [],
+        videos: undefined,
       });
     }
     steps.push({
@@ -131,6 +135,7 @@ export default async function PiecePage({ params }: Props) {
       dot: 'var(--sunken)',
       ring: 'var(--action)',
       chips: [],
+      videos: undefined,
     });
   }
   const [lead, ...rest] = page.description.paragraphs;
@@ -509,6 +514,7 @@ export default async function PiecePage({ params }: Props) {
         </div>
       </div>
 
+      <Recordings title="A closer look" videos={page.videos} />
       <section
         data-screen-label="About this piece"
         style={{
@@ -792,6 +798,7 @@ export default async function PiecePage({ params }: Props) {
                     </div>
                   )}
                 </div>
+                <Recordings title="Work in progress" videos={s.videos} inline />
               </li>
             ))}
           </ol>

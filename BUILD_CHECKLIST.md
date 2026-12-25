@@ -27,7 +27,7 @@ Including the 11 after-launch tasks, **207 of 282** are checked. The local check
 for 4.01, 4.02, 4.08 and 4.12–4.14 passed. Both GitHub jobs are still required
 under [0012](docs/decisions/0012-push-to-main.md). The new DM-15 total is 526.
 Task 1.60 stays outside the count pending both GitHub jobs and both model clocks.
-The isolated work on 1.61–1.63 awaits CI and activation checks.
+The isolated work on 1.61–1.64 awaits CI and activation checks.
 
 ### Founder review · 25 December 2026
 
@@ -250,7 +250,7 @@ The stage is finished when all of these pass.
 - [ ] 1.61 · Multipart video upload from the admin console — [isolated transfer path](docs/decisions/0145-admin-video-transfer.md) · *pending GitHub verification and the video activation checks*
 - [ ] 1.62 · Processing job: 720p and 480p MP4, poster image, all metadata and location removed — [isolated worker](docs/decisions/0146-video-processing.md) · *pending GitHub and activation checks*
 - [ ] 1.63 · Staff review of videos, with likeness consent — [isolated review and withdrawal](docs/decisions/0147-video-review.md) · *pending CI, live limits and activation checks*
-- [ ] 1.64 · Playback on artisan profiles, product pages and work-in-progress
+- [ ] 1.64 · Playback on artisan profiles, product pages and work-in-progress — [isolated playback and ranges](docs/decisions/0148-video-playback.md) · *pending CI, live limits and activation checks*
 
 ### Go live
 

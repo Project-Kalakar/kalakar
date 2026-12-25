@@ -20,6 +20,7 @@ import type {
   BuyerPicture,
   BuyerTimelineStep,
 } from '@kalakar/contracts/buyer';
+import { clipOf } from './videos.js';
 import { fromDisplayId, isDisplayId } from '@kalakar/ids';
 import { textOf } from './text.js';
 
@@ -189,8 +190,28 @@ export class Reader {
     ];
   }
 
+  async clips(
+    ref: string,
+    usage: 'artisan_at_work' | 'piece_video' | 'work_in_progress',
+    shown: boolean,
+  ) {
+    const videos = this.sources.media().videos;
+    const kind = usage === 'artisan_at_work' ? 'artisan' : 'piece';
+    if (!videos || !this.view.includeSynthetic || !isDisplayId(kind, ref)) return {};
+    const id = fromDisplayId(kind, ref);
+    const rows = await videos.list(id, usage, this.view);
+    const found = rows
+      .filter((row) => row.subjectId === id && row.usage === usage && (shown || !row.depictsPerson))
+      .map(clipOf);
+    return found.length ? { videos: found } : {};
+  }
+
   /** The public record as a timeline, with the work-in-progress pictures still shown. */
-  async timeline(page: ProvenancePage): Promise<BuyerTimelineStep[]> {
+  async timeline(
+    page: ProvenancePage,
+    piece: PublicPiece | undefined,
+    card: BuyerCard | undefined,
+  ): Promise<BuyerTimelineStep[]> {
     const shown = new Set(page.making.filter(({ shown: s }) => s).map(({ asset }) => asset));
     const wip =
       shown.size === 0
@@ -202,6 +223,17 @@ export class Reader {
               this.view,
             );
     const pictures = wip.filter(({ asset }) => shown.has(asset));
+    const clips =
+      shown.size &&
+      card &&
+      piece?.piece === page.piece &&
+      piece.verificationRef === page.verificationRef
+        ? await this.clips(
+            page.piece,
+            'work_in_progress',
+            page.maker.kind === 'shown' && card.maker !== null,
+          )
+        : {};
     let making = 0;
     return page.history.map((link): BuyerTimelineStep => {
       const kind = STEP[link.type] ?? 'other';
@@ -213,6 +245,10 @@ export class Reader {
       if (kind !== 'wip') return step;
       const cited = page.making[making];
       making += 1;
+      const clip = cited?.shown
+        ? clips.videos?.find((item) => item.asset === cited.asset)
+        : undefined;
+      if (clip) return { ...step, videos: [clip] };
       const picture = pictures.find(({ asset }) => asset === cited?.asset);
       return picture === undefined ? step : { ...step, pictures: [pictureOf(picture)] };
     });

@@ -26910,6 +26910,45 @@
                             "additionalProperties": false
                           }
                         },
+                        "videos": {
+                          "maxItems": 50,
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "asset": {
+                                "type": "string",
+                                "pattern": "^asset_[0-7][0-9A-HJKMNP-TV-Z]{25}$"
+                              },
+                              "width": {
+                                "type": "integer",
+                                "exclusiveMinimum": 0,
+                                "maximum": 9007199254740991
+                              },
+                              "height": {
+                                "type": "integer",
+                                "exclusiveMinimum": 0,
+                                "maximum": 9007199254740991
+                              },
+                              "durationMs": {
+                                "type": "integer",
+                                "exclusiveMinimum": 0,
+                                "maximum": 9007199254740991
+                              },
+                              "hasAudio": {
+                                "type": "boolean"
+                              }
+                            },
+                            "required": [
+                              "asset",
+                              "width",
+                              "height",
+                              "durationMs",
+                              "hasAudio"
+                            ],
+                            "additionalProperties": false
+                          }
+                        },
                         "maker": {
                           "anyOf": [
                             {
@@ -27076,6 +27115,45 @@
                                   "required": [
                                     "asset",
                                     "variants"
+                                  ],
+                                  "additionalProperties": false
+                                }
+                              },
+                              "videos": {
+                                "maxItems": 50,
+                                "type": "array",
+                                "items": {
+                                  "type": "object",
+                                  "properties": {
+                                    "asset": {
+                                      "type": "string",
+                                      "pattern": "^asset_[0-7][0-9A-HJKMNP-TV-Z]{25}$"
+                                    },
+                                    "width": {
+                                      "type": "integer",
+                                      "exclusiveMinimum": 0,
+                                      "maximum": 9007199254740991
+                                    },
+                                    "height": {
+                                      "type": "integer",
+                                      "exclusiveMinimum": 0,
+                                      "maximum": 9007199254740991
+                                    },
+                                    "durationMs": {
+                                      "type": "integer",
+                                      "exclusiveMinimum": 0,
+                                      "maximum": 9007199254740991
+                                    },
+                                    "hasAudio": {
+                                      "type": "boolean"
+                                    }
+                                  },
+                                  "required": [
+                                    "asset",
+                                    "width",
+                                    "height",
+                                    "durationMs",
+                                    "hasAudio"
                                   ],
                                   "additionalProperties": false
                                 }
@@ -27552,6 +27630,45 @@
                       "$schema": "https://json-schema.org/draft/2020-12/schema",
                       "type": "object",
                       "properties": {
+                        "videos": {
+                          "maxItems": 50,
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "asset": {
+                                "type": "string",
+                                "pattern": "^asset_[0-7][0-9A-HJKMNP-TV-Z]{25}$"
+                              },
+                              "width": {
+                                "type": "integer",
+                                "exclusiveMinimum": 0,
+                                "maximum": 9007199254740991
+                              },
+                              "height": {
+                                "type": "integer",
+                                "exclusiveMinimum": 0,
+                                "maximum": 9007199254740991
+                              },
+                              "durationMs": {
+                                "type": "integer",
+                                "exclusiveMinimum": 0,
+                                "maximum": 9007199254740991
+                              },
+                              "hasAudio": {
+                                "type": "boolean"
+                              }
+                            },
+                            "required": [
+                              "asset",
+                              "width",
+                              "height",
+                              "durationMs",
+                              "hasAudio"
+                            ],
+                            "additionalProperties": false
+                          }
+                        },
                         "artisan": {
                           "type": "string",
                           "pattern": "^artisan_[0-7][0-9A-HJKMNP-TV-Z]{25}$"
@@ -28556,6 +28673,45 @@
                                       "required": [
                                         "asset",
                                         "variants"
+                                      ],
+                                      "additionalProperties": false
+                                    }
+                                  },
+                                  "videos": {
+                                    "maxItems": 50,
+                                    "type": "array",
+                                    "items": {
+                                      "type": "object",
+                                      "properties": {
+                                        "asset": {
+                                          "type": "string",
+                                          "pattern": "^asset_[0-7][0-9A-HJKMNP-TV-Z]{25}$"
+                                        },
+                                        "width": {
+                                          "type": "integer",
+                                          "exclusiveMinimum": 0,
+                                          "maximum": 9007199254740991
+                                        },
+                                        "height": {
+                                          "type": "integer",
+                                          "exclusiveMinimum": 0,
+                                          "maximum": 9007199254740991
+                                        },
+                                        "durationMs": {
+                                          "type": "integer",
+                                          "exclusiveMinimum": 0,
+                                          "maximum": 9007199254740991
+                                        },
+                                        "hasAudio": {
+                                          "type": "boolean"
+                                        }
+                                      },
+                                      "required": [
+                                        "asset",
+                                        "width",
+                                        "height",
+                                        "durationMs",
+                                        "hasAudio"
                                       ],
                                       "additionalProperties": false
                                     }

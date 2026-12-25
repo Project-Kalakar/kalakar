@@ -106,7 +106,7 @@ Before the session ends, always do both of these:
 
 ## Current state
 
-_Updated 25 December 2026 during session 28, Codex._
+_Updated 25 December 2026 at session 28 handover, Codex._
 
 - **Founder review** · All 38 questions answered. Swayam chose B for offline artisan
   registration (question 37) and C for the other 37. See `docs/proposals/session-26-review.md`
@@ -164,7 +164,9 @@ _Updated 25 December 2026 during session 28, Codex._
   before any upgrade. No real video rules are in force. 0145 adds a multipart
   path for synthetic data on the isolated test host. 0146 adds a private
   FFmpeg worker on that host. 0147 includes recordings in the private
-  review queue and handles staff and vault withdrawal. Seed catalogue 20 and
+  review queue and handles staff and vault withdrawal. 0148 adds buyer
+  playback on the maker, product and verification pages in isolation.
+  Seed catalogue 20 and
   the new audit actions before restarting a rebuilt stack. The development
   laptop is unchanged. No real uploads. Keep 1.61–1.64 and 4.17 open.
   Swayam authorised read-only inventories (0127). R-0044 now has a durable evidence
@@ -227,8 +229,8 @@ _Updated 25 December 2026 during session 28, Codex._
   Both jobs passed on 143 (`b79e501`), 144 (`45fcaa8`), 145 (`631c5db`), 146 (`4ab3bdb`),
   147 (`f617dc4`), 148 (`c2de751`), 149 (`c7e20a6`), 150 (`29a98e5`)
   and 151 (`0b6f26f`). Data models 13–15 passed both clocks. GitHub refused to start
-  both jobs on CI 152–177 and both clocks on data models 16–19 for account billing
-  or a spending limit. **1.60–1.63, 4.08, 4.01, 4.02, 4.12, 4.13 and 4.14 stay open.** Billing belongs to
+  both jobs on CI 152–178 and both clocks on data models 16–19 for account billing
+  or a spending limit. **1.60–1.64, 4.08, 4.01, 4.02, 4.12, 4.13 and 4.14 stay open.** Billing belongs to
   Swayam (0012). See the session 25–28 logs for local evidence.
 - **Laptop** · Docker Desktop on WSL 2. Scratch belongs under `D:\Kalakar-temp`. 18.87 GiB free on D: at the start of session 27.
   Check clone `D:\Kalakar-temp\s18\repo` and
@@ -247,7 +249,7 @@ _Updated 25 December 2026 during session 28, Codex._
 - **Next, in this order**
   1. Check D: free space first and confirm Docker Desktop’s actual data folder before builds.
      Check both jobs of the latest `ci` on main and both clocks on the latest data-model run.
-  2. Session 28 reached CI 177 at `75b17c5` and CI 176 at `14c916c`.
+  2. Session 28 reached CI 178 at `36b77bf`, 177 at `75b17c5` and 176 at `14c916c`.
      Both jobs in each run were blocked before
      the first step. Session 27 at `2f7904e` was blocked on CI 175 and models 19. Check the
      application pushes as well. 1.60 needs both CI jobs and both clocks.
@@ -257,11 +259,10 @@ _Updated 25 December 2026 during session 28, Codex._
      156 (`ffd40ab`, 4.12), 158 (`9edd4d4`, 4.13) and 159 (`fc80f43`, 4.14) need
      both jobs green before ticking. Check model runs 16–19 too.
      Never change spending, access or repository settings.
-  3. Read 0144–0147 and the Media runbook. Session 28 has isolated
-     admin multipart intake, processing and second-person staff review.
-     Continue with buyer playback (1.64) and range requests. Use disposable
-     data. Keep production closed. No real rule, uploads or Atlas upgrade.
-     Recheck rights, consent, fencing, abort, late callbacks and replay.
+  3. Read 0144–0148 and the Media runbook. Verify the 1.64 push.
+     Session 28 covers admin multipart intake through buyer playback
+     with disposable data. Keep production closed and 2.51 disconnected.
+     No real rule, uploads or Atlas upgrade.
   4. Continue admin Provenance and GI registrations under 0129 and 0143. Use all
      three briefs, archives and the supplement as relevant. Continue independently
      while external checks wait. Preserve 0115, 0141, 0142, L.02 and R-0045.
@@ -281,7 +282,7 @@ The remaining items need Swayam, operations, the accountant or the lawyer.
 |---|---|---|
 | 25 Dec 2026 | Real video resolution, duration, size and detector version require a two-person media rule. Counsel to confirm the scope of likeness and voice permissions and codec licensing (0144) | Before enabling video |
 | 24 Dec 2026 | Swayam and the accountant to confirm how to book, reconcile and treat corporate advances for tax under the manual verification workflow (0140, 5.07) | Before stage 5 |
-| 21 Dec 2026 | Swayam to check the organisation’s GitHub Actions allowance or billing. CI 152–177 and models 16–19 could not start (0012) | Before more GitHub checks can run |
+| 21 Dec 2026 | Swayam to check the organisation’s GitHub Actions allowance or billing. CI 152–178 and models 16–19 could not start (0012) | Before more GitHub checks can run |
 | 21 Dec 2026 | Confirm custody of recovery keys, independent off-site destination, retention and restore evidence with operations. Confirm the business measures and maker criteria before using real data (0122–0124) | Before deployment |
 | 21 Dec 2026 | Set retention for the locked audit evidence with counsel, including time for disposal. Choose durable log retention and an alarm destination | Before deployment |
 | 21 Dec 2026 | Counsel and operations to settle English and Hindi gifting notices, retention including abandoned attempts, withdrawal and authorised reply access | Before accepting real enquiries |
@@ -450,9 +451,14 @@ The remaining items need Swayam, operations, the accountant or the lawyer.
 | 0145 | 25 Dec 2026 | Admin multipart video transfers on the isolated test host (to be confirmed) | `docs/decisions/0145-admin-video-transfer.md` |
 | 0146 | 25 Dec 2026 | Private single-host video processing in tests (to be confirmed) | `docs/decisions/0146-video-processing.md` |
 | 0147 | 25 Dec 2026 | Second-person video review and withdrawal in isolation (to be confirmed) | `docs/decisions/0147-video-review.md` |
+| 0148 | 25 Dec 2026 | Buyer video playback and partial reads in isolation (to be confirmed) | `docs/decisions/0148-video-playback.md` |
 
 ## Lessons and gotchas
 
+- **Buyer playback** · The Media intake integration suite inventories all
+  storage methods, including range. Keep its version and private path
+  checks. A test policy can put picture and video upload forms together.
+  Scope repeated labels such as Piece ID to the intended form.
 - **Multipart video** · A restart can find a completed quarantine object
   without a Mongo receipt. Check the exact size and type, expiry, owner,
   fence and current consent again. Check the receipt on retry. Never
@@ -952,6 +958,18 @@ The remaining items need Swayam, operations, the accountant or the lawyer.
 ---
 
 ## Session history
+
+### 2026-12-25 · Session 28 continued · Buyer playback
+
+- **Built** · 1.64 in isolation. Posters and two MP4 profiles, partial reads,
+  visibility checks and withdrawal on maker, product and verification pages.
+- **Tests** · 1,574 unit, 1,082 integration and 25 Chromium journeys passed.
+  Batches CJ–CM caught 43 faults with six distinct controls and one repeat.
+  Both clocks passed 4,429 assertions. All 319 volume records matched.
+  See the continuation prompt for session 29 in the log.
+- **Decision** · 0148 to be confirmed. No real policy, activation or deployment.
+- **Next** · Admin Provenance and GI registrations. Keep the billing and
+  media activation gates open. See `docs/build-log/2026-12-25.md`.
 
 ### 2026-12-25 · Session 28 continued · Staff review
 

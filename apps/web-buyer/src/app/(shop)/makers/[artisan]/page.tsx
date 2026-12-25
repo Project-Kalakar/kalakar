@@ -1,3 +1,4 @@
+import { Recordings } from '../../../../components/recordings';
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
@@ -328,6 +329,7 @@ export default async function MakerPage({ params }: Props) {
           </div>
         </div>
       </section>
+      <Recordings title={first + ' at work'} videos={page.videos} />
 
       <section
         data-screen-label="Their pieces"

@@ -1,3 +1,4 @@
+import { videoPage } from './video-page.js';
 import { imageScope } from './image-scope.js';
 import { imageSubjects, type MediaPageContract, type PublicPicture } from '@kalakar/contracts';
 import { fromDisplayId, isDisplayId, isUuid, toDisplayId, type Id } from '@kalakar/ids';
@@ -14,9 +15,10 @@ const USAGES = Object.keys(imageSubjects);
  * copies under `pub/` (DM-15 §07). A picture withdrawn, rejected or waiting for review is never
  * named, and its copy is gone once withdrawn (decision 0040: the BFF stands in for the CDN).
  */
-export function mediaPage(db: Db, library: Library): MediaPageContract {
+export function mediaPage(db: Db, library: Library, enabled = false): MediaPageContract {
   const assets = db.collection<AssetDocument>('asset');
   return {
+    ...(enabled && { videos: videoPage(db, library) }),
     async pictures(query, view) {
       const subjects = [...new Set(query.subjectIds)].filter((id) => isUuid(id)).slice(0, MOST);
       const usages = query.usages.filter((usage) => USAGES.includes(usage));

@@ -284,7 +284,36 @@ export interface PublicPicture {
 }
 
 /** What the buyer site asks of Media without an account. */
+export interface PublicVideo {
+  readonly asset: string;
+  readonly usage: 'artisan_at_work' | 'piece_video' | 'work_in_progress';
+  readonly subjectId: string;
+  readonly depictsPerson: boolean;
+  readonly durationMs: number;
+  readonly width: number;
+  readonly height: number;
+  readonly hasAudio: boolean;
+  readonly sizes: Readonly<Record<'720p' | '480p' | 'poster', number>>;
+}
+interface VideoScope {
+  readonly includeSynthetic: boolean;
+}
 export interface MediaPageContract {
+  readonly videos?: {
+    readonly list: (
+      subjectId: string,
+      usage: PublicVideo['usage'],
+      view: VideoScope,
+    ) => Promise<readonly PublicVideo[]>;
+    readonly find: (asset: string, view: VideoScope) => Promise<PublicVideo | null>;
+    readonly read: (
+      asset: string,
+      part: keyof PublicVideo['sizes'],
+      start: number,
+      end: number,
+      view: VideoScope,
+    ) => Promise<Uint8Array | null>;
+  };
   /** The approved pictures of these subjects for these usages, oldest first. */
   readonly pictures: (
     query: {

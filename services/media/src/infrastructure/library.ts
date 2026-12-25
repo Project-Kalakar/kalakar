@@ -31,6 +31,7 @@ export interface Library {
     contentType: string,
     metadata?: Readonly<Record<string, string>>,
   ) => Promise<void>;
+  readonly range: (key: string, start: number, end: number) => Promise<Buffer | null>;
   readonly get: (key: string) => Promise<Buffer | null>;
   readonly head: (key: string) => Promise<Stored | null>;
   /** Copies a private variant to its public path. */
@@ -67,6 +68,36 @@ export function library(
           Metadata: { ...metadata },
         }),
       );
+    },
+    async range(key, start, end) {
+      if (
+        !key.startsWith('pub/') ||
+        !Number.isSafeInteger(start) ||
+        !Number.isSafeInteger(end) ||
+        start < 0 ||
+        end < start
+      )
+        return null;
+      try {
+        const result = await client.send(
+          new GetObjectCommand({
+            Bucket: bucket,
+            Key: key,
+            Range: 'bytes=' + String(start) + '-' + String(end),
+          }),
+        );
+        if (
+          result.ContentLength !== end - start + 1 ||
+          !result.ContentRange?.startsWith('bytes ' + String(start) + '-' + String(end) + '/')
+        ) {
+          await result.Body?.transformToWebStream().cancel();
+          return null;
+        }
+        return Buffer.from((await result.Body?.transformToByteArray()) ?? []);
+      } catch (error) {
+        if (missing(error)) return null;
+        throw error;
+      }
     },
     async get(key) {
       try {

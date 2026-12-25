@@ -133,6 +133,28 @@ Retry a failed invalidation before acknowledging a withdrawal. No manual
 edits to approvals, grants, processed events or storage versions. A
 withdrawal keeps private copies and cannot serve as an erasure receipt.
 
+## Checking playback on the test host
+
+For [0148](../decisions/0148-video-playback.md), use the same isolated
+checkout, FFmpeg and disposable storage. After building, run in sequence
+
+```bash
+pnpm --filter @kalakar/svc-bff-buyer test
+pnpm --filter @kalakar/web-buyer test
+pnpm --filter @kalakar/svc-gateway test
+pnpm --filter @kalakar/svc-media test:integration
+pnpm --filter @kalakar/host-seed test:journey
+```
+
+The main journey uses a generated silent clip on a synthetic listing.
+With H.264 support it plays the actual outputs at 1440 and 390 pixels.
+Verify the poster, no automatic movie requests, byte window responses,
+withdrawal, subsequent 404 and absence after reload. The separate display
+journeys use an isolated loopback fixture for maker and verification
+layouts. Keep the same single Playwright worker. Test the consent sequence,
+notice and withdrawal during an outstanding read against Media directly.
+These checks do not cover the live CDN or recovery of downloaded bytes.
+
 ## Before enabling video or erasure
 
 Keep all video intake and playback disabled until 1.61–1.64 are verified.

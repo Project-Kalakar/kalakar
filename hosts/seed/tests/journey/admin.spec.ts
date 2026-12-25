@@ -1,5 +1,6 @@
 /// <reference lib="dom" />
 
+import { execFileSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import {
   expect,
@@ -10,6 +11,8 @@ import {
 } from '@playwright/test';
 import {
   ACCESS_TOKENS,
+  MEDIA_DESK,
+  STAFF,
   ARTISAN_DESK,
   CATALOGUE_DESK,
   PRIVACY_DESK,
@@ -290,7 +293,10 @@ test('synthetic staff enrol, step up, invite and approve a privileged staff role
 
       const pictureViews = page.getByRole('group', { name: 'Picture views' });
       await pictureViews.getByRole('button', { name: 'Upload', exact: true }).click();
-      await page.getByLabel('Piece ID').fill(newUuidV7());
+      await page
+        .getByRole('region', { name: 'Upload a picture' })
+        .getByLabel('Piece ID')
+        .fill(newUuidV7());
       await page.getByLabel('Picture', { exact: true }).setInputFiles({
         name: 'synthetic.png',
         mimeType: 'image/png',
@@ -719,7 +725,10 @@ test('synthetic staff enrol, step up, invite and approve a privileged staff role
       // category and a listing with its words, published. The relay then lists the piece.
       await page.getByRole('button', { name: 'Pictures', exact: true }).click();
       await pictureViews.getByRole('button', { name: 'Upload', exact: true }).click();
-      await page.getByLabel('Piece ID').fill(parseDisplayId(pieceRef).id);
+      await page
+        .getByRole('region', { name: 'Upload a picture' })
+        .getByLabel('Piece ID')
+        .fill(parseDisplayId(pieceRef).id);
       await page.getByLabel('Picture', { exact: true }).setInputFiles({
         name: 'primary.png',
         mimeType: 'image/png',
@@ -862,6 +871,13 @@ test('synthetic staff enrol, step up, invite and approve a privileged staff role
 
       // The buyer site (1.52–1.56): the listed piece as a buyer finds it, with no account.
       // Reduced motion: nothing waits to be scrolled into view (README §4).
+      const recording = await prepareRecording(
+        app.host.contracts(),
+        curator,
+        await callerOf(invited.context(), app.host.contracts()),
+        parseDisplayId(pieceRef).id,
+        (name) => app.host.runJob(name),
+      );
       const shop = await browser.newPage({
         reducedMotion: 'reduce',
         viewport: { width: 1440, height: 900 },
@@ -887,6 +903,11 @@ test('synthetic staff enrol, step up, invite and approve a privileged staff role
       ).toBeVisible();
       await expect(shop.getByText('Sample piece (placeholder title)').first()).toBeVisible();
       await shot('01-home');
+      const movieRequests: string[] = [];
+      shop.on('request', (req) => {
+        if (/\/api\/buyer\/videos\/[^/]+\/(480p|720p)$/.test(req.url()))
+          movieRequests.push(req.url());
+      });
       await shop.goto(`${shopUrl}/pieces/sample-piece-journey`);
       await expect(
         shop.getByRole('heading', { level: 1, name: 'Sample piece (placeholder title)' }),
@@ -901,6 +922,8 @@ test('synthetic staff enrol, step up, invite and approve a privileged staff role
       });
       await expect(shop.getByRole('button', { name: 'Crafts', exact: true })).toBeInViewport();
       await shot('02-product');
+      expect(movieRequests).toEqual([]);
+      await checkRecording(shop, shopUrl, recording);
       // A guest holds the piece for fifteen minutes (decisions 0093, 0096): the hold's countdown on
       // the piece's page and in the bag, and the pincode check in the checkout's own words.
       // The piece is listed on Catalogue's event, and SVC-08 mirrors Piece's: two hops of the relay.
@@ -1552,7 +1575,10 @@ test('synthetic staff enrol, step up, invite and approve a privileged staff role
       expect(await app.host.runJob('outbox-relay')).toBe(true);
       await page.getByRole('button', { name: 'Pictures', exact: true }).click();
       await pictureViews.getByRole('button', { name: 'Upload', exact: true }).click();
-      await page.getByLabel('Piece ID').fill(parseDisplayId(secondRef).id);
+      await page
+        .getByRole('region', { name: 'Upload a picture' })
+        .getByLabel('Piece ID')
+        .fill(parseDisplayId(secondRef).id);
       await page.getByLabel('Picture', { exact: true }).setInputFiles({
         name: 'second.png',
         mimeType: 'image/png',
@@ -1986,4 +2012,146 @@ async function verifyIfAsked(page: Page, code: () => Promise<string>): Promise<b
   await page.getByRole('button', { name: 'Verify', exact: true }).click();
   await expect(page.getByText('Identity verified until', { exact: false })).toBeVisible();
   return true;
+}
+// Only the authenticated synthetic test identities from startAdminHost are
+// used here. The clip is invented, silent and carries no person's likeness.
+async function prepareRecording(
+  contracts: ContractResolver,
+  uploader: Caller,
+  reviewer: Caller,
+  subjectId: string,
+  runJob: (name: string) => Promise<boolean>,
+) {
+  const media = contracts.resolve(MEDIA_DESK);
+  const current = await media.currentIntakeRule(uploader);
+  if (!current) throw new Error('Synthetic image rule missing');
+  const terms = {
+    ...current.terms,
+    version: current.terms.version + 1,
+    video: {
+      minShortEdgePx: 720,
+      maxDurationMs: 5000,
+      maxBytes: 8388608,
+      detectorVersion: 'video.measurements.v1',
+    },
+  };
+  const request = await media.requestIntakeRule(uploader, {
+    terms,
+    justification: 'Synthetic recording used by the disposable buyer journey',
+  });
+  await contracts
+    .resolve(STAFF)
+    .decideApproval(reviewer, { requestId: request.requestId, decision: 'approved' });
+  await media.publishIntakeRule(uploader, { terms, approvalId: request.requestId });
+  const clip = execFileSync(
+    'ffmpeg',
+    [
+      '-nostdin',
+      '-v',
+      'error',
+      '-f',
+      'lavfi',
+      '-i',
+      'color=blue:size=1280x720:rate=10:duration=1',
+      '-an',
+      '-c:v',
+      'libx264',
+      '-threads',
+      '1',
+      '-pix_fmt',
+      'yuv420p',
+      '-movflags',
+      'frag_keyframe+empty_moov',
+      '-f',
+      'mp4',
+      'pipe:1',
+    ],
+    { windowsHide: true, timeout: 30000 },
+  );
+  const uploadId = newUuidV7();
+  await media.videoUpload(uploader, {
+    action: 'open',
+    uploadId,
+    subjectId,
+    usage: 'piece_video',
+    depictsPerson: false,
+    contentType: 'video/mp4',
+    bytes: clip.length,
+  });
+  const { part } = await media.videoUpload(uploader, { action: 'part', uploadId, partNumber: 1 });
+  if (!part) throw new Error('Missing synthetic transfer URL');
+  const sent = await fetch(part.url, { method: 'PUT', body: new Uint8Array(clip) });
+  expect(sent.ok).toBe(true);
+  const { assetRef } = await media.videoUpload(uploader, { action: 'complete', uploadId });
+  expect(await runJob('media-video-intake')).toBe(true);
+  expect(await runJob('media-video-intake')).toBe(true);
+  expect((await media.viewAsset(reviewer, assetRef)).state).toBe('awaiting_review');
+  await media.decideAsset(reviewer, { assetRef, decision: 'approve', audioReviewed: true });
+  return {
+    assetRef,
+    withdraw: () => media.withdrawAsset(reviewer, { assetRef, reasonCode: 'MEDIA.TAKEDOWN' }),
+  };
+}
+
+async function checkRecording(
+  shop: Page,
+  shopUrl: string,
+  clip: Awaited<ReturnType<typeof prepareRecording>>,
+) {
+  const video = shop.getByRole('region', { name: 'A closer look' }).locator('video');
+  await expect(video).toBeAttached();
+  await expect(video).toHaveAttribute('preload', 'none');
+  await expect(video).toHaveJSProperty('autoplay', false);
+  await expect(video).toHaveJSProperty('controls', true);
+  await expect(video).toHaveJSProperty('paused', true);
+  const base = shopUrl + '/api/buyer/videos/' + clip.assetRef + '/';
+  expect(await video.getAttribute('poster')).toBe(new URL(base + 'poster').pathname);
+  const poster = await shop.request.get(base + 'poster');
+  expect(poster.headers()['content-type']).toBe('image/jpeg');
+  for (const profile of ['720p', '480p']) {
+    const part = await shop.request.get(base + profile, { headers: { range: 'bytes=4-7' } });
+    expect(part.status()).toBe(206);
+    expect(part.headers()['content-range']).toMatch(/^bytes 4-7\/\d+$/);
+    expect(part.headers()['cache-control']).toContain('no-store');
+    expect((await part.body()).toString('ascii')).toBe('ftyp');
+  }
+  expect((await shop.request.get(base + 'master')).status()).toBe(404);
+  const invalid = await shop.request.get(base + '480p', { headers: { range: 'bytes=999999999-' } });
+  expect(invalid.status()).toBe(416);
+  expect(invalid.headers()['content-range']).toMatch(/^bytes \*\/\d+$/);
+  if (
+    await video.evaluate(
+      (v: HTMLVideoElement) => v.canPlayType('video/mp4; codecs="avc1.42E01E"') !== '',
+    )
+  ) {
+    for (const width of [1440, 390]) {
+      if (width === 390) {
+        await shop.setViewportSize({ width, height: 844 });
+        await shop.reload();
+      }
+      await video.scrollIntoViewIfNeeded();
+      await test.info().attach('synthetic-product-' + String(width), {
+        body: await shop.getByRole('region', { name: 'A closer look' }).screenshot(),
+        contentType: 'image/png',
+      });
+      await video.evaluate(async (v: HTMLVideoElement) => v.play());
+      await expect.poll(() => video.evaluate((v: HTMLVideoElement) => v.ended)).toBe(true);
+      expect(await video.evaluate((v: HTMLVideoElement) => v.currentSrc)).toBe(
+        base + (width === 390 ? '480p' : '720p'),
+      );
+      expect(
+        await video.evaluate(
+          (v: HTMLVideoElement) => v.getBoundingClientRect().width <= innerWidth,
+        ),
+      ).toBe(true);
+    }
+    await shop.setViewportSize({ width: 1440, height: 900 });
+  }
+  await clip.withdraw();
+  expect((await shop.request.get(base + 'poster')).status()).toBe(404);
+  expect((await shop.request.get(base + '720p', { headers: { range: 'bytes=0-' } })).status()).toBe(
+    404,
+  );
+  await shop.reload();
+  await expect(video).toHaveCount(0);
 }

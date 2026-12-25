@@ -18,6 +18,7 @@ export {
   type MediaContract,
   type MediaPageContract,
   type PublicPicture,
+  type PublicVideo,
   type MediaIntakeTerms,
   type MediaReviewDecision,
   type MediaUploadRequest,

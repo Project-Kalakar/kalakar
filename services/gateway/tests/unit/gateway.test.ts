@@ -79,6 +79,13 @@ afterAll(() => app.close());
 const http = () => supertest(app.getHttpServer());
 const last = () => seen.at(-1);
 
+it('keeps the browser Range header for partial media without inventing one', async () => {
+  await http().get('/api/buyer/open').set('Range', 'bytes=42-').expect(200);
+  expect(last()?.browser?.range).toBe('bytes=42-');
+  await http().get('/api/buyer/open').expect(200);
+  expect(last()?.browser).not.toHaveProperty('range');
+});
+
 describe('HTTP security headers', () => {
   it('covers success, auth refusal, misses and parser failures without advertising Express', async () => {
     const requests = [

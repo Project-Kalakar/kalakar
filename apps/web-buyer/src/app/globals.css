@@ -166,3 +166,18 @@
     animation: none;
   }
 }
+
+/* Let native video controls use the full timeline width on narrow screens. */
+.timeline-recording {
+  position: relative;
+  grid-column: 3;
+}
+@media (max-width: 640px) {
+  .timeline-recording {
+    grid-column: 1 / -1;
+    background: var(--surface);
+  }
+  [data-screen-label='Follow the thread'] .timeline-recording {
+    background: var(--sunken);
+  }
+}

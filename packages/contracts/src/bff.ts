@@ -12,6 +12,7 @@ export interface CallerIdentity {
 }
 
 export interface BrowserRequest {
+  readonly range?: string;
   readonly cookie: string | undefined;
   readonly host: string | undefined;
   readonly origin: string | undefined;

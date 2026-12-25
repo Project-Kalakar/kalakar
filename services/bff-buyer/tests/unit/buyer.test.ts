@@ -1,3 +1,4 @@
+import { byteWindow } from '../../src/byte-window.js';
 import { describe, expect, it } from '@jest/globals';
 import {
   CATALOGUE_PAGE,
@@ -15,6 +16,7 @@ import {
   type PublicPicture,
   type PublicPiece,
   type PublicView,
+  type PublicVideo,
   type SearchContract,
 } from '@kalakar/contracts';
 import type { BuyerCard, BuyerListingPage, BuyerPiecePage } from '@kalakar/contracts/buyer';
@@ -116,9 +118,14 @@ const page = (piece: string, over: Partial<ProvenancePage> = {}): ProvenancePage
 
 function bff(
   world: World,
-  extra: { provenance?: Partial<ProvenancePageContract>; search?: SearchContract } = {},
+  extra: {
+    videos?: NonNullable<MediaPageContract['videos']>;
+    synthetic?: boolean;
+    provenance?: Partial<ProvenancePageContract>;
+    search?: SearchContract;
+  } = {},
 ) {
-  const view = { includeSynthetic: true };
+  const view = { includeSynthetic: extra.synthetic ?? true };
   const catalogue: CataloguePageContract = {
     resolveSlug: (namespace, slug) => {
       if (slug === 'old-name') {
@@ -226,6 +233,7 @@ function bff(
     makers: (refs) => Promise.resolve(makers.filter((m) => refs.includes(m.artisan))),
   };
   const media: MediaPageContract = {
+    ...(extra.videos && { videos: extra.videos }),
     pictures: (query) =>
       Promise.resolve(
         [
@@ -630,5 +638,156 @@ describe('the module (decision 0070)', () => {
       expect(asked.every((x) => x === asked[0])).toBe(true);
     }
     expect(views).toEqual({ production: false, development: true, test: true });
+  });
+});
+
+describe('public video visibility and delivery', () => {
+  it('accepts one inclusive range and bounds every offset', () => {
+    expect(byteWindow(undefined, 4)).toEqual({ start: 0, end: 3, partial: false });
+    expect(byteWindow('bytes=1-2', 4)).toEqual({ start: 1, end: 2, partial: true });
+    expect(byteWindow('BYTES=0-0', 4)).toEqual({ start: 0, end: 0, partial: true });
+    expect(byteWindow('bytes=2-', 4)).toEqual({ start: 2, end: 3, partial: true });
+    expect(byteWindow('bytes=1-200', 4)).toEqual({ start: 1, end: 3, partial: true });
+    expect(byteWindow('bytes=-1', 4)).toEqual({ start: 3, end: 3, partial: true });
+    expect(byteWindow('bytes=-20', 4)).toEqual({ start: 0, end: 3, partial: true });
+    for (const bad of [
+      '',
+      'bytes=-',
+      'bytes=-0',
+      'bytes=4-',
+      'bytes=2-1',
+      'bytes=0-0,2-3',
+      'bytes=0-2a',
+      'bits=1-2',
+      'bytes=0-1.4',
+      'bytes=-9007199254740992',
+      'bytes=0-9007199254740992',
+      'bytes=--5',
+      '0'.repeat(100),
+      'bytes=' + '0'.repeat(100) + '-1',
+      'bytes=4-5',
+    ]) {
+      expect(byteWindow(bad, 4)).toBeNull();
+    }
+    expect(byteWindow(undefined, 0)).toBeNull();
+  });
+
+  it('links a maker, piece and cited work in progress while checking scope on each read', async () => {
+    const w = world();
+    const item = listingOf(w, {});
+    if (!item.piece) throw new Error('Missing test subject');
+    const id = fromDisplayId('piece', item.piece);
+    const movie: PublicVideo = {
+      asset: ref('asset'),
+      subjectId: id,
+      usage: 'piece_video',
+      depictsPerson: true,
+      width: 1280,
+      height: 720,
+      durationMs: 1000,
+      hasAudio: false,
+      sizes: { '720p': 4, '480p': 3, poster: 2 },
+    };
+    const maker = {
+      ...movie,
+      asset: ref('asset'),
+      subjectId: fromDisplayId('artisan', shownMaker),
+      usage: 'artisan_at_work' as const,
+    };
+    const hidden = {
+      ...maker,
+      asset: ref('asset'),
+      subjectId: fromDisplayId('artisan', hiddenMaker),
+    };
+    const wip = { ...movie, asset: ref('asset'), usage: 'work_in_progress' as const };
+    const all = [movie, maker, hidden, wip];
+    let reads = 0;
+    const videos: NonNullable<MediaPageContract['videos']> = {
+      list: () => Promise.resolve(all),
+      find: (asset) => Promise.resolve(all.find((x) => x.asset === asset) ?? null),
+      read: (_ref, _part, start, end) => {
+        reads++;
+        return Promise.resolve(new Uint8Array([2, 4, 6, 8]).slice(start, end + 1));
+      },
+    };
+    const history = page(item.piece, { making: [{ asset: wip.asset, seq: 1, shown: true }] });
+    let shown = true;
+    const api = bff(w, {
+      videos,
+      provenance: { verify: () => Promise.resolve(shown ? history : null) },
+    });
+    const piece = (await api.handle(get('/piece', { slug: item.slug }))).body as BuyerPiecePage;
+    expect(piece.videos?.map((x) => x.asset)).toEqual([movie.asset]);
+    expect(piece.timeline[0]?.videos?.map((x) => x.asset)).toEqual([wip.asset]);
+    expect(JSON.stringify(piece.videos)).not.toContain(id);
+    expect((await api.handle(get('/maker', { artisan: shownMaker }))).body).toMatchObject({
+      videos: [{ asset: maker.asset }],
+    });
+    expect((await api.handle(get('/maker', { artisan: hiddenMaker }))).body).not.toHaveProperty(
+      'videos',
+    );
+    const path = (v: PublicVideo, part = '720p') => '/videos/' + v.asset + '/' + part;
+    const request = (range: string) => ({
+      ...get(path(movie)),
+      browser: {
+        range,
+        adminRequest: false,
+        cookie: undefined,
+        origin: undefined,
+        host: undefined,
+        fetchSite: undefined,
+        ip: null,
+        userAgent: null,
+      },
+    });
+    expect(await api.handle(request('bytes=1-2'))).toMatchObject({
+      status: 206,
+      body: new Uint8Array([4, 6]),
+      headers: {
+        'accept-ranges': 'bytes',
+        'content-range': 'bytes 1-2/4',
+        'content-length': '2',
+        'content-type': 'video/mp4',
+        'cache-control': 'private, no-store',
+      },
+    });
+    expect(await api.handle(get(path(maker, 'poster')))).toMatchObject({
+      status: 200,
+      body: new Uint8Array([2, 4]),
+      headers: { 'content-type': 'image/jpeg' },
+    });
+    expect((await api.handle(get(path(wip, '480p')))).status).toBe(200);
+    expect(await api.handle(request('bytes=4-'))).toMatchObject({
+      status: 416,
+      headers: { 'content-range': 'bytes */4' },
+    });
+    const verify = get('/verify', { code: 'CQ31REXGRJ15' });
+    expect((await api.handle(verify)).body).toMatchObject({
+      timeline: [{ videos: [{ asset: wip.asset }] }],
+    });
+    w.listings = [{ ...item, artisan: hiddenMaker }];
+    expect((await api.handle(verify)).body).toMatchObject({ timeline: [{ kind: 'wip' }] });
+    expect(JSON.stringify((await api.handle(verify)).body)).not.toContain(wip.asset);
+    expect((await api.handle(get(path(movie)))).status).toBe(404);
+    expect((await api.handle(get(path(wip)))).status).toBe(404);
+    w.listings = [];
+    expect(JSON.stringify((await api.handle(verify)).body)).not.toContain(wip.asset);
+    w.listings = [item];
+    shown = false;
+    for (const key of [
+      path(wip),
+      path(hidden),
+      path(movie, 'master'),
+      path(movie) + '/unexpected',
+      '/videos/x/poster',
+    ]) {
+      expect((await api.handle(get(key))).status).toBe(404);
+    }
+    expect((await bff(w, { videos, synthetic: false }).handle(request('bytes=0-'))).status).toBe(
+      404,
+    );
+    w.listings = [];
+    expect((await api.handle(request('bytes=0-'))).status).toBe(404);
+    expect(reads).toBe(3);
   });
 });

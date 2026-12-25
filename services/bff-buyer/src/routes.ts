@@ -11,6 +11,7 @@ import type {
 import {
   BUYER_ACCESS_COOKIE,
   BUYER_PICTURE_PATH,
+  BUYER_VIDEO_PATH,
   buyerOperations,
   type BuyerCard,
   type BuyerListingPage,
@@ -20,6 +21,7 @@ import {
   type BuyerTimelineStep,
 } from '@kalakar/contracts/buyer';
 import { isDisplayId } from '@kalakar/ids';
+import { playVideo } from './videos.js';
 import { buyerAuthRoutes } from './auth.js';
 import { Reader, makerMatches, type Sources } from './compose.js';
 import { standInPayRoutes } from './pay.js';
@@ -369,8 +371,13 @@ export function buyerBff(
         heldAt: piece.heldAt,
         verificationRef: piece.verificationRef,
         pictures: pictures.get(piece.piece) ?? [],
+        ...(await reader.clips(
+          piece.piece,
+          'piece_video',
+          makers.get(listing.artisan)?.maker.kind === 'shown',
+        )),
         maker: await reader.maker(makers.get(listing.artisan)),
-        timeline: page === null ? [] : await reader.timeline(page),
+        timeline: page === null ? [] : await reader.timeline(page, piece, card),
         care: textOf(craft?.careMd),
         gi: page === null ? [] : page.gi.map(({ giName }) => ({ giName })),
         byMaker: await reader.cards(others(byMaker)),
@@ -388,6 +395,9 @@ export function buyerBff(
       return {
         artisan,
         maker: await reader.maker(found),
+        ...(found.maker.kind === 'shown'
+          ? await reader.clips(artisan, 'artisan_at_work', true)
+          : {}),
         crafts: found.crafts.flatMap((ref) => {
           const craft = crafts.find(({ craft: c }) => c === ref);
           return craft === undefined ? [] : [{ name: craft.name, slug: craft.slug }];
@@ -404,11 +414,10 @@ export function buyerBff(
       const page = await provenance.verify(typed);
       if (page === null) return { kind: 'not_found' };
       const catalogue = reader.sources.catalogue();
-      const [listings, pieces, craft, timeline] = await Promise.all([
+      const [listings, pieces, craft] = await Promise.all([
         catalogue.listings({ piece: page.piece }, view),
         reader.pieces([page.piece]),
         reader.craftByRef(page.craft),
-        reader.timeline(page),
       ]);
       const [card] = await reader.cards(listings);
       const piece = pieces.get(page.piece);
@@ -434,7 +443,7 @@ export function buyerBff(
         sizeMm: piece?.dimensionsMm ?? null,
         heldAt: piece?.heldAt ?? null,
         weightG: piece?.weightG ?? null,
-        timeline,
+        timeline: await reader.timeline(page, piece, card),
         gi: page.gi.map(({ giName }) => ({ giName })),
       };
     },
@@ -480,6 +489,8 @@ export function buyerBff(
       if (shop?.owns(request.method, request.path) === true) return shop.handle(request);
       if (pay?.owns(request.method, request.path) === true) return pay.handle(request);
       if (request.method !== 'GET') return problem(405, 'method not allowed');
+      if (request.path.startsWith(BUYER_VIDEO_PATH + '/'))
+        return playVideo(new Reader(sources, view), request.path, request.browser?.range);
       if (request.path.startsWith(BUYER_PICTURE_PATH + '/')) return picture(request.path);
       const id = routes.get(request.path);
       if (id === undefined) return problem(404, 'not found');

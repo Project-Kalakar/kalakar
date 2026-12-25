@@ -1,3 +1,4 @@
+import { Recordings } from '../../../../components/recordings';
 import type { BuyerTimelineStep } from '@kalakar/contracts/buyer';
 import type { Metadata } from 'next';
 import Link from 'next/link';
@@ -78,6 +79,7 @@ export default async function VerifyResult({ params }: Props) {
           {
             date: date(s.occurredAt),
             ...text,
+            videos: s.videos,
             dot: s.kind === 'withheld' ? 'var(--text-3)' : 'var(--trust)',
           },
         ];
@@ -447,6 +449,7 @@ export default async function VerifyResult({ params }: Props) {
                           </span>
                         )}
                       </div>
+                      <Recordings title="Work in progress" videos={s.videos} inline />
                     </li>
                   ))}
                 </ol>

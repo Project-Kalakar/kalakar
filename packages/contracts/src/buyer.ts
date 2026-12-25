@@ -213,10 +213,20 @@ export const buyerListingPage = z.strictObject({
   }),
 });
 
+export const buyerVideo = z.strictObject({
+  asset: displayOf('asset'),
+  width: z.int().positive(),
+  height: z.int().positive(),
+  durationMs: z.int().positive(),
+  hasAudio: z.boolean(),
+});
+export type BuyerVideo = z.infer<typeof buyerVideo>;
+const pageVideos = z.array(buyerVideo).max(50).optional();
 export const buyerTimelineStep = z.strictObject({
   kind: z.enum(['created', 'wip', 'hub', 'qc', 'gi', 'withheld', 'dispatched', 'other']),
   occurredAt: instant,
   pictures: z.array(buyerPicture),
+  videos: pageVideos,
 });
 
 export const buyerPiecePage = z.strictObject({
@@ -229,6 +239,7 @@ export const buyerPiecePage = z.strictObject({
   heldAt: z.enum(['hub', 'maker']),
   verificationRef: z.string().nullable(),
   pictures: z.array(buyerPicture),
+  videos: pageVideos,
   maker: buyerMaker.nullable(),
   timeline: z.array(buyerTimelineStep),
   care: buyerText,
@@ -238,6 +249,7 @@ export const buyerPiecePage = z.strictObject({
 });
 
 export const buyerMakerPage = z.strictObject({
+  videos: pageVideos,
   artisan: displayOf('artisan'),
   maker: buyerMaker.nullable(),
   crafts: z.array(z.strictObject({ name: z.string(), slug })),
@@ -327,6 +339,10 @@ export type BuyerOperation = keyof typeof buyerOperations;
 export type BuyerQuery<K extends BuyerOperation> = z.input<(typeof buyerOperations)[K]['query']>;
 export type BuyerOutput<K extends BuyerOperation> = z.infer<(typeof buyerOperations)[K]['output']>;
 
+/** Only approved delivery profiles can be requested (0148). */
+export const BUYER_VIDEO_PATH = '/videos';
+export const buyerVideoPath = (asset: string, profile: 'poster' | '480p' | '720p') =>
+  BUYER_PREFIX + BUYER_VIDEO_PATH + '/' + asset + '/' + profile;
 /** A picture's public copy, served by the BFF until there is a CDN (decision 0040). */
 export const BUYER_PICTURE_PATH = '/pictures';
 export const buyerPicturePath = (asset: string, profile: string) =>
