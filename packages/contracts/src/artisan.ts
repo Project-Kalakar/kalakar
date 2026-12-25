@@ -18,7 +18,24 @@ export interface Cluster {
   readonly openedAt: string;
 }
 
+export interface RegistrationSwitch {
+  readonly engaged: boolean;
+  readonly changedBy: string | null;
+  /** Preserve the database clock's microseconds as the expected version on writes. */
+  readonly changedAt: string | null;
+  readonly reason: string | null;
+}
+
 export interface ArtisanContract {
+  readonly registrationSwitch: (caller: Caller) => Promise<RegistrationSwitch>;
+  readonly setRegistrationSwitch: (
+    caller: Caller,
+    input: {
+      readonly expectedAt: string;
+      readonly engaged: boolean;
+      readonly reason: string;
+    },
+  ) => Promise<RegistrationSwitch>;
   readonly listClusters: (caller: Caller) => Promise<readonly Cluster[]>;
   /** F-05 reads this before accepting a submission. F-04 does not depend on it. */
   readonly selfRegistrationOpen: () => Promise<boolean>;

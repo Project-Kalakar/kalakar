@@ -72,6 +72,21 @@ open. Check **Approvals** and the relevant history before trying again.
 The hub console is at **http://127.0.0.1:3300** and the shop at **http://127.0.0.1:3100**. Then the two drills
 can be run by hand: `docs/runbooks/drills.md`.
 
+## 4 · Checking the registration setting
+
+After the normal host seed refresh, open **Settings and switches**.
+Check who last changed artisan self-registration and why. Off blocks
+self-registration while keeping field visits available. If the row is
+missing, the feature stays off. Check the migration before any change.
+
+Only the SUPER_ADMIN of the two development logins can change it.
+A change affects everyone on this stack. Use a short reason without
+personal information and a fresh authenticator code. If the record has
+changed, reload the switch and review the newer decision. A reason
+for reopening may take time to reach **Audit trail**. See
+[0153](../decisions/0153-registration-switch.md). This control does
+not install the deferred custom builds service.
+
 ## If something goes wrong
 
 - "Choose a different password": the password was found in a list of leaked ones. Choose another.

@@ -35,6 +35,7 @@ export {
   type AgreementEntry,
   type Applicant,
   type ArtisanContract,
+  type RegistrationSwitch,
   type ArtisanConsentPurpose,
   type ArtisanConsentReference,
   type ArtisanPublicProfile,

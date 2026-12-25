@@ -562,7 +562,31 @@ const inboxWire = z.object({
   next: notifRef.nullable(),
 });
 
+const registrationSwitch = z.strictObject({
+  engaged: z.boolean(),
+  changedBy: z.string().nullable(),
+  changedAt: instant.nullable(),
+  reason: z.string().nullable(),
+});
+
 export const adminOperations = {
+  registrationSwitch: operation(
+    'POST',
+    '/switches/artisan-self-registration',
+    empty,
+    registrationSwitch,
+  ),
+  setRegistrationSwitch: operation(
+    'POST',
+    '/switches/artisan-self-registration/change',
+    z.strictObject({
+      expectedAt: instant,
+      engaged: z.boolean(),
+      reason: z.string().trim().min(5).max(240),
+      code,
+    }),
+    z.strictObject({ result: registrationSwitch, elevatedUntil: instant }),
+  ),
   ...staffSessionOperations,
   overview: operation(
     'POST',

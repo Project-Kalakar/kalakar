@@ -1,5 +1,6 @@
 import {
   ARTISAN_DESK,
+  STAFF,
   type Agreement,
   type Applicant,
   type ArtisanSummary,
@@ -78,6 +79,22 @@ const agreementOut = (agreement: Agreement) => ({
 export function artisanRoutes(contracts: ContractResolver): Route[] {
   const desk = () => contracts.resolve(ARTISAN_DESK);
   return [
+    operation('registrationSwitch', async (_input, _request, caller) => ({
+      body: await desk().registrationSwitch(staffCaller(caller)),
+    })),
+    operation('setRegistrationSwitch', async ({ code, ...input }, _request, caller) => {
+      const staff = staffCaller(caller);
+      // Require a fresh code for this one change, even with an elevated session.
+      const { elevatedUntil } = await contracts
+        .resolve(STAFF)
+        .stepUp(staff, { code, permission: 'system.flags.edit' });
+      return {
+        body: {
+          result: await desk().setRegistrationSwitch(staff, input),
+          elevatedUntil: elevatedUntil.toISOString(),
+        },
+      };
+    }),
     operation('artisanClusters', async (_input, _request, caller) => ({
       body: [...(await desk().listClusters(staffCaller(caller)))],
     })),

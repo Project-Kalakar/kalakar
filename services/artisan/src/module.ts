@@ -30,6 +30,7 @@ import { fieldOnboarding } from './application/onboarding.js';
 import { artisanPage } from './application/page.js';
 import { payoutRates } from './application/payout-rates.js';
 import { artisanProfile } from './application/profile.js';
+import { registrationControls } from './application/switches.js';
 import { artisanRoster } from './application/roster.js';
 import { agreementScans } from './application/scans.js';
 import { AUDIT_ACTIONS } from './events/audit-actions.js';
@@ -89,6 +90,7 @@ export const ARTISAN: KalakarModule = {
       ...onboarding,
       ...fieldIntake({ ...deps, fieldKey }, onboarding.captureFieldApplicant),
       ...artisanRoster(deps),
+      ...registrationControls(deps, environment(env) === 'production'),
       ...contactReads(deps),
       ...artisanCrafts(deps),
       ...agreements(deps),

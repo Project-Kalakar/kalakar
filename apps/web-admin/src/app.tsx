@@ -22,6 +22,7 @@ import { InboxScreen } from './inbox.js';
 import { InvoicesScreen } from './invoices.js';
 import { MediaScreen } from './media.js';
 import { PiecesScreen } from './pieces.js';
+import { SettingsScreen } from './switches.js';
 import { MonitoringScreen } from './monitoring.js';
 import { PayoutsScreen } from './payouts.js';
 import { PricingScreen } from './pricing.js';
@@ -180,6 +181,19 @@ function Console({
       label: 'Overview',
       allowed: true,
       content: <Overview session={session} open={setArea} now={now} />,
+    },
+    {
+      key: 'switches',
+      label: 'Settings and switches',
+      allowed: session.permissions.includes('system.audit.view'),
+      content: (
+        <SettingsScreen
+          session={session}
+          verified={(until) => {
+            onSession({ ...session, elevatedUntil: until });
+          }}
+        />
+      ),
     },
     {
       key: 'monitoring',

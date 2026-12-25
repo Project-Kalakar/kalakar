@@ -17,6 +17,15 @@ export const ARTISAN_AUDIT = {
 
 export const AUDIT_ACTIONS: readonly AuditAction[] = [
   {
+    entityType: 'artisan_switch',
+    serviceId: SERVICE,
+    entityIdPattern: '^artisan_self_registration$',
+    retentionClass: 'standard',
+    action: 'registration_changed',
+    changeKind: 'update',
+    description: 'Stop or allow artisan self-registration',
+  },
+  {
     ...applicant,
     action: 'captured',
     changeKind: 'create',

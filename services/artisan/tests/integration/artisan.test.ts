@@ -104,7 +104,12 @@ beforeAll(async () => {
         !known ||
         permission === denied ||
         (!permission.startsWith('artisan.') &&
-          !['payout.view', 'privacy.token.detokenize'].includes(permission))
+          ![
+            'payout.view',
+            'privacy.token.detokenize',
+            'system.flags.edit',
+            'system.audit.view',
+          ].includes(permission))
       ) {
         return Promise.resolve<Decision>({ kind: 'deny', reason: 'ACCESS.NOT_HELD' });
       }
@@ -1582,6 +1587,82 @@ describe('field onboarding', () => {
     });
   });
 
+  it('changes the self-registration switch once under step-up and audits both directions', async () => {
+    // All actors are generated fixtures. The module has no explicit development
+    // setting in this suite, so only the fixture assigned to the real partition can act.
+    const desk = contracts.resolve(ARTISAN_DESK);
+    const key = 'artisan_self_registration';
+    const seed = await desk.registrationSwitch(real);
+    expect(lastAsked).toMatchObject({ permission: 'system.audit.view' });
+    expect(seed).toMatchObject({ engaged: false, changedBy: 'seed:DM-05', reason: null });
+    expect(seed.changedAt).toMatch(/\.\d{6}Z$/);
+    const input = { expectedAt: seed.changedAt ?? '', engaged: true, reason: 'Synthetic pause' };
+    await expect(desk.registrationSwitch(caller)).rejects.toThrow('ARTISAN.SWITCH_ENVIRONMENT');
+    await expect(desk.setRegistrationSwitch(caller, input)).rejects.toThrow(
+      'ARTISAN.SWITCH_ENVIRONMENT',
+    );
+    try {
+      denied = 'system.audit.view';
+      await expect(desk.registrationSwitch(real)).rejects.toThrow(NotPermitted);
+      denied = 'system.flags.edit';
+      await expect(desk.setRegistrationSwitch(real, input)).rejects.toThrow(NotPermitted);
+    } finally {
+      denied = undefined;
+    }
+    for (const reason of ['   ', 'test', 'x'.repeat(241), 'test@example.test', 'test\ntest']) {
+      await expect(desk.setRegistrationSwitch(real, { ...input, reason })).rejects.toThrow(
+        'ARTISAN.SWITCH_INVALID',
+      );
+    }
+    await expect(
+      desk.setRegistrationSwitch(real, { ...input, engaged: 'yes' as never }),
+    ).rejects.toThrow('ARTISAN.SWITCH_INVALID');
+    await expect(desk.setRegistrationSwitch(real, { ...input, engaged: false })).rejects.toThrow(
+      'ARTISAN.SWITCH_INVALID',
+    );
+    expect(await desk.registrationSwitch(real)).toEqual(seed);
+    expect(await auditsOf('artisan_switch', key)).toEqual([]);
+    const results = await Promise.allSettled([
+      desk.setRegistrationSwitch(real, input),
+      desk.setRegistrationSwitch(real, input),
+    ]);
+    expect(results.filter((row) => row.status === 'fulfilled')).toHaveLength(1);
+    expect(results.find((row) => row.status === 'rejected')).toMatchObject({
+      reason: { code: 'ARTISAN.SWITCH_CHANGED' },
+    });
+    const stopped = await desk.registrationSwitch(real);
+    expect(stopped).toMatchObject({ engaged: true, reason: input.reason, changedBy: real.actor });
+    expect(stopped.changedAt).not.toEqual(seed.changedAt);
+    expect(await desk.selfRegistrationOpen()).toBe(false);
+    const resume = {
+      expectedAt: stopped.changedAt ?? '',
+      engaged: false,
+      reason: 'Synthetic resume',
+    };
+    const opened = await desk.setRegistrationSwitch(real, resume);
+    expect(lastAsked).toMatchObject({ permission: 'system.flags.edit' });
+    expect(opened).toMatchObject({ engaged: false, reason: null, changedBy: real.actor });
+    expect(await desk.registrationSwitch(real)).toEqual(opened);
+    expect(await desk.selfRegistrationOpen()).toBe(true);
+    // A later return to the original state still invalidates the first form.
+    await expect(desk.setRegistrationSwitch(real, input)).rejects.toThrow('ARTISAN.SWITCH_CHANGED');
+    const meta = {
+      actor: real.actor,
+      permission: 'system.flags.edit',
+      action: 'registration_changed',
+      elevation: 'step_up',
+    };
+    const after = { is_engaged: 'true', reason: input.reason, changed_at: stopped.changedAt };
+    expect(await auditsOf('artisan_switch', key)).toEqual([
+      { ...meta, before: { is_engaged: 'false', reason: null, changed_at: seed.changedAt }, after },
+      {
+        ...meta,
+        before: after,
+        after: { is_engaged: 'false', reason: resume.reason, changed_at: opened.changedAt },
+      },
+    ]);
+  });
+
   it('reads the self-registration switch live and keeps field intake available', async () => {
     const desk = contracts.resolve(ARTISAN_DESK);
     await expect(desk.selfRegistrationOpen()).resolves.toBe(true);
@@ -1599,6 +1680,19 @@ describe('field onboarding', () => {
       "DELETE FROM app.kill_switch WHERE switch_key = 'artisan_self_registration'",
     );
     await expect(desk.selfRegistrationOpen()).resolves.toBe(false);
+    expect(await desk.registrationSwitch(real)).toEqual({
+      engaged: true,
+      changedBy: null,
+      changedAt: null,
+      reason: null,
+    });
+    await expect(
+      desk.setRegistrationSwitch(real, {
+        expectedAt: '',
+        engaged: false,
+        reason: 'Synthetic recovery',
+      }),
+    ).rejects.toThrow('ARTISAN.SWITCH_CHANGED');
   });
 
   it('clears the search code, location and public values when the vault erases identity', async () => {

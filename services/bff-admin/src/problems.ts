@@ -154,6 +154,20 @@ export function domainProblem(error: unknown): BffResponse | undefined {
       return problem(422, 'A consent given on paper needs the reference of its scan', {
         code: error.code,
       });
+    case 'ARTISAN.SWITCH_CHANGED':
+      return problem(
+        409,
+        'The switch changed or is missing. Reload and check it before trying again.',
+        { code: error.code },
+      );
+    case 'ARTISAN.SWITCH_INVALID':
+      return problem(
+        422,
+        'Choose the other state and give a short operational reason without personal details.',
+        { code: error.code },
+      );
+    case 'ARTISAN.SWITCH_ENVIRONMENT':
+      return problem(403, 'This account cannot manage switches here.', { code: error.code });
     case 'ARTISAN.UNKNOWN':
       return problem(404, 'Artisan not found', { code: error.code });
     case 'ARTISAN.UNKNOWN_APPLICATION':

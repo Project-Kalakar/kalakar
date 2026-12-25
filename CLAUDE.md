@@ -110,7 +110,7 @@ Before the session ends, always do both of these:
 
 ## Current state
 
-_Updated 25 December 2026 during session 31, Codex._
+_Updated 26 December 2026 during session 33, Codex._
 
 - **Founder review** · All 38 questions answered. Swayam chose B for offline artisan
   registration (question 37) and C for the other 37. See `docs/proposals/session-26-review.md`
@@ -120,7 +120,7 @@ _Updated 25 December 2026 during session 31, Codex._
 - **Checklist** · `BUILD_CHECKLIST.md` is authoritative (0102). The online page is unchanged. The handover tags
   `checkpoint/session-23-start` and `handover/codex-2026-12-18` remain on GitHub.
 - **Stage 3** · 30 of 33. Stage 2 has 40 of 51, stage 1 has 64 of 76 and stage 0 has 69 of 71.
-  Stage 4 has 9 of 20. **212 of 282** in all. The real Razorpay adapter (3.14) and real paid order (3.30) wait for deployment.
+  Stage 4 has 11 of 20. **214 of 282** in all. The real Razorpay adapter (3.14) and real paid order (3.30) wait for deployment.
   Demonstrations remain open (1.72, 2.49, 3.33).
 - **Gifting (1.57)** · Synthetic only. Use invented details with an `@example.test` address
   on /gifting. A successful submission has a receipt. No email, quote, staff owner or real
@@ -187,6 +187,10 @@ _Updated 25 December 2026 during session 31, Codex._
   can see the current decision per registration and piece. They still
   cannot verify or refuse their own claim. Missing and altered entries
   block new claims and verification. No real GI code was added.
+- **Settings** · 0153 adds a read-only view and a guarded change for artisan
+  self-registration. Every change requires a fresh code, the last observed
+  timestamp and a reason. Seed the audit catalogue on the next host refresh.
+  No live setting changed. Keep 4.16 open and ENG-06 deferred.
 - **Admin design** · 0129 covers access, navigation, device display choices, shared
   controls, Monitoring and Overview counts. Swayam confirmed separate test and real returns
   in both dashboards and backend checks for requests, decisions and hub receipts (0130).
@@ -241,7 +245,7 @@ _Updated 25 December 2026 during session 31, Codex._
   and 151 (`0b6f26f`). Data models 13–15 passed both clocks. GitHub refused to start
   the first attempt of both jobs on CI 152–179 and both clocks on data models 16–19 for account billing
   or a spending limit. Both jobs on model retries 16–19 passed. CI 179 ran
-  and exposed the FFmpeg discrepancy fixed under 0151. Both jobs passed at `742b563` in CI 180. **1.61–1.64, 4.13 and 4.14 stay open.** Billing belongs to
+  and exposed the FFmpeg discrepancy fixed under 0151. Both jobs passed at `742b563` in CI 180. **1.61–1.64 stay open for activation.** Billing belongs to
   Swayam (0012). See the session 25–28 logs for local evidence.
 - **Laptop** · Docker Desktop on WSL 2. Scratch belongs under `D:\Kalakar-temp`. 18.87 GiB free on D: at the start of session 27.
   Check clone `D:\Kalakar-temp\s18\repo` and
@@ -262,27 +266,18 @@ _Updated 25 December 2026 during session 31, Codex._
      Verify repository visibility and check the existing retry queues (0150).
      Local main can be ahead of origin. Preserve every local commit and edit.
      Check both jobs of the latest `ci` on main and both clocks on the latest data-model run.
-  2. Session 28 reached CI 179 at `c094577`, 178 at `36b77bf`, 177 at `75b17c5` and 176 at `14c916c`.
-     Both jobs in each run were blocked before
-     the first step. Session 27 at `2f7904e` was blocked on CI 175 and models 19. Check the
-     application pushes as well. CI 175 and models 19 passed on retry for 1.60.
-     CI 174 at `0ed55b9` and the handover at `ca00fe9` were blocked like earlier runs.
-     Check the existing retry queues before retrying any more blocked runs.
-     Both CI 152 jobs passed for 4.08 (`ecf86fd`).
-     Both CI 154 jobs passed for 4.01 (`beda4dc`).
-     Both CI 155 jobs passed for 4.02 (`97bfd47`).
-     Both CI 156 jobs passed for 4.12 (`ffd40ab`).
-     CI 158 (`9edd4d4`, 4.13) and 159 (`fc80f43`, 4.14) need
-     both jobs green before ticking. Model retries 16–19 passed both clocks.
+  2. Swayam resumed work on 26 December. Continue independent tasks in
+     order. Leave the old automatic follow-up disabled. Check both jobs
+     on the Settings commit after the normal push under 0012 and 0150.
+  3. CI 181 passed on Catalogue. CI 152–170 and 175–176 passed on retry.
+     Model retries 16–19 passed both clocks. CI 171 attempt three started
+     on 26 December. CI 172–174 still need retries. Verify current status,
+     visibility and commit IDs before proceeding. Keep main runs sequential.
      Never change spending, access or repository settings.
-  3. Read 0144–0148 and the Media runbook. CI 179 retried. Its first job
-     passed. Ubuntu FFmpeg 6.1.1 emits an encoder tag on the synthetic
-     master even after deleting the tag. Both jobs passed on the follow-up
-     in CI 180. Keep the metadata rejection under 0151.
-     Session 28 covers admin multipart intake through buyer playback
-     with disposable data. Keep production closed and 2.51 disconnected.
-     No real rule, uploads or Atlas upgrade.
-  4. Continue Settings and switches, then staff Messages under 0129 and 0143. Use all
+     The historical video attempts 177–179 failed in integration. The
+     corrected worker passed in CI 180 and 181. Keep metadata checks,
+     production gates and the separation of 2.51. See 0144–0148 and 0151.
+  4. Continue staff Messages, then Payouts and ledger under 0129 and 0143. Use all
      three briefs, archives and the supplement as relevant. Continue independently
      while external checks wait. Preserve 0115, 0141, 0142, L.02 and R-0045.
      Swayam chose finished pieces and manually reviewed custom enquiries (0139).
@@ -475,6 +470,7 @@ The remaining items need Swayam, operations, the accountant or the lawyer.
 | 0150 | 25 Dec 2026 | Swayam authorised normal pushes during temporary public visibility and requested GitHub retries | `docs/decisions/0150-github-retries.md` |
 | 0151 | 25 Dec 2026 | Strip FFmpeg encoder labels without changing the video packets (to be confirmed) | `docs/decisions/0151-video-encoder-tags.md` |
 | 0152 | 25 Dec 2026 | Catalogue titles, address history and the staff editor (to be confirmed) | `docs/decisions/0152-staff-catalogue.md` |
+| 0153 | 25 Dec 2026 | Settings, stepped-up registration changes and audit (to be confirmed) | `docs/decisions/0153-registration-switch.md` |
 
 ## Lessons and gotchas
 
@@ -982,6 +978,32 @@ The remaining items need Swayam, operations, the accountant or the lawyer.
 
 ## Session history
 
+### 2026-12-26 · Session 33 · Resume Settings verification
+
+- **Scope** · Preserved the staged 0153 implementation and the two verified
+  Monitoring checks. 214 of 282. No new activation or approval.
+- **Evidence** · Compared the index with the clean application tree, checked
+  the 37 fault results and three controls, and confirmed both GitHub jobs
+  for 4.13 and 4.14. Both fresh clocks passed all 4,429 assertions.
+  All 319 historical volume records matched. Retried the cancelled
+  CI 171 on its original commit.
+- **Next** · Verify the Settings push, then Messages and Payouts and ledger.
+- **Log** · `docs/build-log/2026-12-26.md`.
+
+### 2026-12-25 · Session 32 · Settings and switches
+
+- **Built** · Read the DM-05 switch, verify a fresh code, compare the
+  exact timestamp, audit the change and report missing or stale state.
+- **Tests** · The Artisan integration, staff routes and browser controls
+  passed. All 37 faults in CX–CZ caught. CI 181 passed on Catalogue.
+  Checked 4.13 and 4.14 on retries 158 and 159, reaching 214 of 282.
+- **Decision** · 0153 to be confirmed. No change to launch controls.
+- **Stopped on request** · The clean build, 1,582 unit tests, 1,086
+  integration tests and 31 journeys passed. The first model clock was
+  interrupted. Both clocks and the Settings commit, push and CI remain.
+- **Next** · Finish Settings verification, then staff Messages and Payouts and ledger.
+- **Log** · `docs/build-log/2026-12-25.md`.
+
 ### 2026-12-25 · Session 31 · Staff Catalogue
 
 - **Built** · Five tabs, scoped title and address history, guarded GI
@@ -1184,50 +1206,8 @@ The remaining items need Swayam, operations, the accountant or the lawyer.
   day); a DM-12 version for the address label and the return note; the founders' own setup on the stack.
 - **Log:** `docs/build-log/2026-12-18.md`
 
-### 2026-12-17 · Stage 3 · Payment, delivery, returns, the buyer's own name and addresses (session 22)
-
-- **Done:** payment against a Razorpay stand-in (0097) with DM-04 revision 1.3 (0098); SVC-08's payment
-  commands and late capture; ENG-01 (`engines/order`), the order saga with failure injected at every step;
-  shipments, `OrderDelivered`, `OrderClosed`, a stand-in courier and the ledger's postings (0099); returns
-  and the return page (0100); the buyer's own name and saved addresses with DM-01 revision 1.3 and the
-  vault's `readOwn` (0101). Ticked, with `ci` runs 131 and 132 green: **3.03, 3.11–3.13, 3.15–3.20, 3.27,
-  3.29**. Stage 3 at 26 of 33; 193 of 282 in all. Worked without the founder, at their request.
-- **Tests:** Payment 25, Availability 37, Order 62, ENG-01 30 integration; the vault 95; Identity's buyers
-  28; buyer BFF 55 unit; DM-01 102 and DM-04 73 suites. The journey pays, follows the piece to delivered,
-  requests a return and sees the buyer's name and address. Faults: AG (52; 35 first, 15 after tests, AG33
-  shown equivalent), AH (30; 19 first, 8 after tests, AH05 and AH06 shown equivalent); the survivors not yet
-  planted again.
-- **Decisions:** 0097 payment · 0098 DM-04 1.3 · 0099 delivery · 0100 returns · 0101 the buyer's own name and
-  addresses, DM-01 1.3 (all to be confirmed). **Plan disagreements:** none new.
-- **Requests:** none new in `REQUESTS.md`; a DM-12 version for a return note and an address label is noted.
-- **Problems:** a journey run lost to the relay's parallel sources; two strict-lint findings; a host suite
-  whose container did not start beside other suites; the journey still expecting a pincode where the
-  address now shows in full; numeric sums; reads before commit; DM-12's count rule against released
-  allocations.
-- **Next:** `ci` on the last push; plant the survivors again; batch AI for 0101; rebuild the development
-  stack; the drills and stage 2's exit test.
-- **Log:** `docs/build-log/2026-12-17.md` (session 22)
-
-### 2026-12-17 · Stages 0, 1 and 3 · Atlas, real Google sign-in, the buyer's shop (session 21)
-
-- **Done:** the founder answered every question (0094). Atlas connected and DM-10/15/16 applied unchanged
-  (0095); every health check ok. Real Google sign-in tested by the founder: **1.12 ticked**. A new checklist
-  page with all 282 tasks and the file's ticks. Stage 3's confirmed work ticked (3.01, 3.02, 3.04, 3.06,
-  3.08–3.10, 3.21, 3.24) and, with `ci` run 128 green, the shop's (3.07, 3.23, 3.25, 3.26, 3.28). The buyer's
-  shop (0096): BFF routes, Order's quote, the bag, checkout, account and order pages, "Add to bag", the
-  stand-in pincode master. Stage 3 at 14 of 33; 181 of 282 in all.
-- **Tests:** Order 35, buyer BFF 48 unit, Logistics 80, Media 57 unit, Artisan 55; the journey through the
-  shop. Faults: AF (15 and a control; 13 caught first, AF06 after its text was fixed, AF14 after a test).
-- **Decisions:** 0094 the founder's answers · 0095 Atlas and local storage · 0096 the buyer's shop.
-  **Plan disagreements:** none new; 0089's is settled by 0094.
-- **Requests:** none new; R-0002 updated with what the cluster confirmed.
-- **Problems:** `publish_files` and folders outside the session; ESLint and an `.mjs` script in `infra/tools`;
-  the BFF without zod; the shop's first full check stopped at lint (27 strict findings, fixed); the journey's
-  hold was refused until the relay had carried the piece to SVC-08; the host suite once met the unreachable
-  leaked-password check (passed on a re-run).
-- **Next:** payment with a Razorpay stand-in, then shipments, delivery and returns.
-- **Log:** `docs/build-log/2026-12-17.md` (session 21)
-
+- **2026-12-17 · Stage 3** · Payments, delivery, returns and buyer details (log `docs/build-log/2026-12-17.md`, session 22).
+- **2026-12-17 · Stages 0, 1 and 3** · Atlas, real Google sign-in and the buyer shop (log `docs/build-log/2026-12-17.md`, session 21).
 - **2026-12-16 · Stages 1 and 3** · Google sign-in, ENG-04 and the first part of Order (log `docs/build-log/2026-12-16.md`, session 20).
 
 <!-- Newest first. Copy this template for each session:

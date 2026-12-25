@@ -1,6 +1,8 @@
 import { describe, expect, it } from '@jest/globals';
 import {
   ARTISAN_DESK,
+  STAFF,
+  type StaffContract,
   ContractRegistry,
   PRIVACY_DESK,
   type ArtisanContract,
@@ -219,6 +221,62 @@ const ask = async (path: string, body: unknown, method = 'POST') => {
   calls.length = 0;
   return bff.handle(signedIn(path, body, method));
 };
+
+it('checks a fresh code before changing a switch and keeps it out of Artisan', async () => {
+  const registry = new ContractRegistry();
+  const path = '/switches/artisan-self-registration';
+  const callsMade: unknown[] = [];
+  const expectedAt = '2026-12-25T10:00:00.123456Z';
+  const initial = { engaged: false, changedAt: expectedAt, changedBy: 'seed:DM-05', reason: null };
+  const change = { engaged: true, expectedAt, reason: 'Synthetic test' };
+  const result = {
+    engaged: true,
+    reason: change.reason,
+    changedAt: '2026-12-25T10:00:01.123456Z',
+    changedBy: person.displayId,
+  };
+  const until = new Date('2026-12-25T10:10:00Z');
+  const desk: Pick<ArtisanContract, 'registrationSwitch' | 'setRegistrationSwitch'> = {
+    registrationSwitch: () => Promise.resolve(initial),
+    setRegistrationSwitch: (who, input) => {
+      callsMade.push(['change', who.actor, input]);
+      return Promise.resolve(result);
+    },
+  };
+  const staff: Pick<StaffContract, 'stepUp'> = {
+    stepUp: (who, input) => {
+      callsMade.push(['verify', who.actor, input]);
+      if (input.code !== '123456')
+        return Promise.reject(
+          Object.assign(new Error('AUTH.WRONG_CODE'), { code: 'AUTH.WRONG_CODE' }),
+        );
+      return Promise.resolve({ elevatedUntil: until });
+    },
+  };
+  registry.bind(ARTISAN_DESK, desk as ArtisanContract);
+  registry.bind(STAFF, staff as StaffContract);
+  const bff = adminBff(registry);
+  expect((await bff.handle(signedIn(path, null))).body).toEqual(initial);
+  const submit = (body: unknown) => bff.handle(signedIn(path + '/change', body));
+  for (const body of [
+    change,
+    { ...change, code: '123456', reason: '    ' },
+    { ...change, code: '123456', expectedAt: null },
+  ]) {
+    expect((await submit(body)).status).toBe(400);
+  }
+  expect(callsMade).toEqual([]);
+  expect((await submit({ ...change, code: '000000' })).status).not.toBe(200);
+  expect((await submit({ ...change, code: '123456' })).body).toEqual({
+    result,
+    elevatedUntil: until.toISOString(),
+  });
+  expect(callsMade).toEqual([
+    ['verify', person.displayId, { code: '000000', permission: 'system.flags.edit' }],
+    ['verify', person.displayId, { code: '123456', permission: 'system.flags.edit' }],
+    ['change', person.displayId, change],
+  ]);
+});
 
 describe('each artisan route', () => {
   it.each<[string, object | null, string, unknown[]]>([
@@ -707,6 +765,9 @@ describe('what SVC-02 refuses', () => {
     ['PRIVACY.ALREADY_GRANTED', 409],
     ['PRIVACY.NOTHING_TO_WITHDRAW', 409],
     ['PRIVACY.EVIDENCE_REQUIRED', 422],
+    ['ARTISAN.SWITCH_CHANGED', 409],
+    ['ARTISAN.SWITCH_INVALID', 422],
+    ['ARTISAN.SWITCH_ENVIRONMENT', 403],
     ['ARTISAN.UNKNOWN', 404],
     ['ARTISAN.UNKNOWN_APPLICATION', 404],
     ['ARTISAN.UNKNOWN_AGREEMENT', 404],

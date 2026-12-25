@@ -18,14 +18,13 @@ Every development task in the Seed Build Plan v2 (Part B), stage by stage.
 | 1 · Supply and showroom | 76 | 64 |
 | 2 · Fulfilment spine | 51 | 40 |
 | 3 · Consumer checkout | 33 | 30 |
-| 4 · Hardening and launch | 20 | 9 |
+| 4 · Hardening and launch | 20 | 11 |
 | 5 · Corporate desk | 20 | 0 |
 | After launch | 11 | 0 |
-| **Stages 0–5** | **271** | **212** |
+| **Stages 0–5** | **271** | **214** |
 
-Including the 11 after-launch tasks, **212 of 282** are checked. The local checks
-for 4.13 and 4.14 passed. Both GitHub jobs are still required
-under [0012](docs/decisions/0012-push-to-main.md). The new DM-15 total is 526.
+Including the 11 after-launch tasks, **214 of 282** are checked. Both jobs passed for
+4.01, 4.02, 4.08 and 4.12–4.14 on retry under [0012](docs/decisions/0012-push-to-main.md). The new DM-15 total is 526.
 Task 1.60 passed both [model clocks](https://github.com/Project-Kalakar/kalakar/actions/runs/51670114919) and both [CI jobs](https://github.com/Project-Kalakar/kalakar/actions/runs/51670115002) on retry.
 Both jobs passed on [CI 180](https://github.com/Project-Kalakar/kalakar/actions/runs/51724150928) with the corrected video worker. 1.61–1.64 still need activation checks.
 
@@ -446,13 +445,13 @@ The stage is finished when all of these pass.
 
 - [x] 4.11 · `observability` package: redacted logs, metrics, error tracking
 - [x] 4.12 · Monitoring page: the four business numbers, corporate pipeline, payouts due, stuck sagas — [CI 156](https://github.com/Project-Kalakar/kalakar/actions/runs/50776177950) passed both jobs
-- [ ] 4.13 · Monitoring page: outbox lag, parked events, failed payments and webhooks — *waits for both GitHub CI jobs (0012)*
-- [ ] 4.14 · Monitoring page: last backup and restore, trial balance, partition horizon — *waits for both GitHub CI jobs (0012)*
+- [x] 4.13 · Monitoring page: outbox lag, parked events, failed payments and webhooks — [CI 158](https://github.com/Project-Kalakar/kalakar/actions/runs/51457275680) passed both jobs
+- [x] 4.14 · Monitoring page: last backup and restore, trial balance, partition horizon — [CI 159](https://github.com/Project-Kalakar/kalakar/actions/runs/51464678885) passed both jobs
 
 ### Launch
 
 - [ ] 4.15 · Payment gateway in live mode — *waits for: deploy (decision 0052)*
-- [ ] 4.16 · `artisan_self_registration` and `custom_builds` switches engaged in the admin console — *waits for: deploy (decision 0052)*
+- [ ] 4.16 · `artisan_self_registration` and `custom_builds` switches engaged in the admin console — [registration control](docs/decisions/0153-registration-switch.md) built in isolation · *waits for deploy (0052) and the custom builds control*
 - [ ] 4.17 · Video live on artisan profiles and product pages — *waits for 1.60–1.64, approvals and deployment checks*
 
 ### Exit test

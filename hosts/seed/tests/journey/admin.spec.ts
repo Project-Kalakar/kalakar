@@ -120,6 +120,23 @@ test('synthetic staff enrol, step up, invite and approve a privileged staff role
     await expect(page.getByText('Identity verified until', { exact: false })).toBeVisible();
     await page.reload();
     await expect(page.getByText('Identity verified until', { exact: false })).toBeVisible();
+    // The isolated host has a seeded DM-05 switch. Stopping self-registration
+    // must leave the field visit below unaffected. Recheck the cold read too.
+    const settingsButton = page.getByRole('button', { name: 'Settings and switches', exact: true });
+    await settingsButton.click();
+    const registrationSwitch = page.getByRole('switch', { name: 'Artisan self-registration' });
+    await expect(registrationSwitch).toBeChecked();
+    await registrationSwitch.click();
+    const turn = page.getByRole('form', { name: 'Change artisan self-registration' });
+    await turn.getByLabel('Reason').fill('Synthetic field visits only');
+    await turn.getByLabel('Authenticator code').fill(await code());
+    await turn.getByRole('button', { name: 'Turn off' }).click();
+    await expect(registrationSwitch).not.toBeChecked();
+    await expect(page.getByText('Artisan self-registration turned off.')).toBeVisible();
+    await page.reload();
+    await settingsButton.click();
+    await expect(registrationSwitch).not.toBeChecked();
+    await expect(page.getByText(/Synthetic field visits only/)).toBeVisible();
     await page.getByRole('button', { name: 'Staff and roles' }).click();
     await page.getByRole('button', { name: 'Invite staff', exact: true }).click();
     const invitedEmail = 'synthetic-founder@example.test';
