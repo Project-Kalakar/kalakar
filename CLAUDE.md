@@ -110,7 +110,7 @@ Before the session ends, always do both of these:
 
 ## Current state
 
-_Updated 26 December 2026 during session 36, Codex._
+_Updated 26 December 2026 during session 37, Codex._
 
 - **Founder review** · All 38 questions answered. Swayam chose B for offline artisan
   registration (question 37) and C for the other 37. See `docs/proposals/session-26-review.md`
@@ -285,7 +285,9 @@ _Updated 26 December 2026 during session 36, Codex._
      corrected worker passed in CI 180 and 181. Keep metadata checks,
      production gates and the separation of 2.51. See 0144–0148 and 0151.
   4. Messages passed CI 183 at `1ff1219`. Payouts passed CI 184 at `8e026b8`.
-     Hub standards passed CI 185 at `992e8d4`. Verify Invoices. Continue with notification templates and delivery rules under 0129 and 0143. Use all
+     Hub standards passed CI 185 at `992e8d4`. Invoices passed CI 186 at `8b5b533`.
+     Continue notification templates and delivery rules under
+     0129 and 0143. Keep 2.36 open for the approvals and R-0046. Use all
      three briefs, archives and the supplement as relevant. Continue independently
      while external checks wait. Preserve 0115, 0141, 0142, L.02 and R-0045.
      Swayam chose finished pieces and manually reviewed custom enquiries (0139).
@@ -302,6 +304,7 @@ The remaining items need Swayam, operations, the accountant or the lawyer.
 
 | Raised | Question | Needed by |
 |---|---|---|
+| 26 Dec 2026 | The plan §B6 includes buyer SMS fallback after email. The reviewed proposal specifies email only for buyers. Which categories, if any, should use paid SMS fallback? See 0158. | Before production approval of the delivery rule |
 | 25 Dec 2026 | Real video resolution, duration, size and detector version require a two-person media rule. Counsel to confirm the scope of likeness and voice permissions and codec licensing (0144) | Before enabling video |
 | 24 Dec 2026 | Swayam and the accountant to confirm how to book, reconcile and treat corporate advances for tax under the manual verification workflow (0140, 5.07) | Before stage 5 |
 | 25 Dec 2026 | Swayam controls restoration of private visibility. Check the Actions allowance on returning to private (0150) | After GitHub verification |
@@ -995,6 +998,20 @@ The remaining items need Swayam, operations, the accountant or the lawyer.
 
 ## Session history
 
+### 2026-12-26 · Session 37 · Templates and delivery
+
+- **Built** · 0158 to be confirmed. Review template versions and local
+  quiet hours. Keep the first proposal on sample accounts pending the
+  buyer SMS decision. The two accounts are Swayam’s own steps.
+- **Tests** · Admin API and notification integrations passed. Checked
+  both widths in the browser. All 74 faults caught with clean controls.
+  Clean checks passed with 1,587 units, 1,103 integrations and 41
+  browser journeys. Both clocks passed 4,429 assertions each. All 319
+  historical volume records matched. Verify both GitHub jobs.
+- **Next** · R-0046 and the message wording under 2.36, then pricing.
+  Keep 2.33–2.36, 4.16 and the live provider work open.
+- **Log** · `docs/build-log/2026-12-26.md`.
+
 ### 2026-12-26 · Session 36 · Invoice register
 
 - **Built** · 0157 to be confirmed. Separate the rate panel, check
@@ -1005,8 +1022,8 @@ The remaining items need Swayam, operations, the accountant or the lawyer.
   The rules test container failed to bind its port on the first run.
   Clean checks passed on the same tree after rerunning all integrations.
   1,583 unit tests, 1,091 integration tests and 39 journeys passed.
-  Both clocks passed all 4,429 assertions. Verify both jobs on GitHub.
-- **Next** · Verify Invoices. Keep 2.22 and 2.46 open. Continue with
+  Both clocks passed all 4,429 assertions. CI 186 passed both jobs.
+- **Next** · Keep 2.22 and 2.46 open. Continue with
   the separate template and delivery rule work under 2.36.
 - **Log** · `docs/build-log/2026-12-26.md`.
 
@@ -1176,25 +1193,7 @@ The remaining items need Swayam, operations, the accountant or the lawyer.
 - **Next** · 1.62 bounded processing, then 1.63 review and 1.64 playback.
 - **Log** · `docs/build-log/2026-12-25.md`, session 28 section.
 
-### 2026-12-25 · Session 27 · DM-15 1.2 video and erasure evidence
-
-- **Built** · Separate §B15 session for 1.60. Added the migration, suite,
-  versioned events, image guards and permanent erasure evidence. Retained
-  delivered models and tests. No Atlas changes, approval, playback or erasure.
-- **Model checks** · 52 manifest copies match. Both clocks passed 4,429
-  assertions in 20 results, including 526 for DM-15.
-- **Application checks** · Full clean-clone chain passed, including 1,557
-  unit tests, 1,062 integrations across 30 packages and 19 browser journeys.
-  D: had 18.80 GiB free. All 319 volume records matched.
-- **Faults** · BW–BZ detected all 47 faults, including three after stronger
-  inventory fixtures. The fault that skipped the migration also exposed a
-  test connection leak. Fixed and repeated with a clean control.
-- **Decisions and requests** · 0144 to be confirmed. R-0006 supplied pending
-  GitHub. R-0044 execution remains open with 2.51.
-- **Next** · Verify both GitHub jobs and both model clocks. Keep 207 of 282.
-  Resume application development under 1.61 and 0143 in the next session.
-- **Log and session 28 prompt** · `docs/build-log/2026-12-25.md`
-
+- **2026-12-25 · Stage 1** · DM-15 1.2, video intake and erasure evidence (0144, log `docs/build-log/2026-12-25.md`, session 27).
 - **2026-12-24 · Stages 1–4** · Monitoring, recovery, returns and admin designs (log `docs/build-log/2026-12-24.md`, session 26).
 - **2026-12-21 · Stages 1 and 4** · Test storage, corporate enquiries, identity and monitoring (log `docs/build-log/2026-12-21.md`, session 25).
 - **2026-12-19 · Stages 3 and 2** · Confidence, reliability, a paid village batch and DM-12 1.3 (log `docs/build-log/2026-12-19.md`, session 24).

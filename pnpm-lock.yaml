@@ -1257,6 +1257,9 @@ importers:
       '@aws-sdk/client-sesv2':
         specifier: 3.1183.0
         version: 3.1183.0
+      '@kalakar/audit':
+        specifier: workspace:*
+        version: link:../../packages/audit
       '@kalakar/contracts':
         specifier: workspace:*
         version: link:../../packages/contracts

@@ -18,6 +18,7 @@ import { ApprovalsScreen } from './approvals.js';
 import { ArtisansScreen } from './artisans.js';
 import { AuditScreen } from './audit.js';
 import { FieldOffline, storedKit } from './field.js';
+import { DeliveryScreen } from './delivery.js';
 import { InboxScreen } from './inbox.js';
 import { InvoicesScreen } from './invoices.js';
 import { MediaScreen } from './media.js';
@@ -212,6 +213,14 @@ function Console({
       label: 'Messages',
       allowed: true,
       content: <InboxScreen />,
+    },
+    {
+      key: 'delivery',
+      label: 'Templates and delivery',
+      allowed:
+        session.permissions.includes('notification.template.approve') ||
+        session.permissions.includes('notification.rules.approve'),
+      content: <DeliveryScreen session={session} stepUp={stepUp} now={now} />,
     },
     {
       key: 'staff',

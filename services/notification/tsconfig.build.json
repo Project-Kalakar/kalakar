@@ -4,6 +4,7 @@
   "include": ["src"],
   "exclude": ["src/infrastructure/migrations"],
   "references": [
+    { "path": "../../packages/audit/tsconfig.build.json" },
     { "path": "../../packages/contracts/tsconfig.build.json" },
     { "path": "../../packages/events/tsconfig.build.json" },
     { "path": "../../packages/ids/tsconfig.build.json" },

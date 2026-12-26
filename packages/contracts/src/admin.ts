@@ -1,5 +1,14 @@
 import { z } from 'zod';
 import {
+  firstDeliveryChoices,
+  firstDeliveryRequest,
+  firstDeliveryActivation,
+  templateLookup,
+  templateRegister,
+  ruleLookup,
+  ruleRegister,
+} from './notification-register.js';
+import {
   agreementEntry,
   agreementScanLink,
   agreementScanLookup,
@@ -1012,6 +1021,31 @@ export const adminOperations = {
     }),
     empty,
   ),
+  firstDeliveryChoices: operation(
+    'POST',
+    '/notifications/first/options',
+    empty,
+    firstDeliveryChoices,
+  ),
+  requestFirstDelivery: operation(
+    'POST',
+    '/notifications/first/request',
+    firstDeliveryRequest,
+    approvalTicket,
+  ),
+  activateFirstDelivery: operation(
+    'POST',
+    '/notifications/first/activate',
+    firstDeliveryActivation,
+    empty,
+  ),
+  notificationTemplates: operation(
+    'POST',
+    '/notifications/templates',
+    templateLookup,
+    templateRegister,
+  ),
+  deliveryRules: operation('POST', '/notifications/rules', ruleLookup, ruleRegister),
   inbox: operation(
     'POST',
     '/inbox',

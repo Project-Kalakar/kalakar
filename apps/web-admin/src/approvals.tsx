@@ -2,6 +2,7 @@ import { useState } from 'react';
 import './approvals.css';
 import type { AdminOutput } from '@kalakar/contracts/admin';
 import { Button, Field, Notice } from '@kalakar/ui';
+import { FirstRuleApproval } from './first-delivery.js';
 import { call, type Session } from './api.js';
 import { useForm, value } from './forms.js';
 import { formatDateTime, labelOf, PanelResult, usePanel } from './panel.js';
@@ -223,13 +224,33 @@ export function ApprovalsScreen({
                                 </form>
                               ) : (
                                 <>
-                                  <form onSubmit={decide.submit}>
-                                    <input type="hidden" name="requestId" value={item.requestId} />
-                                    <input type="hidden" name="decision" value="approved" />
-                                    <Button type="submit" disabled={decide.busy}>
-                                      Approve
-                                    </Button>
-                                  </form>
+                                  {item.permission === 'notification.rules.approve' ? (
+                                    <FirstRuleApproval subjectRef={item.subjectRef}>
+                                      <form onSubmit={decide.submit}>
+                                        <input
+                                          type="hidden"
+                                          name="requestId"
+                                          value={item.requestId}
+                                        />
+                                        <input type="hidden" name="decision" value="approved" />
+                                        <Button type="submit" disabled={decide.busy}>
+                                          Approve delivery rule
+                                        </Button>
+                                      </form>
+                                    </FirstRuleApproval>
+                                  ) : (
+                                    <form onSubmit={decide.submit}>
+                                      <input
+                                        type="hidden"
+                                        name="requestId"
+                                        value={item.requestId}
+                                      />
+                                      <input type="hidden" name="decision" value="approved" />
+                                      <Button type="submit" disabled={decide.busy}>
+                                        Approve
+                                      </Button>
+                                    </form>
+                                  )}
                                   <Button
                                     variant="danger"
                                     disabled={decide.busy}

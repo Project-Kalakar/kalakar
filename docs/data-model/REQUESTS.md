@@ -56,6 +56,7 @@ needed by.
 | R-0043 | 19 Dec 2026 | DM-07 1.1 | Wrong-symbol and transposition fixtures can yield valid references | DM-07’s next revision | Open |
 | R-0044 | 24 Dec 2026 | DM-15 1.1 | Erasure of a rejected likeness and recovery after partial version deletion | Before 2.51 is connected | Evidence model supplied (0144), execution open |
 | R-0045 | 24 Dec 2026 | DM-02, DM-05 | Bind an email invitation to the intended verified artisan profile | L.02, before artisan invitation acceptance | Open |
+| R-0046 | 26 Dec 2026 | DM-16 1.2 | Bind template drafts and the reviewer's rendered preview to one approval | Before the template writer in 2.36 | Open |
 
 ---
 
@@ -1100,3 +1101,25 @@ Handle expiry, revocation, replacement and concurrent acceptance without duplica
 accounts, cross-profile access or a second grant. Prove that a retry after partial
 completion resumes the same link. Keep staff acceptance separate. Until then, field
 registration creates no login and the staff invitation path remains staff-only.
+
+## R-0046 · DM-16 · Template drafts and preview evidence
+
+The register in [0158](../decisions/0158-notification-registers.md) can
+show approved text but cannot keep a draft in T-16.02. Only a live version
+or a bare withdrawal belongs there. A template is arbitrary text. The
+first delivery rule has a finite set of choices the service can reconstruct
+from the approval subject. A digest alone cannot reconstruct an author's
+words for another person. Never put the text into the Identity justification,
+the audit event, a URL, local storage or an unmodelled collection.
+
+A new version under 0094 should preserve the author's exact draft,
+key, category, channel, language, parameters, target version, withdrawal
+status, sample flag and current rule reference. Require distinct reviewers,
+a server-rendered preview with labelled examples, and proof binding its
+digest, time and reader to the actual decision. A general approval ticket
+must not bypass this check. Never collect a recipient's details to make
+the preview. Reject stale drafts, cross-account reuse and missing or
+unexpected parameters. Keep the published version immutable. Handle
+expiry, retries and loss of the response without duplicate publication.
+Cover the email subject requirement in R-0042. Keep T-16.02's withdrawal
+bare. Test existing subscriptions and both classes of notification account.

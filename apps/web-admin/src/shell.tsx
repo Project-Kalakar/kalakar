@@ -174,7 +174,7 @@ const groups = [
   ['Shop', ['catalogue', 'pricing', 'returns']],
   ['Money', ['payouts', 'invoices']],
   ['People and safety', ['staff', 'rights', 'audit']],
-  ['System', ['monitoring', 'switches']],
+  ['System', ['monitoring', 'delivery', 'switches']],
 ] as const;
 
 interface ShellProps {

@@ -357,6 +357,13 @@ export {
   type SuppressionContract,
 } from './notification.js';
 export {
+  FIRST_DELIVERY,
+  type FirstDeliveryContract,
+  type FirstDeliveryChoice,
+  NOTIFICATION_REGISTER,
+  type NotificationRegisterContract,
+} from './notification-register.js';
+export {
   DELIVERY_PROMISE,
   PROMISE_INPUTS,
   type CourierRoute,

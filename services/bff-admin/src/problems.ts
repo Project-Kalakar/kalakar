@@ -422,6 +422,18 @@ export function domainProblem(error: unknown): BffResponse | undefined {
         code: error.code,
       });
     // The in-app centre (task 2.39; decision 0084).
+    case 'NOTIFY.RULE_CHANGED':
+      return problem(409, 'Refresh the delivery rules. This proposal is no longer available.', {
+        code: error.code,
+      });
+    case 'NOTIFY.RULE_DENIED':
+      return problem(403, 'This account cannot put this proposal in force.', { code: error.code });
+    case 'NOTIFY.REGISTER_DENIED':
+      return problem(403, 'Your account cannot open this register.', { code: error.code });
+    case 'NOTIFY.REGISTER_CURSOR':
+      return problem(409, 'Reload the register to see the available versions.', {
+        code: error.code,
+      });
     case 'NOTIFY.UNKNOWN':
       return problem(404, 'That message is not in your centre', { code: error.code });
     case 'NOTIFY.CHANGED':

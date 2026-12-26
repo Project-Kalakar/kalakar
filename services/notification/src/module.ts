@@ -1,6 +1,9 @@
 import {
   ACCESS,
   NOTIFICATION_INBOX,
+  NOTIFICATION_REGISTER,
+  FIRST_DELIVERY,
+  STAFF,
   NOTIFICATION_SUPPRESSION,
   PIECE_TRAVEL,
   VAULT,
@@ -10,6 +13,8 @@ import {
 import { createMongo } from '@kalakar/mongo';
 import { mongoSource } from '@kalakar/outbox';
 import { dispatch } from './application/dispatch.js';
+import { firstRule } from './application/first-rule.js';
+import { register } from './application/register.js';
 import { inbox } from './application/inbox.js';
 import { suppression } from './application/suppression.js';
 import { NotificationError } from './domain/errors.js';
@@ -40,6 +45,13 @@ export const NOTIFICATION: KalakarModule = {
       if (environment(env) === 'production' && env['NOTIFICATION_OFF'] !== 'true') {
         throw new NotificationError('NOTIFY.NOT_CONFIGURED');
       }
+      const unavailable = () => Promise.reject(new NotificationError('NOTIFY.NOT_CONFIGURED'));
+      provide(FIRST_DELIVERY, {
+        choices: unavailable,
+        request: unavailable,
+        activate: unavailable,
+      });
+      provide(NOTIFICATION_REGISTER, { templates: unavailable, rules: unavailable });
       provide(NOTIFICATION_INBOX, {
         inbox: () => Promise.resolve({ items: [], unread: 0, next: null }),
         markRead: () => Promise.reject(new NotificationError('NOTIFY.NOT_CONFIGURED')),
@@ -67,6 +79,22 @@ export const NOTIFICATION: KalakarModule = {
       pieces: () => contracts.resolve(PIECE_TRAVEL),
       ...(alarm === undefined ? {} : { alarm }),
     };
+    provide(
+      FIRST_DELIVERY,
+      firstRule({
+        ...deps,
+        staff: () => contracts.resolve(STAFF),
+        production: environment(env) === 'production',
+      }),
+    );
+    provide(
+      NOTIFICATION_REGISTER,
+      register({
+        mongo,
+        staff: () => contracts.resolve(STAFF),
+        production: environment(env) === 'production',
+      }),
+    );
     provide(NOTIFICATION_INBOX, inbox(deps));
     provide(NOTIFICATION_SUPPRESSION, suppression(deps));
     return {
