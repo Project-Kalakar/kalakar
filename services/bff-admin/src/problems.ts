@@ -422,6 +422,36 @@ export function domainProblem(error: unknown): BffResponse | undefined {
         code: error.code,
       });
     // The in-app centre (task 2.39; decision 0084).
+    case 'NOTIFY.TEMPLATE_DENIED':
+      return problem(403, 'This account cannot review or publish that message.', {
+        code: error.code,
+      });
+    case 'NOTIFY.TEMPLATE_WORDS':
+      return problem(
+        400,
+        'Use only the listed fields. Remove contact details, links and unsupported characters. Check the email subject.',
+        { code: error.code },
+      );
+    case 'NOTIFY.TEMPLATE_DEPENDENCY':
+      return problem(
+        409,
+        'Withdraw or revise the other channels before removing the in-app words or their fields.',
+        { code: error.code },
+      );
+    case 'NOTIFY.TEMPLATE_BUSY':
+      return problem(409, 'Another template is being published. Try again shortly.', {
+        code: error.code,
+      });
+    case 'NOTIFY.TEMPLATE_STALE':
+      return problem(409, 'The template, rule or request changed. Refresh and review again.', {
+        code: error.code,
+      });
+    case 'NOTIFY.TEMPLATE_UNAVAILABLE':
+      return problem(
+        503,
+        'Template editing is unavailable until the notification store is upgraded.',
+        { code: error.code },
+      );
     case 'NOTIFY.RULE_CHANGED':
       return problem(409, 'Refresh the delivery rules. This proposal is no longer available.', {
         code: error.code,

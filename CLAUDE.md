@@ -110,7 +110,7 @@ Before the session ends, always do both of these:
 
 ## Current state
 
-_Updated 26 December 2026 at the local close of session 38, Codex._
+_Updated 26 December 2026 at the local close of session 39, Codex._
 
 - **Founder review** · All 38 questions answered. Swayam chose B for offline artisan
   registration (question 37) and C for the other 37. See `docs/proposals/session-26-review.md`
@@ -254,7 +254,7 @@ _Updated 26 December 2026 at the local close of session 38, Codex._
   the first attempt of both jobs on CI 152–179 and both clocks on data models 16–19 for account billing
   or a spending limit. Both jobs passed on retries 152–176 and both clocks on
   model retries 16–19. CI 177–179 failed integration before the FFmpeg fix under
-  0151. Both jobs passed in CI 180–187. **1.61–1.64 stay open for activation.** Billing belongs to
+  0151. Both jobs passed in CI 180–188 and both clocks passed on data-models 20. **1.61–1.64 stay open for activation.** Billing belongs to
   Swayam (0012). See the session 25–28 logs for local evidence.
 - **Laptop** · Docker Desktop on WSL 2. Scratch belongs under `D:\Kalakar-temp`. 17.64 GiB free on D: at the start of session 33.
   Check clone `D:\Kalakar-temp\s18\repo` and
@@ -287,8 +287,10 @@ _Updated 26 December 2026 at the local close of session 38, Codex._
      production gates and the separation of 2.51. See 0144–0148 and 0151.
   4. Messages passed CI 183 at `1ff1219`. Payouts passed CI 184 at `8e026b8`.
      Hub standards passed CI 185 at `992e8d4`. Invoices passed CI 186 at `8b5b533`.
-     Notification registers passed CI 187 at `e2aac83`. Continue the editor under
-     0129 and 0143. Keep 2.36 open for template review and real approvals. Use all
+     Notification registers passed CI 187 at `e2aac83`. DM-16 1.3 passed CI 188
+     and data-models 20 at `5d49d52`. Verify the sample editor under 0160. Then
+     continue Pricing, Returns and Orders under 0129 and 0143. Keep 2.36 open
+     for template review and real approvals. Use all
      three briefs, archives and the supplement as relevant. Continue independently
      while external checks wait. Preserve 0115, 0141, 0142, L.02 and R-0045.
      Swayam chose finished pieces and manually reviewed custom enquiries (0139).
@@ -489,9 +491,15 @@ The remaining items need Swayam, operations, the accountant or the lawyer.
 | 0157 | 26 Dec 2026 | Invoice register, financial-year filters and guarded credit notes (to be confirmed) | `docs/decisions/0157-invoice-register.md` |
 | 0158 | 26 Dec 2026 | Staff notification registers and first sample rule (to be confirmed) | `docs/decisions/0158-notification-registers.md` |
 | 0159 | 26 Dec 2026 | DM-16 1.3, expiring template drafts and reviewer evidence (to be confirmed) | `docs/decisions/0159-notification-drafts.md` |
+| 0160 | 26 Dec 2026 | Sample template writing, separate preview and activation (to be confirmed) | `docs/decisions/0160-sample-template-review.md` |
 
 ## Lessons and gotchas
 
+- **Template publication** · Until a shared guard is available, only one sample
+  process may write. A snapshot by itself cannot prevent simultaneous changes
+  to separate channels which depend on each other. Keep real editing disabled.
+  In the staff editor, distinguish the editor key from the register key when
+  changing language. React can retain two editors if the sibling keys match.
 - **Notification upgrades** · Run the original DM-16 walk to completion
   before rotating credentials on the disposable container and applying
   0002. The reader insists on two distinct summaries in that order.
@@ -1007,6 +1015,20 @@ The remaining items need Swayam, operations, the accountant or the lawyer.
 
 ## Session history
 
+### 2026-12-26 · Session 39 · Sample template review
+
+- **Built** · 0160 to be confirmed. Write or withdraw sample wording in
+  English or Hindi. Require a distinct reader and a matching decision
+  before the writer can publish. Single sample host, no live editing.
+- **Tests** · Checked the editor on disposable stores and both screen
+  widths. All eight controls passed and all 86 planted faults were caught.
+  Clean checks passed with 1,618 units, 1,115 integrations and 43 journeys.
+  Both clocks passed 4,496 assertions. All 319 historical volume records
+  matched. Verify both GitHub jobs before counting.
+- **Next** · Pricing, Returns and Orders. Leave 2.36 open for actual policy,
+  wording, approvals and provider checks. Keep R-0009 and payment work visible.
+- **Log** · `docs/build-log/2026-12-26.md`.
+
 ### 2026-12-26 · Session 38 · Notification model
 
 - **Built** · DM-16 1.3 under 0094, 0159 to be confirmed. Expiring
@@ -1018,7 +1040,7 @@ The remaining items need Swayam, operations, the accountant or the lawyer.
   reader checks passed. All 53 faults caught with clean controls.
   Clean verification passed with 1,587 unit tests, 1,103 integrations,
   41 browser journeys and 4,496 assertions on each clock. All 319
-  historical volume records matched. Verify both GitHub workflows.
+  historical volume records matched. Both GitHub workflows passed.
 - **Next** · Template editor, exact approval and activation under 2.36.
   Then pricing and orders. Keep R-0009 and payment integration visible.
 - **Log** · `docs/build-log/2026-12-26.md`.
@@ -1138,23 +1160,7 @@ The remaining items need Swayam, operations, the accountant or the lawyer.
 - **Next** · Check the Ubuntu jobs, then Catalogue and Settings.
 - **Log** · `docs/build-log/2026-12-25.md`.
 
-### 2026-12-25 · Session 29 · Provenance and GI registrations
-
-- **Built** · Staff can use a piece ID or a code, see the first broken
-  entry, check registration information and review the latest claim.
-  A pending claim is checked again against the current registration.
-  The daily walk and staff lookup share the sequence and entry checks.
-- **Tests** · 1,577 unit, 1,083 integration and 27 browser journeys.
-  Batches CN–CQ caught all 37 faults. All six controls passed.
-  Both clocks passed 4,429 checks after one repeat of the ahead clock
-  for R-0043. All 319 historical volume records matched.
-- **Decision** · 0150 confirmed. Continue checked pushes and GitHub retries
-  during temporary public visibility. 0149 to be confirmed. No live approval, permission
-  change, new GI code or change to existing verified claims.
-- **Next** · Fix CI 179 on Ubuntu, then Catalogue and Settings under 0143.
-  Keep 1.72 open.
-- **Log** · `docs/build-log/2026-12-25.md`.
-
+- **2026-12-25 · Stage 1** · Staff provenance and GI registrations, repository visibility (0149–0150, log `docs/build-log/2026-12-25.md`, session 29).
 - **2026-12-25 · Stage 1** · Private video upload, processing, staff review and buyer playback (0145–0148, log `docs/build-log/2026-12-25.md`, session 28).
 - **2026-12-25 · Stage 1** · DM-15 1.2, video intake and erasure evidence (0144, log `docs/build-log/2026-12-25.md`, session 27).
 - **2026-12-24 · Stages 1–4** · Monitoring, recovery, returns and admin designs (log `docs/build-log/2026-12-24.md`, session 26).

@@ -327,7 +327,7 @@ The stage is finished when all of these pass.
 - [ ] 2.33 · WhatsApp adapter — *waits for: WhatsApp Business account*
 - [ ] 2.34 · Email adapter (SES) — *waits for: deploy (decision 0052): the real SES; a local stand-in until then*
 - [ ] 2.35 · SMS fallback adapter — *waits for: SMS provider*
-- [ ] 2.36 · Templates and the `notification.delivery` rule — *waits for: [first delivery rule](docs/decisions/0158-notification-registers.md) in force and template approvals*
+- [ ] 2.36 · Templates and the `notification.delivery` rule — *waits for: [first delivery rule](docs/decisions/0158-notification-registers.md) in force and template approvals* · [sample editor and review](docs/decisions/0160-sample-template-review.md)
 - [x] 2.37 · Double-send protection (`dedup_key`, `send_key`)
 - [x] 2.38 · Consent and suppression checked before every send
 - [x] 2.39 · In-app inbox

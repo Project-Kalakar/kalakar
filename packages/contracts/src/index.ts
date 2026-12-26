@@ -357,6 +357,18 @@ export {
   type SuppressionContract,
 } from './notification.js';
 export {
+  TEMPLATE_WRITING,
+  templateProposal,
+  templateScope,
+  templateTicket,
+  templateReceipt,
+  type TemplateProposal,
+  type TemplatePreview,
+  type TemplateOption,
+  type TemplateTicket,
+  type TemplateWritingContract,
+} from './notification-templates.js';
+export {
   FIRST_DELIVERY,
   type FirstDeliveryContract,
   type FirstDeliveryChoice,

@@ -125,15 +125,22 @@ export async function evaluate(deps: IdentityDeps, request: AccessRequest): Prom
     const { dualControl } = request;
     if (dualControl === undefined) return { kind: 'approval_required', permission };
     if (dualControl !== 'own_row') {
-      const approvedBy = await useApproval(deps, {
+      const approval = await useApproval(deps, {
         ...dualControl,
         permission,
         userId: session.userId,
         authority: authority(elevation),
         now,
       });
-      if (approvedBy === null) return { kind: 'deny', reason: 'ACCESS.NO_APPROVAL' };
-      elevation = { kind: 'dual_control', elevationId: dualControl.requestId, approvedBy };
+      if (approval === null) return { kind: 'deny', reason: 'ACCESS.NO_APPROVAL' };
+      elevation = {
+        kind: 'dual_control',
+        elevationId: dualControl.requestId,
+        approvedBy: approval.display_id,
+        ...(permission === 'notification.template.approve'
+          ? { approvedAt: approval.decided_at }
+          : {}),
+      };
     }
   } else if (spec.sensitivity === 'standard' && request.stepUp !== true) {
     // An ordinary action of an elevated session is not an elevated action.
@@ -248,20 +255,20 @@ async function useApproval(
     readonly authority: Authority;
     readonly now: Date;
   },
-): Promise<string | null> {
+): Promise<{ display_id: string; decided_at: Date } | null> {
   const requestId = uuidOrNull(given.requestId);
   if (requestId === null) return null;
   return transaction(deps.pool, { isolation: 'READ COMMITTED' }, async (tx) => {
-    const { rows } = await tx.query<{ display_id: string }>(
+    const { rows } = await tx.query<{ display_id: string; decided_at: Date }>(
       `UPDATE app.dual_control_request q SET state_reason_code = 'ACCESS.USED'
          FROM app.user_account u
         WHERE q.dc_request_id = $1 AND q.permission_key = $2 AND q.subject_ref = $3
           AND q.requested_by = $4 AND q.state = 'approved' AND q.state_reason_code IS NULL
           AND q.expires_at > $5 AND u.user_id = q.approved_by AND u.status = 'active'
-        RETURNING u.display_id`,
+        RETURNING u.display_id, q.decided_at`,
       [requestId, given.permission, given.subjectRef, given.userId, given.now],
     );
-    const approver = rows[0]?.display_id;
+    const approver = rows[0];
     if (approver === undefined) return null;
     await writeAudit(tx, FORM, {
       ...given.authority,

@@ -3,6 +3,7 @@ import {
   NOTIFICATION_INBOX,
   NOTIFICATION_REGISTER,
   FIRST_DELIVERY,
+  TEMPLATE_WRITING,
   STAFF,
   NOTIFICATION_SUPPRESSION,
   PIECE_TRAVEL,
@@ -13,6 +14,7 @@ import {
 import { createMongo } from '@kalakar/mongo';
 import { mongoSource } from '@kalakar/outbox';
 import { dispatch } from './application/dispatch.js';
+import { templateWriting } from './application/template-writing.js';
 import { firstRule } from './application/first-rule.js';
 import { register } from './application/register.js';
 import { inbox } from './application/inbox.js';
@@ -46,6 +48,13 @@ export const NOTIFICATION: KalakarModule = {
         throw new NotificationError('NOTIFY.NOT_CONFIGURED');
       }
       const unavailable = () => Promise.reject(new NotificationError('NOTIFY.NOT_CONFIGURED'));
+      provide(TEMPLATE_WRITING, {
+        options: unavailable,
+        request: unavailable,
+        preview: unavailable,
+        approve: unavailable,
+        activate: unavailable,
+      });
       provide(FIRST_DELIVERY, {
         choices: unavailable,
         request: unavailable,
@@ -79,6 +88,14 @@ export const NOTIFICATION: KalakarModule = {
       pieces: () => contracts.resolve(PIECE_TRAVEL),
       ...(alarm === undefined ? {} : { alarm }),
     };
+    provide(
+      TEMPLATE_WRITING,
+      templateWriting({
+        ...deps,
+        staff: () => contracts.resolve(STAFF),
+        production: environment(env) === 'production',
+      }),
+    );
     provide(
       FIRST_DELIVERY,
       firstRule({

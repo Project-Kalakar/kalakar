@@ -1,5 +1,13 @@
 import { z } from 'zod';
 import {
+  templateProposal,
+  templateScope,
+  templateOptions,
+  templatePreview,
+  templateTicket,
+  templateReceipt,
+} from './notification-templates.js';
+import {
   firstDeliveryChoices,
   firstDeliveryRequest,
   firstDeliveryActivation,
@@ -1021,6 +1029,26 @@ export const adminOperations = {
     }),
     empty,
   ),
+  templateOptions: operation(
+    'POST',
+    '/notifications/wording/options',
+    templateScope,
+    templateOptions,
+  ),
+  requestTemplate: operation(
+    'POST',
+    '/notifications/wording/request',
+    templateProposal,
+    approvalTicket,
+  ),
+  previewTemplate: operation(
+    'POST',
+    '/notifications/wording/preview',
+    templateTicket,
+    templatePreview,
+  ),
+  approveTemplate: operation('POST', '/notifications/wording/approve', templateReceipt, empty),
+  activateTemplate: operation('POST', '/notifications/wording/activate', templateTicket, empty),
   firstDeliveryChoices: operation(
     'POST',
     '/notifications/first/options',

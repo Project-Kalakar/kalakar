@@ -2,6 +2,7 @@ import { describe, expect, it } from '@jest/globals';
 import {
   ContractRegistry,
   FIRST_DELIVERY,
+  TEMPLATE_WRITING,
   NOTIFICATION_REGISTER,
   type BffRequest,
   type NotificationRegisterContract,
@@ -133,6 +134,122 @@ describe('notification register routes', () => {
       ['NOTIFY.REGISTER_CURSOR', 409],
       ['NOTIFY.REGISTER_DENIED', 403],
     ] as const) {
+      expect(domainProblem(Object.assign(new Error(code), { code }))).toMatchObject({
+        status,
+        body: { code },
+      });
+    }
+  });
+});
+
+const wording = '/notifications/wording/';
+const subject = 'notification.template/' + 'd'.repeat(64);
+const ticket = { requestId, subjectRef: subject };
+const digest = 'e'.repeat(64);
+const receipt = { ...ticket, renderedSha256: digest };
+const scope = { locale: 'hi_IN', channel: 'in_app' } as const;
+const draft = {
+  ...scope,
+  key: 'payout.scheduled',
+  ruleVersion: 1,
+  version: 1,
+  body: 'नमूना {{piece}}',
+};
+const preview = {
+  ...draft,
+  ...receipt,
+  isSynthetic: true,
+  author: person.displayId,
+  category: 'payouts',
+  expiresAt: expiresAt.toISOString(),
+  parameters: ['piece'],
+  rendered: 'नमूना ⟦piece⟧',
+  emailSubject: null,
+};
+contracts.bind(TEMPLATE_WRITING, {
+  options: (who, input) => {
+    calls.push(['options', who.actor, input]);
+    return Promise.resolve([]);
+  },
+  request: (who, input) => {
+    calls.push(['request', who.actor, input]);
+    return Promise.resolve({ requestId, expiresAt });
+  },
+  preview: (who, input) => {
+    calls.push(['preview', who.actor, input]);
+    return Promise.resolve(preview);
+  },
+  approve: (who, input) => {
+    calls.push(['approve', who.actor, input]);
+    return Promise.resolve();
+  },
+  activate: (who, input) => {
+    calls.push(['activate', who.actor, input]);
+    return Promise.resolve();
+  },
+});
+describe('template approvals over the staff edge', () => {
+  it('carries the exact arguments from the active session to each operation', async () => {
+    calls.length = 0;
+    for (const [name, input, response] of [
+      ['options', scope, []],
+      ['request', draft, { requestId, expiresAt: expiresAt.toISOString() }],
+      ['preview', ticket, preview],
+      ['approve', receipt, null],
+      ['activate', ticket, null],
+    ] as const) {
+      const req = signedIn(wording + name, input);
+      expect(await bff.handle({ ...req, caller: null })).toMatchObject({
+        status: 403,
+        body: { code: 'ADMIN.STAFF_REQUIRED' },
+      });
+      expect(await bff.handle(req)).toEqual(
+        response === null ? { status: 204 } : { status: 200, body: response },
+      );
+      expect(calls.splice(0)).toEqual([[name, person.displayId, input]]);
+    }
+  });
+  it('rejects proofs from the client, extra recipients and approval bypass fields', async () => {
+    calls.length = 0;
+    for (const [name, input] of [
+      ['request', { ...draft, recipient: 'sample' }],
+      ['request', { ...draft, category: 'payouts' }],
+      ['request', { ...draft, parameters: ['piece'] }],
+      ['request', { ...draft, isSynthetic: false }],
+      ['request', { ...draft, version: 0 }],
+      ['request', { ...draft, body: 'x'.repeat(4001) }],
+      ['request', { ...draft, ruleVersion: 2147483648 }],
+      ['options', { ...scope, locale: 'hi' }],
+      ['options', { ...scope, channel: 'voice' }],
+      ['preview', { ...ticket, actor: 'someone' }],
+      ['preview', { ...ticket, subjectRef: 'bad' }],
+      ['approve', ticket],
+      ['approve', { ...receipt, renderedSha256: digest + '0' }],
+      ['activate', { ...ticket, approvedBy: 'someone' }],
+      ['activate', { ...ticket, requestId: 'bad' }],
+    ] as const)
+      expect(await bff.handle(signedIn(wording + name, input))).toMatchObject({ status: 400 });
+    expect(
+      await bff.handle(
+        signedIn('/approvals/decide', {
+          requestId,
+          decision: 'approved',
+          reviewedTemplate: subject,
+        }),
+      ),
+    ).toMatchObject({ status: 400 });
+    expect(calls).toEqual([]);
+  });
+  it('separates denied, stale, unsafe and unavailable requests', () => {
+    for (const [name, status] of [
+      ['DENIED', 403],
+      ['STALE', 409],
+      ['DEPENDENCY', 409],
+      ['BUSY', 409],
+      ['WORDS', 400],
+      ['UNAVAILABLE', 503],
+    ] as const) {
+      const code = 'NOTIFY.TEMPLATE_' + name;
       expect(domainProblem(Object.assign(new Error(code), { code }))).toMatchObject({
         status,
         body: { code },

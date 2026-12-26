@@ -9,7 +9,13 @@ export type Granted =
 export type Elevation =
   | { readonly kind: 'none' }
   | { readonly kind: 'step_up' | 'break_glass'; readonly elevationId: string }
-  | { readonly kind: 'dual_control'; readonly elevationId: string; readonly approvedBy: string };
+  | {
+      readonly kind: 'dual_control';
+      readonly elevationId: string;
+      readonly approvedBy: string;
+      /** Identity decision time for a rendered template review. */
+      readonly approvedAt?: Date;
+    };
 
 /** The session a person acted in, and the vault tokens of where from. Never a system principal's. */
 export interface ActingSession {

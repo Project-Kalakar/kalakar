@@ -1180,6 +1180,48 @@ describe('a second person', () => {
     permission: Permission = 'system.super_admin.grant',
   ) => staff.requestApproval(caller, { permission, subjectRef, justification: why });
 
+  it('binds a template decision to the reviewed subject and exposes its original time only when spent', async () => {
+    const writer = await elevated(boss);
+    const subjectRef = 'notification.template/' + 'a'.repeat(64);
+    const permission = 'notification.template.approve';
+    const { requestId } = await ask(writer, subjectRef, permission);
+    const reviewer = await elevated(founder);
+    const approve = { requestId, decision: 'approved' } as const;
+    await expect(staff.decideApproval(reviewer, approve)).rejects.toMatchObject({
+      code: 'APPROVAL.WRONG_STATE',
+    });
+    await expect(
+      staff.decideApproval(reviewer, { ...approve, reviewedTemplate: subjectRef + 'b' }),
+    ).rejects.toMatchObject({ code: 'APPROVAL.WRONG_STATE' });
+    const decidedAt = clock;
+    await staff.decideApproval(reviewer, { ...approve, reviewedTemplate: subjectRef });
+    pass(MINUTE);
+    const use = () =>
+      access.evaluate({ caller: writer, permission, dualControl: { requestId, subjectRef } });
+    expect(await use()).toMatchObject({
+      kind: 'permit',
+      authority: {
+        elevation: { kind: 'dual_control', approvedBy: reviewer.actor, approvedAt: decidedAt },
+      },
+    });
+    expect(await use()).toEqual({ kind: 'deny', reason: 'ACCESS.NO_APPROVAL' });
+    const other = await ask(writer, subjectRef, permission);
+    await staff.decideApproval(reviewer, { requestId: other.requestId, decision: 'rejected' });
+    expect(await audited(other.requestId)).toEqual([
+      'dual_control_request.requested',
+      'dual_control_request.rejected',
+    ]);
+    const grant = await ask(writer, person.userRef);
+    await expect(
+      staff.decideApproval(reviewer, {
+        requestId: grant.requestId,
+        decision: 'approved',
+        reviewedTemplate: person.userRef,
+      }),
+    ).rejects.toMatchObject({ code: 'APPROVAL.WRONG_STATE' });
+    await staff.decideApproval(reviewer, { requestId: grant.requestId, decision: 'rejected' });
+  });
+
   it('lets FOUNDER decide a SUPER_ADMIN request but refuses to let her lodge one', async () => {
     const caller = await elevated(founder);
     expect(await refusedAs(ask(caller, person.userRef))).toEqual({

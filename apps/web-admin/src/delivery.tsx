@@ -1,6 +1,7 @@
 import type { AdminInput, AdminOutput } from '@kalakar/contracts/admin';
 import { Button, Notice } from '@kalakar/ui';
 import { useCallback, useState, type ReactNode } from 'react';
+import { TemplateWriter } from './template-writing.js';
 import { FirstDelivery, PolicyBody } from './first-delivery.js';
 import { call, errorMessage, type Session } from './api.js';
 import { formatDateTime, labelOf, PanelResult, usePanel } from './panel.js';
@@ -65,13 +66,21 @@ export function DeliveryScreen({ session, stepUp, now }: Ceremony & { readonly s
       {displayingRules ? (
         <Rules key={revision} stepUp={stepUp} now={now} sample={session.isSynthetic} />
       ) : templates ? (
-        <Templates revision={revision} />
+        <Templates revision={revision} sample={session.isSynthetic} stepUp={stepUp} />
       ) : null}
     </section>
   );
 }
 
-function Templates({ revision }: { readonly revision: number }) {
+function Templates({
+  revision,
+  sample,
+  stepUp,
+}: {
+  readonly revision: number;
+  readonly sample: boolean;
+  readonly stepUp: () => void;
+}) {
   const [channel, pick] = useState<Filter['channel']>('in_app');
   const [locale, choose] = useState<Filter['locale']>('en_IN');
   return (
@@ -106,6 +115,14 @@ function Templates({ revision }: { readonly revision: number }) {
           ))}
         </div>
       </div>
+      {sample && (
+        <TemplateWriter
+          key={'writer-' + channel + locale + String(revision)}
+          channel={channel}
+          locale={locale}
+          stepUp={stepUp}
+        />
+      )}
       <TemplateList key={channel + locale + String(revision)} channel={channel} locale={locale} />
     </>
   );

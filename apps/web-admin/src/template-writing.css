@@ -1,0 +1,87 @@
+.template-writing,
+.writing-compose,
+.writing-layout,
+.writing-layout aside,
+.writing-review,
+.writing-review form {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 12px;
+  align-content: start;
+  overflow-wrap: anywhere;
+  min-width: 0;
+}
+.writing-heading,
+.writing-fields {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+.writing-heading {
+  justify-content: space-between;
+}
+.template-writing select,
+.template-writing textarea {
+  display: block;
+  width: 100%;
+  padding: 10px;
+  min-height: var(--ctl-h);
+  border: 1px solid var(--line-strong);
+  background: var(--surface);
+  margin: 6px 0;
+  font-size: 16px;
+}
+.template-writing textarea {
+  line-height: 1.6;
+  resize: vertical;
+}
+.writing-layout aside,
+.writing-review {
+  padding: var(--cell-px);
+  background: var(--sunken);
+}
+.writing-layout small,
+.writing-layout aside p {
+  color: var(--text-3);
+  font-size: var(--fs-small);
+}
+.writing-fields button {
+  font-family: monospace;
+  min-height: var(--ctl-h);
+  border: 1px solid var(--line-strong);
+  background: var(--surface);
+  padding: 4px 10px;
+}
+.writing-fields button:hover {
+  border-color: var(--brand);
+}
+.writing-review {
+  width: 100%;
+  border-left: 3px solid var(--hallmark);
+}
+.writing-review .delivery-words {
+  background: var(--surface);
+  white-space: pre-wrap;
+}
+.writing-review .delivery-words strong {
+  display: block;
+  border-bottom: 1px solid var(--line);
+  padding-bottom: 6px;
+  margin-bottom: 8px;
+}
+.writing-review summary {
+  cursor: pointer;
+}
+.writing-review form {
+  justify-items: start;
+}
+.writing-review h3,
+.template-writing option {
+  text-transform: capitalize;
+}
+@media (min-width: 800px) {
+  .writing-layout {
+    grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+  }
+}

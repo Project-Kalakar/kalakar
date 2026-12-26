@@ -175,6 +175,7 @@ export async function decideApproval(
   input: {
     readonly requestId: string;
     readonly decision: 'approved' | 'rejected';
+    readonly reviewedTemplate?: string;
     readonly reasonCode?: string;
   },
 ): Promise<void> {
@@ -189,14 +190,27 @@ export async function decideApproval(
   const decider = actorId(authority);
   await transaction(deps.pool, { isolation: 'READ COMMITTED' }, async (tx) => {
     const now = nowOf(deps);
-    const { rows } = await tx.query<{ requested_by: string; state: string; expires_at: Date }>(
-      `SELECT requested_by, state, expires_at FROM app.dual_control_request
+    const { rows } = await tx.query<{
+      requested_by: string;
+      subject_ref: string;
+      state: string;
+      expires_at: Date;
+    }>(
+      `SELECT requested_by, subject_ref, state, expires_at FROM app.dual_control_request
         WHERE dc_request_id = $1 FOR UPDATE`,
       [requestId],
     );
     const [row] = rows;
     if (row === undefined) throw new IdentityError('APPROVAL.UNKNOWN');
     if (row.requested_by === decider) throw new IdentityError('APPROVAL.SAME_PERSON');
+    // Only SVC-15 can supply the subject after reading back the actor's preview.
+    // Other decisions, including rejections, never use a template review.
+    if (
+      permission === 'notification.template.approve' && input.decision === 'approved'
+        ? input.reviewedTemplate !== row.subject_ref
+        : input.reviewedTemplate !== undefined
+    )
+      throw new IdentityError('APPROVAL.WRONG_STATE');
     if (row.state !== 'pending' || row.expires_at <= now) {
       throw new IdentityError('APPROVAL.WRONG_STATE', row.state);
     }

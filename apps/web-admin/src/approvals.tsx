@@ -2,6 +2,7 @@ import { useState } from 'react';
 import './approvals.css';
 import type { AdminOutput } from '@kalakar/contracts/admin';
 import { Button, Field, Notice } from '@kalakar/ui';
+import { TemplateReview } from './template-writing.js';
 import { FirstRuleApproval } from './first-delivery.js';
 import { call, type Session } from './api.js';
 import { useForm, value } from './forms.js';
@@ -224,7 +225,17 @@ export function ApprovalsScreen({
                                 </form>
                               ) : (
                                 <>
-                                  {item.permission === 'notification.rules.approve' ? (
+                                  {item.permission === 'notification.template.approve' ? (
+                                    <TemplateReview
+                                      ticket={item}
+                                      action="approve"
+                                      stepUp={stepUp}
+                                      done={() => {
+                                        pending.reload();
+                                        setResult('Approval recorded.');
+                                      }}
+                                    />
+                                  ) : item.permission === 'notification.rules.approve' ? (
                                     <FirstRuleApproval subjectRef={item.subjectRef}>
                                       <form onSubmit={decide.submit}>
                                         <input
@@ -298,6 +309,20 @@ export function ApprovalsScreen({
                       <li key={item.requestId} className="approval-card">
                         <ApprovalSummary now={now} item={item} session={session} stepUp={stepUp} />
                         <Status item={item} now={now} />
+                        {item.permission === 'notification.template.approve' &&
+                          item.requestedBy === session.userRef &&
+                          (item.state === 'pending' || item.state === 'approved') &&
+                          Date.parse(item.expiresAt) > now && (
+                            <TemplateReview
+                              ticket={item}
+                              action={item.state === 'approved' ? 'activate' : 'inspect'}
+                              stepUp={stepUp}
+                              done={() => {
+                                own.reload();
+                                setResult('Template version put in force.');
+                              }}
+                            />
+                          )}
                         {canRequest &&
                           item.requestedBy === session.userRef &&
                           item.state === 'approved' &&

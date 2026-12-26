@@ -1,5 +1,6 @@
 import {
   FIRST_DELIVERY,
+  TEMPLATE_WRITING,
   NOTIFICATION_REGISTER,
   NOTIFICATION_INBOX,
   type ContractResolver,
@@ -21,7 +22,26 @@ export function inboxRoutes(contracts: ContractResolver): Route[] {
   const centre = () => contracts.resolve(NOTIFICATION_INBOX);
   const register = () => contracts.resolve(NOTIFICATION_REGISTER);
   const first = () => contracts.resolve(FIRST_DELIVERY);
+  const writing = () => contracts.resolve(TEMPLATE_WRITING);
   return [
+    operation('templateOptions', async (input, _request, caller) => ({
+      body: await writing().options(staffCaller(caller), input),
+    })),
+    operation('requestTemplate', async (input, _request, caller) => {
+      const { requestId, expiresAt } = await writing().request(staffCaller(caller), input);
+      return { body: { requestId, expiresAt: expiresAt.toISOString() } };
+    }),
+    operation('previewTemplate', async (input, _request, caller) => ({
+      body: await writing().preview(staffCaller(caller), input),
+    })),
+    operation('approveTemplate', async (input, _request, caller) => {
+      await writing().approve(staffCaller(caller), input);
+      return { body: null };
+    }),
+    operation('activateTemplate', async (input, _request, caller) => {
+      await writing().activate(staffCaller(caller), input);
+      return { body: null };
+    }),
     operation('firstDeliveryChoices', async (_input, _request, caller) => ({
       body: await first().choices(staffCaller(caller)),
     })),

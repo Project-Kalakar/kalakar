@@ -159,6 +159,8 @@ export interface StaffContract {
       readonly requestId: string;
       readonly decision: 'approved' | 'rejected';
       readonly reasonCode?: string;
+      /** Internal only, after Notification verified this reader's stored preview. */
+      readonly reviewedTemplate?: string;
     },
   ) => Promise<void>;
 }
