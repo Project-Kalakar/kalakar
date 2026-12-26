@@ -262,7 +262,7 @@ function Console({
       key: 'pricing',
       label: 'Pricing',
       allowed: session.permissions.includes('piece.view'),
-      content: <PricingScreen session={session} stepUp={stepUp} />,
+      content: <PricingScreen session={session} stepUp={stepUp} now={now} />,
     },
     {
       key: 'payouts',

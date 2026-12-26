@@ -1,0 +1,206 @@
+.pricing,
+.pricing-versions,
+.pricing-tools,
+.pricing-card,
+.pricing-fields,
+.pricing-table,
+.pricing-review,
+.pricing-versions > div {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-content: start;
+  gap: var(--sec-gap);
+  overflow-wrap: anywhere;
+}
+.pricing header,
+.pricing-actions {
+  display: flex;
+  gap: 12px;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+}
+.pricing h1 {
+  font-family: var(--font-display);
+  font-size: clamp(30px, 3vw, 38px);
+  line-height: 1.16;
+  margin: 6px 0;
+}
+.pricing h2 {
+  font-size: 22px;
+  line-height: 1.25;
+}
+.pricing h3,
+.pricing-review h3 {
+  font-size: 17px;
+  font-weight: 500;
+}
+.pricing-card,
+.pricing-review,
+.pricing-fields,
+.pricing-table,
+.pricing-versions > div {
+  gap: 12px;
+}
+.pricing-card,
+.pricing-review {
+  background: var(--surface);
+  padding: var(--card-pad);
+  border: 1px solid var(--line);
+}
+.pricing-review {
+  width: 100%;
+  border-left: 3px solid var(--hallmark);
+}
+.pricing-versions ul {
+  border: 1px solid var(--line);
+  background: var(--surface);
+  max-height: 40dvh;
+  overflow-y: auto;
+}
+.pricing-versions li + li {
+  border-top: 1px solid var(--line);
+}
+.pricing-versions li button {
+  width: 100%;
+  text-align: left;
+  padding: 12px;
+  border-left: 3px solid transparent;
+  display: grid;
+  gap: 5px;
+  grid-template-columns: 1fr auto;
+}
+.pricing-versions li button[aria-pressed='true'] {
+  border-left-color: var(--brand);
+  background: var(--sunken);
+}
+.pricing-versions li button span,
+.pricing-versions li small {
+  font-size: var(--fs-small);
+}
+.pricing-versions li small {
+  grid-column: 1/-1;
+}
+.pricing-table {
+  container-type: inline-size;
+}
+.pricing-review .pricing-map {
+  display: block;
+  color: var(--text);
+  font: 400 14px/1.45 var(--font-body);
+}
+.pricing-review .pricing-map dd {
+  word-break: normal;
+  font: inherit;
+}
+.pricing-table tbody th {
+  text-transform: none;
+  letter-spacing: normal;
+  font: 500 14px/1.4 var(--font-body);
+  background: transparent;
+}
+.pricing-table table {
+  width: 100%;
+  table-layout: fixed;
+  text-align: left;
+}
+.pricing-table td,
+.pricing-table th {
+  text-align: left;
+  vertical-align: top;
+  padding: var(--cell-py) 5px;
+  border-bottom: 1px solid var(--line);
+  font-weight: 400;
+}
+.pricing-table thead th {
+  color: var(--text-3);
+  font-size: var(--fs-small);
+}
+.pricing-table td:last-child,
+.pricing-table th:last-child {
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+}
+.pricing-note {
+  padding: var(--cell-px);
+  background: var(--sunken);
+}
+.pricing-map > div {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 10px;
+  padding: var(--cell-py) 0;
+  border-bottom: 1px solid var(--line);
+}
+.pricing-map dd {
+  text-align: right;
+}
+.pricing-map dt small {
+  display: block;
+  color: var(--text-3);
+  font-family: var(--font-code);
+}
+.pricing-map span,
+.pricing-versions small,
+.pricing header p {
+  color: var(--text-3);
+}
+@media (min-width: 850px) {
+  .pricing-versions {
+    grid-template-columns: minmax(210px, 1fr) minmax(0, 2.4fr);
+    align-items: start;
+  }
+  .pricing-versions ul {
+    max-height: 62dvh;
+  }
+  .pricing-tools {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: start;
+  }
+}
+@media (max-width: 500px) {
+  .pricing-table td,
+  .pricing-table th {
+    font-size: var(--fs-small);
+    padding-inline: 3px;
+  }
+  .pricing-map > div {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .pricing-map dd {
+    text-align: left;
+  }
+}
+
+@container (max-width: 345px) {
+  .pricing-table table,
+  .pricing-table tbody {
+    display: block;
+  }
+  .pricing-table thead {
+    position: absolute;
+    clip-path: inset(50%);
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+  }
+  .pricing-table tbody tr {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: baseline;
+    gap: 4px 10px;
+    padding: 10px 0;
+    border-bottom: 1px solid var(--line);
+  }
+  .pricing-table tbody td,
+  .pricing-table tbody th {
+    border: 0;
+    padding: 0;
+  }
+  .pricing-table tbody th {
+    grid-column: 1/-1;
+  }
+  .pricing-table td:first-of-type {
+    color: var(--text-3);
+  }
+}

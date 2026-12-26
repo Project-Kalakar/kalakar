@@ -57,6 +57,26 @@ const answers: Partial<Record<keyof PricingContract, (...args: unknown[]) => unk
       },
     ],
   }),
+  versions: () => ({
+    items: [
+      {
+        ruleVersionId: draft,
+        versionNo: 2,
+        status: 'draft',
+        since: null,
+        until: null,
+        writtenAt: written,
+        writtenBy: person.displayId,
+        bands: [],
+        floorMinor: 900719925474099400n,
+        craftBand: { [craft]: 'jewellery' },
+        subjectRef: 'pricing.bands@2:' + 'a'.repeat(64),
+        currentBase: true,
+      },
+    ],
+    next: 2,
+    sampleReadOnly: true,
+  }),
   quote: () => ({
     ruleVersionId,
     versionNo: 1,
@@ -119,6 +139,56 @@ describe('the pricing engine in the console (decision 0087)', () => {
     });
   });
 
+  it('preserves exact version boundaries and signed subjects on a page', async () => {
+    const form = { before: 3 };
+    const result = await ask('/pricing/versions', form);
+    expect(result).toEqual({
+      status: 200,
+      body: {
+        items: [
+          {
+            ruleVersionId: draft,
+            versionNo: 2,
+            status: 'draft',
+            since: null,
+            until: null,
+            writtenAt: written.toISOString(),
+            writtenBy: person.displayId,
+            bands: [],
+            floorMinor: '900719925474099400',
+            craftBand: { [craft]: 'jewellery' },
+            subjectRef: 'pricing.bands@2:' + 'a'.repeat(64),
+            currentBase: true,
+          },
+        ],
+        next: 2,
+        sampleReadOnly: true,
+      },
+    });
+    expect(calls).toEqual([{ method: 'versions', args: [form] }]);
+  });
+
+  it('rejects ambiguous filters, a missing base version, altered figures and a short reason', async () => {
+    for (const query of [
+      { before: 2, version: 1 },
+      { before: 0 },
+      { version: 2147483648 },
+      { version: 1.5 },
+      { writer: person.id },
+    ]) {
+      expect((await ask('/pricing/versions', query)).status).toBe(400);
+    }
+    const body = { draft, craftBand: {}, justification: 'Synthetic review' };
+    for (const invalid of [
+      body,
+      { ...body, basedOn: ruleVersionId, floorMinor: '100' },
+      { ...body, basedOn: ruleVersionId, justification: 'x' },
+    ]) {
+      expect((await ask('/pricing/bands/write', invalid)).status).toBe(400);
+    }
+    expect(calls).toEqual([]);
+  });
+
   it('asks for a range exactly as sent', async () => {
     expect(await ask('/pricing/quote', { craft, payoutMinor: '100000' })).toEqual({
       status: 200,
@@ -136,13 +206,18 @@ describe('the pricing engine in the console (decision 0087)', () => {
   });
 
   it('writes and puts in force exactly as sent', async () => {
-    const writing = { draft, craftBand: { [craft]: 'jewellery' }, justification: ' Our map ' };
+    const writing = {
+      draft,
+      basedOn: ruleVersionId,
+      craftBand: { [craft]: 'jewellery' },
+      justification: ' Our map for review ',
+    };
     expect(await ask('/pricing/bands/write', writing)).toEqual({
       status: 200,
       body: { requestId: approvalId, expiresAt: written.toISOString() },
     });
     expect(calls).toEqual([
-      { method: 'writeBands', args: [{ ...writing, justification: 'Our map' }] },
+      { method: 'writeBands', args: [{ ...writing, justification: 'Our map for review' }] },
     ]);
     expect(await ask('/pricing/bands/activate', { draft, approvalId })).toEqual({ status: 204 });
     expect(calls).toEqual([{ method: 'activateBands', args: [{ draft, approvalId }] }]);
@@ -153,8 +228,19 @@ describe('the pricing engine in the console (decision 0087)', () => {
       ['/pricing/quote', { craft: 'piece_x', payoutMinor: '1' }],
       ['/pricing/quote', { craft, payoutMinor: '0' }],
       ['/pricing/quote', { craft, payoutMinor: '1.5' }],
-      ['/pricing/bands/write', { draft, craftBand: { piece_x: 'jewellery' }, justification: 'x' }],
-      ['/pricing/bands/write', { draft: 'x', craftBand: {}, justification: 'x' }],
+      [
+        '/pricing/bands/write',
+        {
+          draft,
+          basedOn: ruleVersionId,
+          craftBand: { piece_x: 'jewellery' },
+          justification: 'Synthetic entry',
+        },
+      ],
+      [
+        '/pricing/bands/write',
+        { draft: 'x', basedOn: ruleVersionId, craftBand: {}, justification: 'Synthetic entry' },
+      ],
       ['/pricing/bands/activate', { draft, approvalId: 'x' }],
     ] as const) {
       expect((await ask(path, body)).status).toBe(400);

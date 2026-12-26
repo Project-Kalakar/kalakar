@@ -1316,36 +1316,64 @@ test('synthetic staff enrol, step up, invite and approve a privileged staff role
       // the maker's craft a class (a test account's choice, nothing real), the other founder approves
       // exactly that, and the admin puts it in force and reads a price's range.
       await page.getByRole('button', { name: 'Pricing', exact: true }).click();
-      await expect(page.getByText(/^Version 1 in force since /)).toBeVisible();
+      const pricing = page.getByRole('region', { name: 'Pricing bands' });
+      const currentPriceVersion = async (version: number) => {
+        await expect(
+          pricing.getByRole('button', {
+            name: new RegExp('^Version ' + String(version) + ' In force .*IST$'),
+          }),
+        ).toHaveAttribute('aria-pressed', 'true');
+        await expect(
+          pricing.getByRole('table', { name: 'Bands in version ' + String(version) }),
+        ).toBeVisible();
+        await expect(pricing.getByText(/^From .*IST$/)).toBeVisible();
+      };
+      await currentPriceVersion(1);
+      await expect(pricing.getByText('No craft has a class in this version.')).toBeVisible();
       await expect(
-        page.getByText('No craft has a class yet, so the engine gives no range.'),
+        pricing.getByText('No craft with a maker payout band is available.'),
       ).toBeVisible();
-      const classes = page.getByRole('form', { name: "Write the crafts' classes" });
+      await pricing.getByRole('button', { name: 'Start a draft' }).click();
+      const classes = pricing.getByRole('form', { name: 'Propose craft classes' });
       await classes.locator(`select[name="${makerCraft}"]`).selectOption('embroidery_painting');
-      await classes.getByLabel('Why').fill('Synthetic classes for the journey');
-      await classes.getByRole('button', { name: 'Ask the other founder to approve' }).click();
-      if (await verifyIfAsked(page, code)) {
-        await classes.getByRole('button', { name: 'Ask the other founder to approve' }).click();
-      }
-      await expect(page.getByText(/^Sent for approval/)).toBeVisible();
+      await classes.getByLabel('Reason for the change').fill('Synthetic classes for the journey');
+      const askForMap = classes.getByRole('button', { name: 'Request approval' });
+      await askForMap.click();
+      if (await verifyIfAsked(page, code)) await askForMap.click();
+      await expect(pricing.getByText(/^Map sent for approval/)).toBeVisible();
+      const draftMap = pricing.getByRole('button', { name: /^Version 2 Draft/ });
+      await draftMap.click();
+      await expect(pricing.getByText(/^Pending ·/)).toBeVisible();
+      const putInForce = pricing.getByRole('button', { name: 'Activate approved map' });
+      await expect(putInForce).toHaveCount(0);
       await invited.getByRole('button', { name: 'Overview' }).click();
       await invited.getByRole('button', { name: 'Approvals', exact: true }).click();
-      await invited.getByRole('button', { name: 'Approve', exact: true }).first().click();
-      if (await verifyIfAsked(invited, invitedCode)) {
-        await invited.getByRole('button', { name: 'Approve', exact: true }).first().click();
-      }
+      await invited.getByRole('button', { name: 'Review pricing map' }).click();
+      await expect(invited.getByRole('heading', { name: 'Proposed version 2' })).toBeVisible();
+      const proposedCraft = invited.getByRole('term').filter({ hasText: makerCraft });
+      await expect(proposedCraft).toBeVisible();
+      await expect(proposedCraft.locator('..').getByRole('definition')).toHaveText(
+        'From No class to Embroidery painting',
+      );
+      const approveMap = invited.getByRole('button', { name: 'Approve pricing map' });
+      await approveMap.click();
+      if (await verifyIfAsked(invited, invitedCode)) await approveMap.click();
       await expect(invited.getByText('No requests awaiting your decision.')).toBeVisible();
       await page.getByRole('button', { name: 'Overview' }).click();
       await page.getByRole('button', { name: 'Pricing', exact: true }).click();
-      await page.getByRole('button', { name: 'Put it in force' }).click();
-      if (await verifyIfAsked(page, code)) {
-        await page.getByRole('button', { name: 'Put it in force' }).click();
-      }
-      await expect(page.getByText(/^Version 2 in force since /)).toBeVisible();
-      const range = page.getByRole('form', { name: "A price's range" });
-      await range.getByLabel('The maker’s payout (₹)').fill('400');
+      await draftMap.click();
+      await expect(pricing.getByText(/^Approved ·/)).toBeVisible();
+      await pricing.getByLabel(/Put the approved map for version 2/).check();
+      await putInForce.click();
+      if (await verifyIfAsked(page, code)) await putInForce.click();
+      await expect(pricing.getByText('Approved map put in force.')).toBeVisible();
+      await currentPriceVersion(2);
+      const range = pricing.getByRole('form', { name: 'Try a price range' });
+      await range.getByLabel('Craft').selectOption(makerCraft);
+      await range.getByLabel('Maker payout (₹)').fill('400');
       await range.getByRole('button', { name: 'Show the range' }).click();
-      await expect(range.getByText(/embroidery painting: from ₹800 to ₹1,000/)).toBeVisible();
+      await expect(range.getByRole('status')).toContainText('Embroidery painting');
+      await expect(range.getByRole('status')).toContainText('₹800 to ₹1,000 for a single piece.');
 
       // The hub console (2.17 to 2.21, decision 0078): the same staff account signs in to it on its
       // own, and the piece is booked in, refused inspection while its craft has no checklist, and

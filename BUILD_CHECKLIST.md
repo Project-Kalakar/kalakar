@@ -340,7 +340,7 @@ The stage is finished when all of these pass.
 ### Engines
 
 - [x] 2.41 · `sagas` package over DM-18’s saga tables
-- [x] 2.42 · Pricing engine: payout to shop price by craft band — *waits for: pricing.bands v2*
+- [x] 2.42 · Pricing engine: payout to shop price by craft band — [register and review](docs/decisions/0161-pricing-register.md) · *waits for: pricing.bands v2*
 - [x] 2.43 · Payout engine: a saga per payout, due at delivery + 7 days
 - [x] 2.44 · Hourly “payouts due in 48 hours” list
 

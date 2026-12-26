@@ -166,6 +166,7 @@ export {
   type PriceQuote,
   type PricingBandsDraft,
   type PricingBandsView,
+  type PricingVersion,
   type PricingContract,
 } from './pricing.js';
 export {

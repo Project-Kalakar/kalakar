@@ -3,6 +3,7 @@ import './approvals.css';
 import type { AdminOutput } from '@kalakar/contracts/admin';
 import { Button, Field, Notice } from '@kalakar/ui';
 import { TemplateReview } from './template-writing.js';
+import { PricingReview } from './pricing.js';
 import { FirstRuleApproval } from './first-delivery.js';
 import { call, type Session } from './api.js';
 import { useForm, value } from './forms.js';
@@ -235,6 +236,25 @@ export function ApprovalsScreen({
                                         setResult('Approval recorded.');
                                       }}
                                     />
+                                  ) : item.permission === 'engine.rule_version.approve' &&
+                                    item.subjectRef.startsWith('pricing.bands@') ? (
+                                    <PricingReview
+                                      catalogue={session.permissions.includes('catalogue.view')}
+                                      subjectRef={item.subjectRef}
+                                      writer={item.requestedBy}
+                                    >
+                                      <form onSubmit={decide.submit}>
+                                        <input
+                                          type="hidden"
+                                          name="requestId"
+                                          value={item.requestId}
+                                        />
+                                        <input type="hidden" name="decision" value="approved" />
+                                        <Button type="submit" disabled={decide.busy}>
+                                          Approve pricing map
+                                        </Button>
+                                      </form>
+                                    </PricingReview>
                                   ) : item.permission === 'notification.rules.approve' ? (
                                     <FirstRuleApproval subjectRef={item.subjectRef}>
                                       <form onSubmit={decide.submit}>

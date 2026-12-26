@@ -522,9 +522,13 @@ export function domainProblem(error: unknown): BffResponse | undefined {
     case 'PRICING.BAD_MAP':
       return problem(422, 'Check the crafts, their classes and the amount', { code: error.code });
     case 'PRICING.WRITTEN_MEANWHILE':
-      return problem(409, 'Someone wrote another version meanwhile: look, then write again', {
-        code: error.code,
-      });
+      return problem(
+        409,
+        'The pricing version changed. Refresh and review the current map before writing again.',
+        {
+          code: error.code,
+        },
+      );
     case 'PRICING.UNKNOWN_DRAFT':
       return problem(404, 'That draft is not waiting to be put in force', { code: error.code });
     case 'PRICING.APPROVAL_REQUIRED':

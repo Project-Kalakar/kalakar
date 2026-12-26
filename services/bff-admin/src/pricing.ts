@@ -29,6 +29,24 @@ export function pricingRoutes(contracts: ContractResolver): Route[] {
         },
       };
     }),
+    operation('pricingVersions', async (input, _request, caller) => {
+      const { items, next, sampleReadOnly } = await desk().versions(staffCaller(caller), input);
+      return {
+        body: {
+          items: items.map((row) => ({
+            ...row,
+            bands: [...row.bands],
+            floorMinor: row.floorMinor.toString(),
+            craftBand: { ...row.craftBand },
+            writtenAt: iso(row.writtenAt),
+            since: row.since ? iso(row.since) : null,
+            until: row.until ? iso(row.until) : null,
+          })),
+          next,
+          sampleReadOnly,
+        },
+      };
+    }),
     operation('pricingQuote', async ({ craft, payoutMinor }, _request, caller) => {
       const quote = await desk().quote(staffCaller(caller), {
         craft,

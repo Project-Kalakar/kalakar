@@ -399,6 +399,7 @@ describe("the crafts' classes, by two founders", () => {
         desk({ production: true }).activateBands(founder, { draft, approvalId: requestId }),
       ),
     ).toBe('PRICING.TEST_ACCOUNT');
+    expect(approvals.has(requestId)).toBe(true);
     expect((await desk().bands(founder)).drafts.map((one) => one.draft)).toContain(draft);
   });
 
@@ -422,5 +423,228 @@ describe("the crafts' classes, by two founders", () => {
         }),
       ),
     ).toBe('no refusal');
+  });
+});
+
+describe('pricing history and approval freshness, synthetic maps', () => {
+  it('identifies exactly the stored request, keeps the draft separate from prices and refuses a stale screen', async () => {
+    const source = (await desk().bands(founder)).inForce;
+    if (!source) throw Error('Missing seeded pricing rule');
+    const map = { [craft()]: 'jewellery' };
+    const input = {
+      draft: newUuidV7(),
+      basedOn: source.ruleVersionId,
+      craftBand: map,
+      justification: 'Synthetic craft map',
+    };
+    const size = approvals.size;
+    expect(await codeOf(desk().writeBands(founder, { ...input, basedOn: newUuidV7() }))).toBe(
+      'PRICING.WRITTEN_MEANWHILE',
+    );
+    expect(approvals.size).toBe(size);
+    const { requestId } = await desk().writeBands(founder, input);
+    const history = await desk().versions(other, {});
+    const row = history.items[0];
+    if (!row) throw Error('Missing draft');
+    expect(row).toMatchObject({
+      ruleVersionId: input.draft,
+      status: 'draft',
+      craftBand: map,
+      currentBase: true,
+      subjectRef: approvals.get(requestId)?.subjectRef,
+      since: null,
+      until: null,
+      writtenBy: founder.actor,
+      floorMinor: source.floorMinor,
+      bands: source.bands,
+    });
+    const exact = await desk().versions(other, { version: row.versionNo });
+    expect(exact).toEqual({ items: [row], next: null, sampleReadOnly: false });
+    expect((await desk({ production: true }).versions(other, {})).sampleReadOnly).toBe(true);
+    expect((await desk({ production: true }).versions(real, {})).sampleReadOnly).toBe(false);
+    expect((await desk().versions(other, { version: source.versionNo })).items[0]).toMatchObject({
+      subjectRef: null,
+      currentBase: false,
+      status: 'active',
+      since: source.since,
+      ruleVersionId: source.ruleVersionId,
+    });
+    for (const query of [{ before: 0 }, { version: 1.5 }, { version: 1, before: 2 }]) {
+      expect(await codeOf(desk().versions(other, query))).toBe('PRICING.BAD_ENTRY');
+    }
+    denied = 'piece.view';
+    expect(await codeOf(desk().versions(other, {}))).toBe('ACCESS.NOT_HELD');
+  });
+  it('checks permission before disclosing a draft and rejects a higher draft based on an earlier map', async () => {
+    const first = newUuidV7();
+    const later = newUuidV7();
+    const source = { craftBand: {}, justification: 'Synthetic pending changes' };
+    const a = await desk().writeBands(founder, { draft: first, ...source });
+    const b = await desk().writeBands(founder, { draft: later, ...source });
+    approve(a.requestId, other);
+    approve(b.requestId, other);
+    denied = 'piece.view';
+    expect(
+      await codeOf(desk().activateBands(founder, { draft: newUuidV7(), approvalId: b.requestId })),
+    ).toBe('ACCESS.NOT_HELD');
+    denied = undefined;
+    clock = new Date(clock.getTime() + 60000);
+    await desk().activateBands(founder, { draft: first, approvalId: a.requestId });
+    clock = new Date(clock.getTime() + 60000);
+    expect(
+      await codeOf(desk().activateBands(founder, { draft: later, approvalId: b.requestId })),
+    ).toBe('PRICING.WRITTEN_MEANWHILE');
+    expect(approvals.has(b.requestId)).toBe(true);
+    expect((await desk().versions(founder, {})).items[0]?.currentBase).toBe(false);
+  });
+
+  it('will not spend a stale ticket or overwrite a newer map', async () => {
+    const draft = newUuidV7();
+    const { requestId } = await desk().writeBands(founder, {
+      draft,
+      craftBand: {},
+      justification: 'Synthetic map before the change',
+    });
+    approve(requestId, other);
+    clock = new Date(clock.getTime() + 60000);
+    const newer = await inForce({ [craft()]: 'jewellery' });
+    clock = new Date(clock.getTime() + 60000);
+    expect(await codeOf(desk().activateBands(founder, { draft, approvalId: requestId }))).toBe(
+      'PRICING.WRITTEN_MEANWHILE',
+    );
+    expect(approvals.has(requestId)).toBe(true);
+    expect((await desk().bands(founder)).inForce?.ruleVersionId).toBe(newer);
+    expect(
+      (await desk().versions(founder, {})).items.find((v) => v.ruleVersionId === draft)
+        ?.currentBase,
+    ).toBe(false);
+  });
+  it('checks the base under the pricing lock even after Identity hands back a permit', async () => {
+    const draft = newUuidV7();
+    const { requestId } = await desk().writeBands(founder, {
+      draft,
+      craftBand: {},
+      justification: 'Synthetic race for the map',
+    });
+    approve(requestId, other);
+    let won: string | undefined;
+    const rival: AccessContract = {
+      evaluate: async (request) => {
+        const permit = await access.evaluate(request);
+        if (request.permission === 'engine.rule_version.approve') {
+          clock = new Date(clock.getTime() + 60000);
+          won = await inForce({ [craft()]: 'jewellery' });
+          clock = new Date(clock.getTime() + 60000);
+        }
+        return permit;
+      },
+    };
+    expect(
+      await codeOf(
+        desk({ access: () => rival }).activateBands(founder, { draft, approvalId: requestId }),
+      ),
+    ).toBe('PRICING.WRITTEN_MEANWHILE');
+    expect(won).toBeDefined();
+    expect((await desk().bands(founder)).inForce?.ruleVersionId).toEqual(won);
+  });
+  it('refuses a substituted actor or ticket even with a genuine approval', async () => {
+    clock = new Date(clock.getTime() + 60000);
+    for (const mismatch of ['actor', 'ticket']) {
+      const draft = newUuidV7();
+      const { requestId } = await desk().writeBands(founder, {
+        draft,
+        craftBand: {},
+        justification: 'Synthetic approval substitution',
+      });
+      approve(requestId, other);
+      const mixed: AccessContract = {
+        evaluate: async (request) => {
+          const result = await access.evaluate(request);
+          if (result.kind !== 'permit' || result.authority.elevation.kind !== 'dual_control')
+            return result;
+          const { authority } = result;
+          return {
+            kind: 'permit',
+            authority: {
+              ...authority,
+              context: {
+                ...authority.context,
+                actor: mismatch === 'actor' ? other.actor : founder.actor,
+              },
+              elevation: {
+                ...result.authority.elevation,
+                elevationId: mismatch === 'ticket' ? newUuidV7() : requestId,
+              },
+            },
+          };
+        },
+      };
+      expect(
+        await codeOf(
+          desk({ access: () => mixed }).activateBands(founder, { draft, approvalId: requestId }),
+        ),
+      ).toBe('PRICING.APPROVAL_REQUIRED');
+      expect((await desk().versions(founder, {})).items[0]?.status).toBe('draft');
+    }
+  });
+  it('rejects a change of source between application and draft insert', async () => {
+    const draft = newUuidV7();
+    const original = (await desk().bands(founder)).inForce;
+    if (!original) throw Error('Missing active map');
+    const interrupted = desk({
+      staff: () => ({
+        requestApproval: async (caller, input) => {
+          clock = new Date(clock.getTime() + 60000);
+          // Activate the already pending map so that no new version number
+          // is consumed between calculation and insert.
+          await desk().activateBands(caller, { draft: pending, approvalId: waiting.requestId });
+          return deps().staff().requestApproval(caller, input);
+        },
+      }),
+    });
+    const pending = newUuidV7();
+    const waiting = await desk().writeBands(founder, {
+      draft: pending,
+      craftBand: {},
+      justification: 'Synthetic rival map',
+    });
+    approve(waiting.requestId, other);
+    expect(
+      await codeOf(
+        interrupted.writeBands(founder, {
+          draft,
+          basedOn: original.ruleVersionId,
+          craftBand: {},
+          justification: 'Synthetic outdated request',
+        }),
+      ),
+    ).toBe('PRICING.WRITTEN_MEANWHILE');
+    expect((await desk().bands(founder)).drafts.map((v) => v.draft)).not.toContain(draft);
+  });
+  it('pages past twenty drafts to the first seed without losing the superseded versions', async () => {
+    for (let i = 0; i < 21; i++)
+      await desk().writeBands(founder, {
+        draft: newUuidV7(),
+        craftBand: {},
+        justification: 'Synthetic map for pagination',
+      });
+    let page = await desk().versions(founder, {});
+    expect(page.items).toHaveLength(20);
+    expect(page.next).toBe(page.items[19]?.versionNo);
+    const actual = [...page.items];
+    for (let i = 0; page.next !== null && i < 10; i++) {
+      page = await desk().versions(founder, { before: page.next });
+      actual.push(...page.items);
+    }
+    expect(page.next).toBeNull();
+    expect(actual.map((row) => row.versionNo)).toEqual(
+      Array.from({ length: actual.length }, (_, i) => actual.length - i),
+    );
+    expect(actual.at(-1)).toMatchObject({
+      versionNo: 1,
+      status: 'superseded',
+      subjectRef: null,
+      until: expect.any(Date),
+    });
   });
 });

@@ -45,7 +45,31 @@ export interface PriceQuote {
 }
 
 /** ENG-03, the pricing engine (DM-18 §08; task 2.42, decision 0087). */
+export interface PricingVersion {
+  readonly ruleVersionId: string;
+  readonly versionNo: number;
+  readonly status: 'draft' | 'active' | 'superseded';
+  readonly since: Date | null;
+  readonly until: Date | null;
+  readonly writtenAt: Date;
+  readonly writtenBy: string;
+  readonly bands: readonly PriceBand[];
+  readonly floorMinor: bigint;
+  readonly craftBand: Readonly<Record<string, string>>;
+  readonly subjectRef: string | null;
+  readonly currentBase: boolean;
+}
+
 export interface PricingContract {
+  /** A page in descending version order, or the specific version named by an approval. */
+  readonly versions: (
+    caller: Caller,
+    input: { readonly before?: number | undefined; readonly version?: number | undefined },
+  ) => Promise<{
+    readonly items: readonly PricingVersion[];
+    readonly next: number | null;
+    readonly sampleReadOnly: boolean;
+  }>;
   readonly bands: (caller: Caller) => Promise<{
     readonly inForce: PricingBandsView | null;
     readonly drafts: readonly PricingBandsDraft[];
@@ -59,6 +83,8 @@ export interface PricingContract {
     caller: Caller,
     input: {
       readonly draft: string;
+      /** The version displayed by the console when editing started. */
+      readonly basedOn?: string;
       readonly craftBand: Readonly<Record<string, string>>;
       readonly justification: string;
     },

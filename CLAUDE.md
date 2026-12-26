@@ -110,7 +110,7 @@ Before the session ends, always do both of these:
 
 ## Current state
 
-_Updated 26 December 2026 at the local close of session 39, Codex._
+_Updated 26 December 2026 at the session 40 checkpoint, Codex._
 
 - **Founder review** · All 38 questions answered. Swayam chose B for offline artisan
   registration (question 37) and C for the other 37. See `docs/proposals/session-26-review.md`
@@ -254,7 +254,7 @@ _Updated 26 December 2026 at the local close of session 39, Codex._
   the first attempt of both jobs on CI 152–179 and both clocks on data models 16–19 for account billing
   or a spending limit. Both jobs passed on retries 152–176 and both clocks on
   model retries 16–19. CI 177–179 failed integration before the FFmpeg fix under
-  0151. Both jobs passed in CI 180–188 and both clocks passed on data-models 20. **1.61–1.64 stay open for activation.** Billing belongs to
+  0151. Both jobs passed in CI 180–189 and both clocks passed on data-models 20. **1.61–1.64 stay open for activation.** Billing belongs to
   Swayam (0012). See the session 25–28 logs for local evidence.
 - **Laptop** · Docker Desktop on WSL 2. Scratch belongs under `D:\Kalakar-temp`. 17.64 GiB free on D: at the start of session 33.
   Check clone `D:\Kalakar-temp\s18\repo` and
@@ -275,8 +275,9 @@ _Updated 26 December 2026 at the local close of session 39, Codex._
      Verify repository visibility and check the existing retry queues (0150).
      Local main can be ahead of origin. Preserve every local commit and edit.
      Check both jobs of the latest `ci` on main and both clocks on the latest data-model run.
-  2. Swayam resumed work on 26 December. Continue independent tasks in
-     order. Leave the old automatic follow-up disabled. Settings passed
+  2. Swayam requested a pause after the Pricing checkpoint. On his next
+     instruction to resume, continue in order. Leave the old automatic
+     follow-up disabled. Settings passed
      both jobs on CI 182 at `4f7d0b9`. Keep 4.16 open.
   3. The historical queue finished. CI 171 passed on attempt three and
      172–174 on attempt two. Verify current status,
@@ -288,10 +289,13 @@ _Updated 26 December 2026 at the local close of session 39, Codex._
   4. Messages passed CI 183 at `1ff1219`. Payouts passed CI 184 at `8e026b8`.
      Hub standards passed CI 185 at `992e8d4`. Invoices passed CI 186 at `8b5b533`.
      Notification registers passed CI 187 at `e2aac83`. DM-16 1.3 passed CI 188
-     and data-models 20 at `5d49d52`. Verify the sample editor under 0160. Then
-     continue Pricing, Returns and Orders under 0129 and 0143. Keep 2.36 open
-     for template review and real approvals. Use all
-     three briefs, archives and the supplement as relevant. Continue independently
+     and data-models 20 at `5d49d52`. Sample wording passed CI 189 at
+     `aef2c19`. Pricing (0161) passed the complete local run. Verify
+     both GitHub jobs at the checkpoint commit. When resumed, compare
+     the untested Returns and Orders drafts in `D:\Kalakar-temp\s33`
+     (`returns41`, then `orders42`) with their bases and current main.
+     Follow 0129 and 0143. Keep 2.36 open for template review and real approvals.
+     Use all three briefs, archives and the supplement. Continue independently
      while external checks wait. Preserve 0115, 0141, 0142, L.02 and R-0045.
      Swayam chose finished pieces and manually reviewed custom enquiries (0139).
      Defer ENG-06. Use manual bank verification first (0140). Stage 5 still needs
@@ -492,6 +496,7 @@ The remaining items need Swayam, operations, the accountant or the lawyer.
 | 0158 | 26 Dec 2026 | Staff notification registers and first sample rule (to be confirmed) | `docs/decisions/0158-notification-registers.md` |
 | 0159 | 26 Dec 2026 | DM-16 1.3, expiring template drafts and reviewer evidence (to be confirmed) | `docs/decisions/0159-notification-drafts.md` |
 | 0160 | 26 Dec 2026 | Sample template writing, separate preview and activation (to be confirmed) | `docs/decisions/0160-sample-template-review.md` |
+| 0161 | 26 Dec 2026 | Pricing register and review of craft classes (to be confirmed) | `docs/decisions/0161-pricing-register.md` |
 
 ## Lessons and gotchas
 
@@ -1015,6 +1020,21 @@ The remaining items need Swayam, operations, the accountant or the lawyer.
 
 ## Session history
 
+### 2026-12-26 · Session 40 · Pricing register
+
+- **Built** · 0161 to be confirmed. Read versions, compare a craft
+  map in Approvals and try a range with the current minimum. Check
+  the base on write and activation. No real figures or mappings changed.
+- **Tests** · 329 staff API units, 22 engine integrations, both browser
+  widths and updated capture review. ED, EE and EF caught all 53
+  faults with clean controls. Updated the staff journey after its
+  first run and verified it on its own. Full rerun passed with
+  1,620 units, 1,122 integrations and 45 browser journeys. Both
+  clocks passed all 4,496 assertions. Historical volumes matched.
+- **Next** · Returns and Orders. The actual map and pricing decisions
+  remain Swayam’s own steps under 0087 and 0105.
+- **Log** · `docs/build-log/2026-12-26.md`.
+
 ### 2026-12-26 · Session 39 · Sample template review
 
 - **Built** · 0160 to be confirmed. Write or withdraw sample wording in
@@ -1024,7 +1044,7 @@ The remaining items need Swayam, operations, the accountant or the lawyer.
   widths. All eight controls passed and all 86 planted faults were caught.
   Clean checks passed with 1,618 units, 1,115 integrations and 43 journeys.
   Both clocks passed 4,496 assertions. All 319 historical volume records
-  matched. Verify both GitHub jobs before counting.
+  matched. Both jobs passed on CI 189.
 - **Next** · Pricing, Returns and Orders. Leave 2.36 open for actual policy,
   wording, approvals and provider checks. Keep R-0009 and payment work visible.
 - **Log** · `docs/build-log/2026-12-26.md`.
@@ -1147,19 +1167,7 @@ The remaining items need Swayam, operations, the accountant or the lawyer.
 - **Next** · Check GitHub retries, then Settings and Messages.
 - **Log** · `docs/build-log/2026-12-25.md`.
 
-### 2026-12-25 · Session 30 · Video on the Ubuntu runner
-
-- **Built** · Remove encoder metadata in a final stream copy for the
-  master and both renditions. Keep strict output verification.
-- **Tests** · 1,577 unit, 1,084 integration and 27 Chromium journeys
-  passed locally. The ten-test CR control passed and all nine mutations
-  were caught. Verified unchanged packets on Ubuntu with FFmpeg 6.1.1.
-  Both model clocks passed 4,429 assertions. All 319 volume records matched.
-  CI retries cleared 1.60, 4.08 and 4.01. The total is 210 of 282.
-- **Decision** · 0151 to be confirmed. No change to activation.
-- **Next** · Check the Ubuntu jobs, then Catalogue and Settings.
-- **Log** · `docs/build-log/2026-12-25.md`.
-
+- **2026-12-25 · Stage 1** · Video verification on Ubuntu (0151, log `docs/build-log/2026-12-25.md`, session 30).
 - **2026-12-25 · Stage 1** · Staff provenance and GI registrations, repository visibility (0149–0150, log `docs/build-log/2026-12-25.md`, session 29).
 - **2026-12-25 · Stage 1** · Private video upload, processing, staff review and buyer playback (0145–0148, log `docs/build-log/2026-12-25.md`, session 28).
 - **2026-12-25 · Stage 1** · DM-15 1.2, video intake and erasure evidence (0144, log `docs/build-log/2026-12-25.md`, session 27).

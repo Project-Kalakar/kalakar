@@ -1,327 +1,646 @@
 import type { AdminOutput } from '@kalakar/contracts/admin';
 import { Button, Field, Notice, Select } from '@kalakar/ui';
-import { useCallback, useState } from 'react';
+import { useCallback, useState, type ReactNode } from 'react';
 import { call, type Session } from './api.js';
 import { paiseOf, rupees } from './artisans.js';
 import { useForm, value } from './forms.js';
 import { uuidV7 } from './ids.js';
 import { formatDateTime, labelOf, PanelResult, usePanel } from './panel.js';
+import './pricing.css';
 
-// The pricing engine (decision 0087; DM-18 §08): the blueprint's bands and floor, and the crafts'
-// classes, which one founder writes and the other approves in Approvals before its writer puts it in
-// force. The figures are the blueprint's; only the map is ours.
-type Bands = AdminOutput<'pricingBands'>;
+type Page = AdminOutput<'pricingVersions'>;
+type Row = Page['items'][number];
+type Live = NonNullable<AdminOutput<'pricingBands'>['inForce']>;
 type Craft = AdminOutput<'crafts'>[number];
 type Quote = AdminOutput<'pricingQuote'>;
-const PENDING = 'kalakar-pricing-requests';
-
-function pending(): Record<string, string> {
-  try {
-    const kept: unknown = JSON.parse(localStorage.getItem(PENDING) ?? '{}');
-    return typeof kept === 'object' && kept !== null ? (kept as Record<string, string>) : {};
-  } catch {
-    return {};
-  }
+type Ticket = AdminOutput<'ownApprovals'>[number];
+interface Desk {
+  readonly session: Session;
+  readonly stepUp: () => void;
+  readonly now: number;
 }
-function remember(draft: string, requestId: string | null): void {
-  const kept = Object.entries(pending()).filter(([one]) => one !== draft);
-  const all = Object.fromEntries(requestId === null ? kept : [...kept, [draft, requestId]]);
-  localStorage.setItem(PENDING, JSON.stringify(all));
-}
+const approve = 'engine.rule_version.approve';
+const nameOf = (crafts: readonly Craft[], key: string) =>
+  crafts.find((c) => c.craft === key)?.name ?? key;
+const times = (bp: number) => '×' + String(bp / 10000);
+const titleOf = (name: string) => labelOf(name).replace(/^./, (c) => c.toUpperCase());
+const className = (name?: string) => (name ? titleOf(name) : 'No class');
 
-const nameOf = (crafts: readonly Craft[], craft: string) =>
-  crafts.find((one) => one.craft === craft)?.name ?? craft;
-const times = (bp: number) => `×${(bp / 10_000).toString()}`;
-
-function ClassList({
-  map,
-  crafts,
-  label,
-}: {
-  readonly map: Readonly<Record<string, string>>;
-  readonly crafts: readonly Craft[];
-  readonly label: string;
-}) {
-  const entries = Object.entries(map);
-  if (entries.length === 0) return <Notice>No craft has a class.</Notice>;
+function Bands({ row }: { readonly row: Live | Row }) {
   return (
-    <ul className="grid gap-1 text-sm" aria-label={label}>
-      {entries.map(([craft, cls]) => (
-        <li key={craft}>
-          {nameOf(crafts, craft)}: {labelOf(cls)}
-        </li>
-      ))}
-    </ul>
+    <div className="pricing-table">
+      <table aria-label={'Bands in version ' + String(row.versionNo)}>
+        <thead>
+          <tr>
+            <th>Class</th>
+            <th>Priced on</th>
+            <th>Multiplier</th>
+          </tr>
+        </thead>
+        <tbody>
+          {row.bands.map((b) => (
+            <tr key={b.class}>
+              <th scope="row">{titleOf(b.class)}</th>
+              <td>{titleOf(b.basis)}</td>
+              <td>
+                {times(b.minBp)} to {times(b.maxBp)}
+              </td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+      <div className="pricing-note">
+        <strong>{rupees(row.floorMinor)} minimum</strong>
+        <p>
+          Pieces below this amount can only be bundled. For maker payouts, the lower end rounds up
+          to a whole rupee and the upper end rounds down.
+        </p>
+      </div>
+    </div>
   );
 }
 
-function Drafts({
-  bands,
+function MapList({
+  row,
   crafts,
-  session,
-  stepUp,
-  onChanged,
+  compare,
 }: {
-  readonly bands: Bands;
+  readonly row: Live | Row;
   readonly crafts: readonly Craft[];
-  readonly session: Session;
-  readonly stepUp: () => void;
-  readonly onChanged: () => void;
+  readonly compare: Live | null;
 }) {
-  const [asked, setAsked] = useState(pending);
-  const activate = useForm(async (data) => {
-    const draft = value(data, 'draft');
-    const approvalId = asked[draft];
-    if (approvalId === undefined) return;
-    await call('activatePricingBands', { draft, approvalId });
-    remember(draft, null);
-    setAsked(pending());
-    onChanged();
-  }, stepUp);
-  if (bands.drafts.length === 0) return null;
+  const keys = Array.from(
+    new Set([...Object.keys(row.craftBand), ...Object.keys(compare?.craftBand ?? {})]),
+  ).sort();
   return (
-    <section className="auth-panel grid gap-3 p-5" aria-labelledby="pricing-drafts-heading">
-      <h2 id="pricing-drafts-heading" className="font-semibold">
-        Waiting for approval
-      </h2>
-      {activate.feedback !== undefined && <Notice error>{activate.feedback}</Notice>}
-      <ul className="grid gap-3">
-        {bands.drafts.map((d) => {
-          const mine = d.writtenBy === session.userRef;
-          return (
-            <li key={d.draft} className="grid gap-1 text-sm">
-              <span>
-                Version {d.versionNo}, written {formatDateTime(d.writtenAt)}
-                {mine ? ' by you' : ''}:
-              </span>
-              <ClassList
-                map={d.craftBand}
-                crafts={crafts}
-                label={`Classes of version ${d.versionNo.toString()}`}
-              />
-              {mine && asked[d.draft] !== undefined && (
-                <form
-                  onSubmit={activate.submit}
-                  aria-label={`Put pricing version ${d.versionNo.toString()} in force`}
-                >
-                  <input type="hidden" name="draft" value={d.draft} />
-                  <Button type="submit" variant="secondary" disabled={activate.busy}>
-                    Put it in force
-                  </Button>
-                </form>
-              )}
-              {!mine && (
-                <span className="text-xs">
-                  Read the classes above, then approve them in Approvals: its writer puts it in
-                  force.
-                </span>
-              )}
-            </li>
-          );
-        })}
-      </ul>
-    </section>
+    <div>
+      <h3>Craft classes</h3>
+      {keys.length === 0 ? (
+        <p>No craft has a class in this version.</p>
+      ) : (
+        <dl className="pricing-map">
+          {keys.map((k) => {
+            const next = row.craftBand[k],
+              prior = compare?.craftBand[k];
+            return (
+              <div key={k}>
+                <dt>
+                  {nameOf(crafts, k)}
+                  {nameOf(crafts, k) !== k && <small>{k}</small>}
+                </dt>
+                <dd>
+                  {compare && prior !== next && <span>From {className(prior)} to </span>}
+                  <strong>{className(next)}</strong>
+                </dd>
+              </div>
+            );
+          })}
+        </dl>
+      )}
+    </div>
+  );
+}
+
+function Range({ live, crafts }: { readonly live: Live; readonly crafts: readonly Craft[] }) {
+  const [quote, answer] = useState<Quote>();
+  const [issue, explain] = useState('');
+  const eligible = crafts.filter((c) =>
+    live.bands.some((b) => b.class === live.craftBand[c.craft] && b.basis === 'artisan_payout'),
+  );
+  const form = useForm(async (data) => {
+    answer(undefined);
+    explain('');
+    const payoutMinor = paiseOf(value(data, 'payout'));
+    if (!payoutMinor || payoutMinor.length > 15) {
+      explain('Enter a positive payout in rupees with up to two decimal places.');
+      return;
+    }
+    const result = await call('pricingQuote', { craft: value(data, 'craft'), payoutMinor });
+    if (result.ruleVersionId !== live.ruleVersionId || result.versionNo !== live.versionNo) {
+      explain('The active version changed. Refresh pricing before trying again.');
+      return;
+    }
+    answer(result);
+  });
+  const problem = form.feedback ?? issue;
+  return (
+    <form
+      className="pricing-card"
+      onSubmit={form.submit}
+      onChange={() => {
+        answer(undefined);
+        explain('');
+      }}
+      aria-label="Try a price range"
+    >
+      <h2>Try a price range</h2>
+      <p>Uses version {live.versionNo} in force. This does not set a price.</p>
+      {eligible.length === 0 ? (
+        <Notice>No craft with a maker payout band is available.</Notice>
+      ) : (
+        <>
+          <Select label="Craft" name="craft" disabled={form.busy}>
+            {eligible.map((c) => (
+              <option key={c.craft} value={c.craft}>
+                {c.name ?? c.craft}
+              </option>
+            ))}
+          </Select>
+          <Field
+            label="Maker payout (₹)"
+            required
+            inputMode="decimal"
+            name="payout"
+            disabled={form.busy}
+          />
+          <div>
+            <Button type="submit" disabled={form.busy}>
+              Show the range
+            </Button>
+          </div>
+        </>
+      )}
+      {problem && <Notice error>{problem}</Notice>}
+      {quote && (
+        <div className="pricing-note" role="status">
+          <strong>{titleOf(quote.class)}</strong>
+          {quote.belowFloor ? (
+            <p>
+              Bundle only. The range ends at {rupees(quote.maxMinor)}, below the{' '}
+              {rupees(quote.floorMinor)} minimum.
+            </p>
+          ) : BigInt(quote.minMinor) > BigInt(quote.maxMinor) ? (
+            <p>No whole rupee amount fits this band.</p>
+          ) : (
+            <p>
+              {rupees(
+                BigInt(quote.minMinor) > BigInt(quote.floorMinor)
+                  ? quote.minMinor
+                  : quote.floorMinor,
+              )}{' '}
+              to {rupees(quote.maxMinor)} for a single piece.
+            </p>
+          )}
+        </div>
+      )}
+    </form>
   );
 }
 
 function Write({
-  bands,
+  live,
   crafts,
   stepUp,
-  onAsked,
+  asked,
 }: {
-  readonly bands: NonNullable<Bands['inForce']>;
+  readonly live: Live;
   readonly crafts: readonly Craft[];
   readonly stepUp: () => void;
-  readonly onAsked: () => void;
+  readonly asked: () => void;
 }) {
-  const [draft, setDraft] = useState(uuidV7);
-  const [sent, setSent] = useState<string | null>(null);
+  const [open, show] = useState(false);
+  const [draft] = useState(uuidV7);
+  const [same, warn] = useState(false);
   const write = useForm(async (data) => {
-    const craftBand: Record<string, string> = {};
+    // Keep every mapping outside the visible catalogue unchanged.
+    const mappings = new Map(Object.entries(live.craftBand));
+    let changed = false;
     for (const { craft } of crafts) {
-      const cls = value(data, craft);
-      if (cls !== '') craftBand[craft] = cls;
+      const selected = value(data, craft);
+      if ((live.craftBand[craft] ?? '') !== selected) changed = true;
+      if (selected === '') mappings.delete(craft);
+      else mappings.set(craft, selected);
     }
-    const { requestId } = await call('writePricingBands', {
+    warn(!changed);
+    if (!changed) return;
+    await call('writePricingBands', {
       draft,
-      craftBand,
-      justification: value(data, 'justification'),
+      basedOn: live.ruleVersionId,
+      craftBand: Object.fromEntries(mappings),
+      justification: value(data, 'why').trim(),
     });
-    remember(draft, requestId);
-    setSent(requestId);
-    setDraft(uuidV7());
-    onAsked();
+    asked();
   }, stepUp);
-  if (crafts.length === 0) {
-    return <Notice>There is no craft in the catalogue to give a class to yet.</Notice>;
+  return (
+    <section className="pricing-card">
+      <h2>Propose craft classes</h2>
+      <p>
+        Start with version {live.versionNo}. Only the craft classes can change. Another person
+        approves before you put the map in force.
+      </p>
+      {crafts.length === 0 ? (
+        <Notice>There are no visible crafts to classify.</Notice>
+      ) : !open ? (
+        <div>
+          <Button
+            variant="secondary"
+            onClick={() => {
+              show(true);
+            }}
+          >
+            Start a draft
+          </Button>
+        </div>
+      ) : (
+        <form
+          className="pricing-fields"
+          onChange={() => {
+            warn(false);
+          }}
+          onSubmit={write.submit}
+          aria-label="Propose craft classes"
+        >
+          {crafts.map((c) => (
+            <Select
+              key={c.craft}
+              label={c.name ?? c.craft}
+              disabled={write.busy}
+              name={c.craft}
+              defaultValue={live.craftBand[c.craft] ?? ''}
+            >
+              <option value="">No class</option>
+              {live.bands.map((b) => (
+                <option key={b.class} value={b.class}>
+                  {titleOf(b.class)}
+                </option>
+              ))}
+            </Select>
+          ))}
+          <Field
+            label="Reason for the change"
+            name="why"
+            disabled={write.busy}
+            required
+            minLength={10}
+            maxLength={500}
+          />
+          {same && <Notice error>Change at least one craft class.</Notice>}
+          {write.feedback !== undefined && <Notice error>{write.feedback}</Notice>}
+          <div className="pricing-actions">
+            <Button type="submit" disabled={write.busy}>
+              Request approval
+            </Button>
+            <Button
+              variant="secondary"
+              disabled={write.busy}
+              onClick={() => {
+                show(false);
+              }}
+            >
+              Cancel
+            </Button>
+          </div>
+        </form>
+      )}
+    </section>
+  );
+}
+
+function Activate({
+  row,
+  ticket,
+  stepUp,
+  done,
+}: {
+  readonly row: Row;
+  readonly ticket: Ticket;
+  readonly stepUp: () => void;
+  readonly done: () => void;
+}) {
+  const form = useForm(async () => {
+    await call('activatePricingBands', { draft: row.ruleVersionId, approvalId: ticket.requestId });
+    done();
+  }, stepUp);
+  return (
+    <form className="pricing-fields" onSubmit={form.submit}>
+      <label>
+        <input type="checkbox" required /> Put the approved map for version {row.versionNo} in
+        force.
+      </label>
+      {form.feedback !== undefined && <Notice error>{form.feedback}</Notice>}
+      <div>
+        <Button type="submit" disabled={form.busy}>
+          Activate approved map
+        </Button>
+      </div>
+    </form>
+  );
+}
+
+function status(row: Row) {
+  if (row.status === 'draft') return row.currentBase ? 'Draft' : 'Outdated draft';
+  return row.status === 'active' ? 'In force' : 'Superseded';
+}
+function VersionList({
+  page,
+  live,
+  own,
+  crafts,
+  stepUp,
+  now,
+  session,
+  done,
+  more,
+}: Desk & {
+  readonly page: Page;
+  readonly live: Live | null;
+  readonly own: Ticket[];
+  readonly crafts: Craft[];
+  readonly done: () => void;
+  readonly more: (n: number | null) => void;
+}) {
+  const [chosen, select] = useState<number>();
+  const row =
+    page.items.find((v) => v.versionNo === chosen) ??
+    page.items.find((v) => v.ruleVersionId === live?.ruleVersionId) ??
+    page.items[0];
+  const mine = row?.writtenBy === session.userRef;
+  const ticket = mine
+    ? own.find(
+        (t) =>
+          t.permission === approve &&
+          t.requestedBy === session.userRef &&
+          t.subjectRef === row.subjectRef,
+      )
+    : undefined;
+  const current = ticket && Date.parse(ticket.expiresAt) > now;
+  return (
+    <section className="pricing-versions">
+      <div>
+        <h2>Versions</h2>
+        <ul aria-label="Pricing versions">
+          {page.items.map((v) => (
+            <li key={v.ruleVersionId}>
+              <button
+                type="button"
+                aria-pressed={v.ruleVersionId === row?.ruleVersionId}
+                onClick={() => {
+                  select(v.versionNo);
+                }}
+              >
+                <strong>Version {v.versionNo}</strong>
+                <span>{status(v)}</span>
+                <small>{formatDateTime(v.since ?? v.writtenAt)}</small>
+              </button>
+            </li>
+          ))}
+        </ul>
+        {page.next !== null && (
+          <Button
+            variant="secondary"
+            onClick={() => {
+              more(page.next);
+            }}
+          >
+            Older versions
+          </Button>
+        )}
+      </div>
+      {row && (
+        <article className="pricing-card" key={row.ruleVersionId}>
+          <span className="kicker">{status(row)}</span>
+          <h2>Bands in version {row.versionNo}</h2>
+          {row.since ? (
+            <p>
+              From {formatDateTime(row.since)}
+              {row.until && ' until ' + formatDateTime(row.until)}
+            </p>
+          ) : (
+            <p>
+              Written by {mine ? 'you' : row.writtenBy} on {formatDateTime(row.writtenAt)}
+            </p>
+          )}
+          <Bands row={row} />
+          <MapList row={row} crafts={crafts} compare={row.status === 'draft' ? live : null} />
+          {row.status === 'draft' &&
+            (!row.currentBase ? (
+              <Notice>This draft predates the current map. Start a new proposal.</Notice>
+            ) : !mine ? (
+              <p>Review the exact request in Approvals. Only its writer can put it in force.</p>
+            ) : !ticket ? (
+              <p>No matching request is available. Check your requests in Approvals.</p>
+            ) : (
+              <>
+                <p>
+                  {current ? titleOf(ticket.state) : 'Expired'} · {formatDateTime(ticket.expiresAt)}
+                </p>
+                {current &&
+                  ticket.state === 'approved' &&
+                  !page.sampleReadOnly &&
+                  session.permissions.includes(approve) && (
+                    <Activate row={row} ticket={ticket} stepUp={stepUp} done={done} />
+                  )}
+              </>
+            ))}
+        </article>
+      )}
+    </section>
+  );
+}
+
+export function PricingScreen(props: Desk) {
+  const [revision, bump] = useState(0);
+  const [before, move] = useState<number | null>(null);
+  const [message, say] = useState('');
+  function refresh(text: string) {
+    move(null);
+    say(text);
+    bump((n) => n + 1);
   }
   return (
-    <form
-      className="auth-panel grid gap-3 p-5"
-      onSubmit={write.submit}
-      aria-label="Write the crafts' classes"
-    >
-      <h2 className="font-semibold">Give each craft its class</h2>
-      <p className="text-sm">
-        A new version keeps the bands and the floor above, and changes only which class each craft
-        is in. The other founder approves exactly this in Approvals.
-      </p>
-      {crafts.map(({ craft, name }) => (
-        <Select
-          key={craft}
-          label={name ?? craft}
-          name={craft}
-          defaultValue={bands.craftBand[craft] ?? ''}
+    <section className="pricing" aria-labelledby="pricing-title">
+      <header>
+        <div>
+          <span className="kicker">Shop &nbsp; / &nbsp; Pricing</span>
+          <h1 id="pricing-title">Pricing bands</h1>
+          <p>Review the range for each craft and the minimum for a single piece.</p>
+        </div>
+        <Button
+          variant="secondary"
+          onClick={() => {
+            refresh('');
+          }}
         >
-          <option value="">No class</option>
-          {bands.bands.map((band) => (
-            <option key={band.class} value={band.class}>
-              {labelOf(band.class)}
-            </option>
-          ))}
-        </Select>
-      ))}
-      <Field label="Why" name="justification" required maxLength={500} />
-      {write.feedback !== undefined && <Notice error>{write.feedback}</Notice>}
-      {sent !== null && (
-        <Notice>Sent for approval. Its writer puts it in force once approved.</Notice>
-      )}
-      <Button type="submit" disabled={write.busy}>
-        Ask the other founder to approve
-      </Button>
-    </form>
-  );
-}
-
-function Range({
-  bands,
-  crafts,
-}: {
-  readonly bands: NonNullable<Bands['inForce']>;
-  readonly crafts: readonly Craft[];
-}) {
-  const [quote, setQuote] = useState<Quote | null>(null);
-  const [problem, setProblem] = useState<string>();
-  const ask = useForm(async (data) => {
-    setQuote(null);
-    setProblem(undefined);
-    const payoutMinor = paiseOf(value(data, 'payout'));
-    if (payoutMinor === null) {
-      setProblem('Type the maker’s payout in rupees');
-      return;
-    }
-    setQuote(await call('pricingQuote', { craft: value(data, 'craft'), payoutMinor }));
-  });
-  const classed = crafts.filter(({ craft }) => bands.craftBand[craft] !== undefined);
-  return (
-    <form className="auth-panel grid gap-3 p-5" onSubmit={ask.submit} aria-label="A price's range">
-      <h2 className="font-semibold">A price’s range</h2>
-      {classed.length === 0 ? (
-        <Notice>No craft has a class yet, so the engine gives no range.</Notice>
-      ) : (
-        <>
-          <Select label="Craft" name="craft">
-            {classed.map(({ craft, name }) => (
-              <option key={craft} value={craft}>
-                {name ?? craft}
-              </option>
-            ))}
-          </Select>
-          <Field label="The maker’s payout (₹)" name="payout" required inputMode="decimal" />
-          <Button type="submit" variant="secondary" disabled={ask.busy}>
-            Show the range
+          Refresh pricing
+        </Button>
+      </header>
+      {message && <Notice>{message}</Notice>}
+      {before !== null && (
+        <div>
+          <Button
+            variant="secondary"
+            onClick={() => {
+              move(null);
+            }}
+          >
+            Newest versions
           </Button>
-        </>
-      )}
-      {(problem ?? ask.feedback) !== undefined && <Notice error>{problem ?? ask.feedback}</Notice>}
-      {quote !== null && (
-        <Notice>
-          {labelOf(quote.class)}: from {rupees(quote.minMinor)} to {rupees(quote.maxMinor)}
-          {quote.belowFloor
-            ? `, all under the ${rupees(quote.floorMinor)} floor: to be bundled, never listed alone`
-            : ''}
-          .
-        </Notice>
-      )}
-    </form>
-  );
-}
-
-/** The Pricing section of the console. */
-export function PricingScreen({
-  session,
-  stepUp,
-}: {
-  readonly session: Session;
-  readonly stepUp: () => void;
-}) {
-  const [revision, setRevision] = useState(0);
-  const changed = () => {
-    setRevision((n) => n + 1);
-  };
-  const load = useCallback(async () => {
-    const [bands, crafts] = await Promise.all([call('pricingBands', null), call('crafts', null)]);
-    return { bands, crafts };
-  }, [revision]);
-  const both = usePanel(load);
-  return (
-    <PanelResult
-      data={both.result}
-      retry={both.reload}
-      render={({ bands, crafts }) => (
-        <div className="grid gap-4">
-          <p className="max-w-3xl text-sm">
-            A shop price is the maker’s payout times the band of the craft’s class. The bands and
-            the floor are the blueprint’s; which class each craft is in is the founders’ to write.
-          </p>
-          {bands.inForce === null ? (
-            <Notice error>No pricing rule is in force.</Notice>
-          ) : (
-            <>
-              <section className="auth-panel grid gap-3 p-5" aria-labelledby="bands-heading">
-                <h2 id="bands-heading" className="font-semibold">
-                  Version {bands.inForce.versionNo} in force since{' '}
-                  {formatDateTime(bands.inForce.since)}
-                </h2>
-                <table className="text-sm" aria-label="Bands in force">
-                  <thead>
-                    <tr>
-                      <th className="text-left">Class</th>
-                      <th className="text-left">Priced on</th>
-                      <th className="text-left">Band</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {bands.inForce.bands.map((band) => (
-                      <tr key={band.class}>
-                        <td>{labelOf(band.class)}</td>
-                        <td>{labelOf(band.basis)}</td>
-                        <td>
-                          {times(band.minBp)} to {times(band.maxBp)}
-                        </td>
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
-                <p className="text-sm">
-                  Under {rupees(bands.inForce.floorMinor)} a piece is bundled, never listed alone.
-                </p>
-                <ClassList map={bands.inForce.craftBand} crafts={crafts} label="Classes in force" />
-              </section>
-              <Drafts
-                bands={bands}
-                crafts={crafts}
-                session={session}
-                stepUp={stepUp}
-                onChanged={changed}
-              />
-              <Range bands={bands.inForce} crafts={crafts} />
-              <Write bands={bands.inForce} crafts={crafts} stepUp={stepUp} onAsked={changed} />
-            </>
-          )}
         </div>
       )}
+      <PricingPage
+        {...props}
+        key={String(revision) + '/' + String(before)}
+        before={before}
+        more={move}
+        refresh={refresh}
+      />
+    </section>
+  );
+}
+
+function PricingPage({
+  before,
+  session,
+  stepUp,
+  now,
+  more,
+  refresh,
+}: Desk & {
+  readonly before: number | null;
+  readonly more: (value: number | null) => void;
+  readonly refresh: (s: string) => void;
+}) {
+  const catalogue = session.permissions.includes('catalogue.view');
+  const canAsk = session.permissions.includes(approve);
+  const load = useCallback(async () => {
+    const [page, bands, crafts, own] = await Promise.all([
+      call('pricingVersions', before === null ? {} : { before }),
+      call('pricingBands', null),
+      catalogue ? call('crafts', null) : [],
+      canAsk ? call('ownApprovals', null) : [],
+    ]);
+    return { page, live: bands.inForce, crafts, own };
+  }, [before, catalogue, canAsk]);
+  const panel = usePanel(load);
+  return (
+    <PanelResult
+      data={panel.result}
+      retry={panel.reload}
+      render={({ page, live, crafts, own }) => (
+        <>
+          {!live && <Notice error>No pricing version is in force.</Notice>}
+          {page.sampleReadOnly && <Notice>This sample account can read prices only.</Notice>}
+          {page.items.length === 0 ? (
+            <Notice>No pricing versions on this page.</Notice>
+          ) : (
+            <VersionList
+              page={page}
+              live={live}
+              crafts={crafts}
+              own={own}
+              stepUp={stepUp}
+              now={now}
+              session={session}
+              more={more}
+              done={() => {
+                refresh('Approved map put in force.');
+              }}
+            />
+          )}
+          {live && catalogue && before === null && (
+            <div className="pricing-tools">
+              <Range live={live} crafts={crafts} />
+              {canAsk && !page.sampleReadOnly && (
+                <Write
+                  live={live}
+                  crafts={crafts}
+                  stepUp={stepUp}
+                  asked={() => {
+                    refresh('Map sent for approval. Select its draft to follow the request.');
+                  }}
+                />
+              )}
+            </div>
+          )}
+        </>
+      )}
+    />
+  );
+}
+
+export function PricingReview({
+  subjectRef,
+  writer,
+  children,
+  catalogue,
+}: {
+  readonly catalogue: boolean;
+  readonly subjectRef: string;
+  readonly writer: string;
+  readonly children: ReactNode;
+}) {
+  const [open, read] = useState(false);
+  if (!open)
+    return (
+      <Button
+        variant="secondary"
+        onClick={() => {
+          read(true);
+        }}
+      >
+        Review pricing map
+      </Button>
+    );
+  return (
+    <PricingProposal catalogue={catalogue} subjectRef={subjectRef} writer={writer}>
+      {children}
+    </PricingProposal>
+  );
+}
+
+function PricingProposal({
+  subjectRef,
+  writer,
+  children,
+  catalogue,
+}: {
+  readonly catalogue: boolean;
+  readonly subjectRef: string;
+  readonly writer: string;
+  readonly children: ReactNode;
+}) {
+  const load = useCallback(async () => {
+    const version = Number(/^pricing\.bands@([1-9]\d*):[a-f0-9]{64}$/.exec(subjectRef)?.[1]);
+    if (!Number.isSafeInteger(version) || version > 2147483647) return null;
+    const [page, bands, crafts] = await Promise.all([
+      call('pricingVersions', { version }),
+      call('pricingBands', null),
+      catalogue ? call('crafts', null) : [],
+    ]);
+    const row = page.items.find(
+      (v) =>
+        v.versionNo === version &&
+        v.status === 'draft' &&
+        v.currentBase &&
+        v.subjectRef === subjectRef &&
+        v.writtenBy === writer,
+    );
+    return row && bands.inForce && !page.sampleReadOnly
+      ? { row, live: bands.inForce, crafts }
+      : null;
+  }, [subjectRef, writer, catalogue]);
+  const panel = usePanel(load);
+  return (
+    <PanelResult
+      data={panel.result}
+      retry={panel.reload}
+      render={(data) =>
+        !data ? (
+          <Notice error>
+            Check the pricing register. This request no longer matches an available draft.
+          </Notice>
+        ) : (
+          <div className="pricing-review">
+            <h3>Proposed version {data.row.versionNo}</h3>
+            <Bands row={data.row} />
+            <MapList row={data.row} crafts={data.crafts} compare={data.live} />
+            <p>
+              Check every craft ID and class. Approval lets the writer put this version in force.
+            </p>
+            {children}
+          </div>
+        )
+      }
     />
   );
 }

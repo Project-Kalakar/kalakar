@@ -410,6 +410,19 @@ const pricingBandsWire = z.object({
     }),
   ),
 });
+const pricingVersionWire = pricingBandsWire.shape.inForce.unwrap().extend({
+  status: z.enum(['draft', 'active', 'superseded']),
+  since: instant.nullable(),
+  until: instant.nullable(),
+  writtenBy: z.string(),
+  writtenAt: instant,
+  subjectRef: z
+    .string()
+    .regex(/^pricing\.bands@[1-9]\d*:[0-9a-f]{64}$/)
+    .nullable(),
+  currentBase: z.boolean(),
+});
+const pricingNumber = z.int().positive().max(2147483647);
 const priceQuoteWire = z.object({
   ruleVersionId: uuid,
   versionNo: z.int(),
@@ -921,6 +934,18 @@ export const adminOperations = {
   openPayouts: operation('POST', '/payouts/open', empty, z.array(payoutWire)),
   payoutsDueSoon: operation('POST', '/payouts/due-soon', empty, z.array(payoutSagaWire)),
   pricingBands: operation('POST', '/pricing/bands', empty, pricingBandsWire),
+  pricingVersions: operation(
+    'POST',
+    '/pricing/versions',
+    z
+      .strictObject({ before: pricingNumber.optional(), version: pricingNumber.optional() })
+      .refine((v) => v.version === undefined || v.before === undefined),
+    z.strictObject({
+      items: z.array(pricingVersionWire),
+      next: pricingNumber.nullable(),
+      sampleReadOnly: z.boolean(),
+    }),
+  ),
   pricingQuote: operation(
     'POST',
     '/pricing/quote',
@@ -932,8 +957,9 @@ export const adminOperations = {
     '/pricing/bands/write',
     z.strictObject({
       draft: uuid,
+      basedOn: uuid,
       craftBand: z.record(craftRef, bandClass),
-      justification: z.string().trim().min(1).max(500),
+      justification: z.string().trim().min(10).max(500),
     }),
     approvalTicket,
   ),
