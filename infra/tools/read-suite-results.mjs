@@ -38,7 +38,7 @@ const EXPECTED = {
   'DM-13': 412, // 385 delivered + 27 enquiry probes (0113)
   'DM-14': 361,
   'DM-15': 304 + 222, // 1.1, then 1.2 after a populated upgrade (0144)
-  'DM-16': 575,
+  'DM-16': 575 + 67, // 1.2 plus 1.3 draft, review and payment-topic checks (0159)
   'DM-17': 202,
   'DM-17-merkle': 28,
   'DM-18': 488,
@@ -209,10 +209,24 @@ const READERS = {
   },
   // DM-16: "PASSED 575 of 575" (with " — N FAILED" when any fail)
   dm16: (text) => {
-    const m = only(text, /^PASSED (\d+) of (\d+)/gm);
-    const passed = num(m[1]);
-    const total = num(m[2]);
-    return { passed, failed: total - passed, total };
+    only(text, /^PASSED .*$/gm);
+    only(text, /^DM-16 1\.3:.*$/gm);
+    const base = only(text, /^PASSED (\d+) of (\d+)(?: — (\d+) FAILED)?$/gm);
+    const review = only(text, /^DM-16 1\.3: (\d+) passed, (\d+) failed, (\d+) assertions$/gm);
+    const failures = num(base[3] ?? '0');
+    if (
+      review.index <= base.index ||
+      num(base[2]) !== 575 ||
+      num(base[1]) + failures !== 575 ||
+      num(review[3]) !== 67 ||
+      num(review[1]) + num(review[2]) !== 67
+    )
+      throw new ReadError('inconsistent DM-16 revision total');
+    return {
+      passed: num(base[1]) + num(review[1]),
+      failed: failures + num(review[2]),
+      total: num(base[2]) + num(review[3]),
+    };
   },
 };
 

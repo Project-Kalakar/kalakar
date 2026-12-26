@@ -83,7 +83,7 @@ as_root() { # image, name, then mongo arguments
   legacy_shell "$image" "$name" -u root -p rootpw --authenticationDatabase admin "$@"
 }
 
-# The --eval that gives a data model its service passwords (empty for DM-16, which fixes its own).
+# DM-16 1.2 fixes its own credentials. Its 1.3 upgrade switches to this container's pair.
 eval_for() { # name, DM-nn
   local pw
   pw="$(docker exec "$1" cat /etc/klk-test-passwords)"
@@ -92,6 +92,7 @@ eval_for() { # name, DM-nn
   case "$2" in
     DM-10) echo "var KLK_MIGRATOR_PW='$DM10_MIGRATOR', KLK_APP_PW='$DM10_APP';" ;;
     DM-15) echo "var MIGRATOR_PW='$DM15_MIGRATOR', APP_PW='$DM15_APP';" ;;
+    DM-16) echo "var MIGRATOR_PW='$DM16_MIGRATOR', APP_PW='$DM16_APP';" ;;
     *) echo "" ;;
   esac
 }
@@ -107,7 +108,7 @@ cmd_up() {
       head -c 756 /dev/urandom | base64 -w0 > /etc/klk-keyfile
       chmod 400 /etc/klk-keyfile && chown mongodb:mongodb /etc/klk-keyfile
       r() { head -c 18 /dev/urandom | base64 | tr -dc A-Za-z0-9; }
-      printf "DM10_MIGRATOR=%s\nDM10_APP=%s\nDM15_MIGRATOR=%s\nDM15_APP=%s\n" "$(r)" "$(r)" "$(r)" "$(r)" \
+      printf "DM10_MIGRATOR=%s\nDM10_APP=%s\nDM15_MIGRATOR=%s\nDM15_APP=%s\nDM16_MIGRATOR=%s\nDM16_APP=%s\n" "$(r)" "$(r)" "$(r)" "$(r)" "$(r)" "$(r)" \
         > /etc/klk-test-passwords
       (sleep 3600; kill -TERM 1) &
       exec docker-entrypoint.sh mongod --replSet rs0 --keyFile /etc/klk-keyfile \
@@ -141,6 +142,17 @@ cmd_up() {
 
 MEDIA_UPGRADE=services/media/src/infrastructure/migrations/0002_dm-15_migration_v1_2.js
 MEDIA_TEST=services/media/tests/integration/DM-15_v1_2_behavioural_tests.js
+NOTIFY_UPGRADE=services/notification/src/infrastructure/migrations/0002_dm-16_migration_v1_3.js
+NOTIFY_TEST=services/notification/tests/integration/DM-16_v1_3_behavioural_tests.js
+notification_upgrade() {
+  local name="$1" ev="$2"
+  # Only the owned, disposable server. The 1.2 suite has finished with its fixed credentials.
+  as_root "$SCHEMA_SHELL_IMAGE" "$name" admin --eval "$ev
+    db.changeUserPassword('kalakar_notification_migrator', MIGRATOR_PW);
+    db.changeUserPassword('kalakar_notification_app', APP_PW);
+  " >/dev/null
+  as_root "$SCHEMA_SHELL_IMAGE" "$name" admin --eval "$ev" "$NOTIFY_UPGRADE"
+}
 cmd_apply() {
   local name="$1" dm schema ev
   local FAKE_CLOCK=1
@@ -159,6 +171,9 @@ cmd_apply() {
         { status=$?; echo "FAILED: $dm schema" >&2; printf '%s\n' "$out" | tail -20 >&2; exit "$status"; }
     fi
     echo "  ok  $dm  $schema"
+    if [ "$dm" = DM-16 ] && [ "$command" != base ]; then
+      notification_upgrade "$name" "$ev"
+    fi
     if [ "$dm" = DM-15 ] && [ "$command" != base ]; then
       as_root "$SCHEMA_SHELL_IMAGE" "$name" admin --eval "$ev" "$MEDIA_UPGRADE"
     fi
@@ -179,6 +194,12 @@ cmd_suite() {
     as_root "$SUITE_SHELL_IMAGE" "$name" admin --eval "$ev" "$suite"
   else
     as_root "$SUITE_SHELL_IMAGE" "$name" admin "$suite"
+  fi
+  if [ "$dm" = DM-16 ]; then
+    as_root "$SUITE_SHELL_IMAGE" "$name" admin --eval "$ev var DM16_TEST='prepare';" "$NOTIFY_TEST"
+    notification_upgrade "$name" "$ev"
+    as_root "$SUITE_SHELL_IMAGE" "$name" admin --eval "$ev var DM16_TEST='verify';" "$NOTIFY_TEST"
+    as_root "$SCHEMA_SHELL_IMAGE" "$name" admin --eval "$ev" "$NOTIFY_UPGRADE"
   fi
   if [ "$dm" = DM-15 ]; then
     as_root "$SUITE_SHELL_IMAGE" "$name" admin --eval "$ev var DM15_TEST='prepare';" "$MEDIA_TEST"

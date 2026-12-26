@@ -11,6 +11,7 @@ edited, and stored by git without line-ending conversion (`.gitattributes`, deci
   `docs/data-model/versions` and their copies beside 1.2. The reference folder stays untouched.
 - Decision 0113 adds the DM-13 1.2 migration and 27 behavioural probes in the same way.
 - Decision 0144 adds the DM-15 1.2 migration and 222 probes after the delivered 304.
+- Decision 0159 adds the DM-16 1.3 migration and 67 probes after the delivered 575.
 - Destinations the plan leaves open are in decision 0010.
 
 _Written 28 November 2026 (task 0.16). 42 copies of 41 source files: DM-00 to DM-18._
@@ -74,6 +75,8 @@ _3 December 2026: DM-18's suite carries the T15 fixture fix of decision 0020 (it
 | `services/media/tests/integration/DM-15_v1_2_behavioural_tests.js` | `docs/data-model/versions/DM-15/DM-15_v1_2_behavioural_tests.js` | DM-15 | 1.2 | `9f9cf96f4356e59ee7b6453378b4a954` |
 | `services/notification/src/infrastructure/migrations/0001_dm-16_schema.js` | `kalakar-reference/02_data-models/DM-16/DM-16_schema.js` | DM-16 | 1.2 | `74dde98d18bd7a144cf6b0015711a765` |
 | `services/notification/tests/integration/DM-16_behavioural_tests.js` | `kalakar-reference/02_data-models/DM-16/DM-16_behavioural_tests.js` | DM-16 | 1.2 | `570f008cc8f803ef7d76a919297cf9f1` |
+| `services/notification/src/infrastructure/migrations/0002_dm-16_migration_v1_3.js` | `docs/data-model/versions/DM-16/DM-16_migration_v1_3.js` | DM-16 | 1.3 | `7a25393892ea62d04c592959c5a4a5cd` |
+| `services/notification/tests/integration/DM-16_v1_3_behavioural_tests.js` | `docs/data-model/versions/DM-16/DM-16_v1_3_behavioural_tests.js` | DM-16 | 1.3 | `4d10968bcfe61605635f4c9e0c7c15ec` |
 | `services/audit/src/infrastructure/migrations/0001_dm-17_schema.sql` | `kalakar-reference/02_data-models/DM-17/DM-17_schema.sql` | DM-17 | 1.2 | `b0bcd5a2c4958f967aa2f6b6f7000a07` |
 | `services/analytics/src/infrastructure/migrations/0001_dm-17_analytics_schema.sql` | `kalakar-reference/02_data-models/DM-17/DM-17_analytics_schema.sql` | DM-17 | 1.2 | `90a1e58d7311f954310b555d24a6548f` |
 | `services/analytics/src/infrastructure/clickhouse/DM-17_analytics_users.xml` | `kalakar-reference/02_data-models/DM-17/DM-17_analytics_users.xml` | DM-17 | 1.2 | `4e38c1e624d6de684e4ad6d5b26878b4` |

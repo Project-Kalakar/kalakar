@@ -110,7 +110,7 @@ Before the session ends, always do both of these:
 
 ## Current state
 
-_Updated 26 December 2026 during session 37, Codex._
+_Updated 26 December 2026 at the local close of session 38, Codex._
 
 - **Founder review** · All 38 questions answered. Swayam chose B for offline artisan
   registration (question 37) and C for the other 37. See `docs/proposals/session-26-review.md`
@@ -238,8 +238,9 @@ _Updated 26 December 2026 during session 37, Codex._
 - **Data models** · DM-04 1.3 (0098), DM-01 1.3 (0101) and DM-12 1.3 (0109). The last has sources under
   `docs/data-model/versions/DM-12`, 239 original probes and 15 new ones. DM-13 1.2 (0113)
   adds 27 to the original 385. DM-15 1.2 (0144) adds 222 to 304 for 526.
-  There are 52 manifest copies. See `docs/data-model/versions/DM-15` for the new originals.
-  See the request register for R-0001–R-0004 and R-0006–R-0045, including answered requests. The partition work (0016)
+  DM-16 1.3 (0159) adds 67 to 575 for 642. There are 54 manifest copies.
+  See `docs/data-model/versions` for local originals. DM-16 1.3 is not on Atlas.
+  See the request register for R-0001–R-0004 and R-0006–R-0046, including answered requests. The partition work (0016)
   is due before 1 September 2027, including the five databases without a processed-event month function.
 - **Checklist page** · https://claude.ai/artifact/6wHjXJnqHHRJAvuzx9wGrZ (slug
   `30122b46-be63-460a-b8ea-143f860a6be6`, public), made from `BUILD_CHECKLIST.md` by `D:\Kalakar-temp\checklist\gen.py`.
@@ -253,7 +254,7 @@ _Updated 26 December 2026 during session 37, Codex._
   the first attempt of both jobs on CI 152–179 and both clocks on data models 16–19 for account billing
   or a spending limit. Both jobs passed on retries 152–176 and both clocks on
   model retries 16–19. CI 177–179 failed integration before the FFmpeg fix under
-  0151. Both jobs passed in CI 180–185. **1.61–1.64 stay open for activation.** Billing belongs to
+  0151. Both jobs passed in CI 180–187. **1.61–1.64 stay open for activation.** Billing belongs to
   Swayam (0012). See the session 25–28 logs for local evidence.
 - **Laptop** · Docker Desktop on WSL 2. Scratch belongs under `D:\Kalakar-temp`. 17.64 GiB free on D: at the start of session 33.
   Check clone `D:\Kalakar-temp\s18\repo` and
@@ -286,8 +287,8 @@ _Updated 26 December 2026 during session 37, Codex._
      production gates and the separation of 2.51. See 0144–0148 and 0151.
   4. Messages passed CI 183 at `1ff1219`. Payouts passed CI 184 at `8e026b8`.
      Hub standards passed CI 185 at `992e8d4`. Invoices passed CI 186 at `8b5b533`.
-     Continue notification templates and delivery rules under
-     0129 and 0143. Keep 2.36 open for the approvals and R-0046. Use all
+     Notification registers passed CI 187 at `e2aac83`. Continue the editor under
+     0129 and 0143. Keep 2.36 open for template review and real approvals. Use all
      three briefs, archives and the supplement as relevant. Continue independently
      while external checks wait. Preserve 0115, 0141, 0142, L.02 and R-0045.
      Swayam chose finished pieces and manually reviewed custom enquiries (0139).
@@ -486,8 +487,16 @@ The remaining items need Swayam, operations, the accountant or the lawyer.
 | 0155 | 26 Dec 2026 | Payouts and ledger, manual attempt checks and the monthly maker balances (to be confirmed) | `docs/decisions/0155-payouts-and-ledger.md` |
 | 0156 | 26 Dec 2026 | Hub standards, exact approvals and the writer’s production checks (to be confirmed) | `docs/decisions/0156-hub-standards-review.md` |
 | 0157 | 26 Dec 2026 | Invoice register, financial-year filters and guarded credit notes (to be confirmed) | `docs/decisions/0157-invoice-register.md` |
+| 0158 | 26 Dec 2026 | Staff notification registers and first sample rule (to be confirmed) | `docs/decisions/0158-notification-registers.md` |
+| 0159 | 26 Dec 2026 | DM-16 1.3, expiring template drafts and reviewer evidence (to be confirmed) | `docs/decisions/0159-notification-drafts.md` |
 
 ## Lessons and gotchas
+
+- **Notification upgrades** · Run the original DM-16 walk to completion
+  before rotating credentials on the disposable container and applying
+  0002. The reader insists on two distinct summaries in that order.
+  The application inventory must check all 13 notification invariants.
+  See `docs/runbooks/notification-1.3.md` before any existing installation.
 
 - **Inbox tests** · Run the entire notification integration file. The
   no-rule case installs the synthetic templates and then the rule for
@@ -998,6 +1007,22 @@ The remaining items need Swayam, operations, the accountant or the lawyer.
 
 ## Session history
 
+### 2026-12-26 · Session 38 · Notification model
+
+- **Built** · DM-16 1.3 under 0094, 0159 to be confirmed. Expiring
+  drafts and evidence of review, the payment topic and the existing
+  subject line convention. No live activation or changes to Atlas.
+- **Tests** · 575 original assertions and 67 additional ones passed.
+  Extended the application inventory to include both new invariants.
+  61 notification integrations, eight MongoDB integrations and 17
+  reader checks passed. All 53 faults caught with clean controls.
+  Clean verification passed with 1,587 unit tests, 1,103 integrations,
+  41 browser journeys and 4,496 assertions on each clock. All 319
+  historical volume records matched. Verify both GitHub workflows.
+- **Next** · Template editor, exact approval and activation under 2.36.
+  Then pricing and orders. Keep R-0009 and payment integration visible.
+- **Log** · `docs/build-log/2026-12-26.md`.
+
 ### 2026-12-26 · Session 37 · Templates and delivery
 
 - **Built** · 0158 to be confirmed. Review template versions and local
@@ -1007,7 +1032,7 @@ The remaining items need Swayam, operations, the accountant or the lawyer.
   both widths in the browser. All 74 faults caught with clean controls.
   Clean checks passed with 1,587 units, 1,103 integrations and 41
   browser journeys. Both clocks passed 4,429 assertions each. All 319
-  historical volume records matched. Verify both GitHub jobs.
+  historical volume records matched. Both GitHub jobs passed in CI 187.
 - **Next** · R-0046 and the message wording under 2.36, then pricing.
   Keep 2.33–2.36, 4.16 and the live provider work open.
 - **Log** · `docs/build-log/2026-12-26.md`.
@@ -1130,69 +1155,7 @@ The remaining items need Swayam, operations, the accountant or the lawyer.
   Keep 1.72 open.
 - **Log** · `docs/build-log/2026-12-25.md`.
 
-### 2026-12-25 · Session 28 continued · Buyer playback
-
-- **Built** · 1.64 in isolation. Posters and two MP4 profiles, partial reads,
-  visibility checks and withdrawal on maker, product and verification pages.
-- **Tests** · 1,574 unit, 1,082 integration and 25 Chromium journeys passed.
-  Batches CJ–CM caught 43 faults with six distinct controls and one repeat.
-  Both clocks passed 4,429 assertions. All 319 volume records matched.
-  See the continuation prompt for session 29 in the log.
-- **Decision** · 0148 to be confirmed. No real policy, activation or deployment.
-- **Next** · Admin Provenance and GI registrations. Keep the billing and
-  media activation gates open. See `docs/build-log/2026-12-25.md`.
-
-### 2026-12-25 · Session 28 continued · Staff review
-
-- **Built** · Task 1.63 in isolation. Shared review queue, expiring private
-  playback, explicit audio check, voice refusal reasons and rollback of
-  partial copies. Serialised the consent consumer and review on the test
-  host. Staff and the vault can withdraw a recording from public view.
-- **Tests** · 1,569 unit, 1,082 integration and 23 Chromium journeys passed.
-  The local batches CH and CI caught 30 faults with four clean controls.
-  Checked H.264 playback on both phone and desktop layouts. Both model
-  clocks passed all 4,429 checks and all 319 volume records matched.
-- **Decision** · 0147 to be confirmed. Catalogue 20, unchanged grants.
-  No deployment, real permission, approval or policy.
-- **Next** · Buyer playback and byte ranges under 1.64. Keep 2.51 disconnected.
-- **Log** · `docs/build-log/2026-12-25.md`.
-
-### 2026-12-25 · Session 28 continued · Video processing
-
-- **Built** · Task 1.62 in isolation. Single-item job, private clean master,
-  checks for metadata and location, three measured gates, marked WIP video
-  and poster, crash recovery, rejection events and empty marker cleanup.
-- **Tests** · Clean checkout passed 1,567 unit, 1,076 integration and 21
-  browser tests. Four passing controls and 46 caught faults. Fixed temporary
-  file cleanup after a failed control. Testcontainers had one unbound reaper
-  port. Repeated all integration tests once Docker released it.
-  Both model clocks passed all 4,429 checks on the first run. Both
-  reader paths verified. All 319 volume records matched. GitHub blocked
-  both CI 177 jobs on `75b17c5` before any steps ran.
-- **Decision** · 0146 to be confirmed. Require FFmpeg, ffprobe and drawtext
-  in integration tests. Keep video disabled outside the synthetic test host.
-- **Next** · 1.63 and 1.64. Keep 2.51 disconnected.
-- **Log** · `docs/build-log/2026-12-25.md`.
-
-### 2026-12-25 · Session 28 · Admin video upload
-
-- **Built** · Task 1.61 in isolation. Synthetic video rules, presigned multipart
-  upload, private receipt, cancellation, replay, expiry and progress in Pictures.
-  No live policy, account, new role or development data change.
-- **Tests** · 1,563 unit, 1,067 integration and 21 Chromium journeys
-  passed locally. CA–CC covered the service, storage, console and BFF.
-  The first reader opened stale results. Reread both s28 directories.
-  Real time passed 4,429 assertions. At +365 days DM-07 failed assertion 58
-  (R-0043). The full unchanged repeat passed all 4,429. All 319 volume
-  records matched. CI 176 on `14c916c` was blocked by billing.
-- **Decision** · 0145 to be confirmed. Catalogue 18 describes the synthetic
-  transfer. Seed the normal references before a rebuilt host starts.
-- **Problems** · CI 175 and models 19 could not start. The first phone
-  journey needed the mobile menu. The first test fixture expected the
-  wrong approval refusal from the Identity stand-in.
-- **Next** · 1.62 bounded processing, then 1.63 review and 1.64 playback.
-- **Log** · `docs/build-log/2026-12-25.md`, session 28 section.
-
+- **2026-12-25 · Stage 1** · Private video upload, processing, staff review and buyer playback (0145–0148, log `docs/build-log/2026-12-25.md`, session 28).
 - **2026-12-25 · Stage 1** · DM-15 1.2, video intake and erasure evidence (0144, log `docs/build-log/2026-12-25.md`, session 27).
 - **2026-12-24 · Stages 1–4** · Monitoring, recovery, returns and admin designs (log `docs/build-log/2026-12-24.md`, session 26).
 - **2026-12-21 · Stages 1 and 4** · Test storage, corporate enquiries, identity and monitoring (log `docs/build-log/2026-12-21.md`, session 25).

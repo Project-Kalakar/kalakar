@@ -100,7 +100,7 @@ guide the build. Task completion still depends on implementation, checks and the
 - [x] 0.41 · DM-13 Corporate — 385 checks
 - [x] 0.42 · DM-14 Campaign & Merchandising — 361 checks
 - [x] 0.43 · DM-15 Media & Search (MongoDB) — 304 original checks passed. Current total 526 including 222 under 1.60 ([0144](docs/decisions/0144-dm-15-video-and-erasure.md))
-- [x] 0.44 · DM-16 Notification & Support (MongoDB) — 575 checks
+- [x] 0.44 · DM-16 Notification & Support (MongoDB) — 575 original checks. Version 1.3 adds 67 for a total of 642 ([0159](docs/decisions/0159-notification-drafts.md))
 - [x] 0.45 · DM-17 Audit, PostgreSQL part (record the count it reports) — 307 checks (307 includes the ClickHouse suite, which runs later)
 - [x] 0.46 · DM-18 Engines, six databases — 488 checks
 - [x] 0.47 · DM-00 switch primitive, in its own container — 14 checks

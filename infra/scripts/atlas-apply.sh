@@ -6,6 +6,7 @@
 #   bash infra/scripts/atlas-apply.sh apply DM-10 ...  apply the schemas named (refused if not empty)
 #
 #   bash infra/scripts/atlas-apply.sh upgrade-media-1.2  only after the offline preflight (0144)
+#   bash infra/scripts/atlas-apply.sh upgrade-notification-1.3  offline preflight first (0159)
 # Each schema runs in the 4.4 legacy shell (decision 0004) after infra/atlas/schema-preamble.js,
 # which records instead of sending the createRole and createUser that Atlas refuses. The URI is
 # read from .env and handed to the container through its environment; it is never printed.
@@ -67,6 +68,10 @@ upgrade_media() {
   shell --eval "var MIGRATOR_PW='unused';" infra/atlas/schema-preamble.js services/media/src/infrastructure/migrations/0002_dm-15_migration_v1_2.js
 }
 
+upgrade_notification() {
+  shell --eval "var MIGRATOR_PW='unused';" infra/atlas/schema-preamble.js services/notification/src/infrastructure/migrations/0002_dm-16_migration_v1_3.js
+}
+
 cmd_apply() {
   [ "$#" -gt 0 ] || usage
   local dm schema counts
@@ -87,6 +92,7 @@ cmd_apply() {
       exit 1
     fi
     if [ "$dm" = DM-15 ]; then upgrade_media; fi
+    if [ "$dm" = DM-16 ]; then upgrade_notification; fi
     echo "atlas-apply: ok  $dm  $schema"
   done
 }
@@ -95,6 +101,7 @@ cmd_apply() {
 case "$1" in
   check) cmd_check ;;
   upgrade-media-1.2) [ "$#" = 1 ] || usage; upgrade_media ;;
+  upgrade-notification-1.3) [ "$#" = 1 ] || usage; upgrade_notification ;;
   apply) shift; cmd_apply "$@" ;;
   *) usage ;;
 esac

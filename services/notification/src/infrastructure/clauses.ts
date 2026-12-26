@@ -1,6 +1,6 @@
 /**
- * Every validator clause's name, in its validator's order, as `DM-16_schema.js` creates them in
- * `kalakar_notification` (158 clauses across 10 collections). The application cannot list them
+ * Every validator clause's name, in its validator's order, after the DM-16 1.3 migration in
+ * `kalakar_notification` (185 clauses across 12 collections). The application cannot list them
  * (`listCollections` needs the migrator), so they are kept here and a test checks them against the
  * live validators.
  */
@@ -161,6 +161,37 @@ export const CLAUSES = {
     'suppression_entry_dsar_format',
     'suppression_entry_provider_not_blank',
     'suppression_entry_recorder_format',
+  ],
+  template_draft: [
+    'template_draft_shape',
+    'template_draft_id_format',
+    'template_draft_authored_by_format',
+    'template_draft_proposal_sha256_format',
+    'template_draft_template_key_format',
+    'template_draft_category_format',
+    'template_draft_channel_vocabulary',
+    'template_draft_locale_vocabulary',
+    'template_draft_version_positive',
+    'template_draft_rule_positive',
+    'template_draft_window',
+    'template_draft_withdrawal_has_predecessor',
+    'template_draft_live_words',
+    'template_draft_withdrawn_bare',
+    'template_draft_body_format',
+    'template_draft_param_format',
+    'template_draft_params_distinct',
+    'template_draft_params_used',
+  ],
+  template_review: [
+    'template_review_shape',
+    'template_review_id_format',
+    'template_review_request_id_format',
+    'template_review_proposal_sha256_format',
+    'template_review_rendered_sha256_format',
+    'template_review_authored_by_format',
+    'template_review_previewed_by_format',
+    'template_review_other_reader',
+    'template_review_before_expiry',
   ],
   template_version: [
     'template_version_shape',

@@ -83,6 +83,14 @@ export async function startMongo(models: readonly MongoModel[]): Promise<TestMon
           `admin.changeUserPassword('kalakar_${svc}_app', '${own.app}');`,
         ]);
         await shell(server, '', ["var admin = db.getSiblingDB('admin');", ...users], true);
+        if (model === 'DM-16') {
+          await shell(
+            server,
+            'services/notification/src/infrastructure/migrations/0002_dm-16_migration_v1_3.js',
+            [`var MIGRATOR_PW='${own.migrator}';`],
+            true,
+          );
+        }
       }
     }
   } catch (error) {

@@ -131,8 +131,16 @@ async function main() {
   for (const line of unparsed) problems.push(`unreadable manifest row: ${line}`);
   if (copies.length === 0) problems.push('the manifest lists no copies');
 
-  // 0109, 0113, 0144: explicitly pair the local revision files. Delivered sources stay in the reference.
+  // 0109, 0113, 0144, 0159: explicitly pair the local revision files. Delivered sources stay in the reference.
   const revision = new Map([
+    [
+      'services/notification/src/infrastructure/migrations/0002_dm-16_migration_v1_3.js',
+      'docs/data-model/versions/DM-16/DM-16_migration_v1_3.js',
+    ],
+    [
+      'services/notification/tests/integration/DM-16_v1_3_behavioural_tests.js',
+      'docs/data-model/versions/DM-16/DM-16_v1_3_behavioural_tests.js',
+    ],
     [
       'services/media/src/infrastructure/migrations/0002_dm-15_migration_v1_2.js',
       'docs/data-model/versions/DM-15/DM-15_migration_v1_2.js',
@@ -161,7 +169,7 @@ async function main() {
   const localSources = new Set(revision.values());
   for (const [copy, source] of revision) {
     const dm = path.posix.basename(path.posix.dirname(source));
-    const version = dm === 'DM-12' ? '1.3' : '1.2';
+    const version = dm === 'DM-12' || dm === 'DM-16' ? '1.3' : '1.2';
     if (
       !copies.some(
         (row) =>

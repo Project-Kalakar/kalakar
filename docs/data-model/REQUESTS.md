@@ -1013,10 +1013,10 @@ and `PayoutReleased`.
 **Asked for.** Whether SVC-15 consumes the payment topic (and DM-16's list gains it), and the template key
 for a scheduled payout.
 
-**Meanwhile.** Nothing on the payment topic is consumed. A scheduled payout is told under
-`payout.scheduled`, a key of the same form (decision 0084).
-
-**Status:** open.
+**Model answered** · [0159](../decisions/0159-notification-drafts.md) adds
+`kalakar.money.payment.v1` to the processed event list. Use `payout.scheduled`
+for scheduling and `payout.released` for release (0084). Wiring the three
+payment events and testing their delivery is still application work.
 
 ---
 
@@ -1031,10 +1031,10 @@ subject, so the e-mail adapter has nowhere to take one from.
 **Asked for.** A subject on an e-mail template (with its own parameters, in each locale), or a ruling that
 the body's first line is the subject.
 
-**Meanwhile.** The rendered body's first line is the subject and the rest is the body (decision 0088).
-Nothing is sent yet in any case (R-0009).
-
-**Status:** open.
+**Answered** · [0159](../decisions/0159-notification-drafts.md) retains the
+first nonblank rendered line as the subject (0088). Show the sender’s
+split during review, with the subject repeated as the message for a
+single line. Do not silently shorten a new subject. R-0009 remains open.
 
 ## R-0043 · DM-07 sometimes tests a valid reference as invalid
 
@@ -1123,3 +1123,8 @@ unexpected parameters. Keep the published version immutable. Handle
 expiry, retries and loss of the response without duplicate publication.
 Cover the email subject requirement in R-0042. Keep T-16.02's withdrawal
 bare. Test existing subscriptions and both classes of notification account.
+
+**Model answered** · [0159](../decisions/0159-notification-drafts.md) adds
+expiring draft and review records with separate readers. The application
+must still check the request, matching preview and decision at publication.
+The founder actions and the editor under 2.36 remain open.
