@@ -1,6 +1,7 @@
 import type { AdminOutput } from '@kalakar/contracts/admin';
 import { Button, Notice } from '@kalakar/ui';
-import { useCallback, useState } from 'react';
+import { useRef, useState } from 'react';
+import './returns.css';
 import { call, type Session } from './api.js';
 import { useForm, value } from './forms.js';
 import { formatDateTime, PanelResult, usePanel } from './panel.js';
@@ -19,63 +20,101 @@ export const CLAIM_WORDS: Readonly<Record<Asked['claim'], string>> = {
   'RET.CHANGED_MIND': 'Changed their mind',
 };
 
-function ReturnRow({
-  asked,
-  mayApprove,
-  mayDecline,
-  stepUp,
-  onDecided,
-}: {
-  readonly asked: Asked;
-  readonly mayApprove: boolean;
-  readonly mayDecline: boolean;
+interface Desk {
+  readonly session: Session;
   readonly stepUp: () => void;
-  readonly onDecided: () => void;
-}) {
-  // Nothing chosen until the person chooses: a decision is never a default.
-  const [choice, setChoice] = useState<'approve' | 'decline' | null>(null);
-  const [note, setNote] = useState<string | null>(null);
+}
+const load = () => call('returns', null);
+
+interface Saving {
+  readonly saving: boolean;
+  readonly setSaving: (saving: boolean) => void;
+}
+function Review({
+  asked,
+  session,
+  stepUp,
+  complete,
+  setSaving,
+}: Desk & Saving & { readonly asked: Asked; readonly complete: () => void }) {
+  const [choice, choose] = useState<'approve' | 'decline'>();
+  const [note, show] = useState<string | null>();
+  const [invalid, warn] = useState(false);
+  const approve =
+    asked.approvable &&
+    (asked.claim === 'RET.DAMAGED_IN_TRANSIT' || asked.claim === 'RET.MISDESCRIBED') &&
+    session.permissions.includes('order.return.approve');
+  const decline = session.permissions.includes('order.return.reject');
+  const read =
+    asked.hasNote &&
+    asked.isSynthetic &&
+    session.isSynthetic &&
+    session.permissions.includes('privacy.token.detokenize');
   const reveal = useForm(async () => {
     const found = await call('returnNote', { request: asked.request });
-    setNote(found.note ?? 'The note is no longer available.');
+    show(found.note);
   }, stepUp);
   const decide = useForm(async (data) => {
-    await call('decideReturn', {
-      request: asked.request,
-      approve: value(data, 'decision') === 'approve',
-      reasoning: value(data, 'reasoning'),
-    });
-    setNote(null);
-    onDecided();
+    const reasoning = value(data, 'reasoning').trim();
+    if (!reasoning) {
+      warn(true);
+      return;
+    }
+    if (!choice || (choice === 'approve' ? !approve : !decline)) return;
+    show(undefined);
+    setSaving(true);
+    try {
+      await call('decideReturn', {
+        request: asked.request,
+        approve: choice === 'approve',
+        reasoning,
+      });
+      complete();
+    } finally {
+      setSaving(false);
+    }
   }, stepUp);
-  const canApprove = asked.approvable && mayApprove;
-  const label = `Return of ${asked.piece}`;
+  const busy = reveal.busy || decide.busy;
   return (
-    <li className="grid gap-2 border-b pb-4 text-sm" aria-label={label}>
-      <p className="break-all">
-        <strong>{CLAIM_WORDS[asked.claim]}</strong> · {asked.piece} · order {asked.order}
-        {asked.isSynthetic && ' · test account'}
-      </p>
-      <p>
-        Asked {formatDateTime(asked.requestedAt)} · delivered {formatDateTime(asked.deliveredAt)} ·
-        its seven days end {formatDateTime(asked.windowEndsAt)}
-      </p>
-      {asked.hasNote &&
-        (note === null ? (
+    <li aria-label={'Return of ' + asked.piece} className="return-review">
+      <header>
+        <span className="kicker">Review {asked.isSynthetic ? ' · Sample' : ''}</span>
+        <h2>{CLAIM_WORDS[asked.claim]}</h2>
+        <code>{asked.request}</code>
+      </header>
+      <dl>
+        <dt>Order</dt>
+        <dd>
+          <code>{asked.order}</code>
+        </dd>
+        <dt>Piece</dt>
+        <dd>
+          <code>{asked.piece}</code>
+        </dd>
+        <dt>Delivered</dt>
+        <dd>{formatDateTime(asked.deliveredAt)}</dd>
+        <dt>Requested</dt>
+        <dd>{formatDateTime(asked.requestedAt)}</dd>
+        <dt>Window closes</dt>
+        <dd>{formatDateTime(asked.windowEndsAt)}</dd>
+      </dl>
+      {read &&
+        (note === undefined ? (
           <form onSubmit={reveal.submit}>
-            <Button type="submit" disabled={reveal.busy} variant="secondary">
+            <Button type="submit" variant="secondary" disabled={busy}>
               Read buyer’s note
             </Button>
-            {reveal.feedback !== undefined && <Notice error>{reveal.feedback}</Notice>}
+            {reveal.feedback && <Notice error>{reveal.feedback}</Notice>}
           </form>
+        ) : note === null ? (
+          <Notice>The note is no longer available.</Notice>
         ) : (
-          <div>
-            <p className="whitespace-pre-wrap break-all">{note}</p>
+          <div className="return-note">
+            <p dir="auto">{note}</p>
             <Button
-              type="button"
               variant="secondary"
               onClick={() => {
-                setNote(null);
+                show(undefined);
               }}
             >
               Hide note
@@ -83,64 +122,66 @@ function ReturnRow({
           </div>
         ))}
       {!asked.approvable && (
-        <p className="text-muted">
-          Kalakar does not take this back (F-14): decline it, and say why in words the buyer will
-          read.
-        </p>
+        <Notice>This reason is outside the return policy. It cannot be approved.</Notice>
       )}
-      {(canApprove || mayDecline) && (
+      {(approve || decline) && (
         <form
+          className="return-decision"
           onSubmit={decide.submit}
-          aria-label={`Decide the ${label.toLowerCase()}`}
-          className="grid gap-2"
+          aria-label={'Decide the return of ' + asked.piece}
         >
-          <fieldset className="flex flex-wrap gap-4">
-            <legend className="sr-only">Decision</legend>
-            {canApprove && (
-              <label className="flex items-center gap-2">
+          <fieldset disabled={busy}>
+            <legend>Decision</legend>
+            {approve && (
+              <label>
                 <input
                   type="radio"
                   name="decision"
-                  value="approve"
                   required
                   checked={choice === 'approve'}
                   onChange={() => {
-                    setChoice('approve');
+                    choose('approve');
                   }}
-                />
+                />{' '}
                 Approve: the piece comes back to the hub
               </label>
             )}
-            {mayDecline && (
-              <label className="flex items-center gap-2">
+            {decline && (
+              <label>
                 <input
                   type="radio"
                   name="decision"
-                  value="decline"
                   required
                   checked={choice === 'decline'}
                   onChange={() => {
-                    setChoice('decline');
+                    choose('decline');
                   }}
-                />
+                />{' '}
                 Decline
               </label>
             )}
           </fieldset>
-          <label className="grid gap-1.5 font-semibold">
+          <label>
             Reasons the buyer will read
             <textarea
               name="reasoning"
-              required
-              minLength={1}
               maxLength={2000}
-              rows={3}
-              className="border p-2 font-normal"
+              rows={4}
+              required
+              disabled={busy}
+              onChange={() => {
+                warn(false);
+              }}
+              aria-describedby="reason-guidance"
             />
           </label>
-          {decide.feedback !== undefined && <Notice error>{decide.feedback}</Notice>}
+          <p id="reason-guidance">
+            Explain the decision in plain language. Leave out personal details.
+          </p>
+          {invalid && <Notice error>Enter a reason before recording the decision.</Notice>}
+          {decide.feedback && <Notice error>{decide.feedback}</Notice>}
           <div>
-            <Button type="submit" disabled={decide.busy}>
+            <Button type="submit" disabled={busy || !choice}>
               Record the decision
             </Button>
           </div>
@@ -150,50 +191,135 @@ function ReturnRow({
   );
 }
 
-export function ReturnsScreen({
-  session,
-  stepUp,
-}: {
-  readonly session: Session;
-  readonly stepUp: () => void;
-}) {
-  const [revision, setRevision] = useState(0);
-  const load = useCallback(() => call('returns', null), [revision]);
-  const all = usePanel(load);
-  const mayApprove = session.permissions.includes('order.return.approve');
-  const mayDecline = session.permissions.includes('order.return.reject');
+function Queue({
+  items,
+  complete,
+  ...desk
+}: Desk & Saving & { readonly items: Asked[]; readonly complete: () => void }) {
+  const [selected, select] = useState<string>();
+  const review = useRef<HTMLUListElement>(null);
+  const asked = items.find((one) => one.request === selected) ?? items[0];
+  if (
+    items.some(
+      (item) => item.isSynthetic !== desk.session.isSynthetic || item.state !== 'requested',
+    )
+  )
+    return <Notice error>Requests unavailable. Refresh the queue before reviewing.</Notice>;
+  if (!asked) return <Notice>No return is waiting for a decision.</Notice>;
+  function open(id: string) {
+    select(id);
+    requestAnimationFrame(() => {
+      review.current?.focus({ preventScroll: true });
+      review.current?.scrollIntoView({ block: 'start' });
+    });
+  }
   return (
-    <section className="auth-panel grid gap-4 p-5" aria-labelledby="returns-heading">
-      <h2 id="returns-heading" className="font-semibold">
-        Returns to decide
-      </h2>
-      <p className="text-sm text-muted">
-        A buyer may ask within seven days of delivery. The refund of a returned piece follows its
-        credit note, which waits for the accountant’s GST rates.
-      </p>
-      <PanelResult
-        data={all.result}
-        retry={all.reload}
-        render={(asked) =>
-          asked.length === 0 ? (
-            <p className="text-sm">No return is waiting for a decision.</p>
-          ) : (
-            <ul className="grid gap-4">
-              {asked.map((one) => (
-                <ReturnRow
-                  key={one.request}
-                  asked={one}
-                  mayApprove={mayApprove}
-                  mayDecline={mayDecline}
-                  stepUp={stepUp}
-                  onDecided={() => {
-                    setRevision((n) => n + 1);
-                  }}
-                />
+    <div className="return-queue">
+      <section className="return-requests" aria-labelledby="return-requests">
+        <header>
+          <h2 id="return-requests">Requests</h2>
+          <p>Oldest first · {items.length === 200 ? 'First 200' : String(items.length)} shown</p>
+        </header>
+        <div className="return-scroll">
+          <table aria-label="Return requests">
+            <thead>
+              <tr>
+                <th>Return</th>
+                <th>Order</th>
+                <th>Piece</th>
+                <th>Reason</th>
+              </tr>
+            </thead>
+            <tbody>
+              {items.map((one) => (
+                <tr key={one.request} aria-current={one.request === asked.request}>
+                  <td data-label="Return">
+                    <button
+                      type="button"
+                      disabled={desk.saving}
+                      onClick={() => {
+                        open(one.request);
+                      }}
+                      aria-controls="return-panel"
+                      aria-pressed={one.request === asked.request}
+                      aria-label={'Review ' + one.request}
+                    >
+                      {one.request}
+                    </button>
+                  </td>
+                  <td data-label="Order">
+                    <code>{one.order}</code>
+                  </td>
+                  <td data-label="Piece">
+                    <code>{one.piece}</code>
+                  </td>
+                  <td data-label="Reason">{CLAIM_WORDS[one.claim]}</td>
+                </tr>
               ))}
-            </ul>
-          )
-        }
+            </tbody>
+          </table>
+        </div>
+      </section>
+      <ul ref={review} id="return-panel" tabIndex={-1} aria-label="Selected request">
+        <Review key={asked.request} asked={asked} complete={complete} {...desk} />
+      </ul>
+    </div>
+  );
+}
+
+function Requests({ complete, ...desk }: Desk & Saving & { readonly complete: () => void }) {
+  const panel = usePanel(load);
+  return (
+    <PanelResult
+      data={panel.result}
+      retry={panel.reload}
+      render={(items) => <Queue items={items} {...desk} complete={complete} />}
+    />
+  );
+}
+
+export function ReturnsScreen(desk: Desk) {
+  const [saving, setSaving] = useState(false);
+  const heading = useRef<HTMLHeadingElement>(null);
+  const [revision, bump] = useState(0);
+  const [recorded, confirm] = useState(false);
+  function refresh(success: boolean) {
+    heading.current?.focus();
+    confirm(success);
+    bump((n) => n + 1);
+  }
+  return (
+    <section className="returns" aria-labelledby="returns-heading">
+      <header>
+        <div>
+          <span className="kicker">Orders &nbsp; / &nbsp; Returns</span>
+          <h1 ref={heading} tabIndex={-1} id="returns-heading">
+            Returns to decide
+          </h1>
+        </div>
+        <Button
+          variant="secondary"
+          disabled={saving}
+          onClick={() => {
+            refresh(false);
+          }}
+        >
+          Refresh requests
+        </Button>
+      </header>
+      <p>
+        Buyers can ask within seven days of delivery. The hub inspects approved returns. A refund
+        for a returned piece follows its credit note.
+      </p>
+      {recorded && <Notice>Decision recorded.</Notice>}
+      <Requests
+        key={revision}
+        saving={saving}
+        setSaving={setSaving}
+        {...desk}
+        complete={() => {
+          refresh(true);
+        }}
       />
     </section>
   );

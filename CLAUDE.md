@@ -110,7 +110,13 @@ Before the session ends, always do both of these:
 
 ## Current state
 
-_Updated 26 December 2026 at the session 40 checkpoint, Codex._
+_Session 42 in progress, 31 December 2026, Codex._
+
+- **Handoff** · All 48 files matched the Session 41 archive before work.
+  0162 passed local verification. Check both jobs for each push.
+  Preserve remaining local work, including the three paths shared by
+  0163 and 0165. Never replay patches on this checkout. Keep the old
+  automatic follow-up disabled.
 
 - **Founder review** · All 38 questions answered. Swayam chose B for offline artisan
   registration (question 37) and C for the other 37. See `docs/proposals/session-26-review.md`
@@ -182,9 +188,15 @@ _Updated 26 December 2026 at the session 40 checkpoint, Codex._
   views from the same console's patterns. See `docs/design/supplement/README.md` for the
   six static previews and the coverage review. Admin returns are under Orders. Hub returns
   follow Exceptions and Shipments. 0154 connects the personal staff inbox.
-  0156 connects Hub standards. 0157 is in local verification for
-  invoices. Three previews remain for admin and hub returns and the gated artisan invitation.
-  Template administration is separate.
+  0156 connects Hub standards. 0157 passed CI for invoices.
+  Admin Returns (0162) passed local verification. Orders and hub inspection
+  (0163–0164) are next. Git Bash can reach Docker Desktop's engine.
+  Use disposable test containers only. The existing stack holds founder data.
+  The artisan invitation remains gated by L.02 and R-0045.
+- **Payment messages** · 0165 is in local verification. The three consumer-order events
+  use a buyer-only lookup and a dated in-app message, subject to the existing rule and
+  wording. No machine contact reader (R-0009, proposal 0166). No external send or
+  schema upgrade. 2.36 remains open.
 - **Provenance** · 0149 adds staff lookup by verification code, the
   oldest-first chain, break position and a separate GI register. Reviewers
   can see the current decision per registration and piece. They still
@@ -254,9 +266,9 @@ _Updated 26 December 2026 at the session 40 checkpoint, Codex._
   the first attempt of both jobs on CI 152–179 and both clocks on data models 16–19 for account billing
   or a spending limit. Both jobs passed on retries 152–176 and both clocks on
   model retries 16–19. CI 177–179 failed integration before the FFmpeg fix under
-  0151. Both jobs passed in CI 180–189 and both clocks passed on data-models 20. **1.61–1.64 stay open for activation.** Billing belongs to
+  0151. Both jobs passed in CI 180–190 and both clocks passed on data-models 20 and 21. **1.61–1.64 stay open for activation.** Billing belongs to
   Swayam (0012). See the session 25–28 logs for local evidence.
-- **Laptop** · Docker Desktop on WSL 2. Scratch belongs under `D:\Kalakar-temp`. 17.64 GiB free on D: at the start of session 33.
+- **Laptop** · Docker Desktop on WSL 2. Scratch belongs under `D:\Kalakar-temp`. About 3 GiB free on D: at the start of session 42.
   Check clone `D:\Kalakar-temp\s18\repo` and
   fault clone `D:\Kalakar-temp\faults-s14\repo`. Never prune Docker data or delete historical volumes.
   Use standard builds by default. Only for local disk emergencies, reuse verified development images
@@ -275,10 +287,8 @@ _Updated 26 December 2026 at the session 40 checkpoint, Codex._
      Verify repository visibility and check the existing retry queues (0150).
      Local main can be ahead of origin. Preserve every local commit and edit.
      Check both jobs of the latest `ci` on main and both clocks on the latest data-model run.
-  2. Swayam requested a pause after the Pricing checkpoint. On his next
-     instruction to resume, continue in order. Leave the old automatic
-     follow-up disabled. Settings passed
-     both jobs on CI 182 at `4f7d0b9`. Keep 4.16 open.
+  2. Swayam resumed work on 29 December. Keep the old automatic follow-up
+     disabled. Settings passed both jobs on CI 182 at `4f7d0b9`. Keep 4.16 open.
   3. The historical queue finished. CI 171 passed on attempt three and
      172–174 on attempt two. Verify current status,
      visibility and commit IDs before proceeding. Keep main runs sequential.
@@ -290,10 +300,11 @@ _Updated 26 December 2026 at the session 40 checkpoint, Codex._
      Hub standards passed CI 185 at `992e8d4`. Invoices passed CI 186 at `8b5b533`.
      Notification registers passed CI 187 at `e2aac83`. DM-16 1.3 passed CI 188
      and data-models 20 at `5d49d52`. Sample wording passed CI 189 at
-     `aef2c19`. Pricing (0161) passed the complete local run. Verify
-     both GitHub jobs at the checkpoint commit. When resumed, compare
-     the untested Returns and Orders drafts in `D:\Kalakar-temp\s33`
-     (`returns41`, then `orders42`) with their bases and current main.
+     `aef2c19`. Pricing (0161) passed CI 190 and both clocks on data-models
+     21 at `1e9729c`. Confirm both 0162 jobs, then check 0163, 0164 and
+     0165 in order, with controlled faults, full checks and both clocks
+     for each. EU and EV are complete. See the 31 December log.
+     R-0009 still blocks machine reads (proposal 0166). Do not use a staff identity to send.
      Follow 0129 and 0143. Keep 2.36 open for template review and real approvals.
      Use all three briefs, archives and the supplement. Continue independently
      while external checks wait. Preserve 0115, 0141, 0142, L.02 and R-0045.
@@ -497,8 +508,18 @@ The remaining items need Swayam, operations, the accountant or the lawyer.
 | 0159 | 26 Dec 2026 | DM-16 1.3, expiring template drafts and reviewer evidence (to be confirmed) | `docs/decisions/0159-notification-drafts.md` |
 | 0160 | 26 Dec 2026 | Sample template writing, separate preview and activation (to be confirmed) | `docs/decisions/0160-sample-template-review.md` |
 | 0161 | 26 Dec 2026 | Pricing register and review of craft classes (to be confirmed) | `docs/decisions/0161-pricing-register.md` |
+| 0162 | 29 Dec 2026 | Staff return review and protected notes (to be confirmed) | `docs/decisions/0162-staff-return-review.md` |
+| 0163 | 29 Dec 2026 | Read-only staff order register and recorded payment status (to be confirmed) | `docs/decisions/0163-staff-orders.md` |
+| 0164 | 29 Dec 2026 | Hub receipt and inspection of approved returns (to be confirmed) | `docs/decisions/0164-hub-return-inspection.md` |
+| 0165 | 29 Dec 2026 | Three payment events for the buyer inbox (to be confirmed) | `docs/decisions/0165-buyer-payment-messages.md` |
+| 0166 | 29 Dec 2026 | R-0009, proposal for one contact per send. No authority added (to be confirmed) | `docs/decisions/0166-notification-contact-boundary.md` |
 
 ## Lessons and gotchas
+
+- **Windows checks** — A healthy app in Docker Desktop can coexist with a denied
+  Docker API in the test shell. Check the server response to `docker info`, Bash,
+  pinned Playwright and Git transport before long runs. Keep probes using sample
+  responses separate from the complete journeys and real database checks.
 
 - **Template publication** · Until a shared guard is available, only one sample
   process may write. A snapshot by itself cannot prevent simultaneous changes
@@ -1020,6 +1041,29 @@ The remaining items need Swayam, operations, the accountant or the lawyer.
 
 ## Session history
 
+### 2026-12-31 · Session 42 · Verification of Session 41
+
+- **0162** · Preserved all 48 edits. EU and EV caught eight faults with
+  two controls. 1,620 units, 1,122 integrations, 47 journeys and both
+  4,496-assertion clocks passed locally. See the log for the Media retry.
+- **Next** · Verify CI, then Orders, hub inspection and payment messages.
+  Keep 0166 a proposal. No new checklist credit.
+- **Log** · `docs/build-log/2026-12-31.md`.
+
+### 2026-12-29 · Session 41 · Returns and Orders, local handoff
+
+- **Built locally** · Staff return review, Orders, hub receipt and buyer payment messages.
+  0162–0165 to be confirmed. 0166 proposes a contact boundary only.
+- **Tests** · 1,635 units across 37 packages in-band on the combined work. EG–EI caught 28 of 28.
+  EJ–EK caught 31 and EL–EN caught 30 component faults. EO–EQ caught another ten.
+  EG-EQ caught 99 faults with 11 clean controls. ER-ET caught 15 more
+  in the browser with six clean controls across two widths. Resume at EU.
+  The 114 local detections exclude the boundary self-test. No production changes.
+  Synthetic browser checks at both widths. The complete build, database checks,
+  automated journeys, both clocks and new GitHub verification remain open.
+- **Next** · Session 42 starts with 0162. Finish 0163–0165 in order. Review 0166 separately.
+- **Log** · `docs/build-log/2026-12-29.md`.
+
 ### 2026-12-26 · Session 40 · Pricing register
 
 - **Built** · 0161 to be confirmed. Read versions, compare a craft
@@ -1154,19 +1198,7 @@ The remaining items need Swayam, operations, the accountant or the lawyer.
 - **Next** · Finish Settings verification, then staff Messages and Payouts and ledger.
 - **Log** · `docs/build-log/2026-12-25.md`.
 
-### 2026-12-25 · Session 31 · Staff Catalogue
-
-- **Built** · Five tabs, scoped title and address history, guarded GI
-  and piece details, two languages, named refusals and collection order.
-- **Tests** · 1,578 unit tests, 1,085 integration tests and 29 Chromium
-  journeys passed locally. All 34 distinct faults caught in CS–CW.
-  Both clocks passed 4,429 assertions and all 319 volume records matched.
-  CI 180 passed at `742b563`. Both jobs passed on retries 155 and 156.
-  Checked 4.02 and 4.12, reaching 212 of 282.
-- **Decision** · 0152 to be confirmed. Keep 1.72 open for demonstration.
-- **Next** · Check GitHub retries, then Settings and Messages.
-- **Log** · `docs/build-log/2026-12-25.md`.
-
+- **2026-12-25 · Stage 1** · Staff Catalogue (0152, log `docs/build-log/2026-12-25.md`, session 31).
 - **2026-12-25 · Stage 1** · Video verification on Ubuntu (0151, log `docs/build-log/2026-12-25.md`, session 30).
 - **2026-12-25 · Stage 1** · Staff provenance and GI registrations, repository visibility (0149–0150, log `docs/build-log/2026-12-25.md`, session 29).
 - **2026-12-25 · Stage 1** · Private video upload, processing, staff review and buyer playback (0145–0148, log `docs/build-log/2026-12-25.md`, session 28).

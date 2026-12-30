@@ -28,6 +28,12 @@ Including the 11 after-launch tasks, **214 of 282** are checked. Both jobs passe
 Task 1.60 passed both [model clocks](https://github.com/Project-Kalakar/kalakar/actions/runs/51670114919) and both [CI jobs](https://github.com/Project-Kalakar/kalakar/actions/runs/51670115002) on retry.
 Both jobs passed on [CI 180](https://github.com/Project-Kalakar/kalakar/actions/runs/51724150928) with the corrected video worker. 1.61–1.64 still need activation checks.
 
+Session 41 · The starting commit passed [CI 190](https://github.com/Project-Kalakar/kalakar/actions/runs/51931678627)
+and [data-models 21](https://github.com/Project-Kalakar/kalakar/actions/runs/52192696560).
+[Session 42](docs/build-log/2026-12-31.md) verified staff Returns locally.
+Orders, hub inspection and buyer payment messages follow in order.
+Check both CI jobs on each revision. No new checklist tick.
+
 ### Founder review · 25 December 2026
 
 **[38 of 38 questions answered](docs/proposals/session-26-review.md).** These decisions
