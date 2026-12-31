@@ -21,10 +21,11 @@ export interface RegionalInventory {
 }
 
 export function safeVersion(id: string) {
-  return id.length > 0 && id !== 'null' && !/\s/.test(id);
+  return typeof id === 'string' && id.length > 0 && id !== 'null' && !/\s/.test(id);
 }
 
 export function owned(asset: string, key: string) {
+  if (typeof key !== 'string') return false;
   if (key === 'master/' + asset) return true;
   return ['variant/', 'pub/'].some((area) => {
     const prefix = area + asset + '/';

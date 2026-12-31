@@ -110,11 +110,12 @@ Before the session ends, always do both of these:
 
 ## Current state
 
-_Session 43 in progress, 31 December 2026, Codex._
+_Session 44 in progress, 31 December 2026, Codex._
 
 - **Handoff** · All 48 files matched the Session 41 archive before work.
-  0162 through 0165 passed both jobs on CI 191–194. Remote main and
-  `checkpoint/session-42-end` matched `64e98d8` at the Session 42 close.
+  0162 through 0165 passed both jobs on CI 191–194. Private video
+  review passed CI 195. Remote main and `checkpoint/session-43-end`
+  matched `b09737d` at the Session 43 close.
   Never replay earlier patches. Keep the old automatic follow-up disabled.
 
 - **Founder review** · All 38 questions answered. Swayam chose B for offline artisan
@@ -182,7 +183,8 @@ _Session 43 in progress, 31 December 2026, Codex._
   the new audit actions before restarting a rebuilt stack. The development
   laptop is unchanged. No real uploads. Keep 1.61–1.64 and 4.17 open.
   Swayam authorised read-only inventories (0127). R-0044 now has a durable evidence
-  model. Keep 2.51 disconnected until principal locking, writer draining, actual
+  model. 0168 compares saved inventories against two snapshots of the
+  corresponding upload, receipt and plan. Keep 2.51 disconnected until principal locking, writer draining, actual
   deletion, replication, CDN checks and recovery are verified. No event claim.
 - **Console designs** · Swayam confirmed 0129 and updated 0051 with 0143. Check each brief
   and design ZIP under `docs/design`, including tabs and embedded states. Design missing
@@ -267,9 +269,9 @@ _Session 43 in progress, 31 December 2026, Codex._
   the first attempt of both jobs on CI 152–179 and both clocks on data models 16–19 for account billing
   or a spending limit. Both jobs passed on retries 152–176 and both clocks on
   model retries 16–19. CI 177–179 failed integration before the FFmpeg fix under
-  0151. Both jobs passed in CI 180–194 and both clocks passed on data-models 20 and 21. **1.61–1.64 stay open for activation.** Billing belongs to
+  0151. Both jobs passed in CI 180–195 and both clocks passed on data-models 20 and 21. **1.61–1.64 stay open for activation.** Billing belongs to
   Swayam (0012). See the session 25–28 logs for local evidence.
-- **Laptop** · Docker Desktop on WSL 2. Scratch belongs under `D:\Kalakar-temp`. About 2.3 GiB free on D: at the start of session 43.
+- **Laptop** · Docker Desktop on WSL 2. Scratch belongs under `D:\Kalakar-temp`. About 1.9 GiB free on D: at the start of session 44.
   Check clone `D:\Kalakar-temp\s18\repo` and
   fault clone `D:\Kalakar-temp\faults-s14\repo`. Never prune Docker data or delete historical volumes.
   Use standard builds by default. Only for local disk emergencies, reuse verified development images
@@ -303,8 +305,10 @@ _Session 43 in progress, 31 December 2026, Codex._
      and data-models 20 at `5d49d52`. Sample wording passed CI 189 at
      `aef2c19`. Pricing (0161) passed CI 190 and both clocks on data-models
      21 at `1e9729c`. 0162–0165 passed CI 191–194 and both local clocks per revision.
-     Verify 0167 on the disposable host. Then check the read-only comparison of
-     interrupted erasure plans (2.51, 0127 and 0144). See the 31 December log.
+     0167 passed CI 195. Verify 0168 under 2.51. Then test recovery of all
+     five synthetic MongoDB archives on a separate, empty server with the
+     source stopped (4.04, 0123 and 0128). No Atlas or deployment changes.
+     See the 31 December log.
      R-0009 still blocks machine reads (proposal 0166). Do not use a staff identity to send.
      Follow 0129 and 0143. Keep 2.36 open for template review and real approvals.
      Use all three briefs, archives and the supplement. Continue independently
@@ -515,8 +519,13 @@ The remaining items need Swayam, operations, the accountant or the lawyer.
 | 0165 | 29 Dec 2026 | Three payment events for the buyer inbox (to be confirmed) | `docs/decisions/0165-buyer-payment-messages.md` |
 | 0166 | 29 Dec 2026 | R-0009, proposal for one contact per send. No authority added (to be confirmed) | `docs/decisions/0166-notification-contact-boundary.md` |
 | 0167 | 31 Dec 2026 | Private video preview checks for each staff read (to be confirmed) | `docs/decisions/0167-private-video-previews.md` |
+| 0168 | 31 Dec 2026 | Read-only recovery checks for saved Media inventories (to be confirmed) | `docs/decisions/0168-erasure-inventory-recovery.md` |
 
 ## Lessons and gotchas
+
+- **Interrupted erasure** · Verify the original plan independently of the
+  fresh listings. Two empty listings can hide an incomplete original
+  inventory. Look for stray receipts by both asset and session ID.
 
 - **Video previews** · A signed storage URL bypasses later access checks.
   The test host now rechecks before and after a staff byte read. Exercise
@@ -1048,6 +1057,18 @@ The remaining items need Swayam, operations, the accountant or the lawyer.
 
 ## Session history
 
+### 2026-12-31 · Session 44 · Media inventory recovery
+
+- **Built in isolation** · 0168 to be confirmed. Check the original evidence
+  and compare live versions without recording a purge or handling an event.
+- **Verified locally** · FF–FH caught all 39 faults after strengthening
+  two event checks. 1,641 units, 126 integrations and 51 journeys passed.
+  Preserved a DM-07 E58 failure (R-0043). Both fresh clocks passed all
+  4,496 assertions unchanged. All 319 volume records matched. 214 of 282.
+- **Next** · Verify both CI jobs and the checkpoint, then the independent
+  MongoDB recovery drill under 4.04.
+- **Log** · `docs/build-log/2026-12-31.md`.
+
 ### 2026-12-31 · Session 43 · Private video previews
 
 - **Built in isolation** · 0167 to be confirmed. A session-bound path replaces
@@ -1055,8 +1076,8 @@ The remaining items need Swayam, operations, the accountant or the lawyer.
 - **Verified locally** · FC–FE caught all 26 faults with three controls.
   1,636 units, 185 integrations, 51 journeys and 4,496 assertions per
   model clock passed. All 319 volume records matched. 214 of 282.
-- **Next** · Verify both CI jobs and the checkpoint, then inspect recovery
-  of the read-only inventory for 2.51. Leave the executor disconnected.
+- **Close** · Both CI 195 jobs passed. Verified the remote Session 43 tag at
+  `b09737d` and the local recovery bundle.
 - **Log** · `docs/build-log/2026-12-31.md`.
 
 ### 2026-12-31 · Session 42 · Verification of Session 41
@@ -1179,19 +1200,7 @@ The remaining items need Swayam, operations, the accountant or the lawyer.
 - **Next** · Invoices. Keep 2.22 and 2.46 open.
 - **Log** · `docs/build-log/2026-12-26.md`.
 
-### 2026-12-26 · Session 34 · Payouts and ledger
-
-- **Built** · 0155 to be confirmed. Due list, maker balances, manual
-  payments, reserve and trial balance. Added attempt checks to the
-  staff interface. No change to amounts, timing or the manual rail.
-- **Tests** · Initial 20 ledger integrations, five staff API tests and
-  both browser widths passed. All 47 faults caught with passing controls.
-  Clean checks passed with 1,583 units, 1,089 integrations and 35 browser
-  journeys. Both clocks passed 4,429 assertions each. All 319 historical
-  volume records matched. Both jobs passed on CI 184 at `8e026b8`.
-- **Next** · Hub standards, then the invoice register.
-- **Log** · `docs/build-log/2026-12-26.md`.
-
+- **2026-12-26 · Stage 2** · Payouts and ledger (0155, CI 184, log `docs/build-log/2026-12-26.md`, session 34).
 - **2026-12-26 · Staff consoles** · Settings verification and staff Messages (0153–0154, CI 182–183, log `docs/build-log/2026-12-26.md`, session 33).
 - **2026-12-25 · Stage 4** · Settings, switches and monitoring retries (0153, log `docs/build-log/2026-12-25.md`, session 32).
 - **2026-12-25 · Stage 1** · Staff Catalogue (0152, log `docs/build-log/2026-12-25.md`, session 31).

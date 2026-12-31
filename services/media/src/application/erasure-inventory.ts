@@ -1,5 +1,6 @@
 import { ErasureCompleted, type Envelope } from '@kalakar/events';
 import { fromDisplayId, isUuidV7 } from '@kalakar/ids';
+import type { ReviewAsset } from '../domain/video.js';
 import type { AssetDocument } from '../domain/asset.js';
 import {
   owned,
@@ -37,16 +38,25 @@ export type VideoInventorySubject = Pick<
 };
 type Subject = AssetDocument | VideoInventorySubject;
 
-function checkSubject(event: Envelope, asset: Subject) {
+export function erasurePrincipal(event: Envelope): string {
   const { principal_id: principal } = ErasureCompleted.read(event);
   if (
     event.aggregate_type !== 'principal' ||
     !isUuidV7(event.event_id) ||
     event.event_version !== ErasureCompleted.eventVersion ||
+    !isUuidV7(principal) ||
+    fromDisplayId('principal', event.aggregate_id) !== principal
+  )
+    throw new Error('erasure subject mismatch');
+  return principal;
+}
+
+function checkSubject(event: Envelope, asset: Subject) {
+  const principal = erasurePrincipal(event);
+  if (
     !isUuidV7(asset._id) ||
     !asset.depicts_person ||
     asset.likeness_principal_id !== principal ||
-    fromDisplayId('principal', event.aggregate_id) !== principal ||
     event.is_synthetic !== asset.is_synthetic
   )
     throw new Error('erasure subject mismatch');
@@ -59,20 +69,13 @@ function checkSubject(event: Envelope, asset: Subject) {
     throw new Error('asset requires separate disposition');
 }
 
-/** Run only after publication has stopped and the writer and replication barriers are in place.
- * This is an inventory, never a purge record or a processed-event claim. */
-export async function planErasure(
-  event: Envelope,
-  asset: Subject,
-  copies: Copies,
-): Promise<ErasurePlan> {
-  checkSubject(event, asset);
-  const primary = copies['ap-south-1'].bucket;
-  const secondary = copies['ap-south-2'].bucket;
-  if (!primary || !secondary || primary === secondary)
-    throw new Error('two media buckets required');
+export function inventoryKeys(asset: Subject | ReviewAsset) {
   const required = new Set(['master/' + asset._id]);
   if (asset.media_kind === 'video') {
+    if (!asset.outputs) {
+      if (asset.state === 'rejected' && asset.rejection?.stage === 'gate') return required;
+      throw new Error('missing video outputs');
+    }
     for (const slot of Object.keys(outputs) as (keyof typeof outputs)[]) {
       const file = outputs[slot];
       const key = 'variant/' + asset._id + '/' + file;
@@ -88,28 +91,81 @@ export async function planErasure(
       if (asset.state === 'withdrawn')
         required.add('pub/' + asset._id + '/' + variant.profile + '.' + variant.format);
     }
-    if (asset.state === 'withdrawn' && !asset.variants?.length)
+    if (
+      !asset.variants?.length &&
+      (asset.state === 'withdrawn' ||
+        asset.state === 'awaiting_review' ||
+        asset.state === 'filed' ||
+        asset.rejection?.stage === 'review')
+    )
       throw new Error('missing public variant list');
   }
-  const objects: ObjectVersion[] = [];
-  const seen = new Set<string>();
+  return required;
+}
+
+export function validRevision(n: number) {
+  return Number.isSafeInteger(n) && n > 0 && n <= 2147483647;
+}
+export function validBuckets(primary: string, secondary: string) {
+  return (
+    [primary, secondary].every(
+      (name) => typeof name === 'string' && name.length > 0 && !/\s/.test(name),
+    ) && primary !== secondary
+  );
+}
+
+const identity = (r: ObjectVersion) => JSON.stringify([r.region, r.key, r.version_id]);
+
+// The same completeness test applies to the initial listing and to the
+// original, sealed inventory. Only subsequent live listings may be partial.
+function indexVersions(asset: string, required: Set<string>) {
   const present = new Set<string>();
+  const versions = new Map<string, ObjectVersion>();
+  return {
+    add(row: ObjectVersion) {
+      const { region, key, version_id, marker } = row;
+      if (
+        !regions.includes(region) ||
+        typeof marker !== 'boolean' ||
+        !owned(asset, key) ||
+        !safeVersion(version_id)
+      )
+        throw new Error('invalid or unsafe inventory');
+      const id = identity(row);
+      if (versions.has(id)) throw new Error('invalid duplicate version');
+      versions.set(id, { region, key, version_id, marker });
+      required.add(key);
+      if (!marker) present.add(region + '/' + key);
+    },
+    complete() {
+      for (const key of required) {
+        for (const region of regions) {
+          if (!present.has(region + '/' + key))
+            throw new Error('invalid inventory, missing regional copy');
+        }
+      }
+      return versions;
+    },
+  };
+}
+
+/** Run only after publication has stopped and the writer and replication barriers are in place.
+ * This is an inventory, never a purge record or a processed-event claim. */
+export async function planErasure(
+  event: Envelope,
+  asset: Subject,
+  copies: Copies,
+): Promise<ErasurePlan> {
+  checkSubject(event, asset);
+  const primary = copies['ap-south-1'].bucket;
+  const secondary = copies['ap-south-2'].bucket;
+  if (!validRevision(asset.version)) throw new Error('invalid asset revision');
+  if (!validBuckets(primary, secondary)) throw new Error('two media buckets required');
+  const inventory = indexVersions(asset._id, inventoryKeys(asset));
   for (const region of regions) {
-    for (const item of await copies[region].versions(asset._id)) {
-      if (!owned(asset._id, item.key) || !safeVersion(item.version_id))
-        throw new Error('unsafe inventory');
-      const identity = JSON.stringify([region, item.key, item.version_id]);
-      if (seen.has(identity)) throw new Error('duplicate version');
-      seen.add(identity);
-      required.add(item.key);
-      if (!item.marker) present.add(region + '/' + item.key);
-      objects.push({ key: item.key, version_id: item.version_id, marker: item.marker, region });
-    }
+    for (const item of await copies[region].versions(asset._id)) inventory.add({ ...item, region });
   }
-  for (const key of required) {
-    for (const region of regions)
-      if (!present.has(region + '/' + key)) throw new Error('missing regional copy');
-  }
+  const objects = [...inventory.complete().values()];
   return {
     asset: asset._id,
     revision: asset.version,
@@ -129,23 +185,13 @@ export async function remainingVersions(
   if (
     !isUuidV7(plan.asset) ||
     !isUuidV7(plan.trigger) ||
-    !plan.buckets['ap-south-1'] ||
-    !plan.buckets['ap-south-2'] ||
-    plan.buckets['ap-south-1'] === plan.buckets['ap-south-2']
+    !validRevision(plan.revision) ||
+    !validBuckets(plan.buckets['ap-south-1'], plan.buckets['ap-south-2'])
   )
     throw new Error('invalid sealed plan');
-  const identity = (r: ObjectVersion) => JSON.stringify([r.region, r.key, r.version_id]);
-  const planned = new Map<string, ObjectVersion>();
-  for (const item of plan.objects) {
-    if (
-      !regions.includes(item.region) ||
-      !owned(plan.asset, item.key) ||
-      !safeVersion(item.version_id) ||
-      planned.has(identity(item))
-    )
-      throw new Error('invalid planned version');
-    planned.set(identity(item), item);
-  }
+  const inventory = indexVersions(plan.asset, new Set(['master/' + plan.asset]));
+  for (const item of plan.objects) inventory.add(item);
+  const planned = inventory.complete();
   const remaining: ObjectVersion[] = [];
   for (const region of regions) {
     if (copies[region].bucket !== plan.buckets[region])
@@ -153,7 +199,8 @@ export async function remainingVersions(
     for (const row of await copies[region].versions(plan.asset)) {
       const key = identity({ ...row, region });
       const original = planned.get(key);
-      if (original?.marker !== row.marker) throw new Error('unexpected object version');
+      if (typeof row.marker !== 'boolean' || original?.marker !== row.marker)
+        throw new Error('unexpected object version');
       remaining.push(original);
       planned.delete(key);
     }

@@ -35,7 +35,8 @@ and [data-models 21](https://github.com/Project-Kalakar/kalakar/actions/runs/521
 [Orders](https://github.com/Project-Kalakar/kalakar/actions/runs/52871072055)
 passed CI 192 and [hub inspection](https://github.com/Project-Kalakar/kalakar/actions/runs/52877170760)
 passed CI 193. Buyer payment messages passed [CI 194](https://github.com/Project-Kalakar/kalakar/actions/runs/52883312618).
-Keep 2.36 open. Session 43 continues isolated video review under 1.63.
+Keep 2.36 open. Private review of recordings passed [CI 195](https://github.com/Project-Kalakar/kalakar/actions/runs/52895395742).
+Session 44 continues read-only recovery checks under 2.51.
 
 ### Founder review · 25 December 2026
 
@@ -344,7 +345,7 @@ The stage is finished when all of these pass.
 
 ### Media · DM-15
 
-- [ ] 2.51 · Erase a person's pictures on `ErasureCompleted`: every version, both regions, a purge record (DM-15 §09, decision 0040) — *read-only inventory and permanent evidence model prepared (0127, 0144). Waits for R-0044 execution, fencing, recovery, verified CDN invalidation and real replication (0052)*
+- [ ] 2.51 · Erase a person's pictures on `ErasureCompleted`: every version, both regions, a purge record (DM-15 §09, decision 0040) — [read-only inventory recovery](docs/decisions/0168-erasure-inventory-recovery.md) under 0127 and 0144 · *waits for R-0044 execution, fencing, end-to-end recovery, verified CDN invalidation and real replication (0052)*
 
 ### Engines
 

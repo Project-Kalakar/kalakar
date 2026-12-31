@@ -1092,6 +1092,11 @@ and signed links, actual quarantine and version deletion, replication and cache
 confirmation, and crash tests through the final transaction. Neither a plan
 nor a successful listing alone permits an event acknowledgement.
 
+**31 December 2026** · [0168](../decisions/0168-erasure-inventory-recovery.md)
+checks a saved plan against the event, upload and receipt before comparing
+the current versions. It also checks for changed evidence after the read.
+The executor remains disconnected. No deletion or completion authority.
+
 ## R-0045 · Artisan invitations
 
 Swayam requested email invitations for artisan account creation (0142). DM-02

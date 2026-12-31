@@ -167,6 +167,17 @@ layouts. Keep the same single Playwright worker. Test the consent sequence,
 notice and withdrawal during an outstanding read against Media directly.
 These checks do not cover the live CDN or recovery of downloaded bytes.
 
+## Rechecking saved inventories in isolation
+
+See [0168](../decisions/0168-erasure-inventory-recovery.md). Run the Media
+unit and integration suites in a disposable checkout. The recovery tests
+use synthetic fixtures, MongoDB and two local versioned buckets. Verify
+the initial master and every required historical key in both regions.
+Include an empty expired upload, an intake rejection, a rejected master,
+a late object version, a receipt linked by the wrong ID and a change
+during the listings. The inspection should write no completion record.
+Do not interpret a zero count as authority to acknowledge an event.
+
 ## Before enabling video or erasure
 
 Keep all video intake and playback disabled until 1.61–1.64 are verified.
