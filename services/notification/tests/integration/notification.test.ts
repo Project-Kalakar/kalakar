@@ -4,6 +4,7 @@ import {
   ACCESS,
   ContractRegistry,
   NOTIFICATION_INBOX,
+  PAYMENT_RECIPIENT,
   NOTIFICATION_SUPPRESSION,
   PIECE_TRAVEL,
   VAULT,
@@ -21,6 +22,9 @@ import {
   DamageRecorded,
   DiscrepancyRaised,
   MfaEnrolled,
+  PaymentFailed,
+  InvoiceIssued,
+  RefundCompleted,
   PayoutReleased,
   PayoutScheduled,
   QCFailed,
@@ -241,11 +245,13 @@ const scheduled = (maker: Person, amount = '250000') => {
 // ── The founders' sample rule version and templates, written as two founders would ────────────────
 const CATEGORIES: RuleVersionDocument['categories'] = [
   {
-    name: 'piece_news',
+    // DM-16 allows six categories. Payment and piece templates share
+    // order_updates, each with its own recipient's sample channel chain.
+    name: 'order_updates',
     purpose: 'transactional',
     is_urgent: false,
     allows_opt_out: false,
-    chains: { artisan: ['whatsapp', 'sms'] },
+    chains: { buyer: ['email'], artisan: ['whatsapp', 'sms'] },
   },
   {
     name: 'account',
@@ -349,7 +355,7 @@ async function approveTemplates(): Promise<void> {
   };
   await every(
     'hub.qc_failed',
-    'piece_news',
+    'order_updates',
     ['hi_IN', 'en_IN'],
     ['in_app', 'whatsapp', 'sms'],
     'नमूना (sample): {{piece}} — {{reason}}',
@@ -357,7 +363,7 @@ async function approveTemplates(): Promise<void> {
   );
   await every(
     'hub.damage',
-    'piece_news',
+    'order_updates',
     ['hi_IN'],
     ['in_app', 'whatsapp', 'sms'],
     'Sample: {{piece}} damaged {{noticed_date}}',
@@ -365,7 +371,7 @@ async function approveTemplates(): Promise<void> {
   );
   await every(
     'batch.sealed',
-    'piece_news',
+    'order_updates',
     ['hi_IN'],
     ['in_app', 'whatsapp', 'sms'],
     'Sample: {{batch}} leaves {{departure_date}}',
@@ -507,7 +513,7 @@ describe('an event becomes one notification per person (2.37, 2.40; DM-16 §07, 
     const n = await one(maker);
     expect(n).toMatchObject({
       recipient_kind: 'artisan',
-      category: 'piece_news',
+      category: 'order_updates',
       purpose: 'transactional',
       is_urgent: false,
       rule_version: 1,
@@ -521,7 +527,7 @@ describe('an event becomes one notification per person (2.37, 2.40; DM-16 §07, 
       ],
       is_synthetic: true,
     });
-    expect(n.dedup_key).toBe(`${n.source_event_id}/${maker.principalId}/piece_news`);
+    expect(n.dedup_key).toBe(`${n.source_event_id}/${maker.principalId}/order_updates`);
     expect(n.consent).toBeUndefined();
     // The event names no person: no recipient, no parameter (DM-16 O16).
     expect(await outboxOf(n)).toEqual([
@@ -529,7 +535,7 @@ describe('an event becomes one notification per person (2.37, 2.40; DM-16 §07, 
         type: 'NotificationQueued',
         version: 1,
         payload: {
-          category: 'piece_news',
+          category: 'order_updates',
           recipient_kind: 'artisan',
           rule_version: 1,
           held: false,
@@ -1027,7 +1033,12 @@ describe('the chain: sent once, never silently dropped (2.37; DM-16 §07, §08)'
       [
         'NotificationSent',
         3,
-        { category: 'piece_news', recipient_kind: 'artisan', channel: 'sms', aggregate_version: 3 },
+        {
+          category: 'order_updates',
+          recipient_kind: 'artisan',
+          channel: 'sms',
+          aggregate_version: 3,
+        },
       ],
     ]);
     // A delivered chain goes no further.
@@ -1086,7 +1097,7 @@ describe('the chain: sent once, never silently dropped (2.37; DM-16 §07, §08)'
     expect((await outboxOf(n)).at(-1)).toMatchObject({
       type: 'NotificationFailed',
       payload: {
-        category: 'piece_news',
+        category: 'order_updates',
         recipient_kind: 'artisan',
         channels_tried: ['whatsapp', 'sms'],
         reason_code: 'NOTIFY.CHAIN_EXHAUSTED',
@@ -1259,13 +1270,18 @@ describe('what fault batch V found (decision 0084)', () => {
   });
 
   it("never sends a channel's words that belong to another category (V29)", async () => {
-    await approveTemplate('sample.mismatch', 'piece_news', 'in_app', 'hi_IN', 'Sample: {{piece}}', [
-      'piece',
-    ]);
+    await approveTemplate(
+      'sample.mismatch',
+      'order_updates',
+      'in_app',
+      'hi_IN',
+      'Sample: {{piece}}',
+      ['piece'],
+    );
     await approveTemplate('sample.mismatch', 'payouts', 'whatsapp', 'hi_IN', 'Sample: {{piece}}', [
       'piece',
     ]);
-    await approveTemplate('sample.mismatch', 'piece_news', 'sms', 'hi_IN', 'Sample: {{piece}}', [
+    await approveTemplate('sample.mismatch', 'order_updates', 'sms', 'hi_IN', 'Sample: {{piece}}', [
       'piece',
     ]);
     const maker = person('artisan');
@@ -1367,7 +1383,7 @@ describe('what fault batch V found (decision 0084)', () => {
     const words = (version: number, when: Date) =>
       approveTemplate(
         'sample.versions',
-        'piece_news',
+        'order_updates',
         'in_app',
         'hi_IN',
         `Sample ${version.toString()}: {{piece}}`,
@@ -1482,7 +1498,7 @@ describe('what fault batch V found (decision 0084)', () => {
   });
 });
 
-async function startedModule(): Promise<{
+async function startedModule(paymentBuyer?: Person): Promise<{
   inbox: NotificationInboxContract;
   suppression: SuppressionContract;
   running: RunningModule;
@@ -1490,6 +1506,10 @@ async function startedModule(): Promise<{
   const contracts = new ContractRegistry();
   contracts.bind(VAULT, vault as VaultContract);
   contracts.bind(PIECE_TRAVEL, travel);
+  if (paymentBuyer)
+    contracts.bind(PAYMENT_RECIPIENT, {
+      buyerFor: () => Promise.resolve(toDisplayId('user', paymentBuyer.subject.ref as never)),
+    });
   contracts.bind(ACCESS, {
     evaluate: (request: AccessRequest) =>
       Promise.resolve<Decision>(
@@ -1532,6 +1552,124 @@ describe('the in-app centre (2.39; DM-16 §07)', () => {
     sessionId: newUuidV7(),
     onBehalfOf: null,
     correlationId: toDisplayId('req', newId('req')),
+  });
+
+  it('keeps payment events off on the unupgraded DM-16 1.2 database', async () => {
+    const previous = await startMongo(['DM-16'], { notificationVersion: '1.2' });
+    try {
+      const contracts = new ContractRegistry();
+      const running = await NOTIFICATION.start({
+        env: { NOTIFICATION_MONGODB_URI: previous.appUri('DM-16', 'kalakar_notification') },
+        contracts,
+        provide: (token, implementation) => {
+          contracts.bind(token, implementation);
+        },
+      });
+      try {
+        const groups = running.consumers?.map((consumer) => consumer.group);
+        expect(groups).toContain('notification.payout');
+        expect(groups).not.toContain('notification.payment');
+      } finally {
+        await running.stop?.();
+      }
+    } finally {
+      await previous.stop();
+    }
+  }, 300_000);
+
+  it('delivers each sample payment event once into the matching buyer inbox through the registered consumer', async () => {
+    const buyer = person('buyer');
+    const { inbox: centre, running } = await startedModule(buyer);
+    const worker = running.consumers?.find((c) => c.group === 'notification.payment');
+    if (!worker) throw Error('missing payment consumer');
+    expect(worker.topic).toBe('kalakar.money.payment.v1');
+    expect(worker.eventTypes).toEqual(['InvoiceIssued', 'PaymentFailed', 'RefundCompleted']);
+    const order = toDisplayId('order', newId('order'));
+    const invoice = newId('pay');
+    const stamp = rfc3339(at('2026-12-10T20:30:00Z'));
+    const payment = { aggregateId: toDisplayId('pay', newId('pay')), context: context() };
+    const examples = [
+      [
+        'payment.failed',
+        PaymentFailed.create({
+          ...payment,
+          payload: { order_ref: order, failure_class: 'user_declined', failed_at: stamp },
+        }),
+      ],
+      [
+        'invoice.issued',
+        InvoiceIssued.create({
+          aggregateId: toDisplayId('pay', invoice),
+          context: context(),
+          payload: {
+            invoice_ref: invoice,
+            invoice_number: 'TEST/1',
+            financial_year: '26-27',
+            order_ref: order,
+            buyer_kind: 'consumer',
+            currency_code: 'INR',
+            rate_bp: 0,
+            issued_at: stamp,
+            series: 'B2C',
+            gross_minor: '100',
+            tax_minor: '0',
+            net_minor: '100',
+          },
+        }),
+      ],
+      [
+        'refund.completed',
+        RefundCompleted.create({
+          ...payment,
+          payload: {
+            order_ref: order,
+            refund_ref: newUuidV7(),
+            currency_code: 'INR',
+            refunded_minor: '100',
+            reason_code: 'TEST.SAMPLE',
+            credit_note_ref: newUuidV7(),
+            completed_at: stamp,
+          },
+        }),
+      ],
+    ] as const;
+    for (const [key, draft] of examples) {
+      for (const channel of ['in_app', 'email'] as const)
+        await approveTemplate(
+          key,
+          'order_updates',
+          channel,
+          'en_IN',
+          'Sample ' + key + ' {{order}} on {{event_date}}',
+          ['order', 'event_date'],
+        );
+      const event = delivered(draft);
+      expect(await worker.handle(event)).toBe('handled');
+      expect(await worker.handle(event)).toBe('duplicate');
+    }
+    expect((await centre.inbox(callerOf(buyer))).items.map((i) => i.text).sort()).toEqual(
+      examples.map(([key]) => 'Sample ' + key + ' ' + order + ' on 2026-12-11').sort(),
+    );
+    expect((await centre.inbox(callerOf(person('buyer')))).items).toEqual([]);
+
+    // R-0009: even with sample email wording and a provider, this worker
+    // has no authority to read a contact. Check this without the test reader.
+    const messages = await forPerson(buyer);
+    expect(messages).toHaveLength(3);
+    // During quiet hours an untouched queue also has no attempts.
+    // Advance only the test dispatcher to the last release in this batch.
+    const ready = new Date(
+      Math.max(...messages.map((m) => (m.hold?.release_at ?? m.created_at).getTime())),
+    );
+    const before = sent.length;
+    await dispatch({ mongo: appMongo(), providers, now: () => ready });
+    expect(sent).toHaveLength(before);
+    const started = await forPerson(buyer);
+    expect(started).toHaveLength(3);
+    for (const message of started) {
+      expect(message).toMatchObject({ state: 'dispatching', chain: ['email'] });
+      expect(await attemptsOf(message)).toEqual([]);
+    }
   });
 
   async function sendDeskMessages(staff: Person, minutes: number[]) {

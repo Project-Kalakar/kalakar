@@ -13,6 +13,7 @@ import {
   ORIGINAL_DISPATCH,
   ORDER_COMMANDS,
   ORDER_CLOSURE,
+  PAYMENT_RECIPIENT,
   ORDER_REGISTER,
   ORDER_RETURNS,
   PAYMENT_INTENTS,
@@ -23,6 +24,7 @@ import {
 import { createPool, databaseSettings } from '@kalakar/db';
 import { postgresSource } from '@kalakar/outbox';
 import { vaultClient } from '@kalakar/privacy';
+import { paymentRecipient } from './application/payment-recipient.js';
 import { orderRegister } from './application/order-register.js';
 import { readNote } from './application/return-note.js';
 import { orderContract } from './application/contract.js';
@@ -63,6 +65,7 @@ export const ORDER_MODULE: KalakarModule = {
       ),
     });
     provide(ORDER, orderContract(deps));
+    provide(PAYMENT_RECIPIENT, paymentRecipient(deps));
     provide(ORDER_REGISTER, orderRegister(deps));
     provide(ORDER_CLOSURE, {
       buyerFor: (order, at, synthetic) => closureBuyer(pool, order, at, synthetic),

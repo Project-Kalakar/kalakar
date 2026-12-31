@@ -33,8 +33,8 @@ and [data-models 21](https://github.com/Project-Kalakar/kalakar/actions/runs/521
 [Session 42](docs/build-log/2026-12-31.md) verified staff Returns on
 [CI 191](https://github.com/Project-Kalakar/kalakar/actions/runs/52865595105).
 [Orders](https://github.com/Project-Kalakar/kalakar/actions/runs/52871072055)
-passed CI 192. Hub inspection passed locally. Payment messages follow.
-No new checklist tick.
+passed CI 192 and [hub inspection](https://github.com/Project-Kalakar/kalakar/actions/runs/52877170760)
+passed CI 193. Buyer payment messages passed locally. Keep 2.36 open.
 
 ### Founder review · 25 December 2026
 
@@ -43,7 +43,7 @@ guide the build. Task completion still depends on implementation, checks and the
 
 - **Corporate gifting** · Review smaller enquiries manually (1.57). Verify bank transfers manually first (5.07). Defer custom-order automation (5.18).
 - **Artisan access** · Website availability updates and email invitations for artisan accounts are pending under L.02 and R-0045. Offline registration uses manual upload (1.76).
-- **Console designs** · Use the three supplied handoffs and [matching layouts for missing screens](docs/design/supplement/README.md) under [0143](docs/decisions/0143-console-design-coverage.md). [Staff Messages](docs/decisions/0154-staff-inbox.md), [Hub standards](docs/decisions/0156-hub-standards-review.md), [Invoices](docs/decisions/0157-invoice-register.md) and [Returns](docs/decisions/0162-staff-return-review.md) use the previews. Hub inspection and artisan invitation remain. Demonstrations 1.72, 2.49 and 3.33 remain open.
+- **Console designs** · Use the three supplied handoffs and [matching layouts for missing screens](docs/design/supplement/README.md) under [0143](docs/decisions/0143-console-design-coverage.md). [Staff Messages](docs/decisions/0154-staff-inbox.md), [Hub standards](docs/decisions/0156-hub-standards-review.md), [Invoices](docs/decisions/0157-invoice-register.md), [Returns](docs/decisions/0162-staff-return-review.md) and [Hub inspection](docs/decisions/0164-hub-return-inspection.md) use the previews. Artisan invitation remains gated. Demonstrations 1.72, 2.49 and 3.33 remain open.
 
 ---
 

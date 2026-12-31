@@ -32,6 +32,9 @@ describe('server-rendered preview, no customer values', () => {
       ['hub.damage', 'order_updates', ['piece', 'noticed_date']],
       ['payout.scheduled', 'payouts', ['payout', 'piece', 'amount_minor', 'due_date']],
       ['payout.released', 'payouts', ['payout', 'piece', 'amount_minor', 'released_date']],
+      ['invoice.issued', 'order_updates', ['order', 'event_date']],
+      ['payment.failed', 'order_updates', ['order', 'event_date']],
+      ['refund.completed', 'order_updates', ['order', 'event_date']],
     ]);
   });
   it('keeps repeated fields in the Hindi sample and declares each once', () => {

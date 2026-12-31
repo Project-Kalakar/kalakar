@@ -1,3 +1,4 @@
+import { paymentRecipient } from '../../src/application/payment-recipient.js';
 import { orderRegister } from '../../src/application/order-register.js';
 import { readNote } from '../../src/application/return-note.js';
 import { originalDispatch } from '../../src/application/reliability.js';
@@ -1267,6 +1268,31 @@ describe('paying for an order (DM-12 §04, DM-11 §09; decision 0097)', () => {
       intents.set(found.intent, { ...found, state: 'failed', failureClass: 'user_declined' });
     }
   };
+
+  it('binds a buyer notification to a persisted payment attempt in the same scope', async () => {
+    const { me, placed } = await placedOrder();
+    const { order: paying } = await order().pay(me, placed.order);
+    const intent = paying.paymentIntent ?? '';
+    const lookup = paymentRecipient(deps());
+    // Invoices have no intent lookup to catch a missing SQL scope check.
+    const invoice = { kind: 'invoice', grossMinor: placed.payableMinor } as const;
+    expect(await lookup.buyerFor(placed.order, true, invoice)).toBe(me.actor);
+    expect(await lookup.buyerFor(placed.order, false, invoice)).toBeNull();
+    expect(await lookup.buyerFor(placed.order, true, { ...invoice, grossMinor: '1' })).toBeNull();
+    const fact = { kind: 'failure', intent } as const;
+    expect(await lookup.buyerFor(placed.order, true, fact)).toBeNull();
+    failedIntent(intent);
+    expect(await lookup.buyerFor(placed.order, true, fact)).toBe(me.actor);
+    expect(await lookup.buyerFor(placed.order, false, fact)).toBeNull();
+    expect(
+      await lookup.buyerFor(placed.order, true, {
+        ...fact,
+        intent: toDisplayId('pay', newId('pay')),
+      }),
+    ).toBeNull();
+    const another = await placedOrder();
+    expect(await lookup.buyerFor(another.placed.order, true, fact)).toBeNull();
+  });
 
   it('puts a failed payment’s pieces back in the bag and keeps the order for a late capture', async () => {
     const { me, placed, items } = await placedOrder();

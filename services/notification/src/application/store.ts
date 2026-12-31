@@ -196,6 +196,19 @@ export const sendKeyOf = (
   templateVersion: number,
 ): string => `${notification}/${channel}/${templateKey}@${templateVersion.toString()}`;
 
+// Both invariants were installed alongside the new processed-event topic in 1.3.
+export async function hasNotificationV13(db: Db): Promise<boolean> {
+  const installed = await db
+    .collection<{ _id: string; collection: string }>('invariant')
+    .countDocuments({
+      $or: [
+        { _id: 'inv_draft_rule', collection: 'template_draft' },
+        { _id: 'inv_review_matches_draft', collection: 'template_review' },
+      ],
+    });
+  return installed === 2;
+}
+
 export interface NotificationDeps {
   readonly mongo: ServiceMongo;
   /** The time a test may set rather than wait for. */

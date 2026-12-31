@@ -36,7 +36,10 @@ export interface TestMongo {
  * A throwaway MongoDB 8.0 replica set of one with the schemas applied by the 4.4 legacy shell,
  * as `infra/scripts/bootstrap-mongo.sh` does it (decision 0004). Never mongosh.
  */
-export async function startMongo(models: readonly MongoModel[]): Promise<TestMongo> {
+export async function startMongo(
+  models: readonly MongoModel[],
+  options: { readonly notificationVersion?: '1.2' | '1.3' } = {},
+): Promise<TestMongo> {
   const server = await new GenericContainer(MONGO_IMAGE)
     .withEnvironment({ MONGO_INITDB_ROOT_USERNAME: 'root', MONGO_INITDB_ROOT_PASSWORD: 'rootpw' })
     .withEntrypoint(['bash', '-c'])
@@ -83,7 +86,8 @@ export async function startMongo(models: readonly MongoModel[]): Promise<TestMon
           `admin.changeUserPassword('kalakar_${svc}_app', '${own.app}');`,
         ]);
         await shell(server, '', ["var admin = db.getSiblingDB('admin');", ...users], true);
-        if (model === 'DM-16') {
+        // A compatibility test needs the delivered schema without its 1.3 upgrade.
+        if (model === 'DM-16' && options.notificationVersion !== '1.2') {
           await shell(
             server,
             'services/notification/src/infrastructure/migrations/0002_dm-16_migration_v1_3.js',

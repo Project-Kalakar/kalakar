@@ -19,12 +19,13 @@ import { authorise, type AccessContract, type Caller } from '@kalakar/permission
 import { NotificationError } from '../domain/errors.js';
 import {
   collections,
+  hasNotificationV13,
   nowOf,
   SERVICE,
   type NotificationDeps,
   type TemplateDocument,
 } from './store.js';
-import { events, invalid, stale, previewWords } from './template-words.js';
+import { events, buyerKeys, invalid, stale, previewWords } from './template-words.js';
 
 interface Deps extends NotificationDeps {
   readonly staff: () => Pick<
@@ -81,15 +82,7 @@ export function templateWriting(deps: Deps): TemplateWritingContract {
       throw denied();
     // Before 1.3, an Atlas development login could implicitly create a collection
     // with no validator. Never write there. Reading published versions still works.
-    const installed = await db
-      .collection<{ _id: string; collection: string }>('invariant')
-      .countDocuments({
-        $or: [
-          { _id: 'inv_draft_rule', collection: 'template_draft' },
-          { _id: 'inv_review_matches_draft', collection: 'template_review' },
-        ],
-      });
-    if (installed !== 2) throw new NotificationError('NOTIFY.TEMPLATE_UNAVAILABLE');
+    if (!(await hasNotificationV13(db))) throw new NotificationError('NOTIFY.TEMPLATE_UNAVAILABLE');
   }
 
   async function choices(
@@ -114,6 +107,7 @@ export function templateWriting(deps: Deps): TemplateWritingContract {
       const { buyer, staff, corporate_contact: corporate, artisan } = category.chains;
       if (event.key === 'identity.mfa_enrolled')
         return [buyer, staff, corporate].some((chain) => chain?.includes(channel));
+      if (buyerKeys.some((key) => key === event.key)) return buyer?.includes(channel) ?? false;
       if (event.key === 'batch.discrepancy') return staff?.includes(channel) ?? false;
       return artisan?.includes(channel) ?? false;
     });

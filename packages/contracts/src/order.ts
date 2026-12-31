@@ -219,6 +219,20 @@ export interface OrderClosure {
 }
 export const ORDER_CLOSURE = contract<OrderClosure>('order.closure');
 
+/** R-0041. The notification worker can resolve only the matching consumer order.
+ * Invoice events are keyed by the invoice UUID, not a payment intent. */
+export interface PaymentRecipient {
+  readonly buyerFor: (
+    order: string,
+    synthetic: boolean,
+    fact:
+      | { readonly kind: 'invoice'; readonly grossMinor: string }
+      | { readonly kind: 'failure'; readonly intent: string }
+      | { readonly kind: 'refund'; readonly intent: string; readonly refundedMinor: string },
+  ) => Promise<string | null>;
+}
+export const PAYMENT_RECIPIENT = contract<PaymentRecipient>('order.paymentRecipient');
+
 /** What ENG-01 needs to know of an order to decide its next step. */
 export interface OrderStateView {
   readonly order: string;

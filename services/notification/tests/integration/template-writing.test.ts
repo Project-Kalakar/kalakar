@@ -256,7 +256,7 @@ describe('template writing on DM-16 1.3', () => {
     );
     expect(await h.api.options(writer, scope)).toEqual([]);
     await admin.updateOne({ _id: policy._id }, { $set: { is_synthetic: true } });
-    expect(await h.api.options(writer, scope)).toHaveLength(8);
+    expect(await h.api.options(writer, scope)).toHaveLength(11);
     expect(await h.api.options(writer, { ...scope, channel: 'sms' })).toEqual([]);
     for (const bad of [
       { production: true },
@@ -490,6 +490,20 @@ describe('template writing on DM-16 1.3', () => {
     expect(h.uses).toHaveLength(2);
     expect(await versions().countDocuments({ _id: removal.requestId })).toBe(0);
   });
+  it('offers the payment channel to buyers only after matching sample inbox wording', async () => {
+    const h = fixture();
+    const key = 'payment.failed';
+    const ticket = await h.ask({ ...proposal, key, body: 'Sample {{order}}' });
+    await h.approve(ticket);
+    await h.api.activate(writer, ticket);
+    const offers = async (channel: 'email' | 'sms') =>
+      (await h.api.options(writer, { ...scope, channel })).filter((v) => v.key === key);
+    expect(await offers('sms')).toEqual([]);
+    expect(await offers('email')).toMatchObject([
+      { key, category: 'order_updates', parameters: ['order'] },
+    ]);
+  });
+
   it('serialises competing versions and discards a ticket pinned to a stale policy', async () => {
     const a = fixture(),
       b = fixture(),

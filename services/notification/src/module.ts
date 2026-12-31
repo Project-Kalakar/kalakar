@@ -7,12 +7,14 @@ import {
   STAFF,
   NOTIFICATION_SUPPRESSION,
   PIECE_TRAVEL,
+  PAYMENT_RECIPIENT,
   VAULT,
   environment,
   type KalakarModule,
 } from '@kalakar/contracts';
 import { createMongo } from '@kalakar/mongo';
 import { mongoSource } from '@kalakar/outbox';
+import { hasNotificationV13 } from './application/store.js';
 import { dispatch } from './application/dispatch.js';
 import { templateWriting } from './application/template-writing.js';
 import { firstRule } from './application/first-rule.js';
@@ -27,6 +29,7 @@ import {
   consentMirror,
   hubEvents,
   payoutEvents,
+  paymentEvents,
   userEvents,
 } from './events/consumers.js';
 
@@ -72,8 +75,10 @@ export const NOTIFICATION: KalakarModule = {
       const seeded = await mongo.db.collection('invariant').findOne({}, { projection: { _id: 1 } });
       if (seeded === null) throw new NotificationError('NOTIFY.SCHEMA_NOT_APPLIED');
     };
+    let paymentReady: boolean;
     try {
       await check();
+      paymentReady = await hasNotificationV13(mongo.db);
     } catch (error) {
       await mongo.close();
       throw error;
@@ -123,6 +128,10 @@ export const NOTIFICATION: KalakarModule = {
         batchEvents(deps),
         hubEvents(deps),
         payoutEvents(deps),
+        // DM-16 1.2 rejects this topic. Start only after the 1.3 upgrade.
+        ...(paymentReady
+          ? [paymentEvents({ ...deps, orders: () => contracts.resolve(PAYMENT_RECIPIENT) })]
+          : []),
       ],
       jobs: [
         {

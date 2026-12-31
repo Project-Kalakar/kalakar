@@ -395,6 +395,8 @@ export {
   ORDER_COMMANDS,
   ORDER_CLOSURE,
   type OrderClosure,
+  PAYMENT_RECIPIENT,
+  type PaymentRecipient,
   ORDER_RETURNS,
   type OrderReturnsContract,
   type ReturnClaim,

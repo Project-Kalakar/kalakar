@@ -7,6 +7,7 @@ import { render, renderedSha256 } from './rules.js';
 
 // Only events already consumed in events/consumers.ts. Omit optional data,
 // since a missing field would prevent the notification from being created.
+export const buyerKeys = ['invoice.issued', 'payment.failed', 'refund.completed'] as const;
 export const events = [
   { key: 'identity.mfa_enrolled', category: 'account_security', parameters: ['user'] },
   { key: 'artisan.status_changed', category: 'order_updates', parameters: ['artisan'] },
@@ -24,6 +25,11 @@ export const events = [
     category: 'payouts',
     parameters: ['payout', 'piece', 'amount_minor', 'released_date'],
   },
+  ...buyerKeys.map((key) => ({
+    key,
+    category: 'order_updates',
+    parameters: ['order', 'event_date'],
+  })),
 ];
 
 export const invalid = () => new NotificationError('NOTIFY.TEMPLATE_WORDS');

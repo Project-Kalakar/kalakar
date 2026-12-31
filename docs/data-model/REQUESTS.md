@@ -428,6 +428,9 @@ of the service's grant.
 suppression digest in a single answer, or "withheld". No reader exists, so the dispatcher tries no channel:
 nothing is sent, and a chain that starts ends at its hour with an ops flag.
 
+[0166](../decisions/0166-notification-contact-boundary.md) proposes the
+separate delivery authority and its negative tests. No schema or grant changes.
+
 **Needed by.** Stage 2, before any message. **Status:** open.
 
 ---
@@ -1015,8 +1018,10 @@ for a scheduled payout.
 
 **Model answered** · [0159](../decisions/0159-notification-drafts.md) adds
 `kalakar.money.payment.v1` to the processed event list. Use `payout.scheduled`
-for scheduling and `payout.released` for release (0084). Wiring the three
-payment events and testing their delivery is still application work.
+for scheduling and `payout.released` for release (0084). [0165](../decisions/0165-buyer-payment-messages.md)
+handles the three consumer-order events in the buyer inbox. Checked both
+schema versions and replay on disposable stores. External delivery still
+needs R-0009 and the channel approvals. Corporate recipients await Stage 5.
 
 ---
 

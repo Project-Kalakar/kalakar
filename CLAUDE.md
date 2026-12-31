@@ -113,10 +113,8 @@ Before the session ends, always do both of these:
 _Session 42 in progress, 31 December 2026, Codex._
 
 - **Handoff** · All 48 files matched the Session 41 archive before work.
-  0162 and 0163 passed both jobs. 0164 passed local verification.
-  Preserve remaining local work, including the three paths shared by
-  0163 and 0165. Never replay patches on this checkout. Keep the old
-  automatic follow-up disabled.
+  0162 through 0164 passed CI 191–193. 0165 passed local verification.
+  Never replay earlier patches. Keep the old automatic follow-up disabled.
 
 - **Founder review** · All 38 questions answered. Swayam chose B for offline artisan
   registration (question 37) and C for the other 37. See `docs/proposals/session-26-review.md`
@@ -190,10 +188,10 @@ _Session 42 in progress, 31 December 2026, Codex._
   follow Exceptions and Shipments. 0154 connects the personal staff inbox.
   0156 connects Hub standards. 0157 passed CI for invoices.
   Admin Returns (0162) passed CI 191. Orders (0163) passed CI 192.
-  Hub inspection passed locally. Git Bash can reach Docker Desktop's engine.
+  Hub inspection passed CI 193. Git Bash can reach Docker Desktop's engine.
   Use disposable test containers only. The existing stack holds founder data.
   The artisan invitation remains gated by L.02 and R-0045.
-- **Payment messages** · 0165 is in local verification. The three consumer-order events
+- **Payment messages** · 0165 passed local verification. The three consumer-order events
   use a buyer-only lookup and a dated in-app message, subject to the existing rule and
   wording. No machine contact reader (R-0009, proposal 0166). No external send or
   schema upgrade. 2.36 remains open.
@@ -301,9 +299,9 @@ _Session 42 in progress, 31 December 2026, Codex._
      Notification registers passed CI 187 at `e2aac83`. DM-16 1.3 passed CI 188
      and data-models 20 at `5d49d52`. Sample wording passed CI 189 at
      `aef2c19`. Pricing (0161) passed CI 190 and both clocks on data-models
-     21 at `1e9729c`. Confirm both 0164 jobs, then check 0165 with
-     controlled faults, full checks and both clocks. EU through EY are
-     complete. See the 31 December log.
+     21 at `1e9729c`. Confirm both 0165 jobs and the Session 42 checkpoint.
+     Next, check private video review on consent or state changes during
+     signing (1.63). EU through FB are complete. See the 31 December log.
      R-0009 still blocks machine reads (proposal 0166). Do not use a staff identity to send.
      Follow 0129 and 0143. Keep 2.36 open for template review and real approvals.
      Use all three briefs, archives and the supplement. Continue independently
@@ -1051,7 +1049,11 @@ The remaining items need Swayam, operations, the accountant or the lawyer.
 - **0164** · CI 192 passed for Orders. Strengthened hub approval dates
   after EY04 survived. Eight caught on rerun. 1,627 units, 206
   integrations, 51 journeys and both clocks passed locally.
-- **Next** · Verify CI, then payment messages.
+- **0165** · CI 193 passed for hub inspection. Corrected the six-category
+  fixture, tested 1.2 and 1.3 and added invoice scope and quiet-hour
+  checks. EZ through FB caught 15 faults. 1,635 units, 240 integrations,
+  51 journeys, both clocks and volume comparison passed locally.
+- **Next** · Verify CI, then the private review check under 1.63.
   Keep 0166 a proposal. No new checklist credit.
 - **Log** · `docs/build-log/2026-12-31.md`.
 
@@ -1189,20 +1191,7 @@ The remaining items need Swayam, operations, the accountant or the lawyer.
 - **Next** · Payouts and ledger.
 - **Log** · `docs/build-log/2026-12-26.md`.
 
-### 2026-12-25 · Session 32 · Settings and switches
-
-- **Built** · Read the DM-05 switch, verify a fresh code, compare the
-  exact timestamp, audit the change and report missing or stale state.
-- **Tests** · The Artisan integration, staff routes and browser controls
-  passed. All 37 faults in CX–CZ caught. CI 181 passed on Catalogue.
-  Checked 4.13 and 4.14 on retries 158 and 159, reaching 214 of 282.
-- **Decision** · 0153 to be confirmed. No change to launch controls.
-- **Stopped on request** · The clean build, 1,582 unit tests, 1,086
-  integration tests and 31 journeys passed. The first model clock was
-  interrupted. Both clocks and the Settings commit, push and CI remain.
-- **Next** · Finish Settings verification, then staff Messages and Payouts and ledger.
-- **Log** · `docs/build-log/2026-12-25.md`.
-
+- **2026-12-25 · Stage 4** · Settings, switches and monitoring retries (0153, log `docs/build-log/2026-12-25.md`, session 32).
 - **2026-12-25 · Stage 1** · Staff Catalogue (0152, log `docs/build-log/2026-12-25.md`, session 31).
 - **2026-12-25 · Stage 1** · Video verification on Ubuntu (0151, log `docs/build-log/2026-12-25.md`, session 30).
 - **2026-12-25 · Stage 1** · Staff provenance and GI registrations, repository visibility (0149–0150, log `docs/build-log/2026-12-25.md`, session 29).

@@ -1,4 +1,5 @@
-import type { PieceTravelContract } from '@kalakar/contracts';
+import { paymentTellings } from './payment.js';
+import type { PaymentRecipient, PieceTravelContract } from '@kalakar/contracts';
 import {
   ArtisanStatusChanged,
   BatchSealed,
@@ -7,6 +8,9 @@ import {
   DamageRecorded,
   DiscrepancyRaised,
   MfaEnrolled,
+  InvoiceIssued,
+  PaymentFailed,
+  RefundCompleted,
   PayoutReleased,
   PayoutScheduled,
   QCFailed,
@@ -384,6 +388,17 @@ export function payoutEvents(deps: ConsumerDeps): Consumer {
         },
       ];
     },
+  });
+}
+
+export function paymentEvents(
+  deps: ConsumerDeps & { readonly orders: () => PaymentRecipient },
+): Consumer {
+  return tellingConsumer(deps, {
+    group: 'notification.payment',
+    topic: InvoiceIssued.topic,
+    eventTypes: [InvoiceIssued.eventType, PaymentFailed.eventType, RefundCompleted.eventType],
+    tellings: (event) => paymentTellings(deps, event),
   });
 }
 
