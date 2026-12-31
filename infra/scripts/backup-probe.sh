@@ -184,6 +184,119 @@ PG
   done
   echo 'probe: archived WAL replay through the named restore point passed in 19 databases'
 }
+
+# Only the five fixed names are inputs to sha256sum. The manifest is data.
+# The negative cases run this function under "if", so check every exit explicitly.
+mongo_set() (
+  cd "$1" || return 1
+  shopt -s nullglob dotglob
+  local files=(*) expected=() name file
+  [[ ${#files[@]} = 6 && -f SHA256SUMS && ! -L SHA256SUMS ]] || return 1
+  for name in catalogue media notification search support; do
+    file="kalakar_$name.cms"
+    [[ -s "$file" && -f "$file" && ! -L "$file" ]] || return 1
+    expected+=("$file")
+  done
+  sha256sum -- "${expected[@]}" | cmp - SHA256SUMS
+)
+
+mongo_set_checks() {
+  local set=$1
+  mongo_set "$set"
+  cp -R "$set" missing
+  mv missing/kalakar_media.cms outside.cms
+  refuse mongo_set missing
+  cp -R "$set" extra
+  touch extra/.unexpected
+  refuse mongo_set extra
+  cp -R "$set" linked
+  mv linked/kalakar_media.cms media.cms
+  ln -s ../media.cms linked/kalakar_media.cms
+  refuse mongo_set linked
+  mv linked/SHA256SUMS manifest
+  ln -s ../manifest linked/SHA256SUMS
+  mv media.cms linked/kalakar_media.cms
+  refuse mongo_set linked
+  cp -R "$set" repeated
+  (cd repeated && { head -n 4 SHA256SUMS; head -n 1 SHA256SUMS; } >duplicate && mv duplicate SHA256SUMS)
+  refuse mongo_set repeated
+  cp -R "$set" swapped
+  mv swapped/kalakar_support.cms temporary.cms
+  mv swapped/kalakar_search.cms swapped/kalakar_support.cms
+  mv temporary.cms swapped/kalakar_search.cms
+  refuse mongo_set swapped
+  cp -R "$set" modified
+  printf changed >>modified/kalakar_notification.cms
+  refuse mongo_set modified
+  echo 'probe: MongoDB inventory and checksum refusals passed'
+}
+
+# Both servers are disposable children of this probe, entirely on tmpfs.
+mongo_ready() {
+  for _ in {1..15}; do
+    if mongosh --quiet --norc "$1" --eval 'db.runCommand({ping:1})' >/dev/null 2>&1; then
+      return 0
+    fi
+    sleep 0.2
+  done
+  echo 'probe: MongoDB did not start' >&2
+  return 1
+}
+
+# mongosh supplies results from another JS realm. Compare the literal JSON
+# representation of these fixed synthetic rows, names and options.
+mongo_assert() {
+  mongosh --quiet --norc "$1" --eval '
+    const equal = (actual, expected) =>
+      require("assert").strictEqual(JSON.stringify(actual), JSON.stringify(expected));
+  '"$2" >/dev/null
+}
+
+mongo_recovery() {
+  local set=$1 name
+  local target='mongodb://127.0.0.1:27018/?directConnection=true'
+  mongo_set_checks "$set"
+  # Finish every decryption privately before starting the recovery server.
+  mkdir -m 700 decrypted restored
+  for name in catalogue media notification search support; do
+    decrypt "$set/kalakar_$name.cms" >"decrypted/$name.archive.gz"
+  done
+  mongod --dbpath /work/restored --bind_ip 127.0.0.1 --port 27018 --logpath /work/restore.log --fork
+  mongo_ready "$target"
+  mongo_assert "$target" '
+    const opts = db.adminCommand({getCmdLineOpts:1}).parsed;
+    equal(opts.storage.dbPath, "/work/restored");
+    equal(opts.net.port, 27018);
+    equal(db.adminCommand({listDatabases:1, nameOnly:true}).databases
+      .filter(d => !["admin","config","local"].includes(d.name)).length, 0);
+  '
+  for name in catalogue media notification search support; do
+    mongorestore --quiet --uri="$target" --stopOnError --gzip \
+      --archive="decrypted/$name.archive.gz" --nsInclude="kalakar_$name.*"
+  done
+  mongo_assert "$target" '
+    const names = ["catalogue","media","notification","search","support"].map(n => "kalakar_" + n);
+    const actual = db.adminCommand({listDatabases:1, nameOnly:true}).databases
+      .map(d => d.name).filter(n => !["admin","config","local"].includes(n));
+    equal(actual.sort(), names);
+    for (const name of names) {
+      const restored = db.getSiblingDB(name);
+      equal(restored.getCollectionNames(), ["probe"]);
+      const rows = restored.probe.find().sort({_id:1}).toArray();
+      equal(rows, [
+        {_id:1, synthetic:name, state:"original"},
+        {_id:2, synthetic:name + "-second", state:"original"}
+      ]);
+      const index = restored.probe.getIndexes().find(i => i.name === "unique_marker");
+      equal(index?.unique, true);
+      equal(index.key, {synthetic:1});
+      const options = restored.getCollectionInfos({name:"probe"})[0].options;
+      equal(options.validator, {synthetic:{$type:"string"}});
+    }
+  '
+  echo 'probe: five encrypted MongoDB archives recovered on an empty server with indexes and validators'
+}
+
 mongo_probe() {
   export HOME=/work KALAKAR_ENV=test KALAKAR_MONGO_CONFIG=/work/tools.json
   local uri='mongodb://127.0.0.1:27017/?directConnection=true'
@@ -203,11 +316,19 @@ mongo_probe() {
   )
   refuse backup mongo-check
   printf '{"uri":"%s"}\n' "$uri" >tools.json
-  mongod --dbpath /data/db --bind_ip 127.0.0.1 --logpath /work/server.log --fork
+  mongod --dbpath /data/db --bind_ip 127.0.0.1 --logpath /work/server.log &
+  local source_pid=$!
+  mongo_ready "$uri"
   refuse backup mongo
   mongosh --quiet --norc "$uri" --eval '
     for (const name of ["catalogue","media","notification","support","search"]) {
-      db.getSiblingDB("kalakar_" + name).probe.insertOne({ synthetic: name });
+      const source = db.getSiblingDB("kalakar_" + name);
+      source.createCollection("probe", {validator:{synthetic:{$type:"string"}}});
+      source.probe.createIndex({synthetic:1}, {name:"unique_marker", unique:true});
+      source.probe.insertMany([
+        {_id:1, synthetic:source.getName(), state:"original"},
+        {_id:2, synthetic:source.getName() + "-second", state:"original"}
+      ]);
     }
   ' >/dev/null
   KALAKAR_ENV=production refuse backup mongo
@@ -222,22 +343,21 @@ mongo_probe() {
   clean
   [[ -z "$(find staging -name 'mongo-*')" ]]
   backup mongo
-  local sets=(staging/mongo-*) set db
+  local sets=(staging/mongo-*)
   [[ ${#sets[@]} = 1 && "${sets[0]}" = staging/mongo-synthetic-* ]]
-  set="${sets[0]}"
-  (cd "$set" && sha256sum -c --quiet SHA256SUMS)
-  [[ "$(wc -l < "$set/SHA256SUMS")" = 5 ]]
-  for db in catalogue media notification support search; do
-    decrypt "$set/kalakar_$db.cms" >"$db.archive.gz"
-    mongorestore --quiet --gzip --archive="$db.archive.gz" \
-      --nsFrom="kalakar_$db.*" --nsTo="restored_$db.*"
-  done
-  mongosh --quiet --norc "$uri" --eval '
+  mongo_assert "$uri" '
     for (const name of ["catalogue","media","notification","support","search"]) {
-      if (db.getSiblingDB("restored_" + name).probe.countDocuments({synthetic:name}) !== 1) quit(1);
+      const probe = db.getSiblingDB("kalakar_" + name).probe;
+      equal(probe.updateMany({}, {$set:{state:"later"}}).modifiedCount, 2);
+      probe.insertOne({_id:3, synthetic:"late", state:"later"});
+      equal(probe.countDocuments({state:"later"}), 3);
     }
-  ' >/dev/null
-  echo 'probe: five encrypted MongoDB archives and synthetic restores passed'
+  '
+  kill -TERM "$source_pid"
+  wait "$source_pid"
+  [[ -f /data/db/mongod.lock && ! -s /data/db/mongod.lock ]]
+  echo 'probe: source stopped after later writes to five databases'
+  mongo_recovery "${sets[0]}"
 }
 case "$1" in
   postgres) postgres_probe ;;

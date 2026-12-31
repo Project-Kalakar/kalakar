@@ -110,12 +110,18 @@ Before the session ends, always do both of these:
 
 ## Current state
 
-_Session 44 in progress, 31 December 2026, Codex._
+_Session 45 checkpoint for founder review, 31 December 2026, Codex._
+
+- **Pause** · Swayam returned and requested a checkpoint and decision
+  review. Do not start another development session until he resumes it.
+  See [the review](docs/proposals/session-45-review.md). There are 25
+  records marked for confirmation and two earlier artisan implementation
+  details. The previous 38 answers stand. 0166 is a proposal only.
 
 - **Handoff** · All 48 files matched the Session 41 archive before work.
   0162 through 0165 passed both jobs on CI 191–194. Private video
-  review passed CI 195. Remote main and `checkpoint/session-43-end`
-  matched `b09737d` at the Session 43 close.
+  review passed CI 195 and read-only Media recovery passed CI 196.
+  Remote main and `checkpoint/session-44-end` matched `ec357b8`.
   Never replay earlier patches. Keep the old automatic follow-up disabled.
 
 - **Founder review** · All 38 questions answered. Swayam chose B for offline artisan
@@ -167,7 +173,8 @@ _Session 44 in progress, 31 December 2026, Codex._
   Swayam confirmed a read-only health dashboard covering website health, trial balance,
   product history, database checks, backups and recovery tests (0126). Development has
   no production evidence. Swayam confirmed isolated point-in-time recovery tests with
-  synthetic PostgreSQL data (0128). The deployment recovery drill remains open.
+  synthetic PostgreSQL data (0128). 0169 checks all five synthetic
+  MongoDB restores with the source stopped. The deployment drill remains open.
 - **Media** · DM-15 1.2 is in the repository (0144). 1.60 passed both CI 175
   jobs and both model clocks on run 19 at `2f7904e`.
   Existing 1.1 files and search templates are unchanged.
@@ -269,9 +276,9 @@ _Session 44 in progress, 31 December 2026, Codex._
   the first attempt of both jobs on CI 152–179 and both clocks on data models 16–19 for account billing
   or a spending limit. Both jobs passed on retries 152–176 and both clocks on
   model retries 16–19. CI 177–179 failed integration before the FFmpeg fix under
-  0151. Both jobs passed in CI 180–195 and both clocks passed on data-models 20 and 21. **1.61–1.64 stay open for activation.** Billing belongs to
+  0151. Both jobs passed in CI 180–196 and both clocks passed on data-models 20 and 21. **1.61–1.64 stay open for activation.** Billing belongs to
   Swayam (0012). See the session 25–28 logs for local evidence.
-- **Laptop** · Docker Desktop on WSL 2. Scratch belongs under `D:\Kalakar-temp`. About 1.9 GiB free on D: at the start of session 44.
+- **Laptop** · Docker Desktop on WSL 2. Scratch belongs under `D:\Kalakar-temp`. About 1.6 GiB free on D: at the start of session 45.
   Check clone `D:\Kalakar-temp\s18\repo` and
   fault clone `D:\Kalakar-temp\faults-s14\repo`. Never prune Docker data or delete historical volumes.
   Use standard builds by default. Only for local disk emergencies, reuse verified development images
@@ -285,7 +292,7 @@ _Session 44 in progress, 31 December 2026, Codex._
   No staff account or approval was made on this stack.
 - **Access** · Swayam alone sets up the laptop accounts and approves with two distinct logins
   (0105, `docs/runbooks/accounts-on-the-laptop.md`). No staff setup or approval by an agent.
-- **Next, in this order**
+- **Next, in this order, when Swayam resumes development**
   1. Check D: free space first and confirm Docker Desktop’s actual data folder before builds.
      Verify repository visibility and check the existing retry queues (0150).
      Local main can be ahead of origin. Preserve every local commit and edit.
@@ -305,9 +312,11 @@ _Session 44 in progress, 31 December 2026, Codex._
      and data-models 20 at `5d49d52`. Sample wording passed CI 189 at
      `aef2c19`. Pricing (0161) passed CI 190 and both clocks on data-models
      21 at `1e9729c`. 0162–0165 passed CI 191–194 and both local clocks per revision.
-     0167 passed CI 195. Verify 0168 under 2.51. Then test recovery of all
-     five synthetic MongoDB archives on a separate, empty server with the
-     source stopped (4.04, 0123 and 0128). No Atlas or deployment changes.
+     0167 passed CI 195 and 0168 passed CI 196. Check the Session 45
+     checkpoint and both workflows for 0169 before proceeding. When
+     development resumes check the event archive under §B9 and §B13. Verify
+     that a repeated event ID cannot hide changed archived content,
+     while preserving 0034 and safe retries. Use isolated fixtures only.
      See the 31 December log.
      R-0009 still blocks machine reads (proposal 0166). Do not use a staff identity to send.
      Follow 0129 and 0143. Keep 2.36 open for template review and real approvals.
@@ -322,6 +331,10 @@ _Session 44 in progress, 31 December 2026, Codex._
 ---
 
 ## Open questions for the founder
+
+See [Session 45 review](docs/proposals/session-45-review.md) for the
+contact proposal, buyer SMS fallback and outstanding implementation choices.
+0084–0093 were accepted under 0094. Their original status labels are historical.
 
 The remaining items need Swayam, operations, the accountant or the lawyer.
 
@@ -435,16 +448,16 @@ The remaining items need Swayam, operations, the accountant or the lawyer.
 | 0081 | 13 Dec 2026 | The hub's standards page in the admin console: one founder writes, the other approves, the writer puts it in force (confirmed) | `docs/decisions/0081-the-hub-standards-page.md` |
 | 0082 | 14 Dec 2026 | The invoice register as built: DM-04's number form (full at 99, R-0035), whole-invoice credit notes, one rate a document, accountant-confirmed rates only (confirmed) | `docs/decisions/0082-the-invoice-register-as-built.md` |
 | 0083 | 14 Dec 2026 | The ledger and the manual payout rail: 23 accounts, one payout a piece on day 7, two founders, the daily proof, Piece pins the payout (confirmed) | `docs/decisions/0083-the-ledger-and-the-manual-payout-rail.md` |
-| 0084 | 15 Dec 2026 | Notifications as built: recipients by the vault's principal, nothing queued without a rule version, nothing sent without providers and R-0009, the chain, suppression at erasure, Messages (to be confirmed) | `docs/decisions/0084-notifications-as-built.md` |
-| 0085 | 15 Dec 2026 | The invoices screen: a series by year, issue, credit after step-up; refused by name until a GST rate is confirmed (to be confirmed) | `docs/decisions/0085-the-invoices-screen.md` |
-| 0086 | 16 Dec 2026 | ENG-05 watches the ledger's payouts (the engines question unanswered): a saga per (order, piece) from delivery to payment, the promise as deadline, failures to a person, the 48-hour list (to be confirmed) | `docs/decisions/0086-the-payout-engine-watches-the-ledger.md` |
-| 0087 | 16 Dec 2026 | ENG-03: DM-18's `pricing.bands@1`, a price's range, the crafts' classes written by one founder and approved by the other; prices not yet held to their band (to be confirmed) | `docs/decisions/0087-the-pricing-engine-and-the-crafts-classes.md` |
-| 0088 | 16 Dec 2026 | E-mail through SES at deploy, a local stand-in until then; the first line is the subject (R-0042) (to be confirmed) | `docs/decisions/0088-email-through-ses-and-a-local-stand-in.md` |
-| 0089 | 16 Dec 2026 | Stage 3 begun while stage 2's exit test waits; availability (SVC-08) as built: one piece a hold, no Redis, a guest's hold by Order's principal (to be confirmed) | `docs/decisions/0089-stage-3-begun-availability-as-built.md` |
-| 0090 | 16 Dec 2026 | The serviceability sync built before it has a source: no sample in the host (invented transit days); tests use a synthetic source (to be confirmed) | `docs/decisions/0090-the-serviceability-sync-without-a-source.md` |
-| 0091 | 16 Dec 2026 | Buyer sign-in with Google as built: SVC-01 does the exchange, buyers by Google ID then verified address, 90/30 days, Lax cookies, a stand-in outside production; "Account", not the name (to be confirmed) | `docs/decisions/0091-buyer-sign-in-with-google.md` |
-| 0092 | 16 Dec 2026 | ENG-04 as built: the founder's formula, the path a piece takes now, the latest hours, checkouts and revisions recorded; the sync's count fixed (to be confirmed) | `docs/decisions/0092-the-delivery-promise-engine.md` |
-| 0093 | 16 Dec 2026 | Order's first part: addresses as tokens Order cannot read, the guest cart as SVC-08's holds (no Redis), checkout to placed, cancelled when a hold ends (to be confirmed) | `docs/decisions/0093-order-carts-addresses-checkout.md` |
+| 0084 | 15 Dec 2026 | Notifications as built: recipients by the vault's principal, nothing queued without a rule version, nothing sent without providers and R-0009, the chain, suppression at erasure, Messages (accepted in 0094) | `docs/decisions/0084-notifications-as-built.md` |
+| 0085 | 15 Dec 2026 | The invoices screen: a series by year, issue, credit after step-up; refused by name until a GST rate is confirmed (accepted in 0094) | `docs/decisions/0085-the-invoices-screen.md` |
+| 0086 | 16 Dec 2026 | ENG-05 watches the ledger's payouts (the engines question unanswered): a saga per (order, piece) from delivery to payment, the promise as deadline, failures to a person, the 48-hour list (accepted in 0094) | `docs/decisions/0086-the-payout-engine-watches-the-ledger.md` |
+| 0087 | 16 Dec 2026 | ENG-03: DM-18's `pricing.bands@1`, a price's range, the crafts' classes written by one founder and approved by the other; prices not yet held to their band (accepted in 0094) | `docs/decisions/0087-the-pricing-engine-and-the-crafts-classes.md` |
+| 0088 | 16 Dec 2026 | E-mail through SES at deploy, a local stand-in until then; the first line is the subject (R-0042) (accepted in 0094) | `docs/decisions/0088-email-through-ses-and-a-local-stand-in.md` |
+| 0089 | 16 Dec 2026 | Stage 3 begun while stage 2's exit test waits; availability (SVC-08) as built: one piece a hold, no Redis, a guest's hold by Order's principal (accepted in 0094) | `docs/decisions/0089-stage-3-begun-availability-as-built.md` |
+| 0090 | 16 Dec 2026 | The serviceability sync built before it has a source: no sample in the host (invented transit days); tests use a synthetic source (accepted in 0094) | `docs/decisions/0090-the-serviceability-sync-without-a-source.md` |
+| 0091 | 16 Dec 2026 | Buyer sign-in with Google as built: SVC-01 does the exchange, buyers by Google ID then verified address, 90/30 days, Lax cookies, a stand-in outside production; "Account", not the name (accepted in 0094) | `docs/decisions/0091-buyer-sign-in-with-google.md` |
+| 0092 | 16 Dec 2026 | ENG-04 as built: the founder's formula, the path a piece takes now, the latest hours, checkouts and revisions recorded; the sync's count fixed (accepted in 0094) | `docs/decisions/0092-the-delivery-promise-engine.md` |
+| 0093 | 16 Dec 2026 | Order's first part: addresses as tokens Order cannot read, the guest cart as SVC-08's holds (no Redis), checkout to placed, cancelled when a hold ends (accepted in 0094) | `docs/decisions/0093-order-carts-addresses-checkout.md` |
 | 0094 | 17 Dec 2026 | The founder's answers: a fully working site; Claude Code makes and records the building choices; stand-ins until the end; real Google now; 0084–0093 accepted; new data-model versions allowed | `docs/decisions/0094-the-founders-answers-session-21.md` |
 | 0095 | 17 Dec 2026 | Atlas in development: the schemas applied unchanged through a preamble, one login; links a browser opens; local storage and e-mail on MinIO | `docs/decisions/0095-atlas-and-local-storage-in-development.md` |
 | 0096 | 17 Dec 2026 | The buyer's shop: the BFF's shop routes, Order's quote, the bag, checkout and account pages, a stand-in pincode master | `docs/decisions/0096-the-buyers-shop-pages.md` |
@@ -520,8 +533,14 @@ The remaining items need Swayam, operations, the accountant or the lawyer.
 | 0166 | 29 Dec 2026 | R-0009, proposal for one contact per send. No authority added (to be confirmed) | `docs/decisions/0166-notification-contact-boundary.md` |
 | 0167 | 31 Dec 2026 | Private video preview checks for each staff read (to be confirmed) | `docs/decisions/0167-private-video-previews.md` |
 | 0168 | 31 Dec 2026 | Read-only recovery checks for saved Media inventories (to be confirmed) | `docs/decisions/0168-erasure-inventory-recovery.md` |
+| 0169 | 31 Dec 2026 | Five synthetic MongoDB restores after source shutdown (to be confirmed) | `docs/decisions/0169-isolated-mongo-recovery.md` |
 
 ## Lessons and gotchas
+
+- **Backup coverage** · A correct checksum count can hide duplicate entries.
+  Compare the complete manifest with the fixed inventory. Test a changed
+  source and a separate, empty destination. Keep synthetic results out of
+  the signed deployment record.
 
 - **Interrupted erasure** · Verify the original plan independently of the
   fresh listings. Two empty listings can hide an incomplete original
@@ -1057,6 +1076,19 @@ The remaining items need Swayam, operations, the accountant or the lawyer.
 
 ## Session history
 
+### 2026-12-31 · Session 45 · MongoDB restore drill
+
+- **Built in isolation** · 0169 to be confirmed. Check all five encrypted
+  archives and recover into an empty server after source shutdown.
+- **Faults** · Two controls passed. FI and FJ caught all 24 faults.
+- **Verified locally** · 1,641 unit tests, 63 integrations, 51 browser
+  journeys and 4,496 assertions on each clock. All 319 volume records
+  matched. No deployment evidence or new tick. 214 of 282.
+- **Pause** · Founder review requested. Verify the Session 45 end tag
+  against both CI jobs and both data-model jobs. The exact results
+  belong with the local continuation in `build/k45`.
+- **Log** · `docs/build-log/2026-12-31.md`.
+
 ### 2026-12-31 · Session 44 · Media inventory recovery
 
 - **Built in isolation** · 0168 to be confirmed. Check the original evidence
@@ -1065,8 +1097,8 @@ The remaining items need Swayam, operations, the accountant or the lawyer.
   two event checks. 1,641 units, 126 integrations and 51 journeys passed.
   Preserved a DM-07 E58 failure (R-0043). Both fresh clocks passed all
   4,496 assertions unchanged. All 319 volume records matched. 214 of 282.
-- **Next** · Verify both CI jobs and the checkpoint, then the independent
-  MongoDB recovery drill under 4.04.
+- **Close** · Both CI 196 jobs passed. Verified the remote Session 44 tag
+  at `ec357b8` and the local recovery bundle.
 - **Log** · `docs/build-log/2026-12-31.md`.
 
 ### 2026-12-31 · Session 43 · Private video previews
@@ -1187,19 +1219,7 @@ The remaining items need Swayam, operations, the accountant or the lawyer.
   the separate template and delivery rule work under 2.36.
 - **Log** · `docs/build-log/2026-12-26.md`.
 
-### 2026-12-26 · Session 35 · Hub standards
-
-- **Built** · 0156 to be confirmed. Staff can compare QC and packing
-  drafts with exact approval subjects. Identity remains the authority.
-  No new standard or live approval. The writer must have hub access.
-- **Tests** · 30 hub integrations, six staff API tests and both browser
-  widths passed. The tests caught all 38 faults after adding a cross-queue
-  case. Full clean checks passed with 1,583 unit tests, 1,091 integrations
-  and 37 browser journeys. Each clock passed all 4,429 assertions.
-  All 319 volume records matched. Both jobs passed on CI 185 at `992e8d4`.
-- **Next** · Invoices. Keep 2.22 and 2.46 open.
-- **Log** · `docs/build-log/2026-12-26.md`.
-
+- **2026-12-26 · Stage 2** · Hub standards (0156, CI 185, log `docs/build-log/2026-12-26.md`, session 35).
 - **2026-12-26 · Stage 2** · Payouts and ledger (0155, CI 184, log `docs/build-log/2026-12-26.md`, session 34).
 - **2026-12-26 · Staff consoles** · Settings verification and staff Messages (0153–0154, CI 182–183, log `docs/build-log/2026-12-26.md`, session 33).
 - **2026-12-25 · Stage 4** · Settings, switches and monitoring retries (0153, log `docs/build-log/2026-12-25.md`, session 32).

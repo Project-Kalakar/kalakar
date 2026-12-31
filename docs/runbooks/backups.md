@@ -72,6 +72,24 @@ They cannot establish a single transactionally consistent restore point across s
 Use `bash /scripts/backup.sh mongo-check` with the same settings to validate the file
 and allowed host offline. It makes no database connection. It cannot confirm credentials.
 
+### Offline recovery check
+
+Run `bash infra/scripts/test-backups.sh mongo` with the pinned test image
+for the MongoDB check alone. [0169](../decisions/0169-isolated-mongo-recovery.md)
+uses synthetic data on temporary filesystems in a container with no
+network access. It changes the source after backup, stops it and checks
+the five archive names and checksums before decrypting. It also checks
+that missing, extra, linked, changed and swapped files and a repeated
+manifest entry cause a refusal.
+
+Look for the source shutdown, inventory checks and final recovery message.
+The target starts empty on another port. Each original namespace must
+contain exactly the two original records, the unique marker index and
+the validator. Investigate any later record or unexpected namespace.
+Keep this exercise separate from the operations report below. It gives
+no evidence about the deployment, independent off-site storage or a
+common recovery instant.
+
 ## Monitoring evidence at deployment
 
 After independently verifying a completed encrypted set off the server, operations

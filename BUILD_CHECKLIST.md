@@ -36,7 +36,16 @@ and [data-models 21](https://github.com/Project-Kalakar/kalakar/actions/runs/521
 passed CI 192 and [hub inspection](https://github.com/Project-Kalakar/kalakar/actions/runs/52877170760)
 passed CI 193. Buyer payment messages passed [CI 194](https://github.com/Project-Kalakar/kalakar/actions/runs/52883312618).
 Keep 2.36 open. Private review of recordings passed [CI 195](https://github.com/Project-Kalakar/kalakar/actions/runs/52895395742).
-Session 44 continues read-only recovery checks under 2.51.
+Read-only Media recovery passed [CI 196](https://github.com/Project-Kalakar/kalakar/actions/runs/52904817483).
+Session 45 passed the local synthetic MongoDB restore drill. 4.04
+still needs independent deployment evidence.
+
+### Founder review · 31 December 2026
+
+[25 decision records for review](docs/proposals/session-45-review.md) and
+two earlier artisan implementation details. No approvals or new ticks
+are implied by this checkpoint. 68 tasks remain, including 37 through
+launch, 20 in the corporate desk and 11 after launch.
 
 ### Founder review · 25 December 2026
 
@@ -437,7 +446,7 @@ The stage is finished when all of these pass.
 - [x] 4.01 · Nightly `pg_dump` per database, plus WAL archiving — [CI 154](https://github.com/Project-Kalakar/kalakar/actions/runs/50767677997) passed both jobs
 - [x] 4.02 · Nightly `mongodump` — [CI 155](https://github.com/Project-Kalakar/kalakar/actions/runs/50770329857) passed both jobs
 - [ ] 4.03 · All backups encrypted and copied off the server — *waits for: deploy (decision 0052)*
-- [ ] 4.04 · One restore tested and recorded — *waits for: deploy (decision 0052)*
+- [ ] 4.04 · One restore tested and recorded — [PostgreSQL](docs/decisions/0128-synthetic-wal-replay.md) and [MongoDB](docs/decisions/0169-isolated-mongo-recovery.md) drills use synthetic data · *waits for deployment recovery and independent evidence (0052, 0126)*
 
 ### Security
 
