@@ -110,10 +110,11 @@ Before the session ends, always do both of these:
 
 ## Current state
 
-_Session 42 in progress, 31 December 2026, Codex._
+_Session 43 in progress, 31 December 2026, Codex._
 
 - **Handoff** · All 48 files matched the Session 41 archive before work.
-  0162 through 0164 passed CI 191–193. 0165 passed local verification.
+  0162 through 0165 passed both jobs on CI 191–194. Remote main and
+  `checkpoint/session-42-end` matched `64e98d8` at the Session 42 close.
   Never replay earlier patches. Keep the old automatic follow-up disabled.
 
 - **Founder review** · All 38 questions answered. Swayam chose B for offline artisan
@@ -175,6 +176,8 @@ _Session 42 in progress, 31 December 2026, Codex._
   FFmpeg worker on that host. 0147 includes recordings in the private
   review queue and handles staff and vault withdrawal. 0148 adds buyer
   playback on the maker, product and verification pages in isolation.
+  0167 restricts each private video read to the issuing staff session
+  and rechecks consent and review state on the test host.
   Seed catalogue 20 and
   the new audit actions before restarting a rebuilt stack. The development
   laptop is unchanged. No real uploads. Keep 1.61–1.64 and 4.17 open.
@@ -191,7 +194,7 @@ _Session 42 in progress, 31 December 2026, Codex._
   Hub inspection passed CI 193. Git Bash can reach Docker Desktop's engine.
   Use disposable test containers only. The existing stack holds founder data.
   The artisan invitation remains gated by L.02 and R-0045.
-- **Payment messages** · 0165 passed local verification. The three consumer-order events
+- **Payment messages** · 0165 passed CI 194. The three consumer-order events
   use a buyer-only lookup and a dated in-app message, subject to the existing rule and
   wording. No machine contact reader (R-0009, proposal 0166). No external send or
   schema upgrade. 2.36 remains open.
@@ -264,9 +267,9 @@ _Session 42 in progress, 31 December 2026, Codex._
   the first attempt of both jobs on CI 152–179 and both clocks on data models 16–19 for account billing
   or a spending limit. Both jobs passed on retries 152–176 and both clocks on
   model retries 16–19. CI 177–179 failed integration before the FFmpeg fix under
-  0151. Both jobs passed in CI 180–190 and both clocks passed on data-models 20 and 21. **1.61–1.64 stay open for activation.** Billing belongs to
+  0151. Both jobs passed in CI 180–194 and both clocks passed on data-models 20 and 21. **1.61–1.64 stay open for activation.** Billing belongs to
   Swayam (0012). See the session 25–28 logs for local evidence.
-- **Laptop** · Docker Desktop on WSL 2. Scratch belongs under `D:\Kalakar-temp`. About 3 GiB free on D: at the start of session 42.
+- **Laptop** · Docker Desktop on WSL 2. Scratch belongs under `D:\Kalakar-temp`. About 2.3 GiB free on D: at the start of session 43.
   Check clone `D:\Kalakar-temp\s18\repo` and
   fault clone `D:\Kalakar-temp\faults-s14\repo`. Never prune Docker data or delete historical volumes.
   Use standard builds by default. Only for local disk emergencies, reuse verified development images
@@ -299,9 +302,9 @@ _Session 42 in progress, 31 December 2026, Codex._
      Notification registers passed CI 187 at `e2aac83`. DM-16 1.3 passed CI 188
      and data-models 20 at `5d49d52`. Sample wording passed CI 189 at
      `aef2c19`. Pricing (0161) passed CI 190 and both clocks on data-models
-     21 at `1e9729c`. Confirm both 0165 jobs and the Session 42 checkpoint.
-     Next, check private video review on consent or state changes during
-     signing (1.63). EU through FB are complete. See the 31 December log.
+     21 at `1e9729c`. 0162–0165 passed CI 191–194 and both local clocks per revision.
+     Verify 0167 on the disposable host. Then check the read-only comparison of
+     interrupted erasure plans (2.51, 0127 and 0144). See the 31 December log.
      R-0009 still blocks machine reads (proposal 0166). Do not use a staff identity to send.
      Follow 0129 and 0143. Keep 2.36 open for template review and real approvals.
      Use all three briefs, archives and the supplement. Continue independently
@@ -511,8 +514,14 @@ The remaining items need Swayam, operations, the accountant or the lawyer.
 | 0164 | 29 Dec 2026 | Hub receipt and inspection of approved returns (to be confirmed) | `docs/decisions/0164-hub-return-inspection.md` |
 | 0165 | 29 Dec 2026 | Three payment events for the buyer inbox (to be confirmed) | `docs/decisions/0165-buyer-payment-messages.md` |
 | 0166 | 29 Dec 2026 | R-0009, proposal for one contact per send. No authority added (to be confirmed) | `docs/decisions/0166-notification-contact-boundary.md` |
+| 0167 | 31 Dec 2026 | Private video preview checks for each staff read (to be confirmed) | `docs/decisions/0167-private-video-previews.md` |
 
 ## Lessons and gotchas
+
+- **Video previews** · A signed storage URL bypasses later access checks.
+  The test host now rechecks before and after a staff byte read. Exercise
+  withdrawal inside the storage call as well as after a successful read.
+  Keep the preview URL out of logs. No check can recover delivered bytes.
 
 - **Windows checks** — A healthy app in Docker Desktop can coexist with a denied
   Docker API in the test shell. Check the server response to `docker info`, Bash,
@@ -1039,6 +1048,17 @@ The remaining items need Swayam, operations, the accountant or the lawyer.
 
 ## Session history
 
+### 2026-12-31 · Session 43 · Private video previews
+
+- **Built in isolation** · 0167 to be confirmed. A session-bound path replaces
+  the signed storage URL for video in the staff desk. Activation remains open.
+- **Verified locally** · FC–FE caught all 26 faults with three controls.
+  1,636 units, 185 integrations, 51 journeys and 4,496 assertions per
+  model clock passed. All 319 volume records matched. 214 of 282.
+- **Next** · Verify both CI jobs and the checkpoint, then inspect recovery
+  of the read-only inventory for 2.51. Leave the executor disconnected.
+- **Log** · `docs/build-log/2026-12-31.md`.
+
 ### 2026-12-31 · Session 42 · Verification of Session 41
 
 - **0162** · Preserved all 48 edits. EU and EV caught eight faults with
@@ -1053,7 +1073,8 @@ The remaining items need Swayam, operations, the accountant or the lawyer.
   fixture, tested 1.2 and 1.3 and added invoice scope and quiet-hour
   checks. EZ through FB caught 15 faults. 1,635 units, 240 integrations,
   51 journeys, both clocks and volume comparison passed locally.
-- **Next** · Verify CI, then the private review check under 1.63.
+- **Close** · Both CI 194 jobs passed. Verified the remote Session 42 tag
+  at `64e98d8` and the local recovery bundle. 214 of 282.
   Keep 0166 a proposal. No new checklist credit.
 - **Log** · `docs/build-log/2026-12-31.md`.
 
@@ -1171,26 +1192,7 @@ The remaining items need Swayam, operations, the accountant or the lawyer.
 - **Next** · Hub standards, then the invoice register.
 - **Log** · `docs/build-log/2026-12-26.md`.
 
-### 2026-12-26 · Session 33 · Settings verification and staff Messages
-
-- **Scope** · Preserved the staged 0153 implementation and the two verified
-  Monitoring checks. 214 of 282. No new activation or approval.
-- **Evidence** · Compared the index with the clean application tree, checked
-  the 37 fault results and three controls, and confirmed both GitHub jobs
-  for 4.13 and 4.14. Both fresh clocks passed all 4,429 assertions.
-  All 319 historical volume records matched. Retried the cancelled
-  CI 171 on its original commit.
-- **Settings** · Both GitHub jobs passed on CI 182 at `4f7d0b9`.
-- **Messages** · 0154 to be confirmed. The inbox retains the original
-  language and handles tied timestamps and interrupted refreshes. DAr
-  and DB caught all 26 faults with passing controls.
-- **Tests** · The clean application checks passed including 1,582 unit
-  tests, 1,087 integrations and 33 browser journeys. Both model clocks
-  passed 4,429 assertions and 319 volume records matched. 214 of 282.
-- **GitHub** · Both jobs passed on CI 183 at `1ff1219`.
-- **Next** · Payouts and ledger.
-- **Log** · `docs/build-log/2026-12-26.md`.
-
+- **2026-12-26 · Staff consoles** · Settings verification and staff Messages (0153–0154, CI 182–183, log `docs/build-log/2026-12-26.md`, session 33).
 - **2026-12-25 · Stage 4** · Settings, switches and monitoring retries (0153, log `docs/build-log/2026-12-25.md`, session 32).
 - **2026-12-25 · Stage 1** · Staff Catalogue (0152, log `docs/build-log/2026-12-25.md`, session 31).
 - **2026-12-25 · Stage 1** · Video verification on Ubuntu (0151, log `docs/build-log/2026-12-25.md`, session 30).

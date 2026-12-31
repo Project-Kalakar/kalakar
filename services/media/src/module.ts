@@ -45,6 +45,7 @@ export const MEDIA: KalakarModule = {
         confirmUpload: unavailable,
         reviewCounts: unavailable,
         reviewQueue: unavailable,
+        readReviewVideo: () => Promise.resolve(null),
         viewAsset: unavailable,
         decideAsset: unavailable,
         withdrawAsset: unavailable,

@@ -1,8 +1,7 @@
-import type { BffResponse, PublicVideo } from '@kalakar/contracts';
+import { byteWindow, type BffResponse, type PublicVideo } from '@kalakar/contracts';
 import { BUYER_VIDEO_PATH, type BuyerVideo } from '@kalakar/contracts/buyer';
 import { isDisplayId, toDisplayId, type Id } from '@kalakar/ids';
 import type { Reader } from './compose.js';
-import { byteWindow } from './byte-window.js';
 
 export function clipOf({ asset, width, height, durationMs, hasAudio }: PublicVideo): BuyerVideo {
   return { asset, width, height, durationMs, hasAudio };

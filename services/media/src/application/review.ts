@@ -70,14 +70,15 @@ export async function viewOf(
   library: Library,
   asset: ReviewAsset,
   videos?: VideoReview,
+  caller?: Caller,
 ): Promise<MediaAssetView> {
   const largest = (asset.media_kind === 'image' ? (asset.variants ?? []) : [])
     .filter(({ format }) => format === 'jpeg')
     .toSorted((a, b) => b.width_px * b.height_px - a.width_px * a.height_px)[0];
   const preview =
     asset.media_kind === 'video'
-      ? videos
-        ? await videos.preview(asset)
+      ? videos && caller
+        ? await videos.preview(asset, caller)
         : null
       : largest === undefined || !SHOWN.includes(asset.state)
         ? null
@@ -137,12 +138,32 @@ export function review({
   videos,
 }: ReviewDeps): Pick<
   MediaContract,
-  'reviewCounts' | 'reviewQueue' | 'viewAsset' | 'decideAsset' | 'myUploads'
+  'reviewCounts' | 'reviewQueue' | 'readReviewVideo' | 'viewAsset' | 'decideAsset' | 'myUploads'
 > {
   const assets = mongo.db.collection<ReviewAsset>('asset');
   const likeness = mongo.db.collection<LikenessConsent>('likeness_consent');
 
+  // A preview read and a status lookup must follow exactly the same access rules.
+  async function load(caller: Caller, assetRef: string) {
+    const reviewer = await authorise(access(), { caller, permission: 'media.review' }).catch(
+      (error: unknown) => {
+        if (error instanceof NotPermitted) return null;
+        throw error;
+      },
+    );
+    // Not a reviewer: the person who uploaded it may follow it, and nobody else.
+    const authority =
+      reviewer ?? (await authorise(access(), { caller, permission: 'media.upload' }));
+    const asset = await findAsset(assets, assetRef, authority, videos);
+    if (reviewer === null && asset.uploaded_by !== authority.context.actor) {
+      throw new MediaError('MEDIA.UNKNOWN_ASSET');
+    }
+    return asset;
+  }
   return {
+    async readReviewVideo(caller, ticket, range) {
+      return videos ? videos.read(caller, ticket, range, load) : null;
+    },
     async myUploads(caller) {
       const authority = await authorise(access(), { caller, permission: 'media.upload' });
       const { actor, isSynthetic } = authority.context;
@@ -169,7 +190,7 @@ export function review({
         })
         .toArray();
       found.sort((a, b) => order.indexOf(a._id) - order.indexOf(b._id));
-      return Promise.all(found.map((asset) => viewOf(library, asset, videos)));
+      return Promise.all(found.map((asset) => viewOf(library, asset, videos, caller)));
     },
     async reviewCounts(caller) {
       const { context } = await authorise(access(), { caller, permission: 'media.review' });
@@ -204,24 +225,11 @@ export function review({
         .sort({ received_at: 1 })
         .limit(QUEUE_LIMIT)
         .toArray();
-      return Promise.all(waiting.map((asset) => viewOf(library, asset, videos)));
+      return Promise.all(waiting.map((asset) => viewOf(library, asset, videos, caller)));
     },
 
     async viewAsset(caller, assetRef) {
-      const reviewer = await authorise(access(), { caller, permission: 'media.review' }).catch(
-        (error: unknown) => {
-          if (error instanceof NotPermitted) return null;
-          throw error;
-        },
-      );
-      // Not a reviewer: the person who uploaded it may follow it, and nobody else.
-      const authority =
-        reviewer ?? (await authorise(access(), { caller, permission: 'media.upload' }));
-      const asset = await findAsset(assets, assetRef, authority, videos);
-      if (reviewer === null && asset.uploaded_by !== authority.context.actor) {
-        throw new MediaError('MEDIA.UNKNOWN_ASSET');
-      }
-      return viewOf(library, asset, videos);
+      return viewOf(library, await load(caller, assetRef), videos, caller);
     },
 
     async decideAsset(caller: Caller, input) {

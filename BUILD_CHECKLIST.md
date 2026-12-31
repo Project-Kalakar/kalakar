@@ -34,7 +34,8 @@ and [data-models 21](https://github.com/Project-Kalakar/kalakar/actions/runs/521
 [CI 191](https://github.com/Project-Kalakar/kalakar/actions/runs/52865595105).
 [Orders](https://github.com/Project-Kalakar/kalakar/actions/runs/52871072055)
 passed CI 192 and [hub inspection](https://github.com/Project-Kalakar/kalakar/actions/runs/52877170760)
-passed CI 193. Buyer payment messages passed locally. Keep 2.36 open.
+passed CI 193. Buyer payment messages passed [CI 194](https://github.com/Project-Kalakar/kalakar/actions/runs/52883312618).
+Keep 2.36 open. Session 43 continues isolated video review under 1.63.
 
 ### Founder review · 25 December 2026
 
@@ -256,7 +257,7 @@ The stage is finished when all of these pass.
 - [x] 1.60 · DM-15 v1.2 migration, suite, manifest and expected total supplied (0144) — models 19 and CI 175 passed
 - [ ] 1.61 · Multipart video upload from the admin console — [isolated transfer path](docs/decisions/0145-admin-video-transfer.md) · *pending video activation checks*
 - [ ] 1.62 · Processing job: 720p and 480p MP4, poster image, all metadata and location removed — [isolated worker](docs/decisions/0146-video-processing.md) · *pending activation checks*
-- [ ] 1.63 · Staff review of videos, with likeness consent — [isolated review and withdrawal](docs/decisions/0147-video-review.md) · *pending live limits and activation checks*
+- [ ] 1.63 · Staff review of videos, with likeness consent — [isolated review and withdrawal](docs/decisions/0147-video-review.md) and [session-bound previews](docs/decisions/0167-private-video-previews.md) · *pending live limits and activation checks*
 - [ ] 1.64 · Playback on artisan profiles, product pages and work-in-progress — [isolated playback and ranges](docs/decisions/0148-video-playback.md) · *pending live limits and activation checks*
 
 ### Go live

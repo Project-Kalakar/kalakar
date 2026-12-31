@@ -1,8 +1,11 @@
 // Typed interfaces between services, engines and the host (plan §B1.1). Each service adds its own
 // contract here when it is built.
+export { byteWindow } from './byte-window.js';
 export { runAlone } from './alone.js';
 export {
   MEDIA_DESK,
+  REVIEW_VIDEO_PATH,
+  reviewVideoQuery,
   MEDIA_PAGE,
   MEDIA_REVIEW_CODES,
   imageSubjects,

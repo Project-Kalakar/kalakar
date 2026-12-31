@@ -267,6 +267,7 @@ function operation<I extends z.ZodType, O extends z.ZodType>(
   return { method, path, input, output, ...options };
 }
 
+export { REVIEW_VIDEO_PATH, reviewVideoQuery } from './media.js';
 export const ADMIN_PREFIX = '/api/admin';
 export const ADMIN_ACCESS_COOKIE = '__Secure-kalakar-admin-access';
 export const ADMIN_REFRESH_COOKIE = '__Secure-kalakar-admin-refresh';

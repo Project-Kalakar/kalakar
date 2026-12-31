@@ -450,6 +450,36 @@ describe('the quarantine sweep', () => {
 });
 
 describe('the media bucket', () => {
+  it('restricts a private range to a single current HD recording', async () => {
+    const id = mint('asset').id;
+    const key = 'variant/' + id + '/720p.mp4';
+    const bytes = Buffer.from('synthetic');
+    await stage.stored.put(key, bytes, 'video/mp4');
+    const version = (await stage.stored.head(key))?.version;
+    if (!version) throw new Error('Missing synthetic version');
+    const { reviewRange } = stage.stored;
+    expect(await reviewRange(id, version, bytes.length, 0, 1)).toEqual(bytes.subarray(0, 2));
+    for (const other of [key, 'master/' + id, 'pub/' + id, '../' + id, mint('asset').id]) {
+      expect(await reviewRange(other, version, bytes.length, 0, 1)).toBeNull();
+    }
+    for (const stale of ['', 'null', version + '-other']) {
+      expect(await reviewRange(id, stale, bytes.length, 0, 1)).toBeNull();
+    }
+    expect(await reviewRange(id, version, bytes.length + 1, 0, 1)).toBeNull();
+    for (const [start, end] of [
+      [-1, 1],
+      [0, bytes.length],
+      [0, 0.5],
+      [2, 1],
+    ] as const) {
+      expect(await reviewRange(id, version, bytes.length, start, end)).toBeNull();
+    }
+    await stage.stored.put(key, bytes, 'image/jpeg');
+    const wrong = (await stage.stored.head(key))?.version;
+    if (!wrong) throw new Error('Missing replacement version');
+    expect(await reviewRange(id, wrong, bytes.length, 0, 1)).toBeNull();
+  });
+
   it('keeps every version of a key, and the service has no way to delete one', async () => {
     const key = 'master/' + mint('asset').id;
     await stage.stored.put(key, Buffer.from('one'), 'image/jpeg');
@@ -467,6 +497,7 @@ describe('the media bucket', () => {
       'publish',
       'put',
       'range',
+      'reviewRange',
       'signGet',
       'unpublish',
     ]);

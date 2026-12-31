@@ -9,10 +9,12 @@ import {
   S3ServiceException,
   type S3ClientConfig,
 } from '@aws-sdk/client-s3';
+import { isUuid } from '@kalakar/ids';
 import { getSignedUrl } from '@aws-sdk/s3-request-presigner';
 import { MediaError } from '../domain/errors.js';
 
 export interface Stored {
+  readonly version?: string;
   readonly bytes: number;
   readonly contentType: string;
   readonly metadata: Readonly<Record<string, string>>;
@@ -31,6 +33,14 @@ export interface Library {
     contentType: string,
     metadata?: Readonly<Record<string, string>>,
   ) => Promise<void>;
+  /** Only the current private HD rendition, if still the exact version offered for review. */
+  readonly reviewRange: (
+    asset: string,
+    version: string,
+    size: number,
+    start: number,
+    end: number,
+  ) => Promise<Buffer | null>;
   readonly range: (key: string, start: number, end: number) => Promise<Buffer | null>;
   readonly get: (key: string) => Promise<Buffer | null>;
   readonly head: (key: string) => Promise<Stored | null>;
@@ -68,6 +78,48 @@ export function library(
           Metadata: { ...metadata },
         }),
       );
+    },
+    async reviewRange(asset, version, size, start, end) {
+      if (
+        !isUuid(asset) ||
+        !version ||
+        version === 'null' ||
+        !Number.isSafeInteger(size) ||
+        !Number.isSafeInteger(start) ||
+        !Number.isSafeInteger(end) ||
+        start < 0 ||
+        start > end ||
+        end >= size
+      )
+        return null;
+      const range = String(start) + '-' + String(end);
+      try {
+        // Never ask for a historical object. A replacement or delete must invalidate the ticket.
+        const result = await client.send(
+          new GetObjectCommand({
+            Bucket: bucket,
+            Key: 'variant/' + asset + '/720p.mp4',
+            Range: 'bytes=' + range,
+          }),
+        );
+        if (
+          result.VersionId !== version ||
+          result.ContentType !== 'video/mp4' ||
+          result.ContentLength !== end - start + 1 ||
+          result.ContentRange !== 'bytes ' + range + '/' + String(size)
+        ) {
+          await result.Body?.transformToWebStream().cancel();
+          return null;
+        }
+        return Buffer.from((await result.Body?.transformToByteArray()) ?? []);
+      } catch (error) {
+        if (
+          missing(error) ||
+          (error instanceof S3ServiceException && error.$metadata.httpStatusCode === 416)
+        )
+          return null;
+        throw error;
+      }
     },
     async range(key, start, end) {
       if (
@@ -117,6 +169,7 @@ export function library(
         return {
           bytes: result.ContentLength,
           contentType: result.ContentType,
+          ...(result.VersionId && { version: result.VersionId }),
           metadata: result.Metadata ?? {},
         };
       } catch (error) {

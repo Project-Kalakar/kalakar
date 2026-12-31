@@ -174,60 +174,72 @@ export const mediaWithdrawal = z.strictObject({
   assetRef,
   reasonCode: z.enum(['MEDIA.REPLACED', 'MEDIA.TAKEDOWN']),
 });
-export const mediaAssetView = z.strictObject({
-  assetRef,
-  usage: mediaUploadRequest.shape.usage.or(z.enum(['piece_video', 'artisan_at_work'])),
-  video: z
-    .strictObject({
-      durationMs: positiveInt.nullable(),
-      hasAudio: z.boolean().nullable(),
-      audioReviewed: z.boolean(),
-    })
-    .optional(),
-  subjectId: uuidV7,
-  depictsPerson: z.boolean(),
-  uploadedBy: z.string(),
-  ruleVersion: positiveInt,
-  state: z.enum([
-    'received',
-    'sanitised',
-    'rejected',
-    'awaiting_review',
-    'approved',
-    'filed',
-    'withdrawn',
-    'erased',
-  ]),
-  receivedAt: utc,
-  /** Only whether the upload carried coordinates, never where (DM-15 §07). */
-  arrivedWithLocation: z.boolean().nullable(),
-  gates: z.array(
-    z.strictObject({
-      gate: gateName,
-      outcome: z.enum(['passed', 'failed', 'not_configured']),
-      measured: z.int().nullable(),
-      threshold: z.int().nullable(),
-    }),
-  ),
-  rejection: z
-    .strictObject({
-      stage: z.enum(['intake', 'gate', 'review']),
-      reasonCodes: z.array(z.string()),
-      decidedBy: z.string(),
-    })
-    .nullable(),
-  review: z.strictObject({ decidedBy: z.string(), decidedAt: utc }).nullable(),
-  publishedAt: utc.nullable(),
-  /** A short-lived signed link to a private JPEG or HD review video. */
-  preview: z
-    .strictObject({
-      url: z.url({ protocol: /^https?$/ }),
-      width: positiveInt,
-      height: positiveInt,
-      expiresAt: utc,
-    })
-    .nullable(),
-});
+export const REVIEW_VIDEO_PATH = '/media/review/video';
+export const reviewVideoQuery = z.strictObject({ ticket: z.uuidv4() });
+export const reviewVideoUrl = z
+  .string()
+  .regex(
+    /^\/api\/admin\/media\/review\/video\?ticket=[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/,
+  );
+export const mediaAssetView = z
+  .strictObject({
+    assetRef,
+    usage: mediaUploadRequest.shape.usage.or(z.enum(['piece_video', 'artisan_at_work'])),
+    video: z
+      .strictObject({
+        durationMs: positiveInt.nullable(),
+        hasAudio: z.boolean().nullable(),
+        audioReviewed: z.boolean(),
+      })
+      .optional(),
+    subjectId: uuidV7,
+    depictsPerson: z.boolean(),
+    uploadedBy: z.string(),
+    ruleVersion: positiveInt,
+    state: z.enum([
+      'received',
+      'sanitised',
+      'rejected',
+      'awaiting_review',
+      'approved',
+      'filed',
+      'withdrawn',
+      'erased',
+    ]),
+    receivedAt: utc,
+    /** Only whether the upload carried coordinates, never where (DM-15 §07). */
+    arrivedWithLocation: z.boolean().nullable(),
+    gates: z.array(
+      z.strictObject({
+        gate: gateName,
+        outcome: z.enum(['passed', 'failed', 'not_configured']),
+        measured: z.int().nullable(),
+        threshold: z.int().nullable(),
+      }),
+    ),
+    rejection: z
+      .strictObject({
+        stage: z.enum(['intake', 'gate', 'review']),
+        reasonCodes: z.array(z.string()),
+        decidedBy: z.string(),
+      })
+      .nullable(),
+    review: z.strictObject({ decidedBy: z.string(), decidedAt: utc }).nullable(),
+    publishedAt: utc.nullable(),
+    /** A signed JPEG link or a session-bound path to the private HD review video. */
+    preview: z
+      .strictObject({
+        url: z.union([z.url({ protocol: /^https?$/ }), reviewVideoUrl]),
+        width: positiveInt,
+        height: positiveInt,
+        expiresAt: utc,
+      })
+      .nullable(),
+  })
+  .refine(
+    ({ preview, video }) =>
+      !preview || reviewVideoUrl.safeParse(preview.url).success === Boolean(video),
+  );
 
 export type MediaIntakeTerms = z.infer<typeof mediaIntakeTerms>;
 export type MediaReviewDecision = z.infer<typeof mediaReviewDecision>;
@@ -251,6 +263,15 @@ export interface MediaContract {
   /** What waits for a person (DM-15 §08), oldest first. */
   /** Whole queue in the caller's scope, without signing any preview URLs. */
   readonly reviewCounts: (caller: Caller) => Promise<{ waiting: number; own: number }>;
+  readonly readReviewVideo: (
+    caller: Caller,
+    ticket: string,
+    range: string | undefined,
+  ) => Promise<
+    | { size: number; window: null }
+    | { size: number; window: { start: number; end: number; partial: boolean }; bytes: Uint8Array }
+    | null
+  >;
   readonly reviewQueue: (caller: Caller) => Promise<MediaAssetView[]>;
   /** One asset: for a reviewer, or for the person who uploaded it. */
   readonly viewAsset: (caller: Caller, assetRef: string) => Promise<MediaAssetView>;

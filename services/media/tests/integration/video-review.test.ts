@@ -3,6 +3,7 @@ import { ConsentRecorded, ConsentWithdrawn, rfc3339, type Envelope } from '@kala
 import { toDisplayId, type Id } from '@kalakar/ids';
 import { mint } from '@kalakar/testing';
 import { NotPermitted } from '@kalakar/permissions';
+import { adminOperations } from '@kalakar/contracts/admin';
 import { mediaPage } from '../../src/application/page.js';
 import { videoIntake } from '../../src/application/video-intake.js';
 import { videoReview } from '../../src/application/video-review.js';
@@ -19,9 +20,9 @@ const reviewer = stage.person('media.review', 'media.withdraw');
 const { actor } = reviewer;
 const assets = () => stage.root.db.collection<VideoAsset>('asset');
 const ref = (id: string) => toDisplayId('asset', id as Id<'asset'>);
-const desk = (library = stage.stored, cdn = standInCdn()) => {
+const desk = (library = stage.stored, cdn = standInCdn(), now = Date.now) => {
   const deps = { mongo: stage.mongo, library, cdn, access: () => stage.access };
-  const videos = videoReview(deps);
+  const videos = videoReview(deps, now);
   return { ...review({ ...deps, videos }), ...withdrawal({ ...deps, videos }) };
 };
 function consent(principal: string, seq: number, taken = false): Envelope {
@@ -66,6 +67,12 @@ async function ready(principal?: string, wip = false) {
   return { id, assetRef, yes, no };
 }
 
+function ticketOf(preview: { url: string } | null | undefined) {
+  if (!preview) throw new Error('Missing recording');
+  expect(preview.url).toMatch(/^\/api\/admin\/media\/review\/video\?ticket=[0-9a-f-]{36}$/);
+  return preview.url.split('=')[1] ?? '';
+}
+
 async function privateOnly(id: string) {
   for (const file of clipFiles) {
     expect(await stage.stored.get('pub/' + id + '/' + file)).toBeNull();
@@ -93,12 +100,56 @@ it('shows an expiring private recording only to the owner and reviewers and reco
     video: { hasAudio: false, durationMs: 1000, audioReviewed: false },
   });
   if (!row?.preview) throw new Error('Missing video preview');
-  const link = new URL(row.preview.url);
-  expect(link.pathname).toContain('/variant/' + id + '/720p.mp4');
-  expect(link.searchParams.get('X-Amz-Expires')).toBe('600');
-  const bytes = await fetch(link, { headers: { Range: 'bytes=0-31' } });
-  expect(bytes.status).toBe(206);
-  expect((await bytes.arrayBuffer()).byteLength).toBe(32);
+  const wire = adminOperations.viewMediaAsset.output;
+  expect(wire.safeParse(row).success).toBe(true);
+  expect(
+    wire.safeParse({
+      ...row,
+      preview: { ...row.preview, url: 'https://storage.example.test/clip.mp4' },
+    }).success,
+  ).toBe(false);
+  expect(
+    wire.safeParse({ ...row, preview: { ...row.preview, url: row.preview.url + '&other=1' } })
+      .success,
+  ).toBe(false);
+  expect(wire.safeParse({ ...row, video: undefined }).success).toBe(false);
+  const ticket = ticketOf(row.preview);
+  const read = (who = reviewer, range = 'bytes=0-31') => api.readReviewVideo(who, ticket, range);
+  const slice = await read();
+  expect(slice?.window).toEqual({ start: 0, end: 31, partial: true });
+  const privateHD = await stage.stored.get('variant/' + id + '/720p.mp4');
+  if (!privateHD || !slice?.window) throw new Error('Private bytes missing');
+  expect(slice.bytes).toEqual(privateHD.subarray(0, 32));
+  expect(await read({ ...reviewer, sessionId: uploader.sessionId })).toBeNull();
+  expect(await read({ ...reviewer, actor: uploader.actor })).toBeNull();
+  expect(await read({ ...reviewer, onBehalfOf: uploader.actor })).toBeNull();
+  expect(await read(uploader)).toBeNull();
+  expect(await read({ ...reviewer, correlationId: mint('req').displayId })).not.toBeNull();
+  expect(await desk().readReviewVideo(reviewer, ticket, undefined)).toBeNull();
+  expect(await stage.reviews().readReviewVideo(reviewer, ticket, undefined)).toBeNull();
+  expect(await read(reviewer, 'bytes=1-1,3-3')).toEqual({ size: privateHD.length, window: null });
+  const mine = ticketOf((await api.myUploads(uploader))[0]?.preview);
+  const tail = await api.readReviewVideo(uploader, mine, 'bytes=-3');
+  expect(tail?.window && tail.bytes).toEqual(privateHD.subarray(-3));
+  expect(await stage.stored.range('variant/' + id + '/720p.mp4', 0, 31)).toBeNull();
+
+  // A valid ticket must never substitute for permission on the next request.
+  let revoked = false;
+  const scoped = review({
+    mongo: stage.mongo,
+    library: stage.stored,
+    access: () =>
+      revoked
+        ? {
+            evaluate: () =>
+              Promise.resolve({ kind: 'deny' as const, reason: 'ACCESS.NOT_HELD' as const }),
+          }
+        : stage.access,
+    videos: videoReview({ mongo: stage.mongo, library: stage.stored, cdn: standInCdn() }),
+  });
+  const old = ticketOf((await scoped.viewAsset(reviewer, assetRef)).preview);
+  revoked = true;
+  await expect(scoped.readReviewVideo(reviewer, old, undefined)).rejects.toThrow(NotPermitted);
   for (const choice of [yes, no])
     await expect(api.decideAsset(uploader, choice)).rejects.toThrow('MEDIA.REVIEWER_IS_UPLOADER');
   await expect(api.decideAsset(reviewer, { assetRef, decision: 'approve' })).rejects.toThrow(
@@ -110,6 +161,7 @@ it('shows an expiring private recording only to the owner and reviewers and reco
     preview: null,
     rejection: { stage: 'review', reasonCodes: no.reasonCodes, decidedBy: actor },
   });
+  expect(await read()).toBeNull();
   expect((await assets().findOne({ _id: id }))?.audio_reviewed).toBeUndefined();
   expect(await stage.eventsOf(id)).toMatchObject([
     { type: 'AssetRejected', payload: { media_kind: 'video', reason_codes: no.reasonCodes } },
@@ -231,12 +283,14 @@ it('requires current permission before preview and approval including after a fr
   const { id, assetRef, yes, no } = await ready(principal);
   const api = desk();
   const visible = await api.viewAsset(reviewer, assetRef);
-  expect(visible.preview).not.toBeNull();
+  const ticket = ticketOf(visible.preview);
   expect(JSON.stringify(visible)).not.toContain(principal);
   await api.likeness.handle(consent(principal, 2, true));
+  expect(await api.readReviewVideo(reviewer, ticket, 'bytes=0-1')).toBeNull();
   expect((await api.viewAsset(reviewer, assetRef)).preview).toBeNull();
   await expect(api.decideAsset(reviewer, yes)).rejects.toThrow('MEDIA.LIKENESS_NOT_CONSENTED');
   await api.likeness.handle(consent(principal, 3));
+  expect(await api.readReviewVideo(reviewer, ticket, undefined)).toBeNull();
   await expect(api.decideAsset(reviewer, yes)).rejects.toThrow('MEDIA.LIKENESS_NOT_CONSENTED');
   await api.decideAsset(reviewer, no);
   await privateOnly(id);
@@ -329,4 +383,139 @@ it('removes the recording on a superseding grant without reporting a withdrawal 
     withdrawal: { reason_code: 'MEDIA.TAKEDOWN' },
   });
   await privateOnly(id);
+}, 60000);
+
+it('withholds a private preview if consent is withdrawn during storage lookup', async () => {
+  const principal = mint('principal').id;
+  const { assetRef, no } = await ready(principal);
+  const grants = stage.root.db.collection<{
+    _id: string;
+    vault_consent_seq: number;
+    notice_version: number;
+  }>('likeness_consent');
+  for (const drift of [{ vault_consent_seq: 2 }, { notice_version: 3 }]) {
+    const changedGrant = desk({
+      ...stage.stored,
+      head: async (key) => {
+        const info = await stage.stored.head(key);
+        await grants.updateOne({ _id: principal }, { $set: drift });
+        return info;
+      },
+    });
+    expect((await changedGrant.viewAsset(reviewer, assetRef)).preview).toBeNull();
+    await grants.updateOne(
+      { _id: principal },
+      { $set: { vault_consent_seq: 1, notice_version: 2 } },
+    );
+  }
+  let changed = false;
+  const api = desk({
+    ...stage.stored,
+    head: async (key) => {
+      const info = await stage.stored.head(key);
+      if (!changed) {
+        await desk().likeness.handle(consent(principal, 2, true));
+        changed = true;
+      }
+      return info;
+    },
+  });
+  const result = await api.viewAsset(reviewer, assetRef);
+  expect(changed).toBe(true);
+  expect(result.preview === null).toBe(true);
+  expect((await api.decideAsset(reviewer, no)).state).toBe('rejected');
+}, 60000);
+
+it('rechecks the ticket, receipt, live grant and deadline around a private read', async () => {
+  const principal = mint('principal').id;
+  const { assetRef, id, no } = await ready(principal, true);
+  const grants = stage.root.db.collection<{
+    _id: string;
+    vault_consent_seq: number;
+    notice_version: number;
+  }>('likeness_consent');
+  let now = Date.now();
+  let reads = 0;
+  let after = () => Promise.resolve();
+  const api = desk(
+    {
+      ...stage.stored,
+      signGet: () => Promise.reject(new Error('Refuse direct video links')),
+      reviewRange: async (...args) => {
+        reads++;
+        const bytes = await stage.stored.reviewRange(...args);
+        await after();
+        return bytes;
+      },
+    },
+    standInCdn(),
+    () => now,
+  );
+  const view = await api.viewAsset(reviewer, assetRef);
+  const ticket = ticketOf(view.preview);
+  expect(view.preview?.expiresAt).toBe(new Date(now + 600000).toISOString());
+  const read = () => api.readReviewVideo(reviewer, ticket, 'bytes=4-7');
+  const normal = await read();
+  expect(normal?.window && Buffer.from(normal.bytes).toString('ascii')).toBe('ftyp');
+  await grants.updateOne({ _id: principal }, { $set: { vault_consent_seq: 2 } });
+  expect(await read()).toBeNull();
+  await grants.updateOne({ _id: principal }, { $set: { vault_consent_seq: 1, notice_version: 3 } });
+  expect(await read()).toBeNull();
+  await grants.updateOne({ _id: principal }, { $set: { notice_version: 2 } });
+  await assets().updateOne({ _id: id }, { $inc: { version: 1 } });
+  expect(await read()).toBeNull();
+  await assets().updateOne({ _id: id }, { $inc: { version: -1 } });
+  expect(reads).toBe(1);
+  after = () => {
+    now += 600000;
+    return Promise.resolve();
+  };
+  expect(await read()).toBeNull();
+  expect(reads).toBe(2);
+  expect(await read()).toBeNull();
+  expect(reads).toBe(2);
+  const another = ticketOf((await api.viewAsset(reviewer, assetRef)).preview);
+  after = async () => {
+    await api.likeness.handle(consent(principal, 2, true));
+  };
+  expect(await api.readReviewVideo(reviewer, another, undefined)).toBeNull();
+  expect(reads).toBe(3);
+  await api.decideAsset(reviewer, no);
+}, 60000);
+
+it('withholds bytes after a change to private storage or a concurrent refusal without a person', async () => {
+  const { assetRef, id, no } = await ready();
+  const key = 'variant/' + id + '/720p.mp4';
+  const hd = await stage.stored.get(key);
+  const stored = await stage.stored.head(key);
+  if (!hd || !stored?.version) throw new Error('No private HD version');
+  let refuse = false;
+  let short = false;
+  const api = desk({
+    ...stage.stored,
+    reviewRange: async (...args) => {
+      const bytes = await stage.stored.reviewRange(...args);
+      if (refuse) await desk().decideAsset(reviewer, no);
+      return short ? Buffer.alloc(1) : bytes;
+    },
+  });
+  const withoutVersion = desk({
+    ...stage.stored,
+    head: () => Promise.resolve({ ...stored, version: 'null' }),
+  });
+  expect((await withoutVersion.viewAsset(reviewer, assetRef)).preview).toBeNull();
+  const ticket = ticketOf((await api.viewAsset(reviewer, assetRef)).preview);
+  const full = await api.readReviewVideo(reviewer, ticket, undefined);
+  expect(full?.window).toEqual({ start: 0, end: hd.length - 1, partial: false });
+  expect(full?.window && full.bytes).toEqual(hd);
+  short = true;
+  expect(await api.readReviewVideo(reviewer, ticket, 'bytes=4-7')).toBeNull();
+  short = false;
+  await stage.stored.put(key, hd, 'video/mp4', stored.metadata);
+  expect((await stage.stored.head(key))?.version).not.toBe(stored.version);
+  expect(await api.readReviewVideo(reviewer, ticket, 'bytes=0-3')).toBeNull();
+  const fresh = ticketOf((await api.viewAsset(reviewer, assetRef)).preview);
+  refuse = true;
+  expect(await api.readReviewVideo(reviewer, fresh, 'bytes=0-3')).toBeNull();
+  expect((await assets().findOne({ _id: id }))?.state).toBe('rejected');
 }, 60000);

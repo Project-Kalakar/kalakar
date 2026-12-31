@@ -289,17 +289,20 @@ for (const width of [390, 1440]) {
         ],
         { windowsHide: true, timeout: 30000 },
       );
-      await page.route('**/sample-movie/*', (route) => {
-        reads.push(route.request().url());
-        expect(route.request().headers()['referer']).toBeUndefined();
-        return route.fulfill({
-          status: 200,
-          contentType: mp4 ? 'video/mp4' : 'video/webm',
-          body: bytes,
-        });
-      });
+      const previewPath = '/api/admin/media/review/video';
+      const preview = (n: number) =>
+        previewPath + '?ticket=10000000-0000-4000-8000-00000000000' + String(n);
       await page.route('**/api/admin/**', (route) => {
-        const { origin, pathname } = new URL(route.request().url());
+        const { pathname, search } = new URL(route.request().url());
+        if (pathname === previewPath) {
+          reads.push(pathname + search);
+          expect(route.request().headers()['referer']).toBeUndefined();
+          return route.fulfill({
+            status: 200,
+            contentType: mp4 ? 'video/mp4' : 'video/webm',
+            body: bytes,
+          });
+        }
         const reply = (json: unknown) => route.fulfill({ json });
         const clip = (n: number) => ({
           ...row(n),
@@ -309,7 +312,7 @@ for (const width of [390, 1440]) {
           video: { durationMs: 1000, hasAudio: n === 4, audioReviewed: false },
           gates: [{ gate: 'duration', measured: 1000, threshold: 2000, outcome: 'passed' }],
           preview: {
-            url: origin + '/sample-movie/' + String(n),
+            url: preview(n),
             expiresAt: n === 3 ? current : future,
             width: 320,
             height: 180,
@@ -383,7 +386,7 @@ for (const width of [390, 1440]) {
       await approve.click();
       await expect(card(2)).toHaveCount(0);
       expect(decisions).toEqual([{ assetRef: ref(2), decision: 'approve', audioReviewed: true }]);
-      expect(reads.every((url) => url.endsWith('/2'))).toBe(true);
+      expect(reads.every((url) => url === preview(2))).toBe(true);
       expect(reads.length).toBeGreaterThan(0);
       await expect(card(4)).toContainText('with sound on');
       await card(4).getByRole('button', { name: 'Reject', exact: true }).click();

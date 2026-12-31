@@ -49,11 +49,15 @@ test.beforeEach(({ context }) => {
     note(`error ${error.error().message}`);
   });
   context.on('requestfailed', (request) => {
-    note(`failed ${request.method()} ${request.url()} ${request.failure()?.errorText ?? ''}`);
+    note(
+      `failed ${request.method()} ${new URL(request.url()).pathname} ${request.failure()?.errorText ?? ''}`,
+    );
   });
   context.on('response', (response) => {
     if (response.status() >= 400) {
-      note(`${String(response.status())} ${response.request().method()} ${response.url()}`);
+      note(
+        `${String(response.status())} ${response.request().method()} ${new URL(response.url()).pathname}`,
+      );
     }
   });
 });
@@ -908,6 +912,8 @@ test('synthetic staff enrol, step up, invite and approve a privileged staff role
       // The buyer site (1.52–1.56): the listed piece as a buyer finds it, with no account.
       // Reduced motion: nothing waits to be scrolled into view (README §4).
       const recording = await prepareRecording(
+        page,
+        invited,
         app.host.contracts(),
         curator,
         await callerOf(invited.context(), app.host.contracts()),
@@ -2117,6 +2123,8 @@ async function verifyIfAsked(page: Page, code: () => Promise<string>): Promise<b
 // Only the authenticated synthetic test identities from startAdminHost are
 // used here. The clip is invented, silent and carries no person's likeness.
 async function prepareRecording(
+  ownerPage: Page,
+  reviewPage: Page,
   contracts: ContractResolver,
   uploader: Caller,
   reviewer: Caller,
@@ -2186,8 +2194,49 @@ async function prepareRecording(
   const { assetRef } = await media.videoUpload(uploader, { action: 'complete', uploadId });
   expect(await runJob('media-video-intake')).toBe(true);
   expect(await runJob('media-video-intake')).toBe(true);
-  expect((await media.viewAsset(reviewer, assetRef)).state).toBe('awaiting_review');
-  await media.decideAsset(reviewer, { assetRef, decision: 'approve', audioReviewed: true });
+  await reviewPage.getByRole('button', { name: 'Overview', exact: true }).click();
+  await reviewPage.getByRole('button', { name: 'Pictures', exact: true }).click();
+  const card = reviewPage.getByRole('listitem').filter({ hasText: assetRef });
+  const preview = card.locator('video');
+  await expect(preview).toHaveAttribute('preload', 'none');
+  const url = await preview.getAttribute('src');
+  if (!url?.startsWith(ADMIN_PREFIX + '/media/review/video?ticket='))
+    throw new Error('Missing private route');
+  const get = (staff: Page, range: string) =>
+    staff.request.get(new URL(url, staff.url()).href, { headers: { range } });
+  expect((await get(ownerPage, 'bytes=4-7')).status()).toBe(404);
+  const privatePart = await get(reviewPage, 'bytes=4-7');
+  expect(privatePart.status()).toBe(206);
+  expect(privatePart.headers()['cache-control']).toBe('private, no-store');
+  expect(privatePart.headers()['cross-origin-resource-policy']).toBe('same-origin');
+  expect(privatePart.headers()['content-range']).toMatch(/^bytes 4-7\/\d+$/);
+  expect((await privatePart.body()).toString('ascii')).toBe('ftyp');
+  expect((await get(reviewPage, 'bytes=0-1,4-5')).status()).toBe(416);
+  if (
+    await preview.evaluate(
+      (v: HTMLVideoElement) => v.canPlayType('video/mp4; codecs="avc1.42E01E"') !== '',
+    )
+  ) {
+    const played = reviewPage.waitForResponse(
+      (res) =>
+        res.request().resourceType() === 'media' &&
+        res.url() === new URL(url, reviewPage.url()).href,
+    );
+    await preview.evaluate(async (v: HTMLVideoElement) => v.play());
+    const response = await played;
+    expect(response.ok()).toBe(true);
+    expect((await response.request().headerValue('referer')) ?? '').toBe('');
+    const confirm = card.getByRole('checkbox');
+    await expect(confirm).toBeEnabled();
+    await confirm.check();
+    await card.getByRole('button', { name: 'Approve and publish' }).click();
+    await expect(card).toHaveCount(0);
+  } else {
+    // The separate display checks use WebM if this browser lacks H.264.
+    await media.decideAsset(reviewer, { assetRef, decision: 'approve', audioReviewed: true });
+  }
+  expect((await media.viewAsset(reviewer, assetRef)).state).toBe('approved');
+  expect((await get(reviewPage, 'bytes=4-7')).status()).toBe(404);
   return {
     assetRef,
     withdraw: () => media.withdrawAsset(reviewer, { assetRef, reasonCode: 'MEDIA.TAKEDOWN' }),

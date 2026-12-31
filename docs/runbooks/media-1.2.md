@@ -129,7 +129,12 @@ identities without enrolling anyone on the development stack.
 
 An uploader can see the receipt. A different reviewer must watch the
 recording and confirm sound or silence. The desk shows private HD playback
-with an expiring link. Refresh a stale card. A missing grant or changed
+through a [session-bound preview](../decisions/0167-private-video-previews.md).
+Refresh a stale card, including after a restart. The same staff session
+can request a byte range until expiry. Another session cannot reuse the
+ticket. Check the original link again after a decision or withdrawal.
+It must no longer return bytes. Keep ticket values out of logs and
+screenshots. A missing grant or changed
 notice prevents publication. Reject any recording with unconsented people,
 names or locations including spoken information. A new grant needs a
 fresh upload. Never treat a test identity's attestation as a live approval.

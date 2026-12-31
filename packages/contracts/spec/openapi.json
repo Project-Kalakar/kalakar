@@ -4404,8 +4404,16 @@
                             "type": "object",
                             "properties": {
                               "url": {
-                                "type": "string",
-                                "format": "uri"
+                                "anyOf": [
+                                  {
+                                    "type": "string",
+                                    "format": "uri"
+                                  },
+                                  {
+                                    "type": "string",
+                                    "pattern": "^\\/api\\/admin\\/media\\/review\\/video\\?ticket=[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+                                  }
+                                ]
                               },
                               "width": {
                                 "type": "integer",
@@ -4767,8 +4775,16 @@
                           "type": "object",
                           "properties": {
                             "url": {
-                              "type": "string",
-                              "format": "uri"
+                              "anyOf": [
+                                {
+                                  "type": "string",
+                                  "format": "uri"
+                                },
+                                {
+                                  "type": "string",
+                                  "pattern": "^\\/api\\/admin\\/media\\/review\\/video\\?ticket=[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+                                }
+                              ]
                             },
                             "width": {
                               "type": "integer",
@@ -5183,8 +5199,16 @@
                           "type": "object",
                           "properties": {
                             "url": {
-                              "type": "string",
-                              "format": "uri"
+                              "anyOf": [
+                                {
+                                  "type": "string",
+                                  "format": "uri"
+                                },
+                                {
+                                  "type": "string",
+                                  "pattern": "^\\/api\\/admin\\/media\\/review\\/video\\?ticket=[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+                                }
+                              ]
                             },
                             "width": {
                               "type": "integer",
@@ -5553,8 +5577,16 @@
                           "type": "object",
                           "properties": {
                             "url": {
-                              "type": "string",
-                              "format": "uri"
+                              "anyOf": [
+                                {
+                                  "type": "string",
+                                  "format": "uri"
+                                },
+                                {
+                                  "type": "string",
+                                  "pattern": "^\\/api\\/admin\\/media\\/review\\/video\\?ticket=[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+                                }
+                              ]
                             },
                             "width": {
                               "type": "integer",
@@ -6175,8 +6207,16 @@
                             "type": "object",
                             "properties": {
                               "url": {
-                                "type": "string",
-                                "format": "uri"
+                                "anyOf": [
+                                  {
+                                    "type": "string",
+                                    "format": "uri"
+                                  },
+                                  {
+                                    "type": "string",
+                                    "pattern": "^\\/api\\/admin\\/media\\/review\\/video\\?ticket=[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+                                  }
+                                ]
                               },
                               "width": {
                                 "type": "integer",
@@ -25792,6 +25832,77 @@
                 "description": "Request correlation ID."
               }
             }
+          },
+          "default": {
+            "description": "Request refused",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/admin/media/review/video": {
+      "get": {
+        "operationId": "readReviewVideo",
+        "security": [
+          {
+            "accessCookie": []
+          }
+        ],
+        "parameters": [
+          {
+            "in": "query",
+            "name": "ticket",
+            "required": true,
+            "schema": {
+              "$schema": "https://json-schema.org/draft/2020-12/schema",
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-4[0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12})$"
+            }
+          },
+          {
+            "in": "header",
+            "name": "Range",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Private review recording",
+            "content": {
+              "video/mp4": {
+                "schema": {
+                  "type": "string",
+                  "format": "binary"
+                }
+              }
+            }
+          },
+          "206": {
+            "description": "One byte range of the private recording",
+            "content": {
+              "video/mp4": {
+                "schema": {
+                  "type": "string",
+                  "format": "binary"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Preview unavailable"
+          },
+          "416": {
+            "description": "Range not satisfiable"
           },
           "default": {
             "description": "Request refused",

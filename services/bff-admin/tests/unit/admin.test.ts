@@ -418,3 +418,91 @@ describe('the admin HTTP boundary', () => {
     ]);
   });
 });
+
+it('serves private video only to staff through an unambiguous same-origin request', async () => {
+  const registry = new ContractRegistry();
+  const calls: unknown[] = [];
+  const ticket = '10000000-0000-4000-8000-000000000001';
+  const path = '/media/review/video';
+  const media: Pick<MediaContract, 'readReviewVideo'> = {
+    readReviewVideo: (caller, token, range) => {
+      calls.push([caller.actor, caller.sessionId, token, range]);
+      if (range === 'bytes=2-') return Promise.resolve({ size: 2, window: null });
+      if (range === 'bytes=1-1')
+        return Promise.resolve({
+          size: 2,
+          window: { start: 1, end: 1, partial: true },
+          bytes: Uint8Array.of(2),
+        });
+      if (range === 'bytes=0-1')
+        return Promise.resolve({
+          size: 2,
+          window: { start: 0, end: 1, partial: true },
+          bytes: Uint8Array.of(1),
+        });
+      if (range !== undefined) return Promise.resolve(null);
+      return Promise.resolve({
+        size: 2,
+        window: { start: 0, end: 1, partial: false },
+        bytes: Uint8Array.of(1, 2),
+      });
+    },
+  };
+  registry.bind(MEDIA_DESK, media as MediaContract);
+  const server = adminBff(registry);
+  const request = { ...signedIn(path, null, 'GET'), query: { ticket } };
+  const browser = request.browser;
+  if (!browser || !request.caller) throw new Error('Missing synthetic staff request');
+  expect(server.isPublic('GET', path)).toBe(false);
+  expect((await server.handle({ ...request, caller: null })).status).toBe(403);
+  expect(
+    (await server.handle({ ...request, caller: { ...request.caller, accountKind: 'buyer' } }))
+      .status,
+  ).toBe(403);
+  for (const query of [
+    {},
+    { ticket: [ticket, ticket] },
+    { ticket, user: 'other' },
+    { ticket: 'bad' },
+  ]) {
+    expect((await server.handle({ ...request, query })).status).toBe(404);
+  }
+  for (const fetchSite of ['same-site', 'cross-site', 'none']) {
+    expect((await server.handle({ ...request, browser: { ...browser, fetchSite } })).status).toBe(
+      404,
+    );
+  }
+  expect(calls).toEqual([]);
+  const get = (range: string) =>
+    server.handle({ ...request, browser: { ...browser, range, adminRequest: false } });
+  const partial = await get('bytes=1-1');
+  expect(calls).toEqual([[person.displayId, person.id, ticket, 'bytes=1-1']]);
+  expect(partial).toEqual({
+    status: 206,
+    body: Uint8Array.of(2),
+    headers: {
+      'cache-control': 'private, no-store',
+      'accept-ranges': 'bytes',
+      'cross-origin-resource-policy': 'same-origin',
+      'x-content-type-options': 'nosniff',
+      'content-type': 'video/mp4',
+      'content-range': 'bytes 1-1/2',
+      'content-length': '1',
+    },
+  });
+  const full = await server.handle(request);
+  expect(full.status).toBe(200);
+  expect(full.headers?.['content-range']).toBeUndefined();
+  expect(full.headers?.['content-length']).toBe('2');
+  expect(full.body).toEqual(Uint8Array.of(1, 2));
+  const invalid = await get('bytes=2-');
+  expect(invalid.status).toBe(416);
+  expect(invalid.headers?.['content-range']).toBe('bytes */2');
+  expect(invalid.body).toBeUndefined();
+  for (const range of ['bytes=0-1', 'bytes=0-0']) {
+    const missing = await get(range);
+    expect(missing.status).toBe(404);
+    expect(missing.headers?.['content-range']).toBeUndefined();
+    expect(missing.body).toBeUndefined();
+  }
+});

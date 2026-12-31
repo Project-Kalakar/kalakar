@@ -1,6 +1,6 @@
-import { byteWindow } from '../../src/byte-window.js';
 import { describe, expect, it } from '@jest/globals';
 import {
+  byteWindow,
   CATALOGUE_PAGE,
   ContractRegistry,
   type ArtisanPageContract,

@@ -2,6 +2,8 @@ import { readFile, writeFile } from 'node:fs/promises';
 import { z } from 'zod';
 import {
   ADMIN_ACCESS_COOKIE,
+  REVIEW_VIDEO_PATH,
+  reviewVideoQuery,
   ADMIN_PREFIX,
   ADMIN_REFRESH_COOKIE,
   ADMIN_REQUEST_HEADER,
@@ -82,6 +84,30 @@ function openApi() {
       ];
     }),
   );
+  // Private, authenticated binary read outside the JSON operations.
+  const mp4 = { 'video/mp4': { schema: { type: 'string', format: 'binary' } } };
+  adminPaths[ADMIN_PREFIX + REVIEW_VIDEO_PATH] = {
+    get: {
+      operationId: 'readReviewVideo',
+      security: [{ accessCookie: [] }],
+      parameters: [
+        {
+          in: 'query',
+          name: 'ticket',
+          required: true,
+          schema: z.toJSONSchema(reviewVideoQuery.shape.ticket),
+        },
+        { in: 'header', name: 'Range', required: false, schema: { type: 'string' } },
+      ],
+      responses: {
+        200: { description: 'Private review recording', content: mp4 },
+        206: { description: 'One byte range of the private recording', content: mp4 },
+        404: { description: 'Preview unavailable' },
+        416: { description: 'Range not satisfiable' },
+        default: problem,
+      },
+    },
+  };
   // The buyer site's reads (1.52): GET, public, the query in the address.
   const buyerPaths = Object.fromEntries(
     Object.entries(buyerOperations).map(([id, operation]) => {

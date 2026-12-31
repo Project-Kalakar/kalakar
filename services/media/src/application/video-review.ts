@@ -1,9 +1,23 @@
-import { createHash } from 'node:crypto';
-import type { MediaAssetView, MediaReviewDecision } from '@kalakar/contracts';
+import { createHash, randomUUID } from 'node:crypto';
+import {
+  byteWindow,
+  REVIEW_VIDEO_PATH,
+  type MediaContract,
+  type MediaAssetView,
+  type MediaReviewDecision,
+} from '@kalakar/contracts';
+import { ADMIN_PREFIX } from '@kalakar/contracts/admin';
+import { toDisplayId, type Id } from '@kalakar/ids';
 import type { ServiceMongo } from '@kalakar/mongo';
-import type { Authority } from '@kalakar/permissions';
+import type { Authority, Caller } from '@kalakar/permissions';
 import { MediaError } from '../domain/errors.js';
-import { clipFiles, clipScope, videoGates, type VideoAsset } from '../domain/video.js';
+import {
+  clipFiles,
+  clipScope,
+  videoGates,
+  type VideoAsset,
+  type ReviewAsset,
+} from '../domain/video.js';
 import type { Cdn } from '../infrastructure/cdn.js';
 import type { Library } from '../infrastructure/library.js';
 import { approvedEvent } from '../events/asset-events.js';
@@ -17,6 +31,19 @@ interface Grant {
   vault_consent_seq: number;
   notice_version: number;
 }
+interface Ticket {
+  actor: string;
+  session: string;
+  onBehalfOf: string | null;
+  ref: string;
+  revision: number;
+  version: string;
+  size: number;
+  expires: number;
+  sequence: number | undefined;
+  notice: number | undefined;
+}
+
 interface Deps {
   mongo: ServiceMongo;
   library: Library;
@@ -26,7 +53,7 @@ export type VideoReview = ReturnType<typeof videoReview>;
 
 // One host owns the synthetic queue. Share this serial section across publication,
 // the consent consumer and staff takedown, including their storage calls.
-export function videoReview({ mongo, library, cdn }: Deps) {
+export function videoReview({ mongo, library, cdn }: Deps, nowMs = Date.now) {
   let last = Promise.resolve();
   function serial<T>(task: () => Promise<T>) {
     const next = last.then(task);
@@ -71,30 +98,113 @@ export function videoReview({ mongo, library, cdn }: Deps) {
     return { outputs, grant };
   }
 
-  async function preview(asset: VideoAsset): Promise<MediaAssetView['preview']> {
+  // Isolated single host only. A restart drops all outstanding tickets. Bound
+  // the table even if a reviewer repeatedly reloads a full queue.
+  const maxTickets = 1024;
+  const tickets = new Map<string, Ticket>();
+  async function preview(asset: VideoAsset, caller: Caller): Promise<MediaAssetView['preview']> {
     if (asset.state !== 'awaiting_review') return null;
     try {
       const {
         outputs: { hd },
+        grant,
       } = await check(asset);
-      if (hd.key !== 'variant/' + asset._id + '/720p.mp4') return null;
+      if (
+        hd.key !== 'variant/' + asset._id + '/720p.mp4' ||
+        hd.is_watermarked !== (asset.usage === 'work_in_progress')
+      )
+        return null;
       const stored = await library.head(hd.key);
       if (
         stored?.bytes !== hd.bytes ||
         stored.contentType !== 'video/mp4' ||
-        !stored.metadata['sha256']
+        !stored.metadata['sha256'] ||
+        !stored.version ||
+        stored.version === 'null'
       )
         return null;
-      const seconds = 600;
-      const expiresAt = new Date(Date.now() + seconds * 1000).toISOString();
+      const { grant: current } = await check(asset);
+      if (
+        grant?.vault_consent_seq !== current?.vault_consent_seq ||
+        grant?.notice_version !== current?.notice_version
+      )
+        return null;
+      const now = nowMs();
+      for (const [key, item] of tickets) {
+        if (item.expires > now && tickets.size < maxTickets) break;
+        tickets.delete(key);
+      }
+      const ticket = randomUUID();
+      const expires = now + 600_000;
+      tickets.set(ticket, {
+        actor: caller.actor,
+        session: caller.sessionId,
+        onBehalfOf: caller.onBehalfOf,
+        ref: toDisplayId('asset', asset._id as Id<'asset'>),
+        revision: asset.version,
+        version: stored.version,
+        size: hd.bytes,
+        expires,
+        sequence: grant?.vault_consent_seq,
+        notice: grant?.notice_version,
+      });
       return {
-        url: await library.signGet(hd.key, seconds),
+        url: ADMIN_PREFIX + REVIEW_VIDEO_PATH + '?ticket=' + ticket,
         width: hd.width_px,
         height: hd.height_px,
-        expiresAt,
+        expiresAt: new Date(expires).toISOString(),
       };
     } catch (error) {
       // Keep the rest of the queue usable and allow a refusal when consent has lapsed.
+      if (error instanceof MediaError) return null;
+      throw error;
+    }
+  }
+
+  async function read(
+    caller: Caller,
+    ticket: string,
+    range: string | undefined,
+    load: (caller: Caller, ref: string) => Promise<ReviewAsset>,
+  ): ReturnType<MediaContract['readReviewVideo']> {
+    const item = tickets.get(ticket);
+    if (
+      item?.actor !== caller.actor ||
+      item.session !== caller.sessionId ||
+      item.onBehalfOf !== caller.onBehalfOf ||
+      item.expires <= nowMs()
+    )
+      return null;
+    const current = async () => {
+      const asset = await load(caller, item.ref);
+      if (asset.media_kind !== 'video' || asset.version !== item.revision) return null;
+      const {
+        grant,
+        outputs: { hd },
+      } = await check(asset);
+      if (
+        grant?.vault_consent_seq !== item.sequence ||
+        grant?.notice_version !== item.notice ||
+        hd.bytes !== item.size ||
+        hd.key !== 'variant/' + asset._id + '/720p.mp4' ||
+        hd.is_watermarked !== (asset.usage === 'work_in_progress') ||
+        tickets.get(ticket) !== item ||
+        item.expires <= nowMs()
+      )
+        return null;
+      return asset._id;
+    };
+    try {
+      const id = await current();
+      if (!id) return null;
+      const size = item.size;
+      const window = byteWindow(range, size);
+      if (!window) return { size, window: null };
+      const { start, end } = window;
+      const bytes = await library.reviewRange(id, item.version, size, start, end);
+      if (bytes?.length !== end - start + 1 || (await current()) !== id) return null;
+      return { size, window, bytes };
+    } catch (error) {
       if (error instanceof MediaError) return null;
       throw error;
     }
@@ -193,5 +303,5 @@ export function videoReview({ mongo, library, cdn }: Deps) {
       throw error;
     }
   }
-  return { serial, approve, preview, remove };
+  return { serial, approve, preview, read, remove };
 }
