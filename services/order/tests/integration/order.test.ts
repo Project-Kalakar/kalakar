@@ -1,3 +1,4 @@
+import { orderRegister } from '../../src/application/order-register.js';
 import { readNote } from '../../src/application/return-note.js';
 import { originalDispatch } from '../../src/application/reliability.js';
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from '@jest/globals';
@@ -2094,5 +2095,191 @@ describe('paying for an order (DM-12 §04, DM-11 §09; decision 0097)', () => {
         'ORDER.BAD_REQUEST',
       );
     });
+    it('keeps staff order reads scoped, excludes explanations and keeps the reported timeline', async () => {
+      const { me, placed, items } = await deliveredOrder();
+      const service = { ...deps(), sampleNotes: true };
+      const explanation = 'Synthetic private damage note';
+      const piece = items[0]?.piece ?? '';
+      const result = await orderContract(service).requestReturn(me, {
+        order: placed.order,
+        piece,
+        claim: 'RET.DAMAGED_IN_TRANSIT',
+        note: Personal.of(explanation),
+      });
+      const reason = 'Synthetic decision text';
+      await decideReturn(service, staff(), {
+        request: result.returns[0]?.request ?? '',
+        approve: true,
+        reasoning: reason,
+      });
+      const reader = staff();
+      const lookup = { order: placed.order };
+      const register = orderRegister(service);
+      permissionsAsked.length = 0;
+      const page = await register.page(reader, { state: 'delivered' });
+      const found = await register.read(reader, lookup);
+      expect(permissionsAsked).toEqual(['order.view', 'order.view']);
+      expect(page.items.every((item) => item.state === 'delivered')).toBe(true);
+      expect(page.items[0]).toMatchObject({
+        buyer: me.actor,
+        pieces: 1,
+        order: placed.order,
+        hasPayment: true,
+        payableMinor: placed.payableMinor,
+      });
+      expect(found).toMatchObject({
+        buyer: me.actor,
+        state: 'delivered',
+        lines: placed.lines,
+        pieces: 1,
+        promise: {
+          dispatchBy: placed.promise.dispatchBy,
+          deliveryEarliest: placed.promise.deliveryEarliest,
+          deliveryLatest: placed.promise.deliveryLatest,
+        },
+        returns: [{ piece, claim: 'RET.DAMAGED_IN_TRANSIT', state: 'approved' }],
+      });
+      expect(found.timeline).toEqual(
+        result.timeline.map((entry) => ({ ...entry, occurredAt: entry.occurredAt.toISOString() })),
+      );
+      expect(JSON.stringify([found, page])).not.toContain(explanation);
+      expect(JSON.stringify([found, page])).not.toContain(reason);
+      expect(found.promise).not.toHaveProperty('displayedText');
+      const separated: AccessContract = {
+        evaluate: async (req) => {
+          const reply = await access.evaluate(req);
+          if (reply.kind !== 'permit') return reply;
+          const { authority } = reply;
+          return {
+            kind: 'permit',
+            authority: { ...authority, context: { ...authority.context, isSynthetic: false } },
+          };
+        },
+      };
+      const other = orderRegister({ ...service, access: () => separated });
+      expect(await other.page(reader, {})).toEqual({ items: [], next: null });
+      await expect(other.read(reader, lookup)).rejects.toMatchObject({
+        code: 'ORDER.UNKNOWN_ORDER',
+      });
+      await expect(
+        register.read({ ...reader, onBehalfOf: me.actor }, lookup),
+      ).rejects.toMatchObject({ code: 'ORDER.UNKNOWN_ORDER' });
+      await expect(register.page(reader, { before: 'invalid' })).rejects.toMatchObject({
+        code: 'ORDER.BAD_REQUEST',
+      });
+      refused = true;
+      await expect(register.read(reader, lookup)).rejects.toThrow();
+      await expect(register.page(reader, {})).rejects.toThrow();
+    });
+    it('reads a linked payment only on demand, checks every link and never queries the gateway', async () => {
+      const { me, placed } = await placedOrder([1400]);
+      const lookup = { order: placed.order };
+      const reviewer = staff();
+      const register = orderRegister(deps());
+      expect((await register.read(reviewer, lookup)).payment).toEqual({ kind: 'not_linked' });
+      const paying = await order().pay(me, placed.order);
+      const ref = paying.order.paymentIntent ?? '';
+      const item = intents.get(ref);
+      if (!item) throw Error('No test intent');
+      const captured = {
+        ...item,
+        state: 'partly_refunded' as const,
+        capturedMinor: item.amountMinor,
+        capturedAt: clock,
+        refundedMinor: 100n,
+      };
+      const visited: string[] = [];
+      const reader = (reply: PaymentIntentView | null | Error) =>
+        orderRegister({
+          ...deps(),
+          payments: () => ({
+            ...payments,
+            view: async (intent) => {
+              visited.push(intent);
+              if (reply instanceof Error) throw reply;
+              return Promise.resolve(reply);
+            },
+            status: () => Promise.reject(Error('No gateway request')),
+          }),
+        });
+      const bank = reader(captured);
+      await bank.page(reviewer, {});
+      expect(visited).toEqual([]);
+      expect((await bank.read(reviewer, lookup)).payment).toEqual({
+        kind: 'recorded',
+        intent: ref,
+        state: 'partly_refunded',
+        capturedMinor: '140000',
+        refundedMinor: '100',
+        capturedAt: clock.toISOString(),
+        gateway: 'stand_in',
+      });
+      expect(visited).toEqual([ref]);
+      for (const mismatch of [
+        null,
+        Error('Synthetic outage'),
+        { ...captured, isSynthetic: false },
+        { ...captured, intent: toDisplayId('pay', newId('pay')) },
+        { ...captured, order: toDisplayId('order', newId('order')) },
+        { ...captured, amountMinor: 1n },
+      ]) {
+        expect((await reader(mismatch).read(reviewer, lookup)).payment).toEqual({
+          kind: 'unavailable',
+        });
+      }
+    });
+    it('orders exact ties consistently for the buyer and staff, including late reports', async () => {
+      const { me, placed } = await placedOrder([1500]);
+      const id = fromDisplayId('order', placed.order);
+      // Deliberately identical PostgreSQL timestamps. Two reports arrive
+      // in the same write and a third has an earlier recording time.
+      const when = new Date(clock.getTime() + MINUTE);
+      await sql(
+        `INSERT INTO app.timeline_entry
+           (timeline_entry_id,order_id,entry_kind,source,timeline_source_confidence,
+            location_granularity,occurred_at,source_event_id,recorded_at)
+         VALUES
+           ($1,$2,'quality_checked','hub','reported','none',$3,$4,$3),
+           ($5,$2,'packed','hub','reported','none',$3,$6,$3),
+           ($7,$2,'arrived_at_hub','hub','reported','none',$3,$8,$3::timestamptz - interval '1 microsecond')`,
+        [newUuidV7(), id, when, newUuidV7(), newUuidV7(), newUuidV7(), newUuidV7(), newUuidV7()],
+      );
+      const view = await orderRegister(deps()).read(staff(), { order: placed.order });
+      const buyerView = await order().order(me, placed.order);
+      const expected = [
+        'order_placed',
+        'expected_delivery',
+        'arrived_at_hub',
+        'quality_checked',
+        'packed',
+      ];
+      expect(view.timeline.map((t) => t.kind)).toEqual(expected);
+      expect(buyerView.timeline.map((t) => t.kind)).toEqual(expected);
+    });
+    it('uses the last visible record even across identical placement times', async () => {
+      const reader = staff();
+      const register = orderRegister(deps());
+      const group: string[] = [];
+      const base = clock;
+      for (let i = 0; i < 21; i++) {
+        clock = base;
+        group.push((await placedOrder([1500])).placed.order);
+      }
+      expect(new Set(group).size).toBe(21);
+      const page = await register.page(reader, { state: 'placed' });
+      expect(page.items).toHaveLength(20);
+      const expected = group.toSorted().reverse();
+      expect(page.items.map((r) => r.order)).toEqual(expected.slice(0, 20));
+      const before = page.next;
+      if (!before) throw Error('Missing page');
+      expect(before).toBe(expected[19]);
+      const rest = await register.page(reader, { state: 'placed', before });
+      expect(rest.items[0]?.order).toBe(expected[20]);
+      expect(
+        rest.items.every(
+          (r) => r.state === 'placed' && !page.items.some((p) => p.order === r.order),
+        ),
+      ).toBe(true);
+    }, 120000);
   });
 });

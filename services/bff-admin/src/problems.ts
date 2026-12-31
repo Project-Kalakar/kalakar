@@ -405,6 +405,8 @@ export function domainProblem(error: unknown): BffResponse | undefined {
         code: error.code,
       });
     // Returns (decision 0103; F-14).
+    case 'ORDER.UNKNOWN_ORDER':
+      return problem(404, 'Order unavailable. Refresh orders and try again.', { code: error.code });
     case 'ORDER.UNKNOWN_RETURN':
       return problem(404, 'No return has that reference', { code: error.code });
     case 'ORDER.RETURN_DECIDED':

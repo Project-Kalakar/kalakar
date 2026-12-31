@@ -22,6 +22,7 @@ import { catalogueRoutes } from './catalogue.js';
 import { monitoring, deliveryMonitor, recoveryMonitor } from './monitoring.js';
 import { overview } from './overview.js';
 import { returnRoutes } from './returns.js';
+import { orderRoutes } from './orders.js';
 
 export function adminBff(contracts: ContractResolver): Bff {
   const staff = () => contracts.resolve(STAFF);
@@ -41,6 +42,7 @@ export function adminBff(contracts: ContractResolver): Bff {
     ...invoiceRoutes(contracts),
     ...provenanceRoutes(contracts),
     ...catalogueRoutes(contracts),
+    ...orderRoutes(contracts),
     ...returnRoutes(contracts),
     overview(contracts),
     monitoring(contracts),

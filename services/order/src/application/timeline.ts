@@ -38,3 +38,25 @@ export async function timeline(
     ],
   );
 }
+
+// Keep the buyer and staff reads in the same order, including events
+// that share both timestamps in this append-only table.
+export async function timelineOf(tx: Tx, orderId: string) {
+  const { rows: entries } = await tx.query<{
+    entry_kind: string;
+    timeline_source_confidence: 'confirmed' | 'reported' | 'expected';
+    occurred_at: Date;
+    expected_on: string | null;
+  }>(
+    `SELECT entry_kind, timeline_source_confidence, occurred_at,
+            to_char(expected_on, 'YYYY-MM-DD') AS expected_on
+       FROM app.timeline_entry WHERE order_id = $1 ORDER BY occurred_at, recorded_at, ctid`,
+    [orderId],
+  );
+  return entries.map((entry) => ({
+    kind: entry.entry_kind,
+    confidence: entry.timeline_source_confidence,
+    occurredAt: entry.occurred_at,
+    expectedOn: entry.expected_on,
+  }));
+}

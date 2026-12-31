@@ -171,7 +171,7 @@ export function Modal({ label, onClose, className, children, busy }: ModalProps)
 const groups = [
   ['Workspace', ['home', 'approvals', 'messages']],
   ['Makers and pieces', ['artisans', 'pieces', 'media', 'provenance', 'gi', 'hub']],
-  ['Shop', ['catalogue', 'pricing', 'returns']],
+  ['Shop', ['catalogue', 'pricing', 'orders', 'returns']],
   ['Money', ['payouts', 'invoices']],
   ['People and safety', ['staff', 'rights', 'audit']],
   ['System', ['monitoring', 'delivery', 'switches']],

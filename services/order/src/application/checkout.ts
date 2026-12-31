@@ -20,7 +20,7 @@ import { linesOf } from './carts.js';
 import { cancelled } from './cancel.js';
 import { returnsOf } from './returns.js';
 import { FORM, nowOf, TOPIC, type OrderDeps } from './deps.js';
-import { timeline } from './timeline.js';
+import { timeline, timelineOf } from './timeline.js';
 
 export { timeline } from './timeline.js';
 
@@ -302,17 +302,6 @@ export async function orderView(db: Pool | Tx, orderId: string): Promise<OrderVi
   );
   const [promise] = promises;
   if (promise === undefined) throw new OrderError('ORDER.UNKNOWN_ORDER');
-  const { rows: entries } = await (db as Tx).query<{
-    entry_kind: string;
-    timeline_source_confidence: 'confirmed' | 'reported' | 'expected';
-    occurred_at: Date;
-    expected_on: string | null;
-  }>(
-    `SELECT entry_kind, timeline_source_confidence, occurred_at,
-            to_char(expected_on, 'YYYY-MM-DD') AS expected_on
-       FROM app.timeline_entry WHERE order_id = $1 ORDER BY occurred_at, recorded_at, ctid`,
-    [orderId],
-  );
   return {
     order: order.order_ref,
     state: order.state,
@@ -330,12 +319,7 @@ export async function orderView(db: Pool | Tx, orderId: string): Promise<OrderVi
       deliveryLatest: promise.latest,
       displayedText: promise.displayed_text,
     },
-    timeline: entries.map((entry) => ({
-      kind: entry.entry_kind,
-      confidence: entry.timeline_source_confidence,
-      occurredAt: entry.occurred_at,
-      expectedOn: entry.expected_on,
-    })),
+    timeline: await timelineOf(db as Tx, orderId),
     cancelReason: order.cancel_reason_code,
     paymentIntent:
       order.payment_intent_id === null

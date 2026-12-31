@@ -424,5 +424,6 @@ export {
   MAKER_CONFIRMATION,
   type FirstInspection,
 } from './reliability.js';
+export * from './order-register.js';
 export * from './monitoring.js';
 export { GIFTING, type GiftingContract, type GiftingSubmission } from './gifting.js';

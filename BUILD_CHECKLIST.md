@@ -30,9 +30,10 @@ Both jobs passed on [CI 180](https://github.com/Project-Kalakar/kalakar/actions/
 
 Session 41 · The starting commit passed [CI 190](https://github.com/Project-Kalakar/kalakar/actions/runs/51931678627)
 and [data-models 21](https://github.com/Project-Kalakar/kalakar/actions/runs/52192696560).
-[Session 42](docs/build-log/2026-12-31.md) verified staff Returns locally.
-Orders, hub inspection and buyer payment messages follow in order.
-Check both CI jobs on each revision. No new checklist tick.
+[Session 42](docs/build-log/2026-12-31.md) verified staff Returns on
+[CI 191](https://github.com/Project-Kalakar/kalakar/actions/runs/52865595105).
+Orders passed local checks. Hub inspection and payment messages follow.
+No new checklist tick.
 
 ### Founder review · 25 December 2026
 
@@ -41,7 +42,7 @@ guide the build. Task completion still depends on implementation, checks and the
 
 - **Corporate gifting** · Review smaller enquiries manually (1.57). Verify bank transfers manually first (5.07). Defer custom-order automation (5.18).
 - **Artisan access** · Website availability updates and email invitations for artisan accounts are pending under L.02 and R-0045. Offline registration uses manual upload (1.76).
-- **Console designs** · Use the three supplied handoffs and [matching layouts for missing screens](docs/design/supplement/README.md) under [0143](docs/decisions/0143-console-design-coverage.md). [Staff Messages](docs/decisions/0154-staff-inbox.md) uses the inbox preview. [Hub standards](docs/decisions/0156-hub-standards-review.md) uses the standards preview. [Invoices](docs/decisions/0157-invoice-register.md) uses the register preview. Three supplemental layouts remain. Demonstrations 1.72, 2.49 and 3.33 remain open.
+- **Console designs** · Use the three supplied handoffs and [matching layouts for missing screens](docs/design/supplement/README.md) under [0143](docs/decisions/0143-console-design-coverage.md). [Staff Messages](docs/decisions/0154-staff-inbox.md), [Hub standards](docs/decisions/0156-hub-standards-review.md), [Invoices](docs/decisions/0157-invoice-register.md) and [Returns](docs/decisions/0162-staff-return-review.md) use the previews. Hub inspection and artisan invitation remain. Demonstrations 1.72, 2.49 and 3.33 remain open.
 
 ---
 

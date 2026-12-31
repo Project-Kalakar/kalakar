@@ -31,6 +31,7 @@ import { StandardsScreen } from './standards.js';
 import { GiScreen, ProvenanceScreen } from './provenance.js';
 import { CatalogueScreen } from './catalogue.js';
 import { RightsScreen } from './rights.js';
+import { OrdersScreen } from './orders.js';
 import { ReturnsScreen } from './returns.js';
 
 export function App({ invitation }: { readonly invitation: Invitation | null }) {
@@ -269,6 +270,22 @@ function Console({
       label: 'Payouts',
       allowed: session.permissions.includes('payout.view'),
       content: <PayoutsScreen session={session} stepUp={stepUp} />,
+    },
+    {
+      key: 'orders',
+      label: 'Orders',
+      allowed: session.permissions.includes('order.view'),
+      content: (
+        <OrdersScreen
+          session={session}
+          returns={() => {
+            setArea('returns');
+            requestAnimationFrame(() => {
+              document.getElementById('returns-heading')?.focus();
+            });
+          }}
+        />
+      ),
     },
     {
       key: 'returns',

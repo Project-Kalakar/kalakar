@@ -1,5 +1,11 @@
 import { z } from 'zod';
 import {
+  orderRegisterQuery,
+  orderRegisterPage,
+  orderRegisterLookup,
+  orderRegisterRecord,
+} from './order-register.js';
+import {
   templateProposal,
   templateScope,
   templateOptions,
@@ -1038,6 +1044,8 @@ export const adminOperations = {
     invoiceWire,
   ),
   gstRates: operation('POST', '/invoices/rates', empty, z.array(gstRateWire)),
+  orderRegister: operation('POST', '/orders/list', orderRegisterQuery, orderRegisterPage),
+  registeredOrder: operation('POST', '/orders/read', orderRegisterLookup, orderRegisterRecord),
   returns: operation('POST', '/returns/list', empty, z.array(returnWire)),
   returnNote: operation(
     'POST',
