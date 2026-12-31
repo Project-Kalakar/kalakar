@@ -602,7 +602,11 @@ function Badge({
   );
 }
 
+const visible = (item: NavItem, session: Session) =>
+  item.k !== 'returns' || session.permissions.includes('hub.intake');
+
 function Nav({ active, today }: { readonly active: string; readonly today: Today | null }) {
+  const { session } = useDesk();
   const badges = badgesOf(today);
   return (
     <nav
@@ -634,39 +638,41 @@ function Nav({ active, today }: { readonly active: string; readonly today: Today
           >
             {g.g}
           </span>
-          {g.items.map((i) => {
-            const on = i.k === active;
-            const badge = badges[i.k];
-            return (
-              <A
-                key={i.k}
-                href={i.href}
-                aria-current={on ? 'page' : 'false'}
-                className="kh-nav-item"
-                style={{
-                  display: 'flex',
-                  alignItems: 'center',
-                  gap: '10px',
-                  minHeight: 'var(--nav-item-h)',
-                  padding: '0 10px',
-                  background: on ? 'var(--sunken)' : 'transparent',
-                  color: 'var(--text)',
-                  font: `${on ? '600' : '400'} 14.5px/1.2 var(--font-body)`,
-                }}
-              >
-                <span
+          {g.items
+            .filter((i) => visible(i, session))
+            .map((i) => {
+              const on = i.k === active;
+              const badge = badges[i.k];
+              return (
+                <A
+                  key={i.k}
+                  href={i.href}
+                  aria-current={on ? 'page' : 'false'}
+                  className="kh-nav-item"
                   style={{
-                    width: '6px',
-                    height: '6px',
-                    flex: 'none',
-                    background: on ? 'var(--brand)' : 'transparent',
+                    display: 'flex',
+                    alignItems: 'center',
+                    gap: '10px',
+                    minHeight: 'var(--nav-item-h)',
+                    padding: '0 10px',
+                    background: on ? 'var(--sunken)' : 'transparent',
+                    color: 'var(--text)',
+                    font: `${on ? '600' : '400'} 14.5px/1.2 var(--font-body)`,
                   }}
-                />
-                <span style={{ flex: '1', minWidth: '0' }}>{i.l}</span>
-                {badge !== undefined && <Badge n={badge.n} late={badge.late} />}
-              </A>
-            );
-          })}
+                >
+                  <span
+                    style={{
+                      width: '6px',
+                      height: '6px',
+                      flex: 'none',
+                      background: on ? 'var(--brand)' : 'transparent',
+                    }}
+                  />
+                  <span style={{ flex: '1', minWidth: '0' }}>{i.l}</span>
+                  {badge !== undefined && <Badge n={badge.n} late={badge.late} />}
+                </A>
+              );
+            })}
         </div>
       ))}
       <div
@@ -701,7 +707,7 @@ function Tabs({
       document.body.style.overflow = '';
     };
   }, [more]);
-  const all = NAV.flatMap((g) => g.items);
+  const all = NAV.flatMap((g) => g.items).filter((i) => visible(i, session));
   const rest = all.filter((i) => !i.tab);
   const moreOn = rest.some((i) => i.k === active);
   const late = rest.reduce((sum, i) => sum + (badges[i.k]?.late ?? 0), 0);

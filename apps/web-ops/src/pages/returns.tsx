@@ -1,14 +1,12 @@
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { call, problemOf } from '../api.js';
 import { dayTime, short } from '../kh.js';
 import { Head, Main, useLoad } from '../page.js';
 import { DataTable, Notice, type Row } from '../parts.js';
 import { useDesk } from '../shell.js';
+import './returns.css';
 
-// Returns coming back (decision 0103; F-14, DM-12 §09): each return a person approved, until the hub
-// receives the piece and says whether the claim held. No design exists for this page yet: it is built
-// from the Shipments and Exceptions pages' own parts, to be restyled when the founder designs it.
-const CLAIM: Readonly<Record<string, string>> = {
+const CLAIM = {
   'RET.DAMAGED_IN_TRANSIT': 'Damaged in transit',
   'RET.MISDESCRIBED': 'Not as described',
 };
@@ -21,152 +19,233 @@ interface Said {
 }
 
 export function Returns() {
-  useDesk();
-  const [chosen, setChosen] = useState('');
-  const [busy, setBusy] = useState(false);
-  const [said, setSaid] = useState<Said | null>(null);
-  const loaded = useLoad(() => call('returns', null), []);
-  const all = loaded.data ?? [];
-  const selected = all.find(({ request }) => request === chosen) ?? all[0];
-  const rows: Row[] = all.map((r) => ({
-    key: r.request,
-    open: () => {
-      setChosen(r.request);
-    },
-    cells: {
-      p: { t: 'id', v: r.piece },
-      o: { t: 'id', v: r.order },
-      c: CLAIM[r.claim] ?? r.claim,
-      d: { t: 'mono', v: dayTime(r.decidedAt ?? r.requestedAt) },
-    },
-  }));
-  const receive = (confirmed: boolean) => {
-    if (selected === undefined || busy) return;
-    setBusy(true);
-    call('receiveReturn', { request: selected.request, confirmed })
-      .then(() => {
-        setSaid({
-          tone: 'success',
-          title: confirmed
-            ? `${short(selected.piece)} received: the claim held.`
-            : `${short(selected.piece)} received: the claim did not hold.`,
-          code: '',
-          refNo: '',
-        });
-        setChosen('');
-        loaded.reload();
-      })
-      .catch((failure: unknown) => {
-        const p = problemOf(failure);
-        setSaid({ tone: 'error', title: p.title, code: p.code, refNo: short(p.ref) });
-      })
-      .finally(() => {
-        setBusy(false);
-      });
-  };
-  const button = (danger: boolean) => ({
-    height: 'var(--ctl-h)',
-    border: `1.5px solid ${danger ? 'var(--danger)' : 'var(--text)'}`,
-    background: 'transparent',
-    color: danger ? 'var(--danger)' : 'var(--text)',
-    font: '500 14.5px/1 var(--font-body)',
-    opacity: busy ? 0.45 : 1,
-  });
+  const { session } = useDesk();
+  if (!session.permissions.includes('hub.intake'))
+    return (
+      <Main label="Hub · Returns">
+        <Notice tone="error" title="Intake permission is required to inspect returns." />
+      </Main>
+    );
+  return (
+    <ReceiptDesk key={session.userRef + String(session.isSynthetic)} sample={session.isSynthetic} />
+  );
+}
+
+function ReceiptDesk({ sample }: { readonly sample: boolean }) {
+  const [revision, refresh] = useState(0);
+  const [busy, lock] = useState(false);
+  const [said, report] = useState<Said>();
+  const top = useRef<HTMLDivElement>(null);
+  function reload() {
+    refresh((n) => n + 1);
+    top.current?.focus();
+  }
   return (
     <Main label="Hub · Returns" gap="16px">
-      <Head kicker="Follow-up · approved returns on their way back" title="Returns" />
-      {said !== null && (
-        <Notice tone={said.tone} title={said.title} code={said.code} refNo={said.refNo} />
-      )}
-      <div style={{ display: 'flex', flexWrap: 'wrap', gap: '16px', alignItems: 'flex-start' }}>
-        <section style={{ flex: '1.6 1 420px', minWidth: '0' }}>
+      <div ref={top} tabIndex={-1} className="receipt-anchor">
+        <Head
+          kicker="Follow-up · Approved returns"
+          title="Returns"
+          aside={
+            <button
+              className="receipt-control"
+              type="button"
+              disabled={busy}
+              onClick={() => {
+                report(undefined);
+                reload();
+              }}
+            >
+              Refresh returns
+            </button>
+          }
+        />
+      </div>
+      {said && <Notice {...said} />}
+      <Inspections
+        key={revision}
+        sample={sample}
+        busy={busy}
+        lock={lock}
+        report={report}
+        reload={reload}
+      />
+    </Main>
+  );
+}
+
+// Remount on refresh. A successful receipt must disappear even if the
+// following list request fails. Never repeat the write to retry a read.
+function Inspections({
+  sample,
+  busy,
+  lock,
+  report,
+  reload,
+}: {
+  readonly sample: boolean;
+  readonly busy: boolean;
+  readonly lock: (value: boolean) => void;
+  readonly report: (value: Said | undefined) => void;
+  readonly reload: () => void;
+}) {
+  const loaded = useLoad(() => call('returns', null), []);
+  const [chosen, select] = useState('');
+  const [uncertain, block] = useState(false);
+  const card = useRef<HTMLElement>(null);
+  const items = loaded.data ?? [];
+  if (items.some((row) => row.isSynthetic !== sample || row.decidedAt === null)) {
+    return (
+      <Notice
+        tone="error"
+        title="The queue could not be verified. Refresh returns before inspecting."
+      />
+    );
+  }
+  const selected = items.find((r) => r.request === chosen) ?? items[0];
+  const rows: Row[] = items.map((r) => {
+    const open = () => {
+      if (busy) return;
+      select(r.request);
+      requestAnimationFrame(() => {
+        card.current?.focus({ preventScroll: true });
+        card.current?.scrollIntoView({ block: 'start' });
+      });
+    };
+    return {
+      key: r.request,
+      hi: r.request === selected?.request,
+      open,
+      cells: {
+        p: { t: 'id', v: r.piece },
+        o: { t: 'id', v: r.order },
+        c: CLAIM[r.claim],
+        d: { t: 'mono', v: dayTime(r.decidedAt) },
+        inspect: {
+          t: 'acts',
+          acts: [{ label: 'Inspect', title: 'Inspect ' + r.piece, on: open, off: busy }],
+        },
+      },
+    };
+  });
+  async function receive(confirmed: boolean) {
+    if (!selected || busy || uncertain) return;
+    lock(true);
+    report(undefined);
+    try {
+      await call('receiveReturn', { request: selected.request, confirmed });
+      report({
+        tone: 'success',
+        title: confirmed
+          ? `${short(selected.piece)} received: the claim held.`
+          : `${short(selected.piece)} received: the claim did not hold.`,
+        code: '',
+        refNo: '',
+      });
+      reload();
+    } catch (failure) {
+      block(true);
+      const p = problemOf(failure);
+      report({
+        tone: 'error',
+        title: p.title + ' Refresh returns to check receipt before trying again.',
+        code: p.code,
+        refNo: short(p.ref),
+      });
+    } finally {
+      lock(false);
+    }
+  }
+  return (
+    <div className="receipt-grid">
+      <section className="receipt-queue">
+        <h2>Returns to receive</h2>
+        {loaded.data !== null && (
+          <p>
+            Oldest requests first · {items.length === 200 ? 'First 200' : String(items.length)}{' '}
+            shown · IST
+          </p>
+        )}
+        <div className="receipt-scroll">
           <DataTable
             label="Returns to receive"
             cols={[
               { k: 'p', l: 'Piece' },
               { k: 'o', l: 'Order' },
               { k: 'c', l: 'Claim' },
-              { k: 'd', l: 'Approved', ph: false },
+              { k: 'd', l: 'Approved' },
+              { k: 'inspect', l: 'Review' },
             ]}
             rows={rows}
-            state={loaded.state === 'error' || loaded.state === 'loading' ? loaded.state : 'ready'}
+            state={loaded.state}
             errCode={loaded.code}
             errRef={loaded.refNo}
-            onRetry={loaded.reload}
+            onRetry={reload}
             emptyTitle="No approved return is on its way back."
-            emptyLine="A return a person approves in the admin console waits here until the piece arrives."
-            minW="560px"
+            emptyLine="Approved returns appear here until the piece arrives."
+            minW="620px"
+            breakAt={1200}
           />
+        </div>
+      </section>
+      {selected && (
+        <section
+          className="receipt-card receipt-anchor"
+          ref={card}
+          tabIndex={-1}
+          aria-label={'Receive ' + selected.piece}
+        >
+          <div>
+            <span>Inspect on arrival{sample ? ' · Sample' : ''}</span>
+            <h2>{selected.piece}</h2>
+          </div>
+          <dl>
+            <dt>Order</dt>
+            <dd>{selected.order}</dd>
+            <dt>Delivered</dt>
+            <dd>{dayTime(selected.deliveredAt)} IST</dd>
+            <dt>Approved</dt>
+            <dd>{dayTime(selected.decidedAt)} IST</dd>
+          </dl>
+          <div className="receipt-claim">
+            <span>Buyer’s claim</span>
+            <h3>{CLAIM[selected.claim]}</h3>
+          </div>
+          <p>
+            Match the piece code to its tag. Inspect the returned piece before recording your
+            finding.
+          </p>
+          <div className="receipt-actions">
+            <button
+              className="receipt-control"
+              type="button"
+              disabled={busy || uncertain}
+              onClick={() => {
+                void receive(true);
+              }}
+            >
+              Claim confirmed
+            </button>
+            <button
+              className="receipt-control"
+              type="button"
+              disabled={busy || uncertain}
+              onClick={() => {
+                void receive(false);
+              }}
+            >
+              Claim not confirmed
+            </button>
+          </div>
+          {uncertain && (
+            <Notice tone="error" title="Refresh returns before recording another receipt." />
+          )}
+          <p>
+            Either choice records receipt. Confirmed transit damage still pays the artisan in full.
+            The buyer’s refund follows the credit note.
+          </p>
         </section>
-        {selected !== undefined && (
-          <section
-            aria-label={`Receive ${selected.piece}`}
-            style={{
-              flex: '1 1 300px',
-              minWidth: '0',
-              display: 'flex',
-              flexDirection: 'column',
-              gap: '10px',
-              padding: 'var(--card-pad)',
-              background: 'var(--surface)',
-              border: '1px solid var(--line)',
-            }}
-          >
-            <span
-              style={{
-                font: '500 10.5px/1.2 var(--font-code)',
-                letterSpacing: '.1em',
-                textTransform: 'uppercase',
-                color: 'var(--text-3)',
-              }}
-            >
-              {CLAIM[selected.claim] ?? selected.claim}
-            </span>
-            <span style={{ font: '600 20px/1.2 var(--font-code)', overflowWrap: 'anywhere' }}>
-              {selected.piece}
-            </span>
-            <span
-              style={{
-                font: '400 13px/1.4 var(--font-body)',
-                color: 'var(--text-2)',
-                overflowWrap: 'anywhere',
-              }}
-            >
-              {`Order ${selected.order} · delivered ${dayTime(selected.deliveredAt)}`}
-              {selected.isSynthetic ? ' · test account' : ''}
-            </span>
-            <span style={{ font: '400 14px/1.45 var(--font-body)' }}>
-              Inspect the piece as it came back. Did the buyer’s claim hold?
-            </span>
-            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '8px' }}>
-              <button
-                type="button"
-                disabled={busy}
-                onClick={() => {
-                  receive(true);
-                }}
-                style={button(false)}
-              >
-                Claim confirmed
-              </button>
-              <button
-                type="button"
-                disabled={busy}
-                onClick={() => {
-                  receive(false);
-                }}
-                style={button(true)}
-              >
-                Claim not confirmed
-              </button>
-            </div>
-            <span style={{ font: '400 12px/1.4 var(--font-body)', color: 'var(--text-3)' }}>
-              A confirmed transit damage still pays its maker in full. The buyer’s refund follows
-              the credit note, which waits for the accountant’s rates.
-            </span>
-          </section>
-        )}
-      </div>
-    </Main>
+      )}
+    </div>
   );
 }

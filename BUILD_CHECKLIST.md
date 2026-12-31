@@ -32,7 +32,8 @@ Session 41 · The starting commit passed [CI 190](https://github.com/Project-Kal
 and [data-models 21](https://github.com/Project-Kalakar/kalakar/actions/runs/52192696560).
 [Session 42](docs/build-log/2026-12-31.md) verified staff Returns on
 [CI 191](https://github.com/Project-Kalakar/kalakar/actions/runs/52865595105).
-Orders passed local checks. Hub inspection and payment messages follow.
+[Orders](https://github.com/Project-Kalakar/kalakar/actions/runs/52871072055)
+passed CI 192. Hub inspection passed locally. Payment messages follow.
 No new checklist tick.
 
 ### Founder review · 25 December 2026
